@@ -1,0 +1,2664 @@
+{
+  "schema": "setapak/geo/v1",
+  "retrieved": "2026-12-13",
+  "credit": "OSM-derived control data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/. Relief and model-spread values derived from GEDTM30 v1.2, Ho & Hengl (2025), https://doi.org/10.5069/G9BV7DT1, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Altered: registration, filtering, resampling and unit conversion. No endorsement.",
+  "use": "Offline game reference only. Not a site survey, navigation aid or verification of individual thresholds, entrances, risers, road clearances, legal access or any interior.",
+  "plan": {
+    "name": "KLCampusMap.pdf",
+    "date": "2026-07-27",
+    "sha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a",
+    "widthPt": 1496,
+    "heightPt": 963,
+    "normaliseUniformly": 1.2700534759358288,
+    "pixelOrigin": [
+      725,
+      625
+    ],
+    "unitsPerPixel": 0.34
+  },
+  "horizontal": {
+    "order": "[x,z] game × first two rows of F plus last row = local metres [east, south]. [lat,lon]=originLatLon+[south,east]/degreeMetresSigned",
+    "F": [
+      [
+        1.9353047649,
+        -0.0026573298
+      ],
+      [
+        -0.0112242855,
+        1.8794914408
+      ],
+      [
+        5.4191654123,
+        6.4214967589
+      ]
+    ],
+    "originLatLon": [
+      3.2160802,
+      101.7286486
+    ],
+    "degreeMetresSigned": [
+      -110577.7706,
+      111145.34002
+    ],
+    "crs": "WGS84",
+    "controls": 62,
+    "spatialGroups": 49,
+    "residualMetres": {
+      "median": 6.99,
+      "p90": 11.15,
+      "max": 23.14,
+      "rmse": 8.37
+    },
+    "leaveOneGroupOutMetres": {
+      "median": 7.49,
+      "p90": 11.84,
+      "max": 23.87,
+      "rmse": 8.85,
+      "groupWeightedRMSE": 9.34
+    },
+    "supportHullXZ": [
+      [
+        256.36,
+        -128.86
+      ],
+      [
+        352.172,
+        -25.942
+      ],
+      [
+        335.24,
+        -7.82
+      ],
+      [
+        220.66,
+        62.22
+      ],
+      [
+        -92.6,
+        134.24
+      ],
+      [
+        -123.76,
+        122.74
+      ],
+      [
+        -213.18,
+        -24.14
+      ],
+      [
+        -204.476,
+        -42.5
+      ],
+      [
+        -152.609,
+        -91.052
+      ],
+      [
+        -89.114,
+        -115.719
+      ],
+      [
+        -26.044,
+        -127.296
+      ]
+    ],
+    "fit": "group weighted affine"
+  },
+  "height": {
+    "crs": "EGM2008 / EPSG:3855",
+    "raster": "GEDTM30 v1.2 1 arcsec, 2006–2015 input vintage; estimator, not a measured campus DTM",
+    "filter": "Gaussian sigma 1 native pixel, then cubic resampling, decimetre quantization",
+    "spread": "ensembleSpreadM is sampled from the accompanying RF spread layer, not a confidence interval or an error bound",
+    "gate1XZ": [
+      -19.04,
+      53.38
+    ],
+    "gate1ReferenceM": 80.4835,
+    "runtimeGateM": 80.48585650776147,
+    "unitsPerM": 0.52,
+    "outside": "clamp; inferred outside the control hull",
+    "extentXminZminXmaxZmax": [
+      -408,
+      -288,
+      480,
+      312
+    ]
+  },
+  "anchors": [
+    {
+      "code": "Gate1",
+      "modelXZ": [
+        -19.04,
+        53.38
+      ],
+      "sourceIds": [
+        "n7230996435",
+        "n7242852722"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "Gate1",
+      "terrainM": 80.5,
+      "macroY": 0.0,
+      "ensembleSpreadM": 0.8,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2152282,
+        101.7282529
+      ],
+      "registeredOffsetESMetres": [
+        12.0,
+        12.6
+      ],
+      "offsetM": 17.4,
+      "heldOutM": 18.4
+    },
+    {
+      "code": "Arena",
+      "modelXZ": [
+        0.0,
+        0.0
+      ],
+      "sourceIds": [
+        "w544117997"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Arena",
+      "terrainM": 82.0,
+      "macroY": 0.77,
+      "ensembleSpreadM": 1.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2160802,
+        101.7286486
+      ],
+      "registeredOffsetESMetres": [
+        5.4,
+        6.4
+      ],
+      "offsetM": 8.4,
+      "heldOutM": 8.6
+    },
+    {
+      "code": "DTAR",
+      "modelXZ": [
+        50.66,
+        -24.82
+      ],
+      "sourceIds": [
+        "w545244089"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DTAR",
+      "terrainM": 94.0,
+      "macroY": 7.02,
+      "ensembleSpreadM": 3.5,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2164348,
+        101.7295463
+      ],
+      "registeredOffsetESMetres": [
+        4.0,
+        -1.2
+      ],
+      "offsetM": 4.1,
+      "heldOutM": 4.2
+    },
+    {
+      "code": "L",
+      "modelXZ": [
+        -53.38,
+        -3.06
+      ],
+      "sourceIds": [
+        "w545244085"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "L",
+      "terrainM": 78.9,
+      "macroY": -0.81,
+      "ensembleSpreadM": 0.8,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2160558,
+        101.7278221
+      ],
+      "registeredOffsetESMetres": [
+        -6.0,
+        -1.9
+      ],
+      "offsetM": 6.3,
+      "heldOutM": 6.5
+    },
+    {
+      "code": "C",
+      "modelXZ": [
+        -88.4,
+        -0.34
+      ],
+      "sourceIds": [
+        "w545244082"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "C",
+      "terrainM": 77.2,
+      "macroY": -1.69,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2159362,
+        101.7271119
+      ],
+      "registeredOffsetESMetres": [
+        5.1,
+        -9.9
+      ],
+      "offsetM": 11.2,
+      "heldOutM": 11.5
+    },
+    {
+      "code": "B",
+      "modelXZ": [
+        -111.86,
+        31.62
+      ],
+      "sourceIds": [
+        "w562927147"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "B",
+      "terrainM": 76.0,
+      "macroY": -2.33,
+      "ensembleSpreadM": 0.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2154539,
+        101.7266708
+      ],
+      "registeredOffsetESMetres": [
+        8.4,
+        -3.1
+      ],
+      "offsetM": 9.0,
+      "heldOutM": 9.4
+    },
+    {
+      "code": "A",
+      "modelXZ": [
+        -118.66,
+        44.88
+      ],
+      "sourceIds": [
+        "w562918850"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "A",
+      "terrainM": 74.8,
+      "macroY": -2.98,
+      "ensembleSpreadM": 0.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2152369,
+        101.726688
+      ],
+      "registeredOffsetESMetres": [
+        -6.8,
+        -2.2
+      ],
+      "offsetM": 7.1,
+      "heldOutM": 7.6
+    },
+    {
+      "code": "H",
+      "modelXZ": [
+        -157.42,
+        33.32
+      ],
+      "sourceIds": [
+        "w562918849"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "H",
+      "terrainM": 76.9,
+      "macroY": -1.88,
+      "ensembleSpreadM": 3.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2154412,
+        101.7260084
+      ],
+      "registeredOffsetESMetres": [
+        -6.2,
+        -1.2
+      ],
+      "offsetM": 6.3,
+      "heldOutM": 6.7
+    },
+    {
+      "code": "G",
+      "modelXZ": [
+        -184.62,
+        -6.46
+      ],
+      "sourceIds": [
+        "w545244083"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "G",
+      "terrainM": 78.3,
+      "macroY": -1.16,
+      "ensembleSpreadM": 1.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.216108,
+        101.7255017
+      ],
+      "registeredOffsetESMetres": [
+        -2.0,
+        -2.2
+      ],
+      "offsetM": 3.0,
+      "heldOutM": 3.1
+    },
+    {
+      "code": "D",
+      "modelXZ": [
+        -114.58,
+        -39.78
+      ],
+      "sourceIds": [
+        "w545244081"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "D",
+      "terrainM": 79.3,
+      "macroY": -0.64,
+      "ensembleSpreadM": 0.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2166655,
+        101.7266848
+      ],
+      "registeredOffsetESMetres": [
+        2.4,
+        -3.3
+      ],
+      "offsetM": 4.1,
+      "heldOutM": 4.2
+    },
+    {
+      "code": "M",
+      "modelXZ": [
+        -54.4,
+        -44.88
+      ],
+      "sourceIds": [
+        "w447954019"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "M",
+      "terrainM": 83.7,
+      "macroY": 1.66,
+      "ensembleSpreadM": 0.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2167769,
+        101.7278087
+      ],
+      "registeredOffsetESMetres": [
+        -6.0,
+        -0.7
+      ],
+      "offsetM": 6.1,
+      "heldOutM": 6.2
+    },
+    {
+      "code": "Library",
+      "modelXZ": [
+        -53.38,
+        -72.08
+      ],
+      "sourceIds": [
+        "w545244087"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Library",
+      "terrainM": 88.1,
+      "macroY": 3.96,
+      "ensembleSpreadM": 0.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2172855,
+        101.7278824
+      ],
+      "registeredOffsetESMetres": [
+        -11.9,
+        4.4
+      ],
+      "offsetM": 12.7,
+      "heldOutM": 13.2
+    },
+    {
+      "code": "TunTan",
+      "modelXZ": [
+        -149.6,
+        76.5
+      ],
+      "sourceIds": [
+        "w506126504"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "TunTan",
+      "terrainM": 71.6,
+      "macroY": -4.6,
+      "ensembleSpreadM": 3.8,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2147381,
+        101.7261525
+      ],
+      "registeredOffsetESMetres": [
+        -7.5,
+        2.2
+      ],
+      "offsetM": 7.8,
+      "heldOutM": 8.7
+    },
+    {
+      "code": "CITC",
+      "modelXZ": [
+        -123.76,
+        122.74
+      ],
+      "sourceIds": [
+        "w506126503"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "CITC",
+      "terrainM": 71.8,
+      "macroY": -4.54,
+      "ensembleSpreadM": 1.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2138745,
+        101.7265744
+      ],
+      "registeredOffsetESMetres": [
+        -4.9,
+        -6.5
+      ],
+      "offsetM": 8.1,
+      "heldOutM": 9.5
+    },
+    {
+      "code": "Club",
+      "modelXZ": [
+        71.74,
+        -73.44
+      ],
+      "sourceIds": [
+        "w565179929"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "Club",
+      "terrainM": 89.4,
+      "macroY": 4.64,
+      "ensembleSpreadM": 1.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2173544,
+        101.7301453
+      ],
+      "registeredOffsetESMetres": [
+        -21.3,
+        9.1
+      ],
+      "offsetM": 23.1,
+      "heldOutM": 23.9
+    },
+    {
+      "code": "Pool",
+      "modelXZ": [
+        70.72,
+        -94.18
+      ],
+      "sourceIds": [
+        "w557419368"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Pool",
+      "terrainM": 88.8,
+      "macroY": 4.34,
+      "ensembleSpreadM": 0.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2176466,
+        101.7298573
+      ],
+      "registeredOffsetESMetres": [
+        9.0,
+        2.4
+      ],
+      "offsetM": 9.3,
+      "heldOutM": 9.7
+    },
+    {
+      "code": "Sports",
+      "modelXZ": [
+        75.48,
+        -115.6
+      ],
+      "sourceIds": [
+        "w545244088"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Sports",
+      "terrainM": 89.8,
+      "macroY": 4.83,
+      "ensembleSpreadM": 1.3,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2180785,
+        101.7300496
+      ],
+      "registeredOffsetESMetres": [
+        -2.9,
+        9.9
+      ],
+      "offsetM": 10.3,
+      "heldOutM": 11.0
+    },
+    {
+      "code": "Fern",
+      "modelXZ": [
+        114.24,
+        -105.4
+      ],
+      "sourceIds": [
+        "w565179930"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "Fern",
+      "terrainM": 99.4,
+      "macroY": 9.85,
+      "ensembleSpreadM": 5.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2178415,
+        101.7306867
+      ],
+      "registeredOffsetESMetres": [
+        1.2,
+        2.8
+      ],
+      "offsetM": 3.0,
+      "heldOutM": 3.2
+    },
+    {
+      "code": "Hostel",
+      "modelXZ": [
+        256.36,
+        -128.86
+      ],
+      "sourceIds": [
+        "w562940562"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "Hostel",
+      "terrainM": 84.9,
+      "macroY": 2.3,
+      "ensembleSpreadM": 2.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2181934,
+        101.7330644
+      ],
+      "registeredOffsetESMetres": [
+        12.2,
+        -2.8
+      ],
+      "offsetM": 12.5,
+      "heldOutM": 13.9
+    },
+    {
+      "code": "SC",
+      "modelXZ": [
+        284.954,
+        -48.569
+      ],
+      "sourceIds": [
+        "w557419367"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "SC",
+      "terrainM": 75.6,
+      "macroY": -2.54,
+      "ensembleSpreadM": 1.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2168143,
+        101.7336726
+      ],
+      "registeredOffsetESMetres": [
+        -1.0,
+        -4.4
+      ],
+      "offsetM": 4.5,
+      "heldOutM": 4.9
+    },
+    {
+      "code": "SE",
+      "modelXZ": [
+        335.478,
+        -39.814
+      ],
+      "sourceIds": [
+        "w565179940"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "SE",
+      "terrainM": 72.3,
+      "macroY": -4.27,
+      "ensembleSpreadM": 1.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2167089,
+        101.734616
+      ],
+      "registeredOffsetESMetres": [
+        -8.1,
+        0.2
+      ],
+      "offsetM": 8.1,
+      "heldOutM": 9.0
+    },
+    {
+      "code": "SA",
+      "modelXZ": [
+        302.396,
+        -7.752
+      ],
+      "sourceIds": [
+        "w565179937"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "SA",
+      "terrainM": 69.4,
+      "macroY": -5.74,
+      "ensembleSpreadM": 1.8,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2161502,
+        101.7340028
+      ],
+      "registeredOffsetESMetres": [
+        -4.4,
+        -1.2
+      ],
+      "offsetM": 4.5,
+      "heldOutM": 5.0
+    },
+    {
+      "code": "VTAR",
+      "modelXZ": [
+        191.93,
+        55.76
+      ],
+      "sourceIds": [
+        "w401708489"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "VTAR",
+      "terrainM": 70.2,
+      "macroY": -5.35,
+      "ensembleSpreadM": 2.5,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2150688,
+        101.7319681
+      ],
+      "registeredOffsetESMetres": [
+        7.3,
+        -1.1
+      ],
+      "offsetM": 7.4,
+      "heldOutM": 8.1
+    },
+    {
+      "code": "Gate7",
+      "modelXZ": [
+        220.66,
+        62.22
+      ],
+      "sourceIds": [
+        "n7233663941",
+        "n7233663942"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "Gate7",
+      "terrainM": 65.5,
+      "macroY": -7.78,
+      "ensembleSpreadM": 1.8,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2149926,
+        101.7325747
+      ],
+      "registeredOffsetESMetres": [
+        -4.6,
+        2.5
+      ],
+      "offsetM": 5.2,
+      "heldOutM": 5.8
+    },
+    {
+      "code": "Gate3",
+      "modelXZ": [
+        -213.18,
+        -24.14
+      ],
+      "sourceIds": [
+        "n5456209857"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Gate3",
+      "terrainM": 73.3,
+      "macroY": -3.72,
+      "ensembleSpreadM": 1.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2165086,
+        101.724929
+      ],
+      "registeredOffsetESMetres": [
+        6.5,
+        9.0
+      ],
+      "offsetM": 11.1,
+      "heldOutM": 11.9
+    },
+    {
+      "code": "Gate2",
+      "modelXZ": [
+        -92.6,
+        134.24
+      ],
+      "sourceIds": [
+        "n5259766142"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Gate2",
+      "terrainM": 72.7,
+      "macroY": -4.04,
+      "ensembleSpreadM": 1.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2137395,
+        101.7270094
+      ],
+      "registeredOffsetESMetres": [
+        6.9,
+        0.1
+      ],
+      "offsetM": 6.9,
+      "heldOutM": 8.2
+    },
+    {
+      "code": "Gate4",
+      "modelXZ": [
+        94.86,
+        66.98
+      ],
+      "sourceIds": [
+        "n4041199118",
+        "n13136772806"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": null,
+      "terrainM": 79.0,
+      "macroY": -0.77,
+      "ensembleSpreadM": 2.3,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2148286,
+        101.730366
+      ],
+      "registeredOffsetESMetres": [
+        -2.6,
+        -6.3
+      ],
+      "offsetM": 6.9
+    },
+    {
+      "code": "Gate5",
+      "modelXZ": [
+        196.18,
+        -136.34
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 86.8,
+      "macroY": 3.29,
+      "ensembleSpreadM": 1.7,
+      "support": "extrapolated"
+    },
+    {
+      "code": "Gate6",
+      "modelXZ": [
+        75.48,
+        59.16
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 80.8,
+      "macroY": 0.17,
+      "ensembleSpreadM": 2.4,
+      "support": "interpolated"
+    },
+    {
+      "code": "DKA",
+      "modelXZ": [
+        -84.32,
+        -39.1
+      ],
+      "sourceIds": [
+        "w562939211"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKA",
+      "terrainM": 80.6,
+      "macroY": 0.04,
+      "ensembleSpreadM": 0.5,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2167128,
+        101.7272885
+      ],
+      "registeredOffsetESMetres": [
+        -6.2,
+        3.1
+      ],
+      "offsetM": 6.9,
+      "heldOutM": 7.1
+    },
+    {
+      "code": "DKB",
+      "modelXZ": [
+        -176.8,
+        -46.92
+      ],
+      "sourceIds": [
+        "w562927150"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "DKB",
+      "terrainM": 77.6,
+      "macroY": -1.52,
+      "ensembleSpreadM": 1.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2166314,
+        101.7256112
+      ],
+      "registeredOffsetESMetres": [
+        1.4,
+        -20.3
+      ],
+      "offsetM": 20.4,
+      "heldOutM": 21.6
+    },
+    {
+      "code": "DK1",
+      "modelXZ": [
+        -160.001,
+        -14.001
+      ],
+      "sourceIds": [
+        "w562927153"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 81.2,
+      "macroY": 0.39,
+      "ensembleSpreadM": 1.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.216251,
+        101.7259102
+      ],
+      "registeredOffsetESMetres": [
+        0.3,
+        -0.6
+      ],
+      "offsetM": 0.6,
+      "heldOutM": 0.8
+    },
+    {
+      "code": "DK4",
+      "modelXZ": [
+        -144.35,
+        -14.001
+      ],
+      "sourceIds": [
+        "w562927154"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 81.2,
+      "macroY": 0.39,
+      "ensembleSpreadM": 1.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2162545,
+        101.726116
+      ],
+      "registeredOffsetESMetres": [
+        7.7,
+        -0.2
+      ],
+      "offsetM": 7.7,
+      "heldOutM": 7.8
+    },
+    {
+      "code": "DK2",
+      "modelXZ": [
+        -160.001,
+        -26.33
+      ],
+      "sourceIds": [
+        "w562927148"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 80.5,
+      "macroY": 0.01,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2164183,
+        101.7259185
+      ],
+      "registeredOffsetESMetres": [
+        -0.5,
+        -5.3
+      ],
+      "offsetM": 5.3,
+      "heldOutM": 5.4
+    },
+    {
+      "code": "DK3",
+      "modelXZ": [
+        -144.35,
+        -26.33
+      ],
+      "sourceIds": [
+        "w562927149"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 80.5,
+      "macroY": 0.01,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2164204,
+        101.7261202
+      ],
+      "registeredOffsetESMetres": [
+        7.4,
+        -5.1
+      ],
+      "offsetM": 8.9,
+      "heldOutM": 9.1
+    },
+    {
+      "code": "DK5",
+      "modelXZ": [
+        -160.001,
+        -48.783
+      ],
+      "sourceIds": [
+        "w562927157"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 79.1,
+      "macroY": -0.74,
+      "ensembleSpreadM": 1.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2168369,
+        101.7259282
+      ],
+      "registeredOffsetESMetres": [
+        -1.3,
+        -1.2
+      ],
+      "offsetM": 1.8,
+      "heldOutM": 1.8
+    },
+    {
+      "code": "DK8",
+      "modelXZ": [
+        -144.35,
+        -48.783
+      ],
+      "sourceIds": [
+        "w562927156"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 79.4,
+      "macroY": -0.58,
+      "ensembleSpreadM": 1.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2168356,
+        101.7261306
+      ],
+      "registeredOffsetESMetres": [
+        6.5,
+        -1.4
+      ],
+      "offsetM": 6.6,
+      "heldOutM": 6.8
+    },
+    {
+      "code": "DK6",
+      "modelXZ": [
+        -160.001,
+        -61.115
+      ],
+      "sourceIds": [
+        "w562927152"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 77.9,
+      "macroY": -1.33,
+      "ensembleSpreadM": 1.3,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2169997,
+        101.7259412
+      ],
+      "registeredOffsetESMetres": [
+        -2.6,
+        -6.3
+      ],
+      "offsetM": 6.9,
+      "heldOutM": 7.0
+    },
+    {
+      "code": "DK7",
+      "modelXZ": [
+        -144.35,
+        -61.115
+      ],
+      "sourceIds": [
+        "w562927155"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DK18",
+      "terrainM": 78.4,
+      "macroY": -1.07,
+      "ensembleSpreadM": 1.3,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2170011,
+        101.7261426
+      ],
+      "registeredOffsetESMetres": [
+        5.3,
+        -6.2
+      ],
+      "offsetM": 8.2,
+      "heldOutM": 8.4
+    },
+    {
+      "code": "DKW",
+      "modelXZ": [
+        -27.2,
+        -102.714
+      ],
+      "sourceIds": [
+        "w562939212"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKWXYZ",
+      "terrainM": 87.4,
+      "macroY": 3.59,
+      "ensembleSpreadM": 0.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2177392,
+        101.7282962
+      ],
+      "registeredOffsetESMetres": [
+        -6.9,
+        -3.1
+      ],
+      "offsetM": 7.6,
+      "heldOutM": 7.7
+    },
+    {
+      "code": "DKX",
+      "modelXZ": [
+        -8.5,
+        -102.714
+      ],
+      "sourceIds": [
+        "w562939213"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKWXYZ",
+      "terrainM": 86.0,
+      "macroY": 2.88,
+      "ensembleSpreadM": 0.4,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2177325,
+        101.7285452
+      ],
+      "registeredOffsetESMetres": [
+        1.6,
+        -3.9
+      ],
+      "offsetM": 4.2,
+      "heldOutM": 4.2
+    },
+    {
+      "code": "DKZ",
+      "modelXZ": [
+        -27.2,
+        -87.023
+      ],
+      "sourceIds": [
+        "w562939215"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKWXYZ",
+      "terrainM": 88.1,
+      "macroY": 3.97,
+      "ensembleSpreadM": 0.5,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.21751,
+        101.7282877
+      ],
+      "registeredOffsetESMetres": [
+        -6.1,
+        1.0
+      ],
+      "offsetM": 6.2,
+      "heldOutM": 6.3
+    },
+    {
+      "code": "DKY",
+      "modelXZ": [
+        -8.5,
+        -87.023
+      ],
+      "sourceIds": [
+        "w562939214"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKWXYZ",
+      "terrainM": 86.0,
+      "macroY": 2.86,
+      "ensembleSpreadM": 0.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.217501,
+        101.7285404
+      ],
+      "registeredOffsetESMetres": [
+        2.0,
+        -0.0
+      ],
+      "offsetM": 2.0,
+      "heldOutM": 1.9
+    },
+    {
+      "code": "DKC",
+      "modelXZ": [
+        -26.044,
+        -127.296
+      ],
+      "sourceIds": [
+        "w751220888"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKC_D",
+      "terrainM": 82.3,
+      "macroY": 0.97,
+      "ensembleSpreadM": 1.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.218119,
+        101.7282677
+      ],
+      "registeredOffsetESMetres": [
+        -1.2,
+        -7.3
+      ],
+      "offsetM": 7.4,
+      "heldOutM": 8.0
+    },
+    {
+      "code": "DKD",
+      "modelXZ": [
+        -9.724,
+        -127.296
+      ],
+      "sourceIds": [
+        "w751220887"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKC_D",
+      "terrainM": 83.0,
+      "macroY": 1.29,
+      "ensembleSpreadM": 2.3,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2181076,
+        101.7285451
+      ],
+      "registeredOffsetESMetres": [
+        -0.5,
+        -8.6
+      ],
+      "offsetM": 8.6,
+      "heldOutM": 9.3
+    },
+    {
+      "code": "DKE",
+      "modelXZ": [
+        100.674,
+        -53.924
+      ],
+      "sourceIds": [
+        "w565179933"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKE",
+      "terrainM": 102.1,
+      "macroY": 11.23,
+      "ensembleSpreadM": 4.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2169306,
+        101.7303768
+      ],
+      "registeredOffsetESMetres": [
+        8.8,
+        -1.2
+      ],
+      "offsetM": 8.8,
+      "heldOutM": 9.1
+    },
+    {
+      "code": "DKABA_ABB",
+      "modelXZ": [
+        144.568,
+        41.82
+      ],
+      "sourceIds": [
+        "w566515060"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKAB",
+      "terrainM": 82.6,
+      "macroY": 1.1,
+      "ensembleSpreadM": 0.8,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2152945,
+        101.7311464
+      ],
+      "registeredOffsetESMetres": [
+        7.1,
+        -2.2
+      ],
+      "offsetM": 7.5,
+      "heldOutM": 7.9
+    },
+    {
+      "code": "DKABC_ABD",
+      "modelXZ": [
+        167.96,
+        22.27
+      ],
+      "sourceIds": [
+        "w562939219"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKAB",
+      "terrainM": 84.9,
+      "macroY": 2.31,
+      "ensembleSpreadM": 1.4,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2156413,
+        101.731568
+      ],
+      "registeredOffsetESMetres": [
+        5.7,
+        -0.7
+      ],
+      "offsetM": 5.8,
+      "heldOutM": 6.2
+    },
+    {
+      "code": "DKABE_ABF",
+      "modelXZ": [
+        187.102,
+        -2.754
+      ],
+      "sourceIds": [
+        "w562939218"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "DKAB",
+      "terrainM": 85.1,
+      "macroY": 2.38,
+      "ensembleSpreadM": 1.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2160891,
+        101.7318858
+      ],
+      "registeredOffsetESMetres": [
+        7.7,
+        1.7
+      ],
+      "offsetM": 7.9,
+      "heldOutM": 8.3
+    },
+    {
+      "code": "K",
+      "modelXZ": [
+        -204.476,
+        -42.5
+      ],
+      "sourceIds": [
+        "w562927151"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "K",
+      "terrainM": 73.7,
+      "macroY": -3.54,
+      "ensembleSpreadM": 0.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2167485,
+        101.7251723
+      ],
+      "registeredOffsetESMetres": [
+        -3.5,
+        1.0
+      ],
+      "offsetM": 3.6,
+      "heldOutM": 3.8
+    },
+    {
+      "code": "N",
+      "modelXZ": [
+        -85.0,
+        -74.12
+      ],
+      "sourceIds": [
+        "w565179925",
+        "w565179926"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "N",
+      "terrainM": 83.1,
+      "macroY": 1.35,
+      "ensembleSpreadM": 0.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2172851,
+        101.7271835
+      ],
+      "registeredOffsetESMetres": [
+        4.6,
+        0.6
+      ],
+      "offsetM": 4.6,
+      "heldOutM": 4.8
+    },
+    {
+      "code": "P",
+      "modelXZ": [
+        -125.46,
+        -100.64
+      ],
+      "sourceIds": [
+        "w545244086"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "P",
+      "terrainM": 76.8,
+      "macroY": -1.92,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2177779,
+        101.726441
+      ],
+      "registeredOffsetESMetres": [
+        9.1,
+        5.3
+      ],
+      "offsetM": 10.6,
+      "heldOutM": 11.3
+    },
+    {
+      "code": "PA",
+      "modelXZ": [
+        -152.609,
+        -91.052
+      ],
+      "sourceIds": [
+        "w562939208"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "PA",
+      "terrainM": 74.4,
+      "macroY": -3.14,
+      "ensembleSpreadM": 1.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2175921,
+        101.7261135
+      ],
+      "registeredOffsetESMetres": [
+        -7.1,
+        2.9
+      ],
+      "offsetM": 7.7,
+      "heldOutM": 8.3
+    },
+    {
+      "code": "Q",
+      "modelXZ": [
+        -89.114,
+        -115.719
+      ],
+      "sourceIds": [
+        "w562939209"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "Q",
+      "terrainM": 82.1,
+      "macroY": 0.86,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2179967,
+        101.7271958
+      ],
+      "registeredOffsetESMetres": [
+        -4.3,
+        1.1
+      ],
+      "offsetM": 4.4,
+      "heldOutM": 4.8
+    },
+    {
+      "code": "R",
+      "modelXZ": [
+        -52.53,
+        -115.719
+      ],
+      "sourceIds": [
+        "w562939210"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "R",
+      "terrainM": 85.7,
+      "macroY": 2.74,
+      "ensembleSpreadM": 2.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2179647,
+        101.7278552
+      ],
+      "registeredOffsetESMetres": [
+        -6.8,
+        -2.6
+      ],
+      "offsetM": 7.2,
+      "heldOutM": 7.7
+    },
+    {
+      "code": "S",
+      "modelXZ": [
+        39.576,
+        -73.95
+      ],
+      "sourceIds": [
+        "w565179927"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "S",
+      "terrainM": 85.1,
+      "macroY": 2.41,
+      "ensembleSpreadM": 0.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2173114,
+        101.7293531
+      ],
+      "registeredOffsetESMetres": [
+        4.5,
+        3.5
+      ],
+      "offsetM": 5.7,
+      "heldOutM": 5.9
+    },
+    {
+      "code": "V",
+      "modelXZ": [
+        90.1,
+        -34.34
+      ],
+      "sourceIds": [
+        "w562940563"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "V",
+      "terrainM": 101.7,
+      "macroY": 11.06,
+      "ensembleSpreadM": 4.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2166,
+        101.7302322
+      ],
+      "registeredOffsetESMetres": [
+        4.2,
+        -0.9
+      ],
+      "offsetM": 4.3,
+      "heldOutM": 4.4
+    },
+    {
+      "code": "W",
+      "modelXZ": [
+        87.006,
+        -53.89
+      ],
+      "sourceIds": [
+        "w565179934"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "W",
+      "terrainM": 96.5,
+      "macroY": 8.33,
+      "ensembleSpreadM": 2.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2169466,
+        101.7301545
+      ],
+      "registeredOffsetESMetres": [
+        7.0,
+        0.7
+      ],
+      "offsetM": 7.1,
+      "heldOutM": 7.3
+    },
+    {
+      "code": "X",
+      "modelXZ": [
+        103.02,
+        -72.335
+      ],
+      "sourceIds": [
+        "w565179931"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "X",
+      "terrainM": 102.6,
+      "macroY": 11.52,
+      "ensembleSpreadM": 5.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2172483,
+        101.7304961
+      ],
+      "registeredOffsetESMetres": [
+        0.3,
+        -0.6
+      ],
+      "offsetM": 0.7,
+      "heldOutM": 0.7
+    },
+    {
+      "code": "Y",
+      "modelXZ": [
+        109.48,
+        -89.08
+      ],
+      "sourceIds": [
+        "w565179932"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "Y",
+      "terrainM": 103.0,
+      "macroY": 11.73,
+      "ensembleSpreadM": 4.3,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2175256,
+        101.7304966
+      ],
+      "registeredOffsetESMetres": [
+        12.9,
+        -1.5
+      ],
+      "offsetM": 13.0,
+      "heldOutM": 13.5
+    },
+    {
+      "code": "Z",
+      "modelXZ": [
+        126.48,
+        -111.078
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 99.0,
+      "macroY": 9.65,
+      "ensembleSpreadM": 4.4,
+      "support": "interpolated"
+    },
+    {
+      "code": "CECE",
+      "modelXZ": [
+        138.04,
+        81.26
+      ],
+      "sourceIds": [
+        "w401708161"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": null,
+      "terrainM": 72.2,
+      "macroY": -4.31,
+      "ensembleSpreadM": 2.3,
+      "support": "extrapolated",
+      "mappedReferenceLatLon": [
+        3.2145742,
+        101.7309433
+      ],
+      "registeredOffsetESMetres": [
+        16.6,
+        -7.7
+      ],
+      "offsetM": 18.3
+    },
+    {
+      "code": "SB",
+      "modelXZ": [
+        270.878,
+        -16.864
+      ],
+      "sourceIds": [
+        "w565179936"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "SB",
+      "terrainM": 70.9,
+      "macroY": -4.97,
+      "ensembleSpreadM": 2.7,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.216299,
+        101.7334655
+      ],
+      "registeredOffsetESMetres": [
+        -5.5,
+        -1.8
+      ],
+      "offsetM": 5.8,
+      "heldOutM": 6.3
+    },
+    {
+      "code": "SD",
+      "modelXZ": [
+        324.19,
+        -52.972
+      ],
+      "sourceIds": [
+        "w565179941"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "SD",
+      "terrainM": 74.9,
+      "macroY": -2.91,
+      "ensembleSpreadM": 2.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2169277,
+        101.7343679
+      ],
+      "registeredOffsetESMetres": [
+        -2.3,
+        -0.3
+      ],
+      "offsetM": 2.3,
+      "heldOutM": 2.5
+    },
+    {
+      "code": "SF",
+      "modelXZ": [
+        352.172,
+        -25.942
+      ],
+      "sourceIds": [
+        "w565179939"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "SF",
+      "terrainM": 70.7,
+      "macroY": -5.09,
+      "ensembleSpreadM": 2.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2164534,
+        101.7348888
+      ],
+      "registeredOffsetESMetres": [
+        -6.3,
+        -2.0
+      ],
+      "offsetM": 6.6,
+      "heldOutM": 7.4
+    },
+    {
+      "code": "SG",
+      "modelXZ": [
+        335.24,
+        -7.82
+      ],
+      "sourceIds": [
+        "w565179938"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": "SG",
+      "terrainM": 69.7,
+      "macroY": -5.62,
+      "ensembleSpreadM": 1.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2161318,
+        101.7345597
+      ],
+      "registeredOffsetESMetres": [
+        -2.7,
+        -3.5
+      ],
+      "offsetM": 4.4,
+      "heldOutM": 4.9
+    },
+    {
+      "code": "South",
+      "modelXZ": [
+        -54.06,
+        68.34
+      ],
+      "sourceIds": [
+        "w751220098",
+        "w1449578071",
+        "w751220099",
+        "w751220100"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": "South",
+      "terrainM": 78.2,
+      "macroY": -1.21,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2149458,
+        101.7277616
+      ],
+      "registeredOffsetESMetres": [
+        -1.4,
+        9.6
+      ],
+      "offsetM": 9.7,
+      "heldOutM": 10.4
+    },
+    {
+      "code": "Basketball1",
+      "modelXZ": [
+        -35.02,
+        57.12
+      ],
+      "sourceIds": [
+        "w751220100"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 79.5,
+      "macroY": -0.49,
+      "ensembleSpreadM": 1.4,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2151321,
+        101.728003
+      ],
+      "registeredOffsetESMetres": [
+        8.8,
+        9.0
+      ],
+      "offsetM": 12.6
+    },
+    {
+      "code": "Basketball2",
+      "modelXZ": [
+        -65.45,
+        68.0
+      ],
+      "sourceIds": [
+        "w751220099"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 77.1,
+      "macroY": -1.74,
+      "ensembleSpreadM": 1.2,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2148099,
+        101.7275
+      ],
+      "registeredOffsetESMetres": [
+        5.6,
+        -6.1
+      ],
+      "offsetM": 8.3
+    },
+    {
+      "code": "Volleyball1",
+      "modelXZ": [
+        -50.66,
+        52.7
+      ],
+      "sourceIds": [
+        "w751220098"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 78.3,
+      "macroY": -1.15,
+      "ensembleSpreadM": 1.5,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2150561,
+        101.727772
+      ],
+      "registeredOffsetESMetres": [
+        4.2,
+        -7.6
+      ],
+      "offsetM": 8.7
+    },
+    {
+      "code": "Volleyball2",
+      "modelXZ": [
+        -50.66,
+        72.42
+      ],
+      "sourceIds": [
+        "w1449578071"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 78.5,
+      "macroY": -1.04,
+      "ensembleSpreadM": 1.0,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2147849,
+        101.7277715
+      ],
+      "registeredOffsetESMetres": [
+        4.0,
+        -0.6
+      ],
+      "offsetM": 4.1
+    },
+    {
+      "code": "3x3",
+      "modelXZ": [
+        -66.98,
+        85.34
+      ],
+      "sourceIds": [
+        "w1416687901"
+      ],
+      "status": "approximate-site",
+      "calibrationGroup": null,
+      "terrainM": 77.1,
+      "macroY": -1.77,
+      "ensembleSpreadM": 1.9,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2145415,
+        101.7274941
+      ],
+      "registeredOffsetESMetres": [
+        3.1,
+        -3.2
+      ],
+      "offsetM": 4.5
+    },
+    {
+      "code": "Bus1_5",
+      "modelXZ": [
+        -77.52,
+        80.58
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 75.9,
+      "macroY": -2.37,
+      "ensembleSpreadM": 1.6,
+      "support": "interpolated"
+    },
+    {
+      "code": "Pickle_Futsal",
+      "modelXZ": [
+        47.6,
+        12.58
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 89.1,
+      "macroY": 4.48,
+      "ensembleSpreadM": 3.5,
+      "support": "interpolated"
+    },
+    {
+      "code": "Wangsa",
+      "modelXZ": [
+        30.6,
+        41.14
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 81.5,
+      "macroY": 0.53,
+      "ensembleSpreadM": 1.7,
+      "support": "interpolated"
+    },
+    {
+      "code": "Rimba",
+      "modelXZ": [
+        -111.86,
+        11.56
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 78.0,
+      "macroY": -1.29,
+      "ensembleSpreadM": 1.4,
+      "support": "interpolated"
+    },
+    {
+      "code": "East",
+      "modelXZ": [
+        299.88,
+        -22.44
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 71.1,
+      "macroY": -4.9,
+      "ensembleSpreadM": 1.4,
+      "support": "interpolated"
+    },
+    {
+      "code": "Bayu",
+      "modelXZ": [
+        -38.151,
+        -0.469
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 79.6,
+      "macroY": -0.44,
+      "ensembleSpreadM": 1.5,
+      "support": "interpolated"
+    },
+    {
+      "code": "DFM",
+      "modelXZ": [
+        -54.4,
+        -25.84
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 80.6,
+      "macroY": 0.06,
+      "ensembleSpreadM": 0.8,
+      "support": "interpolated"
+    },
+    {
+      "code": "Melati",
+      "modelXZ": [
+        -286.1,
+        -115.3
+      ],
+      "sourceIds": [],
+      "status": "diagram-or-neighborhood",
+      "calibrationGroup": null,
+      "terrainM": 63.2,
+      "macroY": -8.98,
+      "ensembleSpreadM": 1.2,
+      "support": "extrapolated"
+    },
+    {
+      "code": "Hostel_north1",
+      "modelXZ": [
+        209.95,
+        -130.56
+      ],
+      "sourceIds": [
+        "w566846685"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 86.7,
+      "macroY": 3.24,
+      "ensembleSpreadM": 1.1,
+      "support": "extrapolated",
+      "mappedReferenceLatLon": [
+        3.2182702,
+        101.7322857
+      ],
+      "registeredOffsetESMetres": [
+        9.0,
+        2.6
+      ],
+      "offsetM": 9.3
+    },
+    {
+      "code": "Hostel_north2",
+      "modelXZ": [
+        304.742,
+        -131.58
+      ],
+      "sourceIds": [
+        "w566846693"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 88.0,
+      "macroY": 3.9,
+      "ensembleSpreadM": 2.2,
+      "support": "extrapolated",
+      "mappedReferenceLatLon": [
+        3.218272,
+        101.7340131
+      ],
+      "registeredOffsetESMetres": [
+        0.4,
+        0.7
+      ],
+      "offsetM": 0.8
+    },
+    {
+      "code": "Hostel_centre1",
+      "modelXZ": [
+        209.95,
+        -112.183
+      ],
+      "sourceIds": [
+        "w566846686"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 88.7,
+      "macroY": 4.27,
+      "ensembleSpreadM": 1.4,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2179249,
+        101.7322934
+      ],
+      "registeredOffsetESMetres": [
+        7.9,
+        -1.0
+      ],
+      "offsetM": 8.0
+    },
+    {
+      "code": "Hostel_centre2",
+      "modelXZ": [
+        236.47,
+        -112.183
+      ],
+      "sourceIds": [
+        "w566846689"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 86.1,
+      "macroY": 2.93,
+      "ensembleSpreadM": 3.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2179138,
+        101.7328456
+      ],
+      "registeredOffsetESMetres": [
+        -2.2,
+        -2.3
+      ],
+      "offsetM": 3.2
+    },
+    {
+      "code": "Hostel_centre3",
+      "modelXZ": [
+        274.737,
+        -112.183
+      ],
+      "sourceIds": [
+        "w566846692"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 87.1,
+      "macroY": 3.45,
+      "ensembleSpreadM": 1.4,
+      "support": "extrapolated",
+      "mappedReferenceLatLon": [
+        3.2179233,
+        101.7334366
+      ],
+      "registeredOffsetESMetres": [
+        6.2,
+        -1.4
+      ],
+      "offsetM": 6.4
+    },
+    {
+      "code": "Hostel_centre4",
+      "modelXZ": [
+        304.742,
+        -112.183
+      ],
+      "sourceIds": [
+        "w566846694"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 88.1,
+      "macroY": 3.99,
+      "ensembleSpreadM": 2.7,
+      "support": "extrapolated",
+      "mappedReferenceLatLon": [
+        3.2179232,
+        101.7340118
+      ],
+      "registeredOffsetESMetres": [
+        0.3,
+        -1.4
+      ],
+      "offsetM": 1.5
+    },
+    {
+      "code": "Hostel_south1",
+      "modelXZ": [
+        209.95,
+        -92.803
+      ],
+      "sourceIds": [
+        "w566846687"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 88.8,
+      "macroY": 4.35,
+      "ensembleSpreadM": 1.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2175795,
+        101.7322828
+      ],
+      "registeredOffsetESMetres": [
+        8.9,
+        -2.8
+      ],
+      "offsetM": 9.3
+    },
+    {
+      "code": "Hostel_south2",
+      "modelXZ": [
+        236.47,
+        -92.803
+      ],
+      "sourceIds": [
+        "w566846690"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 86.0,
+      "macroY": 2.89,
+      "ensembleSpreadM": 2.1,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2175547,
+        101.7328656
+      ],
+      "registeredOffsetESMetres": [
+        -4.6,
+        -5.6
+      ],
+      "offsetM": 7.2
+    },
+    {
+      "code": "Hostel_south3",
+      "modelXZ": [
+        274.737,
+        -92.803
+      ],
+      "sourceIds": [
+        "w566846691"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 87.1,
+      "macroY": 3.42,
+      "ensembleSpreadM": 1.6,
+      "support": "interpolated",
+      "mappedReferenceLatLon": [
+        3.2175538,
+        101.7334123
+      ],
+      "registeredOffsetESMetres": [
+        8.7,
+        -5.8
+      ],
+      "offsetM": 10.4
+    },
+    {
+      "code": "Hostel_south4",
+      "modelXZ": [
+        304.742,
+        -92.803
+      ],
+      "sourceIds": [
+        "w566846695"
+      ],
+      "status": "mapped-footprint",
+      "calibrationGroup": null,
+      "terrainM": 86.3,
+      "macroY": 3.04,
+      "ensembleSpreadM": 2.5,
+      "support": "extrapolated",
+      "mappedReferenceLatLon": [
+        3.2175769,
+        101.7339974
+      ],
+      "registeredOffsetESMetres": [
+        1.7,
+        -3.3
+      ],
+      "offsetM": 3.7
+    }
+  ],
+  "sources": {
+    "n13136772806": {
+      "url": "https://www.openstreetmap.org/node/13136772806/history/1",
+      "edit": "2025-09-11"
+    },
+    "n4041199118": {
+      "url": "https://www.openstreetmap.org/node/4041199118/history/3",
+      "edit": "2025-09-11"
+    },
+    "n5259766142": {
+      "url": "https://www.openstreetmap.org/node/5259766142/history/5",
+      "edit": "2022-06-07"
+    },
+    "n5456209857": {
+      "url": "https://www.openstreetmap.org/node/5456209857/history/3",
+      "edit": "2024-10-05"
+    },
+    "n7230996435": {
+      "url": "https://www.openstreetmap.org/node/7230996435/history/5",
+      "edit": "2026-05-05"
+    },
+    "n7233663941": {
+      "url": "https://www.openstreetmap.org/node/7233663941/history/1",
+      "edit": "2020-02-21"
+    },
+    "n7233663942": {
+      "url": "https://www.openstreetmap.org/node/7233663942/history/1",
+      "edit": "2020-02-21"
+    },
+    "n7242852722": {
+      "url": "https://www.openstreetmap.org/node/7242852722/history/4",
+      "edit": "2026-05-05"
+    },
+    "w1416687901": {
+      "url": "https://www.openstreetmap.org/way/1416687901/history/3",
+      "edit": "2025-11-11"
+    },
+    "w1449578071": {
+      "url": "https://www.openstreetmap.org/way/1449578071/history/1",
+      "edit": "2025-11-11"
+    },
+    "w401708161": {
+      "url": "https://www.openstreetmap.org/way/401708161/history/7",
+      "edit": "2023-05-31"
+    },
+    "w401708489": {
+      "url": "https://www.openstreetmap.org/way/401708489/history/5",
+      "edit": "2023-05-31"
+    },
+    "w447954019": {
+      "url": "https://www.openstreetmap.org/way/447954019/history/10",
+      "edit": "2025-11-24"
+    },
+    "w506126503": {
+      "url": "https://www.openstreetmap.org/way/506126503/history/7",
+      "edit": "2024-11-25"
+    },
+    "w506126504": {
+      "url": "https://www.openstreetmap.org/way/506126504/history/8",
+      "edit": "2025-07-23"
+    },
+    "w544117997": {
+      "url": "https://www.openstreetmap.org/way/544117997/history/7",
+      "edit": "2026-08-18"
+    },
+    "w545244081": {
+      "url": "https://www.openstreetmap.org/way/545244081/history/8",
+      "edit": "2025-11-24"
+    },
+    "w545244082": {
+      "url": "https://www.openstreetmap.org/way/545244082/history/6",
+      "edit": "2025-07-24"
+    },
+    "w545244083": {
+      "url": "https://www.openstreetmap.org/way/545244083/history/7",
+      "edit": "2025-11-22"
+    },
+    "w545244085": {
+      "url": "https://www.openstreetmap.org/way/545244085/history/12",
+      "edit": "2025-11-24"
+    },
+    "w545244086": {
+      "url": "https://www.openstreetmap.org/way/545244086/history/8",
+      "edit": "2025-11-24"
+    },
+    "w545244087": {
+      "url": "https://www.openstreetmap.org/way/545244087/history/3",
+      "edit": "2023-06-01"
+    },
+    "w545244088": {
+      "url": "https://www.openstreetmap.org/way/545244088/history/4",
+      "edit": "2025-07-23"
+    },
+    "w545244089": {
+      "url": "https://www.openstreetmap.org/way/545244089/history/8",
+      "edit": "2025-11-15"
+    },
+    "w557419367": {
+      "url": "https://www.openstreetmap.org/way/557419367/history/8",
+      "edit": "2025-11-10"
+    },
+    "w557419368": {
+      "url": "https://www.openstreetmap.org/way/557419368/history/1",
+      "edit": "2018-01-31"
+    },
+    "w562918849": {
+      "url": "https://www.openstreetmap.org/way/562918849/history/7",
+      "edit": "2025-04-12"
+    },
+    "w562918850": {
+      "url": "https://www.openstreetmap.org/way/562918850/history/8",
+      "edit": "2025-11-22"
+    },
+    "w562927147": {
+      "url": "https://www.openstreetmap.org/way/562927147/history/5",
+      "edit": "2025-07-03"
+    },
+    "w562927148": {
+      "url": "https://www.openstreetmap.org/way/562927148/history/4",
+      "edit": "2025-04-12"
+    },
+    "w562927149": {
+      "url": "https://www.openstreetmap.org/way/562927149/history/4",
+      "edit": "2025-04-12"
+    },
+    "w562927150": {
+      "url": "https://www.openstreetmap.org/way/562927150/history/3",
+      "edit": "2025-04-12"
+    },
+    "w562927151": {
+      "url": "https://www.openstreetmap.org/way/562927151/history/8",
+      "edit": "2025-07-24"
+    },
+    "w562927152": {
+      "url": "https://www.openstreetmap.org/way/562927152/history/4",
+      "edit": "2025-04-12"
+    },
+    "w562927153": {
+      "url": "https://www.openstreetmap.org/way/562927153/history/3",
+      "edit": "2025-04-12"
+    },
+    "w562927154": {
+      "url": "https://www.openstreetmap.org/way/562927154/history/3",
+      "edit": "2025-04-12"
+    },
+    "w562927155": {
+      "url": "https://www.openstreetmap.org/way/562927155/history/3",
+      "edit": "2025-04-12"
+    },
+    "w562927156": {
+      "url": "https://www.openstreetmap.org/way/562927156/history/4",
+      "edit": "2025-04-12"
+    },
+    "w562927157": {
+      "url": "https://www.openstreetmap.org/way/562927157/history/3",
+      "edit": "2025-04-12"
+    },
+    "w562939208": {
+      "url": "https://www.openstreetmap.org/way/562939208/history/7",
+      "edit": "2025-11-24"
+    },
+    "w562939209": {
+      "url": "https://www.openstreetmap.org/way/562939209/history/8",
+      "edit": "2025-11-08"
+    },
+    "w562939210": {
+      "url": "https://www.openstreetmap.org/way/562939210/history/6",
+      "edit": "2024-11-25"
+    },
+    "w562939211": {
+      "url": "https://www.openstreetmap.org/way/562939211/history/5",
+      "edit": "2025-11-24"
+    },
+    "w562939212": {
+      "url": "https://www.openstreetmap.org/way/562939212/history/4",
+      "edit": "2025-07-23"
+    },
+    "w562939213": {
+      "url": "https://www.openstreetmap.org/way/562939213/history/4",
+      "edit": "2025-07-23"
+    },
+    "w562939214": {
+      "url": "https://www.openstreetmap.org/way/562939214/history/3",
+      "edit": "2023-06-01"
+    },
+    "w562939215": {
+      "url": "https://www.openstreetmap.org/way/562939215/history/3",
+      "edit": "2023-06-01"
+    },
+    "w562939218": {
+      "url": "https://www.openstreetmap.org/way/562939218/history/6",
+      "edit": "2023-05-31"
+    },
+    "w562939219": {
+      "url": "https://www.openstreetmap.org/way/562939219/history/6",
+      "edit": "2023-05-31"
+    },
+    "w562940562": {
+      "url": "https://www.openstreetmap.org/way/562940562/history/4",
+      "edit": "2025-08-06"
+    },
+    "w562940563": {
+      "url": "https://www.openstreetmap.org/way/562940563/history/5",
+      "edit": "2025-07-23"
+    },
+    "w565179925": {
+      "url": "https://www.openstreetmap.org/way/565179925/history/2",
+      "edit": "2023-06-01"
+    },
+    "w565179926": {
+      "url": "https://www.openstreetmap.org/way/565179926/history/2",
+      "edit": "2023-06-01"
+    },
+    "w565179927": {
+      "url": "https://www.openstreetmap.org/way/565179927/history/2",
+      "edit": "2023-05-31"
+    },
+    "w565179929": {
+      "url": "https://www.openstreetmap.org/way/565179929/history/5",
+      "edit": "2025-11-22"
+    },
+    "w565179930": {
+      "url": "https://www.openstreetmap.org/way/565179930/history/5",
+      "edit": "2025-11-15"
+    },
+    "w565179931": {
+      "url": "https://www.openstreetmap.org/way/565179931/history/4",
+      "edit": "2025-07-23"
+    },
+    "w565179932": {
+      "url": "https://www.openstreetmap.org/way/565179932/history/4",
+      "edit": "2025-07-23"
+    },
+    "w565179933": {
+      "url": "https://www.openstreetmap.org/way/565179933/history/4",
+      "edit": "2025-07-23"
+    },
+    "w565179934": {
+      "url": "https://www.openstreetmap.org/way/565179934/history/5",
+      "edit": "2025-07-23"
+    },
+    "w565179936": {
+      "url": "https://www.openstreetmap.org/way/565179936/history/5",
+      "edit": "2025-11-10"
+    },
+    "w565179937": {
+      "url": "https://www.openstreetmap.org/way/565179937/history/4",
+      "edit": "2024-11-25"
+    },
+    "w565179938": {
+      "url": "https://www.openstreetmap.org/way/565179938/history/6",
+      "edit": "2025-11-10"
+    },
+    "w565179939": {
+      "url": "https://www.openstreetmap.org/way/565179939/history/4",
+      "edit": "2024-11-25"
+    },
+    "w565179940": {
+      "url": "https://www.openstreetmap.org/way/565179940/history/5",
+      "edit": "2025-11-10"
+    },
+    "w565179941": {
+      "url": "https://www.openstreetmap.org/way/565179941/history/6",
+      "edit": "2026-03-15"
+    },
+    "w566515060": {
+      "url": "https://www.openstreetmap.org/way/566515060/history/4",
+      "edit": "2025-09-11"
+    },
+    "w566846685": {
+      "url": "https://www.openstreetmap.org/way/566846685/history/5",
+      "edit": "2025-08-06"
+    },
+    "w566846686": {
+      "url": "https://www.openstreetmap.org/way/566846686/history/5",
+      "edit": "2025-08-06"
+    },
+    "w566846687": {
+      "url": "https://www.openstreetmap.org/way/566846687/history/5",
+      "edit": "2025-08-06"
+    },
+    "w566846689": {
+      "url": "https://www.openstreetmap.org/way/566846689/history/4",
+      "edit": "2025-08-06"
+    },
+    "w566846690": {
+      "url": "https://www.openstreetmap.org/way/566846690/history/4",
+      "edit": "2025-08-06"
+    },
+    "w566846691": {
+      "url": "https://www.openstreetmap.org/way/566846691/history/4",
+      "edit": "2025-08-06"
+    },
+    "w566846692": {
+      "url": "https://www.openstreetmap.org/way/566846692/history/5",
+      "edit": "2025-08-06"
+    },
+    "w566846693": {
+      "url": "https://www.openstreetmap.org/way/566846693/history/4",
+      "edit": "2025-08-06"
+    },
+    "w566846694": {
+      "url": "https://www.openstreetmap.org/way/566846694/history/4",
+      "edit": "2025-08-06"
+    },
+    "w566846695": {
+      "url": "https://www.openstreetmap.org/way/566846695/history/4",
+      "edit": "2025-08-06"
+    },
+    "w751220098": {
+      "url": "https://www.openstreetmap.org/way/751220098/history/4",
+      "edit": "2025-11-12"
+    },
+    "w751220099": {
+      "url": "https://www.openstreetmap.org/way/751220099/history/5",
+      "edit": "2025-11-12"
+    },
+    "w751220100": {
+      "url": "https://www.openstreetmap.org/way/751220100/history/4",
+      "edit": "2025-11-11"
+    },
+    "w751220887": {
+      "url": "https://www.openstreetmap.org/way/751220887/history/4",
+      "edit": "2025-11-12"
+    },
+    "w751220888": {
+      "url": "https://www.openstreetmap.org/way/751220888/history/4",
+      "edit": "2025-11-12"
+    }
+  },
+  "inputSHA256": {
+    "campus.osm": "787c89eb1dc08e82a1527bad611e6fcbd08f8ef01ad9ddb67f754db06fad30e0",
+    "gedtm.tif": "935fc80953ebfec81aa02567c1a56b4dd5a8724f9556199a6b6cc13156ea3c31",
+    "gedtm-uncertainty.tif": "25be630ce739b8473873b5d12dee86bce2c47e9b19829e97760db97855bece07",
+    "dem.tif": "fd6118e48029c4b974d9a020bd146e6da97ff524f096bcfc75bb052c2267f8bf",
+    "srtm.hgt.gz": "82904b364d0c94de800a3f47adc619f4e8dcde23b552976820a7271e09b6f860"
+  }
+}

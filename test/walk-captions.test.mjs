@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWalkCaptions} from '../src/walk-captions.mjs';
+import {resolveCampusZone} from '../src/campus-pack-proof.mjs';
+
+const zones=[
+ {id:'roads-campus',bounds:[-253,-144,381,144],displayName:'Campus access · approximate alignment'},
+ {id:'hall',bounds:[2,2,4,4],displayName:'Hall'}
+];
+const lane={x:1,z:1,supportId:'ground'},hall={x:3,z:3,supportId:'ground'};
+function rig(){
+ const world=[],zonesSeen=[];
+ const captions=createWalkCaptions(zones,(text,ms)=>world.push([text,ms]),text=>zonesSeen.push(text));
+ return {captions,world,zonesSeen};
+}
+
+test('G travel, settling, and Previous spot each announce only the chosen place',()=>{
+ const {captions:c,world,zonesSeen}=rig();
+ for(const [p,name] of [[lane,'Red Bricks'],[hall,'Hall entry'],[lane,'Previous spot']]){
+  c.arrive(p,name);c.sample(p);c.sample(p);
+ }
+ assert.deepEqual(world,[['Red Bricks',1900],['Hall entry',1900],['Previous spot',1900]]);
+ assert.deepEqual(zonesSeen,[null,null,null]);
+ assert.equal(resolveCampusZone(zones,1,1).id,'roads-campus','pack metadata stays intact');
+});
+
+test('actual room entry announces once, walking out clears it, coming back announces again',()=>{
+ const {captions:c,world,zonesSeen}=rig();
+ for(const p of [lane,hall,hall,lane,lane,hall,hall])c.sample(p);
+ assert.deepEqual(zonesSeen,['Hall',null,'Hall']);
+ assert.deepEqual(world,[]);
+});
+
+test('same X/Z on different supported floors has distinct captions, including after G',()=>{
+ for(const [from,to,expected] of [
+  ['citc-ground','citc-east-gallery',/CITC · Level 1/],
+  ['sc-tutorial-room','sc-tutorial-step-12',/Illustrative/],
+  ['east-se108-left','east-se108a',/Materials/],
+  ['arena.sky-field','arena.flight.1',/Game stair/]
+ ]){
+  const {captions:c,world,zonesSeen}=rig();
+  const p={...hall,supportId:from};
+  c.arrive(p,'Stop');c.sample(p);
+  p.supportId=to;c.sample(p);c.sample(p);
+  assert.deepEqual(world,[['Stop',1900]]);
+  assert.equal(zonesSeen.length,2);assert.equal(zonesSeen[0],null);assert.match(zonesSeen[1],expected);
+ }
+});
+
+test('T and Resume still announce the timeline without replaying a room name',()=>{
+ const {captions:c,world,zonesSeen}=rig();
+ c.arrive(hall,'Hall entry');c.era(true);c.sample(hall);c.era(false);c.era(false,2200);
+ assert.deepEqual(world,[['Hall entry',1900],['THE AFTERMATH',2000],['THE PRESENT',2000],['THE PRESENT',2200]]);
+ assert.deepEqual(zonesSeen,[null]);
+});

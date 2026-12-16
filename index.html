@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172420"><title>TAR UMT · The Campus After · V9 · Arena 2126</title></head><body>
+<div id="world"></div><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="zone-caption" aria-live="polite"></aside><aside id="help" aria-label="Game controls" hidden>
+  <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span></div>
+  <div class="touch-controls"><span>Left joystick: Walk</span><span>Drag: Look</span><span><b>Map</b> Campus guide</span><span><b>Shift</b> Switch era</span></div>
+</aside>
+<section id="entry"><div class="cover"><p class="eyebrow"><i></i> SETAPAK, KUALA LUMPUR <span>03°12′ N · 101°44′ E</span></p><h1>The Campus<br><em>After.</em></h1><p class="lead">One campus. A hundred monsoons.</p><p class="trial-note">TAR UMT  ·  Kuala Lumpur Main Campus</p><div class="entry-routes" aria-busy="true"><button id="enter" disabled>Enter Gate 1 <span aria-hidden="true">↗</span></button><button id="future" disabled>2126 · After the rain</button><button id="return-gate" hidden>Gate 1</button><button id="roof-start" disabled>Arena L6</button><button id="enter-gate1" disabled>Jalan Malinja</button><button id="enter-melati" disabled>Gate 3</button></div><p id="entry-help" role="status">Loading the offline campus…</p><div id="film-options"><button id="play-film" type="button" disabled>Play 20s film</button><label><input type="checkbox" id="film-4k"> 4K</label></div><button id="sky-mode" type="button" aria-pressed="false" hidden>Detailed clouds</button></div><small>AN INDEPENDENT INTERPRETATION · TAR UMT KL MAIN CAMPUS</small></section>
+<button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Shift</button><button id="low" aria-pressed="false">Crouch</button></div></section>
+<button id="campus-guide" type="button" aria-label="Open campus map" hidden>Map <span aria-hidden="true">▦</span></button>
+<dialog id="guide-dialog" aria-labelledby="guide-title">
+  <header><div><p class="guide-kicker">TAR UMT · SETAPAK</p><h2 id="guide-title">Campus guide</h2></div><form method="dialog"><button>Resume</button></form></header>
+  <div class="guide-regions"><button data-guide-region="west" type="button" hidden>West Campus</button><button data-guide-region="east" type="button" hidden>East Campus</button></div>
+  <svg id="guide-svg" viewBox="0 0 430 268" role="img" aria-label="Schematic campus map, with approximate in-game terrain contours. Gold marks your position."></svg>
+  <p class="guide-note">Gold arrow: you · N ↑ · Solid: roads · Dashed: walks · Faint lines: game terrain</p>
+  <ul id="guide-stops" aria-label="Landmarks"></ul>
+  <p class="guide-credits">Game terrain, not a survey. Relief: <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">Ho &amp; Hengl, GEDTM30</a> (CC BY 4.0, adapted). Alignment: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (ODbL).</p>
+</dialog>
+<button id="mute" aria-label="Mute audio" hidden>Sound on</button><button id="pause" aria-label="Pause experience" hidden>Pause</button><script type="module" src="/src/main.mjs"></script></body></html>

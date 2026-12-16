@@ -1,0 +1,23 @@
+{
+  "name": "tar-umt",
+  "version": "1.0.0",
+  "description": "Offline dual-timeline architectural walking experience, TAR UMT Kuala Lumpur",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "pack": "node scripts/pack.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.185.0",
+    "vite": "^7.1.12"
+  }
+}

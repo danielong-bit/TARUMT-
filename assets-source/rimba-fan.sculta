@@ -1,0 +1,8 @@
+# Sculta v0.4.7. Centered fan head, Z-up. The separate ceiling tube is game geometry.
+def blade(angle) = extrude2d([(0.14,-0.077),(0.61,-0.105),(1.07,-0.072),(1.14,0.006),(1.05,0.079),(0.62,0.124),(0.14,0.058)],-0.018,0.018) | rot(0,0,angle)
+hub = cyl(0.181,0.101,segs=16)
+arm_a = blade(0)
+arm_b = blade(72)
+arm_c = blade(144)
+arm_d = blade(216)
+arm_e = blade(288)

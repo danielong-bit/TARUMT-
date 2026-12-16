@@ -1,0 +1,56 @@
+import {gatePoint} from '../src/gate-alignment.mjs';
+import * as T from 'three';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildWorld,landmarks} from '../src/world.mjs';
+import {buildArena} from '../src/arena.mjs';
+import {framePose} from '../src/trailer-route.mjs';
+import {MELATI_PATH} from '../src/melati.mjs';
+import {openAt,bounds} from '../src/motion.mjs';
+function sceneModel(){
+ const colliders=[],scene=new T.Group(),present=new T.Group(),after=new T.Group(),g=new T.BoxGeometry();
+ const m=new T.MeshStandardMaterial();
+ const box=(x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o;};
+ const noop=()=>{};
+ const api={scene,present,after,box,mat:()=>m,canvasMat:()=>m,flat:noop,sign:noop,rng:()=>.43,block:(x,z,w,d,yaw)=>colliders.push({x,z,w,d,yaw})};
+ buildWorld(T,api);buildArena(T,api);return {scene,present,after,colliders};
+}
+test('real generated campus is continuous from Gate 1 to both Arena axes and within 25 m of all visible landmark centers',()=>{
+ const {colliders}=sceneModel();
+ assert.ok(colliders.length>145);
+ const start=gatePoint(-23,67).map(Math.round);assert.ok(openAt(...start,colliders));
+ const q=[start],seen=new Set([start.join(';')]);const candidate=(x,z)=>{const k=x+';'+z;if(seen.has(k))return;seen.add(k);if(openAt(x,z,colliders))q.push([x,z]);};
+ for(let i=0;i<q.length;i++){const [x,z]=q[i];candidate(x-2,z);candidate(x+2,z);candidate(x,z-2);candidate(x,z+2);}
+ assert.ok(q.length>12000);
+ for(const {name,p:[x,z]} of landmarks)assert.ok(q.some(([px,pz])=>Math.hypot(px-x,pz-z)<25),name+' not walkably approachable');
+ for(const [x,z] of [[0,39],[0,1],[0,-37],[25,0],[-26,0]])assert.ok(q.some(([a,b])=>Math.hypot(a-x,b-z)<2),'Arena path obstructed at '+x+','+z);
+ assert.ok(q.every(([x,z])=>x>bounds.left && x<bounds.right && z>bounds.near && z<bounds.far));
+});
+
+test('Gate 3 covered walking line connects to Arena without forcing clipping around buildings',()=>{
+ const {colliders}=sceneModel();
+ const mapXY=(x,y)=>[(x-725)*.34,(y-625)*.34];
+ const knots=[...MELATI_PATH.slice().reverse(),...[[171,538],[196,539],[230,559],[334,559],[351,557],[426,561],[517,557],[537,558],[616,555],[623,625]].map(q=>mapXY(...q)),[-27,0],[0,0],[0,38]];
+ for(let i=0;i+1<knots.length;i++){
+   const [x,z]=knots[i],[xx,zz]=knots[i+1],steps=Math.ceil(Math.hypot(xx-x,zz-z)/.14);
+   for(let j=0;j<=steps;j++){
+     const t=j/steps;assert.ok(openAt(x+(xx-x)*t,z+(zz-z)*t,colliders),'blocked route at segment '+i+' t='+t);
+   }
+ }
+});
+
+test('gate east vehicle lane retains a full walkable channel beside the parked compact',()=>{
+ const {colliders}=sceneModel();
+ for(const x of [-15.38,-15.15,-14.94]){
+   for(let z=46;z<=80;z+=.17)assert.ok(openAt(...gatePoint(x,z),colliders),'blocked '+x+','+z);
+ }
+ assert.equal(openAt(-13.46,46.5,colliders),false,'actual parked car should be solid');
+});
+
+test('every native trailer frame has an unobstructed eye position in the same playable world',()=>{
+ const {colliders}=sceneModel();
+ for(let i=0;i<160;i++){
+  const p=framePose(i/8);
+  assert.ok(openAt(p.x,p.z,colliders),'camera collides at '+(i/8)+' sec: '+p.x+','+p.z);
+ }
+});

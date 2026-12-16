@@ -1,0 +1,138 @@
+{
+ "walks": [
+  {
+   "id": "h-west-east",
+   "label": "CPUS · west footway → north tiled arcade → east spur",
+   "points": [
+    [
+     -174.84,
+     24.48
+    ],
+    [
+     -174.84,
+     31.26
+    ],
+    [
+     -140,
+     31.26
+    ],
+    [
+     -140,
+     24.82
+    ]
+   ]
+  },
+  {
+   "id": "h-east-west",
+   "label": "CPUS · east footway → south tiled arcade → west spur",
+   "points": [
+    [
+     -140,
+     24.82
+    ],
+    [
+     -140,
+     38.44
+    ],
+    [
+     -174.84,
+     38.44
+    ],
+    [
+     -174.84,
+     24.48
+    ]
+   ]
+  },
+  {
+   "id": "h-garden",
+   "label": "CPUS · south gallery → garden stepping stones → north gallery",
+   "points": [
+    [
+     -140,
+     38.44
+    ],
+    [
+     -156.68,
+     38.44
+    ],
+    [
+     -156.68,
+     31.26
+    ],
+    [
+     -174.84,
+     31.26
+    ]
+   ]
+  },
+  {
+   "id": "h-link",
+   "label": "CPUS · under western and eastern bridges, around the garden",
+   "points": [
+    [
+     -174.84,
+     31.26
+    ],
+    [
+     -170.5,
+     31.26
+    ],
+    [
+     -170.5,
+     38.44
+    ],
+    [
+     -144.34,
+     38.44
+    ],
+    [
+     -144.34,
+     31.26
+    ],
+    [
+     -140,
+     31.26
+    ]
+   ]
+  },
+  {
+   "id": "g-h-court",
+   "label": "Red Bricks south exit → CPUS covered passage → eastern footway",
+   "points": [
+    [
+     -185.78,
+     5.73
+    ],
+    [
+     -185.78,
+     7.47
+    ],
+    [
+     -175.1,
+     10.54
+    ],
+    [
+     -175.78,
+     24.48
+    ],
+    [
+     -174.84,
+     24.48
+    ],
+    [
+     -174.84,
+     38.44
+    ],
+    [
+     -140,
+     38.44
+    ],
+    [
+     -140,
+     24.82
+    ]
+   ]
+  }
+ ]
+}

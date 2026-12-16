@@ -1,0 +1,40 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {buildArena} from '../src/arena.mjs';
+import {SKY, SKY_ARRIVAL} from '../src/sports-plan.mjs';
+import {framePose} from '../src/trailer-route.mjs';
+import {guideArrivals} from '../src/guide-travel.mjs';
+import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
+import {sportsAt} from '../src/sports-state.mjs';
+const scene=new T.Group(),present=new T.Group(),after=new T.Group(),colliders=[],surfaces=[];
+const arena=buildArena(T,{scene,present,after,lite:false,block(x,z,w,d,yaw=0,range={}){colliders.push({x,z,w,d,yaw,...range});},support(q){surfaces.push(q);}});
+const field=createSupportField({surfaces}),mover=createVerticalMover({field,colliders});
+test('Arena rooftop architecture has height-limited collision and an open bend',()=>{
+ for(const [x,z] of [[0,-23.47],[28.5,0],[24,17.28]]){
+   assert.equal(mover.open(x,SKY.roof,z),false);
+   assert(colliders.some(q=>Math.abs(x-q.x)<q.w/2&&Math.abs(z-q.z)<q.d/2&&q.minY>=20.5));
+ }
+ const bend=guideArrivals({roof:SKY_ARRIVAL,v9:true}).find(n=>n.key==='track-bend');
+ const p={};assert(mover.place(p,{...bend,id:bend.supportId}));
+ assert.equal(sportsAt(p).sound.surface,'rubber-track');
+ assert.equal(p.y,SKY.roof);
+ for(let i=0;i<93;i++){
+   const f=framePose((183+i)/24);
+   assert.equal(f.cut,1);
+   const roof=field.at(f.x,f.z).find(s=>s.id.startsWith('arena.rim.'));
+   assert(roof&&mover.place(p,{x:f.x,z:f.z,id:roof.id}));
+   assert.equal(sportsAt(p).sound.surface,'rubber-track');
+   assert.equal(p.y,SKY.roof);
+ }
+});
+test('Street-facing signs and glass awning are generated, with no street-level seat batches',()=>{
+ const materials=new Set();
+ arena.traverse(o=>{if(o.material)materials.add(o.material.name)});
+ assert(materials.has('Arena / north elevation letters'));
+ assert(materials.has('Arena / cool laminated glass'));
+ assert(arena.getObjectByName('Arena / freestanding entrance letters'));
+ const stand=arena.userData.standDetail;
+ arena.userData.updateLighting(0,0,{x:0,y:0,z:0});assert(!stand.visible);
+ arena.userData.updateLighting(0,0,{x:10,y:SKY.roof,z:28});assert(stand.visible);
+});

@@ -1,0 +1,404 @@
+{
+ "walks": [
+  {
+   "id": "dtar-south",
+   "label": "DTAR · portico → right-hand doors → central runner → south exit",
+   "points": [
+    [
+     29,
+     -24.82
+    ],
+    [
+     36,
+     -24.82
+    ],
+    [
+     36,
+     -21.62
+    ],
+    [
+     42,
+     -21.62
+    ],
+    [
+     42,
+     -24.82
+    ],
+    [
+     59.97,
+     -24.82
+    ],
+    [
+     59.97,
+     -9.8
+    ]
+   ]
+  },
+  {
+   "id": "dtar-north",
+   "label": "DTAR · portico → left-hand doors → center cross aisle → north exit",
+   "points": [
+    [
+     29,
+     -24.82
+    ],
+    [
+     36,
+     -24.82
+    ],
+    [
+     36,
+     -28.02
+    ],
+    [
+     42,
+     -28.02
+    ],
+    [
+     42,
+     -24.82
+    ],
+    [
+     50.9,
+     -24.82
+    ],
+    [
+     50.9,
+     -36.25
+    ],
+    [
+     59.97,
+     -36.25
+    ],
+    [
+     59.97,
+     -40.1
+    ]
+   ]
+  },
+  {
+   "id": "dtar-back",
+   "label": "DTAR · through both foyer openings without entering seating",
+   "points": [
+    [
+     35,
+     -28.02
+    ],
+    [
+     41.1,
+     -28.02
+    ],
+    [
+     41.1,
+     -21.62
+    ],
+    [
+     35,
+     -21.62
+    ]
+   ]
+  },
+  {
+   "id": "g-east",
+   "label": "Red Bricks · north entrance → serving aisle → east garden path",
+   "points": [
+    [
+     -184.62,
+     -21.22
+    ],
+    [
+     -184.62,
+     -6.46
+    ],
+    [
+     -175.28,
+     -6.46
+    ]
+   ]
+  },
+  {
+   "id": "g-south",
+   "label": "Red Bricks · north entrance → bakery → counter → south opening",
+   "points": [
+    [
+     -185.78,
+     -21.22
+    ],
+    [
+     -185.78,
+     -15.75
+    ],
+    [
+     -187.07,
+     -15.75
+    ],
+    [
+     -187.07,
+     -4.98
+    ],
+    [
+     -185.78,
+     -4.98
+    ],
+    [
+     -185.78,
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "g-seats",
+   "label": "Red Bricks · back of seating → east-facing table aisle → north threshold",
+   "points": [
+    [
+     -180.78,
+     7.5
+    ],
+    [
+     -180.78,
+     4.71
+    ],
+    [
+     -180.78,
+     -17.26
+    ],
+    [
+     -185.5,
+     -17.26
+    ],
+    [
+     -185.5,
+     -20.18
+    ]
+   ]
+  },
+  {
+   "id": "c-through",
+   "label": "Block C · west canopy → teaching court → east canopy",
+   "points": [
+    [
+     -105.47,
+     -0.34
+    ],
+    [
+     -88.4,
+     -0.34
+    ],
+    [
+     -72.11,
+     -0.34
+    ]
+   ]
+  },
+  {
+   "id": "d-through",
+   "label": "Block D · west → shaded court → east",
+   "points": [
+    [
+     -130.22,
+     -39.78
+    ],
+    [
+     -114.58,
+     -39.78
+    ],
+    [
+     -100.86,
+     -39.78
+    ]
+   ]
+  },
+  {
+   "id": "c-transverse",
+   "label": "Block C · north–south open passage",
+   "points": [
+    [
+     -88.4,
+     -14.2
+    ],
+    [
+     -88.4,
+     -0.34
+    ],
+    [
+     -88.4,
+     13.29
+    ]
+   ]
+  },
+  {
+   "id": "d-transverse",
+   "label": "Block D · north–south open passage",
+   "points": [
+    [
+     -114.58,
+     -53.58
+    ],
+    [
+     -114.58,
+     -39.78
+    ],
+    [
+     -114.58,
+     -25.41
+    ]
+   ]
+  },
+  {
+   "id": "c002",
+   "label": "C002 · court → Building workshop → glazed side doors → axial passage",
+   "points": [
+    [
+     -73.33,
+     -0.34
+    ],
+    [
+     -80.55,
+     -0.34
+    ],
+    [
+     -80.55,
+     -8.68
+    ],
+    [
+     -77.39,
+     -8.68
+    ],
+    [
+     -88.4,
+     -8.68
+    ],
+    [
+     -88.4,
+     -14.21
+    ]
+   ]
+  },
+  {
+   "id": "c004",
+   "label": "C004 · court → Structural analysis → glazed side doors → axial passage",
+   "points": [
+    [
+     -103.47,
+     -0.34
+    ],
+    [
+     -96.25,
+     -0.34
+    ],
+    [
+     -96.25,
+     8
+    ],
+    [
+     -99.41,
+     8
+    ],
+    [
+     -88.4,
+     8
+    ],
+    [
+     -88.4,
+     13.53
+    ]
+   ]
+  },
+  {
+   "id": "c005",
+   "label": "C005 · court → Building services → glazed side doors → axial passage",
+   "points": [
+    [
+     -73.33,
+     -0.34
+    ],
+    [
+     -80.55,
+     -0.34
+    ],
+    [
+     -80.55,
+     8
+    ],
+    [
+     -77.39,
+     8
+    ],
+    [
+     -88.4,
+     8
+    ],
+    [
+     -88.4,
+     13.53
+    ]
+   ]
+  },
+  {
+   "id": "dk-representative",
+   "label": "DK2 · entrance → representative teaching room aisle → opposite portico",
+   "points": [
+    [
+     -157.48,
+     -22.44
+    ],
+    [
+     -157.48,
+     -27.1846
+    ],
+    [
+     -163.64,
+     -27.1846
+    ],
+    [
+     -157.48,
+     -27.1846
+    ],
+    [
+     -157.48,
+     -32.74
+    ]
+   ]
+  },
+  {
+   "id": "g-to-dk",
+   "label": "Red Bricks east → footway west of DK1 → DK2 teaching room",
+   "points": [
+    [
+     -184.62,
+     -6.46
+    ],
+    [
+     -169.92,
+     -6.46
+    ],
+    [
+     -169.92,
+     -22.44
+    ],
+    [
+     -157.48,
+     -22.44
+    ],
+    [
+     -157.48,
+     -27.1846
+    ]
+   ]
+  },
+  {
+   "id": "dk-axis",
+   "label": "DK north ↔ south court through open space between all eight diagram blocks",
+   "points": [
+    [
+     -151.88,
+     -68
+    ],
+    [
+     -151.88,
+     -6.62
+    ]
+   ]
+  }
+ ]
+}

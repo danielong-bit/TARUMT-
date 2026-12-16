@@ -1,0 +1,33 @@
+# West Campus · public reconstruction
+
+**V7 update:** The graded game now includes [D108 upstairs](D108-V7.md), a [representative DK 2](DK2-V7.md), and a separate [DK 6 based on 2023 photographs](DK6-V7.md). These are game spaces, not information about current real-world access.
+
+This is an original interpretation for a first-person game, **not a measured campus model**. The supplied July 2026 Kuala Lumpur campus diagram fixes names and broad positions. Public views inform color, material and the visual signature of each room. Clearances, dimensions, compass direction of individual doors, lab order and the number of seats are adapted to the player's scale. The second timeline is fictional. No photographic material, web viewer or remote asset is embedded.
+
+## What to look for
+
+| Place | What is supported by images | Limits |
+| --- | --- | --- |
+| DTAR / Block T | Four pale columns, inset brick panels, paired open timber doors with a plaque between them. Inside: burgundy chairs, timber floor, acoustic triangles, proscenium, red curtains and side screens. | Ground and side aisles only. The stage is a raised solid. The 2024 event arrangement is not presented as a permanent seating plan. |
+| The Red Bricks / Block G | Stacked entrance lettering; yellow and blue chairs; broad pastel ceiling bands, fans and tile strips; metal rails and glazed counter; wood-lined bakery display; bamboo edge. | Vendor labels describe a photographed period, not current availability. Food preparation areas are closed. This is **not** Yum Yum at Block L. |
+| Block C | Brick end elevation, white open gallery, narrow high ground windows, outdoor condensers, stepped brows and round linked study tables. | Exterior and room contents are based on separate sources. Relative room order and connecting passages are inferred. |
+| C002, Building Workshop | Rough concrete, open shelf frames and pallet, construction samples in low pockets, wheelbarrow and whiteboard. | Playable ground floor. No functioning equipment. |
+| C004, Structural Analysis | Pale tile, double-shelf timber benches, round wooden stools and a metallic teaching frame. | Playable ground floor. The props are visual, not a physical test simulator. |
+| C005, Building Services | Checkerboard tiles, pale green surfaces, high horizontal windows and tabletop demonstrators. | Playable ground floor. No operating controls. |
+| Block D | Parallel teaching wings and centered connector from the diagram. | The court, upper gallery and two BIM studio rooms are playable. The facade, stair placement and room order are approximate. |
+| DK 1–8 | The diagram gives the order of all eight rooms. A DK 2 exterior view shows brick, blue piers and fascia, high dark windows and a sheltered side entry. Official 2017 and 2023 records support the coloured rows, lectern and blue wall pattern for DK 6. | DK 2 uses a **representative interior** based on an unnumbered panorama. DK 6 is a **2023 interpretation** with a compressed bank of seats. The six other halls are exterior-only. |
+
+## References for review
+
+- User-supplied **KLCampusMap.pdf**, Kuala Lumpur Main Campus, PDF dated 27 July 2026. Coordinates use the existing 1900-wide diagram frame, not geodesic metres. Rows in the paired lecture quadrangles read north to south **6/7, 5/8, 2/3, 1/4**. South wall depths near DK 1–4 protect the existing covered walk and Gate 3 connection.
+- [University virtual tour: Main Hall](https://www.tarc.edu.my/kl/virtual-tour/university-college-hall/) shows an older name on the porch; the current designation comes from the diagram and [2024 hall photograph](https://www.tarc.edu.my/files/tarc/6A06A907-5615-4F31-BF32-0FC04B3C6375.jpg). See also the [threshold and relief detail](https://www.tarc.edu.my/files/tarc/71FAF2B2-555E-4B37-A435-C8C5599A626A.jpg).
+- [Department of Student Affairs: Food & Beverage](https://www.tarc.edu.my/dsa/food-and-beverage/) groups these under The Red Bricks Cafeteria: [entry](https://www.tarc.edu.my/files/dsa/85E6AB1D-E151-444B-A06F-6F46C999A4E5.jpg), [serving run](https://www.tarc.edu.my/files/dsa/EDB6A412-AA8B-431C-81CD-EE297A973603.jpeg), [tables and ceiling](https://www.tarc.edu.my/files/dsa/4EC78F95-0943-499A-BB0D-992F5FFD5F03.jpeg), [bakery](https://www.tarc.edu.my/files/dsa/765CF300-ACC6-4982-91B6-0487C6C27C92.jpeg).
+- [University virtual tour: Red Bricks](https://www.tarc.edu.my/kl/virtual-tour/the-red-bricks-cafeteria-canteen-1/) includes an earlier arrangement. Its connected public panoramas show [the DK 2 side](https://www.google.com/maps/@3.2160249,101.7259879,0a,97.3y,0.74h,88.53t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDE8OvmPQ!2e10?source=apiv3), [study tables](https://www.google.com/maps/@3.2164778,101.7261908,0a,97.3y,256.85h,89.46t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDE8OvmUw!2e10?source=apiv3) and [the C courtyard vicinity](https://www.google.com/maps/@3.2160799,101.7266394,0a,97.3y,1.74h,97.18t/data=!3m4!1e1!3m2!1sCIHM0ogKEICAgIDE8OvmswE!2e10?source=apiv3).
+- [School of Architecture, Faculty of Built Environment: Facilities & Resources](https://sites.google.com/tarc.edu.my/tarumt-iaexternalexaminervisit/facilities-resources). Consult the university's linked 360° images under **Building Workshop (C002)**, **Structural Analysis Laboratory (C004)**, **Building Services Laboratory (C005)** and the unnumbered **Lecture Halls**. The BIM centre photographs are context for D108 only.
+
+## Verification and scope
+
+Run `node --test test/teaching-courts.test.mjs` in the integrated project. `test/teaching-walks.json` registers axial, room, side-exit and linked walks. Each segment is sampled at no more than 9.7 cm in both directions with the same clearance and swept movement routine as the player. The tests also check intentionally solid objects, identical physical placement across both quality modes, nondegenerate geometry, correct lecture-room ordering and limited geometry counts. The world-only unit harness excludes runtime tree trunks; the complete browser run must still validate the same walks against the final populated scene.
+
+`test/teaching-eyes.json` contains reproducible camera positions for **render review**, not navigation. The QA build places a camera at an unobstructed point for each view. These are not proof of walking; the path fixtures are separate. For the clearest views use **hall-approach**, **hall-seating**, **g-entrance**, **c-front**, **c002-room**, **c004-room**, **c005-room**, **dk-front** and **dk-seat**. Camera yaw and pitch are radians; vertical field of view is degrees. Those QA cameras are not public controls. The public Map instead offers floor-checked arrivals at D108 and both playable lecture rooms when their floors are loaded.
+

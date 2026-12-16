@@ -1,0 +1,9 @@
+# TAR UMT KL V7 | Terrain source and use
+
+The uploaded July 2026 Kuala Lumpur campus plan establishes the intended building/route relationships, but is a diagram, not a survey. Public university panorama photos and event references establish visible stair direction, number of flights where discernible, and what a named place actually is. Building/interior floors are level modeling pads; steps and landings use explicitly modeled geometry and collision, not coarse elevation pixels.
+
+- Terrain relief adapted from [Ho & Hengl, GEDTM30 v1.2 (2025)](https://doi.org/10.5069/G9BV7DT1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Grid sampled, warped to the game plan, smoothed, and scaled. Recorded data source uses EGM2008 height. Gate 1 gatehouse is the zero for game relief. Raw nearby elevation pixels do not specify surveyed heights, drains or steps. Copernicus GLO-30 and SRTM products are comparisons, not street-level surveys.
+- Plan registration: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. 62 controls in 49 groups. Holdout median discrepancy ~7.5 m and p90 ~11.8 m in the geographic frame. That measures registration, not the absolute accuracy of the source, and is not a guarantee about any entrance.
+- [Official campus virtual tour](https://www.tarc.edu.my/kl/virtual-tour/). The links support representative campus identity or public architecture, not official directions.
+- Large landscape pattern: the central spine rises north/east of the Gate 1 approach; the east gate and southern neighborhood descend. A game scale factor around 0.52 and modeled site grades compress the visual scene. Continue to treat every mapped dimension and elevation as approximate.
+- Real-world access rules still apply. Gameplay may enable representative paths/landing choices that are not verified official public access routes. No private room layout reconstructed from unevidenced plans.

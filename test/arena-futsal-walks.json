@@ -1,0 +1,164 @@
+{
+ "walks": [
+  {
+   "id": "arena-east-promenade",
+   "label": "West verge from DTAR to the Gate 6 approach",
+   "points": [
+    [
+     32.45,
+     -5.3
+    ],
+    [
+     31.64,
+     5.18
+    ],
+    [
+     31.64,
+     29.06
+    ],
+    [
+     31.81,
+     34.65
+    ]
+   ]
+  },
+  {
+   "id": "arena-court-gap",
+   "label": "Dry passage between the two mapped hardcourt slabs",
+   "points": [
+    [
+     31.64,
+     27.82
+    ],
+    [
+     45.88,
+     27.82
+    ],
+    [
+     45.88,
+     -1.1
+    ],
+    [
+     45.88,
+     -5.3
+    ]
+   ]
+  },
+  {
+   "id": "arena-court-north",
+   "label": "North walk from west verge to the bypass",
+   "points": [
+    [
+     32.1,
+     -1.01
+    ],
+    [
+     63.55,
+     -1.01
+    ],
+    [
+     64.86,
+     3.55
+    ]
+   ]
+  },
+  {
+   "id": "arena-court-south",
+   "label": "Southern end to east court-side strip",
+   "points": [
+    [
+     31.64,
+     27.82
+    ],
+    [
+     62.06,
+     27.82
+    ],
+    [
+     62.06,
+     2.95
+    ]
+   ]
+  },
+  {
+   "id": "arena-court-entry",
+   "label": "Connected from the Arena eastern gap into the public side aisle",
+   "points": [
+    [
+     30.52,
+     19.44
+    ],
+    [
+     31.64,
+     19.44
+    ],
+    [
+     31.64,
+     23.8
+    ],
+    [
+     45.88,
+     23.8
+    ]
+   ]
+  },
+  {
+   "id": "arena-futsal-through",
+   "label": "Under cover, crossing the former centre net line",
+   "points": [
+    [
+     49.17,
+     -1.01
+    ],
+    [
+     49.17,
+     13.26
+    ],
+    [
+     57.61,
+     13.26
+    ],
+    [
+     57.61,
+     27.82
+    ]
+   ]
+  },
+  {
+   "id": "arena-futsal-cross",
+   "label": "Open side to the bypass",
+   "points": [
+    [
+     45.88,
+     16
+    ],
+    [
+     62.06,
+     16
+    ]
+   ]
+  }
+ ],
+ "blocked": [
+  [
+   39.44,
+   12.58
+  ],
+  [
+   53.38,
+   3.16
+  ],
+  [
+   53.38,
+   23.36
+  ],
+  [
+   46.6,
+   7.68
+  ],
+  [
+   60.16,
+   18.84
+  ]
+ ]
+}

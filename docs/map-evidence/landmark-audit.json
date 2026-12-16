@@ -1,0 +1,1006 @@
+{
+  "credit": "OSM-derived control data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/. Relief and model-spread values derived from GEDTM30 v1.2, Ho & Hengl (2025), https://doi.org/10.5069/G9BV7DT1, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Altered: registration, filtering, resampling and unit conversion. No endorsement.",
+  "landmarks": [
+    {
+      "name": "Gate 1",
+      "code": "Gate1",
+      "diagramPx": [
+        671.0,
+        793.0
+      ],
+      "v6MarkerXZ": [
+        -18.36,
+        57.12
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "The diagram marker is south of the modeled gatehouse; use the actual gatehouse as zero. The university panorama is on the street, not a survey of the gate.",
+      "nearbyBase": {
+        "terrainM": 80.6,
+        "macroY": 0.04,
+        "ensembleSpreadM": 0.8,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 23.7,
+      "sourceFootprintXZ": [
+        -25.25,
+        46.67
+      ],
+      "groupHeldOutErrorM": 18.4
+    },
+    {
+      "name": "South courts",
+      "code": "South",
+      "diagramPx": [
+        566.0,
+        826.0
+      ],
+      "v6MarkerXZ": [
+        -54.06,
+        68.34
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "Composite marker, not a single court. Two basketball and two volleyball shapes in the southwest cluster. OSM 3x3 name is stale; favor July plan.",
+      "nearbyBase": {
+        "terrainM": 78.2,
+        "macroY": -1.21,
+        "ensembleSpreadM": 1.0,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 9.7,
+      "sourceFootprintXZ": [
+        -53.37,
+        63.25
+      ],
+      "groupHeldOutErrorM": 10.4
+    },
+    {
+      "name": "Bus Stops 1–5",
+      "code": "Bus1_5",
+      "diagramPx": [
+        497.0,
+        862.0
+      ],
+      "v6MarkerXZ": [
+        -77.52,
+        80.58
+      ],
+      "evidence": "diagram-or-neighborhood",
+      "locationNote": "The official strip west of the courts shows five bays. No separate five OSM bus labels validate individual positions.",
+      "nearbyBase": {
+        "terrainM": 75.9,
+        "macroY": -2.37,
+        "ensembleSpreadM": 1.6,
+        "support": "interpolated"
+      }
+    },
+    {
+      "name": "TAR UMT Arena",
+      "code": "Arena",
+      "diagramPx": [
+        725.0,
+        625.0
+      ],
+      "v6MarkerXZ": [
+        0.0,
+        0.0
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Use soccer pitch center rather than the asymmetric whole building, which includes a southeast wing. The 30 m grid predates the Arena.",
+      "nearbyBase": {
+        "terrainM": 82.0,
+        "macroY": 0.77,
+        "ensembleSpreadM": 1.7,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 8.4,
+      "sourceFootprintXZ": [
+        -2.82,
+        -3.42
+      ],
+      "groupHeldOutErrorM": 8.6
+    },
+    {
+      "name": "Pickleball & Futsal",
+      "code": "Pickle_Futsal",
+      "diagramPx": [
+        865.0,
+        662.0
+      ],
+      "v6MarkerXZ": [
+        47.6,
+        12.58
+      ],
+      "evidence": "diagram-or-neighborhood",
+      "locationNote": "East of Arena on diagram; OSM footprint of Arena extends over much of this area. The diagram shows a bank of pickleball courts; V6 one generic net is not a faithful count.",
+      "nearbyBase": {
+        "terrainM": 89.1,
+        "macroY": 4.48,
+        "ensembleSpreadM": 3.5,
+        "support": "interpolated"
+      }
+    },
+    {
+      "name": "Bus Stop LRT Wangsa Maju",
+      "code": "Wangsa",
+      "diagramPx": [
+        815.0,
+        746.0
+      ],
+      "v6MarkerXZ": [
+        30.6,
+        41.14
+      ],
+      "evidence": "diagram-or-neighborhood",
+      "locationNote": "Campus-side boarding area. Do not use the public roadside TAR UMT Main Gate bus stop or the distant LRT station as a substitute.",
+      "nearbyBase": {
+        "terrainM": 81.5,
+        "macroY": 0.53,
+        "ensembleSpreadM": 1.7,
+        "support": "interpolated"
+      }
+    },
+    {
+      "name": "DTAR · Block T",
+      "code": "DTAR",
+      "diagramPx": [
+        874.0,
+        552.0
+      ],
+      "v6MarkerXZ": [
+        50.66,
+        -24.82
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Hall centroid is NE of pitch. Its west-facing camera is not the footprint center; all terrain samples here may retain upslope/roof bias.",
+      "nearbyBase": {
+        "terrainM": 94.0,
+        "macroY": 7.02,
+        "ensembleSpreadM": 3.5,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 4.1,
+      "sourceFootprintXZ": [
+        48.61,
+        -24.21
+      ],
+      "groupHeldOutErrorM": 4.2
+    },
+    {
+      "name": "Yum Yum · Block L",
+      "code": "L",
+      "diagramPx": [
+        568.0,
+        616.0
+      ],
+      "v6MarkerXZ": [
+        -53.38,
+        -3.06
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Use asymmetric footprint and junctions in block-l.json. L crossing near southern third, not midpoint; 2015 garden panorama by G is not the modern cafeteria.",
+      "nearbyBase": {
+        "terrainM": 78.9,
+        "macroY": -0.81,
+        "ensembleSpreadM": 0.8,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 6.3,
+      "sourceFootprintXZ": [
+        -50.28,
+        -2.05
+      ],
+      "groupHeldOutErrorM": 6.5
+    },
+    {
+      "name": "Block C",
+      "code": "C",
+      "diagramPx": [
+        464.0,
+        624.0
+      ],
+      "v6MarkerXZ": [
+        -88.74,
+        -0.34
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "H-shaped footprint. The west/east entries and three teaching rooms are not surveyed by raster data.",
+      "nearbyBase": {
+        "terrainM": 77.2,
+        "macroY": -1.69,
+        "ensembleSpreadM": 1.0,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 10.9,
+      "sourceFootprintXZ": [
+        -91.02,
+        4.93
+      ],
+      "groupHeldOutErrorM": 11.5
+    },
+    {
+      "name": "The Rimba",
+      "code": "Rimba",
+      "diagramPx": [
+        396.0,
+        659.0
+      ],
+      "v6MarkerXZ": [
+        -111.86,
+        11.56
+      ],
+      "evidence": "diagram-or-neighborhood",
+      "locationNote": "Named on the supplied map between C and B. OSM paths corroborate network but not pavilion or seating geometry.",
+      "nearbyBase": {
+        "terrainM": 78.0,
+        "macroY": -1.29,
+        "ensembleSpreadM": 1.4,
+        "support": "interpolated"
+      }
+    },
+    {
+      "name": "Block B",
+      "code": "B",
+      "diagramPx": [
+        396.0,
+        716.0
+      ],
+      "v6MarkerXZ": [
+        -111.86,
+        30.94
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "South of Rimba and north of A. The named 2015 panorama is offset from the footprint.",
+      "nearbyBase": {
+        "terrainM": 76.1,
+        "macroY": -2.29,
+        "ensembleSpreadM": 0.9,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 9.5,
+      "sourceFootprintXZ": [
+        -116.19,
+        33.27
+      ],
+      "groupHeldOutErrorM": 9.4
+    },
+    {
+      "name": "Block A",
+      "code": "A",
+      "diagramPx": [
+        376.0,
+        757.0
+      ],
+      "v6MarkerXZ": [
+        -118.66,
+        44.88
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Diagram places A west of B; OSM centroids are nearly aligned east/west. Preserve the southward ordering.",
+      "nearbyBase": {
+        "terrainM": 74.8,
+        "macroY": -2.98,
+        "ensembleSpreadM": 0.9,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 7.1,
+      "sourceFootprintXZ": [
+        -115.13,
+        46.03
+      ],
+      "groupHeldOutErrorM": 7.6
+    },
+    {
+      "name": "Block H · CPUS",
+      "code": "H",
+      "diagramPx": [
+        263.0,
+        723.0
+      ],
+      "v6MarkerXZ": [
+        -157.08,
+        33.32
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "The 2015 courtyard around CPUS is corroborative, not the modern Yum Yum.",
+      "nearbyBase": {
+        "terrainM": 76.9,
+        "macroY": -1.87,
+        "ensembleSpreadM": 3.8,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 5.6,
+      "sourceFootprintXZ": [
+        -154.23,
+        33.96
+      ],
+      "groupHeldOutErrorM": 6.7
+    },
+    {
+      "name": "Red Bricks · Block G",
+      "code": "G",
+      "diagramPx": [
+        182.0,
+        606.0
+      ],
+      "v6MarkerXZ": [
+        -184.62,
+        -6.46
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "The garden south of Red Bricks is lower in GEDTM30 and SRTM. Use photo evidence for discrete steps, not the raster.",
+      "nearbyBase": {
+        "terrainM": 78.3,
+        "macroY": -1.16,
+        "ensembleSpreadM": 1.6,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 3.0,
+      "sourceFootprintXZ": [
+        -183.56,
+        -5.31
+      ],
+      "groupHeldOutErrorM": 3.1
+    },
+    {
+      "name": "DK 1–8",
+      "code": "DK18",
+      "diagramPx": [
+        278.0,
+        518.0
+      ],
+      "v6MarkerXZ": [
+        -151.98,
+        -36.38
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Eight separately mapped DK rooms; marker falls between them. OSM places DK1/4 south, DK6/7 north, consistent with the diagram.",
+      "nearbyBase": {
+        "terrainM": 80.1,
+        "macroY": -0.19,
+        "ensembleSpreadM": 1.3,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 3.4,
+      "sourceFootprintXZ": [
+        -153.63,
+        -35.82
+      ]
+    },
+    {
+      "name": "DK A",
+      "code": "DKA",
+      "diagramPx": [
+        477.0,
+        513.0
+      ],
+      "v6MarkerXZ": [
+        -84.32,
+        -38.08
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "West of M and north of C. Entrance and threshold unverified.",
+      "nearbyBase": {
+        "terrainM": 80.4,
+        "macroY": -0.02,
+        "ensembleSpreadM": 0.5,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 8.0,
+      "sourceFootprintXZ": [
+        -81.15,
+        -40.75
+      ],
+      "groupHeldOutErrorM": 7.1
+    },
+    {
+      "name": "Block D",
+      "code": "D",
+      "diagramPx": [
+        385.0,
+        510.0
+      ],
+      "v6MarkerXZ": [
+        -115.6,
+        -39.1
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "North of Rimba. Use lecture/interior references for short steps.",
+      "nearbyBase": {
+        "terrainM": 79.2,
+        "macroY": -0.64,
+        "ensembleSpreadM": 0.6,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 2.1,
+      "sourceFootprintXZ": [
+        -115.81,
+        -38.02
+      ],
+      "groupHeldOutErrorM": 4.2
+    },
+    {
+      "name": "Block M",
+      "code": "M",
+      "diagramPx": [
+        566.0,
+        496.0
+      ],
+      "v6MarkerXZ": [
+        -54.06,
+        -43.86
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Above L on plan. East/west offset schematic; walk connects the L northwest corner to M.",
+      "nearbyBase": {
+        "terrainM": 83.5,
+        "macroY": 1.56,
+        "ensembleSpreadM": 0.7,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 5.5,
+      "sourceFootprintXZ": [
+        -51.3,
+        -44.48
+      ],
+      "groupHeldOutErrorM": 6.2
+    },
+    {
+      "name": "Library",
+      "code": "Library",
+      "diagramPx": [
+        568.0,
+        413.0
+      ],
+      "v6MarkerXZ": [
+        -53.38,
+        -72.08
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "The campus panorama is east of the footprint. The plan places Sunnydae on the east. Ground grade is not the final slab.",
+      "nearbyBase": {
+        "terrainM": 88.1,
+        "macroY": 3.96,
+        "ensembleSpreadM": 0.9,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 12.7,
+      "sourceFootprintXZ": [
+        -47.23,
+        -74.39
+      ],
+      "groupHeldOutErrorM": 13.2
+    },
+    {
+      "name": "Bangunan Tun Tan Siew Sin",
+      "code": "TunTan",
+      "diagramPx": [
+        285.0,
+        850.0
+      ],
+      "v6MarkerXZ": [
+        -149.6,
+        76.5
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "The university panorama and OSM agree closely; six OSM storeys are not a measured storey height.",
+      "nearbyBase": {
+        "terrainM": 71.6,
+        "macroY": -4.6,
+        "ensembleSpreadM": 3.8,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 7.8,
+      "sourceFootprintXZ": [
+        -145.71,
+        75.34
+      ],
+      "groupHeldOutErrorM": 8.7
+    },
+    {
+      "name": "CITC · FM Café",
+      "code": "CITC",
+      "diagramPx": [
+        361.0,
+        986.0
+      ],
+      "v6MarkerXZ": [
+        -123.76,
+        122.74
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Map pin is on the cyber centre, not the separate FM Café label. Gate 2 is southeast.",
+      "nearbyBase": {
+        "terrainM": 71.8,
+        "macroY": -4.54,
+        "ensembleSpreadM": 1.7,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 8.1,
+      "sourceFootprintXZ": [
+        -121.19,
+        126.18
+      ],
+      "groupHeldOutErrorM": 9.5
+    },
+    {
+      "name": "Club House",
+      "code": "Club",
+      "diagramPx": [
+        935.0,
+        407.0
+      ],
+      "v6MarkerXZ": [
+        71.4,
+        -74.12
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "Largest control miss: diagram combines a horizontal gym wing and L-shaped Club House. OSM labels the eastern component Club House. Do not infer a displaced whole complex.",
+      "nearbyBase": {
+        "terrainM": 89.3,
+        "macroY": 4.57,
+        "ensembleSpreadM": 1.1,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 23.3,
+      "sourceFootprintXZ": [
+        82.7,
+        -78.27
+      ],
+      "groupHeldOutErrorM": 23.9
+    },
+    {
+      "name": "Swimming Pool",
+      "code": "Pool",
+      "diagramPx": [
+        933.0,
+        348.0
+      ],
+      "v6MarkerXZ": [
+        70.72,
+        -94.18
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Marker corresponds to the large pool. There is a second small basin southwest of it.",
+      "nearbyBase": {
+        "terrainM": 88.8,
+        "macroY": 4.34,
+        "ensembleSpreadM": 0.9,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 9.3,
+      "sourceFootprintXZ": [
+        66.06,
+        -95.48
+      ],
+      "groupHeldOutErrorM": 9.7
+    },
+    {
+      "name": "Sports Complex · UA",
+      "code": "Sports",
+      "diagramPx": [
+        943.0,
+        281.0
+      ],
+      "v6MarkerXZ": [
+        74.12,
+        -116.96
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Large L-shaped footprint, official camera to the west. Avoid treating photo pin as center.",
+      "nearbyBase": {
+        "terrainM": 89.5,
+        "macroY": 4.7,
+        "ensembleSpreadM": 1.3,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 9.2,
+      "sourceFootprintXZ": [
+        76.96,
+        -120.87
+      ],
+      "groupHeldOutErrorM": 11.0
+    },
+    {
+      "name": "Fern House",
+      "code": "Fern",
+      "diagramPx": [
+        1061.0,
+        315.0
+      ],
+      "v6MarkerXZ": [
+        114.24,
+        -105.4
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "Slope and canopy uncertainty elevated. OSM uses one bent outline; size is not a greenhouse floor survey.",
+      "nearbyBase": {
+        "terrainM": 99.4,
+        "macroY": 9.85,
+        "ensembleSpreadM": 5.1,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 3.0,
+      "sourceFootprintXZ": [
+        113.63,
+        -106.88
+      ],
+      "groupHeldOutErrorM": 3.2
+    },
+    {
+      "name": "TAR UMT Hostel",
+      "code": "Hostel",
+      "diagramPx": [
+        1479.0,
+        246.0
+      ],
+      "v6MarkerXZ": [
+        256.36,
+        -128.86
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "The map title and marker are at the northern office/canteen. Ten other block silhouettes are independent checks, not public interiors.",
+      "nearbyBase": {
+        "terrainM": 84.9,
+        "macroY": 2.3,
+        "ensembleSpreadM": 2.7,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 12.5,
+      "sourceFootprintXZ": [
+        250.06,
+        -127.39
+      ],
+      "groupHeldOutErrorM": 13.9
+    },
+    {
+      "name": "Casuarina Café · SC",
+      "code": "SC",
+      "diagramPx": [
+        1563.1,
+        482.15
+      ],
+      "v6MarkerXZ": [
+        284.954,
+        -48.569
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "Casuarina is on SC north of SA. Terrain trends higher than the south gate.",
+      "nearbyBase": {
+        "terrainM": 75.6,
+        "macroY": -2.54,
+        "ensembleSpreadM": 1.2,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 4.5,
+      "sourceFootprintXZ": [
+        285.46,
+        -46.2
+      ],
+      "groupHeldOutErrorM": 4.9
+    },
+    {
+      "name": "SE004 · Architecture Gallery",
+      "code": "SE",
+      "diagramPx": [
+        1684.0,
+        512.0
+      ],
+      "v6MarkerXZ": [
+        326.06,
+        -38.42
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "SE004 marker is in the west part of SE, not its midpoint. Footprint verifies building only, not gallery room number or doorway.",
+      "nearbyBase": {
+        "terrainM": 72.7,
+        "macroY": -4.06,
+        "ensembleSpreadM": 1.6,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 26.5,
+      "sourceFootprintXZ": [
+        339.68,
+        -39.93
+      ],
+      "groupHeldOutErrorM": 9.0
+    },
+    {
+      "name": "FAFB · SA",
+      "code": "SA",
+      "diagramPx": [
+        1614.0,
+        602.2
+      ],
+      "v6MarkerXZ": [
+        302.26,
+        -7.752
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "The East gate camera is not SA. CPE direction target is close to the SA footprint on East Campus.",
+      "nearbyBase": {
+        "terrainM": 69.4,
+        "macroY": -5.74,
+        "ensembleSpreadM": 1.7,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 4.8,
+      "sourceFootprintXZ": [
+        304.65,
+        -7.1
+      ],
+      "groupHeldOutErrorM": 5.0
+    },
+    {
+      "name": "VTAR Institute",
+      "code": "VTAR",
+      "diagramPx": [
+        1289.5,
+        789.0
+      ],
+      "v6MarkerXZ": [
+        191.93,
+        55.76
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "A separate institution along the south road. Exterior identity only.",
+      "nearbyBase": {
+        "terrainM": 70.2,
+        "macroY": -5.35,
+        "ensembleSpreadM": 2.5,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 7.4,
+      "sourceFootprintXZ": [
+        188.17,
+        56.35
+      ],
+      "groupHeldOutErrorM": 8.1
+    },
+    {
+      "name": "Gate 7",
+      "code": "Gate7",
+      "diagramPx": [
+        1374.0,
+        808.0
+      ],
+      "v6MarkerXZ": [
+        220.66,
+        62.22
+      ],
+      "evidence": "approximate-site",
+      "locationNote": "The East Campus tour camera is near this arrival, not inside the SA–SG cluster.",
+      "nearbyBase": {
+        "terrainM": 65.5,
+        "macroY": -7.78,
+        "ensembleSpreadM": 1.8,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 5.2,
+      "sourceFootprintXZ": [
+        223.03,
+        60.89
+      ],
+      "groupHeldOutErrorM": 5.8
+    },
+    {
+      "name": "East Campus",
+      "code": "East",
+      "diagramPx": [
+        1607.0,
+        559.0
+      ],
+      "v6MarkerXZ": [
+        299.88,
+        -22.44
+      ],
+      "evidence": "diagram-or-neighborhood",
+      "locationNote": "Regional marker over the shared court. No single building center is appropriate.",
+      "nearbyBase": {
+        "terrainM": 71.1,
+        "macroY": -4.9,
+        "ensembleSpreadM": 1.4,
+        "support": "interpolated"
+      }
+    },
+    {
+      "name": "Gate 3 · Red Bricks",
+      "code": "Gate3",
+      "diagramPx": [
+        98,
+        554
+      ],
+      "v6MarkerXZ": [
+        -213.18,
+        -24.14
+      ],
+      "evidence": "mapped-footprint",
+      "locationNote": "West of G, not the same entrance as Gate 1. The approach runs northwest.",
+      "nearbyBase": {
+        "terrainM": 73.3,
+        "macroY": -3.72,
+        "ensembleSpreadM": 1.2,
+        "support": "interpolated"
+      },
+      "pinVsReferenceM": 11.1,
+      "sourceFootprintXZ": [
+        -216.59,
+        -28.93
+      ],
+      "groupHeldOutErrorM": 11.9
+    },
+    {
+      "name": "Taman Melati covered approach",
+      "code": "Melati",
+      "diagramPx": null,
+      "v6MarkerXZ": [
+        -286.1,
+        -115.3
+      ],
+      "evidence": "diagram-or-neighborhood",
+      "locationNote": "An extrapolated point along a compressed covered approach, not the station. Do not relocate Taman Melati station to this pin.",
+      "nearbyBase": {
+        "terrainM": 63.2,
+        "macroY": -8.98,
+        "ensembleSpreadM": 1.2,
+        "support": "extrapolated"
+      }
+    }
+  ],
+  "guideStops": [
+    [
+      "Gate 1",
+      "Gate 1",
+      "Main entrance"
+    ],
+    [
+      "Bayu Walk",
+      "TAR UMT Arena",
+      "Arena colonnade"
+    ],
+    [
+      "Yum Yum",
+      "Yum Yum · Block L",
+      "Block L cafeteria"
+    ],
+    [
+      "Library",
+      "Library",
+      "i CHILL · Sunnydae · Level G"
+    ],
+    [
+      "DTAR",
+      "DTAR · Block T",
+      "Main Hall"
+    ],
+    [
+      "Red Bricks",
+      "Red Bricks · Block G",
+      "Block G"
+    ],
+    [
+      "Gate 3",
+      "Gate 3 · Red Bricks",
+      "West entrance"
+    ],
+    [
+      "Taman Melati",
+      "Taman Melati covered approach",
+      "LRT-side walkway"
+    ],
+    [
+      "Hostels",
+      "TAR UMT Hostel",
+      "Exterior only"
+    ],
+    [
+      "Casuarina Café",
+      "Casuarina Café · SC",
+      "Block SC"
+    ],
+    [
+      "SE004",
+      "SE004 · Architecture Gallery",
+      "Architecture gallery"
+    ],
+    [
+      "FAFB",
+      "FAFB · SA",
+      "Block SA breezeway"
+    ],
+    [
+      "VTAR",
+      "VTAR Institute",
+      "South-east campus"
+    ],
+    [
+      "Gate 7",
+      "Gate 7",
+      "East entrance"
+    ]
+  ],
+  "otherChecks": {
+    "C002 C004 C005": "Within Block C; exterior footprint cannot resolve room order, equipment or thresholds.",
+    "SE004 SE006": "Within SE; classroom subdivisions are photographic/game reconstructions, not survey anchors.",
+    "i CHILL, Sunnydae": "Library shell only; east-side cafe label on July plan.",
+    "FM Café": "East-side label at CITC; distinct from the main campus computer rooms.",
+    "Heritage Kitchen": "By the pool / Club House junction on the supplied map; exact restaurant footprint unresolved.",
+    "DFM": "Marked at the north end of L. No individual exterior polygon isolated.",
+    "Gates 4/5/6": "OSM nearby driveway pair provides only a weak check for 4; 5 and 6 not used as control points.",
+    "DK W/X/Y/Z, C/D, E and AB groups": "Nine lecture areas plus one paired group footprint per map row; individual controls in anchors, paired AB rooms not a floor plan.",
+    "Block S": "OSM labels the small footprint DK S; retain the university map name Block S.",
+    "Block Z": "Top label refers to the Fern House group; no distinct named OSM building used.",
+    "CECE": "Approximate external comparison to the differently named TAR EC College only. Not used for registration."
+  },
+  "universityTourChecks": [
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/main-entrance/",
+      "target": "Gate1",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 37,
+      "interpretation": "Street-side view; different era and point from the modeled gatehouse."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/tun-tan-siew-sin-building/",
+      "target": "TunTan",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 4,
+      "interpretation": "On or adjacent to footprint."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/cyber-centre/",
+      "target": "CITC",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 18,
+      "interpretation": "On or adjacent to footprint."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/university-college-hall/",
+      "target": "DTAR",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 51,
+      "interpretation": "Outside and west of the hall."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/library/",
+      "target": "Library",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 46,
+      "interpretation": "East of the library."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/sport-complex/",
+      "target": "Sports",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 70,
+      "interpretation": "Camera west of complex; not a building center."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/the-red-bricks-cafeteria-canteen-1/",
+      "target": "G",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 3,
+      "interpretation": "East-side view of G."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/yum-yum-park/",
+      "target": "G",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 44,
+      "interpretation": "Historical garden south of G. This is NOT Block L."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/east-campus/",
+      "target": "Gate7",
+      "type": "tour panorama",
+      "offsetFromMappedReferenceM": 11,
+      "interpretation": "East gate approach rather than the academic court."
+    },
+    {
+      "page": "https://www.tarc.edu.my/kl/virtual-tour/cpe-centre/",
+      "target": "SA",
+      "type": "direction target",
+      "offsetFromMappedReferenceM": 10,
+      "interpretation": "Page directs toward SA. Not used to locate an entrance."
+    }
+  ]
+}

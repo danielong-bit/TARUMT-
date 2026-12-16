@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createCinematic} from '../src/cinematic.mjs';
+import {createSpatialFill} from '../src/spatial.mjs';
+
+function shaderOf(material, type='standard') {
+  const shader = {fragmentShader: T.ShaderLib[type].fragmentShader, uniforms: {}};
+  material.onBeforeCompile(shader);
+  return shader;
+}
+
+test('air composes with diffuse probes once and restores the previous shaders', () => {
+  const scene = new T.Scene(), sun = new T.DirectionalLight(), geom = new T.BoxGeometry();
+  sun.castShadow = true;
+  const m = new T.MeshStandardMaterial(), custom = new T.ShaderMaterial();
+  const lambert = new T.MeshLambertMaterial(), glass = new T.MeshPhysicalMaterial();
+  scene.add(new T.Mesh(geom, [m, custom, lambert]), new T.Mesh(geom, glass), new T.InstancedMesh(geom, m, 2));
+  const grid = {rgb: [0.25, 0.32, 0.14]};
+  const probes = createSpatialFill(T, scene, {size:[1,1],bounds:[-1,-1,1,1],timelines:{present:grid,after:grid}});
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey(), native = custom.onBeforeCompile;
+  const air = createCinematic(T, {scene, sun});
+  assert.equal(air.materialCount, 3);
+  assert.equal(custom.onBeforeCompile, native);
+  assert.notEqual(m.customProgramCacheKey(), key);
+  const version = m.version;
+  const shaders = [shaderOf(m), shaderOf(lambert, 'lambert'), shaderOf(glass, 'physical')];
+  air.update(0.25);
+  for (const {uniforms:u, fragmentShader:s} of shaders) {
+    assert.ok(u.uCourtyardProbes.value.isDataTexture);
+    assert.equal(u.uCampusEra.value, 0.25);
+    assert.equal(u.uCampusSunMatrix.value, sun.shadow.matrix);
+    assert.equal(s.match(/uniform float uCampusEra;/g)?.length, 1);
+    assert.match(s, /texture\(directionalShadowMap\[0\]/);
+    assert.ok(s.indexOf('airLit') < s.indexOf('#include <tonemapping_fragment>'));
+  }
+  air.update(1.2);
+  assert.equal(shaders[0].uniforms.uCampusEra.value, 1);
+  assert.equal(m.version, version); // installed once per hook, never recompiled to switch eras
+  air.dispose();
+  assert.equal(m.onBeforeCompile, before);
+  assert.equal(m.customProgramCacheKey(), key);
+  assert.doesNotMatch(shaderOf(m).fragmentShader, /uCampusEra/);
+  probes.dispose();
+});
+
+test('lite and no-sun paths use a height mist without the shaft loop or any new sampler', () => {
+  const scene = new T.Scene(), m = new T.MeshStandardMaterial(), sun = new T.DirectionalLight();
+  sun.castShadow = true;
+  scene.add(new T.Mesh(new T.PlaneGeometry(), m));
+  for (const config of [{sun, lite:true}, {}]) {
+    const air = createCinematic(T, {scene, ...config});
+    const {fragmentShader:s, uniforms:u} = shaderOf(m);
+    assert.match(s, /airMidY/);
+    assert.doesNotMatch(s, /airTaps|directionalShadowMap|uCampusSunMatrix/);
+    assert.deepEqual(Object.keys(u), ['uCampusEra']);
+    air.update(-0.2);
+    assert.equal(u.uCampusEra.value, 0);
+    air.dispose();
+  }
+});
+
+test('export mode has its own eight-tap program key and full remains sixteen', () => {
+  const sun = new T.DirectionalLight(), scene = new T.Scene(), m = new T.MeshStandardMaterial();
+  sun.castShadow = true;
+  scene.add(new T.Mesh(new T.PlaneGeometry(), m));
+  const keys = new Set();
+  for (const samples of [8, 16]) {
+    const air = createCinematic(T, {scene, sun, samples});
+    keys.add(m.customProgramCacheKey());
+    assert.ok(shaderOf(m).fragmentShader.includes('const int airTaps = ' + samples + ';'));
+    air.dispose();
+  }
+  assert.equal(keys.size, 2);
+});

@@ -1,0 +1,92 @@
+present 449574 input triangles; 6 worker(s)
+present 34.8s {
+  triangles: 449574,
+  bvhNodes: 276827,
+  floorY: [ -0.032, 0.8503546 ],
+  probes: 0,
+  lamps: 3,
+  lampShadowRays: 22040531,
+  meanIndirectLampLuminance: 0.0073496729,
+  texels: 21168,
+  paths: 16257024,
+  shadowRays: 23004207,
+  pathsByDepth: [ 16257024, 10812236, 10397223, 9449297, 9170980, 8769619 ],
+  meanLuminanceByDepth: [
+    0.135088618,
+    0.0105679162,
+    0.0047889825,
+    0.0006550504,
+    0.0002690518,
+    0.0000607216
+  ]
+}
+present six-lobe volume 72.3s cumulative {
+  triangles: 449574,
+  bvhNodes: 276827,
+  floorY: null,
+  probes: 2907,
+  lamps: 3,
+  lampShadowRays: 18975201,
+  meanIndirectLampLuminance: 0.0132832622,
+  texels: 17442,
+  paths: 13395456,
+  shadowRays: 23815452,
+  pathsByDepth: [ 13395456, 11124125, 8806391, 8106449, 7543201, 7207757 ],
+  meanLuminanceByDepth: [
+    0.0683914415,
+    0.0388489841,
+    0.0045782457,
+    0.0011028989,
+    0.000283073,
+    0.0000864882
+  ]
+}
+after 480726 input triangles; 6 worker(s)
+after 61.9s {
+  triangles: 480726,
+  bvhNodes: 294587,
+  floorY: [ -0.032, 0.8503546 ],
+  probes: 0,
+  lamps: 2,
+  lampShadowRays: 15733951,
+  meanIndirectLampLuminance: 0.0012818422,
+  texels: 21168,
+  paths: 16257024,
+  shadowRays: 23487019,
+  pathsByDepth: [ 16257024, 11147412, 10720039, 9746848, 9441855, 9017242 ],
+  meanLuminanceByDepth: [
+    0.0629617549,
+    0.0033821376,
+    0.0014557103,
+    0.0001765344,
+    0.000077373,
+    0.0000156144
+  ]
+}
+after six-lobe volume 99.6s cumulative {
+  triangles: 480726,
+  bvhNodes: 294587,
+  floorY: null,
+  probes: 2907,
+  lamps: 2,
+  lampShadowRays: 13949719,
+  meanIndirectLampLuminance: 0.0023515478,
+  texels: 17442,
+  paths: 13395456,
+  shadowRays: 23799206,
+  pathsByDepth: [ 13395456, 11234280, 9017277, 8287081, 7700167, 7341771 ],
+  meanLuminanceByDepth: [
+    0.0323193474,
+    0.0125368994,
+    0.0013753744,
+    0.0003175489,
+    0.0000785657,
+    0.0000235231
+  ]
+}
+Wrote surface-data.mjs 2a1cad4d4737fe1c8184a66346444809e564623b19c21ee46fd9e84607c2ce42
+Wrote surface-report.json fbc6630ce4e766dc4a0076962f00f8d56afe34ad3d9328198a1cfee5a04872bb
+scene 385802 triangles; ec0d09f3dcfcd73424e229acbe452530c33326425cae2eb2712ca122d47c7736
+present 63772 triangles; b513be87fe22190522eae6fec38d6116555960fe7b5633ceddc15c0bd175cbdc
+after 94924 triangles; 170f43c59126a77194b43f7d48429a1a50afd5c20e7d80b6f51e41928c19f40c
+PASS: scene, fixtures, receiver charts, probe placement and both packed atlas hashes.

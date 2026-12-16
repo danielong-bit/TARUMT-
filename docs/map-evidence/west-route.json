@@ -1,0 +1,483 @@
+{
+  "schema": "setapak/west-garden/02",
+  "use": "Game reconstruction only, not field navigation. See WEST-GRADE.md for references and limits.",
+  "coordinates": {
+    "x": "east",
+    "z": "south",
+    "y": "up",
+    "yawZero": "north",
+    "pitchSign": "positive up",
+    "model": "game units, not survey metres",
+    "datum": "add campusProfile(...gradeAnchor) once to local surface y",
+    "gradeAnchor": [
+      -184.62,
+      -6.46
+    ],
+    "testedGradeOffset": -1.0184017
+  },
+  "cut": {
+    "id": "west-g-cut",
+    "x": -186.5,
+    "z": 17.25,
+    "w": 13,
+    "d": 13.5,
+    "depth": 1.31,
+    "gradeAnchor": [
+      -184.62,
+      -6.46
+    ]
+  },
+  "thresholdOpen": true,
+  "destination": {
+    "id": "west-g-garden",
+    "x": -184.62,
+    "z": 18.7,
+    "yaw": 0,
+    "pitch": -0.055,
+    "label": "Red Bricks · garden stairs"
+  },
+  "vertical": {
+    "top": 0,
+    "midpoint": -0.61,
+    "garden": -1.22,
+    "tiledPavilion": -1.033,
+    "sill": -1.142,
+    "riser": 0.07625,
+    "tread": 0.31,
+    "risersPerFlight": 8,
+    "landingLength": 1.46,
+    "rampRun": 9.85,
+    "rampGrade": 0.1238579,
+    "provenance": "Game design based on two visible flights. Exact heights, count, ramp and exit are not independently surveyed."
+  },
+  "landmarks": [
+    {
+      "name": "Gate 3",
+      "xz": [
+        -213.18,
+        -24.14
+      ],
+      "profileY": -3.7332897
+    },
+    {
+      "name": "Red Bricks",
+      "xz": [
+        -184.62,
+        -6.46
+      ],
+      "profileY": -1.0184017
+    },
+    {
+      "name": "Lecture quadrangle",
+      "xz": [
+        -151.98,
+        -36.38
+      ],
+      "profileY": -0.5518743
+    },
+    {
+      "name": "CPUS",
+      "xz": [
+        -157.08,
+        33.32
+      ],
+      "profileY": -1.8419318
+    }
+  ],
+  "paths": [
+    {
+      "id": "internal-loop",
+      "start": "west-g-head",
+      "points": [
+        [
+          -184.62,
+          9.48
+        ],
+        [
+          -184.62,
+          13.4
+        ],
+        [
+          -184.62,
+          18.7
+        ],
+        [
+          -184.62,
+          21.64
+        ],
+        [
+          -181.28,
+          21.64
+        ],
+        [
+          -181.28,
+          9.48
+        ],
+        [
+          -184.62,
+          9.48
+        ]
+      ]
+    },
+    {
+      "id": "pavilion",
+      "start": "west-g-garden",
+      "points": [
+        [
+          -184.62,
+          18.7
+        ],
+        [
+          -186.53,
+          18.7
+        ],
+        [
+          -186.53,
+          15.963
+        ],
+        [
+          -189.47,
+          15.963
+        ],
+        [
+          -189.47,
+          18.7
+        ],
+        [
+          -184.62,
+          18.7
+        ]
+      ]
+    },
+    {
+      "id": "lower-cpus",
+      "start": "west-g-garden",
+      "requires": "west-g-sill",
+      "points": [
+        [
+          -184.62,
+          18.7
+        ],
+        [
+          -184.62,
+          26.22
+        ],
+        [
+          -175.78,
+          26.22
+        ],
+        [
+          -175.78,
+          24.48
+        ],
+        [
+          -174.84,
+          24.48
+        ],
+        [
+          -174.84,
+          31.26
+        ],
+        [
+          -140,
+          31.26
+        ]
+      ]
+    }
+  ],
+  "supports": [
+    {
+      "id": "west-g-head",
+      "x": -183.06,
+      "z": 9.56,
+      "w": 5.82,
+      "d": 1.88,
+      "y": 0,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 13,
+      "kind": "stone",
+      "stair": false
+    },
+    {
+      "id": "west-g-garden",
+      "x": -187.675,
+      "z": 20.15,
+      "w": 10.65,
+      "d": 7.7,
+      "y": -1.22,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 9,
+      "kind": "gravel",
+      "stair": false
+    },
+    {
+      "id": "west-g-pavilion-bay",
+      "x": -189.485,
+      "z": 13.4,
+      "w": 7.03,
+      "d": 5.8,
+      "y": -1.22,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 9,
+      "kind": "gravel",
+      "stair": false
+    },
+    {
+      "id": "west-g-ramp-foot",
+      "x": -181.175,
+      "z": 22.175,
+      "w": 2.35,
+      "d": 3.65,
+      "y": -1.22,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 9,
+      "kind": "stone",
+      "stair": false
+    },
+    {
+      "id": "west-g-ramp",
+      "x": -181.28,
+      "z": 15.425,
+      "w": 2.14,
+      "d": 9.85,
+      "y": -0.61,
+      "yaw": 0,
+      "slopeZ": -0.1238579,
+      "priority": 13,
+      "kind": "stone",
+      "stair": false
+    },
+    {
+      "id": "west-g-upper-1",
+      "x": -184.62,
+      "z": 10.655,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.07625,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-upper-2",
+      "x": -184.62,
+      "z": 10.965,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.1525,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-upper-3",
+      "x": -184.62,
+      "z": 11.275,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.22875,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-upper-4",
+      "x": -184.62,
+      "z": 11.585,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.305,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-upper-5",
+      "x": -184.62,
+      "z": 11.895,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.38125,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-upper-6",
+      "x": -184.62,
+      "z": 12.205,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.4575,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-upper-7",
+      "x": -184.62,
+      "z": 12.515,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.53375,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-1",
+      "x": -184.62,
+      "z": 14.285,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.68625,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-2",
+      "x": -184.62,
+      "z": 14.595,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.7625,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-3",
+      "x": -184.62,
+      "z": 14.905,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.83875,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-4",
+      "x": -184.62,
+      "z": 15.215,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.915,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-5",
+      "x": -184.62,
+      "z": 15.525,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -0.99125,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-6",
+      "x": -184.62,
+      "z": 15.835,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -1.0675,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-lower-7",
+      "x": -184.62,
+      "z": 16.145,
+      "w": 2.7,
+      "d": 0.31,
+      "y": -1.14375,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 14,
+      "kind": "stairs",
+      "stair": true
+    },
+    {
+      "id": "west-g-mid",
+      "x": -184.62,
+      "z": 13.4,
+      "w": 2.7,
+      "d": 1.46,
+      "y": -0.61,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 13,
+      "kind": "stone",
+      "stair": false
+    },
+    {
+      "id": "west-g-sill",
+      "x": -184.62,
+      "z": 23.7135,
+      "w": 2.21,
+      "d": 0.573,
+      "y": -1.142,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 16,
+      "kind": "stone",
+      "stair": false
+    },
+    {
+      "id": "west-g-pavilion",
+      "x": -189.47,
+      "z": 15.97,
+      "w": 4.14,
+      "d": 4.14,
+      "y": -1.033,
+      "yaw": 0,
+      "slopeZ": 0,
+      "priority": 15,
+      "kind": "tile",
+      "stair": false
+    }
+  ],
+  "replay": {
+    "offline": true,
+    "errors": [],
+    "http": [],
+    "samples": 3366,
+    "cameraPoses": 13
+  }
+}

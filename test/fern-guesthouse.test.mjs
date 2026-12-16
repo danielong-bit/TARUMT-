@@ -1,0 +1,109 @@
+// No browser or images required. A movement-only test previously passed even
+// where a generic render-only slab appeared at chest height on this hillside.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as T from 'three';
+import {map} from '../src/world.mjs';
+import {gradeLegacyScene} from '../src/grade-scene.mjs';
+import {campusGroundHeight,campusProfile,worldV7} from '../src/campus-height.mjs';
+import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
+import {resolveCampusZone} from '../src/campus-pack-proof.mjs';
+import {installCampusInfill} from '../src/campus-packs/campus-infill.mjs';
+import {installClubPool} from '../src/campus-packs/club-pool.mjs';
+import {installUaSports} from '../src/ua-sports.mjs';
+
+const paths=JSON.parse(readFileSync(new URL('./fern-public-walks.json',import.meta.url),'utf8'));
+const wings=[['Block Z',126.48,-111.078,11.54,5.64],['lower return',100.402,-97.41,6.02,5.12]];
+const near=(a,b)=>Math.abs(a-b)<1e-5;
+function build(lite){
+ const scene=new T.Group(),present=new T.Group(),after=new T.Group(),cube=new T.BoxGeometry(),colliders=[];
+ const a={scene,present,after,lite,highRelief:true,mat:(name,color)=>new T.MeshBasicMaterial({name,color}),sign(){},
+  block:(x,z,w,d,yaw=0,r={})=>colliders.push({x,z,w,d,yaw,...r}),
+  box(x,y,z,w,h,d,m,r=0){
+   const o=new T.Mesh(cube,m);o.position.set(x,y,z);o.rotation.y=r;o.scale.set(w,h,d);scene.add(o);return o;
+  }
+ };
+ const {zones}=installCampusInfill(T,a,{map,lite,dem:true});
+ installClubPool(T,a,{map,lite});installUaSports(T,a,{map});
+ gradeLegacyScene(T,{roots:[scene,present,after],grade:campusProfile,makeGround:false,lite});
+ for(const b of colliders)for(const key of ['minY','maxY'])if(Number.isFinite(b[key]))b[key]+=campusProfile(...(b.gradeAnchor??[b.x,b.z]));
+ scene.updateMatrixWorld(true);
+ const mover=createVerticalMover({field:createSupportField({ground:campusGroundHeight}),colliders,world:worldV7});
+ return {mover,scene,colliders,zones};
+}
+const versions=[build(false),build(true)];
+
+test('Fernhouse uses the existing two sealed boxes, independent of quality; the bend is not a guest room',()=>{
+ assert.deepEqual(versions[0].colliders,versions[1].colliders);
+ for(const {scene,colliders,zones,mover} of versions){
+  const area=resolveCampusZone(zones,126.48,-115.8),path=resolveCampusZone(zones,111.9144,-104.686);
+  assert.equal(area.id,'surround-z');assert.equal(area.status,'photo-exterior');
+  assert.equal(path.id,'surround-fern');assert.equal(path.status,'map-only');
+  for(const [name,x,z,w,d] of wings){
+   const bodies=colliders.filter(q=>near(x,q.x)&&near(z,q.z));
+   assert.equal(bodies.length,1);const b=bodies[0];
+   assert(near(b.w,w)&&near(b.d,d)&&near(b.yaw,Math.PI));
+   const g=scene.getObjectByName('Fernhouse · '+name);
+   assert(g&&g.children.length>0&&g.children.length<=8);
+   assert(near(g.position.y,campusProfile(x,z)));
+   assert(g.children.some(q=>q.material.name.includes('opaque curtained glass')));
+   for(const q of g.children){
+    assert(q.geometry.attributes.position.array.every(Number.isFinite));
+    assert(!q.material.transparent,'do not expose a fictitious interior');
+    if(q.isInstancedMesh){
+     assert(q.instanceMatrix.array.every(Number.isFinite));assert(q.instanceColor.array.every(Number.isFinite));
+    }
+   }
+  }
+  for(const [x,z] of paths.blocked)for(const bodyHeight of [1.18,1.76])assert(!mover.place({bodyHeight},{x,z,id:'ground'}),'entered wing or planter '+[x,z]);
+ }
+});
+
+test('Footfall and rendered retaining skirts agree at the high and low sides, even near corners',t=>{
+ const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),p=new T.Vector3();
+ let n=0,lo=Infinity,hi=-Infinity;
+ for(const {scene,mover} of versions)for(const [name,x,z,w,d] of wings){
+  const deck=scene.children.find(q=>q.name==='Fernhouse · graded apron'&&near(q.position.x,x));
+  assert(deck?.userData.leaveUnchanged&&deck.geometry.type==='BoxGeometry');
+  assert(near(deck.scale.x,w+.53)&&near(deck.scale.z,d+.84));
+  const group=scene.getObjectByName('Fernhouse · '+name);
+  for(const side of [-1,1])for(const offset of [.332,.386,.409])for(let i=0;i<=40;i++){
+   const u=x+w*(i/40-.5),v=z+side*(d/2+offset),body={bodyHeight:1.76};
+   assert(mover.place(body,{x:u,z:v,id:'ground'}),'approach blocked: '+[u,v]);
+   ray.set(p.set(u,body.y+3,v),down);
+   const hit=ray.intersectObject(deck,false)[0];assert(hit,'missing apron');
+   const h=hit.point.y-body.y;
+   assert(h>.025&&h<.056,'buried or suspended apron '+[u,v,h]);
+   lo=Math.min(lo,h);hi=Math.max(hi,h);n++;
+   // The roof may overhang, but not down to eye/shoulder level.
+   for(const h of ray.intersectObject(group,true)){
+    const above=h.point.y-body.y;
+    assert(above<.064||above>2.1,'walk-through facade '+[u,v,above]);
+   }
+  }
+ }
+ t.diagnostic(n+' apron rays, rendered tread above feet '+lo.toFixed(5)+'–'+hi.toFixed(5));
+});
+
+test('Walk from Sports over both public approaches and return on the same grade',t=>{
+ let checks=0;
+ for(const {mover} of versions)for(const {id,points} of paths.walks)for(const [stride,bodyHeight] of [[.074,1.76],[.18,1.18],[.032,1.76]]){
+  const player={bodyHeight},[x,z]=points[0];
+  assert(mover.place(player,{x,z,id:'ground'}));
+  const y=player.y;
+  for(const list of [points,[...points].reverse()])for(const [a,b] of list.slice(1)){
+   const {x:u,z:v}=player,n=Math.ceil(Math.hypot(a-u,b-v)/stride);
+   for(let i=1;i<=n;i++){
+    const px=u+(a-u)*i/n,pz=v+(b-v)*i/n,sy=player.y;
+    mover.move(player,px-player.x,pz-player.z);
+    assert(near(player.x,px)&&near(player.z,pz),id+' collision '+[px,pz]);
+    assert.equal(player.supportId,'ground');
+    assert(near(player.y,campusGroundHeight(px,pz))&&Math.abs(player.y-sy)<.12);
+    checks++;
+   }
+  }
+  assert(near(x,player.x)&&near(z,player.z)&&near(y,player.y),id+' did not return');
+ }
+ t.diagnostic(checks+' collision-resolved steps, both tiers, standing and crouched.');
+});

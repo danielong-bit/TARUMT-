@@ -1,0 +1,84 @@
+// The flat-world road sweep does not instantiate the Library's raised
+// planters. Exercise the actual supports and the neighbouring DK shells.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {readFileSync} from 'node:fs';
+import {installCampusLibrary,LIBRARY_ANCHOR} from '../src/campus-library.mjs';
+import {libraryTreads} from '../src/library-entry-grade.mjs';
+import {DK_LAYOUT} from '../src/campus-packs/infill-surround.mjs';
+import {mapRoad,createRoadIndex} from '../src/campus-packs/campus-roads.mjs';
+import {campusGroundHeight,campusProfile} from '../src/campus-height.mjs';
+import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
+import {guideArrivals} from '../src/guide-travel.mjs';
+
+const roads=createRoadIndex().byId;
+const transit=JSON.parse(readFileSync(new URL('gate-transits.json',import.meta.url))).walks;
+const library=guideArrivals().find(n=>n.key==='library');
+const stop=[library.x,library.z];
+function model(lite){
+ const colliders=[],surfaces=[];
+ const datum=campusProfile(...LIBRARY_ANCHOR);
+ installCampusLibrary(T,{scene:new T.Group(),highRelief:true,lite,
+  support:s=>surfaces.push({...s,y:s.y+campusProfile(...s.gradeAnchor)}),
+  block(x,z,w,d,yaw=0,range={}){
+   colliders.push({x,z,w,d,yaw,minY:(range.minY??-Infinity)+datum,maxY:(range.maxY??Infinity)+datum});
+  }});
+ for(const [,mx,mz,yaw,w,d] of DK_LAYOUT)colliders.push({x:mapRoad(mx,mz)[0],z:mapRoad(mx,mz)[1],yaw,w,d});
+ return createVerticalMover({field:createSupportField({ground:campusGroundHeight,surfaces}),colliders});
+}
+
+function withReturn(m,pts,ids,stride=.075){
+ const p={};
+ assert.ok(m.place(p,{x:pts[0][0],z:pts[0][1],id:'ground'}),'blocked start');
+ const start={...p};
+ for(const reverse of [false,true]){
+  const line=reverse?[...pts].reverse():pts;
+  const crossed=[p.supportId];
+  for(const [x,z] of line.slice(1)){
+   const x0=p.x,z0=p.z,n=Math.ceil(Math.hypot(x-x0,z-z0)/stride);
+   for(let i=1;i<=n;i++){
+    const a=x0+(x-x0)*i/n,b=z0+(z-z0)*i/n,prevY=p.y;
+    m.move(p,a-p.x,b-p.z);
+    assert.ok(Math.hypot(a-p.x,b-p.z)<1e-5,'blocked at '+[a,b,p.supportId]);
+    assert.ok(Math.abs(prevY-p.y)<.1,'unexpected drop at '+[a,b]);
+    if(crossed.at(-1)!==p.supportId)crossed.push(p.supportId);
+   }
+  }
+  assert.deepEqual(crossed,reverse?[...ids].reverse():ids);
+ }
+ assert.ok(Math.hypot(p.x-start.x,p.z-start.z,p.y-start.y)<1e-5,'failed to retrace route');
+}
+
+test('Library through walk joins Block D to the lecture lane without mounting a step or crossing a planter',()=>{
+ const south=roads.get('library-south'),north=roads.get('library-centre'),spur=roads.get('dkwxyz-south');
+ assert.deepEqual(south.p.at(-1),north.p[0]);
+ assert.ok(roads.get('d-east').nearest(south.p[0]).distance<.01);
+ assert.ok(roads.get('library-entry').nearest(north.p[0]).distance<.01);
+ assert.ok(north.nearest(spur.p[0]).distance<.1);
+ for(const lite of [false,true]){
+  const m=model(lite);
+  for(const offset of [-.7,0,.7]){
+   const displaced=q=>q.s.map(s=>q.at(s,offset));
+   withReturn(m,[...displaced(south),...displaced(north).slice(1)],['ground']);
+   withReturn(m,displaced(spur),['ground']);
+  }
+  for(const z of [-65.56,-78.6])assert.equal(m.place({},{x:-35.7,z,id:'ground'}),false,'old planter cut must stay blocked');
+ }
+});
+
+test('Gate transits: enter via both Library flights, but pass on the lower walk towards Q and R',()=>{
+ const m=model(false);
+ const viaD=transit.find(t=>t.id==='gate-d-library').points;
+ const viaQR=transit.find(t=>t.id==='gate-qr-residence').points;
+ const entry=viaD.findIndex(([x,z])=>Math.hypot(x-stop[0],z-stop[1])<.001);
+ const south=roads.get('library-south').p[0];
+ const fromD=viaD.findIndex(([x,z])=>Math.hypot(x-south[0],z-south[1])<.001);
+ assert.ok(entry>fromD&&fromD>=0);
+ withReturn(m,viaD.slice(fromD,entry+1),['ground']);
+ withReturn(m,viaD.slice(entry),['ground',...libraryTreads().map(t=>t.id),'library-level-g']);
+ const begin=viaQR.findIndex(([x,z])=>Math.hypot(x+17.25,z+72.08)<.001);
+ const end=viaQR.findIndex(([x,z])=>Math.hypot(x+18.02,z+94.18)<.001);
+ assert.ok(begin>=0&&end>begin);
+ withReturn(m,viaQR.slice(begin,end+1),['ground']);
+});

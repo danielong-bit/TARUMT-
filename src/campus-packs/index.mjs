@@ -1,0 +1,20 @@
+import {installRimba} from './rimba.mjs';
+import {installBlockB} from './block-b.mjs';
+import {installArrivalBlocks} from './campus-arrivals.mjs';
+import {installCpusCourt} from './cpus.mjs';
+import {installCampusInfill} from './campus-infill.mjs';
+import {installCampusRoads} from './campus-roads.mjs';
+// Reversible integration layer: every improvement has a named zone and explicit extent.
+import {installClubPool} from './club-pool.mjs';
+const packs=[installRimba,installBlockB,installArrivalBlocks,installCpusCourt,installClubPool,installCampusInfill,installCampusRoads,];
+export function applyCampusPacks(T,a,context){
+ const zones=[],seen=new Set();
+ for(const install of packs){
+  const result=install(T,a,context);
+  for(const zone of result?.zones??[]){
+   if(!zone?.id||seen.has(zone.id))throw Error('Campus pack has duplicate zone '+zone?.id);
+   seen.add(zone.id);zones.push(Object.freeze({...zone}));
+  }
+ }
+ return Object.freeze(zones);
+}
