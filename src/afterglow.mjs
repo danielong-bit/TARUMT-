@@ -1,0 +1,83 @@
+import branch from './assets/tabebuia.webp';
+import {gatePoint} from './gate-alignment.mjs';
+
+// Keep the same world-space sun for the disk, the cloud edges and shadows.
+export const eveningSky=`
+if(evening>0.5){
+ vec3 originalSky=c;
+ vec2 uv=d.xz/(.175+y)*2.46+vec2(clock*.002,0.);
+ float f=0.,amp=.52;
+ for(int i=0;i<6;i++){
+   f+=amp*n(uv);uv=mat2(1.74,1.16,-1.16,1.74)*uv+3.23;amp*=.49;
+ }
+ float haze=pow(s,6.), core=pow(s,85.);
+ float puff=smoothstep(.42,.59,f)*smoothstep(.005,.13,y);
+ float edge=exp(-21.*abs(f-.495));
+ vec3 air=mix(vec3(.42,.315,.41),vec3(.057,.143,.38),smoothstep(.0,.8,y));
+ air+=vec3(.84,.255,.012)*haze*(1.-smoothstep(.07,.51,y));
+ vec3 shade=mix(vec3(.141,.161,.29),vec3(.39,.203,.145),haze);
+ vec3 cloudColor=shade+vec3(2.15,.74,.11)*(edge*.81+.1)*haze+vec3(.17,.125,.115)*edge;
+ c=mix(air,cloudColor,puff)+vec3(1.38,.51,.089)*core*(1.-.82*puff);
+ c+=vec3(6.,3.2,1.3)*(smoothstep(.99989,.99996,s)+.16*pow(s,700.))*(1.-.91*puff);
+ vec3 moon=normalize(vec3(-.11,.54,-1.));
+ float r=distance(d,moon);
+ c+=vec3(.64,.76,1.)*((1.-smoothstep(.034,.035,r))*smoothstep(.033,.037,distance(d,normalize(moon+vec3(-.014,.012,0.))))+.12*exp(-24.*r))*(1.-puff);
+ c=mix(c,originalSky*vec3(.71,.54,.56),detailed*.32);
+ c*=mix(vec3(1.),vec3(.52,.59,.84),dusk);
+ c=mix(c,high,.38*(1.-smoothstep(-.09,.02,d.y)));
+}
+`;
+
+export function floweringGate(T,scene,crowns,grade,lite,reduce){
+ let seed=41432;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const map=new T.TextureLoader().load(branch);
+ map.colorSpace=T.SRGBColorSpace;
+ const sprig=new T.PlaneGeometry(1,1).translate(.48,.48,0);
+ const flowers=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.39,emissiveMap:map,emissive:0x995a73});
+ const tips=crowns.filter(a=>!a[0]),copies=lite?3:7;
+ const canopy=new T.InstancedMesh(sprig,flowers,tips.length*copies);
+ const o=new T.Object3D(),color=new T.Color();
+ let j=0;
+ for(const [,x,y,z,k] of tips)for(let i=0;i<copies;i++){
+   const w=(1.55+rnd()*2.12)*k;
+   o.position.set(x,y,z);
+   o.rotation.set(rnd()-.5,rnd()*6.28,-.48-rnd()*.95,'YXZ');
+   o.scale.set(w,w*.665,1);o.updateMatrix();
+   canopy.setMatrixAt(j,o.matrix);
+   canopy.setColorAt(j++,color.setScalar(.65+rnd()*1.4));
+ }
+ canopy.receiveShadow=canopy.castShadow=true;scene.add(canopy);
+ const petal=new T.CircleGeometry(1,8);
+ const pos=petal.attributes.position;
+ for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i);
+   pos.setXYZ(i,x*(.58+.23*y),y,.37*x*x+.19*y*y);
+ }
+ const count=lite?360:1250;
+ const swarm=new T.InstancedMesh(petal,new T.MeshBasicMaterial({side:T.DoubleSide}),count);
+ const seeds=Array.from({length:count},(_,i)=>{
+   const [x,z]=gatePoint(-36+34*rnd(),56+19*rnd());
+   swarm.setColorAt(i,color.set(['#ff95a7','#ffd4be','#d64f72','#963959','#ffb2ae'][i%5]));
+   return {x,z,h:grade(x,z)+.055,a:rnd()*6.28,b:rnd(),size:.021+.045*rnd(),speed:.047+.051*rnd()};
+ });
+ scene.add(swarm);swarm.frustumCulled=false;
+ let frozen=false;
+ return (on,t,p,era)=>{
+   canopy.visible=swarm.visible=on&&Math.hypot(p.x+19,p.z-63)<83;
+   if(!on||!swarm.visible)return;
+   flowers.emissiveIntensity=.84+.62*era;
+   if(reduce&&frozen)return;
+   if(reduce)t=0;
+   frozen=true;
+   for(let i=0;i<count;i++){
+     const {x,z,h,a,b,size,speed}=seeds[i],rest=i%3===0;
+     const u=rest?1:(b+t*speed)%1,wind=t*1.34+a;
+     const r=rest?size:size*Math.min(1,u*9,(1-u)*15);
+     o.position.set(x+(rest?0:4*u+Math.sin(wind)),h+(rest?0:8*(1-u)+.23*Math.sin(wind*2)*(1-u)),z+(rest?0:Math.cos(wind*.8)));
+     o.rotation.set(rest?-1.56:wind*2,a,rest?0:wind,'YXZ');
+     o.scale.setScalar(r);o.updateMatrix();swarm.setMatrixAt(i,o.matrix);
+   }
+   swarm.instanceMatrix.needsUpdate=true;
+ };
+}

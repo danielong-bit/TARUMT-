@@ -38,5 +38,9 @@ export const patina=`
  vec3 baseAge=mix(diffuseColor.rgb,vec3(greyAge)*vec3(.86,.93,.79),ageValue*.4);
  diffuseColor.rgb=mix(baseAge,vec3(.09,.134,.036)*(.34+bbAge.g)*(.68+greyAge),mossAge*ageValue);
  roughnessFactor = mix(roughnessFactor,.23+.29*bbAge.g,ageValue*dampAge*flatAge);
+ // Broken sheen on horizontal, upward-facing surfaces after a shower.
+ float sheen=uTwilight*smoothstep(.42,.65,washAge)*smoothstep(.84,.98,(normal*mat3(viewMatrix)).y);
+ roughnessFactor=mix(roughnessFactor,.23+.23*bbAge.r,sheen);
+ diffuseColor.rgb*=1.-.23*sheen;
 }
 `;

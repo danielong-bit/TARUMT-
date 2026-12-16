@@ -1,3 +1,4 @@
+import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
 import {viewCells} from './visibility.mjs';
@@ -307,6 +308,16 @@ sky.material.fragmentShader=sky.material.fragmentShader
  .replace('vec3(.97,.90,.80),cloud*.76','mix(vec3(.97,.90,.80),mix(vec3(.37,.45,.44),vec3(1.18,.81,.50),pow(max(0.,dot(d,sun)),5.)),dusk),cloud*.76')
  .replace('pow(s,27.)*.19','pow(s,27.)*(.19+dusk*.16)');
 skyU.roofLight={value:0};
+const glowSwitch=$('evening');
+glowSwitch.checked=query.get("look")!=='original';
+glowSwitch.onchange=()=>{lastShadow=[Infinity,Infinity];film?.reset();forceFrame=true;};
+addEventListener('keydown',e=>{
+ if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel)glowSwitch.click();
+});
+const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce);
+skyU.detailed={value:0};skyU.evening={value:1};skyU.clock={value:0};
+sky.material.fragmentShader='uniform float evening,clock,detailed; '+sky.material.fragmentShader.replace('gl_FragColor=',eveningSky+'gl_FragColor=');
+let previousRoof=-1;
 const updateHorizon=terrainAvailable?installCampusHorizon(T,sky.material):()=>{};
 const colors={pFog:new T.Color('#c8d5d6'),aFog:new T.Color('#a3a69c'),pHi:new T.Color('#579cdf'),aHi:new T.Color('#687e7d'),pHo:new T.Color('#c8dfeb'),aHo:new T.Color('#c2c1ae'),pSun:new T.Color('#fff0d4'),aSun:new T.Color('#ffd29f'),pGround:new T.Color('#7d7052'),aGround:new T.Color('#676f57')};
 function display(el,word,ms){el.textContent=word;el.classList.add('show');const f=()=>el.classList.remove('show');return setTimeout(f,ms);}
@@ -426,9 +437,18 @@ function cycle(t){
  const amber=libraryLight*(1-.72*blend);
  sun.color.lerp(libraryWarm,amber*.74);hemi.color.lerp(libraryCool,amber*.60);
  sun.intensity-=amber*.22;
+ const glow=glowSwitch.checked,roof=T.MathUtils.smoothstep(p.y,12,20);
+ skyU.evening.value=Number(glow);skyU.clock.value=reduce?0:time;
+ flowerTick(glow,time,p,blend);
+ if(glow){
+  fog.color.set('#939ccc').lerp(colors.aHi,blend*.46);fog.density=.0087+.005*blend;
+  hemi.color.set('#a2baf4');hemi.groundColor.set('#745c72');hemi.intensity=.83+.29*roof-.16*blend;
+  sun.color.set('#ffca88');sun.intensity=3.3-1.1*blend;
+  if(Math.abs(previousRoof-roof)>.045){previousRoof=roof;lastShadow=[Infinity,Infinity];}
+ }
  present.visible=blend<.998;after.visible=blend>.002;
  for(const [mats,w] of [[afterMats,blend],[presentMats,1-blend]])for(const m of mats){const solid=w>.999;m.depthWrite=solid&&!m.userData.phaseKeepTransparent;m.opacity=w*(m.userData.phaseOpacity??1);}
- for(const m of wetPatches)m.opacity=blend*.78;
+ for(const m of wetPatches)m.opacity=(glow?.53+.47*blend:blend)*.78;
  if(mirror){
   const inside=Math.abs(p.x)<9.5&&p.z<36&&p.z>-8;
   const atLibrary=libraryLight>.18&&!!libraryMirror;
@@ -436,8 +456,8 @@ function cycle(t){
   mirror.rotation.set(-Math.PI*.5,inside||atLibrary?0:gateAngle,0,'YXZ');
   if(water)mirror.position.set(water.x,water.y,water.z);
   mirror.scale.set(atLibrary?water.w/6.7:inside?1.14:1,atLibrary?water.d/2.92:inside?1:1.39,1);
-  mirror.visible=!sports?.above&&!!water&&blend>.04&&(atLibrary||inside||Math.hypot(p.x-water.x,p.z-water.z)<32);
-  mirror.material.uniforms.opacity.value=blend*(atLibrary?.53:inside?.72:.91);mirror.material.uniforms.ripple.value=reduce?0:time*1.18;
+  mirror.visible=!sports?.above&&!!water&&(glow||blend>.04)&&(atLibrary||inside||Math.hypot(p.x-water.x,p.z-water.z)<32);
+  mirror.material.uniforms.opacity.value=(glow?.66+.34*blend:blend)*(atLibrary?.53:inside?.72:.91);mirror.material.uniforms.ripple.value=reduce?0:time*1.18;
  }
  dust.visible=blend>.006;
  if(dust.visible){
@@ -456,12 +476,13 @@ function cycle(t){
   lastSunBlend=blend;trialShadow=trialDusk;lastLibraryLight=libraryLight;lastShadow=[p.x,p.z];sun.target.position.set(p.x,p.y,p.z);
   const sx=-74-4*blend,sy=54-30*blend,sz=23-40*blend;
   sun.position.set(p.x+sx+(librarySun.x-sx)*libraryLight,p.y+sy+(librarySun.y-sy)*libraryLight,p.z+sz+(librarySun.z-sz)*libraryLight);
+  if(glow)sun.position.set(p.x-45+86*roof,p.y+29-7*roof,p.z-83);
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
- updateVisibility(p.x,p.z);updateTrees(blend,time);cinematic.update(blend);
+ updateVisibility(p.x,p.z);updateTrees(blend,time);cinematic.update(blend,glow);
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
- if(film)film.render(scene,{dt,blend,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);frame++;
+ if(film)film.render(scene,{dt,blend,light:glow?skyU.sun.value:null,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);frame++;
 }
 let qaFrozen=false,reel=null;
 function startFilm(){
@@ -596,6 +617,7 @@ if(terrainAvailable&&canInstallCumulus(T,sky.material,skyQuality)){
   if(graphics.lost())return;
   if(on)installCumulus(T,sky.material,{...skyQuality,enabled:true});
   else removeCumulus(sky.material);
+  skyU.detailed.value=Number(hasCumulus(sky.material));
   skyMode.setAttribute('aria-pressed',String(hasCumulus(sky.material)));
   film?.reset();forceFrame=true;
  };

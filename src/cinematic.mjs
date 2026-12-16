@@ -42,7 +42,7 @@ const shafts = taps => /* glsl */ `
   float airForward = smoothstep(-0.3, 1.0, airAlignment);
   float airPhase = 0.22 + 0.33 * airForward + 1.22 * pow(airForward, 4.0);
   vec3 airGold = mix(vec3(1.0, 0.85, 0.61), vec3(1.0, 0.64, 0.30), uCampusEra);
-  outgoingLight += airGold * (airLit * airStep * airPhase * mix(0.00062, 0.00645, uCampusEra));
+  outgoingLight += airGold * (airLit * airStep * airPhase * (mix(0.00062, 0.00645, uCampusEra)+.0026*uTwilight));
 #endif
 `;
 
@@ -52,11 +52,12 @@ export function createCinematic(T, {scene, sun, lite = false, samples = 16}) {
   const full = !lite && sun?.isDirectionalLight && sun.castShadow;
   const taps = samples === 4 ? 4 : samples === 8 ? 8 : 16;
   const uniforms = {uCampusEra: {value: 0}};
+  if(full)uniforms.uTwilight={value:0};
   if(full)uniforms.uAgeTex={value:weatherMap(T)};
   if (full) uniforms.uCampusSunMatrix = {value: sun.shadow.matrix};
   const code = haze + (full ? shafts(taps) : '') + '\n}\n';
   const declarations = 'uniform float uCampusEra;\n' +
-    (full ? 'uniform sampler2D uAgeTex; uniform mat4 uCampusSunMatrix;\n' : '');
+    (full ? 'uniform float uTwilight; uniform sampler2D uAgeTex; uniform mat4 uCampusSunMatrix;\n' : '');
   const saved = new Map();
   function patch(m) {
     if (!m || saved.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) return;
@@ -80,7 +81,7 @@ export function createCinematic(T, {scene, sun, lite = false, samples = 16}) {
   });
   return {
     materialCount: saved.size,
-    update(era) { uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
+    update(era,evening=false) { if(full)uniforms.uTwilight.value=Number(evening); uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
     dispose() {
       for (const [m, {compile, cache}] of saved) {
         m.onBeforeCompile = compile;

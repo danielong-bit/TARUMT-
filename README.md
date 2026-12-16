@@ -1,17 +1,24 @@
-# TAR UMT · The Campus After — V9 Arena
+# TAR UMT · The Campus After — V10 Afterglow
 
 Offline first-person campus walk for the desktop. The main building, its public concourse and its playable rooftop are in the same Three.js scene. This release continues the owner's V7 source, retaining its Malaysian campus, terrain, teaching districts, movement, sounds and map. The fictional 2126 timeline reuses the 2026 walking surfaces. No runtime network or external projects are required.
 
 [中文游玩说明](docs/START-HERE-中文.md) · [Route evidence and approximations](docs/v9/REFERENCE.md) · [Playtest gallery](docs/v9/PLAYTEST.md) · [V7 archive](docs/README-V7.md)
 
+## Afterglow
+
+Start at Gate 1 for the flowering canopy, windblown petals and wet road, or choose Arena L6 to see the sunset from the bend. Press L to compare the original lighting from the same position. T changes the year independently. The flowering trees are an artistic interpretation of Setapak. The layout and walkable routes are unchanged from V9.
+
+The sky uses procedural cloud layers and a crescent. The shadow light and solar disk share a direction that shifts with elevation to frame the rooftop. Desktop film mode adds depth-sampled shafts and cool shadows. Lite mode drops the post pass and reduces flower density. Reduced motion freezes the clouds and petals. The original generated trumpet-tree spray is bundled as src/assets/tabebuia.webp. No reference footage or landscape photos are used as backdrops.
+
 ## Open
 
-Open TAR-UMT-V9-Arena-PC.html locally in Chrome or Edge with WebGL 2. Choose **Enter Gate 1**, **2126 · After the rain**, or **Arena L6**. The latter starts on the home bend at roof height. On a mouse-locked browser, Escape releases the pointer. Drag to look when lock is unavailable.
+Download [play/index.html](play/index.html) with GitHub’s Download raw file button and open it locally in Chrome or Edge with WebGL 2. Choose **Enter Gate 1**, **2126 · After the rain**, or **Arena L6**. The latter starts on the home bend at roof height. On a mouse-locked browser, Escape releases the pointer. Drag to look when lock is unavailable.
 
 | Control | Action |
 | --- | --- |
 | WASD or arrows · hold Shift | Walk · run |
 | Mouse or drag | Look |
+| L | Toggle Afterglow or use the checkbox on the start screen |
 | T | Switch eras in place |
 | G | Map, travel to a named stop or return to the last spot |
 | C · M · P | Crouch · mute · pause |

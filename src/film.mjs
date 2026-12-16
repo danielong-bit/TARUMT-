@@ -26,9 +26,9 @@ void main(){
 }`});
  const composite=new T.ShaderMaterial({vertexShader,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
   colorTex:{value:rt.texture},dep:{value:rt.depthTexture},meterTex:{value:null},size:{value:new T.Vector2()},
-  zRange:{value:new T.Vector2(camera.near,camera.far)},blend:{value:0},power:{value:1}
+  sunUV:{value:new T.Vector3()},evening:{value:0},zRange:{value:new T.Vector2(camera.near,camera.far)},blend:{value:0},power:{value:1}
  },fragmentShader:`
-varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex;uniform vec2 size,zRange;uniform float blend,power;
+varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex;uniform vec2 size,zRange;uniform float blend,power,evening;uniform vec3 sunUV;
 float depth(vec2 uv){float n=zRange.x,f=zRange.y;float z=texture2D(dep,uv).r;return n*f/max(.00001,f-z*(f-n));}
 vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
 vec3 hot(vec2 p){vec3 c=texture2D(colorTex,p).rgb;return c*smoothstep(1.04,2.7,dot(c,vec3(.2126,.7152,.0722)));}
@@ -53,6 +53,22 @@ void main(){
  color*=1.-min(.31,ao*.091)*power;
  vec3 bloom=hot(uv+px*vec2(8.,0.))+hot(uv-px*vec2(8.,0.))+hot(uv+px*vec2(0.,8.))+hot(uv-px*vec2(0.,8.));
  color+=bloom*.046*power;
+ if(evening>.5){
+   float shade=1.-smoothstep(.035,.46,dot(color,vec3(.21,.72,.07)));
+   color*=mix(vec3(1.02,.94,.94),vec3(.67,.84,1.15),shade);
+   color+=vec3(.004,.009,.024)*shade;
+   // Sample toward the projected sun. Occluding roofs and branches cut the beams.
+   if(sunUV.z>0.){
+     vec2 delta=sunUV.xy-uv;
+     float rays=0.;
+     for(int i=0;i<12;i++){
+       vec2 probe=uv+delta*((float(i)+.5)/12.);
+       float openSky=smoothstep(150.,420.,depth(probe));
+       rays+=openSky*min(1.,texture2D(colorTex,probe).r*.7);
+     }
+     color+=vec3(1.,.57,.30)*rays*.012*sunUV.z*exp(-3.6*length(delta))*smoothstep(1.,8.,z);
+   }
+ }
  float exposure=texture2D(meterTex,vec2(.5)).x;
  color*=exposure*mix(1.,.99,blend);
  color=mix(color,color*vec3(1.046,1.009,.937),.20+.31*blend);
@@ -63,9 +79,18 @@ void main(){
  const sz=new T.Vector2();
  function resize(){renderer.getDrawingBufferSize(sz);if(rt.width!==sz.x||rt.height!==sz.y){rt.setSize(sz.x,sz.y);composite.uniforms.size.value.copy(sz);}}
  return {
-  render(scene,{dt,blend,fast=false}={}){
+  render(scene,{dt,blend,light,fast=false}={}){
    resize();
    renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,camera);
+   composite.uniforms.evening.value=Number(!!light);
+   const uv=composite.uniforms.sunUV.value;
+   if(light){
+     uv.copy(light).transformDirection(camera.matrixWorldInverse);
+     if(uv.z<-.12){
+       uv.applyMatrix4(camera.projectionMatrix).multiplyScalar(.5).addScalar(.5);
+       uv.z=1-T.MathUtils.smoothstep(Math.max(Math.abs(uv.x-.5),Math.abs(uv.y-.5)),.42,.5);
+     }else uv.z=0;
+   }
    const next=1-i;
    meter.uniforms.prev.value=history[i].texture;meter.uniforms.dt.value=dt||1/60;meter.uniforms.fresh.value=initialized?0:1;
    surface.material=meter;renderer.setRenderTarget(history[next]);renderer.render(screen,ortho);i=next;initialized=true;
