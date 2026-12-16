@@ -80,6 +80,7 @@ export function createCinematic(T, {scene, sun, lite = false, samples = 16}) {
     else patch(o.material);
   });
   return {
+    grain:uniforms.uAgeTex?.value,
     materialCount: saved.size,
     update(era,evening=false) { if(full)uniforms.uTwilight.value=Number(evening); uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
     dispose() {

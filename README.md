@@ -1,8 +1,20 @@
-# TAR UMT · The Campus After — V10 Afterglow
+# TAR UMT · The Campus After — V11 Last Light
 
 Offline first-person campus walk for the desktop. The main building, its public concourse and its playable rooftop are in the same Three.js scene. This release continues the owner's V7 source, retaining its Malaysian campus, terrain, teaching districts, movement, sounds and map. The fictional 2126 timeline reuses the 2026 walking surfaces. No runtime network or external projects are required.
 
 [中文游玩说明](docs/START-HERE-中文.md) · [Route evidence and approximations](docs/v9/REFERENCE.md) · [Playtest gallery](docs/v9/PLAYTEST.md) · [V7 archive](docs/README-V7.md)
+
+## Last Light
+
+Choose **Arena L6** with Afterglow on, then press **T** to stay on the bend and jump forward a century. The two images below come from the same in-game camera at standing height. [See the V10 view from this spot](docs/v11/before.jpg).
+
+| 2026 · After rain | 2126 · The abandoned stand |
+| --- | --- |
+| ![Sunset reflected on the track](docs/v11/arena-2026.jpg) | ![Pink flowers spilling over the stand](docs/v11/arena-2126.jpg) |
+
+The roof and street share one planar reflection target. A stadium-shaped mask derived from the lane dimensions confines reflections to the rubber track. Mipmapped procedural noise breaks the surface into wet patches. Seven lamps under the canopy fade as flowering branches take over the east stand. The flowers, rainfall effects and lighting are artistic choices. Reduced motion holds the branches, petals, sky and ripples still.
+
+Reflections require the full desktop renderer and add a second scene pass on the roof. Lite mode keeps the changing sky, lamp glow and a lower count of flowers and petals. The captures above use the full renderer with the faster QA shadow settings at 1024 × 576. They are documentation only.
 
 ## Afterglow
 

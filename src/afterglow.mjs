@@ -1,3 +1,4 @@
+import {reclaimStand} from './last-light.mjs';
 import branch from './assets/tabebuia.webp';
 import {gatePoint} from './gate-alignment.mjs';
 
@@ -6,18 +7,25 @@ export const eveningSky=`
 if(evening>0.5){
  vec3 originalSky=c;
  vec2 uv=d.xz/(.175+y)*2.46+vec2(clock*.002,0.);
+ // Distort the broad cloud banks with a finer moving layer and
+ // sample density toward the sun for a warm, broken silver lining.
+ vec2 detail=uv*7.5+vec2(.004*clock,0.);
+ float curl=n(detail)*.5+n(detail*2.27)*.26+n(detail*5.1)*.16+n(detail*11.1)*.08;
+ uv+=vec2(.29,.19)*(curl-.5);
  float f=0.,amp=.52;
  for(int i=0;i<6;i++){
    f+=amp*n(uv);uv=mat2(1.74,1.16,-1.16,1.74)*uv+3.23;amp*=.49;
  }
+ f+=.14*(curl-.5);
  float haze=pow(s,6.), core=pow(s,85.);
  float puff=smoothstep(.42,.59,f)*smoothstep(.005,.13,y);
- float edge=exp(-21.*abs(f-.495));
- vec3 air=mix(vec3(.42,.315,.41),vec3(.057,.143,.38),smoothstep(.0,.8,y));
+ float edge=exp(-18.*abs(f-.51));
+ float filaments=smoothstep(.47,.77,curl)*smoothstep(.35,.56,f)*(1.-smoothstep(.61,.79,f));
+ vec3 air=mix(vec3(.42,.315,.41),vec3(.028,.143,.32),smoothstep(.0,.8,y));
  air+=vec3(.84,.255,.012)*haze*(1.-smoothstep(.07,.51,y));
- vec3 shade=mix(vec3(.141,.161,.29),vec3(.39,.203,.145),haze);
- vec3 cloudColor=shade+vec3(2.15,.74,.11)*(edge*.81+.1)*haze+vec3(.17,.125,.115)*edge;
- c=mix(air,cloudColor,puff)+vec3(1.38,.51,.089)*core*(1.-.82*puff);
+ vec3 shade=mix(vec3(.067,.104,.184),vec3(.24,.125,.105),haze);
+ vec3 cloudColor=shade+vec3(2.15,.74,.11)*(edge*.82+.054+filaments*.49)*haze+vec3(.17,.125,.115)*edge;
+ c=mix(air,cloudColor,puff)+vec3(1.68,.59,.089)*core*(1.-.82*puff);
  c+=vec3(6.,3.2,1.3)*(smoothstep(.99989,.99996,s)+.16*pow(s,700.))*(1.-.91*puff);
  vec3 moon=normalize(vec3(-.11,.54,-1.));
  float r=distance(d,moon);
@@ -28,7 +36,7 @@ if(evening>0.5){
 }
 `;
 
-export function floweringGate(T,scene,crowns,grade,lite,reduce){
+export function floweringGate(T,scene,crowns,grade,lite,reduce,arena){
  let seed=41432;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const map=new T.TextureLoader().load(branch);
@@ -62,11 +70,13 @@ export function floweringGate(T,scene,crowns,grade,lite,reduce){
    return {x,z,h:grade(x,z)+.055,a:rnd()*6.28,b:rnd(),size:.021+.045*rnd(),speed:.047+.051*rnd()};
  });
  scene.add(swarm);swarm.frustumCulled=false;
+ const roofTick=reclaimStand(T,arena,sprig,flowers,petal,lite,reduce);
  let frozen=false;
  return (on,t,p,era)=>{
+   flowers.emissiveIntensity=.84+.62*era;
+   roofTick(on&&p.y>14&&Math.hypot(p.x,p.z)<80,t,era);
    canopy.visible=swarm.visible=on&&Math.hypot(p.x+19,p.z-63)<83;
    if(!on||!swarm.visible)return;
-   flowers.emissiveIntensity=.84+.62*era;
    if(reduce&&frozen)return;
    if(reduce)t=0;
    frozen=true;

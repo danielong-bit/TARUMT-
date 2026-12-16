@@ -1,3 +1,4 @@
+import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
@@ -285,6 +286,8 @@ mirror.material.vertexShader=mirror.material.vertexShader.replace('varying vec4 
 mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform vec3 color;', 'uniform vec3 color; uniform float opacity; uniform float ripple; varying vec2 patchUv;').replace('texture2DProj( tDiffuse, vUv )','texture2D( tDiffuse, vUv.xy/vUv.w + vec2(sin(patchUv.y * 14. + ripple), sin(patchUv.x * 6. - ripple)) * .0011 )').replace('blendOverlay( base.rgb, color ), 1.0','mix(base.rgb,blendOverlay(base.rgb,color),.22), opacity * (1.-smoothstep(.62,1.02,length(patchUv/vec2(3.35,1.46))))');scene.add(mirror);
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples:fastCapture?(query.has('lean')?4:8):16});
+const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
+const lightStand=standLights(T,arena);
 const sound=createAudio();const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const field=createSupportField({ground:campusGroundHeight,surfaces:walkSupports});
@@ -308,13 +311,14 @@ sky.material.fragmentShader=sky.material.fragmentShader
  .replace('vec3(.97,.90,.80),cloud*.76','mix(vec3(.97,.90,.80),mix(vec3(.37,.45,.44),vec3(1.18,.81,.50),pow(max(0.,dot(d,sun)),5.)),dusk),cloud*.76')
  .replace('pow(s,27.)*.19','pow(s,27.)*(.19+dusk*.16)');
 skyU.roofLight={value:0};
+const roofMist=new T.Color('#647c9c');
 const glowSwitch=$('evening');
 glowSwitch.checked=query.get("look")!=='original';
 glowSwitch.onchange=()=>{lastShadow=[Infinity,Infinity];film?.reset();forceFrame=true;};
 addEventListener('keydown',e=>{
  if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel)glowSwitch.click();
 });
-const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce);
+const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce,arena);
 skyU.detailed={value:0};skyU.evening={value:1};skyU.clock={value:0};
 sky.material.fragmentShader='uniform float evening,clock,detailed; '+sky.material.fragmentShader.replace('gl_FragColor=',eveningSky+'gl_FragColor=');
 let previousRoof=-1;
@@ -442,6 +446,7 @@ function cycle(t){
  flowerTick(glow,time,p,blend);
  if(glow){
   fog.color.set('#939ccc').lerp(colors.aHi,blend*.46);fog.density=.0087+.005*blend;
+  if(roof>0){fog.color.lerp(roofMist,roof*.62);fog.density*=1-.25*roof;}
   hemi.color.set('#a2baf4');hemi.groundColor.set('#745c72');hemi.intensity=.83+.29*roof-.16*blend;
   sun.color.set('#ffca88');sun.intensity=3.3-1.1*blend;
   if(Math.abs(previousRoof-roof)>.045){previousRoof=roof;lastShadow=[Infinity,Infinity];}
@@ -449,6 +454,8 @@ function cycle(t){
  present.visible=blend<.998;after.visible=blend>.002;
  for(const [mats,w] of [[afterMats,blend],[presentMats,1-blend]])for(const m of mats){const solid=w>.999;m.depthWrite=solid&&!m.userData.phaseKeepTransparent;m.opacity=w*(m.userData.phaseOpacity??1);}
  for(const m of wetPatches)m.opacity=(glow?.53+.47*blend:blend)*.78;
+ const onDeck=sports?.zone.id==='arena-sky';
+ lightStand(glow,blend,onDeck,renderer.domElement.height);
  if(mirror){
   const inside=Math.abs(p.x)<9.5&&p.z<36&&p.z>-8;
   const atLibrary=libraryLight>.18&&!!libraryMirror;
@@ -458,6 +465,7 @@ function cycle(t){
   mirror.scale.set(atLibrary?water.w/6.7:inside?1.14:1,atLibrary?water.d/2.92:inside?1:1.39,1);
   mirror.visible=!sports?.above&&!!water&&(glow||blend>.04)&&(atLibrary||inside||Math.hypot(p.x-water.x,p.z-water.z)<32);
   mirror.material.uniforms.opacity.value=(glow?.66+.34*blend:blend)*(atLibrary?.53:inside?.72:.91);mirror.material.uniforms.ripple.value=reduce?0:time*1.18;
+  deckRain(glow&&onDeck,arena.position.y);
  }
  dust.visible=blend>.006;
  if(dust.visible){
