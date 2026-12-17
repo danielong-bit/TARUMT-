@@ -1,16 +1,13 @@
-// Linear WebGL2 camera pipeline. Mobile and unsupported GPUs retain the direct render.
-export function cameraFilm(T,renderer,camera,{lite}={}){
- if(lite||!renderer.extensions.has('EXT_color_buffer_float'))return null;
- const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,format:T.RGBAFormat,
-  minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
- rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
- const ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),screen=new T.Scene(),vertex=new T.PlaneGeometry(2,2);
- const surface=new T.Mesh(vertex);surface.frustumCulled=false;screen.add(surface);
- const vertexShader='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
- let history=[new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false}),new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})],i=0,initialized=false;
- const meter=new T.ShaderMaterial({vertexShader,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
-  colorTex:{value:rt.texture},prev:{value:null},dt:{value:0},fresh:{value:1}
- },fragmentShader:`
+function cameraFilm(T, renderer, camera, { lite } = {}) {
+ if (lite || !renderer.extensions.has("EXT_color_buffer_float")) return null;
+ const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !0, stencilBuffer: !1 });
+ rt.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
+ const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), screen = new T.Scene(), vertex = new T.PlaneGeometry(2, 2), surface = new T.Mesh(vertex); surface.frustumCulled = !1, screen.add(surface);
+ const vertexShader = "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
+ let history = [new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: !1 }), new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: !1 })], i = 0, initialized = !1;
+ const meter = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
+  colorTex: { value: rt.texture }, prev: { value: null }, dt: { value: 0 }, fresh: { value: 1 }
+  }, fragmentShader: `
 varying vec2 vUv;uniform sampler2D colorTex,prev;uniform float dt,fresh;
 void main(){
  float accum=0.; float den=0.;
@@ -23,11 +20,10 @@ void main(){
  float dest=clamp(.30/exp(accum/den),.77,1.29), prior=texture2D(prev,vec2(.5)).x;
  float f=mix(1.-exp(-min(dt,.08)*1.86),1.,fresh);
  gl_FragColor=vec4(mix(prior,dest,f),0.,0.,1.);
-}`});
- const composite=new T.ShaderMaterial({vertexShader,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
-  colorTex:{value:rt.texture},dep:{value:rt.depthTexture},meterTex:{value:null},size:{value:new T.Vector2()},
-  sunUV:{value:new T.Vector3()},evening:{value:0},zRange:{value:new T.Vector2(camera.near,camera.far)},blend:{value:0},power:{value:1}
- },fragmentShader:`
+}` }), composite = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
+  colorTex: { value: rt.texture }, dep: { value: rt.depthTexture }, meterTex: { value: null }, size: { value: new T.Vector2() }, sunUV: { value: new T.Vector3() }, evening: { value: 0 },
+  zRange: { value: new T.Vector2(camera.near, camera.far) }, blend: { value: 0 }, power: { value: 1 }
+  }, fragmentShader: `
 varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex;uniform vec2 size,zRange;uniform float blend,power,evening;uniform vec3 sunUV;
 float depth(vec2 uv){float n=zRange.x,f=zRange.y;float z=texture2D(dep,uv).r;return n*f/max(.00001,f-z*(f-n));}
 vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
@@ -75,29 +71,15 @@ void main(){
  color*=1.-.10*pow(min(1.,length((uv-.5)*vec2(1.16,1.37))),1.85);
  gl_FragColor=vec4(aces(max(color,0.)),1.);
  #include <colorspace_fragment>
-}`});
- const sz=new T.Vector2();
- function resize(){renderer.getDrawingBufferSize(sz);if(rt.width!==sz.x||rt.height!==sz.y){rt.setSize(sz.x,sz.y);composite.uniforms.size.value.copy(sz);}}
+}` }), sz = new T.Vector2();
+ function resize() { renderer.getDrawingBufferSize(sz), (rt.width !== sz.x || rt.height !== sz.y) && (rt.setSize(sz.x, sz.y), composite.uniforms.size.value.copy(sz)); }
  return {
-  render(scene,{dt,blend,light,fast=false}={}){
-   resize();
-   renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,camera);
-   composite.uniforms.evening.value=Number(!!light);
-   const uv=composite.uniforms.sunUV.value;
-   if(light){
-     uv.copy(light).transformDirection(camera.matrixWorldInverse);
-     if(uv.z<-.12){
-       uv.applyMatrix4(camera.projectionMatrix).multiplyScalar(.5).addScalar(.5);
-       uv.z=1-T.MathUtils.smoothstep(Math.max(Math.abs(uv.x-.5),Math.abs(uv.y-.5)),.42,.5);
-     }else uv.z=0;
-   }
-   const next=1-i;
-   meter.uniforms.prev.value=history[i].texture;meter.uniforms.dt.value=dt||1/60;meter.uniforms.fresh.value=initialized?0:1;
-   surface.material=meter;renderer.setRenderTarget(history[next]);renderer.render(screen,ortho);i=next;initialized=true;
-   composite.uniforms.meterTex.value=history[i].texture;composite.uniforms.blend.value=blend||0;composite.uniforms.power.value=fast?.54:1;
-   surface.material=composite;renderer.setRenderTarget(null);renderer.render(screen,ortho);
-  },
-  reset(){initialized=false;},
-  dispose(){rt.dispose();history.forEach(s=>s.dispose());meter.dispose();composite.dispose();vertex.dispose();}
+  render(scene, { dt, blend, light, fast = !1 } = {}) {
+   resize(), renderer.setRenderTarget(rt), renderer.clear(), renderer.render(scene, camera), composite.uniforms.evening.value = +!!light; const uv = composite.uniforms.sunUV.value;
+   light && (uv.copy(light).transformDirection(camera.matrixWorldInverse), uv.z < -0.12 ? (uv.applyMatrix4(camera.projectionMatrix).multiplyScalar(0.5).addScalar(0.5), uv.z = 1 - T.MathUtils.smoothstep(Math.max(Math.abs(uv.x - 0.5), Math.abs(uv.y - 0.5)), 0.42, 0.5)) : uv.z = 0);
+   const next = 1 - i;
+   meter.uniforms.prev.value = history[i].texture, meter.uniforms.dt.value = dt || 1 / 60, meter.uniforms.fresh.value = initialized ? 0 : 1, surface.material = meter, renderer.setRenderTarget(history[next]), renderer.render(screen, ortho), i = next, initialized = !0, composite.uniforms.meterTex.value = history[i].texture, composite.uniforms.blend.value = blend || 0, composite.uniforms.power.value = fast ? 0.54 : 1, surface.material = composite, renderer.setRenderTarget(null), renderer.render(screen, ortho);
+  }, reset() { initialized = !1; }, dispose() { rt.dispose(), history.forEach((s) => s.dispose()), meter.dispose(), composite.dispose(), vertex.dispose(); }
  };
 }
+export { cameraFilm };

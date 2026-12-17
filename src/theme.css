@@ -96,81 +96,72 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 #help .touch-controls{display:flex}
 #stick,.actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px)}
 }
-
 .trial-note{font-size:.86rem;color:#c2cddd;margin:0 0 1.3rem;line-height:1.35}
-
 .guide-relief path{fill:none;stroke:#91ad91;stroke-width:.65;opacity:.20;vector-effect:non-scaling-stroke}
 .guide-relief path.major{stroke-width:.85;opacity:.29}
 .guide-credits{color:#b1c1af;font-size:.72rem;line-height:1.35;margin:.7rem 0 0}
 .guide-credits a{color:#e2dec1;text-underline-offset:2px}
-
 .entry-routes [disabled]{cursor:not-allowed;opacity:.50}
 .entry-routes[aria-busy=true] [disabled]{cursor:progress}
 #sky-mode{display:inline-flex;align-items:center;min-height:44px;margin-top:.25rem;padding:.35rem .85rem;
- color:#ede4d0;font-size:.82rem;border:1px solid #bdc4af69;border-radius:999px;background:#1a2d27d9}
+color:#ede4d0;font-size:.82rem;border:1px solid #bdc4af69;border-radius:999px;background:#1a2d27d9}
 #sky-mode[aria-pressed=true]{color:#f7edda;border-color:#e4c493;background:#445345}
 #sky-mode:hover{border-color:#e4c493}
 #sky-mode:disabled{opacity:.48;cursor:not-allowed}
-
-/* A shorter browser window should not hide the routes or the optional sky switch.
-   Put the credit in the grid instead of over the controls. */
 @media (min-width:621px),(orientation:landscape){
- #entry{padding-block:min(3vh,25px);overflow-y:auto;grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr)}
- #entry .cover{grid-row:2}
- #entry small{grid-row:3;position:static;align-self:end;margin-top:min(2vh,12px)}
- #entry h1{font-size:min(11vw,19vh,clamp(150px,16vh,160px))}
+#entry{padding-block:min(3vh,25px);overflow-y:auto;grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr)}
+#entry .cover{grid-row:2}
+#entry small{grid-row:3;position:static;align-self:end;margin-top:min(2vh,12px)}
+#entry h1{font-size:min(11vw,19vh,clamp(150px,16vh,160px))}
 }
 @media(max-height:767px) and (orientation:landscape){
- #entry h1{margin:clamp(13px,3.5vh,40px) 0}
- #entry .lead,#entry .trial-note{margin-bottom:2.15vh}
+#entry h1{margin:clamp(13px,3.5vh,40px) 0}
+#entry .lead,#entry .trial-note{margin-bottom:2.15vh}
 }
 @media(max-height:680px) and (orientation:landscape){
- #entry h1{font-size:min(11vw,15vh);margin:2.5vh 0}
- #entry .lead,#entry .trial-note{margin-bottom:1.6vh}
- #entry-help{margin:8px 0}
+#entry h1{font-size:min(11vw,15vh);margin:2.5vh 0}
+#entry .lead,#entry .trial-note{margin-bottom:1.6vh}
+#entry-help{margin:8px 0}
 }
 @media(max-height:560px) and (orientation:landscape){
- #entry{padding-block:8px}
- #entry h1{font-size:min(11vw,13vh);margin:2.5vh 0}
- #entry .eyebrow{margin:0}
- #entry .eyebrow span{display:none}
- #entry:has(#sky-mode:not([hidden])) #entry-help{display:inline-block;max-width:calc(100% - 8.25rem);vertical-align:middle;margin:5px .3rem 0 0}
- #sky-mode{vertical-align:middle}
- #entry small{justify-self:end;letter-spacing:.13em}
+#entry{padding-block:8px}
+#entry h1{font-size:min(11vw,13vh);margin:2.5vh 0}
+#entry .eyebrow{margin:0}
+#entry .eyebrow span{display:none}
+#entry:has(#sky-mode:not([hidden])) #entry-help{display:inline-block;max-width:calc(100% - 8.25rem);vertical-align:middle;margin:5px .3rem 0 0}
+#sky-mode{vertical-align:middle}
+#entry small{justify-self:end;letter-spacing:.13em}
 }
 @media(max-width:620px) and (orientation:portrait){
- #entry{padding-bottom:15px;grid-template-rows:minmax(min-content,1fr) minmax(calc(clamp(52px,12vh,110px) - 15px),min-content);overflow-y:auto}
- #entry small{position:static;margin-top:.7rem;margin-right:calc(-1 * clamp(24px,8vw,135px))}
+#entry{padding-bottom:15px;grid-template-rows:minmax(min-content,1fr) minmax(calc(clamp(52px,12vh,110px) - 15px),min-content);overflow-y:auto}
+#entry small{position:static;margin-top:.7rem;margin-right:calc(-1 * clamp(24px,8vw,135px))}
 }
 @media(min-width:346px) and (max-width:620px) and (orientation:portrait){
- #entry h1{font-size:min(4.1rem,19.25vw)}
+#entry h1{font-size:min(4.1rem,19.25vw)}
 }
-
 @media(max-width:620px) and (orientation:landscape){
- #entry{padding:4px 10px}
- #entry h1{font-size:12vh;margin:2vh 0}
- #entry small{margin-top:4px}
+#entry{padding:4px 10px}
+#entry h1{font-size:12vh;margin:2vh 0}
+#entry small{margin-top:4px}
 }
 @media(max-width:620px) and (orientation:portrait) and (max-height:760px){
- #entry{padding:12px 16px 10px;grid-template-rows:minmax(min-content,1fr) auto}
- #entry h1{margin:12px 0 14px}
- #entry .eyebrow{margin:0;letter-spacing:.16em}
- #entry .eyebrow span{margin:4px 0 0 14px}
- #entry .lead{margin-bottom:8px;line-height:1.25}
- #entry .trial-note{margin-bottom:12px}
- #entry-help{margin:8px 0 0}
- #entry small{letter-spacing:.09em;margin:8px 0 0}
+#entry{padding:12px 16px 10px;grid-template-rows:minmax(min-content,1fr) auto}
+#entry h1{margin:12px 0 14px}
+#entry .eyebrow{margin:0;letter-spacing:.16em}
+#entry .eyebrow span{margin:4px 0 0 14px}
+#entry .lead{margin-bottom:8px;line-height:1.25}
+#entry .trial-note{margin-bottom:12px}
+#entry-help{margin:8px 0 0}
+#entry small{letter-spacing:.09em;margin:8px 0 0}
 }
-
 @supports (-webkit-text-fill-color:transparent){
-/* Keep the inline glyph's width but draw its strokes without relying on font coverage. */
 #enter span{position:relative;-webkit-text-fill-color:transparent}
 #enter span::before,#enter span::after{content:"";position:absolute;inset:.32em .025em auto auto;border-top:.115em solid currentColor}
 #enter span::before{width:.49em;height:.49em;border-right:.115em solid currentColor}
 #enter span::after{width:.83em;transform:rotate(-45deg);transform-origin:94% 50%}
 }
 @media(max-width:345px) and (orientation:portrait){
- #enter span{padding-left:clamp(6px,100vw - 13rem,30px)}
+#enter span{padding-left:clamp(6px,100vw - 13rem,30px)}
 }
 #future,#return-gate{border:1px solid #fadba1b3;background:#23362dbd;color:#ffedca;border-radius:32px;padding:0 16px;font-size:.9rem;min-height:46px;font-weight:600}
 #future:hover,#return-gate:hover{background:#4f6045}
@@ -193,23 +184,17 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 #entry{overflow-y:auto;scrollbar-width:thin}
 #roof-start:hover{background:#304333}
 @media(max-height:610px){#film-options{margin-top:0}#entry-help{margin-bottom:2px}}
-
 #gate-direction{position:fixed;z-index:2;left:50%;bottom:max(62px,calc(env(safe-area-inset-bottom) + 62px));transform:translateX(-50%);pointer-events:none;
- width:max-content;max-width:90vw;text-align:center;padding:.44rem .75rem;background:#172622e0;border:1px solid #edd5a66a;border-radius:22px;color:#fff2d4;font-size:.79rem}
+width:max-content;max-width:90vw;text-align:center;padding:.44rem .75rem;background:#172622e0;border:1px solid #edd5a66a;border-radius:22px;color:#fff2d4;font-size:.79rem}
 @media(pointer:coarse){#gate-direction{bottom:max(145px,calc(env(safe-area-inset-bottom) + 145px))}}
-
 #flight-status{position:fixed;left:50%;bottom:clamp(3.4rem,9vh,6.3rem);transform:translateX(-50%);z-index:5;pointer-events:none;max-width:calc(100vw - 2rem);padding:.52rem .9rem;border-radius:5px;background:rgba(9,18,24,.72);color:#f5f6ec;font:600 .78rem/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 .15rem .8rem #09121844}
 #flight-status[hidden]{display:none}
 #flight-pin{position:fixed;z-index:4;transform:translate(-50%,-100%);padding:.2rem .52rem .38rem;background:#102029dc;border-bottom:1px solid #efcb81;color:#fff3d9;font:600 .73rem/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 #flight-pin[hidden]{display:none}
-
 #arena-tour-ui{position:fixed;z-index:6;bottom:1.6rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.8rem;padding:.4rem .62rem .4rem .86rem;color:#f8f4e6;background:#102029dc;border:1px solid #f2dfab38;border-radius:7px;white-space:nowrap;font:500 .8rem/1.2 system-ui,sans-serif}
 #arena-tour-ui[hidden]{display:none}
 #arena-tour-progress{width:clamp(3rem,14vw,10rem);height:.26rem;accent-color:#f1d695}
 #arena-tour-ui button{padding:.36rem .55rem;color:#f8f4e6;background:#65828725;border:1px solid #e4d9ba4d;border-radius:4px;cursor:pointer}
-
-/* Leave space for Sound on/off: 12px viewport inset, 24px button padding/border,
-   3.5rem label and .5rem gap. Keep the open panel inside the same corridor. */
 #tour-environment{--tour-tools-inset:calc(36px + 4rem);position:fixed;top:.8rem;right:var(--tour-tools-inset);z-index:8;color:#eee9da;font:500 .82rem/1.3 system-ui,sans-serif}
 #tour-environment[hidden]{display:none}
 #tour-environment summary{display:flex;align-items:center;gap:.55rem;background:#16262edd;border:1px solid #b9c7ca4f;border-radius:18px;padding:.51rem .8rem;cursor:pointer;list-style:none}
@@ -222,8 +207,6 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 #tour-env-panel button[aria-pressed=true]{background:#f6e6bf;color:#2c271b;border-color:#fff0c8}
 #tour-env-panel button:focus-visible,#tour-environment summary:focus-visible{outline:2px solid #e9c074;outline-offset:2px}
 .tour-env-foot{border-top:1px solid #9ab2bd32;padding-top:.48rem;display:flex;justify-content:space-between}
-
-/* The welcome lettering is real text over the live campus, not a raster title. */
 #entry .welcome-title{max-width:100%;font:900 clamp(2.35rem,min(9.5vw,16vh),7.15rem)/.84 Impact,"Arial Narrow","Arial Black",system-ui,sans-serif;letter-spacing:-.028em;word-spacing:.018em;color:#f1f0e7;text-shadow:0 .035em .09em #0a1723ad}
 #entry .welcome-top,#entry .welcome-name{display:block;white-space:nowrap}
 #entry .welcome-name{font-size:1.08em;margin-top:.055em;letter-spacing:.005em}
@@ -231,8 +214,6 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 #entry .welcome-umt{color:#2c9cd4}
 @media(max-height:470px){#entry .welcome-title{font-size:clamp(1.78rem,min(8.5vw,13vh),5rem);margin:.25em 0 .32em}}
 @media(max-width:420px) and (orientation:portrait){#entry .welcome-title{font-size:clamp(1.78rem,9.4vw,2.75rem)}}
-
-/* Tour mode replaces, rather than stacks with, the older walk HUD. */
 body.tour-airborne :is(#campus-guide,#mute,#help,#zone-caption,#world-caption,#flight-status,#gate-direction),
 body.tour-landed :is(#zone-caption,#gate-direction){display:none!important}
 #arena-tour-place{position:fixed;left:clamp(18px,3vw,46px);top:clamp(16px,3.2vh,39px);z-index:5;color:#fff5de;text-shadow:0 2px 8px #081315;pointer-events:none}
@@ -241,13 +222,7 @@ body.tour-landed :is(#zone-caption,#gate-direction){display:none!important}
 #arena-tour-place small{margin-top:.42rem;font:500 .7rem/1.3 system-ui,sans-serif;color:#e6e1d4}
 #arena-tour-place[hidden]{display:none}
 body.tour-airborne #tour-environment{right:clamp(18px,3vw,46px)}
-#arena-tour-ui{
- position:fixed;left:clamp(16px,3vw,46px);right:clamp(16px,3vw,46px);
- bottom:clamp(16px,3.1vh,37px);transform:none;
- display:grid;grid-template-columns:auto minmax(115px,1fr) auto;align-items:end;gap:clamp(.72rem,2.8vw,2.45rem);
- max-width:none;background:none;border:0;border-radius:0;padding:0;color:#fff3dc;
- text-shadow:0 1px 4px #10191c;pointer-events:none;
-}
+#arena-tour-ui{position:fixed;left:clamp(16px,3vw,46px);right:clamp(16px,3vw,46px); bottom:clamp(16px,3.1vh,37px);transform:none; display:grid;grid-template-columns:auto minmax(115px,1fr) auto;align-items:end;gap:clamp(.72rem,2.8vw,2.45rem); max-width:none;background:none;border:0;border-radius:0;padding:0;color:#fff3dc; text-shadow:0 1px 4px #10191c;pointer-events:none;}
 #arena-tour-ui[hidden]{display:none}
 .tour-actions{display:flex;gap:.3rem;align-items:center;padding:.29rem;border-radius:99px;border:1px solid #e9e2d94f;background:#121c25e8;pointer-events:auto}
 #arena-tour-ui .tour-actions button{border:0;border-radius:99px;min-height:2rem;padding:.3rem .54rem;color:#f5f1e5;background:#ffffff12}
@@ -273,11 +248,8 @@ body.tour-airborne #tour-environment{right:clamp(18px,3vw,46px)}
 #arena-tour-place small,.tour-telemetry small{position:static;letter-spacing:.05em}
 #entry :is(#flight-start,#manual-flight){min-height:44px;padding:.5rem .85rem;border:1px solid #bdc4af69;border-radius:999px;background:#1a2d27d9;color:#ede4d0;font-size:.83rem;text-align:left}
 #entry :is(#flight-start,#manual-flight):not([disabled]):hover{background:#3b5148}
-
 #arena-tour-pause::before{content:'';display:inline-block;width:7px;height:9px;margin-right:.37rem;border-left:2px solid currentColor;border-right:2px solid currentColor;vertical-align:-.02em}
 #arena-tour-pause[aria-pressed=true]::before{width:0;height:0;border:0;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;border-left:7px solid currentColor}
-
-/* One location title, separate from both the flight controls and walking hints. */
 body.tour-airborne #zone-caption,body.tour-landed #zone-caption{display:block!important}
 body.tour-hud-hidden #zone-caption,body:has(#entry:not([hidden])) #zone-caption{display:none!important}
 #zone-caption{top:auto;right:auto;bottom:clamp(112px,19vh,180px);left:clamp(19px,4vw,62px);max-width:min(75vw,36rem);padding:.4rem .38rem .65rem;text-align:left;z-index:5;text-shadow:0 2px 8px #080e13,0 1px 20px #080e13;color:#fff8e9}

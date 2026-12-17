@@ -1,5 +1,0 @@
-# Gate 1 and Arena entrance at night
-
-Visual evidence: owner photographs dated in the attachment filenames 2026-12-17. The Gate 1 reference shows a dark upper booth, cool light concentrated inside the lower booth, white fascia lettering, a red/blue sign on a dark face and a warm triangular fixture. The Arena view shows blue Chinese characters on a ribbed vertical panel, discrete cool fixtures along the rooftop fence, under the roof and in exterior galleries, and warmer fixtures below. Fixture dimensions, intensity, exact counts and spacing are approximations, not a site survey.
-
-The prior in-game close-up overlit the upper glass and canopy with wide warm/cool point-light radii. Keep emission on the letter strokes and fixture lenses, reduce and localize the Gate 1 light spill, and do not raise the scene exposure. The dark board and mildly rougher glass retain separate visual materials. Arena fixtures use existing perimeter paths and existing instance batches, without new global lights, routes, colliders or post-processing. Fixtures and modern lettering are off in daylight and fade out for 2126.

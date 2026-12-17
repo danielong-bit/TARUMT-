@@ -1,258 +1,130 @@
-import {labelRect} from './arrival-materials.mjs';
-const cream=0xfbfaf6,pale=0xeae6d8,teal=0x779997,iron=0x3b4646,dark=0x343536,grey=0x716d63;
-const red=0xf0713d;
-const FRONT=6.63,R=22.85,LEVEL=2.44,GROUND=3.64,UPPER=GROUND+5*LEVEL;
-const sweep=(u,t=0)=>[R*Math.sin(u/R)+t*Math.sin(u/R),FRONT-R+(R+t)*Math.cos(u/R)];
-function facade(k){
-  const {surface,box,face,label,beam,inLayer,lite}=k;
-  const a=-9.27,b=7.56;
-  // Lintel, rail, leading edge and underside share the same bowed cross-section.
-  // Horizontal glazing is NOT a painted texture: every louvre has a return.
-  function band(u,v,low,high,outer,col,inner=null,style='wall'){
-    const n=Math.max(1,Math.ceil((v-u)/(lite?1.33:.865)));
-    for(let j=0;j<n;j++){
-      const left=u+(v-u)*j/n,right=u+(v-u)*(j+1)/n;
-      const A=(Y,D=outer)=>{const [x,z]=sweep(left,D);return[x,Y,z];};
-      const B=(Y,D=outer)=>{const [x,z]=sweep(right,D);return[x,Y,z];};
-      surface(style,[A(low),B(low),B(high),A(high)],col,[.36*j,0,.36,1],[.969,.969,.92,.92]);
-      if(inner===null)continue;
-      surface('paired',[A(low),A(low,inner),B(low,inner),B(low)],col,[0,0,1,1],[.65,.41,.41,.65]);
-      surface('paired',[A(high),B(high),B(high,inner),A(high,inner)],col);
-      if(!j)surface('paired',[A(low),A(high),A(high,inner),A(low,inner)],col);
-      if(j===n-1)surface('paired',[B(high),B(low),B(low,inner),B(high,inner)],col);
-    }
+import { labelRect } from "./arrival-materials.mjs";
+const cream = 16513782, pale = 15394520, teal = 7838103, iron = 3884614, dark = 3421494, grey = 7433571, red = 15757629, FRONT = 6.63, R = 22.85, LEVEL = 2.44, GROUND = 3.64, UPPER = GROUND + 5 * LEVEL, sweep = (u, t = 0) => [R * Math.sin(u / R) + t * Math.sin(u / R), FRONT - R + (R + t) * Math.cos(u / R)];
+function facade(k) {
+ const { surface, box, face, label, beam, inLayer, lite } = k, a = -9.27, b = 7.56;
+ function band(u, v, low, high, outer, col, inner = null, style = "wall") {
+  const n2 = Math.max(1, Math.ceil((v - u) / (lite ? 1.33 : 0.865))); for (let j = 0; j < n2; j++) {
+   const left = u + (v - u) * j / n2, right = u + (v - u) * (j + 1) / n2, A = (Y, D = outer) => {
+    const [x2, z2] = sweep(left, D); return [x2, Y, z2];
+   }, B = (Y, D = outer) => {
+    const [x2, z2] = sweep(right, D); return [x2, Y, z2];
+   };
+   surface(style, [A(low), B(low), B(high), A(high)], col, [0.36 * j, 0, 0.36, 1], [0.969, 0.969, 0.92, 0.92]), inner !== null && (surface("paired", [A(low), A(low, inner), B(low, inner), B(low)], col, [0, 0, 1, 1], [0.65, 0.41, 0.41, 0.65]), surface("paired", [A(high), B(high), B(high, inner), A(high, inner)], col), j || surface("paired", [A(low), A(high), A(high, inner), A(low, inner)], col), j === n2 - 1 && surface("paired", [B(high), B(low), B(low, inner), B(high, inner)], col));
   }
-  // Five distinct storey bands, not an arbitrary second facade over a cube.
-  band(a,b,GROUND-.26,UPPER+.33,0,cream,-3.95);
-  for(let row=0;row<5;row++){
-    const y=GROUND+LEVEL*row;
-    const strips=[[-9.18,-3.72,.935,1.502,8],[-3.71,1.28,.496,1.941,7],
-      [1.55,6.04,.485,1.941,7],[6.035,7.54,1.006,1.941,2]];
-    for(const [l,r,bottom,top,n] of strips){
-      const lo=y+bottom,hi=y+top;
-      for(let i=0;i<n;i++){
-        const u=l+(r-l)*i/n,v=l+(r-l)*(i+1)/n;
-        band(u,v,lo,hi,.034,((i+row*2)%7===0)?0x648582:row===0?0x426769:teal,null,'glass');
-        const [x,z]=sweep(u,.077);
-        box(x,(lo+hi)*.5,z,.025,hi-lo,.057,0x435453,u/R);
-      }
-      band(l,r,hi,hi+.046,.064,0x6b7574,-.002);
-      band(l,r,lo-.052,lo,.067,0x66716d,-.002);
-    }
-    for(const off of [.953,1.646])band(a,b,y+off,y+off+.066,.394,iron,.015);
-    for(let j=0;j<=24;j+=lite?2:1){
-      const u=a+(b-a)*j/24,[x,z]=sweep(u,.215);
-      for(const o of [.94,1.623])box(x,y+o-.047,z,.028,.064,.347,0x364343,u/R);
-    }
-    const u=6.837,[x,z]=sweep(u,.071);
-    label('ttss'+(4-row),x,y+.551,z,.803,.716,u/R);
+ }
+ band(a, b, GROUND - 0.26, UPPER + 0.33, 0, cream, -3.95); for (let row = 0; row < 5; row++) {
+  const y = GROUND + LEVEL * row, strips = [ [-9.18, -3.72, 0.935, 1.502, 8], [-3.71, 1.28, 0.496, 1.941, 7], [1.55, 6.04, 0.485, 1.941, 7], [6.035, 7.54, 1.006, 1.941, 2] ];
+  for (const [l, r, bottom, top, n2] of strips) {
+   const lo = y + bottom, hi = y + top; for (let i = 0; i < n2; i++) {
+    const u2 = l + (r - l) * i / n2, v = l + (r - l) * (i + 1) / n2; band(u2, v, lo, hi, 0.034, (i + row * 2) % 7 === 0 ? 6587778 : row === 0 ? 4351849 : teal, null, "glass");
+    const [x3, z3] = sweep(u2, 0.077); box(x3, (lo + hi) * 0.5, z3, 0.025, hi - lo, 0.057, 4412499, u2 / R);
+   }
+   band(l, r, hi, hi + 0.046, 0.064, 7042420, -2e-3), band(l, r, lo - 0.052, lo, 0.067, 6713709, -2e-3);
   }
-  band(a,b,UPPER+.31,UPPER+1.412,.045,0x59544e,-3.95);
-  for(let j=0;j<10;j++)band(a,b,UPPER+.391+j*.097,UPPER+.405+j*.097,.084,0x706b62);
-  band(a-.23,b+.17,UPPER+1.392,UPPER+1.593,.677,0x938f85,-3.9);
-  band(a,b,GROUND-.432,GROUND-.234,.50,0x87847d,-3.8);
-  const height=UPPER+1.59;
-  const begin=-7.3,end=5.89,n=18;
-  const endPt=(u,y,d)=>{const [x,z]=sweep(u,d);return[x,y,z];};
-  for(let j=0;j<n;j++){
-    const u=begin+(end-begin)*j/n,v=begin+(end-begin)*(j+1)/n;
-    surface('text',[endPt(u,height,.357),endPt(v,height,.357),endPt(v,height+.807,.357),endPt(u,height+.807,.357)],
-      0xffffff,labelRect('ttss',j/n,(j+1)/n));
-    if(!(j%2)){
-      const [x,z]=sweep(u,.237);box(x,height+.132,z,.041,.294,.045,0x626665);
-      beam([x,height+.24,z],[x,height-.113,z-.508],.027,grey);
-    }
+  for (const off of [0.953, 1.646]) band(a, b, y + off, y + off + 0.066, 0.394, iron, 0.015); for (let j = 0; j <= 24; j += lite ? 2 : 1) {
+   const u2 = a + (b - a) * j / 24, [x3, z3] = sweep(u2, 0.215); for (const o of [0.94, 1.623]) box(x3, y + o - 0.047, z3, 0.028, 0.064, 0.347, 3556163, u2 / R);
   }
-  // Black service edge and a continuous narrow green-glass corner behind
-  // the prominent warm-orange blade, including the side return to the core.
-  for(const s of [-1,1]){
-    const x=s<0?-9.616:8.748,z=s<0?3.472:3.457;
-    const w=s<0?1.33:2.911;
-    box(x,10.213,z,w,13.987,4.04,s<0?0x625d53:0x496668);
-    box(x,17.315,z,w+.205,.227,4.79,0x938d84);
-  }
-  const rightX=8.943,rightZ=5.54;
-  for(let i=0;i<6;i++)for(let j=0;j<15;j++){
-    const x=7.515+(i+.5)*.454,y=3.684+(j+.5)*.898;
-    box(x,y,rightZ,.429,.869,.054,[0x60817f,0x799896,0x779391][(j+i%2)%3],0,'glass');
-    if(i===0)box(rightX,y-.443,rightZ+.033,2.783,.031,.069,0x687a77);
-    if(!j)box(x-.228,10.42,rightZ+.042,.029,13.52,.088,0x76847f);
-  }
-  for(let i=0;i<4;i++)for(let j=0;j<5;j++){
-    const x=10.226,z=5.16-i*.799,y=5.001+j*2.68;
-    box(x,y,z,.043,2.61,.776,j%2?0x668b8d:0x577876,0,'glass');
-    box(x+.043,y,z+.392,.077,2.68,.036,0x687e7b);
-    if(i===0)box(x+.037,y-1.303,3.977,.077,.051,3.245,0x80918b);
-  }
-  const [x,z]=sweep(b,.128);
-  box(x,8.713,z-.258,.571,17.355,1.325,red,b/R);
-  k.block(x,z-.258,.571,1.325,'orange facade fin',b/R);
-  box(x+.211,8.732,z+.349,.067,17.069,.085,0xf58b4d,b/R);
-  // Grey side stair volume with horizontal daylight slots.
-  for(const y of [5.18,7.613,10.074,12.476,15.084]){
-    box(-9.64,y,5.519,1.264,.538,.086,0x455955,0,'glass');
-    box(-10.589,y,-1.491,.086,.585,4.415,0x314e54,0,'glass');
-  }
+  const u = 6.837, [x2, z2] = sweep(u, 0.071); label("ttss" + (4 - row), x2, y + 0.551, z2, 0.803, 0.716, u / R);
+ }
+ band(a, b, UPPER + 0.31, UPPER + 1.412, 0.045, 5854286, -3.95); for (let j = 0; j < 10; j++) band(a, b, UPPER + 0.391 + j * 0.097, UPPER + 0.405 + j * 0.097, 0.084, 7367522);
+ band(a - 0.23, b + 0.17, UPPER + 1.392, UPPER + 1.593, 0.677, 9670533, -3.9), band(a, b, GROUND - 0.432, GROUND - 0.234, 0.5, 8881277, -3.8);
+ const height = UPPER + 1.59, begin = -7.3, end = 5.89, n = 18, endPt = (u, y, d) => { const [x2, z2] = sweep(u, d); return [x2, y, z2]; }; for (let j = 0; j < n; j++) {
+  const u = begin + (end - begin) * j / n, v = begin + (end - begin) * (j + 1) / n; if (surface(
+   "text", [endPt(u, height, 0.357), endPt(v, height, 0.357), endPt(v, height + 0.807, 0.357), endPt(u, height + 0.807, 0.357)], 16777215, labelRect("ttss", j / n, (j + 1) / n)
+  ), !(j % 2)) { const [x2, z2] = sweep(u, 0.237); box(x2, height + 0.132, z2, 0.041, 0.294, 0.045, 6448741), beam([x2, height + 0.24, z2], [x2, height - 0.113, z2 - 0.508], 0.027, grey); }
+ }
+ for (const s of [-1, 1]) {
+  const x2 = s < 0 ? -9.616 : 8.748, z2 = s < 0 ? 3.472 : 3.457, w = s < 0 ? 1.33 : 2.911;
+  box(x2, 10.213, z2, w, 13.987, 4.04, s < 0 ? 6446419 : 4810344), box(x2, 17.315, z2, w + 0.205, 0.227, 4.79, 9670020);
+ }
+ const rightX = 8.943, rightZ = 5.54; for (let i = 0; i < 6; i++) for (let j = 0; j < 15; j++) {
+  const x2 = 7.515 + (i + 0.5) * 0.454, y = 3.684 + (j + 0.5) * 0.898;
+  box(x2, y, rightZ, 0.429, 0.869, 0.054, [6324607, 7968918, 7836561][(j + i % 2) % 3], 0, "glass"), i === 0 && box(rightX, y - 0.443, rightZ + 0.033, 2.783, 0.031, 0.069, 6847095), j || box(x2 - 0.228, 10.42, rightZ + 0.042, 0.029, 13.52, 0.088, 7767167);
+ }
+ for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) {
+  const z2 = 5.16 - i * 0.799, y = 5.001 + j * 2.68;
+  box(10.226, y, z2, 0.043, 2.61, 0.776, j % 2 ? 6720397 : 5732470, 0, "glass"), box(10.226 + 0.043, y, z2 + 0.392, 0.077, 2.68, 0.036, 6848123), i === 0 && box(10.226 + 0.037, y - 1.303, 3.977, 0.077, 0.051, 3.245, 8425867);
+ }
+ const [x, z] = sweep(b, 0.128);
+ box(x, 8.713, z - 0.258, 0.571, 17.355, 1.325, red, b / R), k.block(x, z - 0.258, 0.571, 1.325, "orange facade fin", b / R), box(x + 0.211, 8.732, z + 0.349, 0.067, 17.069, 0.085, 16091981, b / R);
+ for (const y of [5.18, 7.613, 10.074, 12.476, 15.084])
+  box(-9.64, y, 5.519, 1.264, 0.538, 0.086, 4544853, 0, "glass"), box(-10.589, y, -1.491, 0.086, 0.585, 4.415, 3231316, 0, "glass");
 }
-function lawnLetters(k){
-  const {box,block,label,surface}=k;
-  // Hand-drawn extrusions: actual side and rear faces make the large red /
-  // blue lawn landmark readable even at an oblique angle along the drive.
-  const bar=(x1,y1,x2,y2,width,c)=>box((x1+x2)*.5,.158+(y1+y2)*.5,9.691,width,
-    Math.hypot(x2-x1,y2-y1)+.021,.162,c,0,'wall',0,Math.atan2(x1-x2,y2-y1));
-  const Z=9.691;
-  const A=0xf71b31,B=0x00ade8;
-  function T(x,c){bar(x+.312,.016,x+.312,.95,.154,c);bar(x,.905,x+.624,.905,.139,c);bar(x+.122,.073,x+.502,.073,.127,c);
-    for(const d of [.06,.561])bar(x+d,.691,x+d,.959,.089,c);}
-  T(2.41,A);
-  const q=3.104;
-  bar(q+.008,.049,q+.297,.949,.151,A);bar(q+.632,.049,q+.338,.949,.159,A);bar(q+.164,.42,q+.501,.42,.123,A);
-  const r=3.899;
-  bar(r,.047,r,.921,.149,A);bar(r,.895,r+.349,.895,.141,A);bar(r,.503,r+.337,.503,.139,A);
-  bar(r+.331,.905,r+.472,.775,.151,A);bar(r+.472,.79,r+.472,.621,.143,A);bar(r+.472,.632,r+.329,.488,.151,A);
-  bar(r+.298,.476,r+.565,.027,.152,A);
-  const u=4.657;
-  bar(u,.205,u,.965,.156,B);bar(u+.511,.205,u+.511,.965,.156,B);bar(u+.143,.075,u+.385,.075,.148,B);
-  bar(u,.232,u+.141,.072,.155,B);bar(u+.511,.232,u+.378,.072,.155,B);
-  const m=5.418;
-  for(const x of [m,m+.697])bar(x,.012,x,.956,.133,B);
-  bar(m+.027,.943,m+.346,.069,.121,B);bar(m+.67,.943,m+.351,.072,.121,B);
-  T(6.31,B);
-  box(4.685,.141,Z,4.75,.054,.255,0x777868);
-  for(const x of [7.086,8.127,9.161])box(x,.558,Z-.068,.043,.902,.05,iron);
-  for(const y of [.222,.602,.95])box(8.108,y,Z-.043,2.144,.046,.05,0x676b5e);
-  label('motto',8.103,.636,Z+.027,2.355,.877);block(5.835,Z,6.92,.211,'TAR UMT lawn landmark');
+function lawnLetters(k) {
+ const { box, block, label, surface } = k, bar = (x1, y1, x2, y2, width, c) => box(
+  (x1 + x2) * 0.5, 0.158 + (y1 + y2) * 0.5, 9.691, width, Math.hypot(x2 - x1, y2 - y1) + 0.021, 0.162, c, 0, "wall", 0, Math.atan2(x1 - x2, y2 - y1)
+ ), Z = 9.691, A = 16194353, B = 44520;
+ function T(x, c) {
+  bar(x + 0.312, 0.016, x + 0.312, 0.95, 0.154, c), bar(x, 0.905, x + 0.624, 0.905, 0.139, c), bar(x + 0.122, 0.073, x + 0.502, 0.073, 0.127, c);
+  for (const d of [0.06, 0.561]) bar(x + d, 0.691, x + d, 0.959, 0.089, c);
+ }
+ T(2.41, A); const q = 3.104; bar(q + 8e-3, 0.049, q + 0.297, 0.949, 0.151, A), bar(q + 0.632, 0.049, q + 0.338, 0.949, 0.159, A), bar(q + 0.164, 0.42, q + 0.501, 0.42, 0.123, A); const r = 3.899;
+ bar(r, 0.047, r, 0.921, 0.149, A), bar(r, 0.895, r + 0.349, 0.895, 0.141, A), bar(r, 0.503, r + 0.337, 0.503, 0.139, A), bar(r + 0.331, 0.905, r + 0.472, 0.775, 0.151, A), bar(r + 0.472, 0.79, r + 0.472, 0.621, 0.143, A), bar(r + 0.472, 0.632, r + 0.329, 0.488, 0.151, A), bar(r + 0.298, 0.476, r + 0.565, 0.027, 0.152, A);
+ const u = 4.657;
+ bar(u, 0.205, u, 0.965, 0.156, B), bar(u + 0.511, 0.205, u + 0.511, 0.965, 0.156, B), bar(u + 0.143, 0.075, u + 0.385, 0.075, 0.148, B), bar(u, 0.232, u + 0.141, 0.072, 0.155, B), bar(u + 0.511, 0.232, u + 0.378, 0.072, 0.155, B);
+ const m = 5.418; for (const x of [m, m + 0.697]) bar(x, 0.012, x, 0.956, 0.133, B);
+ bar(m + 0.027, 0.943, m + 0.346, 0.069, 0.121, B), bar(m + 0.67, 0.943, m + 0.351, 0.072, 0.121, B), T(6.31, B), box(4.685, 0.141, Z, 4.75, 0.054, 0.255, 7829608);
+ for (const x of [7.086, 8.127, 9.161]) box(x, 0.558, Z - 0.068, 0.043, 0.902, 0.05, iron); for (const y of [0.222, 0.602, 0.95]) box(8.108, y, Z - 0.043, 2.144, 0.046, 0.05, 6777694);
+ label("motto", 8.103, 0.636, Z + 0.027, 2.355, 0.877), block(5.835, Z, 6.92, 0.211, "TAR UMT lawn landmark");
 }
-function entry(k){
-  const {beam,bar,block,box,solid,pillar,tiles,top,doors,label,hedge,pot,part,inLayer,surface,rail,vine,lite}=k;
-  const base=2.321,raised=k.a.highRelief&&typeof k.a.support==='function';
-  if(raised){
-    // The glazed admin threshold remains a real boundary, not a teleport.
-    const matHeight=1.81,dy=1.098;
-    inLayer('shell',()=>{
-      box(0,dy+matHeight*.5+.07,base,5.788,matHeight,.106,0x253b43);
-      for(let i=0;i<6;i++){
-        const u=-2.894+(i+.5)*.9647;
-        box(u,dy+matHeight*.5+.07,base+.065,.918,matHeight-.105,.032,0x465554,0,'glass');
-        box(u-.482,dy+matHeight*.5+.07,base+.097,.041,matHeight,.064,0xaeb6ae,0,'metal');
-        if(i===2||i===3)box(u,2.025,base+.128,.03,.32,.048,0xadbbb4,0,'metal');
-      }
-      const rail=0xb4bcb0;
-      for(const h of [dy+.106,dy+1.635,dy+matHeight+.052])box(0,h,base+.092,5.788,.059,.067,rail,0,'metal');
-      box(0,3.079,base+.115,5.62,.418,.05,0xe1e1d7);
-      label('ttssDoor',0,3.077,base+.144,4.357,.379);
-    });
-  }else{
-    doors(0,base,5.788,2.54,6,0x374d50,0xb1bcb2);
-    label('ttssDoor',0,2.884,base+.124,3.806,.481);
+function entry(k) {
+ const { beam, bar, block, box, solid, pillar, tiles, top, doors, label, hedge, pot, part, inLayer, surface, rail, vine, lite } = k, base = 2.321, raised = k.a.highRelief && typeof k.a.support == "function";
+ raised ? inLayer("shell", () => {
+  box(0, 1.098 + 1.81 * 0.5 + 0.07, base, 5.788, 1.81, 0.106, 2440003); for (let i = 0; i < 6; i++) {
+   const u = -2.894 + (i + 0.5) * 0.9647;
+   box(u, 1.098 + 1.81 * 0.5 + 0.07, base + 0.065, 0.918, 1.81 - 0.105, 0.032, 4609364, 0, "glass"), box(u - 0.482, 1.098 + 1.81 * 0.5 + 0.07, base + 0.097, 0.041, 1.81, 0.064, 11450030, 0, "metal"), (i === 2 || i === 3) && box(u, 2.025, base + 0.128, 0.03, 0.32, 0.048, 11385780, 0, "metal");
   }
-  block(0,base+.082,5.879,.257,'TTSS closed doors');
-  for(const s of [-1,1]){
-    pillar(s*3.622,5.578,.431,.491,3.272,0x4b5152,'TTSS canopy pier');
-    pillar(s*6.669,3.739,.367,.422,3.429,0xaaa694);
-    pot(s*3.149,2.869,.786);
-    box(s*5.028,1.542,base+.015,3.061,2.085,.127,0x314d4f,0,'glass');
-    if(s>0)label('plaque',s*5.028,1.60,base+.095,2.96,1.18);
-    else for(let j=0;j<4;j++)box(-6.174+j*.764,1.54,base+.098,.027,2.123,.029,0x485759);
-    hedge(s*6.776,6.598,4.72,.727,.524);
-    box(s*6.776,.319,6.932,4.77,.476,.216,0xb9b8a8);
-    if(!raised)rail(s*2.958,3.489,s*2.958,5.648,.982,2,0xb1b1a5);
-    // Subtle stepped edges flank the flattened, accessible centre path.
-    for(let j=0;!raised&&j<5;j++){
-      const h=.123+j*.033;
-      box(s*2.324,h*.5,7.21-j*.247,1.395,h,.264,0x9b978c);
+  const rail2 = 11844784; for (const h of [1.098 + 0.106, 1.098 + 1.635, 1.098 + 1.81 + 0.052]) box(0, h, base + 0.092, 5.788, 0.059, 0.067, rail2, 0, "metal");
+  box(0, 3.079, base + 0.115, 5.62, 0.418, 0.05, 14803415), label("ttssDoor", 0, 3.077, base + 0.144, 4.357, 0.379);
+ }) : (doors(0, base, 5.788, 2.54, 6, 3624272, 11648178), label("ttssDoor", 0, 2.884, base + 0.124, 3.806, 0.481)), block(0, base + 0.082, 5.879, 0.257, "TTSS closed doors");
+ for (const s of [-1, 1]) {
+  if (pillar(s * 3.622, 5.578, 0.431, 0.491, 3.272, 4936018, "TTSS canopy pier"), pillar(s * 6.669, 3.739, 0.367, 0.422, 3.429, 11183764), pot(s * 3.149, 2.869, 0.786), box(s * 5.028, 1.542, base + 0.015, 3.061, 2.085, 0.127, 3231055, 0, "glass"), s > 0) label("plaque", s * 5.028, 1.6, base + 0.095, 2.96, 1.18);
+  else for (let j = 0; j < 4; j++) box(-6.174 + j * 0.764, 1.54, base + 0.098, 0.027, 2.123, 0.029, 4740953);
+  hedge(s * 6.776, 6.598, 4.72, 0.727, 0.524), box(s * 6.776, 0.319, 6.932, 4.77, 0.476, 0.216, 12171432), raised || rail(s * 2.958, 3.489, s * 2.958, 5.648, 0.982, 2, 11645349);
+  for (let j = 0; !raised && j < 5; j++) { const h = 0.123 + j * 0.033; box(s * 2.324, h * 0.5, 7.21 - j * 0.247, 1.395, h, 0.264, 10196876); }
+ }
+ tiles(0, 4.232, 16.68, 3.981, 22, 6, [13022876, 13221027, 12300185], 10128764, 0.085), raised || tiles(0, 7.173, 3.22, 2.145, 6, 4, [11315354, 11709598, 12367783], 9602934, 0.096), top(0, 10.293, 3.537, 4.129, 11183764, 0.071);
+ for (let j = 0; !raised && j < 5; j++) { const z = 7.338 - j * 0.247; top(0, z, 3.166, 0.038, 7367782, 0.111), top(0, z - 0.033, 3.166, 0.023, 13814708, 0.109); }
+ for (let i = -2; i <= 2; i++) top(i * 0.603, 10.29, 0.016, 4.137, 9604997, 0.076); for (let j = 0; j < 5; j++) top(0, 8.664 + j * 0.804, 3.514, 0.013, 8552310, 0.076); for (let i = -6; i <= 6; i++) {
+  const x = i * 1.15, depth = sweep(x)[1] - 2.28;
+  box(x, 3.229, 2.3 + depth * 0.5, 0.077, 0.143, depth, 9012086), box(x, 3.138, 2.61 + depth * 0.41, 0.065, 0.048, depth * 0.68, 9062715), i % 2 || inLayer("now", () => box(x, 3.105, 3.984, 0.108, 0.025, 1.401, 16774347, 0, "lamp"));
+ }
+ const rill = raised ? -3.371 : -2.538;
+ box(rill, 0.124, 9.668, 0.976, 0.151, 3.802, 3159090), block(rill, 9.668, 0.976, 3.802, "garden water trough"), box(rill, 0.21, 9.668, 0.779, 0.018, 3.59, 5142394, 0, "glass");
+ for (let i = 0; i < 7; i++) {
+  const z = 8.174 + i * 0.48; part("pole", rill, 0.232, z, 0.08, 0.062, 0.08, 7307647, 0, "metal"), inLayer("now", () => {
+   const h = 0.18 + Math.sin(i * 0.71) * 0.061; beam([rill, 0.242, z], [rill, 0.249 + h, z], 0.021, 12512235);
+   for (let j = 0; j < 4; j++) { const a = i + j * 1.571; beam([rill, 0.243 + h, z], [rill + 0.052 * Math.cos(a), 0.202 + h, z + 0.049 * Math.sin(a)], 0.012, 11984093); }
+  });
+ }
+ for (const [u, v, s] of [[-6.681, 9.085, 0.93], [raised ? 3.43 : 2.173, 7.811, 0.68]]) {
+  block(u, v, 0.213, 0.218, "rain tree"), beam([u, 0.06, v], [u + 0.19 * s, 2.96 * s, v], 0.174 * s, 7954250), beam([u + 0.19 * s, 2.96 * s, v], [u + 0.157, 4.098 * s + 0.44, v + 0.07], 0.113 * s, 7955533);
+  for (let i = 0; i < 18; i += lite ? 2 : 1) {
+   const a = i * 2.4, r = (0.25 + i * 0.115) * s, x = u + Math.cos(a) * r, z = v + Math.sin(a) * r, y = (5.988 - i * 0.134) * s + 0.882 + Math.cos(a) * 0.284, joint = [u + (x - u) * 0.734, (y - 0.396) * 0.98, v + (z - v) * 0.76], color = [6719549, 6192951, 8889418, 5861949][i % 4];
+   beam([u + 0.17 * s, Math.max(2.13, (3.586 - i * 0.079) * s), v], joint, 0.071 * s, 6640963), beam(joint, [x, y, z], 0.044 * s, 7364681), k.crown(x, y, z, 2.13 * s, 1.029 * s, 1.717 * s, color, a, !1), inLayer("close", () => {
+    for (let j = 0; j < (lite ? 3 : 5); j++) {
+     const b = j * 2.399, dx = x + s * 0.672 * Math.cos(b), dz = z + s * 0.59 * Math.sin(b), dy = y + Math.cos(j * 1.48) * 0.219;
+     beam([x, y - 0.116, z], [dx, dy, dz], 0.023 * s, 6903619, "box"), faceTip(dx, dy, dz, b);
     }
+    function faceTip(nx, ny, nz, b) { k.face("spray", nx, ny, nz, s * 0.968, s * 0.609, color, b + a, [0, 0, 1, 1], [0.46, 0.65, 1.19, 1.18]); }
+   });
   }
-  tiles(0,4.232,16.68,3.981,22,6,[0xc6b69c,0xc9bca3,0xbbaf99],0x9a8d7c,.085);
-  if(!raised)tiles(0,7.173,3.22,2.145,6,4,[0xaca89a,0xb2ac9e,0xbcb7a7],0x928776,.096);
-  top(0,10.293,3.537,4.129,0xaaa694,.071);
-  // Low relief joints and darkened nosings preserve a flat collision path.
-  // The real stepped rise is compressed; the route itself remains level.
-  for(let j=0;!raised&&j<5;j++){
-    const z=7.338-j*.247;
-    top(0,z,3.166,.038,0x706c66,.111);
-    top(0,z-.033,3.166,.023,0xd2cbb4,.109);
-  }
-  for(let i=-2;i<=2;i++)top(i*.603,10.29,.016,4.137,0x928f85,.076);
-  for(let j=0;j<5;j++)top(0,8.664+j*.804,3.514,.013,0x827f76,.076);
-  for(let i=-6;i<=6;i++){
-    const x=i*1.15,depth=sweep(x)[1]-2.28;
-    box(x,3.229,2.30+depth*.5,.077,.143,depth,0x898376);
-    box(x,3.138,2.61+depth*.41,.065,.048,depth*.68,0x8a493b);
-    if(!(i%2))inLayer('now',()=>box(x,3.105,3.984,.108,.025,1.401,0xfff4cb,0,'lamp'));
-  }
-  // The shallow dark reflecting rill is on the left of the pedestrian line.
-  const rill=raised?-3.371:-2.538;
-  box(rill,.124,9.668,.976,.151,3.802,0x303432);
-  block(rill,9.668,.976,3.802,'garden water trough');
-  box(rill,.21,9.668,.779,.018,3.59,0x4e777a,0,'glass');
-  for(let i=0;i<7;i++){
-    const z=8.174+i*.48;
-    part('pole',rill,.232,z,.08,.062,.08,0x6f817f,0,'metal');
-    inLayer('now',()=>{
-      const h=.18+Math.sin(i*.71)*.061;
-      beam([rill,.242,z],[rill,.249+h,z],.021,0xbeebeb);
-      for(let j=0;j<4;j++){
-        const a=i+j*1.571;
-        beam([rill,.243+h,z],[rill+.052*Math.cos(a),.202+h,z+.049*Math.sin(a)],.012,0xb6dcdd);
-      }
-    });
-  }
-  for(const [u,v,s] of [[-6.681,9.085,.93],[raised?3.43:2.173,7.811,.68]]){
-    // Paired young rain trees flank the forecourt. Distinct trunk contacts.
-    block(u,v,.213,.218,'rain tree');
-    beam([u,.06,v],[u+.19*s,2.96*s,v],.174*s,0x795f4a);
-    beam([u+.19*s,2.96*s,v],[u+.157,4.098*s+.44,v+.07],.113*s,0x79644d);
-    for(let i=0;i<18;i+=lite?2:1){
-      const a=i*2.4,r=(.25+i*.115)*s,x=u+Math.cos(a)*r,z=v+Math.sin(a)*r;
-      const y=(5.988-i*.134)*s+.882+Math.cos(a)*.284;
-      const joint=[u+(x-u)*.734,(y-.396)*.98,v+(z-v)*.76];
-      const color=[0x66883d,0x5e7f37,0x87a44a,0x59723d][i%4];
-      beam([u+.17*s,Math.max(2.13,(3.586-i*.079)*s),v],joint,.071*s,0x655543);
-      beam(joint,[x,y,z],.044*s,0x706049);
-      k.crown(x,y,z,2.13*s,1.029*s,1.717*s,color,a,false);
-      inLayer('close',()=>{
-        for(let j=0;j<(lite?3:5);j++){
-          const b=j*2.399,dx=x+s*.672*Math.cos(b),dz=z+s*.59*Math.sin(b),dy=y+Math.cos(j*1.48)*.219;
-          beam([x,y-.116,z],[dx,dy,dz],.023*s,0x695743,'box');
-          faceTip(dx,dy,dz,b);
-        }
-        function faceTip(nx,ny,nz,b){
-          k.face('spray',nx,ny,nz,s*.968,s*.609,color,b+a,[0,0,1,1],[.46,.65,1.19,1.18]);
-        }
-      });
-    }
-  }
-  lawnLetters(k);
-  for(const [u,d] of [[-7.941,2.98],[-7.65,2.29],[-5.17,2.11],[2.81,1.66],[3.21,1.079],[6.03,1.67]]){
-    const [x,z]=sweep(u,.51);vine(x,3.36,z,Math.min(1.265,d));
-  }
+ }
+ lawnLetters(k);
+ for (const [u, d] of [[-7.941, 2.98], [-7.65, 2.29], [-5.17, 2.11], [2.81, 1.66], [3.21, 1.079], [6.03, 1.67]]) { const [x, z] = sweep(u, 0.51); vine(x, 3.36, z, Math.min(1.265, d)); }
 }
-export function buildTTSS(k){
-  const {box,solid,face,block,pot,tiles,inLayer,lite}=k;
-  solid(-.196,1.753,-2.215,19.74,3.506,8.877,0xc3beb0,'TTSS administrative core');
-  box(-.149,10.083,-1.565,19.713,13.851,10.143,0xaaa89f);
-  solid(-9.837,8.731,-1.376,1.425,17.456,6.842,0x615e56,'TTSS side bay');
-  box(-3.381,17.491,-1.359,8.02,1.042,6.716,0xd8d4c9);
-  box(-3.371,18.092,-1.361,7.829,.171,6.503,0xc9c4b5);
-  for(const s of [-1,1]){
-    box(s*8.015,9.016,-6.789,2.223,14.994,.399,0x827f77);
-    block(s*8.015,-6.812,2.245,.391,'rear bay');
-    for(const v of [-4.806,-.339]){
-      box(s*9.938,9.755,v,.133,12.684,.176,0xddd5c5);
-    }
-  }
-  for(let j=0;j<5;j++){
-    const y=GROUND+1.186+j*LEVEL;
-    box(0,y,-6.708,13.33,1.071,.161,0x507077,0,'glass');
-    box(0,y-.632,-6.838,13.57,.121,.381,0xc1bcb1);
-    for(let i=-6;i<=6;i+=lite?2:1)box(i*1.056,y,-6.822,.046,1.069,.047,0x83918b);
-    box(9.797,y,-2.094,.304,1.159,6.469,0x57737a,0,'glass');
-    box(9.979,y-.659,-2.094,.095,.098,6.592,0xb7b6ab);
-  }
-  // Bridge the thin undercroft returns without inventing an accessible back room.
-  solid(-9.638,1.61,3.765,1.299,3.219,3.191,0x716f69,'west return');
-  solid(9.116,1.61,3.765,1.148,3.219,3.191,0xc5c0b1,'east return');
-  facade(k);entry(k);
-  return k.finish();
+function buildTTSS(k) {
+ const { box, solid, face, block, pot, tiles, inLayer, lite } = k;
+ solid(-0.196, 1.753, -2.215, 19.74, 3.506, 8.877, 12828336, "TTSS administrative core"), box(-0.149, 10.083, -1.565, 19.713, 13.851, 10.143, 11184287), solid(-9.837, 8.731, -1.376, 1.425, 17.456, 6.842, 6381142, "TTSS side bay"), box(-3.381, 17.491, -1.359, 8.02, 1.042, 6.716, 14210249), box(-3.371, 18.092, -1.361, 7.829, 0.171, 6.503, 13223093);
+ for (const s of [-1, 1]) {
+  box(s * 8.015, 9.016, -6.789, 2.223, 14.994, 0.399, 8552311), block(s * 8.015, -6.812, 2.245, 0.391, "rear bay"); for (const v of [-4.806, -0.339])
+   box(s * 9.938, 9.755, v, 0.133, 12.684, 0.176, 14538181);
+ }
+ for (let j = 0; j < 5; j++) {
+  const y = GROUND + 1.186 + j * LEVEL; box(0, y, -6.708, 13.33, 1.071, 0.161, 5271671, 0, "glass"), box(0, y - 0.632, -6.838, 13.57, 0.121, 0.381, 12696753);
+  for (let i = -6; i <= 6; i += lite ? 2 : 1) box(i * 1.056, y, -6.822, 0.046, 1.069, 0.047, 8622475);
+  box(9.797, y, -2.094, 0.304, 1.159, 6.469, 5731194, 0, "glass"), box(9.979, y - 0.659, -2.094, 0.095, 0.098, 6.592, 12039851);
+ }
+ return solid(-9.638, 1.61, 3.765, 1.299, 3.219, 3.191, 7434089, "west return"), solid(9.116, 1.61, 3.765, 1.148, 3.219, 3.191, 12959921, "east return"), facade(k), entry(k), k.finish();
 }
+export { buildTTSS };

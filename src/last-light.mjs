@@ -1,25 +1,17 @@
-import {SKY} from './sports-plan.mjs';
-
-// PlaneGeometry faces +Z. After the quarter-turn its local Y points north.
-// Use the same stadium distance as the paint and footstep systems.
-export const footprint = `
+import { SKY } from "./sports-plan.mjs";
+const footprint = `
 float ovalRadius(vec2 p) {
  return length(vec2(p.x,max(abs(p.y)-${SKY.halfStraight},0.)));
 }
 float rubberMask(vec2 p){
  float r=ovalRadius(p);
- return smoothstep(${SKY.inner-.07},${SKY.inner},r) *
-    (1.-smoothstep(${SKY.inner+SKY.laneWidth*SKY.lanes},${SKY.inner+SKY.laneWidth*SKY.lanes+.07},r));
+ return smoothstep(${SKY.inner - 0.07},${SKY.inner},r) *
+    (1.-smoothstep(${SKY.inner + SKY.laneWidth * SKY.lanes},${SKY.inner + SKY.laneWidth * SKY.lanes + 0.07},r));
 }
 `;
-
-// The original street and library puddles and the track are mutually
-// exclusive. Keep one virtual camera, depth buffer and colour target.
-export function fitRain(T,mirror,grain) {
- const street=mirror.geometry,track=new T.PlaneGeometry(40,65);
- const mat=mirror.material;
- Object.assign(mat.uniforms,{onDeck:{value:false},rainField:{value:grain}});
- mat.fragmentShader=mat.fragmentShader.replace('void main() {',`
+function fitRain(T, mirror, grain) {
+ const street = mirror.geometry, track = new T.PlaneGeometry(40, 65), mat = mirror.material;
+  return Object.assign(mat.uniforms, { onDeck: { value: !1 }, rainField: { value: grain } }), mat.fragmentShader = mat.fragmentShader.replace("void main() {", `
  uniform bool onDeck;
  uniform sampler2D rainField;
  ${footprint}
@@ -43,40 +35,21 @@ export function fitRain(T,mirror,grain) {
    #include <colorspace_fragment>
    return;
  }
- `);
- return (enabled,height)=>{
-   mat.uniforms.onDeck.value=enabled;
-   mirror.geometry=enabled?track:street;
-   if(enabled){
-     mirror.position.set(0,height+SKY.slab+.023,0);
-     mirror.rotation.set(-Math.PI/2,0,0);
-     mirror.scale.setScalar(1);
-     mirror.visible=true;
-     mat.uniforms.opacity.value=1;
-   }
+ `), (enabled, height) => {
+  mat.uniforms.onDeck.value = enabled, mirror.geometry = enabled ? track : street, enabled && (mirror.position.set(0, height + SKY.slab + 0.023, 0), mirror.rotation.set(-Math.PI / 2, 0, 0), mirror.scale.setScalar(1), mirror.visible = !0, mat.uniforms.opacity.value = 1);
  };
 }
-
-// Camera-facing glow confined to the seven actual canopy downlights.
-// The depth test still lets the brick return and roof beams occlude them.
-export function standLights(T,arena) {
- const coords=[],fixtures=new Set();
- arena.traverse(o=>{
-   if(o.material?.name==='Arena · east grandstand / sealed stair luminaires')fixtures.add(o.material);
- });
- for(let i=-3;i<=3;i++)coords.push(23.31,SKY.slab+5.386,i*4.85);
- const positions=new T.BufferGeometry();
- positions.setAttribute('position',new T.Float32BufferAttribute(coords,3));
- const power={value:1},pixels={value:540};
- const halos=new T.Points(positions,new T.ShaderMaterial({
-  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  uniforms:{power,pixels},
-  vertexShader:`uniform float pixels;
+function standLights(T, arena) {
+ const coords = [], fixtures = /* @__PURE__ */ new Set(); arena.traverse((o) => { o.material?.name === "Arena \xB7 east grandstand / sealed stair luminaires" && fixtures.add(o.material); });
+ for (let i = -3; i <= 3; i++) coords.push(23.31, SKY.slab + 5.386, i * 4.85); const positions = new T.BufferGeometry(); positions.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
+ const power = { value: 1 }, pixels = { value: 540 }, halos = new T.Points(positions, new T.ShaderMaterial({
+  transparent: !0, depthWrite: !1, blending: T.AdditiveBlending, uniforms: { power, pixels },
+    vertexShader: `uniform float pixels;
    void main(){
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     gl_PointSize=clamp(pixels*projectionMatrix[1][1]*.73/max(gl_Position.w,.1),2.,200.);
    }`,
-  fragmentShader:`uniform float power;
+    fragmentShader: `uniform float power;
    void main(){
     vec2 uv=gl_PointCoord-.5;
     float r=length(uv);
@@ -84,65 +57,30 @@ export function standLights(T,arena) {
     float core=exp(-length(uv*vec2(.62,1.8))*46.);
     gl_FragColor=vec4(vec3(1.,.43,.105)*halo*.4+vec3(3.2,1.86,.74)*core,power);
    }`
- }));
- halos.name='Sky Field · under-canopy lamps';
- arena.add(halos);
- return (evening,era,onRoof,height)=>{
-   for(const m of fixtures)m.emissiveIntensity=(evening?1.96:.84)*(1-era);
-   halos.visible=evening&&onRoof&&era<.98;
-   power.value=1.-era;pixels.value=height;
+ })); return halos.name = "Sky Field \xB7 under-canopy lamps", arena.add(halos), (evening, era, onRoof, height) => {
+  for (const m of fixtures) m.emissiveIntensity = (evening ? 1.96 : 0.84) * (1 - era); halos.visible = evening && onRoof && era < 0.98, power.value = 1 - era, pixels.value = height;
  };
 }
-
-// Wind carries blossoms out from the ruined east return. Anchor each spray at
-// the stem, never at the centre of the transparent atlas. All offsets are
-// relative to the raised arena, including the resting petals.
-export function reclaimStand(T,arena,sprig,flowers,petal,lite,reduce){
- let seed=2126;
- const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- const n=lite?62:136,N=lite?160:515,H=SKY.slab;
- const tree=new T.InstancedMesh(sprig,flowers,n);
- const drift=new T.InstancedMesh(petal,new T.MeshBasicMaterial({side:T.DoubleSide}),N);
- const o=new T.Object3D(),c=new T.Color();
- const stems=[];
- for(let i=0;i<n;i++){
-   const front=i%4===0,ledge=i%4===1;
-   const x=front?20.77+rnd()*6.8:20.41,z=front?20.01:ledge?16+rnd()*3.6:-14.8+rnd()*29.4;
-   const y=H+(front||ledge?3.83:6.12);
-   const w=(front||ledge?1.9:1.45)*(.48+1.35*rnd());
-   o.position.set(x,y,z);
-   o.rotation.set(rnd()*.98-.49,front?rnd()*2-1:-.44-rnd()*2.55,(i%5===0?.32:-1.34)+rnd()*1.5-.75,'YXZ');
-   o.scale.set(w,w*.665,w);o.updateMatrix();stems.push([o.position.clone(),o.quaternion.clone(),w]);
-   tree.setColorAt(i,c.setScalar(.58+rnd()*1.4));
+function reclaimStand(T, arena, sprig, flowers, petal, lite, reduce) {
+ let seed = 2126;
+ const rnd = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296, n = lite ? 62 : 136, N = lite ? 160 : 515, H = SKY.slab, tree = new T.InstancedMesh(sprig, flowers, n), drift = new T.InstancedMesh(petal, new T.MeshBasicMaterial({ side: T.DoubleSide }), N), o = new T.Object3D(), c = new T.Color(), stems = [];
+ for (let i = 0; i < n; i++) {
+  const front = i % 4 === 0, ledge = i % 4 === 1, x = front ? 20.77 + rnd() * 6.8 : 20.41, z = front ? 20.01 : ledge ? 16 + rnd() * 3.6 : -14.8 + rnd() * 29.4, y = H + (front || ledge ? 3.83 : 6.12), w = (front || ledge ? 1.9 : 1.45) * (0.48 + 1.35 * rnd());
+  o.position.set(x, y, z), o.rotation.set(rnd() * 0.98 - 0.49, front ? rnd() * 2 - 1 : -0.44 - rnd() * 2.55, (i % 5 === 0 ? 0.32 : -1.34) + rnd() * 1.5 - 0.75, "YXZ"), o.scale.set(w, w * 0.665, w), o.updateMatrix(), stems.push([o.position.clone(), o.quaternion.clone(), w]), tree.setColorAt(i, c.setScalar(0.58 + rnd() * 1.4));
  }
- const windSeeds=Array.from({length:N},(_,i)=>{
-   drift.setColorAt(i,c.set(['#ff899b','#ffe1b6','#ee6486','#aa435f','#ffb2ae'][i%5]));
-   return [rnd(),rnd()*6.28,.04+rnd()*.046,.017+rnd()*.041,8+rnd()*21];
- });
- tree.receiveShadow=true;tree.frustumCulled=drift.frustumCulled=false;
- arena.add(tree,drift);
- let previous=-1;
- return (on,t,era)=>{
-   const k=T.MathUtils.smoothstep(era,.1,.99);
-   tree.visible=drift.visible=on&&k>0;
-   if(!tree.visible||reduce&&k===previous)return;
-   previous=k;
-   if(reduce)t=0;
-   for(let i=0;i<n;i++){
-     const [p,q,w]=stems[i];
-     o.position.copy(p);o.quaternion.copy(q);o.rotateZ(.034*Math.sin(t*1.64+p.z*.65));
-     o.scale.set(k*w,k*w*.665,k*w);o.updateMatrix();tree.setMatrixAt(i,o.matrix);
+ const windSeeds = Array.from({ length: N }, (_, i) => (drift.setColorAt(i, c.set(["#ff899b", "#ffe1b6", "#ee6486", "#aa435f", "#ffb2ae"][i % 5])), [rnd(), rnd() * 6.28, 0.04 + rnd() * 0.046, 0.017 + rnd() * 0.041, 8 + rnd() * 21]));
+ tree.receiveShadow = !0, tree.frustumCulled = drift.frustumCulled = !1, arena.add(tree, drift); let previous = -1; return (on, t, era) => {
+  const k = T.MathUtils.smoothstep(era, 0.1, 0.99); if (tree.visible = drift.visible = on && k > 0, !(!tree.visible || reduce && k === previous)) {
+   previous = k, reduce && (t = 0); for (let i = 0; i < n; i++) {
+    const [p, q, w] = stems[i];
+    o.position.copy(p), o.quaternion.copy(q), o.rotateZ(0.034 * Math.sin(t * 1.64 + p.z * 0.65)), o.scale.set(k * w, k * w * 0.665, k * w), o.updateMatrix(), tree.setMatrixAt(i, o.matrix);
    }
-   for(let i=0;i<N;i++){
-     const [phase,angle,speed,r,z]=windSeeds[i];
-     const settled=i%3===0,u=settled?phase:(phase+t*speed)%1,a=t*1.3+angle;
-     const x=20.26-u*13.2+(settled?0:Math.sin(a)*.74);
-     const h=settled?.034:.04+(1.-u)*(5.2+.8*Math.cos(a));
-     o.position.set(x,H+h,z+u*3.5+(settled?0:Math.sin(a*.67)*1.55));
-     o.rotation.set(settled?-1.57:a*1.38,angle,settled?0:a*.82,'YXZ');
-     o.scale.setScalar(r*k*(settled?1:Math.min(1,u*8,(1-u)*13)));
-     o.updateMatrix();drift.setMatrixAt(i,o.matrix);
+   for (let i = 0; i < N; i++) {
+    const [phase, angle, speed, r, z] = windSeeds[i], settled = i % 3 === 0, u = settled ? phase : (phase + t * speed) % 1, a = t * 1.3 + angle, x = 20.26 - u * 13.2 + (settled ? 0 : Math.sin(a) * 0.74), h = settled ? 0.034 : 0.04 + (1 - u) * (5.2 + 0.8 * Math.cos(a));
+    o.position.set(x, H + h, z + u * 3.5 + (settled ? 0 : Math.sin(a * 0.67) * 1.55)), o.rotation.set(settled ? -1.57 : a * 1.38, angle, settled ? 0 : a * 0.82, "YXZ"), o.scale.setScalar(r * k * (settled ? 1 : Math.min(1, u * 8, (1 - u) * 13))), o.updateMatrix(), drift.setMatrixAt(i, o.matrix);
    }
-   tree.instanceMatrix.needsUpdate=drift.instanceMatrix.needsUpdate=true;
+   tree.instanceMatrix.needsUpdate = drift.instanceMatrix.needsUpdate = !0;
+  }
  };
 }
+export { fitRain, footprint, reclaimStand, standLights };

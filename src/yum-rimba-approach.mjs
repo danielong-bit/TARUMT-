@@ -1,128 +1,60 @@
-import {anchor, riseWest, tile} from './block-l/placement.mjs';
-import {campusProfile, campusSiteHeight} from './campus-height.mjs';
-
-// Install after gradeLegacyScene. The upper cafeteria and the road landing
-// have different datums. The staircase in block-l/approaches.mjs is the
-// ONLY floor: these fittings never lay another ramp or slab across it.
-// Red roof, bank and pale rail are visible in the reference. Connections,
-// hardware, planting and wayfinding are illustrative, not survey data.
-export function installYumRimbaApproach(T,a,grade=campusProfile){
-  const root=new T.Group();
-  root.name='Block L / west rain walk';
-  a.scene.add(root);
-  const {w,d,z}=riseWest, foot=riseWest.x-w/2;
-  const high=grade(...anchor)+tile, low=campusSiteHeight('yum-c-landing')+tile;
-  const rise=(high-low)/12, span=w/5, rail=d/2-.069;
-  const boxes=[], q=new T.Quaternion(), axis=new T.Vector3(0,1,0);
-  function box(x,y,z,w,h,d,color,rot=null){
-    const tr=new T.Matrix4().compose(new T.Vector3(x,y,z),
-      rot||new T.Quaternion(),new T.Vector3(w,h,d));
-    boxes.push([tr,color]);
+import { anchor, riseWest, tile } from "./block-l/placement.mjs";
+import { campusProfile, campusSiteHeight } from "./campus-height.mjs";
+function installYumRimbaApproach(T, a, grade = campusProfile) {
+ const root = new T.Group(); root.name = "Block L / west rain walk", a.scene.add(root);
+ const { w, d, z } = riseWest, foot = riseWest.x - w / 2, high = grade(...anchor) + tile, low = campusSiteHeight("yum-c-landing") + tile, rise = (high - low) / 12, span = w / 5, rail = d / 2 - 0.069, boxes = [], q = new T.Quaternion(), axis = new T.Vector3(0, 1, 0);
+ function box(x, y, z2, w2, h, d2, color2, rot = null) {
+  const tr = new T.Matrix4().compose( new T.Vector3(x, y, z2), rot || new T.Quaternion(), new T.Vector3(w2, h, d2) ); boxes.push([tr, color2]);
+ }
+ function rod(A, B, r, c) {
+  const v = new T.Vector3().fromArray(B).sub(new T.Vector3().fromArray(A)), length = v.length();
+  q.setFromUnitVectors(axis, v.normalize()), box(...A.map((a2, i) => (a2 + B[i]) / 2), r, length, r, c, q);
+ }
+ const pale = 13225408, shadow = 8818049, olive = 3623747, cream = 14802641, roof = (i) => low + 3 + rise * Math.min(12, i * 3 + 1); for (const side of [-1, 1]) {
+  const line = z + side * rail; for (let i = 0; i < 5; i++) {
+   const x = foot + span * i, y = roof(i);
+   if (box(x + span / 2, y - 0.204, line, span + 0.016, 0.116, 0.081, pale), i) { const gap = y - roof(i - 1); box(x, y - 0.21 - gap / 2, line, 0.081, gap + 0.065, 0.084, shadow); }
+   box(x + span / 2, y - 0.158, z + side * 1.418, span + 0.035, 0.094, 0.081, 9782323), box(x + span / 2, y - 0.104, z + side * 1.45, span + 0.04, 0.023, 0.029, 12807252);
   }
-  function rod(A,B,r,c){
-    const v=new T.Vector3().fromArray(B).sub(new T.Vector3().fromArray(A));
-    const length=v.length();q.setFromUnitVectors(axis,v.normalize());
-    box(...A.map((a,i)=>(a+B[i])/2),r,length,r,c,q);
+ }
+ const posts = [[0.61, 0, low], [0.68 + (w - 0.68 - 0.85 - 1.18) / 2 + 0.13, 2, low + 6 * rise], [w - 0.85, 4, high]]; for (const [u, i, floor] of posts) {
+  const x = foot + u, y = roof(i) - 0.231; box(x, y, z, 0.111, 0.159, 2.54, pale); for (const side of [-1, 1]) {
+   const line = z + side * rail;
+   box(x, y - 0.115, line, 0.152, 0.073, 0.141, shadow), rod([x, y - 0.526, line], [x, y - 0.048, line - side * 0.464], 0.052, pale), box(x, floor + 0.219, line, 0.109, 0.058, 0.117, shadow), box(x, floor + 0.071, line, 0.177, 0.145, 0.163, 10263694);
   }
-  const pale=0xc9cdc0, shadow=0x868d81, olive=0x374b43, cream=0xe1ded1;
-  const roof=i=>low+3+rise*Math.min(12,i*3+1);
-  // Five existing corrugated panels. Tie the inside edges together over
-  // each flashing, return the gutter at the posts and brace each upright.
-  for(const side of [-1,1]){
-    const line=z+side*rail;
-    for(let i=0;i<5;i++){
-      const x=foot+span*i, y=roof(i);
-      box(x+span/2,y-.204,line,span+.016,.116,.081,pale);
-      if(i){
-        const gap=y-roof(i-1);
-        box(x,y-.21-gap/2,line,.081,gap+.065,.084,shadow);
-      }
-      box(x+span/2,y-.158,z+side*1.418,span+.035,.094,.081,0x954433);
-      box(x+span/2,y-.104,z+side*1.45,span+.04,.023,.029,0xc36c54);
-    }
+ }
+ for (const postZ of [2.11, 5.84]) {
+  const y = low + 2.686; box(-66.91, y, postZ, 2.401, 0.142, 0.086, pale); for (const side of [-1, 1]) {
+   const x = -66.91 + side * 1.06;
+   rod([x, y - 0.437, postZ], [x - side * 0.39, y - 0.018, postZ], 0.049, pale), box(x, low + 0.342, postZ, 0.166, 0.035, 0.167, shadow), box(x, low + 0.014, postZ, 0.18, 0.028, 0.18, 8159606);
   }
-  const posts=[[.61,0,low],[.68+(w-.68-.85-1.18)/2+.13,2,low+6*rise],[w-.85,4,high]];
-  for(const [u,i,floor] of posts){
-    const x=foot+u, y=roof(i)-.231;
-    box(x,y,z,.111,.159,2.54,pale);
-    for(const side of [-1,1]){
-      const line=z+side*rail;
-      box(x,y-.115,line,.152,.073,.141,shadow);
-      rod([x,y-.526,line],[x,y-.048,line-side*.464],.052,pale);
-      box(x,floor+.219,line,.109,.058,.117,shadow);
-      box(x,floor+.071,line,.177,.145,.163,0x9c9c8e);
-    }
+ }
+ const dx = foot + 0.224; box(dx, low + 3e-3, z, 0.153, 5e-3, 1.986, 4344133); for (const side of [-1, 1]) box(dx + side * 0.08, low + 5e-3, z, 0.014, 6e-3, 2.005, 9212298);
+ const slots = a.lite ? 30 : 50; for (let j = 0; j < slots; j++) box(dx, low + 7e-3, z - 0.988 + (j + 0.5) * 1.976 / slots, 0.148, 4e-3, 0.88 / slots, 9606280);
+ const sx = foot + span * 3.5, sy = roof(3) - 0.596; box(sx, sy, z, 0.078, 0.368, 1.832, cream); for (const side of [-1, 1]) {
+  box(sx, sy + 0.291, z + side * 0.64, 0.032, 0.231, 0.031, shadow);
+  const board = a.sign?.( side > 0 ? "RIMBA / BLOCK C" : "YUM YUM", sx + side * 0.043, sy, z, 1.784, 0.328, { yaw: side * Math.PI / 2, background: "#364b43", color: "#f9f3db" } );
+  board?.isMesh && (board.name = "Block L / west rain walk / wayfinding");
+ }
+ box(-67.937, low + 0.632, z, 0.034, 0.397, 0.523, olive); for (const sign of [-1, 1]) rod([-67.917, low + 0.632, z - 0.092], [-67.917, low + 0.632 + 0.124 * sign, z + 0.054], 0.047, cream);
+ const steel = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial({ roughness: 0.68, metalness: 0.13 }), boxes.length), color = new T.Color(); boxes.forEach(([m, c], i) => {
+  steel.setMatrixAt(i, m), steel.setColorAt(i, color.set(c));
+ }), steel.name = "Block L / west rain walk / bracing", steel.castShadow = steel.receiveShadow = !0, steel.computeBoundingSphere(), root.add(steel); let seed = 1701;
+ const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, vertices = [], colors = [], palette = [6848832, 5795897, 8164173, 8428373, 4876344], vertex = (pt, f) => {
+  vertices.push(...pt), colors.push(color.r * f, color.g * f, color.b * f);
+ }; for (const side of [-1, 1]) for (let j = 0; j < (a.lite ? 30 : 56); j++) {
+  const t = random(), x = foot + 0.273 + t * (w - 0.72), c = z + side * (1.405 + 0.725 * random()); if (t > 0.26 && t < 0.44) continue;
+  const y = grade(x, c) - 0.057, height = 0.157 + 0.248 * random(); for (let i = 0; i < 6; i++) {
+   const b = random() * Math.PI * 2, h = height * (0.74 + 0.5 * random()), r = 0.082 + 0.14 * random(), u = Math.cos(b), v = Math.sin(b), s = 0.012 + random() * 0.024;
+   color.set(palette[Math.floor(random() * palette.length)]);
+   const base = [x, y, c], mid = [x + u * r * 0.38, y + h * 0.78, c + v * r * 0.38], L = [mid[0] - s * v, mid[1] - 0.028, mid[2] + s * u], R = [mid[0] + s * v, mid[1] - 0.028, mid[2] - s * u], tip = [x + r * u, y + h, c + r * v];
+   for (const [a2, b2] of [[L, mid], [mid, R]])
+    vertex(base, 0.26), vertex(a2, 0.71), vertex(b2, 0.82), vertex(b2, 0.82), vertex(a2, 0.71), vertex(tip, 1.21);
   }
-  // Rain cover at the lower turn. The western side remains open to the
-  // crossing. The bolted sockets use the existing post centres.
-  for(const postZ of [2.11,5.84]){
-    const y=low+2.686;
-    box(-66.91,y,postZ,2.401,.142,.086,pale);
-    for(const side of [-1,1]){
-      const x=-66.91+side*1.06;
-      rod([x,y-.437,postZ],[x-side*.39,y-.018,postZ],.049,pale);
-      box(x,low+.342,postZ,.166,.035,.167,shadow);
-      box(x,low+.014,postZ,.18,.028,.18,0x7c8176);
-    }
-  }
-  // Across the foot of the stair: thin edge channel with slatted insert.
-  // Keep the top less than 1 cm above the ceramic floor, never a new step.
-  const dx=foot+.224;
-  box(dx,low+.003,z,.153,.005,1.986,0x424945);
-  for(const side of [-1,1])box(dx+side*.08,low+.005,z,.014,.006,2.005,0x8c918a);
-  const slots=a.lite?30:50;
-  for(let j=0;j<slots;j++)box(dx,low+.007,z-.988+(j+.5)*1.976/slots,.148,.004,.88/slots,0x929488);
-  // A board facing each way at the head, using the same physical backing.
-  // Its bottom clears the high tread. No billboard or camera-facing UI.
-  const sx=foot+span*3.5, sy=roof(3)-.596;
-  box(sx,sy,z,.078,.368,1.832,cream);
-  for(const side of [-1,1]){
-    box(sx,sy+.291,z+side*.64,.032,.231,.031,shadow);
-    const board=a.sign?.(side>0?'RIMBA / BLOCK C':'YUM YUM',sx+side*.043,sy,z,1.784,.328,
-      {yaw:side*Math.PI/2,background:'#364b43',color:'#f9f3db'});
-    if(board?.isMesh)board.name='Block L / west rain walk / wayfinding';
-  }
-  // Where the approach turns away at the foot, a small painted chevron
-  // on the existing rail points north toward the road, not into the lawn.
-  box(-67.937,low+.632,z,.034,.397,.523,olive);
-  for(const sign of [-1,1])rod([-67.917,low+.632,z-.092],[-67.917,low+.632+.124*sign,z+.054],.047,cream);
-
-  const steel=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({
-    roughness:.68,metalness:.13}),boxes.length);
-  const color=new T.Color();
-  boxes.forEach(([m,c],i)=>{steel.setMatrixAt(i,m);steel.setColorAt(i,color.set(c));});
-  steel.name='Block L / west rain walk / bracing';
-  steel.castShadow=steel.receiveShadow=true;steel.computeBoundingSphere();root.add(steel);
-
-  // Low strap-leaf clumps sit outside, rather than on the cut polygon.
-  // Root each clump independently so neither flight gets a level hedge.
-  let seed=1701;
-  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const vertices=[],colors=[],palette=[0x688140,0x587039,0x7c934d,0x809b55,0x4a6838];
-  const vertex=(pt,f)=>{vertices.push(...pt);colors.push(color.r*f,color.g*f,color.b*f);};
-  for(const side of [-1,1])for(let j=0;j<(a.lite?30:56);j++){
-    const t=random(),x=foot+.273+t*(w-.72),c=z+side*(1.405+.725*random());
-    if(t>.26&&t<.44)continue;
-    const y=grade(x,c)-.057, height=.157+.248*random();
-    for(let i=0;i<6;i++){
-      const b=random()*Math.PI*2, h=height*(.74+.50*random()),r=.082+.14*random();
-      const u=Math.cos(b),v=Math.sin(b),s=.012+random()*.024;
-      color.set(palette[Math.floor(random()*palette.length)]);
-      const base=[x,y,c],mid=[x+u*r*.38,y+h*.78,c+v*r*.38];
-      const L=[mid[0]-s*v,mid[1]-.028,mid[2]+s*u],R=[mid[0]+s*v,mid[1]-.028,mid[2]-s*u];
-      const tip=[x+r*u,y+h,c+r*v];
-      for(const [a,b] of [[L,mid],[mid,R]]){
-        vertex(base,.26);vertex(a,.71);vertex(b,.82);
-        vertex(b,.82);vertex(a,.71);vertex(tip,1.21);
-      }
-    }
-  }
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  g.computeVertexNormals();g.computeBoundingSphere();
-  const bank=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide}));
-  bank.name='Block L / west rain walk / planted bank';bank.receiveShadow=true;root.add(bank);
-  return root;
+ }
+ const g = new T.BufferGeometry();
+ g.setAttribute("position", new T.Float32BufferAttribute(vertices, 3)), g.setAttribute("color", new T.Float32BufferAttribute(colors, 3)), g.computeVertexNormals(), g.computeBoundingSphere();
+ const bank = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: !0, roughness: 0.91, side: T.DoubleSide }));
+ return bank.name = "Block L / west rain walk / planted bank", bank.receiveShadow = !0, root.add(bank), root;
 }
-
+export { installYumRimbaApproach };

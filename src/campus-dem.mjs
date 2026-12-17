@@ -96,14 +96,19 @@ function row(z,i,j,k,l,f) {
   return cubic(data[q+i],data[q+j],data[q+k],data[q+l],f);
 }
 /** Approximate *terrain trend* in EGM2008 metres. Clamp outside the available window. */
-export function terrainMetres(x,z) {
-  const u=Math.max(0,Math.min(width-1,(x-TERRAIN_EXTENT.xMin)/TERRAIN_EXTENT.step));
-  const v=Math.max(0,Math.min(height-1,(z-TERRAIN_EXTENT.zMin)/TERRAIN_EXTENT.step));
-  const j=Math.floor(u),m=Math.floor(v),f=u-j;
-  const i=Math.max(0,j-1),k=Math.min(width-1,j+1),l=Math.min(width-1,j+2);
-  return 0.1*cubic(
-    row(Math.max(0,m-1),i,j,k,l,f), row(m,i,j,k,l,f),
-    row(Math.min(height-1,m+1),i,j,k,l,f), row(Math.min(height-1,m+2),i,j,k,l,f),v-m);
+export function terrainMetres(x,z){
+ if(!Number.isFinite(x)||!Number.isFinite(z))return NaN;
+ let u=(x-TERRAIN_EXTENT.xMin)/TERRAIN_EXTENT.step,v=(z-TERRAIN_EXTENT.zMin)/TERRAIN_EXTENT.step;
+ if(u<0)u=0;else if(u>width-1)u=width-1;
+ if(v<0)v=0;else if(v>height-1)v=height-1;
+ const j=u|0,m=v|0,f=u-j;
+ const i=j>0?j-1:0,k=j+1<width?j+1:width-1,l=j+2<width?j+2:width-1;
+ const r0=(m>0?m-1:0)*width,r1=m*width,r2=(m+1<height?m+1:height-1)*width,r3=(m+2<height?m+2:height-1)*width;
+ return 0.1*cubic(
+  cubic(data[r0+i],data[r0+j],data[r0+k],data[r0+l],f),
+  cubic(data[r1+i],data[r1+j],data[r1+k],data[r1+l],f),
+  cubic(data[r2+i],data[r2+j],data[r2+k],data[r2+l],f),
+  cubic(data[r3+i],data[r3+j],data[r3+k],data[r3+l],f),v-m);
 }
 export const GATE_DATUM_METRES=terrainMetres(-19.04,53.38);
 /** Signed Y relative to Gate 1. Add level floors and local grades separately. */

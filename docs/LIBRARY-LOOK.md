@@ -1,7 +1,0 @@
-# Library · Morning and after rain (V7, desktop)
-
-This chapter applies the visual workflow in [anime-game-builder](https://github.com/amirmushichge/anime-game-builder), not the reference game's station layout. [Official campus library photo](https://www.tarc.edu.my/files/international/1E05ADEC-1C57-4B05-889C-11A2E4ECDB76.JPG) and the [older wide approach photograph](https://www.easyuni.my/media/institution/photo/2017/02/23/16.JPG) inform shape and material, not backgrounds. Footprints and lighting are authored, not surveyed. The previous edition used procedural materials; this one layers a derived CC0 concrete texture over the forecourt. Building and props are generated Three.js geometry. No trains, railway wires or station layout are transplanted. In the fictional Aftermath, standing rainwater is restricted to the lower apron; both flights and the interior stay passable.
-
-## Texture credit and reproduction
-
-Rob Tuytel, [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02), [released CC0](https://polyhaven.com/license). [Grayscale source, 1K](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_bump_1k.jpg), SHA-1 41787c7592fb79cf7a12063a83a377597ce6a11a. The optional scripts/import-library-grain.py derives a bundled 96×96 grain lookup from the JPG, not a replacement for the game's tiled ceramic color and grout. No external textures are loaded while playing. The authored clearances, riser heights and player collision remain geometrically unchanged.

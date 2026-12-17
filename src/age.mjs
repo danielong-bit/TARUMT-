@@ -1,24 +1,16 @@
-// Periodic 3-channel surface field. Broad moisture, mineral streaks and fine grit.
-// Coordinates are reconstructed from view space so repeated parts do not share stains.
-export function weatherMap(T){
- const n=512,buf=new Uint8Array(n*n*4);
- let seed=64;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const levels=[4,8,16,32,64,128,256].map(s=>{
-  const d=Float32Array.from({length:s*s},rnd),at=(x,y)=>d[(x%s)+s*(y%s)];
-  return (u,v)=>{
-   const x=u*s/n,y=v*s/n,i=x|0,j=y|0,a=x-i,b=y-j;
-   return (1-b)*((1-a)*at(i,j)+a*at(i+1,j))+b*((1-a)*at(i,j+1)+a*at(i+1,j+1));
-  }
- });
- for(let i=0;i<n*n;i++){
-  let u=i%n,v=i/n|0,y=0,s=0;
-  for(let k=0;k<7;k++){const a=levels[k](u,v)-.5;y+=a*Math.pow(.74,k);s+=a*Math.pow(.81,6-k)}
-  buf[4*i]=Math.max(0,Math.min(255,128+y*155));
-  buf[4*i+1]=Math.max(0,Math.min(255,128+s*136));buf[4*i+2]=rnd()*255;buf[4*i+3]=255;
+function weatherMap(T) {
+ const buf = new Uint8Array(1048576); let seed = 64; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, levels = [4, 8, 16, 32, 64, 128, 256].map((s) => {
+  const d = Float32Array.from({ length: s * s }, rnd), at = (x, y) => d[x % s + s * (y % s)]; return (u, v) => {
+   const x = u * s / 512, y = v * s / 512, i = x | 0, j = y | 0, a = x - i, b = y - j; return (1 - b) * ((1 - a) * at(i, j) + a * at(i + 1, j)) + b * ((1 - a) * at(i, j + 1) + a * at(i + 1, j + 1));
+  };
+ }); for (let i = 0; i < 512 * 512; i++) {
+  let u = i % 512, v = i / 512 | 0, y = 0, s = 0; for (let k = 0; k < 7; k++) { const a = levels[k](u, v) - 0.5; y += a * Math.pow(0.74, k), s += a * Math.pow(0.81, 6 - k); }
+  buf[4 * i] = Math.max(0, Math.min(255, 128 + y * 155)), buf[4 * i + 1] = Math.max(0, Math.min(255, 128 + s * 136)), buf[4 * i + 2] = rnd() * 255, buf[4 * i + 3] = 255;
  }
- const t=new T.DataTexture(buf,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true;return t;
+ const t = new T.DataTexture(buf, 512, 512);
+ return t.wrapS = t.wrapT = T.RepeatWrapping, t.generateMipmaps = !0, t.minFilter = T.LinearMipmapLinearFilter, t.magFilter = T.LinearFilter, t.needsUpdate = !0, t;
 }
-export const patina=`
+const patina = `
 {
  vec3 pAge=cameraPosition-vViewPosition*mat3(viewMatrix);
  vec3 nAge=abs(normal*mat3(viewMatrix));
@@ -44,3 +36,4 @@ export const patina=`
  diffuseColor.rgb*=1.-.23*sheen;
 }
 `;
+export { patina, weatherMap };

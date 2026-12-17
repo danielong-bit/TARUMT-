@@ -231,9 +231,9 @@ const nature=buildEcology(T,{...api,ecology:{shadows:!lite,sprays:true,palms:geo
  groves:geo([[1131,523,81,115,84],[1225,331,53,64,47],[1419,715,67,42,38],[284,918,66,38,45],[310,261,55,52,36],[1690,282,100,40,43]])}});
 function batchFlatBoxes(group){
  const by=new Map();
- for(const o of group.children.slice()){if(o.geometry!==boxGeo||o.children.length)continue;
-  const key=o.material.uuid+':'+o.castShadow;let a=by.get(key);if(!a)by.set(key,a=[]);a.push(o);}
- for(const a of by.values()){if(a.length<4)continue;const m=new T.InstancedMesh(boxGeo,a[0].material,a.length);m.castShadow=a[0].castShadow;m.receiveShadow=a[0].receiveShadow;
+ for(const o of group.children.slice()){if(o.geometry!==boxGeo||o.children.length||!o.visible)continue;
+  const key=o.material.uuid+':'+o.castShadow+':'+o.receiveShadow+':'+o.renderOrder+':'+o.layers.mask;let a=by.get(key);if(!a)by.set(key,a=[]);a.push(o);}
+ for(const a of by.values()){if(a.length<4)continue;const m=new T.InstancedMesh(boxGeo,a[0].material,a.length);m.castShadow=a[0].castShadow;m.receiveShadow=a[0].receiveShadow;m.renderOrder=a[0].renderOrder;m.layers.mask=a[0].layers.mask;
  for(let i=0;i<a.length;i++){a[i].updateMatrix();m.setMatrixAt(i,a[i].matrix);group.remove(a[i]);}m.computeBoundingSphere();group.add(m);}
 }
 for(const {x,z,r} of (nature.trunks??[]))if(r>.13)block(x,z,r*1.15,r*1.15);
@@ -628,7 +628,7 @@ function cycle(t){
  blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,dt,reduce);sound.mix(blend);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
  fog.color.copy(colors.pFog).lerp(colors.aFog,blend);fog.density=.00345+.0079*blend;
  skyU.high.value.copy(colors.pHi).lerp(colors.aHi,blend);skyU.horizon.value.copy(colors.pHo).lerp(colors.aHo,blend);updateHorizon(blend);
- hemi.groundColor.copy(colors.pGround).lerp(colors.aGround,blend);hemi.intensity=.96-.14*blend;if(baked)baked.update(blend);else probeFill.color.setRGB(...sampleBlend(irradiance,blend,p.x,p.z,probeRGB));sun.intensity=2.6-.98*blend;sun.color.copy(colors.pSun).lerp(colors.aSun,blend);
+ hemi.groundColor.copy(colors.pGround).lerp(colors.aGround,blend);hemi.intensity=.96-.14*blend;if(baked)baked.update(blend);else probeFill.color.setRGB(...sampleBlend(irradiance,blend,p.x,p.z,probeRGB));sun.color.copy(colors.pSun).lerp(colors.aSun,blend);
  trialDusk=blend*(.72+.28*duskNearRoute(p.x,p.z));skyU.dusk.value=trialDusk;
  fog.color.lerp(trialHaze,trialDusk*.72);fog.density+=.0016*trialDusk;
  skyU.high.value.lerp(trialBlue,trialDusk*.92);skyU.horizon.value.lerp(trialHorizon,trialDusk*.84);

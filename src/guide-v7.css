@@ -1,20 +1,8 @@
-/* In-game travel only. The schematic remains a reference, not a spawn surface. */
-#guide-dialog {
- --panel:#172822;--edge:#42594d;--label:#f5ecd8;--quiet:#cad3c5;--gold:#f5cf90;
- width:min(94vw,940px);max-width:calc(100vw - 20px);
- max-height:min(92vh,760px);max-height:min(92dvh,760px);
- padding:0;border:1px solid var(--edge);border-radius:20px;color:var(--label);
- background:var(--panel);box-shadow:0 18px 72px #020d0b8c;
- overscroll-behavior:contain;scrollbar-color:#66806f var(--panel);scrollbar-width:thin
-}
+#guide-dialog {--panel:#172822;--edge:#42594d;--label:#f5ecd8;--quiet:#cad3c5;--gold:#f5cf90; width:min(94vw,940px);max-width:calc(100vw - 20px); max-height:min(92vh,760px);max-height:min(92dvh,760px); padding:0;border:1px solid var(--edge);border-radius:20px;color:var(--label); background:var(--panel);box-shadow:0 18px 72px #020d0b8c; overscroll-behavior:contain;scrollbar-color:#66806f var(--panel);scrollbar-width:thin}
 #guide-dialog[open]{display:flex;flex-direction:column}
 #guide-dialog::backdrop{background:#07110edb}
 #guide-dialog :is(button,li,b,span,div){min-width:0;overflow-wrap:anywhere}
-#guide-dialog button{
- min-height:44px;min-width:44px;line-height:1.22;font-size:.86rem;font-weight:650;
- background:#243f34;color:var(--label);border-color:#688271;touch-action:manipulation;
- padding:.58rem .96rem
-}
+#guide-dialog button{min-height:44px;min-width:44px;line-height:1.22;font-size:.86rem;font-weight:650; background:#243f34;color:var(--label);border-color:#688271;touch-action:manipulation; padding:.58rem .96rem}
 #guide-dialog button:hover{background:#335345}
 #guide-dialog button:focus-visible{outline:3px solid #ffe2ae;outline-offset:2px}
 #guide-dialog .guide-top{padding:20px 24px 0;flex:none}
@@ -46,48 +34,45 @@
 #guide-stops li .guide-chip{width:1.65rem;height:1.65rem;font-size:.78rem;font-weight:800;background:#e8e6d5;color:#142c21}
 #guide-stops li .guide-upper{grid-column:2}
 #guide-stops li .guide-readonly{font-size:.78rem;line-height:1.3;justify-self:center;color:#c3d0bc}
-#guide-dialog #guide-stops button.guide-go{
- background:transparent;border-color:#779681;color:#f8dea8;
- font-size:.825rem;font-weight:700;padding-inline:13px
-}
+#guide-dialog #guide-stops button.guide-go{background:transparent;border-color:#779681;color:#f8dea8; font-size:.825rem;font-weight:700;padding-inline:13px}
 #guide-dialog #guide-stops button.guide-go:hover,#guide-dialog #guide-stops button.guide-go:focus-visible{background:#344e40;border-color:#e2c896}
 @media(max-width:760px){
- #guide-dialog{width:min(95vw,560px);border-radius:17px}
- #guide-dialog .guide-top{padding:15px 16px 0}
- #guide-dialog header{margin-bottom:12px}
- #guide-dialog .guide-body{overflow:auto;display:block;padding:0 16px 10px;scroll-padding:6px;overscroll-behavior:contain}
- #guide-dialog .guide-note,#guide-dialog .guide-disclaimer{font-size:.76rem}
- #guide-dialog .guide-location{font-size:.85rem;margin:8px 0 3px}
- #guide-svg{max-height:31vh;max-height:31dvh}
- #guide-stops{overflow:visible;min-width:0;padding:9px 0}
- #guide-stops li{gap:7px}
- #guide-stops li b{font-size:.89rem}
- #guide-stops li .guide-info span{font-size:.77rem}
- #guide-dialog #guide-stops button.guide-go{padding-inline:11px}
+#guide-dialog{width:min(95vw,560px);border-radius:17px}
+#guide-dialog .guide-top{padding:15px 16px 0}
+#guide-dialog header{margin-bottom:12px}
+#guide-dialog .guide-body{overflow:auto;display:block;padding:0 16px 10px;scroll-padding:6px;overscroll-behavior:contain}
+#guide-dialog .guide-note,#guide-dialog .guide-disclaimer{font-size:.76rem}
+#guide-dialog .guide-location{font-size:.85rem;margin:8px 0 3px}
+#guide-svg{max-height:31vh;max-height:31dvh}
+#guide-stops{overflow:visible;min-width:0;padding:9px 0}
+#guide-stops li{gap:7px}
+#guide-stops li b{font-size:.89rem}
+#guide-stops li .guide-info span{font-size:.77rem}
+#guide-dialog #guide-stops button.guide-go{padding-inline:11px}
 }
 @media(max-width:350px){
- #guide-dialog .guide-top{padding:12px 12px 0}
- #guide-dialog .guide-body{padding-inline:12px}
- #guide-dialog button{padding-inline:12px}
- #guide-dialog .guide-regions button{padding-inline:6px}
- #guide-stops li{column-gap:6px;grid-template-columns:1.46rem minmax(0,1fr) auto}
- #guide-stops li .guide-chip{width:1.46rem;height:1.46rem;font-size:.74rem}
- #guide-dialog #guide-stops button.guide-go{padding-inline:9px}
+#guide-dialog .guide-top{padding:12px 12px 0}
+#guide-dialog .guide-body{padding-inline:12px}
+#guide-dialog button{padding-inline:12px}
+#guide-dialog .guide-regions button{padding-inline:6px}
+#guide-stops li{column-gap:6px;grid-template-columns:1.46rem minmax(0,1fr) auto}
+#guide-stops li .guide-chip{width:1.46rem;height:1.46rem;font-size:.74rem}
+#guide-dialog #guide-stops button.guide-go{padding-inline:9px}
 }
 @media(max-height:560px),(max-width:285px){
- #guide-dialog[open]{display:block}
- #guide-dialog .guide-top{padding-top:12px}
- #guide-dialog header{margin-bottom:10px}
- #guide-dialog header .guide-kicker{display:none}
- #guide-dialog .guide-body,#guide-dialog #guide-stops{overflow:visible}
- #guide-svg{max-height:190px}
+#guide-dialog[open]{display:block}
+#guide-dialog .guide-top{padding-top:12px}
+#guide-dialog header{margin-bottom:10px}
+#guide-dialog header .guide-kicker{display:none}
+#guide-dialog .guide-body,#guide-dialog #guide-stops{overflow:visible}
+#guide-svg{max-height:190px}
 }
 @media(forced-colors:active){
- #guide-dialog button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}
- #guide-svg .guide-path{stroke:CanvasText}
- #guide-svg .guide-stop{fill:Canvas;stroke:CanvasText}
- #guide-svg .guide-mark{fill:CanvasText}
- #guide-svg .guide-you{fill:Highlight;stroke:CanvasText}
+#guide-dialog button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}
+#guide-svg .guide-path{stroke:CanvasText}
+#guide-svg .guide-stop{fill:Canvas;stroke:CanvasText}
+#guide-svg .guide-mark{fill:CanvasText}
+#guide-svg .guide-you{fill:Highlight;stroke:CanvasText}
 }
 #guide-dialog{container:guide / inline-size}
 #guide-dialog header form{flex:none}
@@ -96,28 +81,26 @@
 #guide-dialog button:active{background:#385544}
 #guide-dialog .guide-regions button[aria-pressed=true]:active{background:#e5b97a}
 @container guide (max-width:16rem){
- #guide-dialog header{gap:6px;flex-wrap:wrap}
- #guide-dialog header h2{font-size:1.08rem}
- #guide-dialog .guide-kicker,#guide-dialog .guide-campus-word{display:none}
- #guide-dialog .guide-regions button{padding-inline:.25rem}
- #guide-dialog #guide-stops li{grid-template-columns:1.45rem minmax(0,1fr);gap:.25rem}
- #guide-dialog #guide-stops li button,#guide-dialog #guide-stops li .guide-readonly{grid-column:1 / -1}
- #guide-dialog #guide-stops li button{padding:.32rem .55rem}
- #guide-dialog #guide-stops li .guide-upper{margin-top:.15rem}
+#guide-dialog header{gap:6px;flex-wrap:wrap}
+#guide-dialog header h2{font-size:1.08rem}
+#guide-dialog .guide-kicker,#guide-dialog .guide-campus-word{display:none}
+#guide-dialog .guide-regions button{padding-inline:.25rem}
+#guide-dialog #guide-stops li{grid-template-columns:1.45rem minmax(0,1fr);gap:.25rem}
+#guide-dialog #guide-stops li button,#guide-dialog #guide-stops li .guide-readonly{grid-column:1 / -1}
+#guide-dialog #guide-stops li button{padding:.32rem .55rem}
+#guide-dialog #guide-stops li .guide-upper{margin-top:.15rem}
 }
 @media(max-height:560px) and (min-width:520px) and (max-width:760px){
- #guide-dialog .guide-body{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:13px}
- #guide-dialog #guide-stops{padding-top:0}
- #guide-dialog #guide-stops li{column-gap:5px;grid-template-columns:1.4rem minmax(0,1fr) auto}
- #guide-dialog #guide-stops li .guide-chip{height:1.35rem;width:1.35rem}
- #guide-dialog #guide-stops button.guide-go{padding-inline:8px}
+#guide-dialog .guide-body{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:13px}
+#guide-dialog #guide-stops{padding-top:0}
+#guide-dialog #guide-stops li{column-gap:5px;grid-template-columns:1.4rem minmax(0,1fr) auto}
+#guide-dialog #guide-stops li .guide-chip{height:1.35rem;width:1.35rem}
+#guide-dialog #guide-stops button.guide-go{padding-inline:8px}
 }
-
 #guide-dialog .guide-credits{overflow-wrap:anywhere;line-height:1.45}
 #guide-dialog .guide-map-pane{max-height:100%;overflow:auto;scrollbar-width:thin}
 @media(max-width:760px),(max-height:560px){
- #guide-dialog .guide-map-pane{max-height:none;overflow:visible}
+#guide-dialog .guide-map-pane{max-height:none;overflow:visible}
 }
-
 #guide-svg .guide-you.guide-you-halo{fill:none;stroke:#ffbd50;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 @media(forced-colors:active){#guide-svg .guide-you.guide-you-halo{stroke:Highlight;fill:none}}

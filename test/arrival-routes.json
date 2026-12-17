@@ -1,12 +1,12 @@
 {
-  "walks": [
-    {"id":"arrival-kkb-wave","label":"A drop-off, both lanes, under wave to closed Block A entry","points":[[-127.25,62.24],[-127.25,59.9],[-127.25,56.52],[-127.25,53.04],[-127.25,49.55],[-127.25,47.58]]},
-    {"id":"arrival-ttss-approach","label":"Circular drive to the glazed TTSS public landing","points":[[-137.561,85.4],[-142.302,82.046],[-146.024,79.412],[-147.779,78.17]]},
-    {"id":"arrival-citc-drive","label":"Gate 2 to glass-covered crossing and Cyber Centre porch","points":[[-92.6,135.3],[-92.6,130.52],[-92.6,124.4],[-92.6,120],[-97.31,120],[-100.42,120],[-103.649,120]]},
-    {"id":"arrival-fm-porch","label":"FM Café outdoor terrace, northern opening to side exit","points":[[-100.42,120],[-100.42,123.71],[-100.42,125.65],[-100.42,128.667],[-98.19,128.667],[-92.6,128.667]]},
-    {"id":"arrival-fm-open-air","label":"Under the cafe sign to chalkboard, then woven chair row","points":[[-100.42,123.71],[-100.42,128.81],[-102.737,128.81],[-100.42,128.81],[-100.42,132.53]]},
-    {"id":"arrival-link-offices","label":"TTSS forecourt to the old Block A landmark via the drive","points":[[-137.561,85.4],[-135.355,80.469],[-132.26,73.78],[-126.15,69.36],[-127.25,62.24]]},
-    {"id":"arrival-link-citc","label":"Gate 2 covered drive to TTSS following the west campus loop","points":[[-92.6,120],[-92.582,113.22],[-99.28,101.201],[-121.72,101.201],[-125.46,93.84],[-132.6,97.58],[-137.7,96.9],[-139.06,89.08],[-137.561,85.4]]},
-    {"id":"arrival-ab-link","label":"Outside Block A to the shaded gap south of Block B","points":[[-127.25,53.04],[-135.61,53.04],[-135.61,39.402],[-119.02,39.402],[-103.37,39.402],[-99.49,39.402]]}
-  ]
+ "walks": [
+  {"id":"arrival-kkb-wave","label":"A drop-off, both lanes, under wave to closed Block A entry","points":[[-127.25,62.24],[-127.25,59.9],[-127.25,56.52],[-127.25,53.04],[-127.25,49.55],[-127.25,47.58]]},
+  {"id":"arrival-ttss-approach","label":"Circular drive to the glazed TTSS public landing","points":[[-137.561,85.4],[-142.302,82.046],[-146.024,79.412],[-147.779,78.17]]},
+  {"id":"arrival-citc-drive","label":"Gate 2 to glass-covered crossing and Cyber Centre porch","points":[[-92.6,135.3],[-92.6,130.52],[-92.6,124.4],[-92.6,120],[-97.31,120],[-100.42,120],[-103.649,120]]},
+  {"id":"arrival-fm-porch","label":"FM Café outdoor terrace, northern opening to side exit","points":[[-100.42,120],[-100.42,123.71],[-100.42,125.65],[-100.42,128.667],[-98.19,128.667],[-92.6,128.667]]},
+  {"id":"arrival-fm-open-air","label":"Under the cafe sign to chalkboard, then woven chair row","points":[[-100.42,123.71],[-100.42,128.81],[-102.737,128.81],[-100.42,128.81],[-100.42,132.53]]},
+  {"id":"arrival-link-offices","label":"TTSS forecourt to the old Block A landmark via the drive","points":[[-137.561,85.4],[-135.355,80.469],[-132.26,73.78],[-126.15,69.36],[-127.25,62.24]]},
+  {"id":"arrival-link-citc","label":"Gate 2 covered drive to TTSS following the west campus loop","points":[[-92.6,120],[-92.582,113.22],[-99.28,101.201],[-121.72,101.201],[-125.46,93.84],[-132.6,97.58],[-137.7,96.9],[-139.06,89.08],[-137.561,85.4]]},
+  {"id":"arrival-ab-link","label":"Outside Block A to the shaded gap south of Block B","points":[[-127.25,53.04],[-135.61,53.04],[-135.61,39.402],[-119.02,39.402],[-103.37,39.402],[-99.49,39.402]]}
+ ]
 }

@@ -1,37 +1,19 @@
-// Trilinear six-lobe ambient cube. Texture X/Z are world-grid X/Z, and
-// texture Y packs height within [timeline][site][signed axis] slabs.
-export function createVolume(T,data,gain){
-  const {volumes,lobes,dirScale}=data;
-  const [gate,bayu]=volumes;
-  if(gate.size[1]!==bayu.size[1]||gate.step.some((x,i)=>x!==bayu.step[i]))
-    throw Error('Directional grids must share their height count and cell pitch');
-  const w=Math.max(gate.size[0],bayu.size[0]),h=gate.size[1]*24,d=Math.max(gate.size[2],bayu.size[2]);
-  const src=atob(lobes),pixels=new Uint8Array(w*h*d*4);
-  let cursor=0;
-  for(let era=0;era<2;era++)for(let site=0;site<2;site++){
-    const {size:[nx,ny,nz]}=volumes[site];
-    for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)
-      for(let lobe=0;lobe<6;lobe++){
-        const yy=y+ny*((era*2+site)*6+lobe),j=4*(x+w*(yy+h*z));
-        for(let c=0;c<4;c++)pixels[j+c]=src.charCodeAt(cursor++);
-      }
-  }
-  if(cursor!==src.length)throw Error('Invalid directional volume length');
-  const texture=new T.Data3DTexture(pixels,w,h,d);
-  texture.magFilter=texture.minFilter=T.LinearFilter;texture.generateMipmaps=false;
-  texture.name='Gate 1 + Bayu Walk · signed diffuse volume';
-  texture.needsUpdate=true;
-  const vector=a=>({value:new T.Vector3(...a)});
-  const uniforms={
-    uWalkVolume:{value:texture},
-    uWalkVolGate:vector(gate.origin),uWalkVolBayu:vector(bayu.origin),
-    uWalkVolSizeA:vector(gate.size),uWalkVolSizeB:vector(bayu.size),
-    uWalkVolStep:vector(gate.step),uWalkVolAtlas:vector([w,h,d]),
-    uWalkVolEnergy:{value:Math.PI*gain*dirScale}
-  };
-  return {texture,uniforms};
+function createVolume(T, data, gain) {
+ const { volumes, lobes, dirScale } = data, [gate, bayu] = volumes; if (gate.size[1] !== bayu.size[1] || gate.step.some((x, i) => x !== bayu.step[i]))
+  throw Error("Directional grids must share their height count and cell pitch");
+ const w = Math.max(gate.size[0], bayu.size[0]), h = gate.size[1] * 24, d = Math.max(gate.size[2], bayu.size[2]), src = atob(lobes), pixels = new Uint8Array(w * h * d * 4); let cursor = 0;
+ for (let era = 0; era < 2; era++) for (let site = 0; site < 2; site++) {
+  const { size: [nx, ny, nz] } = volumes[site]; for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
+   for (let lobe = 0; lobe < 6; lobe++) { const yy = y + ny * ((era * 2 + site) * 6 + lobe), j = 4 * (x + w * (yy + h * z)); for (let c = 0; c < 4; c++) pixels[j + c] = src.charCodeAt(cursor++); }
+ }
+ if (cursor !== src.length) throw Error("Invalid directional volume length"); const texture = new T.Data3DTexture(pixels, w, h, d);
+ texture.magFilter = texture.minFilter = T.LinearFilter, texture.generateMipmaps = !1, texture.name = "Gate 1 + Bayu Walk \xB7 signed diffuse volume", texture.needsUpdate = !0;
+ const vector = (a) => ({ value: new T.Vector3(...a) }), uniforms = {
+  uWalkVolume: { value: texture }, uWalkVolGate: vector(gate.origin), uWalkVolBayu: vector(bayu.origin), uWalkVolSizeA: vector(gate.size), uWalkVolSizeB: vector(bayu.size),
+  uWalkVolStep: vector(gate.step), uWalkVolAtlas: vector([w, h, d]), uWalkVolEnergy: { value: Math.PI * gain * dirScale }
+ }; return { texture, uniforms };
 }
-export const volumeHeader=`
+const volumeHeader = `
 uniform sampler3D uWalkVolume;
 uniform vec3 uWalkVolGate, uWalkVolBayu;
 uniform vec3 uWalkVolSizeA, uWalkVolSizeB;
@@ -55,8 +37,7 @@ vec4 walkDirectional(vec3 cell, vec3 n, float phase) {
   if(weight.z > 0.00001)light += weight.z * walkFace(cell,n.z>=0.0 ? 4.0 : 5.0,phase);
   return light;
 }
-`;
-export const volumeCode=`
+`, volumeCode = `
 #if defined( RE_IndirectDiffuse )
   bool walkSiteA = courtyardWorld.z >= uWalkVolGate.z;
   vec3 walkOrigin = walkSiteA ? uWalkVolGate : uWalkVolBayu;
@@ -81,3 +62,4 @@ export const volumeCode=`
   }
 #endif
 `;
+export { createVolume, volumeCode, volumeHeader };

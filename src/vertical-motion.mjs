@@ -1,100 +1,65 @@
-import {bounds,radius} from './motion.mjs';
-
-const EPS=1e-5;
-const finite=Number.isFinite;
-function rect(raw){
- const {x,z,w,d,yaw=0}=raw;
- if(![x,z,w,d,yaw].every(finite)||w<=0||d<=0)throw Error('Invalid vertical footprint');
- return {...raw,x,z,w,d,yaw,c:Math.cos(yaw),s:Math.sin(yaw)};
+import { bounds, radius } from "./motion.mjs";
+import { finite, buildObbGrid, queryObbCell } from "./math-util.mjs";
+const EPS = 1e-5, R2 = radius * radius;
+function rect(raw) {
+ const { x, z, w, d, yaw = 0 } = raw; if (![x, z, w, d, yaw].every(finite) || w <= 0 || d <= 0) throw Error("Invalid vertical footprint");
+ return { ...raw, x, z, w, d, hw: w * 0.5, hd: d * 0.5, yaw, rot: yaw !== 0, c: Math.cos(yaw), s: Math.sin(yaw) };
 }
-function local(b,x,z){
- const dx=x-b.x,dz=z-b.z;
- return [b.c*dx-b.s*dz,b.s*dx+b.c*dz];
-}
-function rectQuery(r,x,z,extra=EPS){
- const [u,v]=local(r,x,z);
- return Math.abs(u)<=r.w*.5+extra&&Math.abs(v)<=r.d*.5+extra;
-}
-export function createSupportField({ground=()=>0,surfaces=[]}={}){
- if(typeof ground!=='function'||!Array.isArray(surfaces))throw Error('Bad support field');
- const ids=new Set(['ground']);
- const all=surfaces.map(s=>{
-  if(typeof s.id!=='string'||!s.id||ids.has(s.id)||!finite(s.y))throw Error('Invalid or duplicate floor ID');
-  const slopeX=s.slopeX??0,slopeZ=s.slopeZ??0;
-  if(![slopeX,slopeZ].every(finite)||Math.hypot(slopeX,slopeZ)>1.1)throw Error('Invalid floor slope');
-  ids.add(s.id);return rect({...s,slopeX,slopeZ,priority:s.priority??0});
- });
- return Object.freeze({
-  ids:Object.freeze([...ids]),
-  at(x,z){
-   if(!finite(x)||!finite(z))return [];
-   const list=[],base=ground(x,z);
-   if(finite(base))list.push({id:'ground',y:base,priority:-1});
-   for(const r of all)if(rectQuery(r,x,z)){
-    const y=r.y+r.slopeX*(x-r.x)+r.slopeZ*(z-r.z);
-    if(!finite(y))continue;
-    // A solid plinth replaces terrain, not independent walkways at the same X/Z.
-    if(r.replacesGround===true&&list[0]?.id==='ground')list.shift();
-    list.push({id:r.id,y,priority:r.priority,stair:r.stair===true});
+function createSupportField({ ground = () => 0, surfaces = [] } = {}) {
+ if (typeof ground != "function" || !Array.isArray(surfaces)) throw Error("Bad support field"); const ids = /* @__PURE__ */ new Set(["ground"]), all = surfaces.map((s, order) => {
+  if (typeof s.id != "string" || !s.id || ids.has(s.id) || !finite(s.y)) throw Error("Invalid or duplicate floor ID"); const slopeX = s.slopeX ?? 0, slopeZ = s.slopeZ ?? 0;
+  if (![slopeX, slopeZ].every(finite) || Math.hypot(slopeX, slopeZ) > 1.1) throw Error("Invalid floor slope"); return ids.add(s.id), rect({ ...s, order, slopeX, slopeZ, priority: s.priority ?? 0 });
+ }), grid = all.length ? buildObbGrid(all, 8, EPS) : null; return Object.freeze({
+  ids: Object.freeze([...ids]),
+  at(x, z) {
+   if (!finite(x) || !finite(z)) return []; const list = [], base = ground(x, z); if (finite(base) && list.push({ id: "ground", y: base, priority: -1 }), !grid) return list;
+   const local = queryObbCell(grid, x, z), big = grid.big; if (!local && !big) return list; const scan = local && big ? [...local, ...big].sort((a, b) => a.idx - b.idx) : local || big;
+   for (let i = 0; i < scan.length; i++) {
+    const e = scan[i], dx = x - e.x, dz = z - e.z, u = e.rot ? e.c * dx - e.s * dz : dx, v = e.rot ? e.s * dx + e.c * dz : dz; if (Math.abs(u) > e.hw + EPS || Math.abs(v) > e.hd + EPS) continue;
+    const r = e.raw, y = r.y + r.slopeX * dx + r.slopeZ * dz;
+    finite(y) && (r.replacesGround === !0 && list[0]?.id === "ground" && list.shift(), list.push({ id: r.id, y, priority: r.priority, stair: r.stair === !0 }));
    }
    return list;
-  },
+  }
  });
 }
-export function createVerticalMover({field,colliders=[],stepUp=.235,stepDown=.255,bodyHeight=1.76,maxIncrement=.10,maxContinuousSlope=.80,world=bounds}={}){
- if(!field||typeof field.at!=='function')throw Error('Missing support field');
- if(![stepUp,stepDown,bodyHeight,maxIncrement,maxContinuousSlope].every(n=>finite(n)&&n>0))throw Error('Invalid movement limit');
- const solids=colliders.map(b=>{
-  const r=rect(b),minY=r.minY??-Infinity,maxY=r.maxY??Infinity;
-  if(minY>=maxY||Number.isNaN(minY)||Number.isNaN(maxY))throw Error('Malformed collision vertical range');
-  return {...r,minY,maxY};
- });
- // Store colliders in deterministic horizontal cells: floor queries avoid scanning whole campus.
- const cell=12,buckets=new Map(),tag=(x,z)=>x+':'+z;
- for(const b of solids){
-  const hx=Math.abs(b.c)*b.w*.5+Math.abs(b.s)*b.d*.5+radius,hz=Math.abs(b.s)*b.w*.5+Math.abs(b.c)*b.d*.5+radius;
-  for(let i=Math.floor((b.x-hx)/cell);i<=Math.floor((b.x+hx)/cell);i++)for(let j=Math.floor((b.z-hz)/cell);j<=Math.floor((b.z+hz)/cell);j++){
-   const k=tag(i,j);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(b);
+function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown = 0.255, bodyHeight = 1.76, maxIncrement = 0.1, maxContinuousSlope = 0.8, world = bounds } = {}) {
+ if (!field || typeof field.at != "function") throw Error("Missing support field");
+ if (![stepUp, stepDown, bodyHeight, maxIncrement, maxContinuousSlope].every((n) => finite(n) && n > 0)) throw Error("Invalid movement limit");
+ if (!world || ![world.left, world.right, world.near, world.far].every(finite) || world.left >= world.right || world.near >= world.far) throw Error("Invalid movement world bounds");
+ const solids = colliders.map((b) => {
+  const r = rect(b), minY = r.minY ?? -1 / 0, maxY = r.maxY ?? 1 / 0; if (minY >= maxY || Number.isNaN(minY) || Number.isNaN(maxY)) throw Error("Malformed collision vertical range");
+  return { ...r, minY, maxY };
+ }), grid = solids.length ? buildObbGrid(solids, 8, radius) : null;
+ function blocked(list, x, y, z, height) {
+  for (let i = 0; i < list.length; i++) {
+   const b = list[i]; if (y >= b.maxY - EPS || y + height <= b.minY + EPS) continue;
+   const dx = x - b.x, dz = z - b.z, u = b.rot ? b.c * dx - b.s * dz : dx, v = b.rot ? b.s * dx + b.c * dz : dz, xx = Math.abs(u) - b.hw, zz = Math.abs(v) - b.hd, ox = xx > 0 ? xx : 0, oz = zz > 0 ? zz : 0;
+   if (ox * ox + oz * oz < R2) return !0;
   }
+  return !1;
  }
- function open(x,y,z,height=bodyHeight){
-  if(![x,y,z,height].every(finite)||height<=0||x<world.left+radius||x>world.right-radius||z<world.near+radius||z>world.far-radius)return false;
-  const bs=buckets.get(tag(Math.floor(x/cell),Math.floor(z/cell)))??[];
-  return !bs.some(b=>{
-   if(y>=b.maxY-EPS||y+height<=b.minY+EPS)return false;
-   const [u,v]=local(b,x,z);
-   return Math.hypot(Math.max(Math.abs(u)-b.w*.5,0),Math.max(Math.abs(v)-b.d*.5,0))<radius;
-  });
+ function open(x, y, z, height = bodyHeight) {
+  if (![x, y, z, height].every(finite) || height <= 0 || x < world.left + radius || x > world.right - radius || z < world.near + radius || z > world.far - radius) return !1; if (!grid) return !0;
+  const bs = queryObbCell(grid, x, z); return !(bs && blocked(bs, x, y, z, height) || grid.big && blocked(grid.big, x, y, z, height));
  }
- const set=(p,x,z,s)=>{p.x=x;p.z=z;p.y=s.y;p.supportId=s.id;};
- const heightOf=(p,h)=>finite(h)&&h>0?h:finite(p.bodyHeight)&&p.bodyHeight>0?p.bodyHeight:bodyHeight;
- function place(p,{x,z,id,y,bodyHeight:height}={}){
-  if(!p||!finite(x)||!finite(z)||(y!==undefined&&!finite(y)))return false;
-  const candidates=field.at(x,z).filter(s=>id!==undefined?s.id===id:y!==undefined?Math.abs(s.y-y)<.04:s.id==='ground');
-  const support=candidates.find(s=>open(x,s.y,z,heightOf(p,height)));
-  if(!support||(y!==undefined&&Math.abs(support.y-y)>=.04))return false;
-  set(p,x,z,support);return true;
+ const set = (p, x, z, s) => { p.x = x, p.z = z, p.y = s.y, p.supportId = s.id; }, heightOf = (p, h) => finite(h) && h > 0 ? h : finite(p.bodyHeight) && p.bodyHeight > 0 ? p.bodyHeight : bodyHeight;
+ function place(p, { x, z, id, y, bodyHeight: height } = {}) {
+  if (!p || !finite(x) || !finite(z) || y !== void 0 && !finite(y)) return !1;
+  const support = field.at(x, z).filter((s) => id !== void 0 ? s.id === id : y !== void 0 ? Math.abs(s.y - y) < 0.04 : s.id === "ground").find((s) => open(x, s.y, z, heightOf(p, height)));
+  return !support || y !== void 0 && Math.abs(support.y - y) >= 0.04 ? !1 : (set(p, x, z, support), !0);
  }
- function advance(p,x,z){
-  const distance=Math.hypot(x-p.x,z-p.z);
- const options=field.at(x,z).filter(s=>s.y>=p.y-stepDown-EPS&&s.y<=p.y+stepUp+EPS&&
-  (s.id!==p.supportId||Math.abs(s.y-p.y)<=(s.stair?1.1:maxContinuousSlope)*distance+EPS));
-  options.sort((a,b)=>b.priority-a.priority || Number(b.id===p.supportId)-Number(a.id===p.supportId) || Math.abs(a.y-p.y)-Math.abs(b.y-p.y) || b.y-a.y);
-  const s=options.find(t=>open(x,t.y,z,heightOf(p)));
-  if(!s)return false;
-  set(p,x,z,s);return true;
+ function advance(p, x, z) {
+  const distance = Math.hypot(x - p.x, z - p.z), options = field.at(x, z).filter((s2) => s2.y >= p.y - stepDown - EPS && s2.y <= p.y + stepUp + EPS && (s2.id !== p.supportId || Math.abs(s2.y - p.y) <= (s2.stair ? 1.1 : maxContinuousSlope) * distance + EPS));
+  options.sort((a, b) => b.priority - a.priority || +(b.id === p.supportId) - +(a.id === p.supportId) || Math.abs(a.y - p.y) - Math.abs(b.y - p.y) || b.y - a.y);
+  const s = options.find((t) => open(x, t.y, z, heightOf(p))); return s ? (set(p, x, z, s), !0) : !1;
  }
- function move(p,dx,dz,_dt){
-  if(!p||![p.x,p.z,p.y,dx,dz].every(finite))return p;
-  const length=Math.hypot(dx,dz);
-  if(length<EPS||length>128)return p;
-  const n=Math.ceil(length/maxIncrement),sx=dx/n,sz=dz/n;
-  for(let i=0;i<n;i++){
-   if(advance(p,p.x+sx,p.z+sz))continue;
-   if(Math.abs(sx)>EPS)advance(p,p.x+sx,p.z);
-   if(Math.abs(sz)>EPS)advance(p,p.x,p.z+sz);
-  }
+ function move(p, dx, dz, _dt) {
+  if (!p || ![p.x, p.z, p.y, dx, dz].every(finite)) return p; const length = Math.hypot(dx, dz); if (length < EPS || length > 128) return p;
+  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++)
+   advance(p, p.x + sx, p.z + sz) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz));
   return p;
  }
- return Object.freeze({field,open,place,move});
+ return Object.freeze({ field, open, place, move });
 }
+export { createSupportField, createVerticalMover };
