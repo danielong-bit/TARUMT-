@@ -42,15 +42,15 @@ function create(lite){
  return {scene,pack,stats,labels,colliders,surfaces,mover,field,lite,roads};
 }
 const itinerary=[
- ...routes.filter(r=>r.zoneID.startsWith('east-')),
+ ...routes.filter(r=>r.zoneID.startsWith('east-')).map(r=>r.id==='court-sc-se'?{...r,startSupport:'east-sc-floor'}:r),
  ...SA_WALKS.map(([key,line])=>({id:'sa-'+key,points:line.map(q=>local('SA',...q))})),
  {id:'se-return',points:SE_WALK.map(q=>local('SE',...q))}
 ];
 const sims=[create(true),create(false)];
 function walk({mover},route,speed=.068,bodyHeight=1.76){
- const {id,points}=route;
+ const {id,points,startSupport='ground'}=route;
  const p={bodyHeight};
- assert.ok(mover.place(p,{x:points[0][0],z:points[0][1]}),id+' blocked start '+points[0]);
+ assert.ok(mover.place(p,{x:points[0][0],z:points[0][1],id:startSupport}),id+' blocked start '+points[0]);
  const poses=[{...p}];const trip=points.concat(points.slice(0,-1).reverse());
  for(let i=1;i<trip.length;i++){
   const a=trip[i-1],b=trip[i],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.ceil(Math.hypot(dx,dz)/speed);
@@ -61,7 +61,7 @@ function walk({mover},route,speed=.068,bodyHeight=1.76){
    poses.push({...p});
   }
  }
- near(poses[0].y,p.y,.12);return poses;
+ near(poses[0].y,p.y,.001);assert.equal(p.supportId,startSupport);return poses;
 }
 test('V7 East: high SC terrace, middle SE and low SA agree with intact block floors and unchanged approaches',()=>{
  for(const [code,level,halfW,halfD] of [
@@ -79,6 +79,7 @@ test('V7 East: three original guide pins allow stride, reversal and map return o
   assert(mover.place(p,{x:nodes[0].x,z:nodes[0].z}));
   const travel=createGuideTravel({mover,player:p,nodes,readView:()=>({yaw:0,pitch:0,crouched:false})});
   for(const n of nodes){
+   assert.deepEqual(mover.field.at(n.x,n.z).map(s=>s.id),['ground']);
    assert.ok(travel.ready(n.key),n.key+' not ready');
    assert.ok(travel.jump(n.key));assert.equal(p.supportId,'ground');
    assert.ok(travel.back());near(p.x,nodes[0].x);near(p.z,nodes[0].z);
@@ -130,6 +131,39 @@ test('V7 East: bound sampled ground slope below the mover lockout',t=>{
  t.diagnostic('peak '+max.toFixed(4)+' at '+worst+'; lockouts '+bad);assert.equal(bad,0);
 });
 import {eastMeshProbe} from './east-mesh-probe.mjs';
+test('V7 East: SE breezeway has a paved threshold to the existing shaded walk',t=>{
+ for(const sim of sims){
+  const terrain=makeCampusGround(T,campusProfile,{step:sim.lite?5:3.5,refineRects:groundGradeRefinements});
+  sim.scene.add(terrain);
+  try {
+   const check=eastMeshProbe(sim.scene),[cx,cz]=local('SE',0,0);let count=0;
+   const floor='east-se-breezeway-floor';
+   for(const [u,vEnd] of [[-.31,8.20],[0,9.10],[.31,10.08]]){
+    const points=[local('SE',u,vEnd),local('SE',u,5.45)];
+    const poses=walk(sim,{id:'se-front-threshold',points},.037);
+    for(const [i,p] of poses.entries()){
+     const hits=check.at(p.x,p.z);
+     const paving=hits.find(q=>q.y<=p.y+.17);
+     const v=(p.x-cx)*Math.sin(.151)+(p.z-cz)*Math.cos(.151);
+     assert.equal(p.supportId,v<5.71501?floor:'ground');
+     if(p.supportId===floor)assert.ok(paving&&Math.abs(paving.y-p.y)<.005,'slab contact mismatch');
+     else assert.ok(paving&&paving.y-p.y>.035,'missing paving at '+JSON.stringify({p,paving}));
+     if(i)assert.ok(Math.abs(p.y-poses[i-1].y)<.12,'threshold step exceeds the existing slab');
+     assert.ok(!hits.some(q=>q.y>p.y+.17&&q.y<p.y+1.77),'added knee/head obstruction');
+     count++;
+    }
+   }
+   for(const [v,id] of [[5.714,floor],[5.716,'ground'],[5.724,'ground'],[5.726,'ground']]){
+    const [x,z]=local('SE',0,v),support=sim.field.at(x,z);
+    assert.equal(support.some(s=>s.id===floor),id===floor);
+    const at=support.find(s=>s.id===id);assert.ok(at);
+    const paving=check.at(x,z).find(q=>q.y<=at.y+.17);
+    assert.ok(paving&&paving.y>=campusGroundHeight(x,z)+.035,'seam has bare turf');
+   }
+   t.diagnostic(count+' bidirectional contacts in '+(sim.lite?'Lite':'Full'));
+  } finally {sim.scene.remove(terrain);terrain.geometry.dispose();}
+ }
+});
 test('V7 East: triangle proof for approach grades, actual visible treads and standing clearance',t=>{
  for(const sim of sims){
   // The campus mesh is generated with the same lattice as normal play.

@@ -35,6 +35,16 @@ function shadeWindow(b,x,y,z,side,w=1.62,full=true){
  for(let k=0;k<louvers;k++)b.put(x,y+.91-k*(full?.113:.209),z+s*(.26+k*.018),w+.34,full?.054:.084,.205,rim,0,-s*.22);
  for(const dx of [-.5,.5])b.put(x+dx*(w+.16),y+.65,z+s*.32,.047,.76,.043,steel);
 }
+function withSlabSupport(b,a,id,yaw,priority=12){
+ const gradeAnchor=b.point(0,0);
+ return {...b,slab(u,v,w,d,hex,top){
+  b.slab(u,v,w,d,hex,top);
+  const [x,z]=b.point(u,v);
+  // Match the inset finish built by this slab; leave its exposed outer
+  // edge and every approach on the existing ground, not an extra ramp.
+  a.support({id,x,z,w:w-.02,d:d-.02,y:top+.01,priority,gradeAnchor,yaw});
+ }};
+}
 function commonWing(b,w,d,{code,type},lite,vertical=false,studios=false){
  const half=d/2,end=w/2,login=type==='gallery';
  b.slab(0,0,w+.5,d+1.05,'#b3aea2',.095);
@@ -317,25 +327,30 @@ function modelGallery(b,lite){
 }
 export function addEast(kit,a,map,zones,T){
  const vertical=!!(a.highRelief&&a.support&&T);
+ let seFront;
  for(const [code,px,py,yaw,w,d,type] of EAST_LAYOUT){
   const b=kit.local(px,py,yaw);
   const studios=type==='gallery'&&vertical&&!!a.seStudios;
   if(type==='arc'){lectureArc(kit,zones,map);continue;}
+  const mainFloor=vertical&&(type==='cafe'||type==='gallery')?
+    withSlabSupport(b,a,type==='cafe'?'east-sc-floor':'east-se-breezeway-floor',yaw):b;
   if(type==='cafe'&&vertical&&a.scTutorial){
-   casuarina(cafeLevel(b,a),a.lite,true);
+   casuarina(cafeLevel(mainFloor,a),a.lite,true);
    scTutorial(T,b,a);
-  }else if(type==='cafe')casuarina(b,a.lite);
+  }else if(type==='cafe')casuarina(mainFloor,a.lite);
   else if(code==='SA'){
    faculty(vertical?kit.local(px,py,yaw,SA_LIFT):b,a.lite,vertical);
    if(vertical)facultyLanding(b,a);
   }else{
-   commonWing(b,w,d,{code,type},a.lite,vertical,studios);
+   commonWing(mainFloor,w,d,{code,type},a.lite,vertical,studios);
    if(vertical&&type==='gallery')galleryLanding(b,a,studios);
   }
   if(['SC','SB','SD'].includes(code))roofSolar(b,code,w,code==='SC'?8.9:7.99);
   if(type==='gallery'){
+   if(vertical)seFront=[b,(d+1.05)/2];
    const lower=studios?studioGround(b,a):b;
-   modelGallery(lower,a.lite);makingWorkshop(lower);
+   modelGallery(vertical?withSlabSupport(lower,a,'east-se004-floor',yaw,13):lower,a.lite);
+   makingWorkshop(vertical?withSlabSupport(lower,a,'east-se006-floor',yaw,13):lower);
    if(studios)installStudioFloor(T,b,a);
    const cv=[[2.35,-4.84],[15.93,-4.84],[2.35,4.84],[15.93,4.84]].map(v=>b.point(...v));
    const xx=cv.map(p=>p[0]),zz=cv.map(p=>p[1]);
@@ -348,6 +363,6 @@ export function addEast(kit,a,map,zones,T){
   const xx=corners.map(c=>c[0]),zz=corners.map(c=>c[1]);
   zones.push({id:'east-'+code.toLowerCase(),status:fg?'photo-interior':ext?'photo-exterior':'map-only',displayName,bounds:[Math.min(...xx),Math.min(...zz),Math.max(...xx),Math.max(...zz)]});
  }
- if(vertical)installEastWalks(T,kit,a,map);else installLinks(kit);
+ if(vertical)installEastWalks(T,kit,a,map,seFront);else installLinks(kit);
 }
 

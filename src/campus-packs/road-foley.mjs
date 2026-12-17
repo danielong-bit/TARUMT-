@@ -28,6 +28,14 @@ function kitchenFoley(u,v){
 }
 export function roadFoley(x,z){
  if(x>=69.74&&x<=87.74&&z>=-79.94&&z<=-66.94)return kitchenFoley(x-77.42,z+79.94);
+ // The tiled hall and lower pavilion are separate roofed spaces. Do not
+ // suppress rain on the open stair, return ramp, or the gravel between them.
+ if(x> -192.11&&x< -177.13){
+  const hall=Math.min(7.487-Math.abs(x+184.62),12.4855-Math.abs(z+6.46));
+  const pavilion=2.07-Math.max(Math.abs(x+189.47),Math.abs(z-15.97));
+  const inset=Math.max(hall,pavilion);
+  if(inset>.001)return {roof:peak(.425-1.6*inset),surface:'tile'};
+ }
  const p=[x,z],dx=x+19.04,dz=z-53.38,u=c*dx-s*dz,v=s*dx+c*dz;
  const apron=Math.abs(u)<14.05&&v>-7.75&&v<15.35;
  const lot=x>-102.17&&x<-78.84&&z>62.07&&z<99.81;

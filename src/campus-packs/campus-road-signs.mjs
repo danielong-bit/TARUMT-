@@ -17,3 +17,6 @@ export const BOUNDARY_MARKERS=[
  [6,72.90,65.93],
  [7,215.42,64.15],[7,224.40,56.80]
 ];
+
+// Campus destinations on in-game wayfinding, not replica street signs.
+export const GATE_WAYFINDING=Object.freeze({2:'CITC',4:'CECE',5:'HOSTEL',7:'EAST CAMPUS'});

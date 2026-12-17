@@ -124,6 +124,7 @@ export function buildWestStairs(T,api,parent,{firedClay,concrete}){
     B(x,(y0+y1)/2-.199,12,1.807,.135,Math.hypot(SKY.run,y1-y0)+.026,0xc1c2b7,0,0,-Math.atan2(dz*(y1-y0),SKY.run));
     for(const offset of [-.788,.788]){
       const sx=x+offset,yA=y0+1.005,yB=y1+1.005;
+      enclosure(sx,r.z,.053,SKY.run,y0-.01,y1+1.035);
       beam([sx,yA,z0],[sx,yB,12+dz*slopeEnd],.053,rail);
       beam([sx,yA-.429,z0],[sx,yB-.429,12+dz*slopeEnd],.032,rail);
       for(let j=0;j<=4;j++){

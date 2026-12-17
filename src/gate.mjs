@@ -1,3 +1,5 @@
+import {buildGateApronMotif} from './gate-apron-motif.mjs';
+import {buildGateNotices,drawGateNotices} from './gate-notices.mjs';
 import {gatePlacement} from './gate-model.mjs';
 import {gateGlass,galvanisedRail} from './campus-materials.mjs';
 // Gate 1, redrawn from the June 2026 photograph and matching aerial photograph.
@@ -7,18 +9,63 @@ const {scene,present,after,flat,box,mat,block,sign,rng}=a;
 const steel=new T.MeshStandardMaterial({color:'#282c2b',metalness:.43,roughness:.51});
 const roof=new T.MeshStandardMaterial({color:'#727f82',metalness:.5,roughness:.44});
 const wood=mat('gate soffit','#a09285'), foot=mat('gate curb concrete','#b0aea2'), white=mat('gate road paint','#d3d0c0'), whiteboard=mat('gate gray metal','#c2c3ba');
-const rubber=mat('black asphalt paint','#414643'), asphalt=mat('gate asphalt','#575951');
+const rubber=mat('black asphalt paint','#414643'),asphalt=mat('gate asphalt','#575951');
 const brick=a.canvasMat('Gate 1 terracotta setts','#a28477',(ctx,w,h)=>{
+ // The apron photos show interlocking blocks, not long brick setts.
+ // Preserve the random sample count so downstream weathered props stay put.
+ const hex=[[0,6],[3.6,0],[10.9,0],[14.5,6],[10.9,12],[3.6,12]];
  for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24){
-  const v=46+rng()*14;
-  ctx.fillStyle='hsl(15,49%,'+v+'%)';
-  ctx.fillRect(x+((y/12|0)%2)*12,y,23,11);
+  const v=44+rng()*13;
+  for(let j=0;j<2;j++){
+   const ox=x+j*12+(y%24?6:0),oy=y+(j?6:0);
+   for(const wrap of [-h,0,h]){
+    ctx.fillStyle='hsl(13,43%,'+(v+j*1.8)+'%)';ctx.beginPath();
+    for(const [i,[u,k]] of hex.entries()){
+     const xx=ox+.5+u*.92,yy=oy+wrap+.45+k*.925;
+     if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+    }
+    ctx.closePath();ctx.fill();
+   }
+  }
  }
 },[7,1]);
+
+// The February/June front angles and the reverse photo show grey
+// interlocking blocks between the salmon bands, not a second asphalt sheet.
+// Generate the neutral infill independently of the scene RNG.
+let apron=asphalt;
+if(typeof document!=='undefined'){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const c=canvas.getContext('2d'),w=240,h=240;c.scale(256/w,256/h);
+ c.fillStyle='#585856';c.fillRect(0,0,w,h);
+ const hex=[[0,6],[3.6,0],[10.9,0],[14.5,6],[10.9,12],[3.6,12]];
+ for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24){
+  for(let j=0;j<2;j++){
+   const ox=x+j*12+(y%24?6:0),oy=y+(j?6:0);
+   const code=(Math.imul(x+319,0x45d9f3b)^Math.imul(y+j+23,0x119de1f3))>>>0;
+   c.fillStyle='hsl(35,5%,'+(44+code%8)+ '%)';
+   for(const wrap of [-h,0,h]){
+    c.beginPath();
+    for(const [i,[u,k]] of hex.entries()){
+     const xx=ox+.5+u*.92,yy=oy+wrap+.45+k*.925;
+     if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy);
+    }
+    c.closePath();c.fill();
+   }
+  }
+ }
+ const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;
+ t.repeat.set(7,5.75);t.anisotropy=a.lite?2:8;
+ apron=asphalt.clone();apron.map=t;
+}
 
 const rust=mat('gate stain rust','#64483a'), moss=mat('oxide moss','#4c5536');
 const darkGlass=gateGlass(T), broken=gateGlass(T,true), galvanised=galvanisedRail(T);
 const rimY=6.2, rx=10.1, rz=3.65, n=88;
+// Local positions of the installed gate-front leaves, measured from its
+// embedded Blender mesh. The no-asset fallback has a wider procedural leaf.
+const fittedLeaf={start:7.40,pitch:.39,tips:12,z:1.72};
+const fittedEnd=fittedLeaf.start+fittedLeaf.pitch*(fittedLeaf.tips-1);
 function ellipse(x,y,z,rx,rz,h,m,group=scene){
  const q=new T.Mesh(new T.CylinderGeometry(1,1,h,64),m);q.scale.set(rx,1,rz);q.position.set(x,y,z);q.castShadow=h>.1;q.receiveShadow=true;group.add(q);return q;
 }
@@ -30,15 +77,17 @@ function pole(x,y,z,r,h,m,group=scene){
  rods.get(key).list.push(q);return q;
 }
 function rod(A,B,r,m,group=scene){const va=new T.Vector3(...A), vb=new T.Vector3(...B), h=va.distanceTo(vb);const q=pole(0,0,0,r,h,m,group);q.position.copy(va).lerp(vb,.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),vb.sub(va).normalize());return q;}
-// Wide apron, stripes and pale central island read the same from both directions.
-flat(gx,gz+3.8,28.1,23.1,asphalt,.089);
+// The wide apron, stripe bands and decorative inset are common to both eras.
+flat(gx,gz+3.8,28.1,23.1,apron,.089);
 for(let j=-1;j<=3;j++)flat(gx,gz+1.9+j*3.65,27.9,1.58,brick,.095);
-ellipse(gx,.103,gz+9.2,2.68,4.86,.012,foot);
+// First inside stripe: 41974 shows more red paving between booth and
+// the already modelled speed hump. Keep it on the flat apron.
+flat(gx,gz-5.4,27.9,1.58,brick,.095);
 const stone=a.canvasMat('pale entrance herringbone','#beb8a3',(c,w,h)=>{for(let y=0;y<h;y+=12)for(let x=-28;x<w;x+=27){c.fillStyle='hsl(41,11%,'+(65+rng()*9)+'%)';c.fillRect(x+(y%24?13:0),y,26,11);}},[3,3]);
-ellipse(gx,.109,gz+8.9,2.50,4.59,.009,stone);
+scene.add(buildGateApronMotif(T,stone,gx,gz));
 
 for(const d of [-1,1]){
- for(const offset of [4.65,8.35])for(const start of [8.2,12.7])flat(gx+d*offset,gz+start,.105,2.25,white,.108);
+ for(const offset of [4.65,8.35])for(const start of [9.85,12.7])flat(gx+d*offset,gz+start,.105,2.25,white,.108);
  for(let j=0;j<4;j++)flat(gx+d*6.2,gz+1.8+j*2.6,.10,1.39,white,.107);
 }
 // Broad apron's stop bars and directional arrows on both sides of the island.
@@ -46,10 +95,11 @@ for(const s of [-1,1]){
  const clip=gx+s*6.51;
  flat(clip,gz+4.69,7.45,.151,white,.111);
  for(const x of [clip-1.71,clip+1.71]){
-   flat(x,gz+7.3,.2,1.72,white,.111);
+   const shaft=flat(x,gz+7.3,.2,1.72,white,.111);
+   if(shaft?.isObject3D)shaft.name='Gate 1 / lane arrow shaft';
    for(const side of [-1,1]){
-     const arm=flat(x+side*.257,gz+7.3+s*.625,.179,.852,white,.113);
-     if(arm?.rotation)arm.rotation.z=side*s*.785;
+     const arm=flat(x+side*.299,gz+7.3+s*.625,.179,.852,white,.113);
+     if(arm?.rotation){arm.rotation.z=-side*s*Math.PI/4;arm.name='Gate 1 / lane arrow head';}
    }
  }
 }
@@ -155,18 +205,32 @@ for(const y of [plateY-.135,plateY+.135]){
  const clamp=box(plateX,y,plateZ+.046,.264,.065,.160,steel);
  clamp.name='Gate 1 / weathered plate clamp';after.add(clamp);
 }
-sign('PARK AT YOUR OWN RISK',bx-.58,.86,bz+1.33,1.10,.39,{background:'#443c49'});
-sign('NO ENTRY WITHOUT PASS',bx+.56,.86,bz+1.331,1.12,.39,{background:'#d2d0c6',color:'#3e3532'});
+const noticeTexture=atlas(640,144,drawGateNotices);
+const legacyNotice=buildGateNotices(T,noticeTexture);legacyNotice.position.set(gx,0,gz);scene.add(legacyNotice);
 // Recessed soffit lights on the concrete underside, thin open folding fence edges.
 for(const dx of [-6,-3,3,6]){
  const lit=box(gx+dx,rimY-.322,gz+.11,.52,.025,.17,whiteboard);lit.castShadow=false;
 }
+const weatheredLeaves=a.gateVisual?new T.Group():scene;
+if(a.gateVisual){
+ weatheredLeaves.name='Gate 1 / aligned weathered stowed leaves';
+ scene.add(weatheredLeaves);
+}
 for(const s of [-1,1]){
- for(let k=0;k<20;k++){const x=gx+s*(7.55+k*.32),z=gz+2.1;const nx=x+s*.32;
-  for(const y of [.09,.48,.86]){rod([x,y,z],[nx,y+.35,z],.015,steel);rod([x,y+.35,z],[nx,y,z],.015,steel);}
-  const upright=pole(x,.66,z,.019,1.25,steel);upright.rotation.z=s*.06;
+ const bays=a.gateVisual?fittedLeaf.tips-1:20;
+ const start=a.gateVisual?fittedLeaf.start:7.55,span=a.gateVisual?fittedLeaf.pitch:.32;
+ const z=gz+(a.gateVisual?fittedLeaf.z:2.1);
+ for(let k=0;k<bays;k++){
+  const x=gx+s*(start+k*span),nx=x+s*span;
+  for(const y of [.09,.48,.86]){rod([x,y,z],[nx,y+.35,z],.015,steel,weatheredLeaves);rod([x,y+.35,z],[nx,y,z],.015,steel,weatheredLeaves);}
+  const upright=pole(x,.66,z,.019,1.25,steel,weatheredLeaves);upright.rotation.z=s*.06;
  }
- block(gx+s*10.72,gz+2.1,6.34,.16);
+ if(a.gateVisual){
+  pole(gx+s*fittedEnd,.66,z,.019,1.25,steel,weatheredLeaves);
+  // Both visible eras use the measured leaf span, not the longer fallback.
+  // .05 clearance covers lattice ends and the visual caps before body radius.
+  block(gx+s*(fittedLeaf.start+fittedEnd)*.5,z,fittedEnd-fittedLeaf.start+.10,.10);
+ }else block(gx+s*10.72,z,6.34,.16);
  for(let k=0;k<4;k++){
  const x=gx+s*(2.85+k*1.07),z=gz+2.95+(k%2===0?.42:-.16);
  const base=box(x,.10,z,.30,.048,.30,rubber);present.add(base);
@@ -196,11 +260,70 @@ for(const {m,group,list} of rods.values()){
  mesh.computeBoundingSphere();group.add(mesh);
 }
 if(a.gateVisual){
- // The existing weathered booth is still available in Aftermath. Apron and
- // all original collision registrations remain shared by the two timelines.
+ // The weathered booth remains in Aftermath; its stowed gates and shared
+ // collision align with the present model rather than the no-GLB fallback.
  for(const o of [...scene.children])if(!originalScene.has(o))after.add(o);
  for(const o of [...present.children])if(!originalPresent.has(o))o.removeFromParent();
- present.add(gatePlacement(a.gateVisual,gx,gz,a.lite,a.gateMark));
+ const current=gatePlacement(a.gateVisual,gx,gz,a.lite,a.gateMark);
+ current.add(buildGateNotices(T,noticeTexture,true));
+ // The June reference shows pale tips on the two dark accordion leaves.
+ // Cap only the existing stowed leaf nodes: the open lanes and all existing
+ // footprints stay untouched, and the coating is not applied to the canopy.
+ const caps=new T.InstancedMesh(new T.ConeGeometry(.036,.075,4),
+   mat('Gate 1 folded steel tips','#727976'),2*fittedLeaf.tips),tip=new T.Matrix4();
+ let i=0;
+ for(const side of [-1,1])for(let j=0;j<fittedLeaf.tips;j++)
+  caps.setMatrixAt(i++,tip.makeTranslation(side*(fittedLeaf.start+fittedLeaf.pitch*j),1.27,fittedLeaf.z));
+ caps.name='Gate 1 / stowed leaf tips';caps.receiveShadow=true;
+ caps.computeBoundingSphere();current.add(caps);
+ const points=[[4.25,5.837,-1.19],[6.53,5.837,-.81],[5.69,5.837,1.21]];
+ const housing=new T.MeshStandardMaterial({color:'#555450',roughness:.6});
+ const lens=new T.MeshStandardMaterial({color:'#f1e5cb',emissive:'#ffe1a8',emissiveIntensity:.68,roughness:.59});
+ const light=new T.Group();light.name='Gate 1 / triangular canopy fixture';
+ const unit=new T.BoxGeometry(1,1,1);
+ for(let i=0;i<3;i++){
+  const a=new T.Vector3(...points[i]),b=new T.Vector3(...points[(i+1)%3]),axis=b.clone().sub(a);
+  for(const [m,y,w,h] of [[housing,.015,.076,.031],[lens,-.006,.041,.014]]){
+   const strip=new T.Mesh(unit,m);strip.position.copy(a).lerp(b,.5);
+   strip.position.y+=y;strip.scale.set(axis.length()+.034,h,w);
+   strip.rotation.y=-Math.atan2(axis.z,axis.x);light.add(strip);
+  }
+ }
+ current.add(light);
+ // The campus-facing photograph shows a narrow brick spine through both
+ // storeys. Set its limits against the GLB glass/soffit and existing island.
+ const rearBrick=a.canvasMat('Gate 1 rear pier brick','#936755',(c,w,h)=>{
+  c.fillStyle='#646055';c.fillRect(0,0,w,h);
+  for(let j=0;j<32;j++)for(let i=-1;i<4;i++){
+   const x=w/4*(i+(j%2)*.5),y=h*j/32;
+   c.fillStyle=['#a17059','#99674f','#a67964','#936856'][(i+1+j*3)%4];
+   c.fillRect(x+.6,y+.6,w/4-1.2,h/32-1.2);
+  }
+ },[1,1]);
+ const spine=new T.Mesh(new T.BoxGeometry(.94,5.60,.57),rearBrick);
+ spine.name='Gate 1 / campus-facing brick spine';spine.position.set(0,3.04,-1.345);
+ spine.castShadow=spine.receiveShadow=true;current.add(spine);
+ // Keep the long Malay name legible on the original curved fascia.
+ const title=atlas(3072,128,(c,w,h)=>{
+  c.fillStyle='#3b3d3b';c.fillRect(0,0,w,h);
+  c.fillStyle='#f2ecdc';c.textBaseline='middle';c.textAlign='center';
+  c.font='bold 80px Arial, sans-serif';
+  c.fillText('UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN',w/2,h*.54,w*.97);
+ });
+ if(title){
+  const p=[],uv=[],tri=[];
+  for(let i=0;i<=48;i++){
+   const t=i/48,k=(t-.5)*2.11,x=10.105*Math.sin(k),z=3.676*Math.cos(k);
+   p.push(x,6.17,z,x,6.555,z);uv.push(t,0,t,1);
+   if(i<48){const j=i*2;tri.push(j,j+2,j+1,j+1,j+2,j+3);}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(tri);g.computeVertexNormals();
+  const m=new T.MeshStandardMaterial({map:title,roughness:.85,emissive:'#161613'});
+  const print=new T.Mesh(g,m);print.name='Gate 1 / curved Malay fascia lettering';print.receiveShadow=true;
+  current.add(print);
+ }
+ present.add(current);
 }
 return {center:[gx,gz],radius:[rx,rz],booth:[rr,guardZ]};
 }

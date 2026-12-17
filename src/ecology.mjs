@@ -5,6 +5,7 @@ import {createRoadPlantFit} from './campus-packs/campus-road-ecology.mjs';
  * Setapak gardens. Coordinates in metres; optional yaw is in radians about +Y.
  * buildEcology(THREE,{scene,present,after,ecology:{
  *   palms: [[x,z,scale=1,y=0]], figs: [[x,z,scale=1,y=0]],
+ *   clearBoles: true, // narrower, root-free trunks for separately batched roadside figs
  *   beds: [[x,z,w,d,y=0,yaw=0,spacing=1.65]], groves: [[x,z,w,d,count,y=0]],
  *   vines: [[x,z,topY,w,drop,yaw=0]], debris: [[x,z,radius=2,y=0]]
  * }})
@@ -167,13 +168,14 @@ export function buildEcology(THREE,api) {
  });
  const roadFit=roadFitter.fit;
   const palms=[], figs=[], forest=[], beds=[], flowers=[], weeds=[], wild=[], dry=[], chips=[], paper=[], shadePads=[], wall=[];
+  const clearBoles=cfg.clearBoles===true,figRadius=clearBoles?.30:.60,figFootprint=clearBoles?.50:.94;
   for(const [type,rows,locations] of [['palm',cfg.palms,palms],['fig',cfg.figs,figs]]){
     for(const [px,pz,s=1,floor] of rows??[]){
-      const [x,z]=roadFit(type,px,pz,(type==='fig'?.94:.46)*s);
+      const [x,z]=roadFit(type,px,pz,(type==='fig'?figFootprint:.46)*s);
       const y=level(x,z,floor);
       const fig=type==='fig', angle=rand()*tau;
       locations.push(place(x,y,z,s,angle,s*between(.92,1.08)));
-      trunks.push({x,y,z,r:(fig?.6:.25)*s,type});
+      trunks.push({x,y,z,r:(fig?figRadius:.25)*s,type});
       shadePads.push(place(x,y+.024,z,s*(fig?4.6:1.7),angle,1,s*(fig?3.9:1.45)));
       const count=fig?5:2;
       for(let j=0;j<count;j++){
@@ -264,11 +266,13 @@ export function buildEcology(THREE,api) {
 
   batch(scene,'strangler figs',figs,({rod,crown,blade})=>{
     const bark=0x785d43, fork=[.27,3.37,.08];
-    rod([0,-.08,0],fork,.62,.45,bark,8);
+    rod([0,-.08,0],fork,clearBoles?.30:.62,clearBoles?.27:.45,bark,8);
     for(let k=0;k<7;k++){
       const a=k*tau/7,root=at(O,a,between(1.1,1.8),.018),heel=at(O,a,.46,.86);
-      rod(root,heel,.053,.23,0x886c50);
-      rod(heel,at(fork,a+.48,.37,-.34),.23,.106,0x846647);
+      if(!clearBoles){
+        rod(root,heel,.053,.23,0x886c50);
+        rod(heel,at(fork,a+.48,.37,-.34),.23,.106,0x846647);
+      }
       const knee=at(fork,a,between(1,1.92),between(.86,1.38));
       const bough=at(knee,a+.24,between(1.23,1.88),between(1.13,1.9));
       rod(fork,knee,.32,.21,bark);rod(knee,bough,.21,.116,0x6f5846);
@@ -289,7 +293,7 @@ export function buildEcology(THREE,api) {
       // A few aerial roots stop halfway down; others have reached the soil.
       for(let j=0;j<2;j++){
         const p=mix(knee,bough,.19+j*.17),floor=k%3===0&&j===0?0:between(2.11,3.61);
-        rod([p[0]+.086,floor,p[2]],p,floor===0?.069:.008,.046,0x725a43,3);
+        if(!clearBoles)rod([p[0]+.086,floor,p[2]],p,floor===0?.069:.008,.046,0x725a43,3);
       }
     }
     foliageEdge(figSkirt,[.27,7.55,.14],3.62,1.66,3.06,12,true);

@@ -12,17 +12,21 @@ import {buildEcology} from '../src/ecology.mjs';
 import {openAt,moveOnGrid,radius} from '../src/motion.mjs';
 import {MELATI_PATH} from '../src/melati.mjs';
 import {gatePoint} from '../src/gate-alignment.mjs';
+import {campusGroundHeight,worldV7} from '../src/campus-height.mjs';
+import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
+import {oppositeWalkPoint} from '../src/arena-public-street.mjs';
+import {publicGateWalkPoint} from '../src/gate-bus-stop.mjs';
 import {parseGate} from '../src/gate-model.mjs';
 const raw=readFileSync(new URL('../src/assets/gate1-blender.glb',import.meta.url));
 const gateVisual=await parseGate(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength));
-function measureRoutes(){
+function measureRoutes(highRelief=false){
  const scene=new T.Group(),present=new T.Group(),after=new T.Group();
  const m=new T.MeshStandardMaterial(),g=new T.BoxGeometry(),p=new T.PlaneGeometry(),colliders=[];
  function box(x,y,z,w,h,d,material,angle=0){const o=new T.Mesh(g,material);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=angle;scene.add(o);return o}
  function flat(x,z,w,d,material,y=0){const o=new T.Mesh(p,material);o.position.set(x,y,z);o.scale.set(w,d,1);o.rotation.x=-Math.PI/2;scene.add(o);return o}
- const api={scene,present,after,gateVisual,box,flat,mat:()=>m,canvasMat:()=>m,sign:()=>{},rng:()=>.43,
+ const api={highRelief,scene,present,after,gateVisual,box,flat,mat:()=>m,canvasMat:()=>m,sign:()=>{},rng:()=>.43,
   block:(x,z,w,d,yaw)=>colliders.push({x,z,w,d,yaw})};
- buildWorld(T,api);buildArena(T,api);applyCampusPacks(T,api,{map,landmarks,lite:false});
+ buildWorld(T,api);buildArena(T,api);applyCampusPacks(T,api,{map,landmarks,lite:false,dem:highRelief});
  const cfg={contacts:false,sprays:false},main=readFileSync(new URL('../src/main.mjs',import.meta.url),'utf8');
  for(const [,key,list]of main.matchAll(/\b(palms|figs|groves|beds|debris|vines)\s*:\s*geo\((\[\[.*?\]\])\)/gs)){
   cfg[key]=[...list.matchAll(/\[([^\[\]]+)\]/g)].map(q=>{
@@ -231,4 +235,62 @@ test('combined entrances: both gate lanes, covered walk, DK crossing, cafeteria,
  assert(nature.trunks.length>100);
  if(nature.roadPlantMoves)for(const b of nature.trunks)assert(!index.near([b.x,b.z],.30),b.type+' in path at '+b.x+','+b.z);
  t.diagnostic(samples+' intermediate walking samples; '+nature.trunks.length+' real generated trunks; '+ROAD_CROSSINGS.length+' road crossings.');
+});
+
+test('Gate 1 public walk: both planted verges clear to head height and KL162 remains reachable',()=>{
+ const {index,colliders,nature}=measureRoutes(true);
+ const [gx,gz]=gateLocal(0,0),ax=gateLocal(1,0).map((v,i)=>v-[gx,gz][i]);
+ const mover=createVerticalMover({field:createSupportField({ground:campusGroundHeight}),colliders,world:worldV7});
+ // The isolated Gate 1 fixture does not include the campus trees. Replay
+ // the actual blocked V8 diagonal, plus both separate tiled verge paths.
+ const bend=index.byId.get('malinja-bend');
+ const checkWalk=(name,points)=>{
+  const p={};
+  assert(mover.place(p,{x:points[0][0],z:points[0][1],id:'ground'}));
+  for(const path of [points,[...points].reverse()])for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1],[c,d]=path[i],n=Math.ceil(Math.hypot(c-a,d-b)/.065);
+   for(let j=1;j<=n;j++){
+    const x=a+(c-a)*j/n,z=b+(d-b)*j/n;
+    mover.move(p,x-p.x,z-p.z);
+    assert(Math.hypot(p.x-x,p.z-z)<.001,name+' snag at '+[x,z]);
+   }
+  }
+ };
+ checkWalk('Gate 1–KL162 diagonal',[gateLocal(10,19),gateLocal(16,13.96),gateLocal(36,13.06),
+  ...Array.from({length:97},(_,i)=>publicGateWalkPoint(bend,i*.2))]);
+ for(const [lo,hi] of [[-82,-14.03],[14.03,38]])for(const off of [-.42,0,.42]){
+  checkWalk('Gate 1 verge '+lo+' / '+off,[lo,hi].map(u=>gateLocal(u,14.68-.045*u+off)));
+ }
+ // The separate frontage fixture cannot catch a campus tree on the house-side walk.
+ for(const lane of [.2,.5,.8])checkWalk('KL162 opposite '+lane,
+  Array.from({length:461},(_,i)=>oppositeWalkPoint(bend,i*.1,lane)));
+ // A narrow collider is not the whole fig. Bound each rendered triangle
+ // reaching below head height, including root tips and dangling aerial roots.
+ const moved=nature.roadPlantMoves.filter(m=>m.road==='existing-jalan-malinja'&&m.type!=='bed');
+ assert.deepEqual(moved.map(m=>m.type).sort(),['fig','fig','palm']);
+ const mat=new T.Matrix4(),vertex=new T.Vector3();let inspected=0;
+ const pc=Math.cos(.246),ps=Math.sin(.246); // actual Arena parking footprint
+ for(const {to:[x,z]} of moved){
+  const u=(x-8.23)*pc-(z-43.39)*ps,v=(x-8.23)*ps+(z-43.39)*pc;
+  assert(Math.abs(u)>4.6+1.9||v<.75-1.9||v>4.682+1.9,'tree on Arena parking apron');
+ }
+ for(const ob of nature.meshes){
+  if(!/strangler figs|royal palms/.test(ob.name))continue;
+  for(let i=0;i<ob.count;i++){
+   ob.getMatrixAt(i,mat);vertex.setFromMatrixPosition(mat);
+   if(!moved.some(({to})=>Math.hypot(to[0]-vertex.x,to[1]-vertex.z)<.001))continue;
+   inspected++;
+   const pos=ob.geometry.attributes.position;
+   for(let j=0;j<pos.count;j+=3){
+    let low=Infinity,outer=-Infinity;
+    for(let k=j;k<j+3;k++){
+     vertex.fromBufferAttribute(pos,k).applyMatrix4(mat);
+     const x=vertex.x-gx,z=vertex.z-gz,u=x*ax[0]+z*ax[1],v=z*ax[0]-x*ax[1];
+     low=Math.min(low,vertex.y);outer=Math.max(outer,v+.045*u);
+    }
+    assert(low>2.15||outer<14.68-1.06-.10,ob.name+' over Gate 1 tiles');
+   }
+  }
+ }
+ assert.equal(inspected,moved.length);
 });

@@ -396,6 +396,9 @@ function levelG(k,bits,spaces){
   }
   box(-3.412,2.498,-7.929,.368,.145,.069,graphite);
   box(-2.681,1.203,-7.923,.098,.31,.076,'#9e9c96',0,'silver');
+  // This door is a closed visual recess, not an upstairs route. Keep the
+  // mover's radius out of the real jamb while leaving its landing clear.
+  block(-3.374,-7.999,1.752,.270,'closed lift recess');
   set('now');sign('g',-3.413,2.495,-7.889,.109,.113);set('fit');
   // A closed discussion-room backdrop with glass ribbon facing the desk.
   box(-7.029,.621,-8.122,8.999,1.038,.147,'#d6d5ca');

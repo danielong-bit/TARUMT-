@@ -8,6 +8,7 @@ import {createVerticalMover,createSupportField} from '../src/vertical-motion.mjs
 import {installRimba,RIMBA_ARRIVAL} from '../src/campus-packs/rimba.mjs';
 import {RIMBA_ROUTES} from './rimba-routes.mjs';
 import {tile,top} from '../src/block-l/placement.mjs';
+import {RIMBA_EAST_TOE,rimbaEastToeLevel} from '../src/rimba-east-toe.mjs';
 
 function fixture(lite){
  const scene=new T.Group(),colliders=[],surfaces=[];
@@ -70,5 +71,36 @@ test('Rimba east: canopy and two low steps align with feet; ground bypass and re
   }
   assert.deepEqual(roundtrip(mover,[[-103.35,.18],[-103.35,11.90],[-108.8,11.90]],.09),['ground']);
   roundtrip(mover,RIMBA_ROUTES['rimba-north-link'],.065);
+ }
+});
+
+test('Rimba east toe: the new pavement and walking surface meet the unchanged ramp without a snap',()=>{
+ const {x,blendNorth:n,rampNorth:s}=RIMBA_EAST_TOE;
+ const level=rimbaEastToeLevel(grade);
+ for(const lite of [true,false]){
+  const {mover,branch}=fixture(lite);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.4);
+  for(const dx of [-.405,-.34,-.23,0,.19,.34,.405]){
+   const u=x+dx;
+   let prev=null;
+   const ids=roundtrip(mover,[[u,n-.07],[u,s+.37]],.006,p=>{
+    if(p.z>=n&&p.z<s+.12){
+     ray.ray.origin.set(p.x,p.y+.21,p.z);
+     const hit=ray.intersectObject(branch,true)[0];
+     assert(hit&&Math.abs(hit.point.y-p.y)<.010,'paving out of contact at '+[p.x,p.z]);
+    }
+    if(prev!==null)assert(Math.abs(p.y-prev)<.004,'ramp toe height jump at '+[p.x,p.z]);
+    prev=p.y;
+   });
+   assert.deepEqual(ids,['ground','yum-rimba-ramp','ground']);
+   assert(Math.abs(ground(u,s-.0001)-level)<.00008);
+  }
+  // The lower approach stays open; no new sideways access between rails.
+  for(const dx of [-.45,.45]){
+   assert(mover.open(x+dx,ground(x+dx,n+.18),n+.18));
+   assert(!mover.open(x+dx,ground(x+dx,s+.12),s+.12));
+  }
+  for(const stride of [.009,.023,.063,.191])
+   assert.deepEqual(roundtrip(mover,[[x-1.25,3.746],[x+1.25,3.746]],stride),['ground']);
  }
 });

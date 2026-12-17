@@ -1,6 +1,8 @@
 import {campusProfile} from './campus-height.mjs';
 import {RIMBA_TILE} from './rimba-footing.mjs';
+import {RIMBA_EAST_TOE,rimbaEastToeLevel,rimbaEastToePaving} from './rimba-east-toe.mjs';
 import {roadWriter} from './campus-packs/campus-road-geometry.mjs';
+import {SURFACE} from './campus-packs/campus-road-surfaces.mjs';
 
 // West end of C → the exterior, photograph-right bay of The Rimba.
 // The marked image constrains the relationship, NOT the dimensions, step
@@ -17,10 +19,10 @@ export function installYumRimbaSide(T,a,grade=campusProfile){
  const box=(x,y,z,b,h,d,c)=>w.box(identity,x,z,y,b,d,h,c);
  const steel=0x414b55,cream=0xefece0,grout=0x807e74;
  // Roof posts at (-106.681,7.154) and (-106.681,10.615) bound this bay.
- const cx=-104.91,left=cx-.82,right=cx+.82,west=RIMBA_TILE.right;
- const start=4.10,north=8.67,south=10.27,rise=.078;
+ const {x:cx,half,core,pavingNorth,blendNorth,rampNorth:start}=RIMBA_EAST_TOE;
+ const left=cx-half,right=cx+half,west=RIMBA_TILE.right,north=8.67,south=10.27,rise=.078;
  const floor=grade(west,9.47)+RIMBA_TILE.level+RIMBA_TILE.lift;
- const upper=floor+rise*2,lower=grade(left,start)+.068;
+ const upper=floor+rise*2,lower=rimbaEastToeLevel(grade);
  const slope=(upper-lower)/(north-start),level=z=>lower+(Math.min(z,north)-start)*slope;
  const paving=[0xb6afa2,0xc3bcae,0xaca595,0xb8b3a8,0xbeb9ac];
  // All coordinates are absolute after gradeLegacyScene. The prism supports
@@ -37,12 +39,35 @@ export function installYumRimbaSide(T,a,grade=campusProfile){
  function deck(id,l,r,n,s,yn,ys,rows,thickness=.18){
   a.support({id:'yum-rimba-'+id,x:(l+r)/2,z:(n+s)/2,w:r-l,d:s-n,
    y:(yn+ys)/2,slopeZ:(ys-yn)/(s-n),stair:id.startsWith('step-'),priority:5});
-  slab(l,r,n,s,yn-.012,ys-.012,thickness,grout);
+  const drop=id==='ramp'?.008:.012;
+  slab(l,r,n,s,yn-drop,ys-drop,thickness,grout);
   const cols=id.startsWith('step-')?1:3;
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
    const a=n+(s-n)*i/rows+.003,b=n+(s-n)*(i+1)/rows-.003;
    const at=z=>yn+(ys-yn)*(z-n)/(s-n);
-   slab(l+(r-l)*j/cols+.0025,l+(r-l)*(j+1)/cols-.0025,a,b,at(a),at(b),.014,paving[(i+3*j)%5]);
+   const u=l+(r-l)*j/cols+.0025,v=l+(r-l)*(j+1)/cols-.0025;
+   // The slab already closes the sides and underside. Tile faces leave
+   // the same fine grout joints without hidden overlapping tile prisms.
+   w.face([[u,at(a),a],[u,at(b),b],[v,at(b),b],[v,at(a),a]],paving[(i+3*j)%5],1);
+  }
+ }
+ // This batch replaces the clipped north pavement, rather than laying a
+ // second face over it. Central paving follows the same footing function;
+ // the original two selected landing steps and all rails stay in place.
+ const toeY=(x,z)=>rimbaEastToePaving(x,z,grade(x,z),lower,SURFACE.walk);
+ const toe=(x,z)=>[x,toeY(x,z),z];
+ const xs=[left,cx-.68,cx-.55,cx-core,cx-.31,cx-.20,cx-.10,cx,
+  cx+.10,cx+.20,cx+.31,cx+core,cx+.55,cx+.68,right];
+ const zs=[...Array.from({length:5},(_,i)=>pavingNorth+(blendNorth-pavingNorth)*i/5),
+  ...Array.from({length:8},(_,i)=>blendNorth+(start-blendNorth)*i/8),start];
+ for(let j=0;j<zs.length-1;j++){
+  const n=zs[j],s=zs[j+1];
+  for(let i=0;i<xs.length-1;i++)w.face([toe(xs[i],n),toe(xs[i],s),toe(xs[i+1],s),toe(xs[i+1],n)],
+   paving[(Math.floor(i/4)+Math.floor(j/4))%paving.length],1);
+  for(const x of [left,right]){
+   const A=toe(x,n),B=toe(x,s);
+   const q=[A,B,[x,Math.min(B[1]-.058,grade(x,s)-.05),s],[x,Math.min(A[1]-.058,grade(x,n)-.05),n]];
+   w.face(x===left?q:q.reverse(),grout,1,.78);
   }
  }
  deck('ramp',left,right,start,north,lower,upper,8);

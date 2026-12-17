@@ -38,7 +38,7 @@ try{
  });
  await page.goto(pathToFileURL(resolve(input)).href+'?qa=1&stills=1&fast=1&film=0');
  await page.waitForFunction(()=>window.__campus,null,{timeout:155000});
- await page.locator('#enter-gate1').click();
+ await page.getByRole('button',{name:/^Enter Gate 1/}).click();
  const result=await page.evaluate(async({legs,options,poses})=>{
   const q=window.__campus;
   const pos=()=>{const {x,z,y,supportId,blend,target}=q.state();return {x,z,y,supportId,blend,target};};

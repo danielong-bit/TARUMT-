@@ -3,6 +3,10 @@
 import {sides,tau} from './bay-kit.mjs';
 import {ceilingLamp,ceilingFan,chair,grove,vine,fallen,notices} from './fixtures.mjs';
 const floor=.112;
+const aisleSlab=Object.freeze({w:14.974,d:24.971});
+export function redBricksFloorSupport([x,z]){
+  return {id:'red-bricks-dining',x,z,...aisleSlab,y:floor,gradeAnchor:[x,z],priority:12};
+}
 const ivory='#eeeae0', white='#fffdf7',conduit='#c7c9bc',steel='#a7b4b7';
 const brick='#ebe0d7',iron='#424345', timber='#8c6347';
 const cabinets='#615d52', charcoal='#242425';
@@ -45,7 +49,7 @@ function ceiling(k){
 function structure(k){
   const {box,solid,plane,sign,block,contact}=k;
   box(0,.049,0,15,.122,25,'#b7aea0','stone');
-  plane('U',0,floor,0,14.974,24.971,'#eee9de','tile');
+  plane('U',0,floor,0,aisleSlab.w,aisleSlab.d,'#eee9de','tile');
   for(const z of [-11.53,-7.28,-2.886,2.886,7.28,11.53]){
     plane('U',0,floor+.002,z,14.836,.151,'#7d7973','tile');
     for(const x of [.862,7.175]){

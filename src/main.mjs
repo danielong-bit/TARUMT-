@@ -38,6 +38,7 @@ import {applyCampusPacks} from './campus-packs/index.mjs';
 import gateGLB from './assets/gate1-blender.glb?inline';
 import {loadCampusGate} from './gate-model.mjs';
 import {gatePoint,gateAngle,gateEntranceSpawn,gateEntranceYaw} from './gate-alignment.mjs';
+import {gateInsideSpawn,gateInsideYaw,isAtGateApproach} from './gate-entry-guide.mjs';
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import brickRaster from './assets/brick.webp?inline';
@@ -82,8 +83,8 @@ const touch=matchMedia('(pointer:coarse)').matches, reduce=matchMedia('(prefers-
 const lite=touch||query.has('lite')||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
 const qa=__QA__ && query.has('qa');
 const fastCapture=qa&&query.has('fast');
-const routeMenu=document.querySelector('.entry-routes');
-const initialLabel='Enter Gate 1';
+const routeMenu=document.querySelector('.entry-routes'),gateDirection=$('gate-direction');
+const initialLabel='Enter Gate 1 / 从正门走进去';
 function menuExtras(lock){
  for(const key of ['play-film','film-4k','roof-start','future'])$(key).disabled=lock;
 }
@@ -91,7 +92,7 @@ const msg=s=>{
  menuExtras(true);
  $('entry-help').textContent=s;routeMenu.setAttribute('aria-busy','false');
 $('enter').firstChild.nodeValue=initialLabel+' ';
- $('enter').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=true;
+ $('enter').disabled=$('enter-campus').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=true;
 };
 let renderer;
 try { renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture,powerPreference:'high-performance',preserveDrawingBuffer:!!qa}); }
@@ -197,7 +198,11 @@ function terrainCut(r){
 function sign(label,x,y,z,w,h,o={}){
  const c=document.createElement('canvas');c.width=512;c.height=128;
  const ctx=c.getContext('2d');ctx.fillStyle=o.background||'#3c4032';ctx.fillRect(0,0,512,128);
- ctx.fillStyle=o.color||'#f9edd2';ctx.font='bold 62px Arial,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(label,256,68,475);
+ ctx.fillStyle=o.color||'#f9edd2';ctx.font='bold 62px Arial,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+ ctx.fillText(label,256,o.subtitle?44:68,475);
+ if(o.subtitle){
+  ctx.font='bold 32px Arial,sans-serif';ctx.fillText(o.subtitle,256,96,455);
+ }
  const m=new T.MeshStandardMaterial({map:texFrom(c),roughness:.7,side:T.DoubleSide});
  const q=new T.Mesh(planeGeo,m);q.scale.set(w,h,1);q.position.set(x,y,z);q.rotation.y=o.yaw||0;q.receiveShadow=true;common.add(q);return q;
 }
@@ -213,7 +218,7 @@ const campusZones=[...(world.zones??[]),...applyCampusPacks(T,api,{map,landmarks
 const westGrade=installWestGrade(T,api);campusZones.unshift(...westGrade.zones);
 const geo=(arr)=>arr.map(([x,y,...opt])=>[...map(x,y),...opt]);
 const nature=buildEcology(T,{...api,ecology:{shadows:!lite,sprays:true,palms:geo([[638,765,1],[755,801,.84],[603,740,.9],[639,687,1],[801,745,1],[922,744,.9],[530,569,.95],[496,750,1],[392,796,.9],[305,666,1],[331,727,.95],[666,460,1],[892,596,1],[982,673,1],[1018,804,1],[501,665,.82]]),
- figs:geo([[584,711,.94],[632,725,.81],[387,602,.88],[382,649,.68],[214,660,.84],[533,724,.96],[941,691,1.04],[852,795,1.02],[737,840,.84],[563,930,.9],[963,494,1.04],[1137,698,1.16],[1095,575,1.2],[272,813,1.07],[840,468,.95]]),
+ figs:geo([[584,711,.94],[632,725,.81],[387,602,.88],[382,649,.68],[214,660,.84],[533,724,.96],[941,691,1.04],[852,828,1.02],[737,840,.84],[563,930,.9],[963,494,1.04],[1137,698,1.16],[1095,575,1.2],[272,813,1.07],[840,468,.95]]),
  beds:geo([[394,649,8,7],[416,656,6,8],[578,700,4,6,-0.032,0,1.1],[749,795,6,3],[806,737,7,4],[951,682,9,10],[469,800,8,6],[532,728,4,12]]),
  vines:geo([[648,790,6.25,2.7,2.95,0],[691,790,6.25,2.7,3.4,0],[667,787,5.91,2.65,2.7,0],[673,789,6.23,3.3,2.35,0],[844,591,9.36,6,7,0],[396,697,7.36,7,4.9,Math.PI],[579,682.5,3.78,3.3,2.2,0],[375,635,3.1,3,1.6,Math.PI/2]]),
  debris:geo([[682,807,2.8],[765,790,2.8],[547,748,2],[528,629,2.2],[876,718,2.1]]),
@@ -353,8 +358,8 @@ function setPause(v){
  $('future').hidden=wasStarted;
  $('return-gate').hidden=!wasStarted;
  paused=v;forceFrame=true;clearWalkInput();
- $('entry').hidden=!v;$('touch').hidden=v||!touch;$('pause').hidden=v||!touch;$('mute').hidden=v;
- if(v){hadLock=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();$('enter').firstChild.nodeValue=wasStarted?'Continue walking ':initialLabel+' ';}
+ $('entry').hidden=!v;gateDirection.hidden=true;$('touch').hidden=v||!touch;$('pause').hidden=v||!touch;$('mute').hidden=v;
+ if(v){if(wasStarted)$('entry-help').textContent=normalHelp;hadLock=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();$('enter').firstChild.nodeValue=wasStarted?'继续走 / Continue walking ':initialLabel+' ';}
  $('campus-guide').hidden=v;$('help').hidden=v;sound.mute(v||mute);
 }
 function resumeWalking(pose=null){wasStarted=true;setPause(false);sound.start();if(!touch){showLookMode(false);try{renderer.domElement.requestPointerLock?.()?.catch?.(()=>showLookMode(false));}catch{showLookMode(false);}}
@@ -362,6 +367,12 @@ function resumeWalking(pose=null){wasStarted=true;setPause(false);sound.start();
  else captions.era(target,2200);
 }
 $('enter').onclick=()=>resumeWalking();
+$('enter-campus').onclick=()=>{
+ if(!teleport(...gateInsideSpawn,'ground',1.76)){
+  $('entry-help').textContent='校内起点暂不可用。请选 Enter Gate 1 从正门步行。';return;
+ }
+ onArrive({yaw:gateInsideYaw,pitch:.046,crouched:false,label:'GATE 1 / 校内'});
+};
 $('future').disabled=false;
 $('future').onclick=()=>{
  if(!teleport(...gateEntranceSpawn))return;
@@ -371,7 +382,9 @@ $('return-gate').onclick=()=>{
  const pose=travel.jump('gate-1');if(pose)onArrive(pose);
 };
 const normalHelp=touch?'Left joystick: walk · Drag: look · Map: campus guide · Shift: switch era':'WASD: walk · Mouse: look · G: map · T: switch era';
-$('entry-help').textContent=normalHelp;
+const gateStartHelp=touch?'选正门后，用左摇杆沿玻璃岗亭旁的开口进校。也可直接从校内开始。':
+ '选正门后，按 W 从玻璃岗亭旁的开口进校；也可直接从校内开始。';
+$('entry-help').textContent=gateStartHelp;
 $('pause').onclick=()=>setPause(true);
 $('mute').onclick=()=>{mute=!mute;sound.mute(mute);$('mute').textContent=mute?'Sound off':'Sound on';$('mute').setAttribute('aria-label',mute?'Unmute audio':'Mute audio');};
 function touchAction(id,action){const b=$(id);b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){e.preventDefault();action();}});b.addEventListener('click',e=>{if(e.pointerType!=='touch')action();});}
@@ -409,6 +422,8 @@ let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1;let trailer=fal
 function cycle(t){
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
  if(trailer){showShot(trailerT);trailerT+=1/24;}
+ const hideGateDirection=paused||trailer||!isAtGateApproach(p.x,p.z);
+ if(gateDirection.hidden!==hideGateDirection)gateDirection.hidden=hideGateDirection;
  if(!paused&&!trailer){
   const f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','ArrowDown'))-joystick.y, s=Number(has('KeyD','ArrowRight'))-Number(has('KeyA','ArrowLeft'))+joystick.x;
   const len=Math.max(1,Math.hypot(f,s)),sp=(crouch?1.38:(has('ShiftLeft','ShiftRight')?5:3.12))/len;
@@ -557,8 +572,9 @@ function openGuide(){
 // Respond to a real touch even if the joystick just ended a drag.
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
-function teleport(x,z,id='ground'){
- if(!mover.place(p,{x,z,id}))return false;
+function teleport(x,z,id='ground',bodyHeight){
+ if(!mover.place(p,{x,z,id,bodyHeight}))return false;
+ if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=0;
  velX=velZ=0;lastShadow=[Infinity,Infinity];film?.reset();return true;
 }
@@ -594,7 +610,7 @@ if(qa)window.__campus={
 // Only allow entry once geometry, collision, controls and map are available.
 routeMenu.setAttribute('aria-busy','false');menuExtras(false);
 $('enter').firstChild.nodeValue=initialLabel+' ';
-$('enter').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=false;
+$('enter').disabled=$('enter-campus').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=false;
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.
 const graphics=bindGraphicsRecovery(renderer.domElement,{
@@ -610,8 +626,8 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  restored(){
   menuExtras(false);film?.reset();sun.shadow.needsUpdate=true;lastShadow=[Infinity,Infinity];
   forceFrame=true;last=performance.now();
-  $('entry-help').textContent=wasStarted?'Graphics restored. Continue from where you stopped.':normalHelp;
-  $('enter').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=$('sky-mode').disabled=false;
+  $('entry-help').textContent=wasStarted?'Graphics restored. Continue from where you stopped.':gateStartHelp;
+  $('enter').disabled=$('enter-campus').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=$('sky-mode').disabled=false;
   if(wasStarted)$('enter').focus({preventScroll:true});
  }
 });

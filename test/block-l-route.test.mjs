@@ -62,6 +62,32 @@ for(const lite of [false,true])test('Block L · '+(lite?'phone/lite':'desktop/fu
   const field=createSupportField({ground:campusGroundHeight,surfaces});
   const mover=createVerticalMover({field,colliders,world:worldV7});
   const probe=project(root);
+  const faces=[];
+  root.traverse(mesh=>{if(mesh.isMesh&&mesh.name.startsWith('Block L / shell/'))faces.push(mesh)});
+  // Look out from below the road apron. The retaining face, not invisible
+  // step rejection or a decoration, must close both ends of the terrain cut.
+  for(const [label,x,z,dx,dz,distance] of [
+    ['north return',-41.3,-13.10,0,-1,.37],
+    ['south return',-41.3,20.11,0,1,.33],
+    ['east lip at south end',-41.3,20.25,1,0,.425],
+  ]){
+    const ray=new T.Raycaster(new T.Vector3(x,-.42,z),new T.Vector3(dx,0,dz),0,.8);
+    const hit=ray.intersectObjects(faces,false)[0];
+    assert(hit&&Math.abs(hit.distance-distance)<.025,label+' has no rendered retaining face at the cut');
+  }
+  // Before the repair, the narrow .243 descent was accepted even though
+  // its reverse exceeds max step-up. Keep the low west end traversable.
+  for(const [z,dir] of [[-13.47,-1],[20.44,1]])for(const side of [-1,1]){
+    for(const [x,blocked] of [[-41.87,true],[-42.60,false]]){
+      const from=z+side*dir*.43, to=z-side*dir*.43, p={};
+      assert(mover.place(p,{x,z:from,id:field.at(x,from).at(-1).id}), 'safe end approach');
+      mover.move(p,0,to-from);
+      if(blocked) assert((p.z-z)*dir*side>0,'retaining edge allowed a one-way drop');
+      else assert(Math.abs(p.z-to)<1e-5,'the open taper gained an invisible barrier');
+    }
+  }
+  assert(!mover.open(-40.59,campusProfile(-40.59,20.18),20.18),'east return must match the visible masonry');
+  assert(mover.open(-40.35,campusProfile(-40.35,20.18),20.18),'roadside through line must stay open');
   const checks={
     'Arena cover':[[-30.30,6],[-31.54,6.11],mainCross,[-40.78,8.06]],
     'C cover':[[-66.87,3.15],[-66.97,8.11],[-56.54,8.11]],

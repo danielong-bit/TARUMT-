@@ -2,7 +2,7 @@
 // masonry boundary markers, not fabricated copies of unavailable guardhouses.
 import {MELATI_BRIDGE,ROAD_GATES} from './campus-road-plan.mjs';
 import {frame,pt} from './campus-road-geometry.mjs';
-import {MELATI_BOARDS,BOUNDARY_MARKERS} from './campus-road-signs.mjs';
+import {MELATI_BOARDS,BOUNDARY_MARKERS,GATE_WAYFINDING} from './campus-road-signs.mjs';
 import {dist} from './campus-road-math.mjs';
 const charcoal=0x344344,galv=0x757f7c,glaze=0x638b92,trim=0x314346,light=0xedead6;
 import {bayuRoof} from '../block-l/placement.mjs';
@@ -125,7 +125,7 @@ function markers(w,a,index){
   w.box(f,0,0,1.087,.88,.45,.49,0x344946,1);
   for(const side of [-1,1]){
    const p=f(0,side*.241);
-   a.sign?.('GATE '+g.number,p[0],1.08,p[1],.83,.37,{background:'#344946',color:'#f6f0da',yaw:g.bearing+(side>0?0:Math.PI)});
+   a.sign?.('GATE '+g.number,p[0],1.08,p[1],.83,.37,{background:'#344946',color:'#f6f0da',yaw:g.bearing+(side>0?0:Math.PI),subtitle:GATE_WAYFINDING[number]});
   }
  }
 }

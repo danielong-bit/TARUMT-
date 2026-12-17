@@ -166,3 +166,48 @@ test('Block L · light injection is local and fan movement respects reduced moti
     m.present.visible=true;m.tick(2.32);assert.equal(f()===next,reducedMotion);assert.equal(shader.uniforms.yyPower.value,1);
   }
 });
+
+test('Block L · working and abandoned tray settings sit on actual tables or return stations',()=>{
+  for(const m of models){
+    function instances(name){
+      const mesh=m.meshes.find(mesh=>mesh.name==='Block L / '+name);assert(mesh?.isInstancedMesh,name);
+      const mat=new T.Matrix4(), pos=new T.Vector3(), rot=new T.Quaternion(), size=new T.Vector3();
+      return Array.from({length:mesh.count},(_,i)=>{
+        mesh.getMatrixAt(i,mat);mat.decompose(pos,rot,size);
+        return {x:pos.x,y:pos.y,z:pos.z,w:size.x,h:size.y,d:size.z};
+      });
+    }
+    const tables=instances('salon/poly/round').filter(q=>Math.abs(q.y-.755)<.001&&Math.abs(q.d-.74)<.001);
+    assert(tables.length>=30);
+    function supported(tray){
+      return tables.some(t=>Math.abs(tray.z-t.z)<.025&&Math.abs(tray.x-t.x)+tray.w*.5<t.w*.5+.001);
+    }
+    const occupied=instances('present/poly/round').filter(p=>Math.abs(p.y-.794)<.001&&Math.abs(p.d-.305)<.001);
+    const abandoned=instances('after/poly/round').filter(p=>Math.abs(p.y-.795)<.001&&Math.abs(p.d-.305)<.001);
+    assert.equal(occupied.length,9);assert.equal(abandoned.length,3);
+    for(const tray of [...occupied,...abandoned])assert(supported(tray),'float in dining aisle at '+[tray.x,tray.z]);
+    assert(!occupied.some(t=>t.x> -48&&Math.abs(t.z+5.44)<.1),'objects left in the open stair aisle');
+    const top=m.colliders.find(q=>Math.abs(q.x+56.04)<.001&&Math.abs(q.z+5.57)<.001);
+    assert(top,'usable return fixture missing');
+    assert(top.x-top.w/2>-56.67,'return still intersects the old service wall');
+    const {n}=walk(m,[[-55.07,-5.90],[-55.07,-4.93],[-55.98,-4.86]],'public aisle to tray return');
+    assert(n>15);
+  }
+});
+
+test('Block L · 2126 hanging traces stay above or outside the straight stair exit',()=>{
+  for(const m of models){
+    const batch=m.meshes.find(mesh=>mesh.name==='Block L / after/paint/leaf');
+    assert(batch?.isInstancedMesh);
+    const vertices=batch.geometry.attributes.position,mat=new T.Matrix4(),v=new T.Vector3();
+    const foot=top+tile;
+    for(let i=0;i<batch.count;i++){
+      batch.getMatrixAt(i,mat);mat.premultiply(batch.matrixWorld);
+      for(let j=0;j<vertices.count;j++){
+        v.fromBufferAttribute(vertices,j).applyMatrix4(mat);
+        if(v.x < -46.75 || v.x > -45.51 || Math.abs(v.z+3.75)>.49)continue;
+        assert(v.y<foot+.10||v.y>=foot+1.942,'low vine in walking band: '+v.toArray());
+      }
+    }
+  }
+});

@@ -141,7 +141,7 @@ export function createArt(T,lite){
   });
   panel('brand',998,416,508,86,(w,h)=>{
     rect(0,0,w,h,'#f8f6de');rect(0,9,w,61,'#079072');rect(0,77,w,6,'#19a484');
-    text('Mini Mart',w/2,40,44,'#ffffff',900);
+    text('TAR Mini Mart',w/2,40,44,'#ffffff',900,w-48);
     for(let i=0;i<3;i++)ellipse(42+i*23,40,9,9,'#b7dfd0');
   });
   panel('welcome',998,508,508,86,(w,h)=>{
@@ -155,7 +155,7 @@ export function createArt(T,lite){
     rect(0,0,w,h,'#344744');text('RESTAURANT',w/2,h*.52,49,'#f1dfb2',700,w-48);
   });
   panel('coffee',1518,416,526,121,(w,h)=>{
-    rect(0,0,w,h,'#141b20');text('C O F F E E',w*.5,h*.53,64,'#f2ffff',800,w-51);
+    rect(0,0,w,h,'#141b20');text('Cotti Coffee',w*.5,h*.53,61,'#f2ffff',800,w-51);
   });
   panel('label',1518,544,526,130,(w,h)=>{
     rect(0,0,w,h,'#244d45');

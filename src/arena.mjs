@@ -301,16 +301,57 @@ export function buildArena(THREE, host) {
   }
   const angle=.246, xm=8.23, zm=43.39;
   const entry=apron?.delta(xm,zm)??0;
-  B(xm,.25+entry,zm,10.63,.49,1.49,0xd7d6cf,angle);
-  B(xm,.59+entry,zm,10.51,.28,1.41,0x405b31,angle);
+  // Street-side view 41968 and the 2026 Arena Maps photo put the small
+  // yellow-lined parking apron in front of the lettering, not behind it.
+  // Keep this a surface in the existing ground frame; no new access road.
+  const frontage=material('street-side parking apron',0x565957,768,320,(g,w,h)=>{
+    g.fillStyle='#4b4f4e';g.fillRect(0,0,w,h);
+    for(let j=0;j<17000;j++){
+      g.fillStyle=j%2?'#575b58':'#444845';
+      g.fillRect(j*223%w,(j*67+((j/w)|0)*13)%h,j%4===0?2:1,1);
+    }
+    g.fillStyle='#c49b47';
+    for(const u of [105,290,490,675])g.fillRect(u,10,7,h-29);
+  });
+  const parkPoint=(u,v)=>{
+    const x=xm+u*cos(angle)+v*sin(angle),z=zm-u*sin(angle)+v*cos(angle);
+    return [x,(apron?.delta(x,z)??0)+.065,z];
+  };
+  for(let i=0;i<8;i++)for(let j=0;j<4;j++){
+    const u=-4.6+i*1.15,v=.75+j*.983;
+    quad(frontage,parkPoint(u,v+.983),parkPoint(u+1.15,v+.983),parkPoint(u+1.15,v),parkPoint(u,v),
+      i/8,(i+1)/8,1-(j+1)/4,1-j/4);
+  }
+  // Both eras share the existing footprint, kerb and sign supports.
+  const plinth=material('entrance foreground kerb',0x938f80);
+  const presentPlinth=new T.Color(0x938f80),formerPlinth=new T.Color(0xd7d6cf);
+  B(xm,.25+entry,zm,10.63,.49,1.49,0xffffff,angle,0,0,root,plinth);
   for(let i=-4;i<=4;i++){
     const d=i*1.17;api.block(xm+d*cos(angle),zm-d*sin(angle),1.29,1.46,0,
       apron?{minY:entry-.24,maxY:entry+1.06}:undefined);
   }
+  // 41968: pale stone chips around the exposed steel feet, not a hedge in
+  // front of the word. Inset depth and planting spacing are illustrative.
+  const maintained=new T.Group(),overgrown=new T.Group();
+  maintained.name='Arena / entrance planting';overgrown.name='Arena / reclaimed entrance planting';
+  maintained.userData.gradeAnchor=[0,0]; // entry already includes the apron delta
+  (api.present??root).add(maintained);growth.add(overgrown);
+  const gravel=material('white gravel',0xeae9e2,512,68,
+    (g,w,h)=>stipple(g,w,h,'#f4f3ee',.72));
+  B(xm,.535+entry,zm,10.51,.11,1.41,0xffffff,angle,0,0,maintained,gravel);
+  const greens=[0x556f29,0x789131,0x86a63d,0x435d23];
+  // The 2126 bed retains the original fill, transforms and seed sequence.
+  B(xm,.59+entry,zm,10.51,.28,1.41,0x405b31,angle,0,0,overgrown);
   for(let i=0;i<76;i++){
     const d=(rnd()-.5)*10.36,k=(rnd()-.5)*1.44;
-    put(bush,xm+d*cos(angle)+k*sin(angle),.67+entry+rnd()*.14,zm-d*sin(angle)+k*cos(angle),
-      .63+rnd()*.6,.4+rnd()*.42,.58+rnd()*.48,[0x556f29,0x789131,0x86a63d,0x435d23][i%4]);
+    const y=.67+entry+rnd()*.14,w=.63+rnd()*.6,h=.4+rnd()*.42,depth=.58+rnd()*.48;
+    put(bush,xm+d*cos(angle)+k*sin(angle),y,zm-d*sin(angle)+k*cos(angle),
+      w,h,depth,greens[i%4],0,0,0,overgrown);
+    if(i>=33)continue;
+    const rear=i<23,u=rear?(i-11)*.396+d*.012:(i<28?-4.78:4.78)+d*.015;
+    const v=rear?-.46+k*.03:((i-23)%5-2)*.20;
+    put(bush,xm+u*cos(angle)+v*sin(angle),entry+.59+.28*h,zm-u*sin(angle)+v*cos(angle),
+      w*.65,h*(rear?1:1.35),depth*.44,greens[i%4],angle,0,0,maintained);
   }
   const entryLetters=buildArenaMark(T,root,xm,entry,zm,angle);
   // A second curtain near the rim and local, non-blocking ground growth in the after state.
@@ -341,7 +382,8 @@ export function buildArena(THREE, host) {
     const mesh=new T.InstancedMesh(geo,group===root?finish:finish.clone(),rows.length);
     if(finish===damp)mesh.renderOrder=2;
     rows.forEach(([mat,col],i)=>{mesh.setMatrixAt(i,mat);mesh.setColorAt(i,col);});
-    mesh.computeBoundingSphere();mesh.castShadow=group===root && !finish.userData.bayuTrim;mesh.receiveShadow=true;
+    mesh.computeBoundingSphere();
+    mesh.castShadow=(group===root||group===maintained||group===overgrown)&&!finish.userData.bayuTrim;mesh.receiveShadow=true;
     mesh.name='Arena / '+geo.type;group.add(mesh);
   }
   // Cull only small market props and inner-wall trim at distance. Container
@@ -362,9 +404,12 @@ export function buildArena(THREE, host) {
     const next=visible?distance<97:distance<83;
     if(next!==visible){for(const group of pockets)group.visible=next;visible=next;}
     entryLetters.visible=root.userData.entranceDetail.visible=visible;
+    entryLetters.userData.updateFinish(blend);
     root.userData.standDetail.visible=!player||player.y>14&&distance<91;
     sky.update(player);
     bayu.update(blend,time);
+    root.userData.updatePorticoLenses(blend);
+    plinth.color.copy(presentPlinth).lerp(formerPlinth,blend);
   };
   return root;
 }

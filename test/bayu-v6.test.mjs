@@ -31,6 +31,11 @@ for(const lite of [false,true]){
     const m=arena.userData.bayu;assert.equal(m.market.length,12);
     for(const {x,z,w} of m.market)for(const k of [-.43,0,.43])
       assert.equal(openAt(x,z+w*k,colliders),false,'cabinet should block '+x+', '+z);
+    const bank=arena.userData.bayu.recycling;
+    assert.equal(bank.count,4);
+    assert(!openAt(bank.x,bank.z,colliders),'the recycler body must be solid');
+    for(const dz of [-.82,0,.82])
+      assert(openAt(bank.x+.67,bank.z+dz,colliders),'clear public side of recycling cabinet');
     for(const q of colliders)assert(q.w>0&&q.d>0&&Object.values(q).every(Number.isFinite));
   });
   test('Bayu '+tag+': real geometry clears the aisle, both axes and upper daylight slit in BOTH eras',()=>{

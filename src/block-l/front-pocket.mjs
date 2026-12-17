@@ -1,4 +1,5 @@
-import {tile} from './placement.mjs';
+import {campusProfile} from '../campus-height.mjs';
+import {top} from './placement.mjs';
 
 // Owners' route topology: two separate descending approaches. The elevations,
 // step count, widths and frontage positions are fitted, not measured.
@@ -109,6 +110,32 @@ export function frontPocket(k){
   piece('drum',x-.02,1.12,z+i*.51,.23,.11,.23,0xa4743a,'poly');
  }
  solid(x,z,.84,2.04);
+ // Close the ends of the existing terrain cut, not the foyer. The
+ // retaining faces rise with the existing street grade and taper down
+ // into the lower landing on the open (west) side. Supports stay intact.
+ const segments=12, insideEdge=-40.80-.15/2;
+ for(const z of [rim.north,rim.south]){
+  const north=z===rim.north;
+  const end=z+(north?-.018:.018);
+  for(let i=0;i<segments;i++){
+   const x=rim.west+(insideEdge-rim.west)*i/segments;
+   const X=rim.west+(insideEdge-rim.west)*(i+1)/segments;
+   const y=Math.max(0,campusProfile(x,z)-top);
+   const Y=Math.max(0,campusProfile(X,z)-top);
+   const face=[[x,-.24,z],[X,-.24,z],[X,Y,z],[x,y,z]];
+   const cap=[[x,y,z],[X,Y,z],[X,Y,end],[x,y,end]];
+   panel(north?face:[...face].reverse(),curb,'coat');
+   panel(north?cap:[...cap].reverse(),curb,'coat');
+  }
+  // At the high end this is a retaining wall, not a step shortcut. The
+  // avatar's existing radius also covers the narrow one-way drop band.
+  const start=-41.61;
+  solid((start+rim.east)/2,z,rim.east-start,.046);
+ }
+ for(const [z,Z] of [[rim.north,-13.45],[19.8,rim.south]]){
+  box(-40.80,drop*.51,(z+Z)/2,.15,drop*1.06,Z-z,curb,'coat');
+  solid(-40.80,(z+Z)/2,.115,Z-z);
+ }
  // Retain the rest of the street apron as a through sidewalk above the
  // setback, with a raised edge at the openings; passage width is unchanged.
  for(const [z,Z] of [[-13.45,s.north],[s.south,r.north],[r.south,19.8]]){

@@ -48,8 +48,8 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 @media(max-width:345px)and (orientation:portrait){h1{font-size:17vw}
 }
 .entry-routes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#enter-gate1,#enter-melati{min-height:44px;padding:0 14px;border:1px solid #f5e2bd70;border-radius:99px;background:#14252180;color:#f5ead6;font-size:.83rem}
-#enter-gate1:hover,#enter-melati:hover{background:#304333}
+#enter-campus,#enter-gate1,#enter-melati{min-height:44px;padding:0 14px;border:1px solid #f5e2bd70;border-radius:99px;background:#14252180;color:#f5ead6;font-size:.83rem}
+#enter-campus:hover,#enter-gate1:hover,#enter-melati:hover{background:#304333}
 #campus-guide{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:3;border:1px solid #dcdcc866;border-radius:999px;padding:0 13px;min-height:44px;background:#142721dc;color:#f5ead6;font-size:.88rem}
 #campus-guide span{margin-inline-start:4px;font-size:.78rem}
 #guide-dialog{width:min(94vw,660px);max-height:92dvh;border:1px solid #566952;border-radius:18px;background:#192722;color:#f7edd6;padding:clamp(16px,3.3vw,25px);overflow:auto}
@@ -193,3 +193,7 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 #entry{overflow-y:auto;scrollbar-width:thin}
 #roof-start:hover{background:#304333}
 @media(max-height:610px){#film-options{margin-top:0}#entry-help{margin-bottom:2px}}
+
+#gate-direction{position:fixed;z-index:2;left:50%;bottom:max(62px,calc(env(safe-area-inset-bottom) + 62px));transform:translateX(-50%);pointer-events:none;
+ width:max-content;max-width:90vw;text-align:center;padding:.44rem .75rem;background:#172622e0;border:1px solid #edd5a66a;border-radius:22px;color:#fff2d4;font-size:.79rem}
+@media(pointer:coarse){#gate-direction{bottom:max(145px,calc(env(safe-area-inset-bottom) + 145px))}}

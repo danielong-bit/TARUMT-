@@ -1,4 +1,7 @@
 import {installGateCourt} from './south-courts.mjs';
+import {gateAngle,gatePoint} from './gate-alignment.mjs';
+import {gateHomeFinishes} from './gate-homes.mjs';
+import {buildGateEntryEdges} from './gate-entry-edge.mjs';
 // Street side of Gate 1, matched to public ground and aerial photographs.
 // Reference geometry only. All surfaces are walkable world geometry, never a photo plate.
 export function buildStreet(T,a,gx,gz){
@@ -6,6 +9,11 @@ export function buildStreet(T,a,gx,gz){
  const asphalt=mat('gate asphalt','#565954'), drain=mat('street drain','#383c38'), curb=mat('street curb concrete','#bfbfb4'), dark=mat('street kerb dark','#333733');
  const yellow=mat('street junction paint','#cda744'), white=mat('street lane paint','#c5c3b8'), tile=mat('street sidewalk','#a3a095'), copper=mat('terracotta roof','#a67a6a');
  const green=mat('street verge','#727c3d'), olive=mat('street hedge','#5a683c'), black=mat('street rail','#323837'), steel=mat('street galvanized metal','#919690');
+ // Keep the roadway under the existing campus-side kerb face.
+ // In the opening itself retain the authored gate throat and its junction paint.
+ const skew=.045;
+ const kerbGuide=(u,opposite=false)=>(opposite?34:16)-u*skew;
+ const kerbFront=(u,opposite=false)=>kerbGuide(u,opposite)+(opposite?1:-1)*.14;
  const o=(x,z)=>[gx+x,gz+z];
  const pave=(x,z,w,d,m,y=.096)=>flat(...o(x,z),w,d,m,y);
  const b=(x,y,z,w,h,d,m,angle=0)=>box(gx+x,y,gz+z,w,h,d,m,angle);
@@ -13,31 +21,72 @@ export function buildStreet(T,a,gx,gz){
  function line(x,z,xx,zz,w,m,y=.11){const d=Math.hypot(xx-x,zz-z);
   const q=b((x+xx)/2,y,(z+zz)/2,w,.008,d,m,Math.atan2(xx-x,zz-z));q.receiveShadow=true;return q;
  }
- function polygon(points,y,m){
-  const geom=new T.BufferGeometry(), tris=T.ShapeUtils.triangulateShape(points.map(([x,z])=>new T.Vector2(x,z)),[]);
-  geom.setAttribute('position',new T.Float32BufferAttribute(points.flatMap(([x,z])=>[gx+x,y,gz+z]),3));
-  geom.setAttribute('uv',new T.Float32BufferAttribute(points.flatMap(([x,z])=>[x/42,z/42]),2));
-  const ids=tris.flatMap(([x,y,z])=>[x,z,y]);geom.setIndex(ids);geom.computeVertexNormals();
-  const mesh=new T.Mesh(geom,m);mesh.receiveShadow=true;scene.add(mesh);
+ function streetBed(y,m){
+  const p=[],uv=[],idx=[],step=1.35,mix=(a,b,t)=>a+(b-a)*t,far=u=>mix(36.8,31.174,(u+92)/130);
+  // Keep the original UV frame. Closely spaced samples let
+  // the existing grade pass follow the campus pad instead of interpolating
+  // the western hill through the flat Gate 1 approach across six long faces.
+  function rows(a,b,n,r,low,high){
+   let last=-1;
+   for(let i=0;i<=n;i++){
+    const u=mix(a,b,i/n),start=p.length/3;
+    for(let j=0;j<=r;j++){
+     const v=mix(low(u),high(u),j/r);p.push(gx+u,y,gz+v);uv.push(u/42,v/42);
+    }
+    if(i)for(let j=0;j<r;j++){
+     const a=last+j,b=start+j;idx.push(a,a+1,b,a+1,b+1,b);
+    }
+    last=start;
+   }
+  }
+  for(const [a,b,v0,v1] of [[-92,-13.9,20,16],[-13.9,13.9,16,15.75],[13.9,38,15.75,14.602]]){
+   const near=u=>mix(v0,v1,(u-a)/(b-a));
+   // Parameterize the old limits and the measured in-model kerb together.
+   // The 3 cm lap stays beneath the kerb so neither grade tessellation nor
+   // the rotated kerb boxes can reveal an exposed ribbon of terrain.
+   const curbNear=u=>Math.min(near(u),kerbFront(u)-.03);
+   const cuts=a===-92?[a,-82,b]:[a,b];
+   for(let j=1;j<cuts.length;j++){
+    const x=cuts[j-1],xx=cuts[j],frontage=a!==-13.9&&x>=-82;
+    rows(x,xx,Math.ceil((xx-x)/step),Math.ceil(22/step),frontage?curbNear:near,far);
+   }
+   if(a===-13.9)rows(a,b,Math.ceil((b-a)/step),1,()=>14.75,near);
+  }
+  const geom=new T.BufferGeometry();
+  geom.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geom.setIndex(idx);geom.computeVertexNormals();
+  const mesh=new T.Mesh(geom,m);mesh.name='Gate 1 / transverse street asphalt';mesh.receiveShadow=true;scene.add(mesh);
  }
  // A transverse street, with the apron opening into it. Walk up to both lanes
  // from the road without crossing an invented raised footpath in the middle.
  a.scene.userData.campusMalinjaRecurve=true;
- polygon([[-92,20],[-13.9,16],[-13.9,14.75],[13.9,14.75],[13.9,15.75],[38,14.602],[38,31.174],[-92,36.8]],.076,asphalt);
+ streetBed(.076,asphalt);
+ // The road follows the grade at each vertex, not the height of its centre.
+ // Have the existing grade pass bend the original stripes and shoulders too.
+ const dashShape=new T.BoxGeometry(1,1,1,1,1,6);
  for(let i=-85;i<34.6;i+=7.8){
   if(i>-16&&i<16)continue;
-  const f=x=>26-x*.045;
-  line(i,f(i),i+3.4,f(i+3.4),.104,white,.084);
+  const f=x=>26-x*skew;
+  const dash=line(i,f(i),i+3.4,f(i+3.4),.104,white,.084);
+  dash.geometry=dashShape;dash.userData.gradeSurface=true;
  }
  for(const [lo,hi] of [[-82,-14.03],[14.03,38]]){
-  const edge=x=>16-x*.045;
-  const far=x=>34-x*.045;
+  const edge=x=>kerbGuide(x);
+  const far=x=>kerbGuide(x,true);
+  const mid=(lo+hi)/2,d=hi-lo,count=Math.ceil(d/.61);
+  const yaw=Math.atan(skew),length=Math.hypot(d,d*skew);
+  const footwayShape=new T.BoxGeometry(1,1,1,Math.ceil(count/2),1,2);
   for(const [f,s] of [[edge,-1],[far,1]]){
-   const mid=(lo+hi)/2,d=hi-lo;
-   b(mid,.10,f(mid)+s*1.32,d,.11,2.12,tile,.045);
-   for(let i=0;i<Math.ceil(d/.61);i++){
-    const x=lo+(i+.5)*d/Math.ceil(d/.61);
-    b(x,.118,f(x)+s*.27,d/Math.ceil(d/.61),.154,.26,(i%2)?curb:dark,.045);
+   // Keep the .155/.195 finished heights. Extend only the undersides
+   // below ground so the exposed edges no longer hang above the turf.
+   const slab=b(mid,.0175,f(mid)+s*1.32,length,.275,2.12,tile,yaw);
+   slab.geometry=footwayShape;slab.userData.gradeSurface=true;
+   slab.castShadow=slab.receiveShadow=false;
+   for(let i=0;i<count;i++){
+    const x=lo+(i+.5)*d/count;
+    const stone=b(x,.0575,f(x)+s*.27,length/count,.275,.26,(i%2)?curb:dark,yaw);
+    stone.userData.gradeSurface=true;
    }
   }
  }
@@ -61,6 +110,7 @@ export function buildStreet(T,a,gx,gz){
   b(s*15.62,.12,6.02,5.65,.19,9.52,green);
   barrier(s*15.65,5.6,4.0,8.6);
  }
+ if(a.highRelief===true)buildGateEntryEdges(T,a,gx,gz);
  let seed=486431;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const leaf=new T.IcosahedronGeometry(1,1), shade=[0x37452c,0x465434,0x556440,0x626c3f,0x707a47];
@@ -76,15 +126,30 @@ export function buildStreet(T,a,gx,gz){
  clusters(85,after,()=>({x:(rand()<.5?-1:1)*(13.15+rand()*1.44),z:2+rand()*10,y:.62+rand()*.46,sx:.3+rand()*.4,sy:.29+rand()*.5,sz:.33+rand()*.4,t:1}));
  // Same gate-side barrel vault, now a traversable basketball shelter.
  installGateCourt(T,a,gx,gz);
- // Low lots across the road, not a grass void. Rear elevations beyond here are interpretive.
- const plaster=mat('street plaster','#bbb3a3'), blue=mat('street shutter','#5b6967'), terracotta=mat('shop terracotta roof','#8e5146');
+ // Existing residential envelopes opposite Gate 1; only the visible rear façades change.
+ const terracotta=mat('shop terracotta roof','#8e5146'), homes=gateHomeFinishes(T);
+ // The existing pitched sheets meet along the centre. Close the gables
+ // beneath them and carry the original walls down through the sloping lot.
+ const pitch=.205,footing=.70,depth=8.9,halfRun=2.38,lift=.51,roofGauge=.14;
+ const heights=[3.6,4.03,4.46];
+ const walls=heights.map(h=>{
+  const skin=new T.BoxGeometry(1,1,1,1,1,2),p=skin.attributes.position;
+  for(let v=0;v<p.count;v++)if(p.getY(v)>0){
+   const run=halfRun-depth*Math.abs(p.getZ(v));
+   const soffit=lift+run*Math.tan(pitch)-roofGauge*.5/Math.cos(pitch);
+   p.setY(v,.5+(soffit+.015)/(h+footing));
+  }
+  skin.computeVertexNormals();return skin;
+ });
  for(let i=0;i<13;i++){
-  const x=-41+i*6.05,z=41.1-x*.04,h=3.6+(i%3)*.43;
-  b(x,h*.5,z,5.88,h,8.9,plaster);barrier(x,z,5.88,8.9);
-  b(x,1.25,z-4.47,2.95,2.32,.075,blue);
-  for(let j=0;j<9;j++)b(x,.29+j*.24,z-4.52,2.96,.026,.028,steel);
-  b(x,h-.67,z-4.58,5.78,.26,.20,i%2?terracotta:steel);
-  for(const side of [-1,1]){const roof=b(x,h+.51,z+side*2.38,6.02,.14,4.96,i%3===1?copper:terracotta);roof.rotation.x=side*.205;}
+  const x=-41+i*6.05,z=41.1-x*.04,h=heights[i%3],front=z-4.47;
+  // All the parts take the original frontage grade, not separate samples
+  // for the front and back slopes of one roof.
+  const pin=gatePoint(gx+x,gz+front,a.withCampusAxes?gateAngle:0,[gx,gz]);
+  const part=(...args)=>{const q=b(x,...args);q.userData.gradeAnchor=pin;return q;};
+  part((h-footing)/2,z,5.88,h+footing,depth,mat('street plaster',homes.palette(i).wall)).geometry=walls[i%3];barrier(x,z,5.88,depth);
+  homes.add(a,gx+x,gz+front,h,pin,i);
+  for(const side of [-1,1]){const roof=part(h+lift,z+side*halfRun,6.02,roofGauge,4.96,i%3===1?copper:terracotta);roof.rotation.x=side*pitch;}
  }
  // Street lighting and one legible sign behind the gate, plus road fixtures.
  for(const [x,z,s] of [[-13.9,13.2,1],[20.8,13.1,-1],[-31.7,32.6,1],[25.7,31.0,-1]]){

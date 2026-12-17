@@ -1,7 +1,7 @@
 // Restrained, fictional wet-season aftermath. It never changes public movement.
 export function traces(k){
   const {piece,bar,box,rand}=k;k.set('after');
-  for(const [x,z,h]of [[-46.25,4.71,3.05],[-46.21,-3.39,3.08],[-48.683,16.80,2.424],[-54.35,18.42,3.085],[-56.49,9.53,3.143],[-51.59,4.96,3.04],[-40.994,4.02,3.86]]){
+  for(const [x,z,h]of [[-46.25,4.71,3.05],[-46.21,-2.62,3.18],[-48.683,16.80,2.424],[-54.35,18.42,3.085],[-56.49,9.53,3.143],[-51.59,4.96,3.04],[-40.994,4.02,3.86]]){
     for(let strand=0;strand<(k.lite?3:6);strand++){
       const u=x+(rand()-.5)*.544,v=z+(rand()-.5)*.185;
       let prev=[u,h,v],n=3+Math.floor(rand()*9);

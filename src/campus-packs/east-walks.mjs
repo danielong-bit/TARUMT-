@@ -6,7 +6,7 @@
 import {campusProfile} from '../campus-height.mjs';
 import {COURT_NODES,LINKS} from './infill-links.mjs';
 
-export function installEastWalks(T,kit,a,map){
+export function installEastWalks(T,kit,a,map,seFront){
  const v=[],colors=[],indices=[];
  const paint=new T.Color();
  const quad=(p,q,r,s,ink)=>{
@@ -54,6 +54,48 @@ export function installEastWalks(T,kit,a,map){
     }
    }
    span(-.061,.061,h+.132,h+.132,.058,'#b9bcb6','#9c9e99',true);
+  }
+  if(to==='se'&&seFront){
+   const [building,front]=seFront;
+   const [ox,oz]=building.point(0,0),[ex,ez]=building.point(1,0);
+   const across=(x,z)=>(x-ox)*(ex-ox)+(z-oz)*(ez-oz);
+   const forward=(x,z)=>-(x-ox)*(ez-oz)+(z-oz)*(ex-ox);
+   // Start from the actual render vertices, including the near long edge
+   // and the turn around its final cap. No overlapping top polygons.
+   const floorY=.067+i*.0024,last=L+edge;
+   const rim=[
+    ...Array.from({length:n+1},(_,j)=>P(1.35,-edge+(L+edge*2)*j/n,floorY)),
+    ...[.675,0,-.675,-1.35].map(u=>P(u,last,floorY))
+   ];
+   const left=-1.02,right=.37;
+   const columns=[left,...rim.map(([x,y,z])=>across(x,z)).filter(u=>u>left&&u<right),right].sort((x,y)=>x-y);
+   const boundary=u=>{
+    const hits=[];
+    for(let j=1;j<rim.length;j++){
+     const p=rim[j-1],q=rim[j],pa=across(p[0],p[2]),qa=across(q[0],q[2]);
+     if(u<Math.min(pa,qa)-1e-9||u>Math.max(pa,qa)+1e-9||Math.abs(pa-qa)<1e-9)continue;
+     const t=(u-pa)/(qa-pa);
+     hits.push(p.map((v,k)=>v+t*(q[k]-v)));
+    }
+    return hits.sort((p,q)=>forward(p[0],p[2])-forward(q[0],q[2]))[0];
+   };
+   const edges=columns.map(boundary);
+   const [sx,sz]=building.point(0,front),slabTop=campusProfile(ox,oz)+.095;
+   if(edges.every(Boolean)){
+    const point=(j,t)=>{
+     const p=edges[j],u=columns[j];
+     if(t===1)return p;
+     const [x,z]=building.point(u,front+(forward(p[0],p[2])-front)*t);
+     const [ax,az]=building.point(u,front);
+     return [x,campusProfile(x,z)+(slabTop-campusProfile(ax,az))*(1-t)+(p[1]-campusProfile(p[0],p[2]))*t,z];
+    };
+    const rows=Math.ceil(Math.max(...edges.map(p=>Math.hypot(p[0]-sx,p[2]-sz)))/.25);
+    for(let j=1;j<columns.length;j++)for(let row=0;row<rows;row++){
+     const lo=row/rows,hi=(row+1)/rows;
+     tile(point(j-1,lo),point(j-1,hi),point(j,hi),point(j,lo),.136,
+      '#b9ae9a','#a19684',row===0,false);
+    }
+   }
   }
   const posts=Math.max(1,Math.round((L-2.05)/4.145));
   for(let j=0;j<posts;j++){

@@ -49,7 +49,11 @@ export const ROAD_NETWORK=[
  // The game can opt into the recut Malinja bend after local x=38; older
  // streets retain their straight leg so they never display duplicate roads.
  R('malinja-bend',13,[streetPoint(STREET_CUT-.36),streetPoint(42),[32.18,49.14],[39.33,48.44],[48.4,48.66],[58.24,50.5],[68.72,53.97],[78.76,59.29],[86.34,64.6],hw[1],...M([[1027,882],[1068,924],[1110,956],[1180,995],[1195,991],[1246,943],[1393,820],[1496,746],[1558,711],[1657,702],[1774,703]])],{round:10,shoulder:1.6,extension:true}),
- R('gate6-dropoff',4.60,M([[930,790],[947,799],[969,806],[985,795],[961,773],[927,757],[891,742],[849,739],[829,740],[816,746]]),{round:5.74,shoulder:.8,lanes:1}),
+ // Photo confirms a separate campus service drive behind the bus-stop footway.
+ // Refit only its Arena-front reach; retain the eastern turnaround and keep
+ // the public carriageway and painted BAS bay where they already were.
+ R('gate6-dropoff',4.60,[...M([[930,790],[947,799],[969,806],[985,795],[961,773]]),
+  mapRoad(927,757),[56.88,35.24],[42.34,33.91],[30.10,35.69]],{round:5.74,shoulder:.8,lanes:1}),
  R('east-campus',6.30,M([[1361,452],[1412,465],[1450,495],[1507,454],[1600,450],[1731,431],[1776,454],[1800,494],[1808,534],[1792,592],[1763,631],[1699,666],[1641,666],[1543,647],[1466,635],[1444,677],[1364,754],[1360,779],[1374,808],[1393,820]]),{round:8,shoulder:1.52}),
  R('sri-rampai-edge',6.46,M([[1731,431],[1810,326],[1825,302]]),{shoulder:1.45}),
  R('sb-front',5.26,M([[1450,495],[1468,514],[1475,549],[1474,592],[1466,635]]),{round:6.5,lanes:1,shoulder:1.25}),

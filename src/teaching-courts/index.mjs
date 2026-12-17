@@ -1,7 +1,7 @@
 import {dtarSupports} from './dtar-porch.mjs';
 import {installLectureQuadrangle} from './lecture.mjs';
 import {installTeachingWings} from './teaching-wings.mjs';
-import {installRedBricks} from './red-bricks.mjs';
+import {installRedBricks,redBricksFloorSupport} from './red-bricks.mjs';
 import {workshop} from './bay-kit.mjs';
 import {installHall} from './hall.mjs';
 export const teachingMap=(px,py)=>[(px-725)*.34,(py-625)*.34];
@@ -11,7 +11,9 @@ export function installTeachingCourts(T,a,context={}){
   const hall=map(876,552),gradePorch=!!(a.highRelief&&a.support);
   installHall(kit,hall,{gradePorch});
   if(gradePorch)for(const s of dtarSupports(hall))a.support(s);
-  installRedBricks(kit,map(182,606));
+  const blockG=map(182,606);
+  installRedBricks(kit,blockG);
+  if(gradePorch)a.support(redBricksFloorSupport(blockG));
   const extraWings=installTeachingWings(kit,map,a);
   const lectureZones=installLectureQuadrangle(kit,map,gradePorch?a:null);
   return {...kit.finish(),zones:[

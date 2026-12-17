@@ -1,6 +1,7 @@
 // A tiny mesh writer. Colour, normals and UVs are in world space and all road
 // objects are merged in cullable cells, not one render call for each kerb.
 import {entryPavingCuts} from '../block-l/front-pocket.mjs';
+import {rimbaEastToeCut} from '../rimba-east-toe.mjs';
 import {dist} from './campus-road-math.mjs';
 export const frame=(origin,heading=0)=>{
  const c=Math.cos(heading),s=Math.sin(heading);
@@ -82,6 +83,10 @@ export function roadWriter(T,a,{cell=66}={}){
   {west:-121.54,east:-119.39,north:1.70,south:25.50},
   {west:-119.39,east:-102.30,north:1.26,south:2.94}
  ].map(r=>[[0,r.west,1],[0,r.east,-1],[2,r.north,1],[2,r.south,-1]]);
+ // Cut across the walk first; only split the toe's short strip lengthwise.
+ // Long diagonal remnants make the unrelated remainder refine against new edges.
+ const toe=rimbaEastToeCut;
+ entryPlanes.push([[2,toe.north,1],[2,toe.south,-1],[0,toe.west,1],[0,toe.east,-1]]);
  function half(vertices,axis,bound,side){
   if(!vertices.length)return vertices;
   const out=[];let prev=vertices.at(-1),dp=(prev[axis]-bound)*side;
@@ -101,21 +106,29 @@ export function roadWriter(T,a,{cell=66}={}){
    return Math.fround(p[0])!==Math.fround(q[0])||Math.fround(p[1])!==Math.fround(q[1])||Math.fround(p[2])!==Math.fround(q[2]);
   });
  }
+ const hasPavingArea=verts=>verts.length>=3&&Math.abs(verts.reduce((A,p,i)=>{
+  const q=verts[(i+1)%verts.length];return A+p[0]*q[2]-p[2]*q[0];
+ },0))>1e-10;
  function face(verts,color,mode=0,factor=1,firstCut=0){
   if(a.highRelief!==true||(mode!==0&&mode!==4)||verts.some(p=>Math.abs(p[1])>.25))
    return emitFace(verts,color,mode,factor);
   // A single C-west slab can cross both sides of the L. Subtract the
   // second cut from each retained polygon, not merely the first match.
   let cut=firstCut;
-  while(cut<entryPlanes.length&&!entryPlanes[cut].every(([axis,bound,side])=>verts.some(p=>(p[axis]-bound)*side>1e-8)))cut++;
+  for(;cut<entryPlanes.length;cut++){
+   const planes=entryPlanes[cut];
+   if(!planes.every(([axis,bound,side])=>verts.some(p=>(p[axis]-bound)*side>1e-8)))continue;
+   // A slanted paving polygon can straddle the toe's bounding box but miss
+   // its actual rectangle. Do not split that unrelated surface into slivers.
+   if(cut===entryPlanes.length-1&&!hasPavingArea(planes.reduce((p,plane)=>half(p,...plane),verts)))continue;
+   break;
+  }
   if(cut===entryPlanes.length)return emitFace(verts,color,mode,factor);
   const planes=entryPlanes[cut];
   let inner=verts.map((p,j)=>[...p,Array.isArray(factor)?factor[j]:factor]);
   for(const [axis,bound,side] of planes){
    const outside=half(inner,axis,bound,-side);
-   if(outside.length>=3&&Math.abs(outside.reduce((area,p,i)=>{
-    const q=outside[(i+1)%outside.length];return area+p[0]*q[2]-p[2]*q[0];
-   },0))>1e-10)face(outside,color,mode,outside.map(p=>p[3]),cut+1);
+   if(hasPavingArea(outside))face(outside,color,mode,outside.map(p=>p[3]),cut+1);
    inner=half(inner,axis,bound,side);
    if(inner.length<3)break;
   }
@@ -177,6 +190,6 @@ export function roadWriter(T,a,{cell=66}={}){
   }
   return stats;
  }
- return {face,top,rect,line,prism,box,post,finish,graded:a.highRelief===true};
+ return {face,top,rect,line,prism,box,post,finish,lite:a.lite===true,graded:a.highRelief===true};
 }
 

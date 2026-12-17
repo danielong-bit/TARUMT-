@@ -75,7 +75,13 @@ export function campusCompact(T,api,x,z,orient=0,kerb=null){
   }
  }
  for(const [parent,late] of [[present,false],[after,true]]){
-  const g=new T.Group();g.position.set(x,kerb?.lift??0,z);g.rotation.y=orient;parent.add(g);build(g,late);
+  const g=new T.Group();g.position.set(x,kerb?.lift??0,z);g.rotation.y=orient;
+  if(kerb?.roadPose){
+   // Grading the pieces separately would shear a car already fitted as a rigid body.
+   g.userData.gradeAnchor=[x,z];
+   g.rotation.set(kerb.roadPose.pitch,orient,kerb.roadPose.roll,'YXZ');
+  }
+  parent.add(g);build(g,late);
  }
  block(x,z,W,L);
 }

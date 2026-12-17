@@ -97,8 +97,16 @@ test('SE: climb all original exterior treads, traverse both studios and their co
  t.diagnostic(paths+' paths / '+samples+' poses / max step '+largest.toFixed(4));
 });
 
+const slabIdsByRoute={
+ 'sc-main-aisle':['east-sc-floor'],'sc-table-crossing':['east-sc-floor'],
+ 'se-gallery':['east-se-breezeway-floor','east-se004-floor'],
+ 'se-making':['east-se-breezeway-floor','east-se006-floor'],
+ 'se-breezeway':['east-se-breezeway-floor']
+};
+const slabIds=new Set(Object.values(slabIdsByRoute).flat());
+
 test('SE: verify foot and head against the actual graded triangles; Present + Aftermath audio per support',t=>{
- const old=routes.filter(r=>['se-gallery','se-making','se-breezeway'].includes(r.id));
+ const old=routes.filter(r=>slabIdsByRoute[r.id]);
  for(const sim of builds){
   const {mover,lite,scene,present,after}=sim;
   scene.add(makeCampusGround(T,campusProfile,{step:lite?5:3.5,refineRects:groundGradeRefinements}));
@@ -119,12 +127,13 @@ test('SE: verify foot and head against the actual graded triangles; Present + Af
     const miss=Math.abs(contact.y-y);
     if(id==='ground')ground=Math.max(ground,miss);
     else raised=Math.max(raised,miss);
-    assert.ok(miss<(id==='ground'?.136:.011),id+' floor mismatch '+JSON.stringify({p,contact}));
+    const tolerance=id==='ground'?.136:(slabIds.has(id)?.005:.011);
+    assert.ok(miss<tolerance,id+' floor mismatch '+JSON.stringify({p,contact}));
     if(count%10===era){
      const original=campusPositionSound(x,z,.4,era,0,0);
      const sound=seStudioSound(id,original);
      assert.ok(!WET_AREAS.some(([u,v,w,d])=>Math.abs(x-u)<w/2&&Math.abs(z-v)<d/2));
-     if(id==='ground')assert.equal(sound,original);
+     if(id==='ground'||slabIds.has(id))assert.equal(sound,original);
      else if(id==='east-se-landing')assert.equal(sound.surface,'roofed-concrete');
      else if(id.startsWith('east-se108')){assert.equal(sound.surface,'tile');assert.equal(sound.roof,1);}
      else assert.equal(sound.surface,'concrete');
@@ -142,9 +151,13 @@ test('SE: ground rooms, SA, SC, central court, roads, original return landing an
  for(const sim of builds){
   const {mover}=sim;
   for(const route of routes.filter(r=>r.zoneID.startsWith('east-'))){
-   const poses=walk(mover,route.points,'ground',1.76,.101);samples+=poses.length;
-   if(route.id.startsWith('se-')||route.id.startsWith('sc-'))assert.ok(poses.every(p=>p.supportId==='ground'));
-   if(route.id.startsWith('se-'))for(const [x,z] of route.negative)assert.ok(!mover.place({},{x,z,id:'ground'}));
+   const from=route.id==='court-sc-se'?'east-sc-floor':'ground';
+   const poses=walk(mover,route.points,from,1.76,.101);samples+=poses.length;
+   if(slabIdsByRoute[route.id]){
+    assert.deepEqual([...new Set(poses.map(p=>p.supportId))],['ground',...slabIdsByRoute[route.id]]);
+    for(const [x,z] of route.negative)for(const {id} of mover.field.at(x,z))
+     if(id==='ground'||slabIds.has(id))assert.ok(!mover.place({},{x,z,id}),'blocked fixture at '+[id,x,z]);
+   }
   }
   for(const [,points] of SA_WALKS){
    const world=points.map(([u,v])=>eastLocation('SA',u,v,map));
@@ -183,6 +196,10 @@ test('SE: grade-gated arrival, preceding landing, through-corridor and desk/rail
   assert.ok(approx(p.y,campusProfile(x,z)+3.778));
   assert.equal(travel.jump('old'),null);
   assert.ok(travel.back());assert.ok(approx(p.x,u)&&approx(p.z,v));assert.equal(p.supportId,'east-se-landing');
+  const [gx,gz]=se([-6,0]);
+  assert.ok(mover.place(p,{x:gx,z:gz,id:'east-se004-floor'}));
+  assert.equal(travel.jump('se004').supportId,'ground');assert.ok(travel.back());
+  assert.equal(p.supportId,'east-se004-floor');assert.ok(approx(p.y,campusProfile(gx,gz)+.119));
   assert.equal(seStudioCaption('east-se-landing'),null);assert.equal(seStudioCaption('ground'),null);
   assert.ok(seStudioCaption('east-se108a').displayName.includes('Materials'));
   for(const [a,b,id] of [[-7.016,-1.048,'east-se108-left'],[7.016,-1.048,'east-se108-right'],

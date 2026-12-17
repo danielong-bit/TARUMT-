@@ -1,7 +1,9 @@
+import {publicGateStop,publicGateWalk,publicGateWalkPoint} from '../gate-bus-stop.mjs';
 import {drawDkApron} from './west-apron.mjs';
 import {makeCurve} from './campus-road-math.mjs';
 import {gateLocal,streetPoint,MELATI_BRIDGE} from './campus-road-plan.mjs';
 import {isBlockLWestCurb} from '../block-l/frontage-grade.mjs';
+import {RIMBA_EAST_TOE} from '../rimba-east-toe.mjs';
 import {frame,pt} from './campus-road-geometry.mjs';
 
 export const SURFACE={drive:.066,walk:.055,edge:.076,paint:.081,walkJoint:.060};
@@ -24,15 +26,36 @@ function split(q,a,b,callback){
  let last=a;for(const s of q.s)if(s>a+.0001&&s<b-.0001){callback(last,s);last=s}
  if(last<b-.00001)callback(last,b);
 }
-function edge(w,q,a,b,u,c,f){
+function edge(w,q,a,b,u,c,f,ends,paved){
  const sign=Math.sign(u),out=u+sign*.195,inside=u-sign*.037;
  const A=q.at(a,u),B=q.at(b,u),C=q.at(b,out),D=q.at(a,out);
  // Two-piece little bevel picks up grazing light in the late-day timeline.
  const lower=w.graded&&isBlockLWestCurb(q.id,q.at((a+b)*.5,u));
  const t=lower?.121:.178,shoulder=lower?.108:.152;
  w.top([A,B,C,D],t,c,0,f);
+ // The Arena service kerb is visible from the lane and from the bank.
+ // Drop the existing rim into grade; in Lite there is no bevel or pavement.
+ const base=ends?-.10:.065;
+ if(ends){
+  const side=(P,Q,y,color)=>w.face([pt(P,y),pt(Q,y),pt(Q,base),pt(P,base)],color,0,f*.75);
+  side(C,D,t,c);
+  if(w.lite)side(A,B,t,c);
+  const bank=u+sign*(q.shoulder+.2);
+  if(paved)side(q.at(b,bank),q.at(a,bank),.112,sidewalk);
+  // Two strips sharing a station need no internal faces. Only cap the
+  // exposed ends, never bridge an omitted run at a pedestrian crossing.
+  for(const [s,P,Q] of [[a,A,D],[b,B,C]]){
+   const key=sign+':'+s.toFixed(5);
+   if(ends.delete(key))continue;
+   const foot=q.at(s,inside),end=w.lite?[pt(P,base)]:[pt(foot,base),pt(foot,shoulder)];
+   const cap=[...end,pt(P,t),pt(Q,t),pt(Q,base)];
+   const lip=paved?[pt(Q,base),pt(Q,.112),pt(q.at(s,bank),.112),pt(q.at(s,bank),base)]:null;
+   ends.set(key,{cap,lip,c,f});
+  }
+ }
+ if(q.id==='gate6-dropoff'&&w.lite)return;
  const bevel=[pt(A,t),pt(B,t),pt(q.at(b,inside),shoulder),pt(q.at(a,inside),shoulder)];
- const wall=[pt(q.at(a,inside),shoulder),pt(q.at(b,inside),shoulder),pt(q.at(b,inside),.065),pt(q.at(a,inside),.065)];
+ const wall=[pt(q.at(a,inside),shoulder),pt(q.at(b,inside),shoulder),pt(q.at(b,inside),base),pt(q.at(a,inside),base)];
  w.face(sign>0?bevel.reverse():bevel,c,0,f*.91);
  w.face(sign>0?wall.reverse():wall,c,0,f*.75);
 }
@@ -53,6 +76,17 @@ function mouth(index,q,t,pad,point){
  // crosses the road must get a dropped kerb instead, even on a curve.
  const hit=foot.nearest(point),a=q.dir(t),b=foot.dir(hit.t);
  return Math.abs(a[0]*b[0]+a[1]*b[1])<.92||hit.distance<foot.half-.23;
+}
+// The old straight road's rounded indexing cap and the east-gate-volley
+// walk endpoint both interrupt the shoulder, not the public carriageway.
+// Follow the existing edges. Leave the pedestrian mouth flush and open.
+function gateShoulder(w,q,a,b){
+ const inner=t=>publicGateWalkPoint(q,t,-publicGateWalk.half+.10);
+ // The legacy road ends at u=38. Its 4.5% skew sets the edge offset.
+ const outer=t=>t===0?streetPoint(38,-q.half*Math.hypot(1,.045)):q.at(t,q.half);
+ const A=outer(a),B=outer(b);
+ w.top([A,B,inner(b),inner(a)],.112,sidewalk);
+ w.face([pt(A,-.06),pt(B,-.06),pt(B,.112),pt(A,.112)],0x888981);
 }
 function channel(w,q,t,side){
  const n=q.half*side;
@@ -82,6 +116,20 @@ function pairedFootway(w,q){
   });
  }
 }
+// The descending court path is visible edge-on from the Arena drive.
+// Return only its two rims into the bank; the crossing and both ends stay open.
+// Split long panels at the same float midpoints as the adaptive asphalt pass,
+// so a thin vertical face does not fan into hundreds of skinny triangles.
+function courtWalkEdge(w,A,B,y,side){
+ if(B[1]<26)return;
+ if(B[1]-A[1]>3.2){
+  const mid=A.map((v,i)=>Math.fround((v+B[i])/2));
+  courtWalkEdge(w,A,mid,y,side);courtWalkEdge(w,mid,B,y,side);
+ }else{
+  const wall=[pt(A,-.096),pt(B,-.096),pt(B,y),pt(A,y)];
+  w.face(side>0?wall.reverse():wall,0x807865);
+ }
+}
 function surfacePath(w,index,q){
  if(q.id==='red-bricks-spine'||q.id==='cpus-to-b')return pairedFootway(w,q);
  const walk=q.kind==='walk',y=walk?walkY:roadY,h=q.half;
@@ -89,6 +137,8 @@ function surfacePath(w,index,q){
  // not a black hole. Keep the wet After layer and all widths unchanged.
  const bed=w.graded&&q.id==='arena-east'?0x696c6c:slate;
  const n=q.s.length,primary=q.id==='gate1-to-library';
+ const ends=w.graded&&q.id==='gate6-dropoff'?new Map():null;
+ const start=ends?q.nearest(q.points.at(-3)).t:Infinity;
  const special=primary||q.id==='bus-loop'||q.id==='gate3-spur'||q.id==='arena-east';
  for(let i=0;i<n-1;i++){
   const a=q.s[i],b=q.s[i+1];
@@ -96,46 +146,87 @@ function surfacePath(w,index,q){
  }
  if(walk){
   // Slab joints stop under road crossings, not over the asphalt.
-  for(let i=0;i<n-1;i++)for(const side of [-1,1])
+  for(let i=0;i<n-1;i++)for(const side of [-1,1]){
    span(w,q,q.s[i],q.s[i+1],(h-.13)*side,h*side,y+.003,0x8b8d82);
+   if(w.graded&&q.id==='east-gate-volley')
+    courtWalkEdge(w,q.at(q.s[i],h*side).map(Math.fround),q.at(q.s[i+1],h*side).map(Math.fround),y+.003,side);
+  }
   const nSlab=Math.max(1,Math.round(q.length/2.32));
   for(let k=1;k<nSlab;k++){
    const t=q.length*k/nSlab;
-   w.line(q.at(t,-h),q.at(t,h),.024,.060,0x72756d,0,.87+hash(k)*.24);
+   const A=q.at(t,-h),B=q.at(t,h),tone=.87+hash(k)*.24;
+   const joint=(u,v)=>w.line(u,v,.024,.060,0x72756d,0,tone);
+   const {x,half,rampNorth}=RIMBA_EAST_TOE;
+   if(w.graded&&w.lite&&q.id==='rimba-north'&&Math.abs(q.at(t)[1]-rampNorth-.20)<.20){
+    // Keep the two visible ends; the existing ramp covers the centre of
+    // this first cosmetic joint. Do not remove its continuous paved bed.
+    const dx=B[0]-A[0],dz=B[1]-A[1],edge=half-.07;
+    const [u,v]=[(x-edge-A[0])/dx,(x+edge-A[0])/dx].sort((a,b)=>a-b);
+    const at=f=>[A[0]+dx*f,A[1]+dz*f];
+    if(u>0&&v<1){joint(A,at(u));joint(B,at(v));continue;}
+   }
+   joint(A,B);
   }
   return;
  }
  for(let i=0;i<n-1;i++){
   const a=q.s[i],b=q.s[i+1],m=q.at(.5*(a+b));
-  const segment=special?(nearGate(m)?.72:1.8):2.2;
+  // The narrow rear service drive uses long continuous kerbs, not
+  // the densely segmented finish of a public road.
+  const segment=q.id==='gate6-dropoff'?5.8:special?(nearGate(m)?.72:1.8):2.2;
   const count=Math.max(1,Math.round((b-a)/segment));
   for(let j=0;j<count;j++){
    const d=(b-a)/count,from=a+j*d,to=from+d,t=(from+to)*.5;
    if(primary&&t<12.6)continue;
    if(q.id==='bus-loop'&&q.at(t)[1]>=62&&q.at(t)[1]<=100)continue;
    if(q.id==='gate1-to-gate2'&&t<9)continue;
-   if(q.id==='malinja-bend'&&t<1.2)continue;
+   const gateEdge=w.graded&&index.recurve&&q.id==='malinja-bend'&&t<publicGateStop.start;
+   if(q.id==='malinja-bend'&&t<1.2){
+    if(gateEdge)gateShoulder(w,q,from,to);
+    continue;
+   }
    for(const side of [-1,1]){
     const point=q.at(t,h*side);
     if(w.graded&&q.id==='gate3-spur'&&gate3Walk.nearest(point).distance<gate3Walk.half+.5*d)continue;
-    if(mouth(index,q,t,Math.max(.34,.5*d),point)) continue;
+    if(mouth(index,q,t,Math.max(.34,.5*d),point)){
+     if(gateEdge&&side===1)gateShoulder(w,q,from,to);
+     continue;
+    }
     if(atLineOfCrossing(index,q,t,.5*d+.18))continue;
     const scaled=q.shoulder;
     const painted=(w.graded&&q.id==='student-parking'&&point[1]>4&&point[1]<15)||special||q.id==='gate6-dropoff'||q.id==='malinja-bend'||q.id==='tun-tan-citc'||q.id==='tun-tan-drive'||q.id==='east-campus'||q.id==='sb-front';
     const variation=.9+.18*hash(j+Math.floor(a*13));
-    if(scaled>0&&!interrupted(index,q,q.at(t,side*(h+scaled*.62)),.06,'walk')){
+    const paved=scaled>0&&!(q.id==='gate6-dropoff'&&w.lite)&&!interrupted(index,q,q.at(t,side*(h+scaled*.62)),.06,'walk');
+    if(paved){
      span(w,q,from,to,side*(h+.14),side*(h+scaled+.2),.112,sidewalk,variation);
      if(nearGate(point)&&j%3===0)w.line(q.at(from,side*(h+.24)),q.at(from,side*(h+scaled+.15)),.023,.115,0x73756d);
     }
     if(painted||j%3===0||q.shoulder){
-     edge(w,q,from,to,h*side,painted?(j%2?0xdedcd0:0x393d3f):0x908f87,variation);
+     // The PAM side view confirms alternating light/dark on the fence side.
+     // Subdivide just the existing straight panel, short of the open mouth.
+     if(ends&&index.recurve&&side===1&&from>=q.length-11.70&&to<=q.length-5.80){
+      for(let k=0;k<4;k++)edge(w,q,from+(to-from)*k/4,from+(to-from)*(k+1)/4,h*side,
+       k%2?0x393d3f:0xdedcd0,variation,ends,paved);
+     }else edge(w,q,from,to,h*side,painted?(j%2?0xdedcd0:0x393d3f):0x908f87,variation,t>=start?ends:null,paved);
     }
-    if(!special&&!nearGate(point))continue;
+    if(q.id==='gate6-dropoff'||(!special&&!nearGate(point)))continue;
     span(w,q,from,to,side*(h-.27),side*(h-.037),roadY+.004,0x44494a,variation);
     if((Math.round(a)+j)%16===11&&d>.54)channel(w,q,t,side);
    }
   }
  }
+ if(ends)for(const {cap,lip,c,f} of ends.values()){
+  w.face(cap,c,0,f*.75);
+  if(lip)w.face(lip,sidewalk,0,f*.75);
+ }
+ // Architect's reverse/daylight photos show a broken white divider on
+ // this terminal service reach. This is paint only; don't recast the road
+ // as opposing traffic or continue the markings through the portico.
+ if(q.id==='gate6-dropoff'&&w.graded&&index.recurve)
+  for(const d of [6.2,9.4,12.6,15.8,19,22.2]){
+   const a=q.length-d-1.05,b=q.length-d;
+   span(w,q,a,b,-.042,.042,SURFACE.paint,white,.93);
+  }
  if(q.lanes<2)return;
  if(primary){
   // Two southbound lanes and one inbound from the gate. Their separating
@@ -275,7 +366,7 @@ function streetMarkings(w,index){
  }
  if(index.recurve){
   const q=index.byId.get('malinja-bend');
-  const start=12.6,end=26.0,edge=q.half-.26,lane=q.half-2.75;
+  const {start,end,station}=publicGateStop,edge=q.half-.26,lane=q.half-2.75;
   for(const s of [start,end])w.line(q.at(s,edge),q.at(s,lane),.108,.092,yellow);
   for(const s of [start+.18,end-.18])w.line(q.at(s,edge),q.at(s,lane),.074,.092,yellow);
   for(let i=0;i<6;i++)w.line(q.at(start+2.24*i,lane),q.at(start+2.24*i+1.11,lane),.094,.092,yellow);
@@ -283,7 +374,7 @@ function streetMarkings(w,index){
   const glyphs=[['1110','1001','1110','1001','1001','1110'],['0110','1001','1001','1111','1001','1001'],['1111','1000','1110','0001','0001','1111']];
   for(let l=0;l<glyphs.length;l++)for(let i=0;i<6;i++)for(let j=0;j<4;j++){
    if(glyphs[l][i][j]==='0')continue;
-   const u=lane+.38+l*.54+j*.111,dist=18.7+i*.195;
+   const u=lane+.38+l*.54+j*.111,dist=station-.6+i*.195;
    span(w,q,dist,dist+.197,u,u+.113,.092,yellow);
   }
  }

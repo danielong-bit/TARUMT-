@@ -1,6 +1,7 @@
 import {cpusBGrade} from './cpus-block-b.mjs';
 import {blockAWalkGrade} from './block-a-grade.mjs';
 import {rimbaFooting} from './rimba-footing.mjs';
+import {insideRimbaEastToe,rimbaEastToeFoot,rimbaEastToeLevel} from './rimba-east-toe.mjs';
 import {eastTerraceHeight,EAST_REFINEMENTS} from './campus-packs/east-profile.mjs';
 import {createGradeField,smooth} from './grade-field.mjs';
 import {arenaCourtHeight,COURT_BENCH} from './arena-court-grade.mjs';
@@ -115,7 +116,9 @@ export const campusGroundHeight=(x,z)=>{
  const y=field.footing(x,z);
  if(y===null)return null;
  const g=combinedGrade(x,z,y);
- return terrainAvailable?rimbaFooting(x,z,g):g;
+ if(!terrainAvailable)return g;
+ if(insideRimbaEastToe(x,z))return rimbaEastToeFoot(x,z,g,rimbaEastToeLevel(campusProfile));
+ return rimbaFooting(x,z,g);
 };
 export const campusSiteHeight=(id)=>field.padLevel(id)??0;
 export {terrainAvailable};

@@ -11,20 +11,22 @@ import {mapRoad,createRoadIndex} from '../src/campus-packs/campus-roads.mjs';
 import {campusGroundHeight,campusProfile} from '../src/campus-height.mjs';
 import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
 import {guideArrivals} from '../src/guide-travel.mjs';
+import {gradeLegacyScene} from '../src/grade-scene.mjs';
 
 const roads=createRoadIndex().byId;
 const transit=JSON.parse(readFileSync(new URL('gate-transits.json',import.meta.url))).walks;
 const library=guideArrivals().find(n=>n.key==='library');
 const stop=[library.x,library.z];
-function model(lite){
- const colliders=[],surfaces=[];
+function model(lite,capture){
+ const colliders=[],surfaces=[],scene=new T.Group();
  const datum=campusProfile(...LIBRARY_ANCHOR);
- installCampusLibrary(T,{scene:new T.Group(),highRelief:true,lite,
+ installCampusLibrary(T,{scene,highRelief:true,lite,
   support:s=>surfaces.push({...s,y:s.y+campusProfile(...s.gradeAnchor)}),
   block(x,z,w,d,yaw=0,range={}){
    colliders.push({x,z,w,d,yaw,minY:(range.minY??-Infinity)+datum,maxY:(range.maxY??Infinity)+datum});
   }});
  for(const [,mx,mz,yaw,w,d] of DK_LAYOUT)colliders.push({x:mapRoad(mx,mz)[0],z:mapRoad(mx,mz)[1],yaw,w,d});
+ capture?.(scene);
  return createVerticalMover({field:createSupportField({ground:campusGroundHeight,surfaces}),colliders});
 }
 
@@ -81,4 +83,23 @@ test('Gate transits: enter via both Library flights, but pass on the lower walk 
  const end=viaQR.findIndex(([x,z])=>Math.hypot(x+18.02,z+94.18)<.001);
  assert.ok(begin>=0&&end>begin);
  withReturn(m,viaQR.slice(begin,end+1),['ground']);
+});
+
+test('Library G · closed lift jamb stops the whole body, not the landing',()=>{
+ for(const lite of [false,true]){
+  let scene;
+  const m=model(lite,s=>{scene=s;gradeLegacyScene(T,{roots:[s],grade:campusProfile,makeGround:false,lite});s.updateMatrixWorld(true);});
+  const startV=-6.9,u=-3.802,[X,Z]=LIBRARY_ANCHOR,p={};
+  assert(m.place(p,{x:X+startV,z:Z-u,id:'library-level-g'}));
+  for(let i=0;i<30;i++)m.move(p,-.07,0);
+  const ray=new T.Raycaster(new T.Vector3(p.x,p.y+1.68,p.z),new T.Vector3(-1,0,0),0,1);
+  const hit=ray.intersectObject(scene,true).find(o=>!o.object.material.transparent);
+  assert(hit&&hit.distance>=.31&&hit.distance<.45,'body overlaps the modeled lift or hits an invisible offset: '+hit?.distance);
+  assert.equal(p.supportId,'library-level-g');
+  m.move(p,X+startV-p.x,0);assert(Math.abs(p.x-X-startV)<1e-5,'cannot retreat');
+  for(const u2 of [-3.8,-3.4,-2.8]){
+   const side={};assert(m.place(side,{x:X-7.45,z:Z-u2,id:'library-level-g'}),'side of landing blocked');
+   m.move(side,.55,0);m.move(side,-.55,0);assert(Math.abs(side.x-X+7.45)<1e-5);
+  }
+ }
 });

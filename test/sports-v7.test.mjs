@@ -5,6 +5,7 @@ import {buildArena} from '../src/arena.mjs';
 import {skyStairWalk,trackLap,SKY,SKY_ARRIVAL,skySteps,skyPath,skyMetrics,skySurfaces} from '../src/sports-plan.mjs';
 import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
 import {clipCore} from '../src/arena-vertical.mjs';
+import {radius} from '../src/motion.mjs';
 
 function build(lite){
  const scene=new T.Group(),present=new T.Group(),after=new T.Group(),colliders=[],surfaces=[];
@@ -82,6 +83,23 @@ for(const lite of [false,true]){
    assert(!m.place(p,{x:-23.94,z:12,id:SKY_ARRIVAL.id}));
    assert(!field.at(-23.94,12).some(r=>r.id.startsWith('arena.rim.')||r.id===SKY_ARRIVAL.id));
    assert(colliders.every(b=>Number.isFinite(b.minY)&&Number.isFinite(b.maxY)&&b.minY<b.maxY));
+ });
+ test('Sky Field '+label+': bottom landing stays flush and all flight rails block lateral overlap',()=>{
+   const flights=skySteps(),p={},first=flights[0],boundary=first.z-SKY.run/2;
+   assert(m.place(p,{x:first.x,z:boundary-.065,id:'arena.north.0'}));
+   close(p.y,SKY.base);
+   m.move(p,0,.15);
+   assert.equal(p.supportId,'arena.flight.1');
+   close(p.y,SKY.base+.085*first.slopeZ);
+   const clear=.788-.053/2-radius;
+   for(const r of flights)for(const side of [-1,1]){
+     assert(m.place(p,{x:r.x,z:r.z,id:r.id}));
+     assert(m.open(r.x+side*.34,p.y,r.z),'normal width: '+r.id);
+     assert(!m.open(r.x+side*(clear+.006),p.y,r.z),'solid rail: '+r.id);
+     m.move(p,side*.59,0);
+     assert(Math.abs(p.x-r.x)<=clear+1e-5,'crossed rail: '+r.id);
+     assert.equal(p.supportId,r.id);
+   }
  });
  test('Sky Field '+label+': all lanes both directions, grass crossing, solids and roof edge',()=>{
    const p={};let laps=0;

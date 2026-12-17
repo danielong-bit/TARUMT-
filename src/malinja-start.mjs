@@ -8,11 +8,12 @@ export const TUMBUHAN_LINK=Object.freeze([[-157.08,143.14],[-159.58,156.15],[-15
 // Sightline can be on the roadway, but this takes the sidewalk, not the bus lane.
 export const MALINJA_WALK=Object.freeze([[-154.3,166.25],[-146.77,162.32],[-126.71,153.5],[-113.7,147.6],[-106.96,142.38],[-98.4,137.48],[-94.39,136.21]]);
 export const MALINJA_ROUTE=Object.freeze([[MALINJA_START.x,MALINJA_START.z],...MALINJA_WALK,[-92.6,134.24]]);
+const ASPHALT_OFFSET=.077,ROAD_GROUP='Malinja approach · terrain-following roads';
 
 // A short local mesh uses the same terrain sampler, but doesn't grow or
 // invalidate the existing campus-wide mesh/index budgets.
 export function installMalinjaRoad(T,a,root,grade){
- const g=new T.Group();g.name='Malinja approach · terrain-following roads';root.add(g);
+ const g=new T.Group();g.name=ROAD_GROUP;root.add(g);
  const writer=roadWriter(T,{scene:g,lite:a.lite},{cell:64});
  const tumbuhan=makeCurve({points:TUMBUHAN_LINK,width:8.6,round:2.7});
  const malinja=makeCurve({points:MALINJA_ROAD,width:9.1,round:2.7});
@@ -44,7 +45,7 @@ export function installMalinjaRoad(T,a,root,grade){
   }
  };
  road(tumbuhan,.068,0x6d6d6a);
- road(malinja,.077,0x71736f);
+ road(malinja,ASPHALT_OFFSET,0x71736f);
  road(makeCurve({points:MALINJA_WALK,width:1.86,round:.85}),.114,0xa1a094,true);
  // Staggered terracotta and taupe, not a square checkerboard. Mortar and
  // faces track the same terrain as the neighboring walkway.
@@ -64,6 +65,39 @@ export function installMalinjaRoad(T,a,root,grade){
 export function installMalinjaStart(T,a,grade){
  const root=new T.Group();root.name='Jalan Tumbuhan × Jalan Malinja / reference scene';a.scene.add(root);
  installMalinjaRoad(T,a,root,grade);
+ const asphalt=root.getObjectByName(ROAD_GROUP);
+ asphalt.updateWorldMatrix(true,true);
+ const tireRay=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,3);
+ const tirePos=new T.Vector3(),tireBox=new T.Box3(),tireUp=new T.Vector3(0,1,0);
+ const tireNormal=new T.Vector3(),tireTilt=new T.Quaternion();
+ function pavement(x,z){
+  const y=grade(x,z);tireRay.ray.origin.set(x,y+2,z);
+  return tireRay.intersectObject(asphalt,true)
+   .find(hit=>Math.abs(hit.point.y-y-ASPHALT_OFFSET)<.006)?.point.y;
+ }
+ function seatOnRoad(car,wheels,bearing){
+  const {x,y,z}=car.position,c=Math.cos(bearing),s=Math.sin(bearing);
+  const ax=Math.abs(wheels[0].position.x),az=Math.abs(wheels[0].position.z);
+  let h=0,dx=0,dz=0;
+  // Use the rendered road under both axles, never a level fit through the
+  // car centre. The authored position, yaw and collision stay unchanged.
+  for(const {position:{x:u,z:v}} of wheels){
+   const top=pavement(x+c*u+s*v,z-s*u+c*v);
+   if(!Number.isFinite(top))return;
+   h+=top/4;dx+=Math.sign(u)*top/(4*ax);dz+=Math.sign(v)*top/(4*az);
+  }
+  car.quaternion.setFromAxisAngle(tireUp,bearing)
+   .multiply(tireTilt.setFromUnitVectors(tireUp,tireNormal.set(-dx,1,-dz).normalize()));
+  car.position.y=h;car.updateMatrixWorld(true);
+  let adjust=0;
+  for(const wheel of wheels){
+   wheel.getWorldPosition(tirePos);
+   const top=pavement(tirePos.x,tirePos.z);
+   if(!Number.isFinite(top)){car.rotation.set(0,bearing,0);car.position.y=y;return;}
+   adjust+=(tireBox.setFromObject(wheel,true).min.y-top)/4;
+  }
+  car.position.y-=adjust;
+ }
  const boxGeo=new T.BoxGeometry(1,1,1),leafGeo=new T.IcosahedronGeometry(1,a.lite?1:2);
  const cache=new Map();
  const box=(x,y,z,w,h,d,c,r=0)=>add(boxGeo,x,y,z,w,h,d,c,r);
@@ -134,16 +168,21 @@ export function installMalinjaStart(T,a,grade){
   for(let k=0;k<3;k++)box(x,y+.19+k*.285,z-.265,1.62,.022,.043,'#4e574e',.328);
   a.block(x,z,1.82,.52,.328);
  }
+ const houseWidth=4.13,houseDepth=5.5,houseYaw=.328;
  for(let j=0;j<8;j++){
   const x=-136.5+j*4.13,z=180.1-j*1.522,y=grade(x,z);
-  box(x,y+1.87,z,4.13,3.74,5.5,j%2?'#dccbb2':'#ded8c1',.328);
+  box(x,y+1.87,z,houseWidth,3.74,houseDepth,j%2?'#dccbb2':'#ded8c1',houseYaw);
+  // Closed scenery houses have no doors; keep their solid wall footprints
+  // in the same frame as the mesh without extending to the verge or roofs.
+  a.block(x,z,houseWidth,houseDepth,houseYaw);
   // Roof pitch silhouette is built with shaped triangular endcaps/sloped planes.
   const roof=new T.Mesh(new T.ConeGeometry(2.5,1.38,4),new T.MeshStandardMaterial({color:j%2?0x855046:0x935d4d,roughness:.86}));
-  roof.rotation.y=.328+Math.PI/4;roof.scale.set(1.437,1,1.745);roof.position.set(x,y+4.34,z);roof.castShadow=!a.lite;root.add(roof);
-  for(const i of [-1.03,.93])box(x+i,y+2.61,z-2.62-i*.32,.83,.97,.085,'#384a4c',.328);
+  roof.rotation.y=houseYaw+Math.PI/4;roof.scale.set(1.437,1,1.745);roof.position.set(x,y+4.34,z);roof.castShadow=!a.lite;root.add(roof);
+  for(const i of [-1.03,.93])box(x+i,y+2.61,z-2.62-i*.32,.83,.97,.085,'#384a4c',houseYaw);
  }
  function vehicle(x,z,w,h,l,bearing,isBus=false,paint='#b4bbb9'){
   const v=new T.Group(),y=grade(x,z);v.position.set(x,y+.012,z);v.rotation.y=bearing;
+  const wheels=[];
   const m=(s)=>new T.MeshStandardMaterial({color:s,roughness:s==='#263d43'?.32:.58});
   const P=(dx,b,c,ww,hh,ll,color)=>{const o=new T.Mesh(boxGeo,m(color));o.position.set(dx,b,c);o.scale.set(ww,hh,ll);o.castShadow=!a.lite;o.receiveShadow=true;v.add(o);};
   const body=isBus?'#b5496d':paint;
@@ -158,7 +197,7 @@ export function installMalinjaStart(T,a,grade){
   P(0,h*.906,isBus?0:-.13,w*.94,h*.088,isBus?l*.95:l*.65,body);
   for(const s of [-1,1]){
    for(const z of [-l*.29,l*.29]){
-    const o=new T.Mesh(new T.CylinderGeometry(h*.156,h*.156,.19,10),m('#292d2b'));o.rotation.z=Math.PI/2;o.position.set(s*w*.495,h*.155,z);v.add(o);
+    const o=new T.Mesh(new T.CylinderGeometry(h*.156,h*.156,.19,10),m('#292d2b'));o.rotation.z=Math.PI/2;o.position.set(s*w*.495,h*.155,z);v.add(o);wheels.push(o);
     if(!a.lite){
      const hub=new T.Mesh(new T.CylinderGeometry(h*.099,h*.099,.021,10),m('#92999b'));
      hub.rotation.z=Math.PI/2;hub.position.set(s*(w*.495+.098),h*.155,z);v.add(hub);
@@ -170,7 +209,7 @@ export function installMalinjaStart(T,a,grade){
    if(isBus)for(const i of [-2,-1,0,1,2])P(s*w*.453,h*.722,i*l*.159,.026,h*.34,.043,'#ba597b');
   }
   P(0,h*.32,l*.501,w*.9,.16,.036,'#414444');
-  root.add(v);a.block(x,z,w,l,bearing);
+  seatOnRoad(v,wheels,bearing);root.add(v);a.block(x,z,w,l,bearing);
  }
  vehicle(-133.4,166.84,1.63,2.33,5.82,-1.21,true);
  vehicle(-141.76,169.55,1.42,1.10,2.79,-1.26);

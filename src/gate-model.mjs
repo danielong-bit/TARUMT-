@@ -11,12 +11,31 @@ export async function loadCampusGate(inlineAsset){
  if(!inlineAsset.startsWith('data:'))throw Error('Gate model must be embedded in the offline build');
  return parseGate(await (await fetch(inlineAsset)).arrayBuffer());
 }
+// Paint the existing guard-island riser, not the top or any travel lane.
+// Colour per triangle keeps a hard boundary without extra objects/draws.
+function stripeIsland(n){
+ const geo=n.geometry.toNonIndexed(),p=geo.attributes.position,normal=geo.attributes.normal;
+ const base=n.material.color.clone(),light=new T.Color('#d6d3c7'),dark=new T.Color('#343938');
+ const rgb=new Float32Array(p.count*3);
+ for(let i=0;i<p.count;i+=3){
+  let c=base;
+  if(Math.abs(normal.getY(i))<.08){
+   const x=p.getX(i)+p.getX(i+1)+p.getX(i+2),z=p.getZ(i)+p.getZ(i+1)+p.getZ(i+2);
+   const angle=(Math.atan2(z/3.18,x/2.71)+2*Math.PI)%(2*Math.PI);
+   c=(Math.floor(angle*12/Math.PI)%2)?dark:light;
+  }
+  for(let j=i;j<i+3;j++)c.toArray(rgb,j*3);
+ }
+ geo.setAttribute('color',new T.BufferAttribute(rgb,3));n.geometry=geo;
+ n.material.color.setHex(0xffffff);n.material.vertexColors=true;
+}
 export function gatePlacement(gate,gx,gz,lite=false,mark=null){
  const root=gate.clone(true);
  root.position.set(gx,0,gz);
  root.traverse(n=>{
   if(!n.isMesh)return;
   n.material=n.material.clone();const m=n.material;
+  if(n.name==='Gate1__Cast_concrete'&&n.geometry.index&&n.geometry.attributes.normal)stripeIsland(n);
   const glass=/teal laminated/i.test(m.name);
   if(glass){
    m.transmission=0;m.transparent=true;m.opacity=lite?.62:.55;m.depthWrite=false;

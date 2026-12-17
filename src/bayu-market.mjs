@@ -350,6 +350,39 @@ export function marketStreet(T,ctx){
     rod(x+side*.291,.784,z,.078,.478,3.45,0x936a51);
     api.block(x,z,.74,3.49);shade(x,z,1.52,4.76);
   }
+  // University photo defines the bank type and colors, not its exact bay.
+  // Fit one representative set against the existing solid west wall.
+  const recycleX=-5.86,recycleZ=18.10,binStep=.412;
+  const waste=[
+    ['TRASH','SAMPAH',0x3e4140],['PAPER','KERTAS',0x3184b7],
+    ['PLASTIC','PLASTIK',0xd88842],['ALUMINIUM','TIN',0xceb350]
+  ];
+  const wasteLabel=material('Bayu · recycling bank plates',0xffffff,768,192,(g,w,h)=>{
+    const size=w/4;
+    for(const [i,[en,ms,c]] of waste.entries()){
+      const x=size*(i+.5);
+      g.fillStyle=hex(c);g.fillRect(i*size,0,size,h);
+      g.fillStyle=i===3?'#242722':'#f9f5e9';g.textAlign='center';g.textBaseline='middle';
+      g.font='bold 30px Arial';g.fillText(en,x,73,size-16);
+      g.font='bold 23px Arial';g.fillText(ms,x,118,size-17);
+    }
+  });
+  wasteLabel.userData.bayuTrim=true;
+  for(const [i,[,,c]] of waste.entries()){
+    const z=recycleZ+(1.5-i)*binStep;
+    rod(recycleX,.394,z,.459,.700,.397,c);
+    rod(recycleX,.063,z,.426,.036,.361,0x404544);
+    rod(recycleX-.017,.753,z,.429,.019,.304,0x2c302e);
+    for(const edge of [-1,1]){
+      // Four strips form a real aperture instead of a painted rectangle.
+      B(recycleX,.805,z+edge*.169,.433,.035,.061,0xb9bebc,0,-.15,0,root,trim);
+      B(recycleX+edge*.164,.805-edge*.0247,z,.104,.035,.282,0xc3c9c6,0,-.15,0,root,trim);
+    }
+    const x=recycleX+.231,u0=i*.25+.008,u1=(i+1)*.25-.008;
+    quad(wasteLabel,[x,.402,z+.159],[x,.402,z-.159],[x,.643,z-.159],[x,.643,z+.159],u0,u1,.03,.97,root);
+  }
+  api.block(recycleX,recycleZ,.462,1.640,0,{minY:.04,maxY:.85});
+  info.recycling={x:recycleX,z:recycleZ,w:.462,d:1.640,count:waste.length};
   current.flush();late.flush();
   bayuPlanting(T,ctx);
   return {update(blend){label.emissiveIntensity=.115*(1-blend)}};

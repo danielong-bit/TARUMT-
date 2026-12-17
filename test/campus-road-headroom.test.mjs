@@ -15,9 +15,9 @@ function streets(){
  function box(x,y,z,w,h,d,material,yaw=0){
   const q=new T.Mesh(g,material);q.position.set(x,y,z);q.rotation.y=yaw;q.scale.set(w,h,d);scene.add(q);return q;
  }
- function sign(text,x,y,z,w,h,{yaw=0}={}){
+ function sign(text,x,y,z,w,h,{yaw=0,subtitle}={}){
   const q=new T.Mesh(new T.PlaneGeometry(),m);q.position.set(x,y,z);q.rotation.y=yaw;
-  q.scale.set(w,h,1);q.name=text;notes.push(q);scene.add(q);return q;
+  q.scale.set(w,h,1);q.name=text;q.userData.subtitle=subtitle;notes.push(q);scene.add(q);return q;
  }
  const api={scene,present,after,mat:()=>m,sign,box,block:(x,z,w,d,yaw=0)=>walls.push({x,z,w,d,yaw})};
  buildMelati(T,api);
@@ -65,7 +65,7 @@ test('Melati: a standing/crouched player passes beneath both correctly suspended
  t.diagnostic(steps+' eye-height samples; eye-to-panel minimum '+least.toFixed(3)+'m, measured panel-to-roof clearance '+nearestCeiling.toFixed(3)+'m');
 });
 test('numbered secondary markers are readable from both sides, off travel lanes and hard shoulders',()=>{
- const {notes,routes}=streets();
+ const {notes,routes}=streets(),expected={2:'CITC',4:'CECE',5:'HOSTEL',7:'EAST CAMPUS'};
  for(const n of [2,4,5,6,7]){
   const markers=BOUNDARY_MARKERS.filter(q=>q[0]===n),signs=notes.filter(q=>q.name==='GATE '+n);
   assert(markers.length>0);assert.equal(signs.length,markers.length*2,'gate '+n);
@@ -73,6 +73,7 @@ test('numbered secondary markers are readable from both sides, off travel lanes 
    for(const q of routes.lines)assert(q.nearest([x,z]).distance>q.half+q.shoulder+radius,'gate '+n+' on '+q.id);
    const pair=signs.filter(q=>Math.hypot(q.position.x-x,q.position.z-z)<.4);
    assert.equal(pair.length,2);assert(Math.cos(pair[0].rotation.y-pair[1].rotation.y)<-.999);
+   assert(pair.every(side=>side.userData.subtitle===expected[n]));
   }
  }
 });

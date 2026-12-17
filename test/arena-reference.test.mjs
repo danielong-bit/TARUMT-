@@ -38,3 +38,20 @@ test('Street-facing signs and glass awning are generated, with no street-level s
  arena.userData.updateLighting(0,0,{x:0,y:0,z:0});assert(!stand.visible);
  arena.userData.updateLighting(0,0,{x:10,y:SKY.roof,z:28});assert(stand.visible);
 });
+test('Arena exterior keeps the same fixtures, with Present canopy warmth and subdued plinth',()=>{
+ let lenses=null,plinth=null;
+ arena.traverse(o=>{
+  if(o.material?.name?.endsWith('/ drop-off canopy lens'))lenses=o;
+  if(o.material?.name==='Arena / entrance foreground kerb')plinth=o;
+ });
+ assert(lenses?.isInstancedMesh);
+ assert.equal(lenses.count,3);
+ assert(plinth?.isInstancedMesh);
+ assert.equal(plinth.count,1);
+ arena.userData.updateLighting(0);assert.equal(lenses.material.emissiveIntensity,.42);
+ assert.equal(plinth.material.color.getHex(),0x938f80);
+ arena.userData.updateLighting(.5);assert.equal(lenses.material.emissiveIntensity,.21);
+ arena.userData.updateLighting(1);assert.equal(lenses.material.emissiveIntensity,0);
+ assert.equal(plinth.material.color.getHex(),0xd7d6cf);
+ arena.userData.updateLighting(0);
+});

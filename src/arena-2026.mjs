@@ -123,7 +123,12 @@ export function portico(T,k){
  for(let j=0;j<5;j++)obj(0,3.486-j*.056,-1.3+j*1.38,10.97,.074,.082,steel);
  obj(0,3.216,4.27,11.09,.193,.15,ink);
  obj(0,3.21,-1.19,10.99,.37,.29,0xc56231);
- for(const u of [-3.69,0,3.69])obj(u,3.13,.85,2.06,.044,.098,0xffefd2);
+ // Give only the three existing canopy lenses a warm material. No extra
+ // fixtures, scene lighting, or draw lights, and no emission in 2126.
+ const lens=f.finish('drop-off canopy lens',{emissive:0xffc98b,emissiveIntensity:.42});
+ lens.userData.sportShadow=true;
+ for(const u of [-3.69,0,3.69])box(...pt(u,3.13,.85),2.06,.044,.098,0xffefd2,a,0,0,lens);
+ root.userData.updatePorticoLenses=blend=>{lens.emissiveIntensity=.42*(1-blend);};
  // Graded approach, brick border, painted parking bays & two-way traffic.
  const paving=material('drop-off paving',0xb9b5a9,256,256,(g,w,h)=>{
    g.fillStyle='#b4afa1';g.fillRect(0,0,w,h);
@@ -137,27 +142,47 @@ export function portico(T,k){
  });
  const paint=material('parking enamel',0xe4e2d4),kerb=material('black kerb',0x24272a),edging=material('brick edge',0xbd6746);
  for(const m of [paint,kerb,paving,edging,glass])m.userData.bayuTrim=true;
- function patch(m,u,v,w,d,depth=.068,n=Math.max(1,Math.ceil(w/1.35)),b=Math.max(1,Math.ceil(d/1.35))){
+ const local=(u,v)=>{const [x,,z]=pt(u,0,v);return [x,z];};
+ const world=(x,z)=>[x,z];
+ // Keep the inner lane straight in plan. u is measured along the portico;
+ // z remains on the existing service approach, not the uphill court bank.
+ const drive=(u,z)=>[cx+(u+sin(a)*(z-cz))/cos(a),z];
+ function patch(m,u,v,w,d,depth=.068,frame=local){
+   const spacing=frame===drive?.32:frame===world?.38:1.35;
+   const n=Math.ceil(w/spacing),b=Math.ceil(d/spacing);
    function q(i,j){
-     const [x,,z]=pt(u+w*(i/n-.5),0,v+d*(j/b-.5));
+     const [x,z]=frame(u+w*(i/n-.5),v+d*(j/b-.5));
      return [x,(apron?.delta(x,z)??0)+depth,z];
    }
-   for(let i=0;i<n;i++)for(let j=0;j<b;j++)quad(m,q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1),i*w/n/2,(i+1)*w/n/2,j*d/b/2,(j+1)*d/b/2);
+   function toe(A,B){
+     const foot=([x,y,z])=>[x,y-.24,z];
+     quad(m,A,B,foot(B),foot(A));
+   }
+   for(let i=0;i<n;i++)for(let j=0;j<b;j++){
+     const A=q(i,j),B=q(i+1,j),C=q(i+1,j+1),D=q(i,j+1);
+     quad(m,A,B,C,D,i*w/n/2,(i+1)*w/n/2,j*d/b/2,(j+1)*d/b/2);
+     if(m===road){
+       if(!i)toe(D,A);if(i===n-1)toe(B,C);
+       if(!j)toe(A,B);if(j===b-1)toe(C,D);
+     }
+   }
  }
- patch(paving,-1,3.67,11.5,6.36);
- patch(edging,-6.61,4.27,.25,5.22,.076);
- patch(road,-1,9.3,11.5,5.05,.071);
- patch(road,8.65,8.11,7.8,16.91,.071);
- for(let j=0;j<5;j++)patch(paint,-6.31+j*2.58,9.3,.095,4.6,.087);
- patch(paint,-1.15,7.01,10.42,.119,.087);
- for(let j=0;j<8;j++)patch(paint,8.62,1.05+j*2,.092,1.1,.083);
- for(let j=0;j<21;j++)patch(j%2?kerb:paint,12.38,.1+j*.793,.26,.789,.098);
- patch(paint,8.67,15.93,7.37,.132,.09);
- for(let j=0;j<4;j++)patch(paint,8.67,1.1+j*.75,7.29,.355,.085);
- for(const u of [6.7,10.56]){
-   const d=u<8?-1:1;
-   patch(paint,u,12.67,.195,2.13,.088);
-   for(let j=0;j<9;j++)patch(paint,u,12.67+d*(.48+j*.101),1.22-.132*j,.114,.09);
+ // The old 16.565 tail leaked onto Jalan Malinja. Keep the four bays
+ // behind the KL162 walk and the Wangsa stop. No new public driveway.
+ patch(paving,-1,1.96,11.5,2.94);
+ patch(edging,-6.61,2.47,.25,1.72,.076);
+ patch(road,-1,5.31,11.5,3.92,.071);
+ for(let j=0;j<5;j++)patch(paint,-6.31+j*2.58,5.31,.095,3.48,.087);
+ patch(paint,-1.15,3.57,10.42,.119,.087);
+ // Support the crossing on the same graded ribbon as the arrows. Its
+ // near edge now follows the inner roadway instead of climbing the bank.
+ patch(road,8.265,34.13,7.03,3.98,.083,drive);
+ for(let j=0;j<11;j++)patch(j%2?kerb:paint,21.63+j*.759,32.26,.756,.185,.103,world);
+ for(let j=0;j<4;j++)patch(paint,23.92+j*.39,34.11,.18,3.16,.098,world);
+ for(let j=0;j<3;j++)patch(paint,26.13+j*1.44,34.13,.78,.075,.098,world);
+ for(const [x,z,d] of [[25.70,34.99,1],[28.77,32.70,-1]]){
+   patch(paint,x,z,1.32,.16,.10,world);
+   for(let j=0;j<9;j++)patch(paint,x+d*(.30+j*.063),z,.073,.62-.07*j,.102,world);
  }
  f.end();root.userData.entranceDetail=f.root;
  // North facade slats follow the curve. The ink follows a second curved skin.

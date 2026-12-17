@@ -3,6 +3,10 @@
 export function buildArenaMark(T,host,x,y,z,yaw){
  const g=new T.Group();g.name='Arena / freestanding entrance letters';g.position.set(x,y,z);g.rotation.y=yaw;host.add(g);
  const red=new T.MeshStandardMaterial({color:0xed381c,roughness:.38,metalness:.18});
+ const orange=red.clone();orange.name='Arena / orange entrance letters';
+ const presentOrange=new T.Color(0xef7019),afterRed=red.color.clone();
+ orange.color.copy(presentOrange);
+ g.userData.updateFinish=blend=>orange.color.copy(presentOrange).lerp(afterRed,blend);
  const blue=new T.MeshStandardMaterial({color:0x1371b4,roughness:.4,metalness:.18});
  const steel=new T.MeshStandardMaterial({color:0x505451,roughness:.57,metalness:.45});
  function part(geo,m,X,Y,Z){
@@ -34,7 +38,7 @@ export function buildArenaMark(T,host,x,y,z,yaw){
  box(0,.84,-.06,8.72,.09,.29,steel);
  for(const [i,k] of [...'arena'].entries()){
   const x=[-3.42,-1.86,-.33,1.49,3.36][i];
-  part(letter(k),red,x,1.78,-.11);
+  part(letter(k),orange,x,1.78,-.11);
   box(x,.79,-.08,.092,.44,.092,steel);
  }
  // Upper cap lettering in a single vector outline per character.

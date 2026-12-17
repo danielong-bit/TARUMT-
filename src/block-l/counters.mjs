@@ -92,14 +92,21 @@ export function counters(k){
   k.set('salon');
   k.solid(-59.63,-11.76,2.72,9.75);
   k.box(-60.25,1.504,-11.695,1.156,3.023,9.938,0xc2b8a5,'coat');
-  // Paired return points at the end of the food windows, out of the traffic.
-  for(const [x,z]of [[-57.74,-5.57],[-53.75,7.601]]){
+  // The first return sits beside, not inside, the service wall's end.
+  // Preserve a clear west aisle between the station and seating.
+  for(const [x,z]of [[-56.04,-5.57],[-53.75,7.601]]){
     k.box(x,.459,z,1.106,.919,.564,0x69756d,'metal');
     k.box(x,1.198,z-.185,1.07,.823,.072,0x9a9e90,'metal');
     k.box(x,.95,z,1.161,.061,.617,0xbab7a8,'metal');
     k.box(x,.99,z,.71,.027,.348,0x222929);
     k.artFace('sorting',x,1.337,z-.137,.457,.408,0,'poster');
     k.solid(x,z,1.162,.618);
+    // Use the existing footprint: no new object in the collection aisle.
+    k.set('present');
+    for(let i=0;i<3;i++)k.piece('round',x-.13,1.0125+i*.019,z,.54,.018,.31,0x876858,'poly');
+    k.set('after');
+    k.piece('round',x+.083,1.0175,z,.46,.028,.27,0x65594e,'poly',.125);
+    k.set('salon');
   }
 }
 const iron=0x666968;
@@ -220,6 +227,17 @@ export function foyer(k){
   };
   k.set('present');display('screen');
   k.set('after');display('poster',0x292934);
+  // Two dim fractures on the existing screen planes; nothing freestanding.
+  function fissure(origin,scale,project){
+    for(const chain of [[[0,0],[.28,-.17],[.51,-.12],[.77,-.38],[.90,-.65]],
+      [[.28,-.17],[.37,-.39],[.25,-.62]],[[0,0],[-.31,.13],[-.53,.09],[-.83,.25]],
+      [[.51,-.12],[.52,.17],[.75,.39]]]){
+      const points=chain.map(([u,y])=>project(origin[0]+u*scale,origin[1]+y*scale));
+      for(let i=1;i<points.length;i++)k.bar(points[i-1],points[i],.009,0x808183,'metal',.006);
+    }
+  }
+  fissure([c+.46,fCenter-.04],1.25,(x,y)=>[x,y,z0+.075]);
+  fissure([(z0+z2)/2-.48,fCenter+.055],.88,(z,y)=>[x0+.022,y,z]);
   k.set('detail');
   // Small objects in the entrance reference: one extinguisher, delivery crate,
   // yellow caution sign, a cup stack. Keep them against the glazed edge.

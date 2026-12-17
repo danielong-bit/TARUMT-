@@ -72,7 +72,7 @@ const circulation={id:'SC-loop',points:[
 const circulationLow={id:'SC-under',points:[
  [0,.746],[-19.210,.746],[-19.21,-.815],[-22.97,-.815],
  [-22.97,6.98],[-19.21,6.98],[-19.21,.746]
-].map(p=>sc(...p))};
+].map(p=>sc(...p)),idStart:'east-sc-floor'};
 const gallery={id:'SC-gallery',points:[[-19.21,4.226],[17.04,4.226]].map(p=>sc(...p)),idStart:sid('bridge')};
 const old=routes.filter(r=>r.zoneID==='east-sc');
 
@@ -126,11 +126,15 @@ test('SC: door, central and window aisles, café, gallery + underpass; no head c
   sim.scene.add(makeCampusGround(T,campusProfile,{step:sim.lite?5:3.5,refineRects:groundGradeRefinements}));
   const check=eastMeshProbe(sim.scene);
   let hits=0,base=0,err=0;
+  const [cx,cz]=sc(0,0);
   for(const r of [route(),route(-.169),route(.169),circulation,circulationLow,gallery,...old]){
    const poses=walk(sim,r,.065);
    for(const p of poses){
-    if(r===circulationLow||old.includes(r))
-     assert.equal(p.supportId,'ground');
+    if(r===circulationLow||old.includes(r)){
+     const onSlab=Math.abs(p.x-cx)<=18.04+.00001&&Math.abs(p.z-cz)<=5.495+.00001;
+     assert.equal(p.supportId,onSlab?'east-sc-floor':'ground');
+     if(onSlab)near(p.y,campusProfile(cx,cz)+.099);
+    }
     const visible=check.at(p.x,p.z);hits++;
     const head=visible.find(v=>v.y>p.y+.199&&v.y<p.y+1.762);
     assert.ok(!head,r.id+' head clip : '+JSON.stringify({p,head}));
@@ -143,7 +147,7 @@ test('SC: door, central and window aisles, café, gallery + underpass; no head c
     }else {base=Math.max(base,e);assert.ok(e<.124,r.id+' ground miss '+e);}
    }
   }
-  t.diagnostic(hits+' visual checks; biggest contact error upstairs '+err.toFixed(4)+' m, ground '+base.toFixed(4)+' m');
+  t.diagnostic(hits+' visual checks; biggest slab/support contact error '+err.toFixed(4)+' m, ground '+base.toFixed(4)+' m');
  }
 });
 test('SC: ordinary lower-level movement remains possible below the returning flight; no stair shortcuts or clipping through the desks',()=>{

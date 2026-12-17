@@ -42,6 +42,14 @@ for(const lite of [true,false])test('Aftermath Gate 1: the readable plate is bol
  const {present,after,colliders}=assemble(lite),plate=after.getObjectByName('GATE 1'),clamps=[];
  after.traverse(o=>{if(o.name===mountName)clamps.push(o);});
  assert(present.getObjectByName('Gate 1 / Blender model'));
+ const tips=present.getObjectByName('Gate 1 / stowed leaf tips'),tip=new T.Matrix4(),tipPoint=new T.Vector3();
+ assert.equal(tips?.count,24);
+ assert.equal(after.getObjectByName('Gate 1 / stowed leaf tips'),undefined);
+ for(let i=0;i<24;i++){
+  tips.getMatrixAt(i,tip);tipPoint.setFromMatrixPosition(tip);
+  eq(Math.abs(tipPoint.x),7.40+.39*(i%12));
+  eq(tipPoint.y,1.27);eq(tipPoint.z,1.72);
+ }
  assert.equal(present.getObjectByName('GATE 1'),undefined);
  assert(plate?.isMesh);assert.equal(clamps.length,2);
  const [px,pz]=local(-8.71,1.699),center=point(plate);

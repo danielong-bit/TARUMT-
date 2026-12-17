@@ -157,7 +157,15 @@ export function buildWorld(T,a){
  }
  bus(-81.66,91.4);bus(43.23751,43.58332,1.5465453);
  // Ordinary campus drives are visually smaller than the roadside shuttle.
- campusCompact(T,a,-28.55,32,-.06);campusCompact(T,a,-13.46,46.5,.055);
+ if(a.highRelief){
+  // Fit the two decorative parked cars, not the road. At the original
+  // farther slot one tire straddled the raised kerb while three floated.
+  // This small shift clears the kerb; then fit the rigid body to that asphalt.
+  campusCompact(T,a,-28.7504,32.132,-.06,{lift:-.079174,roadPose:{pitch:.028676,roll:-.006027}});
+  campusCompact(T,a,-13.46,46.5,.055,{lift:-.024});
+ }else{
+  campusCompact(T,a,-28.55,32,-.06);campusCompact(T,a,-13.46,46.5,.055);
+ }
  // Elevated railway, a horizon landmark, not a walkable track.
  const track=new T.Group();track.rotation.y=.74;track.position.set(-288,0,-81);scene.add(track);
  const tb=(x,y,z,w,h,d,m)=>track.add(box(x,y,z,w,h,d,m));

@@ -45,9 +45,13 @@ function table(k,left,right,z,color,n=2){
   }
   k.counts.tables++;
 }
-function run(k,z,spans,color){
+function run(k,z,spans,color,tabletops){
   for(const [a,b,n=1,chairs=2]of spans){
-    for(let i=0;i<n;i++)table(k,a+(b-a)*i/n,a+(b-a)*(i+1)/n,z,color,chairs);
+    for(let i=0;i<n;i++){
+      const left=a+(b-a)*i/n,right=a+(b-a)*(i+1)/n;
+      table(k,left,right,z,color,chairs);
+      tabletops.push({left,right,z});
+    }
     const x=(a+b)/2;
     k.solid(x,z,b-a+.015,1.606);
     k.contact(x,z,b-a+.62,2.15);
@@ -59,6 +63,7 @@ export function dining(k){
   // Newer seating: cooler and less saturated than the historical orange/yellow
   // runs. Human-scale spaces, not a one-table-fits-the-entire-aisle prism.
   const rows=[-16.84,-14.60,-12.36,-10.12,-7.66,-5.44,-3.20,-.96,1.28,3.52,9.29,11.55,13.81,16.07];
+  const tabletops=[];
   for(const [i,z]of rows.entries()){
     const spans=[];
     if(i<4)spans.push([-56.70,-53.65,2]);
@@ -70,7 +75,7 @@ export function dining(k){
     if(!k.a.highRelief||i!==5)spans.push([-53.15,-50.70,2]);
     if(i<3)spans.push([-48.82,-46.99,1,3]);
     if(i>=4&&i<10&&(!k.a.highRelief||i>8))spans.push([-48.82,-46.42,2]);
-    run(k,z,spans,laminates[(i*3+2)%laminates.length]);
+    run(k,z,spans,laminates[(i*3+2)%laminates.length],tabletops);
   }
   // Serve the public room in two banks with a longitudinal aisle. Behind this
   // line is the cross passage, not another chair row.
@@ -109,8 +114,11 @@ export function dining(k){
     k.set('present');box(-50.0,3.069,z,1.25,.044,.10,0xffefe4,'lamp');
   }
   // A few in-use places for scale, not hundreds of identical props.
-  for(const [i,[x,z]]of [[-55.85,-14.6],[-51.66,-12.36],[-51.65,-7.66],[-47.17,-5.44],[-52.65,-3.20],[-51.42,1.28],[-47.83,3.52],[-51.36,11.55],[-52.65,16.07]].entries()){
-    const ang=.025+.044*i;
+  for(const [i,[hint,z]]of [[-55.85,-14.6],[-51.66,-12.36],[-51.65,-7.66],[-53.91,-5.44],[-52.65,-3.20],[-51.42,1.28],[-47.83,3.52],[-51.36,11.55],[-52.65,16.07]].entries()){
+    // A removed table must not leave a floating meal in the accessible aisle.
+    const top=tabletops.find(t=>t.z===z&&hint>=t.left&&hint<=t.right&&t.right-t.left>=.68);
+    if(!top)continue;
+    const x=Math.max(top.left+.26,Math.min(top.right-.38,hint)),ang=.025+.044*i;
     k.set('present');
     piece('round',x,.794,z,.461,.031,.305,i%2?0xa74428:0x778a70,'poly',ang);
     piece('drum',x-.025,.823,z,.225,.032,.225,0xe5e4d9,'poly');
