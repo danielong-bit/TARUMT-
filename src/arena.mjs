@@ -1,3 +1,4 @@
+import {makeNightMask,nightSign} from './campus-night-signs.mjs';
 import {crown,portico} from './arena-2026.mjs';
 import {buildArenaMark} from './arena-mark.mjs';
 import {bayuEdge, clearEnd, buildBayuWalk} from './bayu-walk.mjs';
@@ -285,20 +286,47 @@ export function buildArena(THREE, host) {
   portico(T,newKit);
   const sky=buildSkyField(T,api,root,{firedClay,concrete,path});
   root.userData.skyField=sky;
-  // Entrance-side trilingual column banner and orange typographic landmark.
-  const banner=material('entrance banner',0xf5f5ec,192,1536,(g,w,h)=>{
-    g.fillStyle='#f6f4e9';g.fillRect(0,0,w,h);
-    g.fillStyle='#1a497c';g.textAlign='center';g.textBaseline='middle';
-    g.font='bold 141px "Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif';
-    const name='拉曼理工大学';
-    for(let i=0;i<name.length;i++)g.fillText(name[i],w/2,159+207*i);
-    g.fillStyle='#1e4b78';g.fillRect(0,h-194,w,194);g.fillStyle='#f7f3e5';
-    g.font='bold 38px Arial';g.fillText('TAR UMT',w/2,h-98,w-13);
-  });
-  for(const idx of [13.5]) {
-    const [x,z,a]=path(idx,29.23);
-    panel(banner,x,H*.529,z,1.18,9.44,a);
+  // Reference: entrance bend in the supplied blue-hour photograph.
+  // Local fixtures only: the concrete, planting and sky retain their existing light.
+  const metal=material('night fixture housings',0x3a4144);
+  const cool=nightSign(material('cool corridor lenses',0xc5cdd0),2.4,{colour:'#d9edff'});
+  const warm=nightSign(material('warm lower recess lenses',0xa19068),1.28,{colour:'#ffcb73'});
+  for(const i of [6,10,14,18,22,27,30]){
+    const [x,z,a]=path(i,30.04);
+    const y=H+2.12;
+    B(x,y,z,.29,.14,.125,0xffffff,a,0,0,root,metal);
+    B(x+.083*sin(a),y-.063,z+.083*cos(a),.23,.041,.071,0xffffff,a,0,0,root,cool);
   }
+  for(const i of [5,7,9,11,13,15,17,19,21,23,25,27,29]){
+    const [x,z,a]=path(i+.30,27.9);
+    B(x,H-.632,z,.16,.080,.17,0xffffff,a,0,0,root,metal);
+    B(x,H-.685,z,.092,.027,.10,0xffffff,a,0,0,root,cool);
+  }
+  for(let row=1;row<5;row++)for(const i of [4,7,10,13,16,19,22,25,28]){
+    if((row+i)%5===0)continue;
+    const y=bottom+dy*row-.26;
+    const [x,z,a]=path(i+.65,24.80);
+    B(x,y,z,.10,.046,.13,0xffffff,a,0,0,root,cool);
+  }
+  for(const i of [6,8,10,12,14,16,18,20,22,24]){
+    const [x,z,a]=path(i+.42,23.95);
+    B(x,bottom-.354,z,.34,.035,.064,0xffffff,a,0,0,root,warm);
+  }
+  const letters=(g,w,colour)=>{
+    g.fillStyle=colour;g.textAlign='center';g.textBaseline='middle';
+    g.font='bold 141px "Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif';
+    for(const [i,char] of [...'拉曼理工大学'].entries())g.fillText(char,w/2,134+253*i);
+  };
+  const banner=material('ribbed entrance column sign',0x838b91,192,1536,(g,w,h)=>{
+    g.fillStyle='#7e8992';g.fillRect(0,0,w,h);
+    g.fillStyle='#53626c';for(let y=0;y<h;y+=15)g.fillRect(0,y,w,3);
+    g.fillStyle='#54616a';for(let i=1;i<6;i++)g.fillRect(1,253*i-4,w-2,5);
+    letters(g,w,'#154283');
+  });
+  const bannerInk=makeNightMask(T,192,1536,(g,w)=>letters(g,w,'#327eff'));
+  if(bannerInk)nightSign(banner,3.25,{mask:bannerInk});
+  const [sx,sz,sa]=path(13.5,29.23);
+  panel(banner,sx,H*.529,sz,1.18,9.44,sa);
   const angle=.246, xm=8.23, zm=43.39;
   const entry=apron?.delta(xm,zm)??0;
   // Street-side view 41968 and the 2026 Arena Maps photo put the small

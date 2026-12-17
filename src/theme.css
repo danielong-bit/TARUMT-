@@ -197,3 +197,107 @@ h1{font-size:clamp(2.6rem,14vh,4.2rem);margin:17px 0 12px}
 #gate-direction{position:fixed;z-index:2;left:50%;bottom:max(62px,calc(env(safe-area-inset-bottom) + 62px));transform:translateX(-50%);pointer-events:none;
  width:max-content;max-width:90vw;text-align:center;padding:.44rem .75rem;background:#172622e0;border:1px solid #edd5a66a;border-radius:22px;color:#fff2d4;font-size:.79rem}
 @media(pointer:coarse){#gate-direction{bottom:max(145px,calc(env(safe-area-inset-bottom) + 145px))}}
+
+#flight-status{position:fixed;left:50%;bottom:clamp(3.4rem,9vh,6.3rem);transform:translateX(-50%);z-index:5;pointer-events:none;max-width:calc(100vw - 2rem);padding:.52rem .9rem;border-radius:5px;background:rgba(9,18,24,.72);color:#f5f6ec;font:600 .78rem/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 .15rem .8rem #09121844}
+#flight-status[hidden]{display:none}
+#flight-pin{position:fixed;z-index:4;transform:translate(-50%,-100%);padding:.2rem .52rem .38rem;background:#102029dc;border-bottom:1px solid #efcb81;color:#fff3d9;font:600 .73rem/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#flight-pin[hidden]{display:none}
+
+#arena-tour-ui{position:fixed;z-index:6;bottom:1.6rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.8rem;padding:.4rem .62rem .4rem .86rem;color:#f8f4e6;background:#102029dc;border:1px solid #f2dfab38;border-radius:7px;white-space:nowrap;font:500 .8rem/1.2 system-ui,sans-serif}
+#arena-tour-ui[hidden]{display:none}
+#arena-tour-progress{width:clamp(3rem,14vw,10rem);height:.26rem;accent-color:#f1d695}
+#arena-tour-ui button{padding:.36rem .55rem;color:#f8f4e6;background:#65828725;border:1px solid #e4d9ba4d;border-radius:4px;cursor:pointer}
+
+/* Leave space for Sound on/off: 12px viewport inset, 24px button padding/border,
+   3.5rem label and .5rem gap. Keep the open panel inside the same corridor. */
+#tour-environment{--tour-tools-inset:calc(36px + 4rem);position:fixed;top:.8rem;right:var(--tour-tools-inset);z-index:8;color:#eee9da;font:500 .82rem/1.3 system-ui,sans-serif}
+#tour-environment[hidden]{display:none}
+#tour-environment summary{display:flex;align-items:center;gap:.55rem;background:#16262edd;border:1px solid #b9c7ca4f;border-radius:18px;padding:.51rem .8rem;cursor:pointer;list-style:none}
+#tour-environment summary::after{content:'⌄';margin-left:auto;font-size:.95em;color:#d8dbd2}
+#tour-environment[open] summary::after{content:'⌃'}
+#tour-env-panel{position:absolute;right:0;top:calc(100% + .6rem);width:min(20rem,calc(100vw - var(--tour-tools-inset) - .75rem));padding:.8rem 1rem;background:#101f28f0;border:1px solid #b9c7ca49;border-radius:14px;box-shadow:0 .7rem 2rem #08141853;backdrop-filter:blur(8px)}
+#tour-env-panel fieldset{margin:0 0 .72rem;padding:0;border:0;display:flex;flex-wrap:wrap;gap:.36rem}
+#tour-env-panel legend{padding:0;margin:0 0 .38rem;color:#c2c9c8;font-size:.73rem;letter-spacing:.045em}
+#tour-env-panel button{background:#c2d3dc18;color:inherit;border:1px solid transparent;border-radius:6px;padding:.43rem .51rem;cursor:pointer}
+#tour-env-panel button[aria-pressed=true]{background:#f6e6bf;color:#2c271b;border-color:#fff0c8}
+#tour-env-panel button:focus-visible,#tour-environment summary:focus-visible{outline:2px solid #e9c074;outline-offset:2px}
+.tour-env-foot{border-top:1px solid #9ab2bd32;padding-top:.48rem;display:flex;justify-content:space-between}
+
+/* The welcome lettering is real text over the live campus, not a raster title. */
+#entry .welcome-title{max-width:100%;font:900 clamp(2.35rem,min(9.5vw,16vh),7.15rem)/.84 Impact,"Arial Narrow","Arial Black",system-ui,sans-serif;letter-spacing:-.028em;word-spacing:.018em;color:#f1f0e7;text-shadow:0 .035em .09em #0a1723ad}
+#entry .welcome-top,#entry .welcome-name{display:block;white-space:nowrap}
+#entry .welcome-name{font-size:1.08em;margin-top:.055em;letter-spacing:.005em}
+#entry .welcome-tar{color:#f03b3c}
+#entry .welcome-umt{color:#2c9cd4}
+@media(max-height:470px){#entry .welcome-title{font-size:clamp(1.78rem,min(8.5vw,13vh),5rem);margin:.25em 0 .32em}}
+@media(max-width:420px) and (orientation:portrait){#entry .welcome-title{font-size:clamp(1.78rem,9.4vw,2.75rem)}}
+
+/* Tour mode replaces, rather than stacks with, the older walk HUD. */
+body.tour-airborne :is(#campus-guide,#mute,#help,#zone-caption,#world-caption,#flight-status,#gate-direction),
+body.tour-landed :is(#zone-caption,#gate-direction){display:none!important}
+#arena-tour-place{position:fixed;left:clamp(18px,3vw,46px);top:clamp(16px,3.2vh,39px);z-index:5;color:#fff5de;text-shadow:0 2px 8px #081315;pointer-events:none}
+#arena-tour-place b,#arena-tour-place small{display:block}
+#arena-tour-place b{font:800 clamp(1.05rem,2.3vw,2rem)/1 system-ui,sans-serif;letter-spacing:.05em}
+#arena-tour-place small{margin-top:.42rem;font:500 .7rem/1.3 system-ui,sans-serif;color:#e6e1d4}
+#arena-tour-place[hidden]{display:none}
+body.tour-airborne #tour-environment{right:clamp(18px,3vw,46px)}
+#arena-tour-ui{
+ position:fixed;left:clamp(16px,3vw,46px);right:clamp(16px,3vw,46px);
+ bottom:clamp(16px,3.1vh,37px);transform:none;
+ display:grid;grid-template-columns:auto minmax(115px,1fr) auto;align-items:end;gap:clamp(.72rem,2.8vw,2.45rem);
+ max-width:none;background:none;border:0;border-radius:0;padding:0;color:#fff3dc;
+ text-shadow:0 1px 4px #10191c;pointer-events:none;
+}
+#arena-tour-ui[hidden]{display:none}
+.tour-actions{display:flex;gap:.3rem;align-items:center;padding:.29rem;border-radius:99px;border:1px solid #e9e2d94f;background:#121c25e8;pointer-events:auto}
+#arena-tour-ui .tour-actions button{border:0;border-radius:99px;min-height:2rem;padding:.3rem .54rem;color:#f5f1e5;background:#ffffff12}
+#arena-tour-ui #arena-tour-pause{background:#f5dfab;color:#221e1a;font-weight:800;min-width:4.35rem}
+#arena-tour-ui .tour-actions button:focus-visible{outline:2px solid #f0cb79;outline-offset:2px}
+.tour-timeline{min-width:0;padding-bottom:.28rem}
+.tour-timeline b{display:block;font-size:.68rem;font-weight:600;letter-spacing:.045em;margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#faf0dc}
+.tour-timeline-row{display:grid;grid-template-columns:auto minmax(20px,1fr) auto;align-items:center;gap:.5rem;font:600 .68rem/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tour-progress-shell{position:relative;display:flex;align-items:center;height:.48rem}
+#arena-tour-progress{appearance:none;width:100%;height:.20rem;border:none;border-radius:4px;background:#d5d6d475}
+#arena-tour-progress::-webkit-progress-bar{background:#d5d6d475;border-radius:4px}
+#arena-tour-progress::-webkit-progress-value{background:#f5dfab;border-radius:4px}
+#arena-tour-progress::-moz-progress-bar{background:#f5dfab;border-radius:4px}
+#arena-tour-pointer{position:absolute;top:50%;left:0;width:.50rem;height:.50rem;border-radius:50%;transform:translate(-50%,-50%);background:#f8dfae;box-shadow:0 0 0 1px #2c251b50}
+.tour-telemetry{display:flex;gap:clamp(.58rem,1.45vw,1.35rem);align-items:end;padding-bottom:.20rem;font-variant-numeric:tabular-nums}
+.tour-telemetry span{min-width:3.65rem}
+.tour-telemetry small{display:block;color:#f1ede3;font-size:.64rem;margin-bottom:.13rem}
+.tour-telemetry .tour-value{font-size:clamp(.91rem,1.65vw,1.35rem);font-weight:660;letter-spacing:-.02em}
+.tour-telemetry em{font-size:.60rem;font-style:normal;color:#f1ede3}
+@media(max-width:700px){#arena-tour-ui{gap:.56rem;left:11px;right:11px}
+#arena-tour-ui .tour-actions button{padding:.25rem .38rem}
+#arena-tour-ui #arena-tour-pause{min-width:3.45rem}.tour-telemetry span{min-width:2.85rem}}
+#arena-tour-place small,.tour-telemetry small{position:static;letter-spacing:.05em}
+#entry :is(#flight-start,#manual-flight){min-height:44px;padding:.5rem .85rem;border:1px solid #bdc4af69;border-radius:999px;background:#1a2d27d9;color:#ede4d0;font-size:.83rem;text-align:left}
+#entry :is(#flight-start,#manual-flight):not([disabled]):hover{background:#3b5148}
+
+#arena-tour-pause::before{content:'';display:inline-block;width:7px;height:9px;margin-right:.37rem;border-left:2px solid currentColor;border-right:2px solid currentColor;vertical-align:-.02em}
+#arena-tour-pause[aria-pressed=true]::before{width:0;height:0;border:0;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;border-left:7px solid currentColor}
+
+/* One location title, separate from both the flight controls and walking hints. */
+body.tour-airborne #zone-caption,body.tour-landed #zone-caption{display:block!important}
+body.tour-hud-hidden #zone-caption,body:has(#entry:not([hidden])) #zone-caption{display:none!important}
+#zone-caption{top:auto;right:auto;bottom:clamp(112px,19vh,180px);left:clamp(19px,4vw,62px);max-width:min(75vw,36rem);padding:.4rem .38rem .65rem;text-align:left;z-index:5;text-shadow:0 2px 8px #080e13,0 1px 20px #080e13;color:#fff8e9}
+#zone-caption-meta,#zone-caption-name,#zone-caption i{display:block}
+#zone-caption-meta{font:700 .71rem/1.3 system-ui,sans-serif;letter-spacing:.20em;color:#fff6dc}
+#zone-caption-name{font:550 clamp(1.75rem,4.2vw,3.3rem)/1.15 "Noto Serif CJK SC","Songti SC",SimSun,Georgia,serif;letter-spacing:.025em;margin-top:.44rem;text-wrap:balance}
+#zone-caption i{width:2.8rem;height:1px;margin-top:.75rem;background:#e0d5a9;box-shadow:0 1px 6px #080e13}
+#tour-tools{position:fixed;z-index:9;top:.8rem;right:clamp(12px,2.5vw,38px);display:flex;gap:.4rem}
+#tour-tools[hidden],#tour-help-panel[hidden],#tour-show-ui[hidden]{display:none}
+#tour-environment,body.tour-airborne #tour-environment{right:calc(clamp(12px,2.5vw,38px) + 5.2rem)}
+#tour-tools button,#tour-show-ui{height:2.2rem;min-width:2.2rem;background:#121c25e8;color:#f8edda;border:1px solid #e9e2d94f;border-radius:99px;font:600 .89rem/1 system-ui,sans-serif;cursor:pointer}
+#tour-tools button:focus-visible,#tour-show-ui:focus-visible{outline:2px solid #f0cb79;outline-offset:2px}
+#tour-help-panel{position:absolute;right:0;top:calc(100% + .6rem);width:min(16rem,80vw);padding:1rem;color:#f9edd8;background:#121c25ef;border:1px solid #e9e2d94f;border-radius:1rem;font:500 .8rem/1.6 system-ui,sans-serif}
+#tour-help-panel p{margin:.4rem 0 0}
+#tour-show-ui{position:fixed;z-index:9;bottom:1rem;right:1rem;padding:0 .75rem;opacity:.7}
+#tour-show-ui:hover,#tour-show-ui:focus-visible{opacity:1}
+#tour-env-panel{padding:1rem;border-radius:1.05rem}
+#tour-env-panel fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#tour-env-panel fieldset:has([data-env=era]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#tour-env-panel fieldset:has([data-env=weather]){grid-template-columns:repeat(5,minmax(0,1fr))}
+#tour-env-panel button{border-radius:.55rem;padding:.48rem .25rem;min-height:2rem}
+#tour-env-panel [data-env=weather] span{display:block;font-size:1rem;margin-bottom:.25rem}
+.tour-env-foot button{padding-inline:.6rem!important}

@@ -1,7 +1,53 @@
+import {makeNightMask,nightSign} from './campus-night-signs.mjs';
+import {BOOM_ANCHOR,buildGateBoom} from './gate1-boom.mjs';
+import {gateAngle,gatePoint} from './gate-alignment.mjs';
 import {buildGateApronMotif} from './gate-apron-motif.mjs';
 import {buildGateNotices,drawGateNotices} from './gate-notices.mjs';
 import {gatePlacement} from './gate-model.mjs';
 import {gateGlass,galvanisedRail} from './campus-materials.mjs';
+
+const apronWidth=28.1, apronDepth=23.1, bandWidth=27.9, bandDepth=1.58;
+const apronRepeat=[7,5.75], neutralPatternSize=240, settCanvasSize=256;
+// Match the underlying grey pavers' drawing density in both directions.
+const bandRepeat=[
+ apronRepeat[0]*neutralPatternSize*bandWidth/(apronWidth*settCanvasSize),
+ apronRepeat[1]*neutralPatternSize*bandDepth/(apronDepth*settCanvasSize),
+];
+
+function finishApronInset(T,motif,stone,lite){
+ if(typeof document==='undefined')return;
+ // Existing single inset mesh and UVs; the aerial establishes grey panels
+ // with pale trim and unbordered rounded ends, not a surveyed panel layout.
+ const canvas=document.createElement('canvas'),w=canvas.width=336,h=canvas.height=592;
+ const c=canvas.getContext('2d');
+ c.fillStyle='#a1a39e';c.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=10)for(let x=(y%20?-6:0);x<w;x+=13){
+  const n=(Math.imul(x+73,0x45d9f3b)^Math.imul(y+17,0x119de1f3))>>>0;
+  c.fillStyle='hsl(44,3%,'+(67+n%5)+'%)';c.fillRect(x+.5,y+.5,12,9);
+ }
+ const uv=motif.geometry.attributes.uv;
+ const trace=()=>{
+  c.beginPath();
+  for(let i=0;i<uv.count;i++){
+   const x=uv.getX(i)*w,y=(1-uv.getY(i))*h;
+   if(i)c.lineTo(x,y);else c.moveTo(x,y);
+  }
+  c.closePath();
+ };
+ c.save();trace();c.clip();
+ c.strokeStyle='#d0cec5';c.lineWidth=12;
+ c.save();c.beginPath();c.rect(0,h*.185,w,h*.62);c.clip();trace();c.stroke();c.restore();
+ c.lineWidth=6;c.beginPath();
+ // Align the transverse finish to the existing inset's stagger. These
+ // proportions are only for the texture and do not alter any geometry.
+ for(const [west,east] of [[.20,.18],[.32,.25],[.45,.36],[.60,.49],[.72,.64],[.82,.81]]){
+  c.moveTo(0,(1-west)*h);c.lineTo(w,(1-east)*h);
+ }
+ c.stroke();c.restore();
+ const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=lite?2:8;
+ motif.material=stone.clone();motif.material.map=t;
+}
+
 // Gate 1, redrawn from the June 2026 photograph and matching aerial photograph.
 // Meshes, text atlas and lighting are original. No photographs are projected in-game.
 export function buildGate(T,a,gx,gz){
@@ -10,16 +56,16 @@ const steel=new T.MeshStandardMaterial({color:'#282c2b',metalness:.43,roughness:
 const roof=new T.MeshStandardMaterial({color:'#727f82',metalness:.5,roughness:.44});
 const wood=mat('gate soffit','#a09285'), foot=mat('gate curb concrete','#b0aea2'), white=mat('gate road paint','#d3d0c0'), whiteboard=mat('gate gray metal','#c2c3ba');
 const rubber=mat('black asphalt paint','#414643'),asphalt=mat('gate asphalt','#575951');
-const brick=a.canvasMat('Gate 1 terracotta setts','#a28477',(ctx,w,h)=>{
+const brick=a.canvasMat('Gate 1 terracotta setts','#a08b7f',(ctx,w,h)=>{
  // The apron photos show interlocking blocks, not long brick setts.
  // Preserve the random sample count so downstream weathered props stay put.
  const hex=[[0,6],[3.6,0],[10.9,0],[14.5,6],[10.9,12],[3.6,12]];
  for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24){
-  const v=44+rng()*13;
+  const v=49.5+rng()*8.5;
   for(let j=0;j<2;j++){
    const ox=x+j*12+(y%24?6:0),oy=y+(j?6:0);
    for(const wrap of [-h,0,h]){
-    ctx.fillStyle='hsl(13,43%,'+(v+j*1.8)+'%)';ctx.beginPath();
+    ctx.fillStyle='hsl(17,38%,'+(v+j*1.3)+'%)';ctx.beginPath();
     for(const [i,[u,k]] of hex.entries()){
      const xx=ox+.5+u*.92,yy=oy+wrap+.45+k*.925;
      if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
@@ -28,22 +74,22 @@ const brick=a.canvasMat('Gate 1 terracotta setts','#a28477',(ctx,w,h)=>{
    }
   }
  }
-},[7,1]);
+},bandRepeat);
 
 // The February/June front angles and the reverse photo show grey
 // interlocking blocks between the salmon bands, not a second asphalt sheet.
 // Generate the neutral infill independently of the scene RNG.
 let apron=asphalt;
 if(typeof document!=='undefined'){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
- const c=canvas.getContext('2d'),w=240,h=240;c.scale(256/w,256/h);
- c.fillStyle='#585856';c.fillRect(0,0,w,h);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=settCanvasSize;
+ const c=canvas.getContext('2d'),w=neutralPatternSize,h=w;c.scale(settCanvasSize/w,settCanvasSize/h);
+ c.fillStyle='#676863';c.fillRect(0,0,w,h);
  const hex=[[0,6],[3.6,0],[10.9,0],[14.5,6],[10.9,12],[3.6,12]];
  for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24){
   for(let j=0;j<2;j++){
    const ox=x+j*12+(y%24?6:0),oy=y+(j?6:0);
    const code=(Math.imul(x+319,0x45d9f3b)^Math.imul(y+j+23,0x119de1f3))>>>0;
-   c.fillStyle='hsl(35,5%,'+(44+code%8)+ '%)';
+   c.fillStyle='hsl(40,3%,'+(45+code%5)+ '%)';
    for(const wrap of [-h,0,h]){
     c.beginPath();
     for(const [i,[u,k]] of hex.entries()){
@@ -55,7 +101,7 @@ if(typeof document!=='undefined'){
   }
  }
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;
- t.repeat.set(7,5.75);t.anisotropy=a.lite?2:8;
+ t.repeat.set(...apronRepeat);t.anisotropy=a.lite?2:8;
  apron=asphalt.clone();apron.map=t;
 }
 
@@ -78,13 +124,15 @@ function pole(x,y,z,r,h,m,group=scene){
 }
 function rod(A,B,r,m,group=scene){const va=new T.Vector3(...A), vb=new T.Vector3(...B), h=va.distanceTo(vb);const q=pole(0,0,0,r,h,m,group);q.position.copy(va).lerp(vb,.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),vb.sub(va).normalize());return q;}
 // The wide apron, stripe bands and decorative inset are common to both eras.
-flat(gx,gz+3.8,28.1,23.1,apron,.089);
-for(let j=-1;j<=3;j++)flat(gx,gz+1.9+j*3.65,27.9,1.58,brick,.095);
+flat(gx,gz+3.8,apronWidth,apronDepth,apron,.089);
+for(let j=-1;j<=3;j++)flat(gx,gz+1.9+j*3.65,bandWidth,bandDepth,brick,.095);
 // First inside stripe: 41974 shows more red paving between booth and
 // the already modelled speed hump. Keep it on the flat apron.
-flat(gx,gz-5.4,27.9,1.58,brick,.095);
+flat(gx,gz-5.4,bandWidth,bandDepth,brick,.095);
 const stone=a.canvasMat('pale entrance herringbone','#beb8a3',(c,w,h)=>{for(let y=0;y<h;y+=12)for(let x=-28;x<w;x+=27){c.fillStyle='hsl(41,11%,'+(65+rng()*9)+'%)';c.fillRect(x+(y%24?13:0),y,26,11);}},[3,3]);
-scene.add(buildGateApronMotif(T,stone,gx,gz));
+const apronInset=buildGateApronMotif(T,stone,gx,gz);
+finishApronInset(T,apronInset,stone,a.lite);
+scene.add(apronInset);
 
 for(const d of [-1,1]){
  for(const offset of [4.65,8.35])for(const start of [9.85,12.7])flat(gx+d*offset,gz+start,.105,2.25,white,.108);
@@ -265,7 +313,9 @@ if(a.gateVisual){
  for(const o of [...scene.children])if(!originalScene.has(o))after.add(o);
  for(const o of [...present.children])if(!originalPresent.has(o))o.removeFromParent();
  const current=gatePlacement(a.gateVisual,gx,gz,a.lite,a.gateMark);
- current.add(buildGateNotices(T,noticeTexture,true));
+ const boom=buildGateBoom(T);
+ boom.userData.gradeAnchor=gatePoint(gx+BOOM_ANCHOR.u,gz+BOOM_ANCHOR.v,gateAngle,[gx,gz]);
+ current.add(buildGateNotices(T,noticeTexture,true),boom);
  // The June reference shows pale tips on the two dark accordion leaves.
  // Cap only the existing stowed leaf nodes: the open lanes and all existing
  // footprints stay untouched, and the coating is not applied to the canopy.
@@ -278,7 +328,8 @@ if(a.gateVisual){
  caps.computeBoundingSphere();current.add(caps);
  const points=[[4.25,5.837,-1.19],[6.53,5.837,-.81],[5.69,5.837,1.21]];
  const housing=new T.MeshStandardMaterial({color:'#555450',roughness:.6});
- const lens=new T.MeshStandardMaterial({color:'#f1e5cb',emissive:'#ffe1a8',emissiveIntensity:.68,roughness:.59});
+ const lens=new T.MeshStandardMaterial({color:'#f1e5cb',emissive:'#ffe1a8',emissiveIntensity:0,roughness:.59});
+ nightSign(lens,1.85,{colour:'#ffe1a8'});
  const light=new T.Group();light.name='Gate 1 / triangular canopy fixture';
  const unit=new T.BoxGeometry(1,1,1);
  for(let i=0;i<3;i++){
@@ -304,12 +355,12 @@ if(a.gateVisual){
  spine.name='Gate 1 / campus-facing brick spine';spine.position.set(0,3.04,-1.345);
  spine.castShadow=spine.receiveShadow=true;current.add(spine);
  // Keep the long Malay name legible on the original curved fascia.
- const title=atlas(3072,128,(c,w,h)=>{
-  c.fillStyle='#3b3d3b';c.fillRect(0,0,w,h);
+ const drawFascia=(c,w,h)=>{
   c.fillStyle='#f2ecdc';c.textBaseline='middle';c.textAlign='center';
   c.font='bold 80px Arial, sans-serif';
   c.fillText('UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN',w/2,h*.54,w*.97);
- });
+ };
+ const title=atlas(3072,128,(c,w,h)=>{c.fillStyle='#3b3d3b';c.fillRect(0,0,w,h);drawFascia(c,w,h);});
  if(title){
   const p=[],uv=[],tri=[];
   for(let i=0;i<=48;i++){
@@ -320,6 +371,7 @@ if(a.gateVisual){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(tri);g.computeVertexNormals();
   const m=new T.MeshStandardMaterial({map:title,roughness:.85,emissive:'#161613'});
+  const ink=makeNightMask(T,3072,128,drawFascia);if(ink)nightSign(m,1.1,{mask:ink,colour:'#f3f5ff'});
   const print=new T.Mesh(g,m);print.name='Gate 1 / curved Malay fascia lettering';print.receiveShadow=true;
   current.add(print);
  }
