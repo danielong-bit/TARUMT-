@@ -1,10 +1,10 @@
 function sequence(seed) { return () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296; }
 function makeSurfaces(T, lite) {
  const doc = typeof document > "u" ? null : document, palette = /* @__PURE__ */ new Map(), swatches = /* @__PURE__ */ new Map(), signs = /* @__PURE__ */ new Map(), random = sequence(790601), tex = (name, w, h, reps, draw) => {
-  if (!doc) return null; const c = doc.createElement("canvas"); c.width = w, c.height = h; const g = c.getContext("2d"); if (!g) return null; draw(g, w, h); const t = new T.CanvasTexture(c);
+  if (!doc) return null; const c = doc.createElement("canvas"); c.width = w, c.height = h; const g = c.getContext("2d", { willReadFrequently: !0 }); if (!g) return null; draw(g, w, h); const t = new T.CanvasTexture(c);
   return t.name = "Teaching / " + name, t.colorSpace = T.SRGBColorSpace, t.anisotropy = lite ? 2 : 4, reps && (t.wrapS = t.wrapT = T.RepeatWrapping), t;
  }, mottling = (g, w, h, amount) => {
-  const a = g.getImageData(0, 0, w, h); for (let i = 0; i < a.data.length; i += 4) { const shift = (random() + random() - 0.9) * amount; for (let j = 0; j < 3; j++) a.data[i + j] += shift; }
+  const a = g.getImageData(0, 0, w, h), d = a.data; for (let i = 0; i < d.length; i += 4) { const shift = (random() + random() - 0.9) * amount; d[i] += shift, d[i + 1] += shift, d[i + 2] += shift; }
   g.putImageData(a, 0, 0);
  }, maps = {
   brick: () => tex("Setapak clay courses", 512, 256, !0, (g, w, h) => {

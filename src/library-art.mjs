@@ -1,5 +1,5 @@
 function panel(T, w, h, paint, repeat = [1, 1], lite = !1) {
- if (typeof document > "u" || !document.createElement) return null; const tile = document.createElement("canvas"); tile.width = w, tile.height = h; const c = tile.getContext?.("2d");
+ if (typeof document > "u" || !document.createElement) return null; const tile = document.createElement("canvas"); tile.width = w, tile.height = h; const c = tile.getContext?.("2d", { willReadFrequently: !0 });
  if (!c?.createLinearGradient) return null; paint(c, w, h); const tx = new T.CanvasTexture(tile);
  return tx.colorSpace = T.SRGBColorSpace, tx.anisotropy = lite ? 2 : 4, repeat.some((x) => x !== 1) && (tx.wrapS = tx.wrapT = T.RepeatWrapping), tx.repeat.set(...repeat), tx;
 }

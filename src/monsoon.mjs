@@ -1,9 +1,9 @@
 import treeAtlas from "./assets/rain-tree.webp?inline";
 import { gatePoint, gateCenter } from "./gate-alignment.mjs";
-function reclaim(T, scene, wood, grade, lite, reduce) {
+function reclaim(T, scene, wood, grade, lite, reduce, preloadedAtlas = null) {
  const fresh = new T.Group(), wild = new T.Group(); scene.add(fresh, wild); const wind = { value: 0 }, era = { value: 0 }, rand = /* @__PURE__ */ (() => {
   let u = 63619; return () => (u = Math.imul(u, 1664525) + 1013904223 >>> 0) / 4294967296;
- })(), tau = 2 * Math.PI, cos = Math.cos, sin = Math.sin, at = (x, z) => gatePoint(x + gateCenter[0], z + gateCenter[1]), atlas = new T.TextureLoader().load(treeAtlas);
+ })(), tau = 2 * Math.PI, cos = Math.cos, sin = Math.sin, at = (x, z) => gatePoint(x + gateCenter[0], z + gateCenter[1]), atlas = preloadedAtlas ? (() => { const tx = new T.Texture(preloadedAtlas); tx.needsUpdate = !0; return tx; })() : new T.TextureLoader().load(treeAtlas);
  atlas.colorSpace = T.SRGBColorSpace, atlas.anisotropy = 4;
  const branch = new T.PlaneGeometry(1, 1, 3, 2), leaf = new T.BufferGeometry(), blade = new T.BufferGeometry(), pos = branch.attributes.position;
  for (let i = 0; i < pos.count; i++) pos.setZ(i, 0.2 * pos.getX(i) ** 2 - 0.28 * pos.getY(i) ** 2); branch.computeVertexNormals();

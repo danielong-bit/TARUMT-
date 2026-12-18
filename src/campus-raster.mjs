@@ -14,4 +14,5 @@ async function campusSwatches() {
  })); return Object.fromEntries(rows);
 }
 async function loadGateMark() { try { const im = new Image(); return im.src = gateLogo, await im.decode(), im; } catch { return null; } }
-export { campusSwatches, loadGateMark };
+async function decodeImage(src) { try { const im = new Image(); return im.src = src, await im.decode(), im; } catch { return null; } }
+export { campusSwatches, decodeImage, loadGateMark };

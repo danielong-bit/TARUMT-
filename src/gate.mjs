@@ -173,13 +173,16 @@ function buildGate(T, a, gx, gz) {
   for (const side of [-1, 1]) for (let j = 0; j < fittedLeaf.tips; j++)
    caps.setMatrixAt(i++, tip.makeTranslation(side * (fittedLeaf.start + fittedLeaf.pitch * j), 1.27, fittedLeaf.z));
   caps.name = "Gate 1 / stowed leaf tips", caps.receiveShadow = !0, caps.computeBoundingSphere(), current.add(caps);
-  const points = [[4.25, 5.837, -1.19], [6.53, 5.837, -0.81], [5.69, 5.837, 1.21]], housing = new T.MeshStandardMaterial({ color: "#555450", roughness: 0.6 }), lens = new T.MeshStandardMaterial({ color: "#f1e5cb", emissive: "#ffe1a8", emissiveIntensity: 0, roughness: 0.59 });
-  nightSign(lens, 1.85, { colour: "#ffe1a8" }); const light = new T.Group(); light.name = "Gate 1 / triangular canopy fixture"; const unit = new T.BoxGeometry(1, 1, 1);
+  const points = [[4.25, 5.837, -1.19], [6.53, 5.837, -0.81], [5.69, 5.837, 1.21]], housing = new T.MeshStandardMaterial({ color: "#555450", roughness: 0.6 }), lens = new T.MeshStandardMaterial({ color: "#fff6df", emissive: "#ffe8b4", emissiveIntensity: 0, roughness: 0.4 });
+  nightSign(lens, 3.2, { colour: "#ffe8b4" });
+  const triHalo = new T.MeshBasicMaterial({ color: "#ffe2a6", transparent: !0, opacity: 0, depthWrite: !1, blending: T.AdditiveBlending });
+  nightSign(triHalo, 0, { opacityBase: 0, opacityMax: 0.20 });
+  const light = new T.Group(); light.name = "Gate 1 / triangular canopy fixture"; const unit = new T.BoxGeometry(1, 1, 1);
   for (let i2 = 0; i2 < 3; i2++) {
    const a2 = new T.Vector3(...points[i2]), b = new T.Vector3(...points[(i2 + 1) % 3]), axis = b.clone().sub(a2);
-   for (const [m, y, w, h] of [[housing, 0.015, 0.076, 0.031], [lens, -6e-3, 0.041, 0.014]]) {
+   for (const [m, y, w, h] of [[housing, 0.015, 0.076, 0.031], [lens, -6e-3, 0.048, 0.018], [triHalo, -0.014, 0.11, 0.006]]) {
     const strip = new T.Mesh(unit, m);
-    strip.position.copy(a2).lerp(b, 0.5), strip.position.y += y, strip.scale.set(axis.length() + 0.034, h, w), strip.rotation.y = -Math.atan2(axis.z, axis.x), light.add(strip);
+    strip.position.copy(a2).lerp(b, 0.5), strip.position.y += y, strip.scale.set(axis.length() + 0.038, h, w), strip.rotation.y = -Math.atan2(axis.z, axis.x), light.add(strip);
    }
   }
   current.add(light); const rearBrick = a.canvasMat("Gate 1 rear pier brick", "#936755", (c, w, h) => {
@@ -188,9 +191,9 @@ function buildGate(T, a, gx, gz) {
    }
   }, [1, 1]), spine = new T.Mesh(new T.BoxGeometry(0.94, 5.6, 0.57), rearBrick);
   spine.name = "Gate 1 / campus-facing brick spine", spine.position.set(0, 3.04, -1.345), spine.castShadow = spine.receiveShadow = !0, current.add(spine); const drawFascia = (c, w, h) => {
-   c.fillStyle = "#f2ecdc", c.textBaseline = "middle", c.textAlign = "center", c.font = "bold 80px Arial, sans-serif", c.fillText("UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN", w / 2, h * 0.54, w * 0.97);
+   c.fillStyle = "#f8f6ee", c.textBaseline = "middle", c.textAlign = "center", c.font = "bold 80px Arial, sans-serif", c.fillText("UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN", w / 2, h * 0.54, w * 0.97);
   }, title = atlas(3072, 128, (c, w, h) => {
-   c.fillStyle = "#3b3d3b", c.fillRect(0, 0, w, h), drawFascia(c, w, h);
+   c.fillStyle = "#2b2e31", c.fillRect(0, 0, w, h), drawFascia(c, w, h);
   }); if (title) {
    const p = [], uv = [], tri = []; for (let i2 = 0; i2 <= 48; i2++) {
     const t = i2 / 48, k = (t - 0.5) * 2.11, x = 10.105 * Math.sin(k), z = 3.676 * Math.cos(k);
@@ -198,8 +201,15 @@ function buildGate(T, a, gx, gz) {
    }
    const g = new T.BufferGeometry();
    g.setAttribute("position", new T.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)), g.setIndex(tri), g.computeVertexNormals();
-   const m = new T.MeshStandardMaterial({ map: title, roughness: 0.85, emissive: "#161613" }), ink = makeNightMask(T, 3072, 128, drawFascia);
-   ink && nightSign(m, 1.1, { mask: ink, colour: "#f3f5ff" }); const print = new T.Mesh(g, m); print.name = "Gate 1 / curved Malay fascia lettering", print.receiveShadow = !0, current.add(print);
+   const m = new T.MeshStandardMaterial({ map: title, roughness: 0.72, emissive: "#161613" }), ink = makeNightMask(T, 3072, 128, (c, w, h) => {
+    c.save();
+    c.shadowColor = "#dceeff";
+    c.shadowBlur = 8;
+    drawFascia(c, w, h);
+    c.restore();
+    drawFascia(c, w, h);
+   });
+   ink && nightSign(m, 2.75, { mask: ink, colour: "#f4f8ff" }); const print = new T.Mesh(g, m); print.name = "Gate 1 / curved Malay fascia lettering", print.receiveShadow = !0, current.add(print);
   }
   present.add(current);
  }

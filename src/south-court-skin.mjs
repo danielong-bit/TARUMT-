@@ -43,10 +43,10 @@ function localTexture(T, canvas, lite) {
 const skinCache = /* @__PURE__ */ new WeakMap();
 function sharedCourts(T, a) {
  if (skinCache.has(a.scene)) return skinCache.get(a.scene); let map = null, bumpMap = null, metalRoof = null; const lite = !!a.lite, r = sequence(88897); if (typeof document < "u") {
-  const c = document.createElement("canvas"), s = lite ? 0.5 : 1; c.width = 1536 * s, c.height = 1024 * s; const ctx = c.getContext("2d"); ctx.scale(s, s); for (let i = 0; i < 3; i++)
+  const c = document.createElement("canvas"), s = lite ? 0.5 : 1; c.width = 1536 * s, c.height = 1024 * s; const ctx = c.getContext("2d", { willReadFrequently: !0 }); ctx.scale(s, s); for (let i = 0; i < 3; i++)
    ctx.save(), ctx.translate(i * 512, 0), ctx.beginPath(), ctx.rect(0, 0, 512, 1024), ctx.clip(), paint(ctx, i, r), ctx.restore();
-  const img = ctx.getImageData(0, 0, c.width, c.height), mono = new Uint8Array(c.width * c.height);
-  for (let n = 0; n < mono.length; n++) { const g2 = (r() + r() - 1) * 21; for (let ch = 0; ch < 3; ch++) img.data[4 * n + ch] += g2; mono[n] = 120 + g2 * 4; }
+  const img = ctx.getImageData(0, 0, c.width, c.height), d = img.data, mono = new Uint8Array(c.width * c.height);
+  for (let n = 0; n < mono.length; n++) { const g2 = (r() + r() - 1) * 21, base = 4 * n; d[base] += g2, d[base + 1] += g2, d[base + 2] += g2; mono[n] = 120 + g2 * 4; }
   ctx.putImageData(img, 0, 0), map = localTexture(T, c, lite), lite || (bumpMap = new T.DataTexture(mono, c.width, c.height, T.RedFormat), bumpMap.flipY = !0, bumpMap.minFilter = T.LinearMipmapLinearFilter, bumpMap.magFilter = T.LinearFilter, bumpMap.generateMipmaps = !0, bumpMap.needsUpdate = !0);
   const metal = document.createElement("canvas"); metal.width = 256, metal.height = 512; const g = metal.getContext("2d"); g.fillStyle = "#f9f8f2", g.fillRect(0, 0, 256, 512);
   for (let i = 0; i < 512; i += 16)

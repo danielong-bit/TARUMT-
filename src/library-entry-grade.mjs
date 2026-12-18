@@ -10,10 +10,10 @@ function libraryEntryGrade(T, a, anchor) {
  const [x, z] = anchor, g = new T.Group(); g.name = "Library / east steps and forecourt", g.userData.gradeAnchor = anchor, g.position.set(x, 0, z), g.rotation.y = Math.PI * 0.5, a.scene.add(g);
  const solid = new T.BoxGeometry(1, 1, 1), groups = /* @__PURE__ */ new Map(), coord = (u, v) => [x + v, z - u], concrete = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.81, polygonOffset: !0, polygonOffsetFactor: -1 }), paint = (name, color, draw, repeats) => {
   const mat = concrete.clone(); if (mat.name = name, mat.color.set(color), typeof document > "u") return mat; const c = document.createElement("canvas"); c.width = c.height = 192;
-  const ctx = c.getContext("2d"); if (draw(ctx, 192, 192), name === "Library ceramic pavers") {
+  const ctx = c.getContext("2d", { willReadFrequently: !0 }); if (draw(ctx, 192, 192), name === "Library ceramic pavers") {
    const img = ctx.getImageData(0, 0, c.width, c.height), g2 = atob(grainBase64); for (let y = 0; y < c.height; y++) for (let x2 = 0; x2 < c.width; x2++) {
     const sample = Math.floor(y * grainSide / c.height) * grainSide + Math.floor(x2 * grainSide / c.width), k = 1 + Math.max(-0.07, Math.min(0.07, (g2.charCodeAt(sample) - 100) * 85e-5)), j = (y * c.width + x2) * 4;
-    for (let n = 0; n < 3; n++) img.data[j + n] *= k;
+    img.data[j] *= k, img.data[j + 1] *= k, img.data[j + 2] *= k;
    }
    ctx.putImageData(img, 0, 0);
   }

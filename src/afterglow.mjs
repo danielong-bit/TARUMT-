@@ -33,8 +33,8 @@ if(evening>0.5){
  c=mix(c,high,.38*(1.-smoothstep(-.09,.02,d.y)));
 }
 `;
-function floweringGate(T, scene, crowns, grade, lite, reduce, arena) {
- let seed = 41432; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, map = new T.TextureLoader().load(branch); map.colorSpace = T.SRGBColorSpace;
+function floweringGate(T, scene, crowns, grade, lite, reduce, arena, preloadedBranch = null) {
+ let seed = 41432; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, map = preloadedBranch ? (() => { const tx = new T.Texture(preloadedBranch); tx.needsUpdate = !0; return tx; })() : new T.TextureLoader().load(branch); map.colorSpace = T.SRGBColorSpace;
  const sprig = new T.PlaneGeometry(1, 1).translate(0.48, 0.48, 0), flowers = new T.MeshLambertMaterial({ map, side: T.DoubleSide, alphaTest: 0.39, emissiveMap: map, emissive: 10050163 }), tips = crowns.filter((a) => !a[0]), copies = lite ? 3 : 7, canopy = new T.InstancedMesh(sprig, flowers, tips.length * copies), o = new T.Object3D(), color = new T.Color();
  let j = 0; for (const [, x, y, z, k] of tips) for (let i = 0; i < copies; i++) {
   const w = (1.55 + rnd() * 2.12) * k;
@@ -42,14 +42,22 @@ function floweringGate(T, scene, crowns, grade, lite, reduce, arena) {
  }
  canopy.receiveShadow = canopy.castShadow = !0, scene.add(canopy); const petal = new T.CircleGeometry(1, 8), pos = petal.attributes.position;
  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setXYZ(i, x * (0.58 + 0.23 * y), y, 0.37 * x * x + 0.19 * y * y); }
- const count = lite ? 360 : 1250, swarm = new T.InstancedMesh(petal, new T.MeshBasicMaterial({ side: T.DoubleSide }), count), seeds = Array.from({ length: count }, (_, i) => {
+ const count = lite ? 360 : 1250, swarmMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), swarm = new T.InstancedMesh(petal, swarmMat, count), seeds = Array.from({ length: count }, (_, i) => {
   const [x, z] = gatePoint(-36 + 34 * rnd(), 56 + 19 * rnd());
   return swarm.setColorAt(i, color.set(["#ff95a7", "#ffd4be", "#d64f72", "#963959", "#ffb2ae"][i % 5])), { x, z, h: grade(x, z) + 0.055, a: rnd() * 6.28, b: rnd(), size: 0.021 + 0.045 * rnd(), speed: 0.047 + 0.051 * rnd() };
- }); scene.add(swarm), swarm.frustumCulled = !1; const roofTick = reclaimStand(T, arena, sprig, flowers, petal, lite, reduce); let frozen = !1; return (on, t, p, era) => {
-  if (flowers.emissiveIntensity = 0.84 + 0.62 * era, roofTick(on && p.y > 14 && Math.hypot(p.x, p.z) < 80, t, era), canopy.visible = swarm.visible = on && Math.hypot(p.x + 19, p.z - 63) < 83, !(!on || !swarm.visible) && !(reduce && frozen)) {
-   reduce && (t = 0), frozen = !0; for (let i = 0; i < count; i++) {
-    const { x, z, h, a, b, size, speed } = seeds[i], rest = i % 3 === 0, u = rest ? 1 : (b + t * speed) % 1, wind = t * 1.34 + a, r = rest ? size : size * Math.min(1, u * 9, (1 - u) * 15);
-    o.position.set(x + (rest ? 0 : 4 * u + Math.sin(wind)), h + (rest ? 0 : 8 * (1 - u) + 0.23 * Math.sin(wind * 2) * (1 - u)), z + (rest ? 0 : Math.cos(wind * 0.8))), o.rotation.set(rest ? -1.56 : wind * 2, a, rest ? 0 : wind, "YXZ"), o.scale.setScalar(r), o.updateMatrix(), swarm.setMatrixAt(i, o.matrix);
+ }); scene.add(swarm), swarm.frustumCulled = !1; const roofTick = reclaimStand(T, arena, sprig, flowers, petal, lite, reduce); let frozen = !1; return (on, t, p, era, mood = null) => {
+  const night = mood?.night ?? 0, dusk = mood?.dusk ?? 1, rain = mood?.rain ?? 0;
+  const dayMix = Math.max(0, 1 - dusk - night);
+  flowers.emissiveIntensity = (0.84 * dusk + 0.44 * dayMix + 0.22 * night) + (0.62 * (1 - 0.65 * night)) * era;
+  const petalTone = 1 - 0.54 * night - 0.12 * rain;
+  swarmMat.color.setRGB(petalTone, petalTone * (1 - 0.06 * night), petalTone * (1 + 0.14 * night));
+  roofTick(on && p.y > 14 && Math.hypot(p.x, p.z) < 80, t, era), canopy.visible = swarm.visible = on && Math.hypot(p.x + 19, p.z - 63) < 83;
+  if (!(!on || !swarm.visible) && !(reduce && frozen)) {
+   reduce && (t = 0), frozen = !0;
+   const windScale = 1 + rain * 1.15;
+   for (let i = 0; i < count; i++) {
+    const { x, z, h, a, b, size, speed } = seeds[i], rest = i % 3 === 0, u = rest ? 1 : (b + t * speed * windScale) % 1, wind = t * (1.34 + rain * 1.4) + a, r = rest ? size : size * Math.min(1, u * 9, (1 - u) * 15);
+    o.position.set(x + (rest ? 0 : (4 + rain * 3.5) * u + Math.sin(wind)), h + (rest ? 0 : 8 * (1 - u) + 0.23 * Math.sin(wind * 2) * (1 - u)), z + (rest ? 0 : Math.cos(wind * 0.8))), o.rotation.set(rest ? -1.56 : wind * 2, a, rest ? 0 : wind, "YXZ"), o.scale.setScalar(r), o.updateMatrix(), swarm.setMatrixAt(i, o.matrix);
    }
    swarm.instanceMatrix.needsUpdate = !0;
   }

@@ -21,13 +21,20 @@ void main(){
  float f=mix(1.-exp(-min(dt,.08)*1.86),1.,fresh);
  gl_FragColor=vec4(mix(prior,dest,f),0.,0.,1.);
 }` }), composite = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
-  colorTex: { value: rt.texture }, dep: { value: rt.depthTexture }, meterTex: { value: null }, size: { value: new T.Vector2() }, sunUV: { value: new T.Vector3() }, evening: { value: 0 },
+  colorTex: { value: rt.texture }, dep: { value: rt.depthTexture }, meterTex: { value: null }, size: { value: new T.Vector2() }, sunUV: { value: new T.Vector3() },
+  evening: { value: 0 }, gradeStrength: { value: 0 }, gradeWarmth: { value: 1 }, gradeNight: { value: 0 }, gradeShafts: { value: 0 }, gradeClarity: { value: 0 },
   zRange: { value: new T.Vector2(camera.near, camera.far) }, blend: { value: 0 }, power: { value: 1 }
   }, fragmentShader: `
-varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex;uniform vec2 size,zRange;uniform float blend,power,evening;uniform vec3 sunUV;
+varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex;uniform vec2 size,zRange;uniform float blend,power,evening,gradeStrength,gradeWarmth,gradeNight,gradeShafts,gradeClarity;uniform vec3 sunUV;
 float depth(vec2 uv){float n=zRange.x,f=zRange.y;float z=texture2D(dep,uv).r;return n*f/max(.00001,f-z*(f-n));}
 vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
-vec3 hot(vec2 p){vec3 c=texture2D(colorTex,p).rgb;return c*smoothstep(1.04,2.7,dot(c,vec3(.2126,.7152,.0722)));}
+vec3 hot(vec2 p){
+ vec3 c=texture2D(colorTex,clamp(p,vec2(.001),vec2(.999))).rgb;
+ float luma=dot(c,vec3(.2126,.7152,.0722));
+ float peak=max(c.r,max(c.g,c.b));
+ float energy=max(luma,peak*.80);
+ return c*smoothstep(.92,2.35,energy);
+}
 void main(){
  vec2 lens=vUv-.5;
  vec2 uv=clamp(.5+lens*(1.0+.016*dot(lens,lens)),vec2(.0002),vec2(.9998)),px=1./size;
@@ -47,14 +54,34 @@ void main(){
   }
  }
  color*=1.-min(.31,ao*.091)*power;
- vec3 bloom=hot(uv+px*vec2(8.,0.))+hot(uv-px*vec2(8.,0.))+hot(uv+px*vec2(0.,8.))+hot(uv-px*vec2(0.,8.));
- color+=bloom*.046*power;
- if(evening>.5){
-   float shade=1.-smoothstep(.035,.46,dot(color,vec3(.21,.72,.07)));
-   color*=mix(vec3(1.02,.94,.94),vec3(.67,.84,1.15),shade);
-   color+=vec3(.004,.009,.024)*shade;
+ float bScale=max(.85,size.y/900.);
+ vec2 r1=px*(1.4*bScale), r2=px*(3.2*bScale), r3=px*(5.8*bScale);
+ vec3 inner=hot(uv+vec2(r1.x,0.))+hot(uv-vec2(r1.x,0.))+hot(uv+vec2(0.,r1.y))+hot(uv-vec2(0.,r1.y))
+  +(hot(uv+r1*.707)+hot(uv-r1*.707)+hot(uv+vec2(r1.x,-r1.y)*.707)+hot(uv+vec2(-r1.x,r1.y)*.707))*.85;
+ vec3 mid=hot(uv+vec2(r2.x,0.))+hot(uv-vec2(r2.x,0.))+hot(uv+vec2(0.,r2.y))+hot(uv-vec2(0.,r2.y))
+  +(hot(uv+r2*.707)+hot(uv-r2*.707)+hot(uv+vec2(r2.x,-r2.y)*.707)+hot(uv+vec2(-r2.x,r2.y)*.707))*.85;
+ vec3 wide=hot(uv+vec2(r3.x,0.))+hot(uv-vec2(r3.x,0.))+hot(uv+vec2(0.,r3.y))+hot(uv-vec2(0.,r3.y))
+  +(hot(uv+r3*.707)+hot(uv-r3*.707)+hot(uv+vec2(r3.x,-r3.y)*.707)+hot(uv+vec2(-r3.x,r3.y)*.707))*.85;
+ vec3 bloom=inner*.026+mid*.018+wide*.011;
+ color+=bloom*(1.0+.65*gradeNight)*power;
+ float gs=max(gradeStrength,evening);
+ if(gs>.001){
+   float luma=dot(color,vec3(.21,.72,.07));
+   float shade=1.-smoothstep(.035,.48,luma);
+   vec3 hiTint=mix(mix(vec3(1.03,.98,.94),vec3(1.02,.94,.94),gradeWarmth),vec3(1.07,.95,.89),gradeNight);
+   vec3 loTint=mix(mix(vec3(.75,.88,1.13),vec3(.67,.84,1.15),gradeWarmth),vec3(.62,.77,1.18),gradeNight);
+   vec3 graded=color*mix(hiTint,loTint,shade)+mix(vec3(.003,.007,.018),vec3(.004,.009,.024),gradeWarmth)*shade;
+   // Preserve crisp contrast and color richness through rain and mist haze.
+   if(gradeClarity>.001){
+     float gl=dot(graded,vec3(.2126,.7152,.0722));
+     vec3 dehazed=mix(vec3(gl),graded,1.+.14*gradeClarity);
+     dehazed=max(vec3(0.),(dehazed-vec3(.028*gradeClarity))/(1.-.04*gradeClarity));
+     graded=mix(graded,dehazed,gradeClarity);
+   }
+   color=mix(color,graded,gs);
    // Sample toward the projected sun. Occluding roofs and branches cut the beams.
-   if(sunUV.z>0.){
+   float sw=max(gradeShafts,evening);
+   if(sunUV.z>0.&&sw>.01){
      vec2 delta=sunUV.xy-uv;
      float rays=0.;
      for(int i=0;i<12;i++){
@@ -62,7 +89,7 @@ void main(){
        float openSky=smoothstep(150.,420.,depth(probe));
        rays+=openSky*min(1.,texture2D(colorTex,probe).r*.7);
      }
-     color+=vec3(1.,.57,.30)*rays*.012*sunUV.z*exp(-3.6*length(delta))*smoothstep(1.,8.,z);
+     color+=vec3(1.,.57,.30)*rays*.012*sw*sunUV.z*exp(-3.6*length(delta))*smoothstep(1.,8.,z);
    }
  }
  float exposure=texture2D(meterTex,vec2(.5)).x;
@@ -74,11 +101,33 @@ void main(){
 }` }), sz = new T.Vector2();
  function resize() { renderer.getDrawingBufferSize(sz), (rt.width !== sz.x || rt.height !== sz.y) && (rt.setSize(sz.x, sz.y), composite.uniforms.size.value.copy(sz)); }
  return {
-  render(scene, { dt, blend, light, fast = !1 } = {}) {
-   resize(), renderer.setRenderTarget(rt), renderer.clear(), renderer.render(scene, camera), composite.uniforms.evening.value = +!!light; const uv = composite.uniforms.sunUV.value;
-   light && (uv.copy(light).transformDirection(camera.matrixWorldInverse), uv.z < -0.12 ? (uv.applyMatrix4(camera.projectionMatrix).multiplyScalar(0.5).addScalar(0.5), uv.z = 1 - T.MathUtils.smoothstep(Math.max(Math.abs(uv.x - 0.5), Math.abs(uv.y - 0.5)), 0.42, 0.5)) : uv.z = 0);
+  render(scene, { dt, blend, light, grade, fast = !1 } = {}) {
+   resize(), renderer.setRenderTarget(rt), renderer.clear(), renderer.render(scene, camera);
+   const u = composite.uniforms;
+   if (grade) {
+    u.evening.value = 0;
+    u.gradeStrength.value = grade.strength ?? 0;
+    u.gradeWarmth.value = grade.warmth ?? 1;
+    u.gradeNight.value = grade.night ?? 0;
+    u.gradeShafts.value = grade.shafts ?? 0;
+    u.gradeClarity.value = grade.clarity ?? 0;
+   } else {
+    u.evening.value = +!!light;
+    u.gradeStrength.value = +!!light;
+    u.gradeWarmth.value = 1;
+    u.gradeNight.value = 0;
+    u.gradeShafts.value = +!!light;
+    u.gradeClarity.value = 0;
+   }
+   const uv = u.sunUV.value;
+   if (light) {
+    uv.copy(light).transformDirection(camera.matrixWorldInverse);
+    uv.z < -0.12 ? (uv.applyMatrix4(camera.projectionMatrix).multiplyScalar(0.5).addScalar(0.5), uv.z = 1 - T.MathUtils.smoothstep(Math.max(Math.abs(uv.x - 0.5), Math.abs(uv.y - 0.5)), 0.42, 0.5)) : uv.z = 0;
+   } else {
+    uv.z = 0;
+   }
    const next = 1 - i;
-   meter.uniforms.prev.value = history[i].texture, meter.uniforms.dt.value = dt || 1 / 60, meter.uniforms.fresh.value = initialized ? 0 : 1, surface.material = meter, renderer.setRenderTarget(history[next]), renderer.render(screen, ortho), i = next, initialized = !0, composite.uniforms.meterTex.value = history[i].texture, composite.uniforms.blend.value = blend || 0, composite.uniforms.power.value = fast ? 0.54 : 1, surface.material = composite, renderer.setRenderTarget(null), renderer.render(screen, ortho);
+   meter.uniforms.prev.value = history[i].texture, meter.uniforms.dt.value = dt || 1 / 60, meter.uniforms.fresh.value = initialized ? 0 : 1, surface.material = meter, renderer.setRenderTarget(history[next]), renderer.render(screen, ortho), i = next, initialized = !0, u.meterTex.value = history[i].texture, u.blend.value = blend || 0, u.power.value = fast ? 0.54 : 1, surface.material = composite, renderer.setRenderTarget(null), renderer.render(screen, ortho);
   }, reset() { initialized = !1; }, dispose() { rt.dispose(), history.forEach((s) => s.dispose()), meter.dispose(), composite.dispose(), vertex.dispose(); }
  };
 }

@@ -13,7 +13,7 @@ function buildArena(THREE, host) {
  const H = 20.5, L = 12.5, N = 64, dy = 3.22, bottom = 4.4; let seed = 952631; const rnd = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
  function material(name, color, w, h, paint, cut = 0) {
   const p = { color, roughness: 0.93, side: T.DoubleSide }; if (paint && typeof document < "u") {
-   const c = document.createElement("canvas"); c.width = w, c.height = h; const g = c.getContext("2d"); if (g) {
+   const c = document.createElement("canvas"); c.width = w, c.height = h; const g = c.getContext("2d", { willReadFrequently: !0 }); if (g) {
     paint(g, w, h); const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace, tex.wrapS = tex.wrapT = T.RepeatWrapping, tex.anisotropy = 4, p.map = tex, p.color = 16777215, p.alphaTest = cut;
    }
