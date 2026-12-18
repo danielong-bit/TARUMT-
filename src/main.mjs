@@ -18,6 +18,8 @@ import {BLOCK_AB_LINK,BLOCK_B_VIEW,BLOCK_B_TO_RIMBA,installBlockBWalk} from './b
 import {BLOCK_A_PATH,BLOCK_A_VIEW,installBlockAWalk} from './block-a-walk.mjs';
 import {TTSS_WALK,TTSS_VIEW,installTTSSVisit} from './ttss-visit.mjs';
 import {citcSound} from './campus-packs/citc-coordinates.mjs';
+import {CITC_ORIGINAL,citcInset} from './citc-setback.mjs';
+import {CITC_STREET_START,installCitcStreetview} from './citc-streetview.mjs';
 import {MALINJA_START,MALINJA_ROAD,TUMBUHAN_LINK,MALINJA_WALK,installMalinjaStart} from './malinja-start.mjs';
 import {seStudioSound} from './campus-packs/se-studios.mjs';
 import {MALINJA_WALKS} from './campus-packs/malinja-profile.mjs';
@@ -212,7 +214,7 @@ function sign(label,x,y,z,w,h,o={}){
  const m=new T.MeshStandardMaterial({map:texFrom(c),roughness:.7,side:T.DoubleSide});
  const q=new T.Mesh(planeGeo,m);q.scale.set(w,h,1);q.position.set(x,y,z);q.rotation.y=o.yaw||0;q.receiveShadow=true;common.add(q);return q;
 }
-const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign,highRelief:terrainAvailable,dk6:terrainAvailable,scTutorial:terrainAvailable,seStudios:terrainAvailable,d108:terrainAvailable,gate2Street:terrainAvailable,canvasMat:(name,color,draw,reps)=>{
+const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign,highRelief:terrainAvailable,dk6:terrainAvailable,scTutorial:terrainAvailable,seStudios:terrainAvailable,d108:terrainAvailable,gate2Street:terrainAvailable,citcSetback:terrainAvailable,canvasMat:(name,color,draw,reps)=>{
  const m=tileMatSource(name,color,draw,reps);
  if(name==='brick'||name==='walk tile')rasterFill(m,name==='brick'?'brick':'tile',name==='brick'?[2,1]:[3,4]);
  return m;
@@ -241,7 +243,7 @@ if(terrainCuts.length)configureCampusCuts(terrainCuts);
 const gradeStats=(terrainAvailable||terrainCuts.length)?gradeLegacyScene(T,{roots:[common,present,after],grade:campusProfile,lite,cutRects:terrainCuts,refineRects:groundGradeRefinements,pads:[
  {x:0,z:0,names:['Arena · colonnade','Arena · monsoon']},
  {x:-184.62,z:-6.46,names:['West Garden · ']},
- {x:-123.42,z:122.74,names:['CITC · ']},
+ {x:citcInset(...CITC_ORIGINAL,terrainAvailable)[0],z:citcInset(...CITC_ORIGINAL,terrainAvailable)[1],names:['CITC · ']},
  {x:map(388,508)[0],z:map(388,508)[1],names:['Block D · Teaching court / ']},
  ...(terrainAvailable?[{x:51.34,z:-24.82,extraY:DTAR_LIFT,names:['DTAR · Block T / ']}]:[]),
 ]}):null;
@@ -256,7 +258,7 @@ if(terrainAvailable){
  }
 }
 if(terrainAvailable)campusZones.push(...installMalinja(T,api,{baseY:malinjaBase,grade:campusProfile}).zones);
-if(terrainAvailable)campusZones.unshift(installMalinjaStart(T,api,campusProfile));
+if(terrainAvailable){campusZones.unshift(installMalinjaStart(T,api,campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,streetObstacles:colliders},campusProfile);}
 if(terrainAvailable){installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);installRimbaEastLink(T,api,campusProfile);installYumRimbaApproach(T,api,campusProfile);installYumRimbaCrossing(T,api,campusProfile);installYumRimbaSide(T,api,campusProfile);}
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
 batchFlatBoxes(common);batchFlatBoxes(after);batchFlatBoxes(present);
@@ -431,6 +433,11 @@ const captions=createWalkCaptions(campusZones,(text,ms)=>{
  if(!['THE PRESENT','THE AFTERMATH'].includes(text)){locationTitle(text);return;}
  captionTimer=display($('world-caption'),text==='THE PRESENT'?'2026   /   SETAPAK':'2126   /   AFTER THE RAIN',ms);
 },locationTitle);
+$('enter-citc-street').onclick=()=>{
+ const start=CITC_STREET_START;
+ if(!terrainAvailable||!teleport(start.x,start.z,start.id)){ $('entry-help').textContent='Gate 2 校外起点暂不可用。';return; }
+ onArrive({...start,crouched:false,label:'Gate 2 · Jalan Malinja'});
+};
 $('enter-gate1').onclick=()=>{
  if(!teleport(MALINJA_START.x,MALINJA_START.z))return;
  yaw=vyaw=MALINJA_START.yaw;pitch=vpitch=MALINJA_START.pitch;$('enter').click();
@@ -797,7 +804,7 @@ if(!qa||!query.has('stills'))renderer.setAnimationLoop(t=>{
 });
 const panel=$('guide-dialog');
 const travel=createGuideTravel({mover,player:p,readView:()=>({yaw,pitch,crouched:crouch}),
- nodes:guideArrivals({v9:true,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:{"id":"arena.sky-field","label":"Sky Field · Arena L6","x":-17.45,"z":5.2,"yaw":-1.28,"pitch":-0.074},west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
+ nodes:guideArrivals({v9:true,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:{"id":"arena.sky-field","label":"Sky Field · Arena L6","x":-17.45,"z":5.2,"yaw":-1.28,"pitch":-0.074},west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citcSetback:terrainAvailable,citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
 function onArrive(pose){
  clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
@@ -805,9 +812,9 @@ function onArrive(pose){
  lastShadow=[Infinity,Infinity];film?.reset();last=performance.now();
  resumeWalking(pose);
 }
-const guide=mountGuide({dialog:panel,travel,onArrive,svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks),
+const guide=mountGuide({dialog:panel,travel,onArrive,svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks.map(o=>o.name.startsWith('CITC')?{...o,p:citcInset(...o.p,terrainAvailable)}:o)),
  regionButtons:[...document.querySelectorAll('[data-guide-region]')],
- paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',TTSS_WALK],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],[-99.8,120]]]]:[]),...createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true}).lines.map(line=>[line.kind,guidePath(line,terrainAvailable)])],
+ paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true}).lines.map(line=>[line.kind,guidePath(line,terrainAvailable)])],
  onResume:()=>{if(wasStarted)$('enter').click();},
  onClose:()=>{if(wasStarted){$('entry').hidden=false;$('enter').focus();}}});
 let reliefAdded=false;
@@ -863,6 +870,7 @@ routeMenu.setAttribute('aria-busy','false');menuExtras(false);
 for(const k of ['flight-start','manual-flight']){$(k).hidden=touch;$(k).disabled=touch;}
 $('enter').firstChild.nodeValue=initialLabel+' ';
 $('enter').disabled=$('enter-campus').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=false;
+ $('enter-citc-street').disabled=!terrainAvailable;
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.
 const graphics=bindGraphicsRecovery(renderer.domElement,{
@@ -880,6 +888,7 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
   forceFrame=true;last=performance.now();
   $('entry-help').textContent=wasStarted?'Graphics restored. Continue from where you stopped.':gateStartHelp;
   $('enter').disabled=$('enter-campus').disabled=$('enter-gate1').disabled=$('enter-melati').disabled=$('sky-mode').disabled=false;
+  $('enter-citc-street').disabled=!terrainAvailable;
   if(wasStarted)$('enter').focus({preventScroll:true});
  }
 });

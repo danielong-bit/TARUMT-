@@ -51,4 +51,4 @@ function parkingRow(w, a) {
   const z = 64.84 + n * 2.535, x = -91.58 + Math.sin(n * 18.312) * 0.195, yaw = (n % 4 === 2 ? -1 : 1) * Math.PI * 0.5 + 0.025 * Math.sin(n * 11); compact(w, a, x, z, yaw, variant, tone);
  }
 }
-export { CAR_SPECS, parkingRow, wheel };
+export { CAR_SPECS, compact, parkingRow, wheel };

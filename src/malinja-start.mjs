@@ -1,7 +1,8 @@
+import { GATE2_WEST_FENCE_JOIN } from "./citc-road-frontage.mjs";
 import { makeCurve } from "./campus-packs/campus-road-math.mjs";
 import { roadWriter } from "./campus-packs/campus-road-geometry.mjs";
 const MALINJA_START = Object.freeze({ x: -158.05, z: 168.27, yaw: -1.01615, pitch: -0.15276, id: "ground" }), MALINJA_ROAD = Object.freeze([[-164.26, 172.72], [-156.74, 170.62], [-143.24, 167.58], [-121.26, 159.74], [-107.12, 152.77], [-102.13, 148.8], [-98.8, 143.1]]), TUMBUHAN_LINK = Object.freeze([[-157.08, 143.14], [-159.58, 156.15], [-156.74, 170.62], [-154.48, 182.91], [-152.3, 197]]), MALINJA_WALK = Object.freeze([[-154.3, 166.25], [-146.77, 162.32], [-126.71, 153.5], [-113.7, 147.6], [-106.96, 142.38], [-98.4, 137.48], [-94.39, 136.21]]), MALINJA_ROUTE = Object.freeze([[MALINJA_START.x, MALINJA_START.z], ...MALINJA_WALK, [-92.6, 134.24]]), ASPHALT_OFFSET = 0.077, ROAD_GROUP = "Malinja approach \xB7 terrain-following roads";
-function installMalinjaRoad(T, a, root, grade) {
+function installMalinjaRoad(T, a, root, grade, {replaceGateApron=false}={}) {
  const g = new T.Group(); g.name = ROAD_GROUP, root.add(g);
  const writer = roadWriter(T, { scene: g, lite: a.lite }, { cell: 64 }), tumbuhan = makeCurve({ points: TUMBUHAN_LINK, width: 8.6, round: 2.7 }), malinja = makeCurve({ points: MALINJA_ROAD, width: 9.1, round: 2.7 }), road = (q, height, color, isWalk = !1) => {
   const width = q.half * 2; for (const [i, A] of q.s.slice(0, -1).entries()) {
@@ -22,15 +23,15 @@ function installMalinjaRoad(T, a, root, grade) {
    }
   }
  }; road(tumbuhan, 0.068, 7171434), road(malinja, ASPHALT_OFFSET, 7435119), road(makeCurve({ points: MALINJA_WALK, width: 1.86, round: 0.85 }), 0.114, 10592404, !0); const dx = 0.414, dz = 0.207;
- for (let j = 0; j < 27; j++) for (let i = 0; i < 18; i++) {
+ if(!replaceGateApron)for (let j = 0; j < 27; j++) for (let i = 0; i < 18; i++) {
   const x = -96.64 + i * dx + j % 2 * dx * 0.5, z = 133.05 + j * dz; if (Math.hypot((x + 92.93) / 3.77, (z - 136.45) / 3.65) > 1.04) continue;
   const quad = (ax, bz, w, d, h) => [[ax, bz], [ax, bz + d], [ax + w, bz + d], [ax + w, bz]].map(([a2, b]) => [a2, grade(a2, b) + h, b]), seed = (Math.imul(i + 35, 215773) ^ Math.imul(j + 64, 92821)) >>> 0, palette = [9993319, 10585453, 10587768, 11113857, 9599852, 10455406, 11374453];
   writer.face(quad(x, z, dx, dz, 0.109), 7367003), writer.face(quad(x + 7e-3, z + 6e-3, dx - 0.014, dz - 0.012, 0.119), palette[seed % palette.length], 0, [0.89, 0.99, 0.98, 0.93]);
  }
  return writer.finish();
 }
-function installMalinjaStart(T, a, grade) {
- const root = new T.Group(); root.name = "Jalan Tumbuhan \xD7 Jalan Malinja / reference scene", a.scene.add(root), installMalinjaRoad(T, a, root, grade);
+function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
+ const root = new T.Group(); root.name = "Jalan Tumbuhan \xD7 Jalan Malinja / reference scene", a.scene.add(root), installMalinjaRoad(T, a, root, grade, {replaceGateApron});
  const asphalt = root.getObjectByName(ROAD_GROUP); asphalt.updateWorldMatrix(!0, !0);
  const tireRay = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 3), tirePos = new T.Vector3(), tireBox = new T.Box3(), tireUp = new T.Vector3(0, 1, 0), tireNormal = new T.Vector3(), tireTilt = new T.Quaternion();
  function pavement(x, z) {
@@ -58,7 +59,7 @@ function installMalinjaStart(T, a, grade) {
   const x = (ax + bx) / 2, z = (az + bz) / 2, y = grade(x, z); return box(x, y + height, z, Math.hypot(bx - ax, bz - az), thick, thick, col, Math.atan2(az - bz, bx - ax));
  }
  function ground(p2, h, w, d, c, rotation = 0) { return box(p2[0], grade(...p2) + h / 2, p2[1], w, h, d, c, rotation); }
- const fence = [[-153.91, 160.64], [-149.1, 158.66], [-144.2, 157.1], [-137.94, 154.38], [-132.5, 151.95], [-127.5, 149.75], [-122.7, 147.67], [-117.76, 144.4], [-112, 140.65], [-107.25, 137.95], [-102.1, 134.88], [-98.18, 131.43]];
+ const fence = [[-153.91, 160.64], [-149.1, 158.66], [-144.2, 157.1], [-137.94, 154.38], [-132.5, 151.95], [-127.5, 149.75], [-122.7, 147.67], [-117.76, 144.4], [-112, 140.65], [-107.25, 137.95], [-102.1, 134.88], replaceGateApron?GATE2_WEST_FENCE_JOIN:[-98.18, 131.43]];
  for (let i = 1; i < fence.length; i++) {
   const A = fence[i - 1], B = fence[i], len = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.floor(len / 0.34); let previous = A; for (let j = 1; j <= n; j++) {
    const k = j / n, p2 = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k]; j < n && ground(p2, 1.11, 0.047, 0.06, "#828d87");
@@ -113,10 +114,10 @@ function installMalinjaStart(T, a, grade) {
  vehicle(-133.4, 166.84, 1.63, 2.33, 5.82, -1.21, !0), vehicle(-141.76, 169.55, 1.42, 1.1, 2.79, -1.26), vehicle(-125.8, 163.75, 1.41, 1.17, 2.74, -1.18);
  for (const [i, [x, z, y]] of [[-145.05, 166.96, -1.28], [-139.32, 164.45, -1.22], [-127.95, 160.77, -1.21], [-121.87, 158.41, -1.16], [-115.12, 156.15, -1.1], [-110.42, 153.56, -0.95]].entries())
   vehicle(x, z, 1.18, i % 3 === 1 ? 1.17 : 1.029, 2.45, y + Math.PI, !1, ["#343943", "#53636d", "#ccc8b7", "#635257", "#7d8382", "#3c4b52"][i]);
- const coneGeo = new T.CylinderGeometry(0.024, 0.199, 0.43, 9); for (const [x, z] of [[-87.35, 134.9], [-87.8, 136.37], [-88.65, 138.24], [-89.95, 140.05]]) {
+ const coneGeo = new T.CylinderGeometry(0.024, 0.199, 0.43, 9); for (const [x, z] of replaceGateApron?[]:[[-87.35, 134.9], [-87.8, 136.37], [-88.65, 138.24], [-89.95, 140.05]]) {
   const y = grade(x, z) + 0.065; box(x, y + 0.024, z, 0.34, 0.043, 0.34, "#353639"), add(coneGeo, x, y + 0.237, z, 1, 1, 1, "#c8784d"), a.block(x, z, 0.28, 0.28);
  }
- for (const [x, z, az, label] of [[-95.71, 131.68, -0.32, "\u2196  CITC  /  GATE 2"], [-95.1, 119.34, 0, "\u2190  CYBER CENTRE"]])
+ for (const [x, z, az, label] of replaceGateApron ? [] : [[-95.71, 131.68, -0.32, "\u2196  CITC  /  GATE 2"], [-95.1, 119.34, 0, "\u2190  CYBER CENTRE"]])
   ground([x - 0.61, z], 2, 0.054, 0.054, "#646c68"), ground([x + 0.61, z], 2, 0.054, 0.054, "#646c68"), a.sign(label, x, grade(x, z) + 2.03, z + 0.037, 1.96, 0.427, { yaw: az, background: "#31556b", color: "#fbf5e4" });
  for (const o of cache.values()) {
   const mesh = new T.InstancedMesh(o.g, o.mat, o.matrices.length);

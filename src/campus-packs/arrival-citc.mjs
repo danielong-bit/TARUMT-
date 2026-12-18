@@ -4,20 +4,23 @@ import { furnishCitc } from "./citc-fixtures.mjs";
 const silver = 12173758, pewter = 6844780, white = 15657693, marble = 13882573, teal = 6454906, graphite = 3161408, red = 15033657, ochre = 13202247, green = 4609611, ebony = 3224880, W = 18.34;
 function drive(k) {
  const { box, pillar, beam, tiles, label, doors, block, part, inLayer, top, vine } = k, A = 2.74, L = A - 9, R = A + 9, back = W - 0.15, far = 36.26, mid = (back + far) * 0.5, span = far - back;
- box(A, 5.07, back + 3.266, 18.42, 0.259, 6.811, white), box(A, 5.126, 34.614, 18.42, 0.466, 3.308, white), box(A, 5.105, 36.281, 18.452, 0.533, 0.175, marble), box(A, 4.863, 36.246, 18.452, 0.047, 0.197, 12434355);
- for (const u of [L - 0.037, R + 0.037]) box(u, 5.087, mid, 0.217, 0.57, span, white); for (let i = 0; i <= 9; i++) {
-  const u = L + i * 2;
-  box(u, 4.857, mid, 0.119, 0.269, span, 15131609), box(u, 5.21, 28.998, 0.078, 0.093, 8.095, 13028296), i !== 9 && (box(u + 1, 5.175, 28.998, 1.936, 0.039, 8.065, 11914432, 0, "skylight"), box(u + 1, 4.966, (back + 24.962) / 2, 0.05, 0.073, 6.731, silver));
- }
- for (let j = 0; j < 10; j++) box(A, 5.184, 24.961 + j * 0.896, 18.127, 0.092, 0.065, marble); for (const [u, v] of [[-4.296, 24.243], [5.06, 25.001], [10.95, 24.214]])
+ // The May 2024 road-facing reference shows one solid white canopy with a
+ // dark soffit, not a translucent trellis. Keep its fitted footprint and piers.
+ box(A, 5.094, mid, 18.42, 0.228, span, 0xe2e3da);
+ box(A, 4.964, mid, 18.16, 0.033, span - 0.12, 0x777970);
+ box(A, 5.092, 36.281, 18.452, 0.56, 0.175, 0xf0f0e9);
+ box(A, 4.809, 36.25, 18.452, 0.048, 0.191, 0x6b6f66);
+ for (const u of [L - 0.12, R + 0.12]) box(u, 5.083, mid, 0.183, 0.536, span, 0xd4d6ce);
+ for (let i = 1; i < 6; i++) box(A, 4.935, back + i * span / 6, 18.1, 0.026, 0.028, 0x686d66);
+ for (const [u, v] of [[-4.296, 24.243], [5.06, 25.001], [10.95, 24.214]])
   pillar(u, v, 0.461, 0.467, 4.863, 6844272, "covered drive column"), box(u, 4.623, v, 0.705, 0.493, 0.854, 8028288), box(u, 4.367, v, 0.484, 0.283, 0.492, 7041908), box(u, 1.034, v + 0.243, 0.295, 0.103, 0.044, 15324043), box(u, 4.683, (35.875 + v) * 0.5, 0.221, 0.295, 35.875 - v, 13093058), beam([u, 4.179, v], [u, 4.669, v + 2.175], 0.149, 13620173, "box");
  for (const u of [L - 0.989, A - 3.314, A + 4.225, R - 0.63])
   pillar(u, 19.037, 0.378, 0.397, 4.97, 8554368, "covered entrance pier"), beam([u, 3.51, 19.016], [u, 4.844, 20.25], 0.144, marble, "box");
  for (const j of [1, 3, 5, 7]) { const u = L + j * 2; box(u, 4.716, 22.965, 0.315, 0.052, 1.157, 5989733), inLayer("now", () => box(u, 4.681, 22.965, 0.279, 0.031, 1.061, 16773583, 0, "lamp")); }
  box(A, 5.567, 20.391, 13.873, 0.339, 4.489, marble), box(A, 6.23, 20.639, 13.083, 0.858, 0.319, 14144970); for (let j = 0; j < 6; j++) box(A, 5.88 + j * 0.132, 20.821, 13.095, 0.044, 0.081, 9147537);
- box(A, 7.16, 18.777, 13.049, 3.991, 1.54, 14474968), box(A, 7.249, 19.565, 11.95, 1.81, 0.116, teal, 0, "glass");
- for (let i = 0; i <= 18; i++) box(A - 5.994 + i * 0.666, 7.232, 19.67, 0.052, 1.84, 0.09, silver);
- box(A, 7.135, 19.672, 12.09, 0.045, 0.095, silver), label("cyber", A, 8.664, 19.584, 11.575, 0.683), typeof k.a.support == "function" ? openCitcEntry(k) : (doors(A + 0.187, W + 0.141, 5.992, 3.164, 8, 4287853, 8949641), block(A + 0.187, W + 0.239, 6.15, 0.444, "CITC closed doors")), box(A + 0.187, 3.746, W + 0.201, 6.648, 0.761, 0.209, 3425093), label("gate", A + 0.187, 3.737, W + 0.331, 4.028, 0.571), box(A + 3.719, 1.783, W + 0.221, 0.864, 3.484, 0.218, red), block(A + 3.719, W + 0.187, 0.884, 0.334, "CITC orange jamb"), box(A - 3.329, 1.79, W + 0.191, 0.721, 3.47, 0.241, red), block(A - 3.329, W + 0.191, 0.743, 0.412, "CITC orange jamb");
+ box(A, 7.16, 18.777, 13.049, 3.991, 1.54, 14474968), box(A, 7.52, 19.565, 12.29, 3.52, 0.136, 0xe5e7df);
+ for (let i = 0; i < 20; i++) box(A, 5.86 + i * 0.171, 19.638, 12.28, 0.025, 0.024, 0xbac0b8);
+ label("cyber", A, 8.664, 19.666, 11.575, 0.683), typeof k.a.support == "function" ? openCitcEntry(k) : (doors(A + 0.187, W + 0.141, 5.992, 3.164, 8, 4287853, 8949641), block(A + 0.187, W + 0.239, 6.15, 0.444, "CITC closed doors")), box(A + 0.187, 3.746, W + 0.201, 6.648, 0.761, 0.209, 3425093), label("gate", A + 0.187, 3.737, W + 0.331, 4.028, 0.571), box(A + 3.719, 1.783, W + 0.221, 0.864, 3.484, 0.218, red), block(A + 3.719, W + 0.187, 0.884, 0.334, "CITC orange jamb"), box(A - 3.329, 1.79, W + 0.191, 0.721, 3.47, 0.241, red), block(A - 3.329, W + 0.191, 0.743, 0.412, "CITC orange jamb");
  for (let i = 0; i < 14; i++) for (const u of [8.728, -2.136])
   box(u, 0.31 + i * 0.274, W + 0.097, 3.41, 0.075, 0.105, 8689038);
  tiles(5.18, 22.374, 11.134, 8.005, 13, 10, [12565932, 12237230, 12763055, 12170407], 9078135, 0.089); for (let i = 0; i < 3; i++) top(A, 21.68 + i * 0.147, 6.118, 0.046, 8354413, 0.109);
@@ -130,6 +133,9 @@ function buildCITC(k) {
   for (let j = 0; j < 20; j += lite ? 2 : 1) box(-14.873 + j * 0.654, y, 18.556, 0.071, 1.626, 0.086, silver); box(-8.541, y - 0.834, 18.595, 12.881, 0.091, 0.214, marble);
  }
  top(0, 21.734, 30.313, 6.824, 10132367, 0.072), tiles(0.36, 25.318, 24.702, 1.811, 21, 2, [11184286, 11448228], 8815992, 0.074), indoor ? k.onPad(k.anchor, () => drive(k)) : drive(k), fm(k), southCanopy(k);
+ // Follow the inset facade with a recessed skirt where the old terrace
+ // drops away. Keep the shared ground/road profile and all floor heights.
+ if(k.a.citcSetback)k.box(0,-.53,-19.83,29.08,1.06,.71,0x84837a);
  const site = k.finish(); if (indoor) {
   const interiors = makeCitcKit(k); constructCitc(interiors), furnishCitc(interiors), site.citc = interiors.finish();
   for (const p of ["draws", "triangles", "instances"]) site.stats[p] += site.citc.stats[p]; Object.assign(site.stats.levels, site.citc.stats.levels), site.collision.push(...site.citc.collision);
