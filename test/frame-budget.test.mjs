@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from '../src/frame-budget.mjs';
+import {flightLighting,matchEntryLight,createTourWeather} from '../src/tour-weather.mjs';
+
+test('Walking, free flight and a new guided flight use the same settings at entry',()=>{
+ for(const evening of [true,false]){
+  const tour=createTourWeather();
+  tour.select('speed',1.25);matchEntryLight(tour,evening);
+  assert.deepEqual(flightLighting(evening,tour.mix),flightLighting(evening,null));
+  assert.equal(tour.mix.speed,1.25);
+  assert.equal(tour.target.period,evening?'dusk':'day');
+  tour.select('period','night');tour.select('weather','rain');
+  tour.step(.03,true);
+  const custom=flightLighting(evening,tour.mix);
+  assert(!custom.glow&&custom.wx.night===1&&custom.wx.rain===1);
+ }
+});
+test('Resolution budget ignores outliers, adjusts with hysteresis and keeps native capture',()=>{
+ assert.equal(baseRatio(1920,1080,1,false),1);
+ assert.equal(baseRatio(3840,2160,1,false,true),1);
+ assert(baseRatio(3840,2160,1,false)<1);
+ const q=frameBudget(),step=(n,ms)=>{for(let i=0;i<n;i++)q.sample(ms)};
+ step(80,16);step(8,36);q.sample(1600);step(40,16);
+ assert.equal(q.scale,1);step(33,36);assert.equal(q.scale,.90);
+ step(800,29);assert.equal(q.scale,.71);step(30,16);assert.equal(q.scale,.71);
+ step(800,16);assert.equal(q.scale,1);
+});
+test('Render tiles share the graded vertices and preserve each terrain triangle',()=>{
+ const scene=new T.Scene(),geo=new T.PlaneGeometry(900,760,83,73);
+ geo.rotateX(-Math.PI/2);
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial());m.name='V7 · terrain mesh';scene.add(m);
+ assert(tileTerrain(T,scene)>1);
+ const tiles=scene.children[0].children,faces=[];
+ for(const t of tiles){
+  assert.equal(t.geometry.attributes.position,geo.attributes.position);
+  faces.push(...t.geometry.index.array);
+  for(const i of t.geometry.index.array)
+   assert(t.geometry.boundingBox.containsPoint(new T.Vector3().fromBufferAttribute(geo.attributes.position,i)));
+ }
+ const triples=a=>Array.from({length:a.length/3},(_,i)=>[a[i*3],a[i*3+1],a[i*3+2]].join()).sort();
+ assert.deepEqual(triples(faces),triples(geo.index.array));
+ const update=terrainRange(scene);
+ update(0,0,.014);assert(tiles.some(t=>!t.visible)&&tiles.some(t=>t.visible));
+ update(0,0,.003);assert(tiles.every(t=>t.visible));
+});
+test('Planar refresh follows movement, changes to light, captures and elapsed time',()=>{
+ let count=0;
+ const water=new T.Mesh(),camera=new T.PerspectiveCamera(),state={time:0,blend:0,light:1,force:false};
+ water.onBeforeRender=()=>count++;
+ cacheReflection(T,water,()=>state);
+ const draw=()=>water.onBeforeRender(null,null,camera);
+ draw();draw();assert.equal(count,1);camera.position.x+=.1;draw();assert.equal(count,2);
+ state.light=0;draw();assert.equal(count,3);state.time=.15;draw();assert.equal(count,4);
+ state.force=true;draw();draw();assert.equal(count,6);
+});

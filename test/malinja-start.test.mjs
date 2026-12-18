@@ -42,9 +42,19 @@ test("Malinja start and Gate 2 approach are reversible in actual terrain at norm
   const scene = new T.Group(); installMalinjaStart(T, { scene, lite, block() { }, sign() { } }, campusProfile), scene.updateMatrixWorld(!0);
   const road = scene.getObjectByName("Malinja approach \xB7 terrain-following roads"), ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 3), p = new T.Vector3(), bound = new T.Box3();
   let count = 0, maxGap = 0; scene.traverse((wheel) => {
-   if (wheel.geometry?.type !== "CylinderGeometry" || wheel.material.color.getHexString() !== "292d2b") return; wheel.getWorldPosition(p), ray.ray.origin.set(p.x, campusProfile(p.x, p.z) + 2, p.z);
-   const hit = ray.intersectObject(road, !0)[0]; assert.ok(hit, "missing road under a tire"); const gap = bound.setFromObject(wheel, !0).min.y - hit.point.y;
-   maxGap = Math.max(maxGap, Math.abs(gap)), count++;
+   if(wheel.geometry?.type!=="CylinderGeometry"||!wheel.isInstancedMesh||wheel.name!=="Malinja / parked vehicles")return;
+   const tint=new T.Color(),matrix=new T.Matrix4(),vertex=new T.Vector3();
+   for(let n=0;n<wheel.count;n++){
+    wheel.getColorAt(n,tint);
+    if(tint.getHexString()!=="292d2b")continue;
+    wheel.getMatrixAt(n,matrix);matrix.premultiply(wheel.matrixWorld);
+    p.setFromMatrixPosition(matrix);ray.ray.origin.set(p.x,campusProfile(p.x,p.z)+2,p.z);
+    const hit=ray.intersectObject(road,true)[0];assert.ok(hit,"missing road under a tire");
+    bound.makeEmpty();
+    const pos=wheel.geometry.attributes.position;
+    for(let k=0;k<pos.count;k++)bound.expandByPoint(vertex.fromBufferAttribute(pos,k).applyMatrix4(matrix));
+    maxGap=Math.max(maxGap,Math.abs(bound.min.y-hit.point.y));count++;
+   }
   }), assert.equal(count, 36), assert.ok(maxGap < 6e-3, "tire to rendered road gap " + maxGap);
  }
 });

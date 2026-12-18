@@ -4,6 +4,9 @@ import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
+import {frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from './frame-budget.mjs';
+import {MALINJA_YUM,routeCompass} from './malinja-route.mjs';
+import treeAtlas from './assets/rain-tree.webp?inline';
 import {viewCells} from './visibility.mjs';
 import {VTAR_VIEW} from './vtar-visit.mjs';
 import {GATE7_VIEW} from './east-gate7-entry.mjs';
@@ -42,7 +45,7 @@ import {applyCampusPacks} from './campus-packs/index.mjs';
 import gateGLB from './assets/gate1-blender.glb?inline';
 import {loadCampusGate} from './gate-model.mjs';
 import {gatePoint,gateAngle,gateEntranceSpawn,gateEntranceYaw} from './gate-alignment.mjs';
-import {TOUR_WEATHER,TOUR_TIME,createTourWeather,installTourRain,installTourSky,tourAfterglowWeight,blendTourAfterglowShader} from './tour-weather.mjs';
+import {TOUR_WEATHER,TOUR_TIME,matchEntryLight,flightLighting,createTourWeather,installTourRain,installTourSky,tourAfterglowWeight,blendTourAfterglowShader} from './tour-weather.mjs';
 import {TOUR_DURATION,tourPose,tourChapters} from './arena-tour.mjs';
 import {createEraMaterials} from './era-materials.mjs';
 import {FLIGHT_ROOF, FLIGHT_LANDING, FLIGHT_HEADING, newFlight, flyStep, flightInfo, stopFlightVelocity} from './arena-flight.mjs';
@@ -105,7 +108,13 @@ $('enter').firstChild.nodeValue=initialLabel+' ';
 let renderer;
 try { renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture,powerPreference:'high-performance',preserveDrawingBuffer:!!qa}); }
 catch { msg('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
-renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.05:query.has('native')?2:1.65));renderer.setSize(innerWidth,innerHeight);
+const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
+function fitBuffer(){
+ renderer.setPixelRatio(baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native)*budget.scale);
+ renderer.setSize(innerWidth,innerHeight);
+}
+fitBuffer();
+$('malinja-hint').onclick=()=>route.show(false);
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 $('world').append(renderer.domElement);
@@ -258,14 +267,16 @@ if(terrainAvailable){
  }
 }
 if(terrainAvailable)campusZones.push(...installMalinja(T,api,{baseY:malinjaBase,grade:campusProfile}).zones);
-if(terrainAvailable){campusZones.unshift(installMalinjaStart(T,api,campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,streetObstacles:colliders},campusProfile);}
+if(terrainAvailable){const vergeTexture=new T.TextureLoader().load(treeAtlas);campusZones.unshift(installMalinjaStart(T,{...api,vergeTexture},campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,vergeTexture,streetObstacles:colliders},campusProfile);}
 if(terrainAvailable){installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);installRimbaEastLink(T,api,campusProfile);installYumRimbaApproach(T,api,campusProfile);installYumRimbaCrossing(T,api,campusProfile);installYumRimbaSide(T,api,campusProfile);}
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
 batchFlatBoxes(common);batchFlatBoxes(after);batchFlatBoxes(present);
 const treeAnchors=rainwood(T,common,after,campusProfile);
 const renderCells=splitRenderCells(T,scene);
+renderCells.terrain=tileTerrain(T,scene);
+const updateTerrain=terrainRange(scene);
 const updateTrees=reclaim(T,scene,treeAnchors,campusProfile,lite,reduce);
-const updateVisibility=viewCells(T,[common,present,after],lite);
+const updateVisibility=viewCells(T,[common,present,after,...updateTrees.groups],lite);
 if(terrainAvailable)installSetapakEdge(T,scene,{grade:campusProfile,lite});
 const baked=lite?null:createSpatialFill(T,common,irradiance,.41);
 const afterMats=new Set(),presentMats=new Set();
@@ -302,8 +313,12 @@ if(!lite){
 mirror.material.vertexShader=mirror.material.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec2 patchUv;').replace('vUv = textureMatrix', 'patchUv = position.xy; vUv = textureMatrix');
 mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform vec3 color;', 'uniform vec3 color; uniform float opacity; uniform float ripple; varying vec2 patchUv;').replace('texture2DProj( tDiffuse, vUv )','texture2D( tDiffuse, vUv.xy/vUv.w + vec2(sin(patchUv.y * 14. + ripple), sin(patchUv.x * 6. - ripple)) * .0011 )').replace('blendOverlay( base.rgb, color ), 1.0','mix(base.rgb,blendOverlay(base.rgb,color),.22), opacity * (1.-smoothstep(.62,1.02,length(patchUv/vec2(3.35,1.46))))');scene.add(mirror);
 }
-const cinematic=createCinematic(T,{scene,sun,lite,samples:fastCapture?(query.has('lean')?4:8):16});
+const cinematic=createCinematic(T,{scene,sun,lite,samples:fastCapture?(query.has('lean')?4:8):native?16:8});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
+if(mirror&&!native)cacheReflection(T,mirror,()=>({
+ time,blend,light:skyU.evening.value+skyU.tourNight.value*2+skyU.tourCloudCover.value*3,
+ force:trailer||sun.shadow.needsUpdate||graphics.lost()
+}));
 const lightStand=standLights(T,arena);
 const sound=createAudio();const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
@@ -399,8 +414,15 @@ const [lightX,lightZ]=gatePoint(-19.04,53.65);
 tourBoothLamp.position.set(lightX,2.05,lightZ);tourBoothLamp.visible=false;scene.add(tourBoothLamp);
 const glowSwitch=$('evening');
 glowSwitch.checked=query.get("look")!=='original';
-glowSwitch.onchange=()=>{lastShadow=[Infinity,Infinity];film?.reset();forceFrame=true;};
+function matchFlightLight(){
+ matchEntryLight(tourWeather,glowSwitch.checked);
+ syncTourEnv();
+}
+glowSwitch.onchange=()=>{
+ if(flight?.mode==='tour')matchFlightLight();
+ lastShadow=[Infinity,Infinity];film?.reset();forceFrame=true;};
 addEventListener('keydown',e=>{
+ if(e.code==='KeyN'&&!paused&&!reel&&!flight&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)route.toggle();
  if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel)glowSwitch.click();
 });
 const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce,arena);
@@ -437,6 +459,7 @@ $('enter-citc-street').onclick=()=>{
  const start=CITC_STREET_START;
  if(!terrainAvailable||!teleport(start.x,start.z,start.id)){ $('entry-help').textContent='Gate 2 校外起点暂不可用。';return; }
  onArrive({...start,crouched:false,label:'Gate 2 · Jalan Malinja'});
+ route.show(true);
 };
 $('enter-gate1').onclick=()=>{
  if(!teleport(MALINJA_START.x,MALINJA_START.z))return;
@@ -473,7 +496,7 @@ document.addEventListener('pointerdown',e=>{
  if(!tourHelpPanel.hidden&&!tourTools.contains(e.target))showTourHelp(false);
 });
 $('tour-env-reset').onclick=()=>{
- for(const [k,v] of [['weather','clear'],['period','day'],['speed',1]])tourWeather.select(k,v);
+ tourWeather.select('speed',1);matchFlightLight();
  setTourEra(0);
 };
 if(!document.fullscreenEnabled)$('tour-env-fullscreen').hidden=true;
@@ -494,7 +517,7 @@ function clearWalkInput(){
 function setPause(v){
  $('future').hidden=wasStarted;
  $('return-gate').hidden=!wasStarted;
- paused=v;forceFrame=true;clearWalkInput();tourEnv.hidden=v||flight?.mode!=='tour';if(v){tourEnv.open=false;showTourHelp(false);locationTitle(null);}flightHud.hidden=v||flight?.mode!=='manual'||flight.phase!=='air';syncTourHud();if(v)flightPin.hidden=true;
+ paused=v;budget.reset();forceFrame=true;clearWalkInput();tourEnv.hidden=v||flight?.mode!=='tour';if(v){tourEnv.open=false;showTourHelp(false);locationTitle(null);}flightHud.hidden=v||flight?.mode!=='manual'||flight.phase!=='air';syncTourHud();if(v)flightPin.hidden=true;
  $('entry').hidden=!v;gateDirection.hidden=true;$('touch').hidden=v||!touch;$('pause').hidden=v||!touch;$('mute').hidden=v;
  if(v){if(wasStarted)$('entry-help').textContent=flight?.mode==='tour'&&flight.phase==='air'?'导览已暂停。继续会从原位播放。':normalHelp;hadLock=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();$('enter').firstChild.nodeValue=wasStarted?(flight?.phase==='air'?'继续飞行 / Continue flight ':'继续走 / Continue walking '):initialLabel+' ';}
  $('campus-guide').hidden=v;$('help').hidden=v||flight?.phase==='air';sound.mute(v||mute);
@@ -554,7 +577,7 @@ const stick=$('stick');const steer=e=>{const r=stick.getBoundingClientRect(),x=(
 stick.addEventListener('pointerdown',e=>{if(paused||stickID!==null)return;stickID=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e);});
 stick.addEventListener('pointermove',e=>{if(stickID===e.pointerId)steer(e);});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(stickID===e.pointerId){stickID=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';}});
-addEventListener('resize',()=>{if(reel)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);forceFrame=true;});
+addEventListener('resize',()=>{if(reel)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitBuffer();film?.reset();forceFrame=true;});
 const has=(...seq)=>seq.some(k=>keys.has(k));
 let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
 function flightGround(x,z,commit){
@@ -599,7 +622,9 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
 }
 function cycle(t){
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
- const wx=flight?.mode==='tour'&&!trailer?tourWeather.step(dt,reduce):null;
+ const weather=flight?.mode==='tour'&&!trailer?tourWeather.step(dt,reduce):null;
+ const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
+ if(!qa&&!native&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed)){fitBuffer();film?.reset();}
  if(trailer){showShot(trailerT);trailerT+=1/24;}
  const airborne=flight?.phase==='air';
  const hideGateDirection=paused||trailer||airborne||flight?.mode==='tour'||!isAtGateApproach(p.x,p.z);
@@ -623,9 +648,9 @@ function cycle(t){
   if(Math.abs(angle-boomShadowAngle)>.10||angle===0&&angle!==boomShadowAngle){boomShadowAngle=angle;sun.shadow.needsUpdate=true;}
  }
  const trainXY=world.trainSound(trainAudioXY);
- const overTourDeck=p.y>=arena.position.y+20.48&&Math.abs(p.z)<24.4&&Math.abs(p.x)<24.4;
- const sports=airborne&&flight?.mode==='tour'&&!overTourDeck?null:sportsAt(p);
- skyU.roofLight.value=flight&&!trailer?0:T.MathUtils.smoothstep(p.y,15,21)*(.92-.55*blend);
+ const overTourDeck=p.y>=arena.position.y+20.48&&Math.hypot(p.x,Math.max(0,Math.abs(p.z)-12.5))<29.92;
+ const sports=airborne&&!overTourDeck?null:sportsAt(p);
+ skyU.roofLight.value=wx?0:T.MathUtils.smoothstep(p.y,15,21)*(.92-.55*blend);
  if(!paused&&!trailer)sound.position(soundSpace=sports?.sound??citcSound(p.supportId,seStudioSound(p.supportId,campusPositionSound(p.x,p.z,vyaw,blend,trainXY[0],trainXY[1]))));
  if(distance>(crouch?.56:.68)){distance=0;const puddle=!sports?.above&&blend>.6&&wet.some(({x,z,w,d})=>Math.abs(x-p.x)<w*.5&&Math.abs(z-p.z)<d*.5);sound.step(puddle?'puddle':soundSpace?.surface??(p.z>45?'asphalt':'tile'));}
  const k=1-Math.exp(-dt*18);vyaw+=(yaw-vyaw)*k;vpitch+=(pitch-vpitch)*k;ey+=((crouch?1.12:eye)-ey)*k;
@@ -646,9 +671,9 @@ function cycle(t){
  const amber=libraryLight*(1-.72*blend);
  sun.color.lerp(libraryWarm,amber*.74);hemi.color.lerp(libraryCool,amber*.60);
  sun.intensity-=amber*.22;
- const glow=glowSwitch.checked&&(!flight||trailer),roof=T.MathUtils.smoothstep(p.y,12,20);
- const tourAfterglow=tourAfterglowWeight(wx);
- activeTourAfterglow=tourAfterglow;
+ const roof=T.MathUtils.smoothstep(p.y,12,20);
+ activeTourAfterglow=tourAfterglowWeight(weather);
+ route.update(p,vyaw,time,paused||airborne||trailer);
  skyU.evening.value=glow?1:tourAfterglow;skyU.clock.value=reduce?0:time;
  flowerTick(glow||tourAfterglow>.16,time,p,blend);
  if(glow){
@@ -679,7 +704,7 @@ function cycle(t){
   // midground depth from the raised tour camera than the walking haze profile.
   afterglowFog.copy(afterglowFogBase).lerp(colors.aHi,blend*.46).lerp(roofMist,roof*.62);
   fog.color.lerp(afterglowFog,tourAfterglow);
-  fog.density=T.MathUtils.lerp(fog.density,(.0055+.0035*blend)*(1-.15*roof),tourAfterglow);
+  fog.density=T.MathUtils.lerp(fog.density,(.0087+.005*blend)*(1-.25*roof),tourAfterglow);
   hemi.color.lerp(afterglowHemi,tourAfterglow);hemi.groundColor.lerp(afterglowGround,tourAfterglow);
   hemi.intensity=T.MathUtils.lerp(hemi.intensity,.83+.29*roof-.16*blend,tourAfterglow);
   sun.color.lerp(afterglowSun,tourAfterglow);
@@ -733,7 +758,7 @@ function cycle(t){
   if(glow||tourAfterglow>0)sun.position.lerp(afterglowDirection.set(p.x-45+86*roof,p.y+29-7*roof,p.z-83),glow?1:tourAfterglow);
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
- updateVisibility(p.x,p.z);updateTrees(blend,time);cinematic.update(blend,glow);
+ updateVisibility(p.x,p.z);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow);
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
  if(film)film.render(scene,{dt,blend,light:glow?skyU.sun.value:null,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);frame++;
@@ -758,7 +783,7 @@ function endFilm(){
  Object.assign(p,old.p);yaw=vyaw=old.yaw;pitch=vpitch=old.pitch;target=old.target;blend=old.blend;
  crouch=old.crouch;ey=old.ey;footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=0;
  $('stop-film').hidden=true;document.body.classList.remove('in-film');
- renderer.setPixelRatio(old.ratio);renderer.setSize(innerWidth,innerHeight);
+ budget.reset();fitBuffer();
  camera.fov=lens();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  film?.reset();lastShadow=[Infinity,Infinity];last=performance.now();setPause(true);
 }
@@ -771,11 +796,10 @@ function startArenaFlight(guided){
  if(guided&&ground===null){$('entry-help').textContent='正门落点暂不可用，请先选步行入口。';return;}
  if(!teleport(FLIGHT_ROOF.x,FLIGHT_ROOF.z,FLIGHT_ROOF.id,1.76))return;
  const start=tourPose(0,p.y,ground??0,reduce);
- target=blend=0;
  onArrive({yaw:guided?start.yaw:FLIGHT_HEADING,pitch:guided?start.pitch:-.23,captureLook:!guided,crouched:false,label:'ARENA L6 / Skyfield'});
  flight=Object.assign(newFlight(p.y),{mode:guided?'tour':'manual',padY:ground??0,elapsed:0,hudAt:0,roll:0,chapter:0});
  lastFlightHint=-Infinity;$('play-film').disabled=true;$('help').hidden=true;
- if(guided){syncTourEnv();tourEnv.hidden=false;tourChapter.textContent=tourChapters[0][1];renderTourProgress(0,p.y,0);locationTitle(tourLocationNames[0],1);$('arena-tour-pause').textContent='暂停';$('arena-tour-pause').setAttribute('aria-pressed','false');syncTourSound();syncTourHud();}
+ if(guided){matchFlightLight();tourEnv.hidden=false;tourChapter.textContent=tourChapters[0][1];renderTourProgress(0,p.y,0);locationTitle(tourLocationNames[0],1);$('arena-tour-pause').textContent='暂停';$('arena-tour-pause').setAttribute('aria-pressed','false');syncTourSound();syncTourHud();}
  else {flightHud.textContent=flightInfo(p,flight,yaw);flightHud.hidden=false;}
 }
 $('flight-start').onclick=()=>startArenaFlight(true);
@@ -806,7 +830,7 @@ const panel=$('guide-dialog');
 const travel=createGuideTravel({mover,player:p,readView:()=>({yaw,pitch,crouched:crouch}),
  nodes:guideArrivals({v9:true,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:{"id":"arena.sky-field","label":"Sky Field · Arena L6","x":-17.45,"z":5.2,"yaw":-1.28,"pitch":-0.074},west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citcSetback:terrainAvailable,citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
 function onArrive(pose){
- clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
+ route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
  footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
  lastShadow=[Infinity,Infinity];film?.reset();last=performance.now();
@@ -814,7 +838,7 @@ function onArrive(pose){
 }
 const guide=mountGuide({dialog:panel,travel,onArrive,svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks.map(o=>o.name.startsWith('CITC')?{...o,p:citcInset(...o.p,terrainAvailable)}:o)),
  regionButtons:[...document.querySelectorAll('[data-guide-region]')],
- paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true}).lines.map(line=>[line.kind,guidePath(line,terrainAvailable)])],
+ paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true}).lines.map(line=>[line.kind,guidePath(line,terrainAvailable)]),...(terrainAvailable?[['malinja',MALINJA_YUM]]:[])],
  onResume:()=>{if(wasStarted)$('enter').click();},
  onClose:()=>{if(wasStarted){$('entry').hidden=false;$('enter').focus();}}});
 let reliefAdded=false;
@@ -830,7 +854,7 @@ function openGuide(){
 touchAction('campus-guide',openGuide);
 function teleport(x,z,id='ground',bodyHeight){
  if(!mover.place(p,{x,z,id,bodyHeight}))return false;
- clearFlight();
+ route.show(false);clearFlight();
  if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=0;
  velX=velZ=0;lastShadow=[Infinity,Infinity];film?.reset();return true;

@@ -40,3 +40,19 @@ function tourAfterglowWeight(mix) { return mix?.afterglow ?? 0; }
 function blendTourAfterglowShader(original) { return original.replace("if(evening>0.5)", "if(evening>0.001)").replace(/}\s*$/, "c=mix(originalSky,c,evening); }");
 }
 export { TOUR_SPEEDS, TOUR_TIME, TOUR_WEATHER, blendTourAfterglowShader, createTourWeather, installTourRain, installTourSky, tourAfterglowWeight };
+
+// The default flight inherits the player's L setting. Prime the mix on the
+// first frame so the tour never flashes the old clear / midday preset.
+export function matchEntryLight(weather,evening){
+ weather.select('weather',evening?'wet':'clear');
+ weather.select('period',evening?'dusk':'day');
+ weather.step(1/60,true);
+}
+export function flightLighting(evening,mix){
+ // A fully settled wet dusk is the walking renderer, including the roof,
+ // film shafts and wet patches. Other presets retain their own transitions.
+ const weight=tourAfterglowWeight(mix);
+ if(!mix||weight===1)return {glow:mix?true:evening,wx:null,tourAfterglow:0};
+ if(weight===0&&!mix.cloud&&!mix.night&&!mix.dusk&&!mix.wet&&!mix.rain&&!mix.mist)return {glow:false,wx:null,tourAfterglow:0};
+ return {glow:false,wx:mix,tourAfterglow:weight};
+}

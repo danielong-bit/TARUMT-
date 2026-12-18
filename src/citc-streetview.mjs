@@ -1,10 +1,13 @@
+import {dressBusBays} from './bus-bays.mjs';
+import {vergeDetails} from './malinja-verge.mjs';
+import {gateDetails,upperFront} from './pintu-two.mjs';
 import { createRoadIndex } from './campus-packs/campus-road-math.mjs';
 import { addCITCStreetEdges, GATE2_WEST_FENCE_JOIN } from './citc-road-frontage.mjs';
 import { frame, roadWriter } from './campus-packs/campus-road-geometry.mjs';
 
 // May 2024 Street View faces along Jalan Malinja with Pintu 2 to the left.
 // The starting pose is fitted to the existing game Gate 2, not a GPS-to-XZ claim.
-export const CITC_STREET_START=Object.freeze({x:-92.6,z:140,yaw:-.96,pitch:-.055,id:'ground'});
+export const CITC_STREET_START=Object.freeze({x:-92.6,z:140,yaw:-.776,pitch:-.038,id:'ground'});
 const gate=frame([-92.6,134.24]);
 export function installCitcStreetview(T,a,grade){
  const root=new T.Group();root.name='CITC / Jalan Malinja photographed threshold';
@@ -26,7 +29,7 @@ export function installCitcStreetview(T,a,grade){
  // existing game street grade, rather than laying a raised slab across it.
  const xyz=[],uv=[],ix=[];
  for(let j=0;j<=16;j++)for(let i=0;i<=24;i++){
-  const t=j/16,u=i/24,x0=-6.35+(11.95-2.9*t)*u+(t-.5)*.30,z0=.25+t*6.36-u*1.55;
+  const t=j/16,u=i/24,x0=-6.52+(10.7-3.6*t)*u+(t-.5)*1.9,z0=-.61+t*8.76-u*3.2;
   const [x,z]=gate(x0,z0);xyz.push(x,grade(x,z)+.134,z);uv.push(x0/1.68,z0/1.68);
   if(i&&j){const k=j*25+i;ix.push(k-26,k-1,k,k-26,k,k-25);}
  }
@@ -38,8 +41,8 @@ export function installCitcStreetview(T,a,grade){
  // entrance as seen from the road. The canopy is not the CITC drive roof.
  const ux=3.7,vz=-5.7, steel=0x4e5152, pale=0xb6b8ad;
  pbox(ux,vz,2.68,3.14,1.93,.17,steel);
- pbox(ux,vz+.95,2.45,3.16,.09,.44,0x4a4d51);
- pbox(ux,vz+.999,2.24,3.16,.026,.044,0xbfc2bb);
+
+
  for(const u of [ux-1.31,ux+1.31])for(const v of [vz-.76,vz+.73]){
   post(u,v,-.045,.13,.13,2.64,pale);
  }
@@ -48,11 +51,8 @@ export function installCitcStreetview(T,a,grade){
  a.block(...gate(ux+.58,vz-.47),1.43,.66);
  const [sx,sz]=gate(3.01,-4.9);
  a.sign?.('PINTU 2',sx,grade(sx,sz)+1.83,sz,1.03,.32,{background:'#355570',color:'#f5f3e9'});
- // Painted threshold bars stay flat; no steps added to a vehicle crossing.
- for(let i=0;i<5;i++)for(let j=0;j<10;j++){
-  const v=-.6-i*.55,u=-2.95+j*.59;const q=[[u,v-.075],[u,v+.075],[u+.59,v+.075],[u+.59,v-.075]].map(([a,b])=>{const [x,z]=gate(a,b);return [x,grade(x,z)+.104,z]});
-  w.face(q,0xc4a044);
- }
+ gateDetails(T,root,a,w,grade);
+ upperFront(a,w,grade);
  // Street-facing pale piers and galvanised bars, outside the opening.
  const fenceEnd=GATE2_WEST_FENCE_JOIN[0]+92.6,fenceStart=-6.50;
  for(let i=0;i<2;i++){
@@ -101,6 +101,10 @@ export function installCitcStreetview(T,a,grade){
   w.box(f,length*.48,0,y+h*.5,.16,.24,h+.095,solid?0x92968f:0x8d958d);
   a.block(x,z,length,.25,Math.atan2(-dz,dx));
  }
+ const neighbourhood=roadWriter(T,{scene:root,lite:a.lite},{cell:50});
+ vergeDetails(neighbourhood,a,grade);
+ dressBusBays(neighbourhood,a,grade);
+ neighbourhood.finish();
  const street=addCITCStreetEdges(T,root,road,t,grade,a.lite,a);
  return {root,street,stats:w.finish()};
 }

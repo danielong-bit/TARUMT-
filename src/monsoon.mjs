@@ -97,6 +97,7 @@ function reclaim(T, scene, wood, grade, lite, reduce) {
   const obj = new T.InstancedMesh(g, mats.get(id), m.length / 16);
   obj.instanceMatrix.array.set(m), obj.instanceColor = new T.InstancedBufferAttribute(new Float32Array(rgb), 3), obj.computeBoundingSphere(), obj.receiveShadow = !0, obj.castShadow = g === branch || !lite && g === leaf, obj.name = "Monsoon / " + id, (phase ? wild : fresh).add(obj);
  }
- return (year, t) => { era.value = year, wind.value = reduce ? 0 : t, wild.visible = year > 0.12; };
+ const tick=(year, t) => { era.value = year, wind.value = reduce ? 0 : t, wild.visible = year > 0.12; };
+ tick.groups=[fresh,wild];return tick;
 }
 export { reclaim };

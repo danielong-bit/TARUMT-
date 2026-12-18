@@ -1,3 +1,4 @@
+import {rainTreeRow} from './malinja-trees.mjs';
 import { GATE2_WEST_FENCE_JOIN } from "./citc-road-frontage.mjs";
 import { makeCurve } from "./campus-packs/campus-road-math.mjs";
 import { roadWriter } from "./campus-packs/campus-road-geometry.mjs";
@@ -49,10 +50,10 @@ function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
   }
   car.position.y -= adjust;
  }
- const boxGeo = new T.BoxGeometry(1, 1, 1), leafGeo = new T.IcosahedronGeometry(1, a.lite ? 1 : 2), cache = /* @__PURE__ */ new Map(), box = (x, y, z, w, h, d, c, r = 0) => add(boxGeo, x, y, z, w, h, d, c, r);
+ const boxGeo = new T.BoxGeometry(1, 1, 1), cache = /* @__PURE__ */ new Map(), box = (x, y, z, w, h, d, c, r = 0) => add(boxGeo, x, y, z, w, h, d, c, r);
  function add(g, x, y, z, w, h, d, c, r = 0) {
   const key = g.uuid + c; let o = cache.get(key);
-  o || (o = { g, mat: new T.MeshStandardMaterial({ color: c, roughness: c === "#263d43" ? 0.37 : 0.85, flatShading: g === leafGeo }), matrices: [] }, cache.set(key, o)); const temp = new T.Object3D();
+  o || (o = { g, mat: new T.MeshStandardMaterial({ color: c, roughness: c === "#263d43" ? 0.37 : 0.85 }), matrices: [] }, cache.set(key, o)); const temp = new T.Object3D();
   temp.position.set(x, y, z), temp.rotation.y = r, temp.scale.set(w, h, d), temp.updateMatrix(), o.matrices.push(temp.matrix.clone());
  }
  function ab(ax, az, bx, bz, height, thick, col) {
@@ -75,13 +76,15 @@ function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
   ground([x, z], h, w, 0.34, "#949a97"), box(x, grade(x, z) + h * 0.55, z + 0.176, w * 0.89, h * 0.72, 0.036, "#7c8585"), a.block(x, z, w + 0.014, 0.376);
  const LP = [-148.98, 161.9];
  ground(LP, 7.55, 0.18, 0.177, "#a2a8a3"), ground(LP, 0.53, 0.38, 0.38, "#afb1a7"), box(LP[0], grade(...LP) + 7.46, LP[1] + 0.46, 0.16, 0.15, 1.03, "#979f9e"), box(LP[0], grade(...LP) + 7.38, LP[1] + 0.92, 0.23, 0.119, 0.366, "#bac0b4"), a.block(...LP, 0.29, 0.29);
- for (let j = 0; j < 16; j++) {
-  const x = -155 + j * 3.9, z = 157.6 - j * 1.52 + Math.sin(j * 1.9) * 1.4, tree = [x, z], h = 3.4 + j % 4 * 0.72, base2 = grade(x, z);
-  ground(tree, h, 0.26, 0.28, j % 2 ? "#635c45" : "#4a4f39"), a.block(x, z, 0.31, 0.31); for (let k = 0; k < (a.lite ? 3 : 6); k++) {
-   const angle = k * 2.39 + j * 0.4, r = 0.45 + k * 0.38;
-   add(leafGeo, x + Math.cos(angle) * r, base2 + h + Math.cos(k) * 0.7, z + Math.sin(angle) * r, 1.9 + j % 3 * 0.29, 1.33 + k % 2 * 0.38, 1.84, ["#384d2b", "#506236", "#69764a"][(j + k) % 3], angle);
-  }
+ const trees=rainTreeRow(T,root,a,grade);
+ for(let j=0;j<16;j++){
+  // Leave the parasol, folding leaf and portico lettering unobstructed.
+  const x=j===15?-103.45:-155+j*3.9;
+  const z=j===15?132.56:157.6-j*1.52+Math.sin(j*1.9)*1.4;
+  trees.tree(x,z,j===15?8.6:6.84+(j%4)*.91,j);
+  a.block(x,z,.49,.49);
  }
+ trees.finish();
  for (let j = 0; j < 22; j++) {
   const x = -144 + j * 1.73, z = 176.32 - j * 0.586, y = grade(x, z);
   box(x, y + 0.53, z, 1.82, 1.06, 0.51, j % 3 === 0 ? "#777d72" : "#656d63", 0.328), box(x, y + 1.072, z, 1.83, 0.095, 0.64, "#929285", 0.328);
@@ -92,8 +95,8 @@ function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
   box(x, y + 1.87, z, houseWidth, 3.74, houseDepth, j % 2 ? "#dccbb2" : "#ded8c1", houseYaw), a.block(x, z, houseWidth, houseDepth, houseYaw);
   const roof = new T.Mesh(new T.ConeGeometry(2.5, 1.38, 4), new T.MeshStandardMaterial({ color: j % 2 ? 8736838 : 9657677, roughness: 0.86 }));
   roof.rotation.y = houseYaw + Math.PI / 4, roof.scale.set(1.437, 1, 1.745), roof.position.set(x, y + 4.34, z), roof.castShadow = !a.lite, root.add(roof);
-  for (const i of [-1.03, 0.93]) box(x + i, y + 2.61, z - 2.62 - i * 0.32, 0.83, 0.97, 0.085, "#384a4c", houseYaw);
  }
+ const parked=new Map();
  function vehicle(x, z, w, h, l, bearing, isBus = !1, paint2 = "#b4bbb9") {
   const v = new T.Group(), y = grade(x, z); v.position.set(x, y + 0.012, z), v.rotation.y = bearing;
   const wheels = [], m = (s) => new T.MeshStandardMaterial({ color: s, roughness: s === "#263d43" ? 0.32 : 0.58 }), P = (dx, b, c, ww, hh, ll, color) => {
@@ -109,11 +112,27 @@ function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
    }
    if (P(s * w * 0.33, h * 0.46, l * 0.501, w * 0.175, 0.12, 0.041, "#efede0"), P(s * w * 0.35, h * 0.443, -l * 0.501, w * 0.152, 0.102, 0.038, "#8c3835"), isBus || P(s * w * 0.498, h * 0.65, l * 0.15, 0.136, 0.071, 0.15, "#343d41"), isBus) for (const i of [-2, -1, 0, 1, 2]) P(s * w * 0.453, h * 0.722, i * l * 0.159, 0.026, h * 0.34, 0.043, "#ba597b");
   }
-  P(0, h * 0.32, l * 0.501, w * 0.9, 0.16, 0.036, "#414444"), seatOnRoad(v, wheels, bearing), root.add(v), a.block(x, z, w, l, bearing);
+  P(0, h * 0.32, l * 0.501, w * 0.9, 0.16, 0.036, "#414444"), seatOnRoad(v, wheels, bearing), a.block(x, z, w, l, bearing);
+  // Wheel seating runs in car space first. Bake these parked, rigid cars
+  // into three shared batches rather than drawing every hub separately.
+  v.updateMatrix();
+  for(const part of v.children){
+   part.updateMatrix();
+   const isBox=part.geometry===boxGeo,key=isBox?part.material.roughness:'tire';
+   if(!parked.has(key))parked.set(key,{geo:isBox?boxGeo:new T.CylinderGeometry(1,1,1,10),items:[]});
+   const transform=v.matrix.clone().multiply(part.matrix);
+   if(!isBox){const {radiusTop:r,height}=part.geometry.parameters;transform.scale(new T.Vector3(r,height,r));}
+   parked.get(key).items.push([transform,part.material.color]);
+  }
  }
  vehicle(-133.4, 166.84, 1.63, 2.33, 5.82, -1.21, !0), vehicle(-141.76, 169.55, 1.42, 1.1, 2.79, -1.26), vehicle(-125.8, 163.75, 1.41, 1.17, 2.74, -1.18);
  for (const [i, [x, z, y]] of [[-145.05, 166.96, -1.28], [-139.32, 164.45, -1.22], [-127.95, 160.77, -1.21], [-121.87, 158.41, -1.16], [-115.12, 156.15, -1.1], [-110.42, 153.56, -0.95]].entries())
   vehicle(x, z, 1.18, i % 3 === 1 ? 1.17 : 1.029, 2.45, y + Math.PI, !1, ["#343943", "#53636d", "#ccc8b7", "#635257", "#7d8382", "#3c4b52"][i]);
+ for(const {geo,items} of parked.values()){
+  const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:geo===boxGeo?.54:.68}),items.length);
+  items.forEach(([m,c],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,c);});
+  batch.name='Malinja / parked vehicles'; batch.castShadow=!a.lite;batch.receiveShadow=true;root.add(batch);
+ }
  const coneGeo = new T.CylinderGeometry(0.024, 0.199, 0.43, 9); for (const [x, z] of replaceGateApron?[]:[[-87.35, 134.9], [-87.8, 136.37], [-88.65, 138.24], [-89.95, 140.05]]) {
   const y = grade(x, z) + 0.065; box(x, y + 0.024, z, 0.34, 0.043, 0.34, "#353639"), add(coneGeo, x, y + 0.237, z, 1, 1, 1, "#c8784d"), a.block(x, z, 0.28, 0.28);
  }

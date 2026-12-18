@@ -1,3 +1,6 @@
+import {rainTreeRow} from './malinja-trees.mjs';
+import {streetPoint} from './campus-packs/campus-road-plan.mjs';
+import {avenueYaw} from './malinja-verge.mjs';
 import { roadWriter } from './campus-packs/campus-road-geometry.mjs';
 import { compact, CAR_SPECS } from './campus-packs/campus-road-cars.mjs';
 
@@ -34,60 +37,64 @@ export function addCITCStreetEdges(T, root, road, t0, grade, lite, api){
    if((Math.floor((d-lo)/.55)%5)<3)segment(a,b,side*3.53,side*3.62,.112,0xc3a24c);
   }
  }
+ // Broken centerline ends short of the interlocking junction.
+ for(const start of [5.62,10.19,14.67])for(let i=0;i<6;i++)
+  segment(t0-start-i*.315,t0-start-(i+1)*.315,-.054,.054,.123,0xeee7cf);
+ for(const d of [4.55,4.78,10.06,15.03])for(let i=0;i<6;i++)
+  segment(t0-d,t0-d-.081,3.41+i*.341,3.41+(i+1)*.341,.118,0xe1b547);
  kerbs.finish();
- const cars=[[6.8,4.08,1,3],[12.35,4.08,0,6],[15.35,-4.06,0,3]];
+ const cars=[[6.8,4.38,1,4],[12.35,4.38,0,6],[15.35,-4.36,0,3]];
+ // Parked rows follow the expanding road width, leaving a gap at the
+ // merge, and a clear shoulder beside the security post.
+ for(let i=0;i<6;i++){
+  const t=21.26+i*5.87,k=4.43+Math.min(1,(t-17)/10)*2.18;
+  cars.push([t,k,[2,3,0,1,0,2][i],[3,6,8,2,7,3][i]]);
+  if(i!==2)cars.push([t-.35,-k,[1,0,3,0,1,0][i],[6,3,5,3,8,2][i]]);
+ }
  const obstacles=api.streetObstacles??[],placed=[];
  const clear=shape=>![...obstacles,...placed].some(v=>{
   const y=grade(shape.x,shape.z);
   return (v.minY===undefined||v.minY<y+1.8)&&(v.maxY===undefined||v.maxY>y+.08)&&streetBoundsIntersect(shape,v);
  });
+ const parked=roadWriter(T,{scene:root,after:api.after??root,lite},{cell:54});
  for(const [d,u,variant,colour] of cars){
-  const t=t0-d,[x,z]=road.at(t,u),[dx,dz]=road.dir(t),yaw=Math.atan2(dx,dz)+(u<0?Math.PI:0);
+  const t=t0-d,[x,z]=t>=0?road.at(t,u):streetPoint(-91-t,u),[dx,dz]=road.dir(Math.max(0,t));
+  const yaw=(t>=0?Math.atan2(dx,dz):avenueYaw-Math.PI/2)+(u<0?Math.PI:0);
   const [width,L]=CAR_SPECS[variant],size={x,z,yaw,w:2.12*width,d:2.05*L};
   if(!clear(size))continue;
-  const g=new T.Group(),w=roadWriter(T,{scene:g,after:g,lite});
-  compact(w,{},0,0,0,variant,colour);w.finish();
-  const a=Math.sin(yaw),b=Math.cos(yaw);
-  const front=grade(x+a*L*.66,z+b*L*.66),rear=grade(x-a*L*.66,z-b*L*.66);
-  g.name='Jalan Malinja / curbside parked car';g.position.set(x,(front+rear)*.5+.003,z);
-  g.rotation.set(-Math.atan2(front-rear,1.32*L),yaw,0,'YXZ');root.add(g);
+  // Write transformed faces into shared cells. This also avoids generating
+  // a 256² road texture per vehicle and keeps the tyres on sloping asphalt.
+  const a=Math.sin(yaw),b=Math.cos(yaw),tyre=.64*L;
+  const front=grade(x+a*tyre,z+b*tyre),rear=grade(x-a*tyre,z-b*tyre);
+  const slope=(front-rear)/(2*tyre),h=(front+rear)*.5+.014;
+  const project=([u,y,v])=>[x+u*b+v*a,h+y+v*slope,z-u*a+v*b];
+  const face=(points,color,mode,factor)=>parked.face(points.map(project),color,mode,factor);
+  const corners=(u,v,du,dv,y)=>[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>[u+i*du/2,y,v+j*dv/2]);
+  const box=(_,u,v,y,du,dv,dy,color,mode)=>{
+   const top=corners(u,v,du,dv,y+dy*.5),bottom=corners(u,v,du,dv,y-dy*.5);
+   face(top,color,mode);face([...bottom].reverse(),color,mode);
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    face([bottom[i],bottom[j],top[j],top[i]],color,mode);
+   }
+  };
+  const rect=(_,u,v,du,dv,y,color)=>face(corners(u,v,du,dv,y),color,0);
+  compact({face,box,rect},{},0,0,0,variant,colour);
   placed.push(size);api.block?.(x,z,size.w,size.d,yaw);
  }
- // Remove verge trees next to the booth opening, where they overlapped
- // existing CITC landscaping and canopy. Keep the trunks behind the kerb.
- const trees=[[-1,15.8],[1,9.1],[1,15.5]];
- const bark=new T.MeshStandardMaterial({color:'#58513e',roughness:.96});
- const trunk=new T.CylinderGeometry(.14,.27,1,8),branches=new T.CylinderGeometry(.045,.13,1,7),leafGeo=new T.IcosahedronGeometry(1,lite?0:1);
- const instances=new Map();
- const stage=m=>{m.updateMatrix();const key=m.geometry.uuid+m.material.uuid,list=instances.get(key)??{geometry:m.geometry,material:m.material,rows:[]};list.rows.push(m.matrix.clone());instances.set(key,list);};
- const canopy=['#425431','#536a3c','#657646'].map(c=>new T.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
- function trunkSpan(A,B,g){
-  const m=new T.Mesh(g,bark),d=B.clone().sub(A);
-  m.position.copy(A).lerp(B,.5);m.scale.y=d.length();m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());stage(m);
+ parked.finish();
+ const trees=rainTreeRow(T,root,api,grade);
+ const sites=[road.at(t0-7.9,-5.64),road.at(t0-13.35,-5.55),road.at(t0-9.1,6.67),road.at(t0-15.3,7.28)];
+ for(let n=0;n<5;n++)for(const side of [-1,1]){
+  const s=-86.76+n*7.83+(side>0?2.12:0);
+  sites.push(streetPoint(s,side*(8.92-.87*(n===0))));
  }
- for(const [i,[side,d]] of trees.entries()){
-  const [x,z]=road.at(t0-d,side*(side<0?6.47:7.78)),y=grade(x,z),h=5.7+i%3*.31;
-  const size={x,z,w:.72,d:.72,yaw:0};
+ for(const [i,[x,z]] of sites.entries()){
+  const size={x,z,w:.64,d:.64,yaw:0};
   if(!clear(size))continue;
-  placed.push(size);api.block?.(x,z,.48,.48,0);
-  const foot=new T.Vector3(x,y-.05,z),c=new T.Vector3(x+side*.22,y+h*.58,z-.14);
-  trunkSpan(foot,c,trunk);
-  // A spreading verge canopy, not a spherical foreground billboard.
-  for(let j=0;j<4;j++){
-   const a=j*1.89+i*.81,k=1.15+j*.33;
-   const top=new T.Vector3(x+Math.cos(a)*k,y+h*.79+(j%3)*.43,z+Math.sin(a)*k);
-   trunkSpan(c,top,branches);
-   for(let n=0;n<(lite?2:4);n++){
-    const aa=n*1.98+j, m=new T.Mesh(leafGeo,canopy[(n+j+i)%3]);
-    m.position.copy(top).add(new T.Vector3(Math.cos(aa)*.85,.39+n*.25,Math.sin(aa)*.85));
-    m.scale.set(1.36+n*.17,.69+(j%3)*.23,1.33+n*.11);m.rotation.y=aa;stage(m);
-   }
-  }
+  placed.push(size);api.block(x,z,.51,.51);
+  trees.tree(x,z,7.4+.79*(i%4),i);
  }
- for(const {geometry,material,rows} of instances.values()){
-  const batch=new T.InstancedMesh(geometry,material,rows.length);
-  rows.forEach((m,i)=>batch.setMatrixAt(i,m));batch.computeBoundingSphere();
-  batch.castShadow=!lite;batch.name='Jalan Malinja / verge planting';root.add(batch);
- }
+ trees.finish();
  return placed;
 }
