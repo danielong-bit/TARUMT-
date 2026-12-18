@@ -130,7 +130,15 @@ function buildSector(T, group, grade, lite, seed) {
   const g = new T.BufferGeometry(); for (const [name, list, n] of [["position", positions, 3], ["color", colors, 3], ["uv", uv, 2]]) g.setAttribute(name, new T.Float32BufferAttribute(list, n));
   return g.setIndex(indices), g.computeBoundingSphere(), g.computeBoundingBox(), g.userData = { groves: groves2, crowns: crowns2, blocks: blocks2, rows: rows2, triangles: indices.length / 3 }, positions.length = colors.length = uv.length = indices.length = 0, g;
  }
- const buildings = finish(0, 0, blocks.length, rows.length);
+ // Paired apartment silhouettes beyond the Gate 2 drive. A visual fit to
+ // the Jalan Malinja panorama, outside the playable campus boundary.
+ const pair = group[0] === "Utara";
+ if (pair) {
+  const saved = state;
+  for (const x of [-75, -39]) volume(x, -187, -12, 28, 16, 38);
+  state = saved;
+ }
+ const buildings = finish(0, 0, blocks.length + (pair ? 2 : 0), rows.length);
  function grove(x, z, y, r, h, k, ink, scale) {
   const count = lite ? 2 : 3, turn = random() * Math.PI; for (let j = 0; j < count; j++) {
    const tile = j && k !== 2 ? k === 0 ? 1 : 0 : k, u = tile % 2 * 0.5, v = (tile >> 1) * 0.5, a = turn + j * Math.PI / count, dx = Math.cos(a) * r, dz = Math.sin(a) * r, dy = h * (1 - 0.058 * j), light = scale * (1 - 0.09 * j), lean = (random() - 0.5) * 0.14;

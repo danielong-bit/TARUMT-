@@ -7,8 +7,12 @@ function arrivalKit(T, a, materials, zone, anchor, angle, seed) {
  }, layers = {
   shell: makeLayer(a.scene, "structure"), close: makeLayer(a.scene, "approach", lite ? 46 : 62), now: makeLayer(a.present || a.scene, "present day", lite ? 49 : 61),
   after: makeLayer(a.after || a.scene, "overgrowth", lite ? 56 : 72)
- }; let layer = "shell", elevatedPad = null;
- function onPad(point, fn) { const prev = elevatedPad; elevatedPad = point; try { return fn(); } finally { elevatedPad = prev; } }
+ }; let layer = "shell", elevatedPad = null, padThreshold = 2.6;
+ function onPad(point, fn, minHeight = 2.6) {
+  const prev = elevatedPad, threshold = padThreshold;
+  elevatedPad = point; padThreshold = minHeight;
+  try { return fn(); } finally { elevatedPad = prev; padThreshold = threshold; }
+ }
  function set(v) { if (!layers[v]) throw Error("Unknown layer " + v); layer = v; }
  function inLayer(name, fn) { const prev = layer; layer = name, fn(), layer = prev; }
  const shape = {
@@ -21,7 +25,7 @@ function arrivalKit(T, a, materials, zone, anchor, angle, seed) {
  const V = new T.Vector3(), rot = new T.Quaternion(), E = new T.Euler(), M = new T.Matrix4(), scale = new T.Vector3(), dir = new T.Vector3(), upV = new T.Vector3(0, 1, 0), color = new T.Color(), batches = /* @__PURE__ */ new Map(), faces = /* @__PURE__ */ new Map(), labels = [], collision = [], stats = { draws: 0, triangles: 0, instances: 0, levels: {} };
  function queue(shape2, finish2, col) {
   const id = [layer, finish2, shape2].join(" / ");
-  batches.has(id) || batches.set(id, { id, layer, shape: shape2, finish: finish2, items: [] }), batches.get(id).items.push([M.clone(), col, M.elements[13] > 2.6 ? elevatedPad : null]), stats.instances++;
+  batches.has(id) || batches.set(id, { id, layer, shape: shape2, finish: finish2, items: [] }), batches.get(id).items.push([M.clone(), col, M.elements[13] > padThreshold ? elevatedPad : null]), stats.instances++;
  }
  function part(shape2, u, y, v, w, h, d, col, yaw = 0, finish2 = "wall", rx = 0, rz = 0) {
   if (!(w > 0 && d > 0 && h > 0)) throw Error("Invalid " + zone + " dimensions: " + [u, y, v, w, h, d]);

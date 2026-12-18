@@ -61,6 +61,8 @@ function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
  }
  function ground(p2, h, w, d, c, rotation = 0) { return box(p2[0], grade(...p2) + h / 2, p2[1], w, h, d, c, rotation); }
  const fence = [[-153.91, 160.64], [-149.1, 158.66], [-144.2, 157.1], [-137.94, 154.38], [-132.5, 151.95], [-127.5, 149.75], [-122.7, 147.67], [-117.76, 144.4], [-112, 140.65], [-107.25, 137.95], [-102.1, 134.88], replaceGateApron?GATE2_WEST_FENCE_JOIN:[-98.18, 131.43]];
+ // The last three bays are built together with the Gate 2 crest panels.
+ if(replaceGateApron)fence.splice(-3);
  for (let i = 1; i < fence.length; i++) {
   const A = fence[i - 1], B = fence[i], len = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.floor(len / 0.34); let previous = A; for (let j = 1; j <= n; j++) {
    const k = j / n, p2 = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k]; j < n && ground(p2, 1.11, 0.047, 0.06, "#828d87");
@@ -77,10 +79,11 @@ function installMalinjaStart(T, a, grade, {replaceGateApron=false}={}) {
  const LP = [-148.98, 161.9];
  ground(LP, 7.55, 0.18, 0.177, "#a2a8a3"), ground(LP, 0.53, 0.38, 0.38, "#afb1a7"), box(LP[0], grade(...LP) + 7.46, LP[1] + 0.46, 0.16, 0.15, 1.03, "#979f9e"), box(LP[0], grade(...LP) + 7.38, LP[1] + 0.92, 0.23, 0.119, 0.366, "#bac0b4"), a.block(...LP, 0.29, 0.29);
  const trees=rainTreeRow(T,root,a,grade);
- for(let j=0;j<16;j++){
+ for(let j=0;j<(replaceGateApron?13:16);j++){
   // Leave the parasol, folding leaf and portico lettering unobstructed.
-  const x=j===15?-103.45:-155+j*3.9;
-  const z=j===15?132.56:157.6-j*1.52+Math.sin(j*1.9)*1.4;
+  const corner=replaceGateApron&&j===12;
+  const x=corner?-109.6:j===15?-103.45:-155+j*3.9;
+  const z=corner?136.75:j===15?132.56:157.6-j*1.52+Math.sin(j*1.9)*1.4;
   trees.tree(x,z,j===15?8.6:6.84+(j%4)*.91,j);
   a.block(x,z,.49,.49);
  }

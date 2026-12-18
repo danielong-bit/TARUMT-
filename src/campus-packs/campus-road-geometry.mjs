@@ -25,11 +25,24 @@ function galvanizing(T) {
  const m = new T.DataTexture(data, 96, 96, T.RGBAFormat);
  return m.name = "Folded sheet / muted powder coat", m.wrapS = m.wrapT = T.RepeatWrapping, m.magFilter = T.LinearFilter, m.minFilter = T.LinearMipmapLinearFilter, m.generateMipmaps = !0, m.needsUpdate = !0, m;
 }
+// Writers own their materials and geometry, but every sector uses the same
+// seeded grain. Generate and upload it once per Three namespace and preset.
+const streetMaps = new WeakMap();
+function roadTextures(T, lite) {
+ if (!streetMaps.has(T)) streetMaps.set(T, new Map());
+ const cache = streetMaps.get(T);
+ if (!cache.has(lite)) {
+  const detail = relief(T, lite), micro = lite ? null : detail.clone();
+  if (micro) { micro.colorSpace = T.NoColorSpace; micro.needsUpdate = true; }
+  cache.set(lite, {detail, micro, metal: galvanizing(T)});
+ }
+ return cache.get(lite);
+}
 function roadWriter(T, a, { cell = 66 } = {}) {
- const detail = relief(T, a.lite), pieces = /* @__PURE__ */ new Map(), colors = /* @__PURE__ */ new Map(), common = { vertexColors: !0, roughness: 0.93, side: T.DoubleSide }, micro = a.lite ? null : detail.clone();
- micro && (micro.colorSpace = T.NoColorSpace, micro.needsUpdate = !0); const surface = new T.MeshStandardMaterial({ ...common, name: "asphalt", map: detail, bumpMap: micro, bumpScale: 0.026 });
+ const {detail, micro, metal} = roadTextures(T, !!a.lite), pieces = /* @__PURE__ */ new Map(), colors = /* @__PURE__ */ new Map(), common = { vertexColors: !0, roughness: 0.93, side: T.DoubleSide };
+ const surface = new T.MeshStandardMaterial({ ...common, name: "asphalt", map: detail, bumpMap: micro, bumpScale: 0.026 });
  surface.color.setRGB(1.24, 1.24, 1.24);
- const vertical = new T.MeshStandardMaterial({ ...common, name: "Campus street fixtures", roughness: 0.74, map: galvanizing(T) }), smooth = new T.MeshStandardMaterial({ ...common, name: "Enamel / galvanized finish", roughness: 0.34, metalness: 0.14 }), wet = new T.MeshStandardMaterial({ ...common, name: "Wet aggregate / wet streaks", roughness: 0.23, metalness: 0.04, map: detail, bumpMap: micro, bumpScale: 0.011 });
+ const vertical = new T.MeshStandardMaterial({ ...common, name: "Campus street fixtures", roughness: 0.74, map: metal }), smooth = new T.MeshStandardMaterial({ ...common, name: "Enamel / galvanized finish", roughness: 0.34, metalness: 0.14 }), wet = new T.MeshStandardMaterial({ ...common, name: "Wet aggregate / wet streaks", roughness: 0.23, metalness: 0.04, map: detail, bumpMap: micro, bumpScale: 0.011 });
  function group(p, mode) {
   const ix = Math.floor(p[0] / cell), iz = Math.floor(p[2] / cell), key = ix + ":" + iz + ":" + mode;
   return pieces.has(key) || pieces.set(key, { key, mode, p: [], uv: [], rgb: [], idx: [] }), pieces.get(key);

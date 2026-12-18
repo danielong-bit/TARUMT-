@@ -84,7 +84,9 @@ export function addCITCStreetEdges(T, root, road, t0, grade, lite, api){
  }
  parked.finish();
  const trees=rainTreeRow(T,root,api,grade);
- const sites=[road.at(t0-7.9,-5.64),road.at(t0-13.35,-5.55),road.at(t0-9.1,6.67),road.at(t0-15.3,7.28)];
+ // The old planting at station 13.35 crossed a parking space and was
+ // silently culled. Reserve the gap beyond the guard canopy instead.
+ const sites=[road.at(t0-12.5,-5.47),road.at(t0-9.1,6.67),road.at(t0-15.3,7.28)];
  for(let n=0;n<5;n++)for(const side of [-1,1]){
   const s=-86.76+n*7.83+(side>0?2.12:0);
   sites.push(streetPoint(s,side*(8.92-.87*(n===0))));

@@ -1,136 +1,154 @@
 import {frame} from './campus-packs/campus-road-geometry.mjs';
-import {CITC_ORIGINAL,citcInset} from './citc-setback.mjs';
 
-// Work in the existing portico frame. The canopy edge, drop-off lane and
-// entrance remain at the V32 setback. The folded wall faces Jalan Malinja.
-export function upperFront(a,w,grade){
- const [X,Z]=citcInset(...CITC_ORIGINAL),y=grade(X,Z),f=frame([X,Z]);
- const box=(x,h,z,width,height,depth,c,m=1)=>w.box(f,x,z,y+h,width,depth,height,c,m);
- const white=0xe6e5d9,rail=0xb5bdba;
- box(26.62,7.21,2.46,12.18,4.01,6.75,0xdadfdc);
- box(26.62,9.23,2.46,12.34,.18,6.94,white);
- box(26.62,9.366,2.46,12.23,.09,6.88,0x919999);
- box(25.33,6.84,5.86,9.27,2.62,.084,0x809da1,2);
- for(let i=0;i<9;i++){
-  const x=20.76+i*1.02;
-  box(x+.49,6.94,5.916,.965,2.31,.03,[0x92afb3,0x7a989e,0x90a8a8][i%3],2);
-  box(x,6.85,5.96,.051,2.62,.074,rail);
+import {paverY} from './pintu-paving.mjs';
+
+const gate=frame([-92.6,134.24]),navy=0x323942,silver=0xc1c7c4,white=0xf1efe6;
+const red=0xcd3526;
+export const coneRow=[[-5.73,2.38],[-7.17,2.56],[-8.9,3.15]];
+
+function guardhouse(w,a,grade){
+ // Independent of the CITC drive roof. Use one level sill and vary the
+ // post lengths to avoid the old floating windows on the uphill side.
+ const f=frame(gate(3.54,-6.13)),y=grade(...f(0,0))+.26;
+ const box=(u,v,h,width,d,dy,c,m=1)=>w.box(f,u,v,y+h,width,d,dy,c,m);
+ const panel=(u,v,h,label,bg,ink,width,dy,subtitle)=>{
+  const [x,z]=f(u,v);
+  a.sign?.(label,x,y+h,z,width,dy,{background:bg,color:ink,subtitle});
+ };
+ // White service kiosk with dark wraparound hatch, concrete kick and vents.
+ box(.42,-.27,.02,1.76,1.18,.54,0x8d8d84);
+ box(.42,-.27,.695,1.76,1.18,.81,white);
+ box(.42,-.27,1.15,1.91,1.32,.10,0x515659);
+ box(.42,-.27,1.78,1.76,1.18,1.16,0x344852,2);
+ for(const i of [-1,0,1])box(.42+i*.83,.348,1.78,.052,.056,1.16,white);
+ for(const v of [-.81,-.27,.27])box(-.49,v,1.78,.06,.062,1.16,white);
+ box(.42,-.27,2.48,1.82,1.24,.24,white);
+ for(let i=0;i<6;i++)box(.42,.34,.53+i*.073,.84,.04,.036,0x778386);
+ a.block(...f(.42,-.27),1.82,1.24);
+ for(const [u,v] of [[-1.38,.55],[-1.38,-.85],[1.55,.55],[1.55,-.85]]){
+  const foot=grade(...f(u,v))-y-.1;
+  box(u,v,(foot+2.6)/2,.108,.11,2.6-foot,white);
+  a.block(...f(u,v),.11,.11);
  }
- for(const h of [5.56,6.02,8.14])box(25.33,h,5.96,9.32,.062,.1,white);
- for(let i=0;i<25;i++){
-  const h=5.44+i*.152;
-  box(31.35,h,5.86,2.74,.028,.057,rail);
-  box(32.76,h,2.47,.09,.027,6.77,rail);
+ // Standing seams on the sloping zinc hood and a folded lower drip edge.
+ box(.08,-.18,2.65,3.62,2.25,.1,navy);
+ const ridge=(u,t)=>{const [x,z]=f(u,-.7+t*1.74);return [x,y+3.27-.57*t,z]};
+ w.face([ridge(-1.73,0),ridge(-1.73,1),ridge(1.89,1),ridge(1.89,0)],0x41464c,1);
+ for(const u of [-1.73,1.89])w.face([ridge(u,0),ridge(u,1),[...ridge(u,0)].map((v,i)=>i===1?v-.57:v)],navy,1);
+ box(.08,-.7,3.30,3.73,.14,.06,silver);
+ box(.08,1.04,2.665,3.68,.09,.07,0x8c9293);
+ for(let i=1;i<8;i++){
+  const u=-1.73+i*.4525;
+  const raised=t=>{const p=ridge(u,t);p[1]+=.024;return p};
+  w.face([ridge(u,0),raised(0),raised(1),ridge(u,1)],0x777d83,1);
  }
- box(25.28,8.66,5.86,9.45,.952,.085,white);
- const name=a.sign?.('BANGUNAN TUN DR LING LIONG SIK',X+25.31,y+8.69,Z+5.912,9.32,.901,
-  {color:'#144779',background:'#e6e5d9'});
- if(name){name.name='CITC / street elevation lettering';name.material.emissiveMap=name.material.map;name.material.emissive.setRGB(.19,.19,.19);}
- // Return on the cladding and a dark soffit reveal under the front lip.
- box(32.89,7.28,.41,.32,4.12,2.54,0xa7aaa5);
- box(33.05,5.96,-.86,.27,1.43,2.17,0xbd4b2c);
- box(27.27,5.19,6.49,18.36,.84,.09,0xf9f6ed);
- box(27.27,4.776,6.484,18.34,.058,.114,0x788084);
- box(27.27,5.605,6.49,18.42,.053,.148,rail);
- for(let k=0;k<=12;k++)box(18.2+1.5*k,5.19,6.54,.018,.78,.018,rail);
- for(const u of [-4.296,5.06,10.95]){
-  const v=u===5.06?25.001:u===10.95?24.214:24.243;
-  box(v+.236,2.23,-u,.025,4.1,.405,0xb74d2e);
-  box(v,2.21,-u+.239,.398,4.12,.029,0x45474a);
+ // The yellow board is clamped to the post, both blue boards to the kiosk.
+ box(-1.23,.645,1.46,.77,.08,1.02,navy);
+ panel(-1.23,.707,1.64,'PERHATIAN','#e8bd51','#392e24',.711,.46,'TAR UMT');
+ for(let i=0;i<4;i++)box(-1.23,.706,1.11+i*.069,.59,.042,.022,0xcfa947);
+ box(.42,.414,1.77,1.60,.076,.65,navy);
+ panel(.42,.475,1.77,'PINTU 2','#23548d','#fff9ed',1.51,.565,'KESELAMATAN   /   SECURITY');
+ a.block(...f(-1.23,.645),.77,.08);
+ if(a.after)for(const u of [-.34,-.28,1.1,1.18]){
+  const h=.21+.18*Math.abs(Math.sin(u*18));
+  w.box(f,u,.344,y+1.097-h/2,.035,.015,h,0x8f6144,3);
  }
- // A dark square end stile just behind the edge, clear of the gate axis.
- const x=X+34.47,z=Z+5.98,h=y+4.91-grade(x,z);
- w.box(f,34.47,5.98,grade(x,z)+h*.5,.37,.36,h,0x34393d);
- a.block(x,z,.37,.36);
 }
 
-export function gateDetails(T,root,a,w,grade){
- const f=frame([-92.6,134.24]),base=(u,v)=>grade(...f(u,v));
- const box=(u,v,h,width,d,dy,c,mode=1)=>w.box(f,u,v,base(u,v)+h,width,d,dy,c,mode);
- const block=(u,v,width,d,yaw=0)=>a.block(...f(u,v),width,d,yaw);
- const sign=(u,v,h,width,dy,text,bg,ink,subtitle)=>{
-  const [x,z]=f(u,v);a.sign?.(text,x,grade(x,z)+h,z,width,dy,{background:bg,color:ink,subtitle});
- };
- const navy=0x353f4c,silver=0xafb5b2,white=0xe3e4d8;
- // Two folded leaves. The right one meets the oblique roadside run at
- // (-92.04,128.32), the left one starts at the existing outer pier.
- function leaf(u,v,ang,len){
-  const g=frame(f(u,v),ang),h=base(u,v);
-  const b=(x,y,z,width,dy,d,c)=>w.box(g,x,z,h+y,width,d,dy,c,1);
-  for(const y of [.22,.51,1.45,1.65])b(len*.5,y,0,len,.051,.058,silver);
-  for(let i=0;i<=Math.ceil(len/.11);i++){
-   const x=i*len/Math.ceil(len/.11);
-   b(x,.954,0,.021,1.485,.026,silver);
-  }
-  for(const i of [0,len]){
-   b(i,.906,0,.071,1.65,.073,0x707f80);
-   b(i,.15,0,.112,.13,.114,navy);
-   b(i,1.759,0,.081,.04,.079,white);
-  }
-  a.block(...g(len*.5,0),len,.115,ang);
+function hydrant(w,a,grade,road,t){
+ const A=road.at(t-12.18,-7.22),B=road.at(t-14.78,-7.22);
+ const yaw=Math.atan2(A[1]-B[1],B[0]-A[0]),l=Math.hypot(B[0]-A[0],B[1]-A[1]);
+ const f=frame(A,yaw),h=grade(...A)+1.02;
+ const pipe=(x,y,z,r)=>{const [X,Z]=f(x,z);return [X,h+y+r,Z]};
+ // Red hydrant main with two blue valve collars on the rising verge.
+ const cross=(x,i,r)=>pipe(x,0,Math.sin(i*Math.PI/5)*r,Math.cos(i*Math.PI/5)*r);
+ for(const u of [0,l]){
+  const y=grade(...f(u,0))-.15;
+  w.box(f,u,0,(y+h-.073)/2,.132,.132,h-y-.073,red,2);
+  w.box(f,u,0,h,.146,.146,.146,0x9d2922,2);
  }
- leaf(-6.45,-.1,.245,2.26);
- const [u,v]=[-6.45+2.26*Math.cos(.245),-.1-2.26*Math.sin(.245)];
- leaf(u,v,1.29,1.54);
- leaf(.6,-5.88,-.8,1.98);
- box(.6,-5.88,.99,.298,.33,1.97,white);
- box(.6,-5.88,1.994,.342,.386,.079,0xcfd2cd);
- box(-6.52,0,.891,.276,.285,1.78,white);
- box(-6.52,0,1.806,.338,.346,.078,white);
- // Guard shelter. Keep the path below it open, with a service hatch on
- // the enclosed side and a high-contrast notice board facing the street.
- box(3.7,-5.7,2.79,3.33,2.08,.09,0x4a505b);
- for(const j of [-1,1]){
-  box(3.7+1.57*j,-5.73,2.485,.075,1.97,.43,navy);
-  box(3.7+1.57*j,-5.73,2.263,.089,2.03,.045,silver);
+ const sections=[.073,.28,.46,l-.46,l-.28,l-.073];
+ for(let k=1;k<sections.length;k++){
+  const x=sections[k-1],X=sections[k],valve=k%2===0,r=valve?.104:.058;
+  for(let j=0;j<10;j++)w.face([cross(x,j,r),cross(X,j,r),cross(X,j+1,r),cross(x,j+1,r)],valve?0x235795:red,2);
+  if(valve){
+   w.box(f,(x+X)/2,0,h+.145,.065,.064,.093,0x262f36);
+   w.box(f,(x+X)/2,0,h+.212,.236,.094,.041,0x3362a7,2);
+  }
  }
- for(let i=-5;i<=5;i++)box(3.7+i*.278,-5.64,2.578,.037,1.8,.058,0x888f91);
- box(4.28,-5.792,1.38,1.57,.235,.075,navy);
- box(4.28,-5.794,.21,1.51,.17,.18,navy);
- for(const u of [3.66,4.28,4.9])box(u,-5.78,1.676,.044,.12,.57,white);
- for(let i=0;i<6;i++)box(4.28,-5.794,.63+i*.073,.83,.066,.038,0x778386);
- box(3.7,-4.56,2.465,3.315,.073,.376,navy);
- box(3.7,-4.51,2.273,3.36,.041,.039,white);
- box(3.01,-4.94,1.83,1.12,.067,.388,0x183752);
- box(2.404,-4.88,1.49,.049,.071,1.42,silver);
- box(1.76,-4.38,1.36,.787,.046,.921,navy);
- sign(1.76,-4.349,1.36,.738,.853,'PERHATIAN','#e9bf53','#302e2a','TAR UMT');
- sign(3.07,-4.893,1.35,.92,.30,'KESELAMATAN','#284457','#fff9ed','SECURITY');
- // A portable no-entry disc, stand and two-tone guard parasol, left of
- // the open walking passage. These marks were visible in May 2024.
- const su=-4.47,sv=.71;
- box(su,sv,.174,.427,.358,.062,0x2c3134);
- for(let i=0;i<6;i++)box(su,sv,.258+i*.132,.042,.045,.132,i%2?0xe8e8dd:0x323431);
- const disk=new T.Mesh(new T.CylinderGeometry(.243,.243,.047,28),new T.MeshStandardMaterial({color:0xce2822}));
- disk.position.set(-92.6+su,base(su,sv)+1.074,134.24+sv);disk.rotation.x=Math.PI/2;root.add(disk);
- box(su,sv+.027,1.074,.353,.009,.076,0xfff9ef);
- block(su,sv,.41,.32);
- const au=-5.48,av=.04,ay=base(au,av);
- box(au,av,1.11,.045,.043,2.039,navy);box(au,av,.178,.35,.35,.094,navy);block(au,av,.32,.32);
- function parasol(j,r,y){return [-92.6+au+Math.cos(j*Math.PI/6)*r,ay+y,134.24+av+Math.sin(j*Math.PI/6)*r];}
+ a.block(...f(l/2,0),l+.16,.23,yaw);
+}
+
+// Contoured rubber feet keep props in contact across the road crossfall.
+function sole(w,f,grade,u,v,width,depth,lift,thickness){
+ const h=grade(...f(u,v))+lift+thickness;
+ const foot=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>f(u+i*width/2,v+j*depth/2));
+ const bottom=foot.map(([x,z])=>[x,grade(x,z)+lift,z]),top=foot.map(([x,z])=>[x,h,z]);
+ w.face(top,0x303034,1);
+ for(let i=0;i<4;i++){const j=(i+1)%4;w.face([bottom[i],bottom[j],top[j],top[i]],0x303034,1)}
+ return h;
+}
+
+function checkpoint(T,root,a,w,grade){
+ const f=gate;
+ // Portable disc and the separate red folding NO ENTRY board.
+ const [x,z]=f(-3.96,1.36),y=sole(w,f,grade,-3.96,1.36,.406,.36,paverY,.061);
+ for(let i=0;i<6;i++)w.box(f,-3.96,1.36,y+.158*(i+.5),.044,.044,.158,i%2?white:navy);
+ const disk=new T.Mesh(new T.CylinderGeometry(.234,.234,.045,28),new T.MeshStandardMaterial({color:red}));
+ disk.name='Pintu 2 / no entry';disk.position.set(x,y+1.18,z);disk.rotation.x=Math.PI/2;root.add(disk);
+ w.box(f,-3.96,1.401,y+1.18,.338,.037,.076,0xfff9ef);
+ a.block(x,z,.47,.36);
+ const stand=frame(f(-4.69,2.15),.48),floor=grade(...stand(0,0))+paverY;
+ for(const i of [-1,1])for(const j of [-1,1]){
+  const leg=(s,k)=>{const [x,z]=stand(.274*i+s*.017,j*(.25-.22*k));return [x,k?floor+1.06:grade(x,z)+paverY,z]};
+  w.face([leg(-1,0),leg(1,0),leg(1,1),leg(-1,1)],0x8d3932,1);
+ }
+ w.box(stand,0,.029,floor+1.078,.617,.09,.036,red);
+ w.box(stand,0,.162,floor+.787,.608,.043,.49,0xb13932);
+ const [X,Z]=stand(0,.206);
+ a.sign?.('NO',X,floor+.787,Z,.562,.435,{yaw:.48,subtitle:'ENTRY',background:'#f4eadc',color:'#bc2e24'});
+ a.block(...stand(0,0),.61,.50,.48);
+ const u=-5.68,v=.83,h=sole(w,f,grade,u,v,.38,.38,paverY,.075);
+ w.box(f,u,v,h+1.39,.043,.043,2.78,navy);
+ a.block(...f(u,v),.38,.38);
+ function fan(i,r,dy){const [x,z]=f(u+r*Math.cos(i*Math.PI/6),v+r*Math.sin(i*Math.PI/6));return [x,h+dy,z]}
  for(let i=0;i<12;i++){
-  const hue=[0x236cae,0x265991,0xead171,0xe9e5ca][Math.floor(i/3)];
-  w.face([parasol(i,0,2.31),parasol(i,.49,2.218),parasol(i+1,.49,2.218)],hue,1);
-  w.face([parasol(i,.49,2.218),parasol(i,.825,1.986),parasol(i+1,.825,1.986),parasol(i+1,.49,2.218)],hue,1);
+  const hue=[0x16579f,0xf7d25c,0xf7f3e6][(i>>1)%3];
+  w.face([fan(i,0,2.78),fan(i,.49,2.68),fan(i+1,.49,2.68)],hue,1);
+  w.face([fan(i,.49,2.68),fan(i,.86,2.48),fan(i+1,.86,2.48),fan(i+1,.49,2.68)],hue,1);
+  w.face([fan(i,.86,2.48),fan(i,.86,2.405),fan(i+1,.86,2.405),fan(i+1,.86,2.48)],hue,1);
  }
- // Tapered chips of road paint follow the grade across the brick apron.
- const stripe=(u,v,u2,v2,width,thickness=.16)=>{
-  const n=Math.ceil(Math.hypot(u2-u,v2-v)/.25);
-  const dx=(u2-u)/n,dz=(v2-v)/n,d=Math.hypot(dx,dz);
-  const corner=(i,s)=>{const [x,z]=f(u+i*dx-s*dz/d*width*.5,v+i*dz+s*dx/d*width*.5);return [x,grade(x,z)+thickness,z]};
-  for(let i=0;i<n;i++)w.face([corner(i,-1),corner(i,1),corner(i+1,1),corner(i+1,-1)],0xe2af37);
+}
+
+export function gateDetails(T,root,a,w,grade,road,t){
+ guardhouse(w,a,grade);hydrant(w,a,grade,road,t);checkpoint(T,root,a,w,grade);
+ const stripe=(u,v,U,V,width,lift=paverY+.024)=>{
+  const len=Math.hypot(U-u,V-v),n=Math.ceil(len/.25),dx=(U-u)/len,dz=(V-v)/len;
+  const corner=(i,s)=>{const [x,z]=gate(u+i*dx*len/n-s*dz*width*.5,v+i*dz*len/n+s*dx*width*.5);return [x,grade(x,z)+lift,z]};
+  for(let i=0;i<n;i++)w.face([corner(i,-1),corner(i,1),corner(i+1,1),corner(i+1,-1)],0xf7bf42);
  };
- for(let i=0;i<5;i++)stripe(-4.1+.15*i,2.94-i*.811,-.72+.19*i,2.5-i*.8,.345);
- stripe(-.7,2.74,.22,-1.25,.081);stripe(.22,-1.25,0,-4.32,.081,.116);
- stripe(-3.5,-.525,-2.64,-4.28,.089,.115);
- const cone=(u,v)=>{
-  const ring=(i,r,h)=>[-92.6+u+r*Math.cos(i*.785398),base(u,v)+h,134.24+v+r*Math.sin(i*.785398)];
-  box(u,v,.143,.321,.324,.043,0x303034);
-  for(let i=0;i<8;i++)for(const [lo,hi,c] of [[0,.25,0xcc582d],[.25,.332,0xe4deca],[.332,.442,0xde6839]]){
-   const r=h=>.125-.22*h;
-   w.face([ring(i,r(lo),.165+lo),ring(i,r(hi),.165+hi),ring(i+1,r(hi),.165+hi),ring(i+1,r(lo),.165+lo)],c,1);
-  }
-  block(u,v,.25,.25);
- };
- for(const pair of [[-6.14,2.42],[-7.64,3.3],[-9.18,4.24],[2.44,-3.1],[3.91,-3.81],[5.32,-4.93],[5.99,-6.72]])cone(...pair);
+ for(let i=0;i<4;i++)stripe(-3.64+.17*i,2.73-i*.80,-.56+.15*i,2.34-i*.80,.31);
+ stripe(-.49,2.51,.09,-.64,.081);
+ // A short yellow box inside the driveway, past the rumble strips.
+ for(const [x,z,X,Z] of [[-3,-1.67,.12,-2.5],[-3,-1.67,-2.64,-3.9],[-2.64,-3.9,.39,-4.16],[.39,-4.16,.12,-2.5],
+  [-2.93,-1.78,.26,-4.04],[-2.51,-3.81,.014,-2.59]])stripe(x,z,X,Z,.074,.158);
+ const sites=[...coneRow.map(p=>[...gate(...p),paverY]),
+  ...[11.65,13.2,14.85].map(d=>[...road.at(t-d,-3.21),.066])];
+ const coords=[],colors=[],ring=(i,h)=>[(.141-.216*h)*Math.cos(i*Math.PI/5),h,(.141-.216*h)*Math.sin(i*Math.PI/5)];
+ for(let i=0;i<10;i++)for(const [lo,hi,c] of [[0,.29,0xf46726],[.29,.39,0xfbf6e2],[.39,.53,0xf47432]]){
+  const A=ring(i,lo),B=ring(i,hi),C=ring(i+1,hi),D=ring(i+1,lo);
+  coords.push(...A,...B,...C,...A,...C,...D);
+  const rgb=new T.Color(c).toArray();
+  for(let j=0;j<6;j++)colors.push(...rgb);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+ const cones=new T.InstancedMesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.71}),sites.length);
+ cones.name='Pintu 2 / cones';cones.castShadow=!a.lite;cones.receiveShadow=true;
+ sites.forEach(([x,z,lift],i)=>{
+  const y=sole(w,frame([x,z]),grade,0,0,.34,.34,lift,.043);
+  cones.setMatrixAt(i,new T.Matrix4().makeTranslation(x,y,z));a.block(x,z,.34,.34);
+ });
+ cones.computeBoundingSphere();root.add(cones);
 }
