@@ -70,6 +70,46 @@ function pavilion(k, span) {
  for (const z of [z0 + .13, z1 - .25]) k.vine(-z, 5.1, x1 + .31, 1.32);
 }
 
+function entranceDetail(k) {
+ // The photo shows a projecting white ledge below the concrete ribs.
+ // Stop short of the entrance piers and the café lights at the next bay.
+ k.box(3.18,4.19,19.25,7.08,.12,1.82,white);
+ for (const u of [.16,1.66,3.16,4.66,6.16]) {
+  k.box(u,4.54,18.58,.24,.58,.48,0xd6d6cb);
+  k.box(u,4.99,21.31,.24,.32,5.94,white);
+ }
+ for (let i=0;i<4;i++) for (let j=0;j<4;j++)
+  k.box(.91+1.5*i,4.33+.136*j,18.39,1.26,.095,.10,0x828a89);
+ // The open door has a parked pair on each side. Keep the contrast
+ // stripes on the panes only and leave the handles and central gap clear.
+ if (k.a?.support) for (const side of [-1,1]) for (const pane of [-1,1]) {
+  const u=2.927+side*2.239+pane*.398;
+  k.box(u,1.255,18.591,.584,.102,.012,charcoal);
+  k.box(u,1.182,18.591,.584,.044,.012,orange);
+ }
+ // Fit the linked seats to the free glazed bay on the existing pad.
+ // The opposite side stays open for the café terrace and its railing.
+ const mid=8.87, sill=18.46, steel=0x3d4847, sage=0x83a79c;
+ for(let i=-2;i<=2;i++) {
+  const u=mid+i*.58;
+  k.box(u,1.755,sill+.04,.54,2.84,.08,0x9abbb5,0,"glass");
+  k.box(u-.29,1.755,sill+.06,.04,2.84,.12,alloy,0,"metal");
+  k.box(u,.546,19.122,.54,.052,.444,sage);
+  k.box(u,.777,18.929,.54,.41,.058,sage);
+  k.box(u,.484,19.12,.053,.072,.398,steel);
+ }
+ k.box(mid+1.45,1.755,sill+.06,.04,2.84,.12,alloy,0,"metal");
+ k.box(mid,.414,19.12,2.84,.068,.063,steel);
+ for (const i of [-1,0,1]) {
+  const u=mid+i*1.16;
+  k.box(u,.26,19.12,.06,.24,.064,steel);
+  k.box(u,.12,19.12,.075,.04,.48,steel);
+ }
+ // One footprint from glazing to foot rail. A separate rear collision
+ // edge would leave an inaccessible pocket between the row and wall.
+ k.block(mid,18.91,2.94,.90,"CITC foyer seats");
+}
+
 export function citcFrontage(k) {
  const span = (x0, x1, y0, y1, z0, z1, color, finish) =>
   k.box(-(z0 + z1) / 2, (y0 + y1) / 2, (x0 + x1) / 2,
@@ -113,6 +153,7 @@ export function citcFrontage(k) {
   k.box(u, 5.12, 22.965, .315, .06, 1.157, 0x646d72);
   k.inLayer("now", () => k.box(u, 5.075, 22.965, .279, .03, 1.061, 0xfff1cf, 0, "lamp"));
  }
+ entranceDetail(k);
  upperBay(k, span);
  pavilion(k, span);
 }

@@ -49,7 +49,7 @@ for (const lite of [true,false]) test('Graded CITC glass, piers and roof stay se
  const delta = new T.Vector3(), intersection = new T.Box3();
  let checked = 0;
  citcFrontage({
-  block(){}, label(){}, vine(){}, inLayer(_,f){f();},
+  a:{support:true},block(){}, label(){}, vine(){}, inLayer(_,f){f();},
   box(u,h,v,w,height,d) {
    const [x,z] = site.world(u,v);
    const target = new T.Box3().setFromCenterAndSize(new T.Vector3(x,y+h,z),new T.Vector3(d,height,w));
@@ -71,6 +71,22 @@ for (const lite of [true,false]) test('Graded CITC glass, piers and roof stay se
  const backing = boxes.filter(b=>b.min.x<=x && b.max.x>=x && b.min.y<=y+name.y && b.max.y>=y+name.y);
  const offset = z - Math.max(...backing.map(b=>b.max.z));
  assert.ok(offset>=.02 && offset<.10);
+});
+
+test('CITC waiting seats touch the landing and leave a clear aisle to the doorway', () => {
+ const {site,y,boxes,mover,field} = fixture(false);
+ const row=site.collision.find(c=>c.why==='CITC foyer seats');
+ assert.ok(row&&!mover.open(row.x,y+CITC.floor,row.z));
+ for (const i of [-1,0,1]) {
+  const [x,z]=site.world(8.87+i*1.16,19.12);
+  const tile=field.at(x,z).find(s=>s.id==='citc-exterior');
+  assert.ok(boxes.some(b=>b.min.x<x&&b.max.x>x&&b.min.z<z&&b.max.z>z&&Math.abs(b.min.y-tile.y)<.001));
+ }
+ for(let u=CITC.entry;u<=10.35;u+=.08) for (const v of [19.85,20.60,21.35]) {
+  const [x,z]=site.world(u,v);
+  assert.ok(mover.open(x,y+CITC.floor,z),'aisle blocked at '+[u,v]);
+  assert.ok(!boxes.some(b=>b.min.x<x&&b.max.x>x&&b.min.z<z&&b.max.z>z&&b.max.y>y+.14&&b.min.y<y+CITC.floor+2.4));
+ }
 });
 
 test('CITC map jump and return use the tiled landing when installed', () => {
