@@ -3,6 +3,22 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { brightenGateSignPixels } from "../src/gate-model.mjs";
 import { nightSign, nightSignLevel, registerNightSigns } from "../src/campus-night-signs.mjs";
+import { createEraMaterials } from "../src/era-materials.mjs";
+
+test("Gate 1 booth keeps the light level through era switches and cached daylight", () => {
+ const glow = nightSign(new T.MeshBasicMaterial({transparent:true, blending:T.AdditiveBlending}), 0,
+  {opacityBase:0, opacityMax:.045}).clone();
+ const scene = new T.Group();
+ scene.add(new T.Mesh(new T.BoxGeometry(),glow));
+ const signs = registerNightSigns(scene), fade = createEraMaterials([glow],[]);
+ for (const [era,afterglow] of [[0,true],[.5,true],[1,true],[.4,false],[0,false],[0,true]]) {
+  const level = nightSignLevel({era,afterglow});
+  signs(level);
+  fade(era);
+  assert.equal(glow.opacity,.045*level);
+  assert.equal(glow.depthWrite,false);
+ }
+});
 
 test("brightenGateSignPixels turns right-side dark neutral subtitle ink into backlit white while preserving crest and red/blue TAR UMT letters", () => {
  const width = 100, height = 10;

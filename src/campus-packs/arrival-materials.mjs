@@ -45,6 +45,7 @@ function glazing(material) {
  };
 }
 const labels = {
+ cafeBoard: [1714, 361, 328, 68, "FM Cafe", 16777215, "cafeBoard"],
  kkb: [0, 0, 1240, 72, "BANGUNAN TAN SRI KHAW KAI BOH", 1528201], kkbZh: [0, 74, 720, 90, "\u4E39\u65AF\u91CC\u8A31\u555F\u8B28\u6A13", 1593732],
  kkbRoof: [0, 166, 1550, 80, "KOLEJ UNIVERSITI TUNKU ABDUL RAHMAN", 5148081], ttss: [0, 250, 1480, 85, "BANGUNAN TUN TAN SIEW SIN", 2182512],
  tower: [1560, 0, 150, 584, "\u62C9\u66FC\u5B78\u9662", 1462918, "column"], age: [1250, 0, 292, 80, "1969 \xB7 2013", 12244715], motto: [0, 340, 700, 219, "BEYOND", 16777199, "motto"],
@@ -71,9 +72,21 @@ function labelAtlas(T, lite) {
   else if (role === "coin") {
    disk(w / 2, h / 2, 209, "#442f23"), disk(w / 2, h / 2, 203, "#faeecb"), disk(w / 2, h / 2, 196, "#77583e"), disk(w / 2, h / 2, 191, "#f5e7c7"), g.fillStyle = "#3d291d", type("fm", w * 0.435, h * 0.37, 182, 198, "Georgia,serif", "italic 400"), type("cafe", w * 0.647, h * 0.539, 74, 142, "Georgia,serif", "italic 500"), g.strokeStyle = "#4c3021", g.lineWidth = 4;
    for (let i = -1; i <= 1; i++) { const px = w / 2 + 23 * i; g.strokeRect(px - 11, 273 + 14 * Math.abs(i), 22, 43 - 14 * Math.abs(i)); }
-   type("FORT MARGHERITA", w / 2, h * 0.817, 19, 217);
-  } else if (role === "menu")
-   g.fillStyle = "#243637", g.fillRect(0, 0, w, h), g.strokeStyle = "#cebc8a", g.lineWidth = 4, g.strokeRect(11, 11, w - 22, h - 22), g.fillStyle = "#f0e6cb", type("Express", w * 0.5, h * 0.229, 59, w * 0.72, "Georgia,serif", "italic 400"), type("DIY", w * 0.5, h * 0.45, 58, w * 0.3), type(txt, w * 0.5, h * 0.67, 46, w * 0.88), g.fillStyle = "#d8965a", type("\u2022   fm   \u2022", w * 0.5, h * 0.838, 24, w * 0.47, "Georgia,serif", "italic 400");
+   type("FORT MARGHERITTA", w / 2, h * 0.817, 19, 217);
+  } else if (role === "menu" || role === "cafeBoard") {
+   const wide = role === "cafeBoard";
+   g.fillStyle = wide ? "#33241d" : "#f4ebd4";
+   g.fillRect(0,0,w,h);
+   g.fillStyle = wide ? "#ffdda5" : "#563628";
+   type("Fort Margheritta Cafe",w/2,wide?25:38,wide?26:30,w-24,"Georgia,serif","italic 600");
+   if(wide) type("COFFEE    /    RICE    /    PASTA",w/2,53,12,240);
+   else for(const [i,name] of ["COFFEE","PASTA","NASI LEMAK","DESSERTS"].entries()){
+    const y=64+i*71;
+    g.fillStyle="#392e29";g.fillRect(14,y,322,65);
+    g.fillStyle="#fff1ce";type(name,138,y+31,23,206);
+    disk(294,y+32,27,"#fff1ce");disk(294,y+32,20,["#71402c","#d69440","#bdd08a","#ac5541"][i]);
+   }
+  }
   else if (role === "motto")
    type(txt, w / 2, 53, 116, w - 25), g.fillStyle = "#bf1422", type("EDUCATION", w / 2, 166, 106, w - 25);
   else if (role === "mural") {

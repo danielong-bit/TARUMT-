@@ -7,7 +7,7 @@ import { buildCITC } from "./arrival-citc.mjs";
 const ARRIVAL_ZONES = [
  { id: "arrival-block-a", displayName: "Block A \xB7 Tan Sri Khaw Kai Boh", status: "photo-exterior", bounds: [-134.1, 39.9, -100.6, 56.99] },
  { id: "arrival-ttss", displayName: "Bangunan Tun Tan Siew Sin", status: "photo-exterior", bounds: [-163.1, 63.8, -136.5, 91.08] },
- { id: "arrival-citc", displayName: "Cyber Centre \xB7 Fort Margherita Caf\xE9", status: "photo-exterior", bounds: [-145.1, 106.5, -87.3, 139.78] }
+ { id: "arrival-citc", displayName: "Cyber Centre \xB7 Fort Margheritta Cafe (FM Cafe)", status: "photo-exterior", bounds: [-145.1, 106.5, -87.3, 139.78] }
 ], ARRIVAL_ANCHORS = [
  { point: [380, 756], angle: 0, w: 32, d: 12 }, { point: [282, 849], angle: 0.955, w: 22, d: 19 }, { point: [362, 986], angle: Math.PI * 0.5, w: 44, d: 34 }
 ], fallbackMap = (u, v) => [(u - 725) * 0.34, (v - 625) * 0.34];

@@ -1,3 +1,4 @@
+import { fmFront } from './fm-front.mjs';
 import { citcFrontage } from "./citc-frontage.mjs";
 import { campusProfile } from "../campus-height.mjs";
 import { CITC } from "./citc-coordinates.mjs";
@@ -73,28 +74,16 @@ function fm(k) {
  tiles(mid, 21.515, width + 0.204, 6.215, 19, 11, [12872771, 11757381, 12148022, 12019258], 6501922, 0.098), box(mid, 0.063, near, width + 0.302, 0.093, 0.207, 11375997), box(mid, 3.376, 21.48, width + 0.314, 0.193, 6.374, green);
  for (let j = 0; j <= 5; j++) box(left + j * width / 5, 3.234, 21.595, 0.074, 0.139, 6.171, 3753793);
  for (let i = 0; i < 4; i++) { const u = [left + 0.11, -7.822, -4.296, -1.08][i]; i !== 2 && pillar(u, near - 0.149, 0.102, 0.115, 3.281, green, "terrace beam"); }
- doors(mid, W + 0.139, width - 0.71, 2.79, 19, 4280915, 6777962); for (const u of [mid - 0.62, mid + 0.62])
-  box(u, 1.528, W + 0.204, 0.042, 0.535, 0.047, 12633541, 0, "metal"), box(u, 1.19, W + 0.21, 0.034, 0.055, 0.051, 13817812, 0, "metal");
- for (const u of [mid - 3.14, mid - 1.69, mid + 1.68, mid + 3.17])
-  label("fm", u, 1.57, W + 0.203, 0.21, 0.21);
+ k.onPad(k.anchor, () => fmFront(k,mid), -Infinity);
  inLayer("now", () => {
   for (const u of [-9.4, -6.25, -3.35])
    box(u, 3.198, 20.741, 1.57, 0.051, 0.075, 4409414), box(u, 3.164, 20.741, 1.471, 0.021, 0.044, 15265771, 0, "lamp");
- }), block(mid, W + 0.26, width - 0.48, 0.418, "FM Caf\xE9 closed folding wall"); for (const [u, w, h] of [[-10.545, 3.449, 0.62], [-7.003, 3.438, 0.88], [-3.069, 4.264, 0.502]]) {
-  box(u, 3.122 - h * 0.5, 18.828, w, h, 0.068, 10463849), box(u, 3.128 - h, 18.851, w, 0.045, 0.093, 14868925);
-  for (let j = 0; j < 7; j++) box(u - w / 2 + (j + 0.6) * w / 7, 3.122 - h * 0.5, 18.87, 0.026, h - 0.066, 0.016, 10923379);
- }
+ });
  for (const [u, w, h] of [[left + 0.19, 2.131, 1.06], [left + 0.19, 2.901, 0.744]]) {
   const v2 = w < 2.2 ? 19.831 : 22.349; box(u, 3.165 - h * 0.5, v2, 0.044, h, w, 8622431), box(u, 3.187 - h, v2, 0.074, 0.059, w, 12106641);
   for (let i = 0; i < 10; i++) box(u + 0.022, 3.162 - h * 0.5, v2 + (i - 4.5) * w / 10, 0.012, h - 0.09, 0.027, 10004331);
  }
  rail(left, 18.574, left, near, 0.948, 4, 15329503, "terrace end rail"), rail(left, near, -6.914, near, 0.941, 3, 15329503, "terrace fascia"), rail(-4.697, near, right, near, 0.941, 2, 15329503, "terrace fascia"), rail(right, 18.794, right, 22.125, 0.941, 2, 15329503, "terrace return"), planter(k, -9.483, 23.813), pot(-7.94, 23.827, 0.86, 0.116), pot(-1.504, 22.032, 0.749, 0.114), table(k, -9.884, 21.33, 3, !0), table(k, -7.783, 21.36, 3, !0), table(k, -4.508, 21.355, 3), table(k, -2.424, 21.16, 2);
- const a = -1.177, v = 23.196; part("coin", a, 2.491, v, 0.827, 0.157, 0.827, 5261372, Math.PI / 2, "metal", Math.PI / 2); for (const s of [-1, 1])
-  label("fm", a + s * 0.088, 2.491, v, 0.815, 0.815, s * Math.PI / 2), beam([a, 2.829, v + s * 0.211], [a, 3.341, v + s * 0.211], 0.021, 4407092);
- const m = -10.512;
- box(m, 0.638, 19.248, 0.624, 0.766, 0.06, 10056773, -0.165), block(m, 19.249, 0.681, 0.566, "FM Caf\xE9 chalkboard", -0.165), label("menu", m - 0.015, 0.656, 19.303, 0.568, 0.649, -0.165);
- for (const x of [m - 0.276, m + 0.276]) for (const s of [-1, 1])
-  beam([x, 0.103, 19.252 + s * 0.238], [x, 1.086, 19.257], 0.041, 10845524, "box");
  for (const u of [-9.937, -6.206, -2.931]) {
   part("pole", u, 3.046, 21.994, 0.067, 0.446, 0.067, graphite), part("pole", u, 2.862, 21.994, 0.258, 0.12, 0.258, graphite);
   for (let j = 0; j < 4; j++) { const t = u + j * Math.PI / 2; box(u + 0.372 * Math.cos(t), 2.851, 21.994 - 0.372 * Math.sin(t), 0.574, 0.03, 0.101, 3817793, t, "wall", 0.23); }
