@@ -17,7 +17,9 @@ test("air composes with diffuse probes once and restores the previous shaders", 
  const scene = new T.Scene(), m = new T.MeshStandardMaterial(), sun = new T.DirectionalLight(); sun.castShadow = !0, scene.add(new T.Mesh(new T.PlaneGeometry(), m));
  for (const config of [{ sun, lite: !0 }, {}]) {
   const air = createCinematic(T, { scene, ...config }), { fragmentShader: s, uniforms: u } = shaderOf(m);
-  assert.match(s, /airMidY/), assert.doesNotMatch(s, /airTaps|directionalShadowMap|uCampusSunMatrix/), assert.deepEqual(Object.keys(u), ["uCampusEra"]), air.update(-0.2), assert.equal(u.uCampusEra.value, 0), air.dispose();
+  // The compact lamp loop inlines native Three.js directional shadow reads.
+  assert.deepEqual(s.match(/.*directionalShadowMap.*/g), T.ShaderChunk.lights_fragment_begin.match(/.*directionalShadowMap.*/g));
+  assert.match(s, /airMidY/), assert.doesNotMatch(s, /airTaps|uCampusSunMatrix|uAgeTex/), assert.deepEqual(Object.keys(u), ["uCampusEra"]), air.update(-0.2), assert.equal(u.uCampusEra.value, 0), air.dispose();
  }
 }), test("export mode has its own eight-tap program key and full remains sixteen", () => {
  const sun = new T.DirectionalLight(), scene = new T.Scene(), m = new T.MeshStandardMaterial(); sun.castShadow = !0, scene.add(new T.Mesh(new T.PlaneGeometry(), m));
