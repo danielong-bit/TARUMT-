@@ -1,5 +1,6 @@
+import { campusProfile } from "./campus-height.mjs";
 import { grainSide, grainBase64 } from "./library-concrete-grain.mjs";
-const LIBRARY_LIFT = 1.2, LIBRARY_DECK = LIBRARY_LIFT + 0.093, LIBRARY_STAIR = { upper: 16.5, tread: 0.304, landing: 0.744, count: 15, split: 8, width: 9.6, lowerWidth: 10.1 }, { upper, tread, landing, count, split, width, lowerWidth } = LIBRARY_STAIR, LIBRARY_STAIR_FRONT = upper + tread * (count - 1) + landing, LIBRARY_FORECOURT = { near: LIBRARY_STAIR_FRONT, far: 23.7, width: 12.3 };
+const LIBRARY_LIFT = 1.2, LIBRARY_DECK = LIBRARY_LIFT + 0.093, LIBRARY_STAIR = { upper: 16.5, tread: 0.27, landing: 1.52, count: 15, split: 8, width: 9.6, lowerWidth: 10.1 }, { upper, tread, landing, count, split, width, lowerWidth } = LIBRARY_STAIR, LIBRARY_STAIR_FRONT = upper + tread * (count - 1) + landing, LIBRARY_FORECOURT = { near: LIBRARY_STAIR_FRONT, far: 23.7, width: 12.3 };
 function libraryTreads() {
  let v = LIBRARY_STAIR_FRONT; return Array.from({ length: count }, (_, i) => {
   const n = i + 1, d = n === split ? landing : tread, center = v - d / 2;
@@ -22,7 +23,7 @@ function libraryEntryGrade(T, a, anchor) {
  }, tile = paint("Library ceramic pavers", "#b89883", (ctx, w, h) => {
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
    const u = i * w / 8, v = j * h / 8, k = (j * 205 + i * 47 + i * j * 3) % 19 - 9;
-   ctx.fillStyle = "rgb(" + [173 + k, 146 + k, 129 + k].join(",") + ")", ctx.fillRect(u, v, w / 8, h / 8), ctx.fillStyle = "#d1bdb1", ctx.fillRect(u, v, w / 8, 1.5), ctx.fillRect(u, v, 1.5, h / 8), ctx.fillStyle = "#9c827242", ctx.fillRect(u + w / 8 - 2, v, 2, h / 8);
+   ctx.fillStyle = "rgb(" + [202 + k, 200 + k, 194 + k].join(",") + ")", ctx.fillRect(u, v, w / 8, h / 8), ctx.fillStyle = "#ebe9e3", ctx.fillRect(u, v, w / 8, 1.5), ctx.fillRect(u, v, 1.5, h / 8), ctx.fillStyle = "#6b727842", ctx.fillRect(u + w / 8 - 2, v, 2, h / 8);
   }
  }, [3, 1]), treadTile = tile.clone(); treadTile.name = "Library ceramic stair treads", tile.map && (treadTile.map = tile.map.clone(), treadTile.map.repeat.y = 0.125, treadTile.map.needsUpdate = !0);
  const landingTile = tile.clone();
@@ -37,12 +38,29 @@ function libraryEntryGrade(T, a, anchor) {
  for (const [u, v, w, d] of [ [-11.96, 0, 0.18, 33], [11.96, 0, 0.18, 33], [0, -16.4, 24, 0.2], [-8.4, 16.39, 7.2, 0.24], [8.4, 16.39, 7.2, 0.24] ]) wall(u, v, w, d, -0.15, LIBRARY_DECK - 0.1);
  for (const { id, v, w, d, y, landing: landing2 } of st) {
   addSupport(id, 0, v, w, d, y), batch(0, (y - 0.125) * 0.5, v, w, y + 0.085, d, "#b3a496"), batch(0, y - 0.018, v, w, 0.036, d, "#ffffff", landing2 ? landingTile : treadTile);
-  const rise = LIBRARY_DECK / (count + 1); batch(0, y - rise / 2, v + d / 2 + 2e-3, w, rise - 8e-3, 5e-3, "#eed4c1", treadTile);
-  for (const side of [-1, 1]) batch(side * (w / 2 - 0.095), y - 8e-3, v, 0.146, 0.017, d, "#83685a"); batch(0, y - 9e-3, v + d * 0.5 - 0.035, w, 0.019, 0.07, "#6d5145");
+  const rise = LIBRARY_DECK / (count + 1); batch(0, y - rise / 2, v + d / 2 + 2e-3, w, rise - 8e-3, 5e-3, "#dedcd2", treadTile);
+  for (const side of [-1, 1]) batch(side * (w / 2 - 0.095), y + .002, v, 0.146, .004, d-.14, "#787c7c"); batch(0, y + .002, v + d * 0.5 - 0.035, w, .004, 0.07, "#62676a");
  }
  const apron = LIBRARY_FORECOURT; a.scene.userData.libraryPavingCuts = [
   { west: x + upper, east: x + apron.near, north: z - width / 2, south: z + width / 2 }, { west: x + apron.near, east: x + apron.far, north: z - apron.width / 2, south: z + apron.width / 2 }
- ], batch(0, -0.041, (apron.near + apron.far) / 2, apron.width, 0.176, apron.far - apron.near, "#fffaf1", tile); const brick = paint("Library retaining brick", "#924e3d", (ctx, w, h) => {
+ ];
+ // The centre follows the same ground datum as the approach. Leave the two
+ // reflective side pads level and taper their inner edges into the path.
+ const pad=new T.PlaneGeometry(apron.width,apron.far-apron.near,48,10);
+ pad.rotateX(-Math.PI/2);
+ pad.translate(0,0,(apron.near+apron.far)/2);
+ const pos=pad.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const u=pos.getX(i),v=pos.getZ(i);
+  const slope=campusProfile(x+v,z-u)-campusProfile(x,z)+.007;
+  const blend=Math.max(0,Math.min(1,(Math.abs(u)-1.03)/.38));
+  pos.setY(i,slope+blend*(.047-slope));
+ }
+ pad.computeVertexNormals();
+ const landingMesh=new T.Mesh(pad,tile);
+ landingMesh.receiveShadow=true;
+ g.add(landingMesh);
+ const brick = paint("Library retaining brick", "#924e3d", (ctx, w, h) => {
   ctx.fillStyle = "#ac8375", ctx.fillRect(0, 0, w, h); for (let j = 0; j < 8; j++) for (let i = -1; i < 7; i++) {
    const p = ((i + 7) * 9 + j * 17) % 16, k = j % 2 * w / 14; ctx.fillStyle = "rgb(" + [125 + p, 65 + p, 47 + p].join(",") + ")", ctx.fillRect(i * w / 7 + k, j * h / 8, w / 7 - 2, h / 8 - 2);
   }
@@ -50,7 +68,7 @@ function libraryEntryGrade(T, a, anchor) {
   batch(s * 8.43, 0.487, 16.506, 7.1, 1.015, 0.029, "#e4c8bc", brick), batch(s * 8.43, 0.995, 16.529, 7.1, 0.091, 0.11, "#a79580"), batch(s * 11.996, 0.444, 0.35, 0.038, 0.908, 32.1, "#dfd4bf", brick), batch(s * 12.028, 0.957, 0.35, 0.09, 0.081, 32.5, "#a39283"), batch(s * 9.87, 0.022, 18.44, 3.28, 0.04, 3.7, "#f8eee1", tile);
  const greens = ["#768342", "#8b9950", "#7e9445", "#697c43", "#929f57"], leaves = []; for (const sign of [-1, 1]) for (let j = 0; j < 7; j++) {
   const d = (bottom - 16.5) / 7, u = (j < 3 ? 6.52 : 6.74) * sign, v = 16.5 + d * (j + 0.5), y = 1.48 - j * 0.148, w = 3.25;
-  batch(u, (y - 0.06) * 0.5, v, w, y + 0.06, d, "#ffffff", brick), batch(u, y + 0.027, v, w + 0.067, 0.066, d + 0.042, "#897668"), batch(u, y + 0.073, v, w - 0.14, 0.038, d - 0.11, "#4d4330"), wall(u, v, w, d, -0.1, y + 0.38);
+  batch(u, (y - 0.06) * 0.5, v, w, y + 0.06, d, "#ffffff", brick), batch(u, y + 0.033, v, w + 0.067, 0.066, d, "#dedbd1"), batch(u, y + 0.073, v, w - 0.14, 0.038, d - 0.11, "#4d4330"), wall(u, v, w, d, -0.1, y + 0.38);
   for (let k = 0; k < 11; k++) {
    const q = k, r = (k % 2 - 0.5) * 0.1; leaves.push([
     u + (q - 5) * 0.265, y + 0.214 + 0.022 * Math.sin(q + j), v + r, 0.41, 0.36 + 0.055 * Math.cos(q * 2), 0.57, greens[(k + j) % greens.length]
@@ -60,7 +78,7 @@ function libraryEntryGrade(T, a, anchor) {
  for (const u of [-5.82, 5.82]) {
   batch(u, 0.05, bottom + 0.64, 0.27, 0.013, 0.98, "#524e47"); for (let i = 0; i < 11; i++) batch(u, 0.058, bottom + 0.18 + i * 0.093, 0.248, 0.013, 0.022, "#888279");
  }
- for (let i = 0; i < 13; i++) batch(-5.88 + i * 0.98, 0.048, apron.far - 0.13, 0.73, 3e-3, 0.022, "#a09184");
+ for (let i = 0; i < 13; i++) if(Math.abs(i-6)>1) batch(-5.88 + i * 0.98, 0.048, apron.far - 0.13, 0.73, 3e-3, 0.022, "#a09184");
  const hedge = new T.InstancedMesh(new T.IcosahedronGeometry(0.5, 1), concrete, leaves.length); leaves.forEach(([u, y, v, w, h, d, c], i) => {
   hedge.setMatrixAt(i, m.makeScale(w, h, d).setPosition(u, y, v)), hedge.setColorAt(i, clr.set(c));
  }), hedge.castShadow = hedge.receiveShadow = !0, hedge.computeBoundingSphere(), g.add(hedge), forecourtStandards(T, a, g, batch, bottom); for (const [mat, arr] of groups) {

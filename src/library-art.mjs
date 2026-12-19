@@ -77,7 +77,7 @@ function libraryFloor(T, lite, contacts) {
 }
 function signageAtlas(T, lite) {
  const tiles = {
-  tower: [0, 0, 1024, 86], entrance: [0, 88, 1024, 145], chill: [0, 235, 512, 152], sunny: [514, 235, 510, 152], lounge: [0, 389, 512, 178], counter: [515, 389, 509, 74], room: [515, 465, 509, 102],
+  tower: [0, 0, 678, 86], mural: [682, 0, 342, 86], entrance: [0, 88, 1024, 145], chill: [0, 235, 512, 152], sunny: [514, 235, 510, 152], lounge: [0, 389, 512, 178], counter: [515, 389, 509, 74], room: [515, 465, 509, 102],
   g: [0, 569, 128, 128], books: [132, 569, 244, 88], open: [132, 659, 244, 78], menu: [515, 569, 509, 386], returnSkin: [378, 569, 134, 168], reader: [0, 740, 245, 275], campus: [248, 740, 264, 275],
   drop: [515, 957, 168, 65], checkout: [685, 957, 168, 65], discover: [855, 957, 168, 65]
  }, scale = lite ? 1 : 1.5, dim = 1024 * scale, sheet = panel(T, dim, dim, (c) => {
@@ -88,7 +88,7 @@ function signageAtlas(T, lite) {
    }
    c.restore();
   };
-  words("tower", ["BANGUNAN TAN SRI LEE SAN CHOON"], "bold $px Arial,sans-serif", 59, "#3997e5", null, !0), words("entrance", ["PERPUSTAKAAN"], "900 $px Arial,sans-serif", 141, "#1687de", null, !0), words("chill", ["i CHILL"], "900 $px Georgia,serif", 137, "#ddfaff"), words("sunny", ["Sunny Dae"], "italic $px Georgia,serif", 88, "#87662e"), words("lounge", ["WAITING", "LOUNGE"], "italic bold $px Georgia,serif", 74, "#28242a"), words("counter", ["SERVICE COUNTER"], "bold $px Arial,sans-serif", 48, "#f4e3bb", "#234653"), words("room", ["DISCUSSION ROOMS"], "bold $px Georgia,serif", 52, "#1d3766"), words("g", ["G"], "bold $px Arial,sans-serif", 108, "#084972"), words("books", ["TAR UMT    \u2022    LIBRARY"], "bold $px Arial,sans-serif", 30), words("open", ["ORDER HERE"], "bold $px Arial,sans-serif", 40, "#f4f3de", "#272121"), words("drop", ["BOOK DROP"], "bold $px Arial,sans-serif", 25, "#faf1ff", "#623871"), words("checkout", ["SELF-CHECK"], "bold $px Arial,sans-serif", 24, "#f3faf9", "#234e73"), words("discover", ["iDiscover"], "bold $px Georgia,serif", 29, "#fefaf2", "#18466a"), c.save(), c.translate(378, 569), c.beginPath(), c.rect(2, 2, 130, 164), c.clip(), c.fillStyle = "#b6a4ce", c.fillRect(0, 0, 134, 106), c.fillStyle = "#ddd8db", c.fillRect(0, 106, 134, 62);
+  words("tower", ["BANGUNAN TAN SRI LEE SAN CHOON"], "bold $px Arial,sans-serif", 59, "#3997e5", null, !0), words("entrance", ["PERPUSTAKAAN"], "900 $px Arial,sans-serif", 141, "#192d38", null, !0), words("chill", ["i CHILL"], "900 $px Georgia,serif", 137, "#ddfaff"), words("sunny", ["Sunny Dae"], "italic $px Georgia,serif", 88, "#87662e"), words("lounge", ["WAITING", "LOUNGE"], "italic bold $px Georgia,serif", 74, "#28242a"), words("counter", ["SERVICE COUNTER"], "bold $px Arial,sans-serif", 48, "#f4e3bb", "#234653"), words("room", ["DISCUSSION ROOMS"], "bold $px Georgia,serif", 52, "#1d3766"), words("g", ["G"], "bold $px Arial,sans-serif", 108, "#084972"), words("books", ["TAR UMT    \u2022    LIBRARY"], "bold $px Arial,sans-serif", 30), words("open", ["ORDER HERE"], "bold $px Arial,sans-serif", 40, "#f4f3de", "#272121"), words("drop", ["BOOK DROP"], "bold $px Arial,sans-serif", 25, "#faf1ff", "#623871"), words("checkout", ["SELF-CHECK"], "bold $px Arial,sans-serif", 24, "#f3faf9", "#234e73"), words("discover", ["iDiscover"], "bold $px Georgia,serif", 29, "#fefaf2", "#18466a"), c.save(), c.translate(378, 569), c.beginPath(), c.rect(2, 2, 130, 164), c.clip(), c.fillStyle = "#b6a4ce", c.fillRect(0, 0, 134, 106), c.fillStyle = "#ddd8db", c.fillRect(0, 106, 134, 62);
   for (let j = 0; j < 9; j++) {
    c.lineWidth = 1.6, c.strokeStyle = "#4a3260", c.beginPath(), c.moveTo(0, 83 + j * 2), c.bezierCurveTo(76, 25 + j * 4, 76, 131 - j * 5, 136, 92 - j * 3), c.stroke(), c.beginPath(), c.arc(96, 131, 11 + j * 3.4, j * 0.15, Math.PI * 1.91), c.lineWidth = 2.25, c.strokeStyle = ["#473274", "#6a5296", "#9881af"][j % 3], c.stroke(), c.fillStyle = "#4c376e";
    for (let i = 0; i < j + 1; i++) c.fillRect(131 - i * 4.5, 4 + j * 3.4 - i * 2.04, 2.7, 1.7);
@@ -102,6 +102,16 @@ function signageAtlas(T, lite) {
     c.strokeStyle = bands[i % bands.length], c.lineWidth = 7, c.beginPath(), c.arc(225, 192, 120 - i * 12, 0, Math.PI * 2), c.stroke();
    c.fillStyle = ink, c.textAlign = "left", c.font = "bold 19px Arial,sans-serif", c.fillText("TAR UMT", 14, 20), c.font = "bold 47px Georgia,serif", c.fillText(title, 12, 68, w2 - 26), c.font = "19px Arial,sans-serif", c.fillText(sub, 14, 103, w2 - 30), c.restore();
   };
+  // Reuse the public lettering atlas for the approach mural.
+  c.save(); c.translate(682,0); c.beginPath(); c.rect(0,0,342,86); c.clip();
+  c.fillStyle="#103769"; c.fillRect(0,0,342,86);
+  for(const [i,color] of ["#009ec8","#f5b82e","#ec4e42","#823785"].entries()){
+   c.fillStyle=color; c.beginPath(); c.arc(326,119,141-i*24,0,Math.PI*2); c.fill();
+  }
+  c.fillStyle="#ffffff"; c.font="900 38px Arial"; c.fillText("TAR UMT",100,34);
+  c.font="bold 12px Arial"; c.fillText("B E Y O N D   E D U C A T I O N",100,64,174);
+  for(let i=0;i<11;i++)c.fillRect(220+11*i,62-(i*17)%43,8,70);
+  c.restore();
   poster("reader", "#f4d6ad", "#5e3b2e", "Read.", "Reflect. Share.", ["#bc542e", "#eba454", "#112f38"]), poster("campus", "#244251", "#fce9cb", "iDiscover", "Library search", ["#8cb1a8", "#f6bf68", "#337384"]);
  }, [1, 1], lite); return { tiles, sheet };
 }

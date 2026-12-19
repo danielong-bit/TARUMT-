@@ -1,4 +1,25 @@
 const PI = Math.PI, warm = "#ead5ae", stone = "#eedfbe", trim = "#f4e6ca", shade = "#aa8b6a", steel = "#a8b2b6", port = "#dedcd3";
+// Three roof volumes leave the centre bay set back from the projecting wings.
+function hip({box,surface,pole},u,v,w,d,y,rise) {
+ const a=w/2, b=d/2, ridge=b-a;
+ box(u,y-.075,v,w,.15,d,trim);
+ box(u,y-.17,v,w-.18,.04,d-.18,shade);
+ const peak=s=>[u,y+rise,v+s*ridge];
+ for(const s of [-1,1]){
+  const corner=t=>[u+s*a,y,v+t*b];
+  surface("matte",[corner(-1),corner(1),peak(1),peak(-1)],s===1?"#954a32":"#a2553b");
+  const p=peak(s);
+  surface("matte",[[u-a,y,v+s*b],[u+a,y,v+s*b],[u+.015,p[1],p[2]],[u-.015,p[1],p[2]]],"#ab5839");
+  for(const t of [-1,1])pole(...corner(t),...peak(t),.115,"#c4774b");
+  // Courses run parallel to the eaves on all four roof planes.
+  for(let j=1;j<10;j++){
+   const t=j/10, r=a*(1-t), h=y+rise*t+.015;
+   box(u+s*r,h,v,.035,.025,d-2*t*a,"#773a2a");
+   box(u,h,v+s*(b-t*a),2*r,.025,.035,"#803f2e");
+  }
+ }
+ pole(...peak(-1),...peak(1),.15,"#c4774b");
+}
 function libraryExterior(k) {
  const { set, box, face, sign, block, ao } = k;
  set("outer"), box(0, 0.011, 0, 24, 0.151, 33, "#bcb4a5"), box(0, 3.861, -0.59, 23.44, 0.31, 30.65, stone, 0, "plaster"), box(0, 6.75, -1.08, 23.2, 5.56, 24.36, warm, 0, "plaster"), box(0, 9.45, -1.08, 23.43, 0.13, 24.56, shade), box(0, 9.64, -1.08, 23.73, 0.31, 24.91, stone), box(0, 9.83, -1.08, 23.94, 0.11, 25.13, trim), box(0, 9.68, 11.45, 8.5, 0.45, 0.075, stone), sign("tower", 0, 9.691, 11.505, 8.27, 0.57);
@@ -8,8 +29,19 @@ function libraryExterior(k) {
   for (let j = 0; j <= cols; j++) strip((j / cols - 0.5) * w, 0, 0.115, 0.043, h + 0.04, 0.042, steel, "silver");
   for (let j = 0; j <= rows; j++) strip(0, (j / rows - 0.5) * h, 0.119, w + 0.054, 0.05, 0.05, steel, "silver"); strip(0, -h * 0.5 - 0.075, 0.15, w + 0.2, 0.084, 0.27, trim);
  }
+ hip(k,0,-1.08,7.68,25.5,10.02,1.47);
  sash(0, 6.56, 11.12, 6.05, 4.72, 10, 5); for (const s of [-1, 1]) {
-  const u = 8.01 * s; box(u, 7.43, 12.34, 7.36, 6.91, 4.71, warm, 0, "plaster"), box(u, 7.43, -14.2, 7.36, 6.91, 3.45, warm, 0, "plaster"); for (const [v, d] of [[12.34, 4.71], [-14.2, 3.45]]) {
+  const u = 8.01 * s;
+  hip(k,u,-.62,8.32,31.9,11.24,1.94);
+  box(u,10.12,-1.22,7.36,1.18,21,"#d7ba94",0,"plaster");
+  box(u,10.99,-1.22,7.59,.49,21,trim);
+  face("brick",u,10.32,14.719,7.32,.52,0,"#fff6ed",[0,0,3,.34]);
+  for(const off of [-2.83,-1.42,1.42,2.83]){
+   box(u+off,6.32,14.94,.116,4.56,.44,stone,0,"plaster");
+  }
+  box(u,10,14.924,7.38,.14,.45,trim);
+  box(u,8.029,14.983,7.36,.062,.19,trim);
+   box(u, 7.43, 12.34, 7.36, 6.91, 4.71, warm, 0, "plaster"), box(u, 7.43, -14.2, 7.36, 6.91, 3.45, warm, 0, "plaster"); for (const [v, d] of [[12.34, 4.71], [-14.2, 3.45]]) {
    box(u, 10.65, v, 7.49, 0.23, d + 0.24, shade); for (let j = 0; j < 3; j++)
     box(u, 10.82 + j * 0.137, v, 7.73 + j * 0.105, 0.11, d + 0.58 + j * 0.128, trim), box(u, 10.883 + j * 0.137, v, 7.69 + j * 0.105, 0.027, d + 0.53 + j * 0.128, "#ae8c6a");
   }
@@ -20,7 +52,7 @@ function libraryExterior(k) {
    face("brick", u + off, 5.97, 14.717, w, 3.67, 0, "#fff5ec", [0, 0, w / 2.44, 3.67 / 1.64]), box(u + off, 7.854, 14.765, w + 0.026, 0.112, 0.123, shade), box(u + off, 7.926, 14.797, w + 0.066, 0.065, 0.153, trim), box(u + off, 7.997, 14.777, w + 0.039, 0.048, 0.12, "#d6c2a4");
   }
   for (const off of [-3.52, 0, 3.52]) {
-   box(u + off, 7.285, 14.82, 0.32, 6.63, 0.25, stone, 0, "plaster"); for (let i = 0; i < 3; i++) box(u + off, 10.28 + i * 0.162, 14.958 + i * 0.046, 0.29 + i * 0.055, 0.146, 0.19 + i * 0.063, trim);
+   box(u + off, 7.285, 14.82, 0.32, 6.63, 0.47, stone, 0, "plaster"); for (let i = 0; i < 3; i++) box(u + off, 10.28 + i * 0.162, 14.958 + i * 0.046, 0.29 + i * 0.055, 0.146, 0.19 + i * 0.063, trim);
   }
   for (const [h, l, w] of [[9.17, 0.17, 0.22], [9.33, 0.15, 0.28], [9.5, 0.14, 0.36]])
    box(3.997 * s, h, 11.36, w, l, 0.46, stone);
@@ -56,7 +88,7 @@ function libraryExterior(k) {
 function hookedLight({ box }, u, side) {
  const segment = (a, b, low, high, v, d, c, m) => box(u + side * (a + b) / 2, (low + high) / 2, v, b - a, high - low, d, c, 0, m);
  for (const [a, b, y] of [[0.183, 1.488, 8.633], [1.488, 2.793, 4.04]])
-  segment(a, b, y, 9.846, 14.749, 0.085, "#53636a"), segment(a, b, y + 0.012, 9.846 - 0.018, 14.795, 0.026, "#c0c9d2", "glass");
+  segment(a, b, y, 9.846, 14.749, 0.085, "#53636a"), segment(a, b, y + 0.012, 9.846 - 0.018, 14.795, 0.026, "#627687", "glass");
  for (let j = 0; j < 7; j++) { const x = 0.183 + j * 2.6100000000000003 / 6, y = j < 3 ? 8.633 : 4.04; segment(x - 0.017, x + 0.017, y, 9.846, 14.84, 0.048, "#d8dfde", "silver"); }
  for (let j = 0; j < 8; j++) {
   const y = j < 5 ? 4.04 + 4.592999999999999 * (j / 5) : 8.633 + 1.213000000000001 * (j - 5) / 2; segment(j < 5 ? 1.488 : 0.183, 2.793, y - 0.021, y + 0.021, 14.842, 0.055, "#d8dfde", "silver");
@@ -81,7 +113,7 @@ function portico(k) {
   box(0, 3.846 + i * 0.249, 16.306, 11.87, 0.229, 0.17, trim), box(0, 3.974 + i * 0.249, 16.316, 11.81, 0.028, 0.122, shade); for (const s of [-1, 1])
    box(s * 5.923, 3.846 + i * 0.249, 15.47, 0.091, 0.229, 1.708, stone), box(s * 5.909, 3.974 + i * 0.249, 15.47, 0.086, 0.033, 1.716, shade);
  }
- sign("entrance", 0, 4.1, 16.423, 6.48, 0.759), box(0, 4.358, 15.617, 0.27, 0.109, 0.308, "#394246", 0, "silver");
+ box(0,4.1,16.413,11.9,.824,.042,"#fff5df"), sign("entrance", 0, 4.1, 16.456, 7.14, 0.71), box(0, 4.358, 15.617, 0.27, 0.109, 0.308, "#394246", 0, "silver");
  for (const s of [-1, 1]) box(s * 0.184, 4.516, 15.616, 0.038, 0.275, 0.069, "#646d70", 0, "silver");
  box(0, 4.618, 15.631, 0.432, 0.311, 0.129, "#384441", 0, "matte", 0.23), box(0, 4.599, 15.705, 0.345, 0.242, 0.03, "#d1d4c7", 0, "silver", 0.23), box(0, 3.578, 16.046, 8.753, 0.219, 0.396, "#d6bf9a"), box(0, 3.675, 15.876, 8.32, 0.043, 0.104, "#826a52"), box(0, 3.575, 13.542, 8.641, 0.244, 0.217, "#dfcfb3"), box(0, 3.664, 14.731, 7.86, 0.035, 2.232, "#99b6c1", 0, "silver"), box(0, 3.634, 14.731, 7.84, 0.017, 2.222, "#80b2c5", 0, "clear");
  const radius = 2.14, v0 = 13.648, coeff = 1.19, bar = (x, z, b, d, w, h, y, c) => box((x + b) / 2, y, (z + d) / 2, Math.hypot(x - b, z - d) + 0.014, h, w, c, Math.atan2(z - d, b - x), "silver");
