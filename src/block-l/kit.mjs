@@ -113,7 +113,7 @@ function kit(T, a) {
   return m.isMeshStandardMaterial && kind !== "rain" && lighting(m, power), m.name = "Block L / " + kind, materials.set(kind, m), m;
  }
  const shapes = {
-  box: new T.BoxGeometry(), round: rounded(T, lite), back: chairBack(T, lite), plane: new T.PlaneGeometry(), drum: new T.CylinderGeometry(0.5, 0.5, 1, lite ? 8 : 12),
+  crown: new T.IcosahedronGeometry(.5, lite ? 0 : 1), box: new T.BoxGeometry(), round: rounded(T, lite), back: chairBack(T, lite), plane: new T.PlaneGeometry(), drum: new T.CylinderGeometry(0.5, 0.5, 1, lite ? 8 : 12),
   stem: new T.CylinderGeometry(0.5, 0.5, 1, lite ? 5 : 7, 1, !0), cone: new T.CylinderGeometry(0.32, 0.5, 1, lite ? 7 : 12), leaf: petal(T), blade: blade(T)
  }; for (const g of Object.values(shapes)) {
   const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const light = clamp01(0.936 + 0.135 * p.getY(i)); c.push(light, light, light); }

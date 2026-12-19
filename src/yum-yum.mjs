@@ -1,3 +1,4 @@
+import { exterior } from "./block-l/exterior.mjs";
 import { kit, H, PI } from "./block-l/kit.mjs";
 import { building } from "./block-l/building.mjs";
 import { dining } from "./block-l/dining.mjs";
@@ -26,7 +27,7 @@ const YUM_YUM_ROUTES = Object.freeze({
 ]);
 function buildYumYum(T, a, options = {}) {
  if (options.preserveLegacySeed !== !1) for (let i = 0; i < 3; i++) a.rng?.(); const k = kit(T, a);
- return building(k), dining(k), counters(k), foyer(k), approaches(k), frontPocket(k), traces(k), { tick: k.finish(options.reducedMotion ?? globalThis.matchMedia?.("(prefers-reduced-motion:reduce)")?.matches ?? !1), counts: k.counts, routes: YUM_YUM_ROUTES, zones: [
+ return building(k), dining(k), counters(k), foyer(k), approaches(k), frontPocket(k), exterior(k), traces(k), { tick: k.finish(options.reducedMotion ?? globalThis.matchMedia?.("(prefers-reduced-motion:reduce)")?.matches ?? !1), counts: k.counts, routes: YUM_YUM_ROUTES, zones: [
   { id: "yum-yum", displayName: "Yum Yum Cafeteria", status: "photo-interior", bounds: [-61.36, -23.35, -40.79, 20.44] }
  ] };
 }

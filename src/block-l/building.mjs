@@ -115,7 +115,7 @@ function spine(k) {
 function eastShed(k) {
  const { box, bar, panel } = k;
  function roof(x0, x1, z0, z1, y0, y1, bays, front = !0) {
-  const mid = (x0 + x1) / 2, y = (y0 + y1) / 2, w = x1 - x0; panel([[x0, y0, z0], [x0, y0, z1], [x1, y1, z1], [x1, y1, z0]], 13290443, "rib", [z0 / 1.48, 0, z1 / 1.48, 1]);
+  const mid = (x0 + x1) / 2, y = (y0 + y1) / 2, w = x1 - x0; panel([[x0, y0, z0], [x0, y0, z1], [x1, y1, z1], [x1, y1, z0]], z0 === -2.62 ? 0x265a46 : 0xf6f6ed, "rib", [z0 / 1.48, 0, z1 / 1.48, 1]);
   const run = (z1 - z0) / bays; for (let i = 0; i <= bays; i++) {
    const z = z0 + run * i, span = w / 7; bar([x0, y0 - 0.066, z], [x1, y1 - 0.066, z], 0.118, steel), bar([x0, y0 - 0.518, z], [x1, y1 - 0.518, z], 0.084, 14803154); for (let j = 0; j < 7; j++) {
     const x = x0 + j * span, uy = y0 + (y1 - y0) * j / 7, vy = y0 + (y1 - y0) * (j + 1) / 7; bar([x, uy - (j % 2 ? 0.469 : 0.126), z], [x + span, vy - (j % 2 ? 0.126 : 0.469), z], 0.052, 14343124);
@@ -127,7 +127,7 @@ function eastShed(k) {
   for (const [x, sy] of [[x0, y0], [x1, y1]])
    box(x, sy - 0.142, (z0 + z1) / 2, 0.09, 0.326, z1 - z0 + 0.13, steel, "metal"), box(x, sy - 0.33, (z0 + z1) / 2, 0.144, 0.123, z1 - z0 + 0.13, 10002335, "metal");
  }
- roof(-46.018, -40.76, -13.339, 4.04, 4.71, 4.58, 4), roof(-46.018, -40.76, 4.04, 10.85, 4.71, 4.58, 2, !1), roof(-48.871, -40.76, 10.85, 19.748, 5.816, 5.535, 2), box(-41.05, 4.761, 10.86, 0.111, 1.008, 0.117, steel, "metal"), box(-45.914, 4.801, 10.85, 0.105, 0.986, 0.114, steel, "metal");
+ roof(-46.018, -40.76, -13.339, -4.81, 4.85, 4.58, 2), roof(-46.018, -40.76, -4.81, -2.62, 3.72, 4.58, 1, !1), roof(-46.018, -40.76, -2.62, 4.04, 4.71, 4.58, 2), roof(-46.018, -40.76, 4.04, 10.85, 4.71, 4.58, 2, !1), roof(-48.871, -40.76, 10.85, 19.748, 5.816, 5.535, 2), box(-41.05, 4.761, 10.86, 0.111, 1.008, 0.117, steel, "metal"), box(-45.914, 4.801, 10.85, 0.105, 0.986, 0.114, steel, "metal");
  for (const z of [-13.28, 19.67]) box(-40.933, 2.31, z, 0.067, 4.6, 0.067, iron, "metal");
 }
 function building(k) { k.set("shell"), flooring(k), northernService(k), spine(k), eastShed(k); }

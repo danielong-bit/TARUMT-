@@ -62,7 +62,7 @@ for (const lite of [!1, !0]) test("Block L \xB7 " + (lite ? "phone/lite" : "desk
     const x = a2 + (c - a2) * j / n, z = b + (d - b) * j / n; mover.move(p, x - p.x, z - p.z), seen.add(p.supportId), assert(Math.hypot(p.x - x, p.z - z) < 1e-5, label + " blocked " + [x, z]);
     for (const [dx, dz] of [[0, 0], [-0.135, 0], [0.135, 0], [0, -0.135], [0, 0.135]]) {
      const r = probe(x + dx, z + dz, p.y);
-     min = Math.min(min, r.above), !dx && !dz && p.supportId.startsWith("yum-") && (floor = Math.max(floor, r.under)), assert(r.above > 1.942, label + " overhead " + r.hit + " at " + [x + dx, p.y, z + dz] + ": " + r.above), !dx && !dz && !label.startsWith("roadside") && assert(r.above < 6.2, label + " roof gap at " + [x, p.y, z]), total++;
+     min = Math.min(min, r.above), !dx && !dz && p.supportId.startsWith("yum-") && (floor = Math.max(floor, r.under)), assert(r.above >= 2.4, label + " overhead " + r.hit + " at " + [x + dx, p.y, z + dz] + ": " + r.above), !dx && !dz && !label.startsWith("roadside") && assert(r.above < 6.2, label + " roof gap at " + [x, p.y, z]), total++;
     }
    }
   }

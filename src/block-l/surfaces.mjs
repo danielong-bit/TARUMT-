@@ -127,6 +127,19 @@ function createArt(T, lite) {
   }
  }), panel("off", 1704, 1489, 336, 211, (w, h) => {
   gradient(w, h, [[0, "#18222c"], [0.49, "#2a3544"], [1, "#17252f"]]), grid(w, h, 6);
+ }), panel("estates",720,1920,1290,118,(w,h)=>{
+  rect(0,0,w,h,"#f4f3ea");
+  for(const offset of [3,0]){
+   const color=offset?"#a2a7ab":"#134987";
+   text("JABATAN HARTA BENDA DAN PENYELENGGARAAN",645+offset,33+offset,51,color,800,1260);
+   text("DEPARTMENT OF ESTATES & MAINTENANCE",645+offset,88+offset,37,color,700,1180);
+  }
+ }), panel("yes",1330,1812,700,90,(w,h)=>{
+  rect(0,0,w,h,"#056ac1");text("yes",92,39,74,"white",900);rect(189,16,3,58,"#94dbff");
+  text("BLOCK L    /    YUM YUM CAFETERIA",445,46,32,"white",700,460);
+ }), panel("directions",1710,1710,323,90,(w,h)=>{
+  rect(0,0,w,h,"#163d72");text("↑   YUM YUM    ·    BLOCK L",161,24,25,"white",700,296);
+  text("←   RIMBA         ARENA   →",161,68,21,"#edf7ff",600,296);
  }); const map = g ? new T.CanvasTexture(canvas) : null;
  return map && (map.name = "Block L / original letterforms and panels", map.colorSpace = T.SRGBColorSpace, map.anisotropy = lite ? 2 : 8, map.needsUpdate = !0), { uv, map };
 }

@@ -102,11 +102,11 @@ function surfacePath(w, index, q) {
  if (q.lanes < 2) return; if (primary)
   for (let t = 14; t < q.length - 1; t += 0.78) {
    const end = Math.min(q.length - 0.5, t + 0.781), m = 0.5 * (t + end);
-   stationClear(index, q, m, 0.56) && split(q, t, end, (a, b) => span(w, q, a, b, h / 3 - 0.053, h / 3 + 0.053, SURFACE.paint, white));
+   (q.at(m)[1]< -6 || q.at(m)[1]>21) && stationClear(index, q, m, 0.56) && split(q, t, end, (a, b) => span(w, q, a, b, h / 3 - 0.053, h / 3 + 0.053, SURFACE.paint, white));
   }
  const stride = primary ? 3.65 : q.id === "malinja-bend" ? 6.7 : 5.18; for (let t = primary ? 14 : 2.2; t < q.length - 1; t += stride) {
   const n2 = Math.min(t + (primary ? 1.44 : 2.13), q.length - 0.16);
-  if (!stationClear(index, q, (t + n2) * 0.5, (n2 - t) * 0.5 + 0.58) || q.id === "bus-loop" && q.at(t)[1] >= 61 && q.at(t)[1] <= 100) continue; const u = primary ? -h / 3 : 0;
+  if (!stationClear(index, q, (t + n2) * 0.5, (n2 - t) * 0.5 + 0.58) || q.id === "bus-loop" && q.at(t)[1] >= 61 && q.at(t)[1] <= 100) continue; const z = q.at(t)[1], u = primary && (z < -6 || z > 21) ? -h / 3 : 0;
   split(q, t, n2, (a, b) => span(w, q, a, b, u - 0.051, u + 0.051, 0.08, white, 0.85 + 0.12 * hash(Math.floor(t * 100))));
  }
 }
@@ -132,9 +132,9 @@ function stripes(w, index) {
   }
  }
 }
-function arrow(w, f, x, z, length, dir = 1, side = !1) {
- const s = length / 3, y = 0.094, local = (u, v) => f(x + u * s, z + v * s * dir);
- w.rect(local, 0, -0.32, 0.17, 2.4, y, white), w.top([local(-0.62, 0.53), local(0, 1.58), local(0.62, 0.53)], y + 2e-3, white), side && (w.line(local(0, 0.15), local(-0.84, 0.15), 0.16 * s, y + 3e-3, white), w.top([local(-0.62, -0.21), local(-1.21, 0.15), local(-0.62, 0.51)], y + 4e-3, white));
+function arrow(w, f, x, z, length, dir = 1, side = !1, paint = white) {
+ const s = length / 3, y = paint === yellow ? 0.112 : 0.094, local = (u, v) => f(x + u * s, z + v * s * dir);
+ w.rect(local, 0, -0.32, 0.17, 2.4, y, paint), w.top([local(-0.62, 0.53), local(0, 1.58), local(0.62, 0.53)], y + 2e-3, paint), side && (w.line(local(0, 0.15), local(-0.84, 0.15), 0.16 * s, y + 3e-3, paint), w.top([local(-0.62, -0.21), local(-1.21, 0.15), local(-0.62, 0.51)], y + 4e-3, paint));
 }
 function band(w, f, x, z, length, span2, y) {
  const step = 0.98 * (length / 9.45), n = Math.floor(length / step); for (let i = 0; i < n; i++) {
@@ -149,7 +149,8 @@ function innerJunction(w) {
   w.line(f(x, z), f(u, v), 0.172, 0.093, yellow);
  band(w, f, 0, -8.19, 16.16, 0.89, 0.091), w.rect(f, -4.38, -7.24, 4.89, 0.126, 0.107, white), arrow(w, f, -4.46, -5.27, 2.23, -1), arrow(w, f, 4.44, -5.27, 2.23, 1); const r = frame(mainCross);
  band(w, r, 0, 6.52, 8.95, 1.45, 0.089), band(w, r, 0, -12.7, 8.95, 1.45, 0.089); for (const z of [-9.61, 11.74])
-  arrow(w, r, -3.14, z, 2.71, -1), arrow(w, r, 0.04, z, 2.71, 1), arrow(w, r, 3.13, z, 2.71, 1, z < 0);
+  arrow(w, r, -2.12, z, 2.71, -1, false, yellow), arrow(w, r, 2.12, z, 2.71, 1, z < 0, yellow);
+ for(const side of [-1,1]) w.rect(r, -side*2.08, side*3.45, 3.78, .24, .112, white);
  w.top([f(-12.1, -7.69), f(-11.41, -15.6), f(-8.13, -15.6), f(-8.12, -7.69)], 0.077, slate);
 }
 function forecourt(w, index) {

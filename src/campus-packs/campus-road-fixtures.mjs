@@ -5,24 +5,41 @@ import { dist } from "./campus-road-math.mjs";
 const charcoal = 3425092, galv = 7700348, glaze = 6523794, trim = 3228486, light = 15592150;
 import { bayuRoof } from "../block-l/placement.mjs";
 function roofLink(w) {
- const { x: cx, z: cz, angle, scale } = bayuRoof, axes = frame([cx, cz], angle), f = (u, v) => axes(u * scale, v); w.box(f, 0, 0, 3.99, 14.22, 7.05, 0.11, 13357003, 1);
- for (let i = -12; i <= 12; i++) { const c = 3.47 + i * 4e-3; w.box(f, i * 0.56, 0, 4.055, 0.026, c * 2, 0.027, 9411223, 1); }
- for (const side of [-1, 1]) {
-  for (let i = 0; i < 3; i++) {
-   const x = side * (7.1 + (i + 0.5) * 1.056); for (let n = 0; n < 7; n++) { const z = n - 3; w.box(f, x, z, 3.955, 1.027, 0.974, 0.057, (i + n) % 3 ? 7049883 : glaze, 1); }
-   w.box(f, x + side * 0.528, 0, 3.921, 0.039, 7.08, 0.112, trim, 1);
-  }
-  for (let n = -3; n <= 4; n++) w.box(f, side * 8.64, n - 0.5, 3.914, 3.19, 0.054, 0.12, trim, 1); for (const x of [-8.24, 7.92]) {
-   w.post(f, x, side * 3.21, 0.11, 0.155, 0.155, 3.69, 4542027, 1), w.box(f, x, side * 3.21, 3.65, 0.56, 0.19, 0.13, 6121834, 1), w.box(f, x + 0.115, side * 3.23, 1.86, 0.052, 0.051, 3.5, 6319979, 1);
-   for (let j = 0; j < 3; j++) w.box(f, x + 0.09, side * 3.23, 0.65 + j * 1.29, 0.14, 0.092, 0.039, 8358532, 1);
-  }
-  w.box(f, 0, side * 3.21, 3.817, 20.58, 0.137, 0.24, charcoal, 1), w.box(f, 0, side * 3.49, 3.912, 20.58, 0.113, 0.17, trim, 1), w.box(f, 0, side * 3.57, 3.986, 20.58, 0.063, 0.037, 12502723, 1);
+ // Span the full road width. Keep the two portal frames on the verges,
+ // independent of the skew of the pedestrian crossing.
+ const {x,z,angle}=bayuRoof, f=(u,v)=>[x+u,z+v-u*Math.tan(angle)];
+ const white=0xf4f4ea, steel=0xc8d0cf, left=-5.46, right=4.76;
+ const crown=v=>5.91-Math.abs(v)*.105;
+ for(let j=-8;j<8;j++){
+  const a=j*.37,b=a+.37;
+  const sheet=[[-6,a],[-6,b],[6.55,b],[6.55,a]].map(([u,v])=>pt(f(u,v),crown(v)));
+  w.face(sheet,white,1);
+  w.face(sheet.map(([x,y,z])=>[x,y-.06,z]).reverse(),white,1,.89);
+  w.box(f,.275,a,crown(a)+.014,12.55,.032,.028,steel);
  }
- for (let i = -4; i <= 4; i++) {
-  const x = i * 1.47; w.box(f, x, 0, 3.868, 0.063, 6.46, 0.154, galv, 1), i % 2 === 0 && (w.box(f, x, 0, 3.735, 0.13, 1.34, 0.065, 3620412, 1), w.box(f, x, 0, 3.69, 0.094, 1.22, 0.032, light, 1));
+ for(const s of [-1,1]){
+  const v=s*2.48;
+  w.box(f,.275,s*2.95,5.53,12.55,.08,.14,white);
+  for(const u of [left,right]){
+   const foot=w.graded ? -.14 : .06;
+   w.post(f,u,v,foot,.19,.19,5.12-foot,white);
+   w.box(f,u,v,5.15,.36,.32,.06,steel);
+   if(s===1)w.box(f,u,0,5.51,.15,5.7,.12,white);
+  }
+  for(const h of [5.23,5.5])w.box(f,.275,v,h,12.55,.1,.1,white);
+  for(let i=0;i<20;i++){
+   const u=left+i*(right-left)/20,b=u+(right-left)/20;
+   const y=i%2?5.45:5.28,h=10.73-y;
+   const strip=[[u,y-.032],[u,y+.032],[b,h+.032],[b,h-.032]].map(([p,q])=>pt(f(p,v),q));
+   w.face(strip,white,1); w.face([...strip].reverse(),white,1);
+  }
  }
- w.rect(f, 5.965, 0, 2.98, 6.08, 0.082, 11184542), w.rect(f, 7.826, 0, 1.06, 5.83, 0.068, 10395281), w.rect(f, -8.36, 0, 2.67, 5.72, 0.068, 10526098);
- for (const side of [-1, 1]) for (let i = 0; i < 6; i++) { const z = i - 2.5; w.line(f(side * 7, z), f(side * 9.51, z), 0.019, 0.095, 7765621); }
+ for(let i=-4;i<=4;i++){
+  const u=i*1.08;
+  w.box(f,u,0,5.55,.083,4.86,.094,steel);
+  w.box(f,u,0,5.72,.078,.08,.26,steel);
+  if(i%2===0)w.box(f,u,0,5.475,.12,1.36,.056,light);
+ }
 }
 function melati(w, a) {
  for (let i = 0; i < 3; i++) {

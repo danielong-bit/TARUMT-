@@ -77,7 +77,13 @@ test("road plan: unique, complete, dimensions finite, no pavement through the se
  }); const ray = new T.Raycaster(), dir = new T.Vector3(0, -1, 0), from = new T.Vector3(); scene.updateMatrixWorld(!0);
  function hits([x, z]) { return ray.set(from.set(x, 8, z), dir), ray.intersectObjects(scene.children, !0).map((h) => h.point.y); }
  for (const c of routes.crossings) {
-  const levels = hits(c.p); assert(levels.some((y) => y > 0.038 && y < 0.2), c.id + " unsupported strip"), c.id === "bayu-covered" && assert(levels.some((y) => y > 3.65 && y < 4.2));
+  const levels = hits(c.p); assert(levels.some((y) => y > 0.038 && y < 0.2), c.id + " unsupported strip"); if(c.id === "bayu-covered") {
+   for(let x=-4;x<=4;x+=.5) for(let z=-1.5;z<=1.5;z+=.5){
+    const sample=hits([c.p[0]+x,c.p[1]+z-x*Math.tan(.193)]);
+    const roof=sample.filter(y=>y>.25);
+    assert(roof.length && Math.min(...roof)>=5.15, "5m clear above the zebra and lanes");
+   }
+  }
  }
  for (let off = -5; off <= 5; off += 0.2) assert(hits(streetPoint(STREET_CUT + 0.33, off)).some((y) => y > 0.04 && y < 0.19));
 }), test("road planting helper is deterministic and leaves a non-conflicting site intact", () => {

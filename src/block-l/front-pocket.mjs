@@ -21,7 +21,7 @@ function frontPocket(k) {
  function flat(id, x2, X, z2, Z, y, tint) {
   horizontal(x2, X, z2, Z, y, tint, "ceramic", 1.38), box((x2 + X) / 2, y - 0.105, (z2 + Z) / 2, X - x2, 0.2, Z - z2, curb, "coat"), support(id, x2, X, z2, Z, y);
  }
- flat("yum-front-sidewalk", -40.79, -40.02, -13.45, 19.8, drop, 14800330), horizontal(-40.075, -40.025, -13.42, 19.75, drop + 2e-3, 5461843, "metal"); for (const s2 of [ramp, flight])
+ flat("yum-front-sidewalk", -40.79, -40.02, -13.45, 19.8, drop, 14800330), horizontal(-40.075, -40.025, -13.42, 19.75, drop + .016, 5461843, "metal"); for (const s2 of [ramp, flight])
   for (const z2 of [s2.north, s2.south]) {
    box((s2.west + s2.east) * 0.5, drop * 0.45, z2, s2.east - s2.west, drop * 1.13, 0.104, curb, "coat"); const side = z2 === s2.north ? 1 : -1, rz = z2 + side * 0.113;
    bar([s2.west, 0.78, rz], [s2.east, drop + 0.78, rz], 0.055, rail, "metal", 0.055, "stem"); for (let i = 0; i <= 4; i++) {
@@ -61,7 +61,7 @@ function frontPocket(k) {
  }
  for (const [z2, Z] of [[rim.north, -13.45], [19.8, rim.south]])
   box(-40.8, drop * 0.51, (z2 + Z) / 2, 0.15, drop * 1.06, Z - z2, curb, "coat"), solid(-40.8, (z2 + Z) / 2, 0.115, Z - z2);
- for (const [z2, Z] of [[-13.45, s.north], [s.south, r.north], [r.south, 19.8]]) {
+ for (const [z2, Z] of [[r.south, 19.8]]) {
   const len = Z - z2; box(-40.8, drop * 0.51, (z2 + Z) / 2, 0.15, drop * 1.06, len, curb, "coat"), bar([-40.8, drop + 0.61, z2], [-40.8, drop + 0.61, Z], 0.047, rail, "metal", 0.047, "stem");
   for (let i = 0; i <= Math.ceil(len / 1.7); i++) { const t = i / Math.ceil(len / 1.7); box(-40.8, drop + 0.29, z2 + t * len, 0.041, 0.63, 0.041, rail, "metal"); }
   solid(-40.8, (z2 + Z) / 2, 0.115, len);

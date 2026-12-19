@@ -123,3 +123,18 @@ test("Block L \xB7 public axes, food queue, Arena link, C dogleg, lawn and end a
   }
  }
 });
+
+test("Estates deck connects to the roadside, with seating and parked bikes off the walking line", () => {
+ for (const m of models) {
+  for (const [name,z] of [["parking",-5.48],["seats",-.23]]) {
+   const path=[[-40.42,z],[-41.51,z]];
+   const {ids,final}=walk(m,path,name);
+   assert(ids.has("estates-"+name));
+   near(final.y,top+tile+drop,"terrace datum");
+   walk(m,path.reverse(),name+" return");
+  }
+  for(const [x,z] of [[-42,1.4],[-41.57,-7.04],[-42,5.37],[-42.4,3.1]]) {
+   assert(!m.mover.open(x,top+tile+drop,z,1.76),"fixture must block passage");
+  }
+ }
+});
