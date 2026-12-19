@@ -13,3 +13,12 @@ test("terrain datum and principal hills, civic sites and lower approaches remain
 }), test("pool water and its adjoining public recreation decks share one level", () => {
  assert.equal(site("sports"), site("pool-apron")), assert.equal(site("clubhouse"), site("pool-apron")); for (let z = -108; z < -67; z += 0.4) assert(Math.abs(h(71, z) - site("pool-apron")) < 0.01);
 });
+
+test("All five internal bus bays share a level walkway and seat footings below the court bank", () => {
+ const level=h(-78.2,79.56);
+ for(let z=61;z<=98;z+=.25)for(const x of [-80.12,-78.2,-76.963,-76.47]){
+  assert.ok(Math.abs(h(x,z)-level)<.001);
+  assert.ok(Math.abs(campusProfile(x,z)-level)<.001);
+ }
+ assert.ok(h(-73,80)>level+1);
+});

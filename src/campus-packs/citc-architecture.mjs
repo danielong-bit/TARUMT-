@@ -4,9 +4,13 @@ const { floor: G, first: F, centre: U, east: E, west: W, inner: I, glazing: R } 
 function openCitcEnvelope(k) {
  const { box, solid } = k, core = 11383212, depth = 38.762, width = 30.702, B = -20.422, A = 18.34, entry = CITC.entry;
  for (const s of [-1, 1]) solid(s * 15.215, 4.348, -1.041, 0.272, 8.696, depth, core, "Cyber Centre flank"); solid(0, 4.348, B + 0.134, width, 8.696, 0.268, core, "Cyber Centre rear");
- for (const [l, r] of [[-15.35, entry - 1.48], [entry + 1.48, 15.35]])
+ // The glazed waiting bay and the two parked sliding leaves look into the foyer.
+ for (const [l, r] of [[-15.35,-4.30],[-1.32,entry-3.0],[entry+3.0,15.35]])
   solid(mid(l, r), 4.348, A - 0.135, r - l, 8.696, 0.27, core, "Cyber Centre front return");
- box(entry, 6.048, A - 0.13, 2.99, 5.3, 0.26, core); const { lo, hi, b, f } = SKY; for (const [l, r] of [[-15.4365, lo], [hi, 15.4665]])
+ box(entry, 5.99, A - .13, 6, 5.412, .26, core);
+ box(-2.81,5.95,A-.13,2.98,5.492,.26,core);
+ box(-2.81,.164,A-.13,2.98,.328,.26,core);
+ k.block(-2.81,A-.13,2.98,.26,"CITC waiting window"); const { lo, hi, b, f } = SKY; for (const [l, r] of [[-15.4365, lo], [hi, 15.4665]])
   box(mid(l, r), 8.716, -0.981, r - l, 0.306, 38.885, 13882573);
  for (const [v, w] of [[-20.4235, b], [f, 18.4615]])
   box(mid(lo, hi), 8.716, mid(v, w), hi - lo, 0.306, w - v, 13882573);
@@ -25,9 +29,12 @@ function openCitcEnvelope(k) {
  }
 }
 function openCitcEntry(k) {
- const { box, doors, block } = k, A = CITC.entry, v = 18.481; for (const s of [-1, 1]) {
+ const { box, block } = k, A = CITC.entry, v = 18.481; for (const s of [-1, 1]) {
   const u = A + s * 2.239;
-  doors(u, v, 1.51, 3.164, 2, 4287853, 8949641), block(u, v + 0.083, 1.51, 0.395, "CITC parked glazed leaves"), box(A + s * 1.486, 1.64, v, 0.049, 3.21, 0.19, silver, 0, "metal");
+  for(const d of [-1,1])box(u+d*.3775,1.694,v,.716,3.08,.035,0xc2dfe4,0,"skylight");
+  for(const dx of [-.755,0,.755])box(u+dx,1.694,v,.039,3.18,.088,silver,0,"metal");
+  for(const y of [.13,3.258])box(u,y,v,1.51,.046,.092,silver,0,"metal");
+  block(u, v + 0.083, 1.51, 0.395, "CITC parked glazed leaves"), box(A + s * 1.486, 1.64, v, 0.049, 3.21, 0.19, silver, 0, "metal");
  }
  box(A, 3.225, v, 3.04, 0.102, 0.177, silver, 0, "metal"), box(A, 0.093, v, 2.92, 0.018, 0.383, trim, 0, "metal");
 }

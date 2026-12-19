@@ -4,17 +4,17 @@ export function fmFront(k, mid) {
  const {box,block,label,part,inLayer}=k;
  const cream=0xe6dfce,olive=0x777d51,coffee=0x493227,wood=0xc29669,iron=0x272727;
  const floor=.107;
- // Five pale, framed glass panels on each side of the serving hatch.
+ // Four pale, framed glass panels on each side of the serving hatch.
  for(const s of [-1,1]){
-  for(let j=0;j<5;j++){
-   const u=mid+s*(1.98+j*.6);
-   box(u,1.48,18.45,.54,2.52,.11,0x678285,0,'glass');
-   box(u+s*.3,1.48,18.48,.06,2.52,.18,cream);
+  for(let j=0;j<4;j++){
+   const u=mid+s*(1.95+j*.54);
+   box(u,1.48,18.45,.48,2.52,.11,0x678285,0,'glass');
+   box(u+s*.27,1.48,18.48,.06,2.52,.18,cream);
    if(j%2===1)label('fm',u,1.48,18.532,.215,.215);
   }
   box(mid+s*1.68,1.48,18.48,.06,2.52,.18,cream);
-  for(const y of [.1635,2.7965])box(mid+s*3.18,y,18.48,3.06,.113,.18,cream);
-  block(mid+s*3.18,18.46,3.06,.24,'FM Café glazed screen');
+  for(const y of [.1635,2.7965])box(mid+s*2.76,y,18.48,2.22,.113,.18,cream);
+  block(mid+s*2.76,18.46,2.22,.24,'FM Café glazed screen');
  }
  box(mid,1.48,18.39,3.30,2.746,.10,coffee);
  box(mid,.577,18.68,3.30,.94,.48,0x78523d);
@@ -38,18 +38,22 @@ export function fmFront(k, mid) {
   }
  });
  // Folded olive valance with a cream welt below the leading edge.
- box(mid,3.114,24.62,10.32,.331,.08,olive);
- box(mid,2.9255,24.62,10.32,.046,.09,cream);
- for(let i=-4;i<=4;i++)box(mid+i*1.1,3.114,24.67,.016,.331,.02,0x979867);
+ box(mid,3.114,24.62,8.32,.331,.08,olive);
+ box(mid,2.9255,24.62,8.32,.046,.09,cream);
+ for(let i=-4;i<=4;i++)box(mid+i*.91,3.114,24.67,.016,.331,.02,0x979867);
+ // Roll-down sun screen over the outer dining tables.
+ box(mid+2.52,2.55,23.14,2.91,1.25,.046,olive);
+ box(mid+2.52,1.91,23.14,2.94,.03,.077,iron);
+ for(let j=-2;j<=2;j++)box(mid+2.52+j*.52,2.55,23.17,.024,1.24,.018,0x828960);
  // Round blade, with its lower rim above 2.4 m relative to the tile.
- const u=-2.88,v=24.05;
+ const u=mid-1.95,v=24.22;
  part('coin',u,2.84,v,.64,.116,.64,iron,0,'metal',Math.PI/2);
  for(const s of [-1,1]){
   label('fm',u,2.84,v+s*.082,.63,.63,s<0?Math.PI:0);
   box(u+s*.07,3.215,v,.02,.129,.02,iron);
  }
  // Keep the sandwich board beside the opening, outside the walking line.
- const x=-3.54,z=23.99;
+ const x=mid-2.16,z=23.99;
  block(x,z,.65,.48,'FM Café menu stand');
  box(x,.817,z+.18,.634,.92,.06,wood);
  label('menu',x,.817,z+.234,.575,.86);

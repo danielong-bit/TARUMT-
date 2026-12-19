@@ -85,7 +85,10 @@ export function installPagar(T,root,a,w,grade,road,t){
  }
  run(west,true);
  const east=[7.8,9.35,10.9,12.45,14,15.55,t].map(d=>road.at(t-d,-6.30));
- run(east);
+ // The booth forms part of the boundary. End both fence runs at its
+ // corners so the campus-facing windows and stair stay unobstructed.
+ run([east[0],[-90.72,128.13]]);
+ run([[-87.76,125.53],...east.slice(4)]);
  // Leave a clear driveway. The folded joints have distinct end stiles.
  const elbow=[-96.95,133.76];
  panel(left,elbow,.202,.075,true);

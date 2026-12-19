@@ -28,10 +28,17 @@ function wetMark(w, x, z, sx, sz, seed) {
 function shelters(w, a) {
  const f = frame([-78.2, 79.56]); w.rect(f, -0.055, 0, 3.95, 37.4, 0.098, 11578782); for (let n = -8; n <= 8; n++) w.rect(f, 0, n * 2.2, 3.81, 0.016, 0.1, 7829865);
  for (let j = -25; j <= 25; j++) { const z = j * 0.72; w.box(f, -1.92, z, 0.143, 0.22, 0.718, 0.108, j % 2 ? 2567213 : 14868691, 1, 1, !1); }
- const tones = [10970191, 12225371, 12369333, 5476724, 7833744]; for (let n = 0; n < 5; n++) {
+ const tones = [0x9a9db7, 0x2e82ae, 0x9a9db7, 0x2e82ae, 0x9a9db7]; for (let n = 0; n < 5; n++) {
   const z = (n - 2) * 7.48, c = tones[n];
-  w.box(f, -0.16, z, 3.035, 4.53, 7.47, 0.094, 12765123), w.box(f, -2.4, z, 2.996, 0.092, 7.476, 0.223, 10200483), w.box(f, 2.062, z, 2.963, 0.09, 7.47, 0.264, 8687499), w.box(f, -2.432, z, 2.891, 0.08, 7.46, 0.04, 4412244);
-  for (let j = -5; j <= 5; j++) w.box(f, -0.165, z + j * 0.67, 3.102, 4.5, 0.032, 0.037, 9674138); for (const off of [-2.58, 0.12]) {
+  // Shallow barrel roof. Keep the straight eaves continuous across bays.
+  for(const side of [-1,1])w.box(f,-.16+side*2.265,z,3.02,.076,7.48,.16,0xb6babb);
+  const roof=(i,v,lift=0)=>pt(f(-.16+2.265*i/4,v),3.08+.47*(1-i*i/16)+lift);
+  for(let i=-4;i<4;i++){
+   const strip=(v,V,lift,color)=>w.face([roof(i,v,lift),roof(i,V,lift),roof(i+1,V,lift),roof(i+1,v,lift)],color,1);
+   strip(z-3.74,z+3.74,0,0xe1e3df);
+   for(let j=-5;j<=5;j++)strip(z+j*.68-.017,z+j*.68+.017,.014,0x929b9f);
+  }
+  for (const off of [-2.58, 0.12]) {
    const h = z + off; for (let i = 0; i < 11; i++) {
     const y = 1.525 + 0.11 * i, t = -1.633;
     w.face([pt(f(t, h - 1.02), y), pt(f(t, h + 1.02), y), pt(f(t + 0.115, h + 1.02), y + 0.101), pt(f(t + 0.115, h - 1.02), y + 0.101)], c, 1, 0.87 + 0.07 * (i % 3)), w.box(f, t + 0.012, h, y, 0.038, 2.048, 0.017, c, 1, 0.73, !1);
@@ -41,10 +48,11 @@ function shelters(w, a) {
   }
   for (const s of [-1, 1]) { const p = z + s * 1.88; w.post(f, 1.61, p, 0.1, 0.113, 0.107, 2.89, steel), w.box(f, -0.12, p, 2.908, 4.52, 0.077, 0.14, 6779504); }
   w.box(f, 1.237, z, 0.56, 0.46, 3.14, 0.091, 10067862); for (const sign of [-1, 1]) w.box(f, 1.237, z + sign * 1.15, 0.32, 0.344, 0.125, 0.42, steel);
-  a.block?.(-76.963, 79.56 + z, 0.455, 3.14, 0), w.box(f, -1.594, z + 2.246, 2.443, 0.108, 1.997, 0.443, 3165020); for (const side of [-1, 1]) {
-   const q = f(-1.594 + 0.058 * side, z + 2.246); a.sign?.("BUS " + (n + 1), q[0], 2.443, q[1], 1.95, 0.414, { background: "#304b5c", color: "#f5f1dc", yaw: side * Math.PI / 2 });
-  }
-  for (const dz of [1.28, 3.21]) w.box(f, -1.594, z + dz, 2.775, 0.052, 0.06, 0.25, steel);
+  a.block?.(-76.963, 79.56 + z, 0.455, 3.14, 0);
+  // Numbered discs face the bus lane above the rolled edge of the roof.
+  const q=f(-2.49,z+2.246);
+  w.box(f,-2.42,z+2.246,3.34,.054,.054,.66,steel);
+  a.sign?.("BUS "+(n+1),q[0],3.57,q[1],.83,.83,{background:"#1c5593",yaw:-Math.PI/2,busNumber:n+1});
   w.box(f, 0.02, z, 2.913, 0.18, 1.42, 0.088, 5661795), w.box(f, 0.02, z, 2.86, 0.128, 1.345, 0.049, 14278351), w.box(f, 1.695, z + 1.91, 1.55, 0.06, 0.05, 2.801, 4741211), w.box(f, -2.45, z + 0.45, 2.963, 0.018, 0.189, 0.165, 9137749, 3);
  }
 }

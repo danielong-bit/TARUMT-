@@ -16,28 +16,26 @@ function drive(k) {
   const outer = 26.3765, run = 1.20, inner = 18.795, end = outer + run;
   const toe = campusProfile(...k.world(CITC.entry, end)) - campusProfile(...k.anchor);
   const landing = (id, start, end, y, slopeX = 0) => {
-   const [x, z] = k.world(-.2075, (start + end) / 2);
-   k.a.support({ id, x, z, w: end - start, d: 21.909, y, slopeX, priority: 9, gradeAnchor: k.anchor });
+   const [x, z] = k.world(2.04, (start + end) / 2);
+   k.a.support({ id, x, z, w: end - start, d: 26.404, y, slopeX, priority: 9, gradeAnchor: k.anchor });
   };
   landing("citc-exterior", inner, outer, CITC.floor);
   landing("citc-apron-ramp", outer, end, (CITC.floor + toe) / 2, (toe - CITC.floor) / run);
-  k.surface("wall", [[-11.162, toe, end], [10.747, toe, end],
-   [10.747, CITC.floor, outer], [-11.162, CITC.floor, outer]], 0xb4b1a7);
-  k.face("wall", -.2075, toe - .6, end, 21.909, 1.2, 0x84837a);
+  k.surface("wall", [[-11.162, toe, end], [15.242, toe, end],
+   [15.242, CITC.floor, outer], [-11.162, CITC.floor, outer]], 0xb4b1a7);
+  k.face("wall", 2.04, toe - .6, end, 26.404, 1.2, 0x84837a);
  } else {
   doors(A + .187, W + .141, 5.992, 3.164, 8, 4287853, 8949641);
   block(A + .187, W + .239, 6.15, .444, "CITC closed doors");
  }
- box(A + .187, 3.746, W + .201, 6.648, .761, .209, 3425093);
- label("gate", A + .187, 3.737, W + .331, 4.028, .571);
+ // Slim aluminium header under the grey horizontal cladding.
+ for(let i=0;i<9;i++) box(.42,3.47+i*.177,18.45,12.66,.16,.17,0x777e7f);
+ box(.42,3.34,18.642,12.66,.085,.28,0xf2f0e7);
  for (const [u, width] of [[6.459, .864], [-.589, .721]]) {
   box(u, 1.73275, W + .221, width, 3.2655, .218, 0xf16a22);
   block(u, W + .221, width, .218, "CITC orange jamb");
  }
- box(8.728, 1.73, W + .06, 3.41, 3.26, .12, 0xf16a22);
- for (let i = 0; i < 6; i++)
-  box(8.728, 3.54 + i * .274, W + .097, 3.41, .075, .105, 8689038);
- tiles(5.18, 22.374, 11.134, 8.005, 13, 10, [12565932, 12237230, 12763055, 12170407], 9078135, .091);
+ tiles(-2.104, 22.374, 18.10, 8.005, 18, 10, [12565932, 12237230, 12763055, 12170407], 9078135, .091);
  for (let i = 0; i < 3; i++) top(A, 21.68 + i * .147, 6.118, .046, 8354413, .12);
 }
 function planter(k, u, v) { const { box, pot } = k; for (let j = 0; j < 3; j++) pot(u - 0.65 + j * 0.648, v, 0.799 + j % 2 * 0.087, 0.113); }
@@ -70,28 +68,36 @@ function table(k, u, v, n, wire = !1) {
  });
 }
 function fm(k) {
- const { pillar, pot, rail, box, solid, block, doors, tiles, label, part, beam, inLayer, vine, top } = k, left = -11.06, right = -0.97, width = right - left, mid = (left + right) / 2, near = 24.414;
+ const {pillar,pot,rail,box,tiles,part,inLayer,vine} = k;
+ const left=7.06, right=15.08, width=right-left, mid=(left+right)/2, near=24.414;
  tiles(mid, 21.515, width + 0.204, 6.215, 19, 11, [12872771, 11757381, 12148022, 12019258], 6501922, 0.098), box(mid, 0.063, near, width + 0.302, 0.093, 0.207, 11375997), box(mid, 3.376, 21.48, width + 0.314, 0.193, 6.374, green);
  for (let j = 0; j <= 5; j++) box(left + j * width / 5, 3.234, 21.595, 0.074, 0.139, 6.171, 3753793);
- for (let i = 0; i < 4; i++) { const u = [left + 0.11, -7.822, -4.296, -1.08][i]; i !== 2 && pillar(u, near - 0.149, 0.102, 0.115, 3.281, green, "terrace beam"); }
+ for (let i = 0; i < 4; i++) { const u = [left + .11, 9.78, 11.96, right-.11][i]; i !== 2 && pillar(u, near - 0.149, 0.102, 0.115, 3.281, green, "terrace beam"); }
  k.onPad(k.anchor, () => fmFront(k,mid), -Infinity);
  inLayer("now", () => {
-  for (const u of [-9.4, -6.25, -3.35])
+  for (const u of [8.4, 11.1, 13.9])
    box(u, 3.198, 20.741, 1.57, 0.051, 0.075, 4409414), box(u, 3.164, 20.741, 1.471, 0.021, 0.044, 15265771, 0, "lamp");
  });
- for (const [u, w, h] of [[left + 0.19, 2.131, 1.06], [left + 0.19, 2.901, 0.744]]) {
+ for (const [u, w, h] of [[right - 0.19, 2.131, 1.06], [right - 0.19, 2.901, 0.744]]) {
   const v2 = w < 2.2 ? 19.831 : 22.349; box(u, 3.165 - h * 0.5, v2, 0.044, h, w, 8622431), box(u, 3.187 - h, v2, 0.074, 0.059, w, 12106641);
   for (let i = 0; i < 10; i++) box(u + 0.022, 3.162 - h * 0.5, v2 + (i - 4.5) * w / 10, 0.012, h - 0.09, 0.027, 10004331);
  }
- rail(left, 18.574, left, near, 0.948, 4, 15329503, "terrace end rail"), rail(left, near, -6.914, near, 0.941, 3, 15329503, "terrace fascia"), rail(-4.697, near, right, near, 0.941, 2, 15329503, "terrace fascia"), rail(right, 18.794, right, 22.125, 0.941, 2, 15329503, "terrace return"), planter(k, -9.483, 23.813), pot(-7.94, 23.827, 0.86, 0.116), pot(-1.504, 22.032, 0.749, 0.114), table(k, -9.884, 21.33, 3, !0), table(k, -7.783, 21.36, 3, !0), table(k, -4.508, 21.355, 3), table(k, -2.424, 21.16, 2);
- for (const u of [-9.937, -6.206, -2.931]) {
+ rail(left,18.79,left,22.125,.948,3,0xbfc4bf,"terrace return");
+ rail(left,near,10.06,near,.941,3,0xbfc4bf,"terrace fascia");
+ rail(12.09,near,right,near,.941,3,0xbfc4bf,"terrace fascia");
+ rail(right,18.574,right,near,.948,4,0xbfc4bf,"terrace end rail");
+ planter(k,13.86,23.73);
+ pot(7.64,23.89,.79,.114);
+ table(k,8.65,21.16,3,true);
+ table(k,13.47,21.16,3);
+ for (const u of [8.62,11.07,13.52]) {
   part("pole", u, 3.046, 21.994, 0.067, 0.446, 0.067, graphite), part("pole", u, 2.862, 21.994, 0.258, 0.12, 0.258, graphite);
   for (let j = 0; j < 4; j++) { const t = u + j * Math.PI / 2; box(u + 0.372 * Math.cos(t), 2.851, 21.994 - 0.372 * Math.sin(t), 0.574, 0.03, 0.101, 3817793, t, "wall", 0.23); }
   part("pole", u, 3.137, 20.093, 0.186, 0.236, 0.186, 3356211), inLayer("now", () => part("pole", u, 3.013, 20.093, 0.146, 0.021, 0.146, 16769447, 0, "lamp"));
  }
- for (const u of [-8.92, -3.69, -1.837])
+ for (const u of [8.43,11.07,13.77])
   part("pole", u, 3.151, 22.987, 0.193, 0.241, 0.193, graphite), inLayer("now", () => part("pole", u, 3.027, 22.987, 0.159, 0.018, 0.159, 16772541, 0, "lamp"));
- for (const u of [-10.76, -10.29, -9.993, -8.55, -4.695, -4.5, -3.92, -2.851]) vine(u, 3.486, 24.708, 1.21 + Math.abs(u) % 1);
+ for (const u of [7.19,7.53,8.9,10.18,12.46,14.73]) vine(u, 3.486, 24.708, 1.21 + Math.abs(u) % 1);
 }
 function southCanopy(k) {
  const { beam, ground, crown, part, lite } = k, groups = [
@@ -112,8 +118,8 @@ function southCanopy(k) {
 function buildCITC(k) {
  const { box, solid, face, block, top, tiles, label, pot, inLayer, beam, lite } = k, indoor = typeof k.a.support == "function";
  if (indoor ? k.onPad(k.anchor, () => openCitcEnvelope(k)) : (solid(0, 4.348, -1.041, 30.702, 8.696, 38.762, 11383212, "Cyber Centre closed core"), box(0.015, 8.716, -0.981, 30.903, 0.306, 38.885, marble)), solid(-15.63, 2.896, -5.648, 2.532, 5.79, 18.362, 10593183, "Cyber Centre south return"), box(-15.63, 5.823, -5.648, 2.813, 0.174, 18.848, 12829367), indoor || box(1.39, 8.94, -0.671, 11.373, 0.237, 34.117, 7243138, 0, "glass"), !indoor) for (let i = 0; i < 23; i++) box(1.39, 9.086, -16.443 + i * 1.49, 11.472, 0.096, 0.059, silver);
- solid(13.91, 5.552, 6.071, 3.406, 11.105, 11.719, 7434092, "CITC north stair volume"), box(13.917, 10.047, 15.126, 4.693, 1.706, 6.457, 11512996), box(13.902, 11.098, 6.074, 3.525, 0.188, 11.835, marble), box(13.546, 4.49, 18.529, 3.733, 8.984, 0.485, 7634044), block(13.546, 18.533, 3.754, 0.482, "north orange portal"), box(13.636, 4.629, 18.843, 3.244, 8.508, 0.22, 7312789, 0, "glass"), box(11.871, 4.585, 18.88, 0.267, 9.17, 0.604, red), block(11.871, 18.888, 0.279, 0.599, "orange portal upright"), box(13.503, 9.138, 18.99, 3.712, 0.333, 0.986, red);
- for (let j = 0; j < 7; j++) box(13.612, 0.406 + j * 1.367, 18.985, 3.248, 0.055, 0.08, marble); for (let j = 0; j < 4; j++) box(12.248 + j * 0.914, 4.661, 18.993, 0.066, 8.826, 0.093, white);
+ solid(13.91, 5.552, 6.071, 3.406, 11.105, 11.719, 7434092, "CITC north stair volume"), box(13.917, 10.047, 15.126, 4.693, 1.706, 6.457, 11512996), box(13.902, 11.098, 6.074, 3.525, 0.188, 11.835, marble);
+ box(13.546,6.383,18.53,3.733,5.82,.38,red);
  for (const s of [-1, 1]) {
   const u = s * 15.443; for (const y of [2.86, 6.115]) {
    box(u, y, -4.149, 0.174, 1.652, 29.786, 6450544, 0, "glass"); for (let i = 0; i <= 17; i += lite ? 2 : 1) box(u + s * 0.108, y, -18.861 + i * 1.723, 0.108, 1.927, 0.125, silver);
@@ -135,8 +141,8 @@ function buildCITC(k) {
   for (let j = 0; j < 20; j += lite ? 2 : 1) box(-14.873 + j * 0.654, y, 18.556, 0.071, 1.626, 0.086, silver); box(-8.541, y - 0.834, 18.595, 12.881, 0.091, 0.214, marble);
  }
  top(2, 21.734, 26.313, 6.824, 10132367, .072);
- tiles(-5.78, 25.4995, 10.75, 1.754, 11, 2, [11184286, 11448228], 8815992, .089);
- drive(k); fm(k); southCanopy(k);
+ tiles(11.07, 25.4995, 8.14, 1.754, 11, 2, [11184286, 11448228], 8815992, .089);
+ drive(k); k.onPad(k.anchor,()=>fm(k),-Infinity); southCanopy(k);
  // Follow the inset facade with a recessed skirt where the old terrace
  // drops away. Keep the shared ground/road profile and all floor heights.
  if(k.a.citcSetback)k.box(0,-.53,-19.83,29.08,1.06,.71,0x84837a);

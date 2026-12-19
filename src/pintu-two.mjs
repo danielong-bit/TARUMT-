@@ -7,56 +7,62 @@ const red=0xcd3526;
 export const coneRow=[[-5.73,2.38],[-7.17,2.56],[-8.9,3.15]];
 
 function guardhouse(w,a,grade){
- // Independent of the CITC drive roof. Use one level sill and vary the
- // post lengths to avoid the old floating windows on the uphill side.
- const f=frame(gate(3.54,-6.13)),y=grade(...f(0,0))+.26;
- const box=(u,v,h,width,d,dy,c,m=1)=>w.box(f,u,v,y+h,width,d,dy,c,m);
- const panel=(u,v,h,label,bg,ink,width,dy,subtitle)=>{
-  const [x,z]=f(u,v);
-  a.sign?.(label,x,y+h,z,width,dy,{background:bg,color:ink,subtitle});
- };
- // White service kiosk with dark wraparound hatch, concrete kick and vents.
- box(.42,-.27,.02,1.76,1.18,.54,0x8d8d84);
- box(.42,-.27,.695,1.76,1.18,.81,white);
- box(.42,-.27,1.15,1.91,1.32,.10,0x515659);
- box(.42,-.27,1.78,1.76,1.18,1.16,0x344852,2);
- for(const i of [-1,0,1])box(.42+i*.83,.348,1.78,.052,.056,1.16,white);
- for(const v of [-.81,-.27,.27])box(-.49,v,1.78,.06,.062,1.16,white);
- box(.42,-.27,2.48,1.82,1.24,.24,white);
- for(let i=0;i<6;i++)box(.42,.34,.53+i*.073,.84,.04,.036,0x778386);
- a.block(...f(.42,-.27),1.82,1.24);
- for(const [u,v] of [[-1.38,.55],[-1.38,-.85],[1.55,.55],[1.55,-.85]]){
-  const foot=grade(...f(u,v))-y-.1;
-  box(u,v,(foot+2.6)/2,.108,.11,2.6-foot,white);
-  a.block(...f(u,v),.11,.11);
+ // The campus side faces -Z. The open doorway and sliding windows
+ // share a level sill above the kerbed traffic island.
+ const f=frame([-89.24,126.83]),y=grade(...f(0,0))+.43;
+ const box=(u,v,h,wid,d,dy,c,m=1)=>w.box(f,u,v,y+h,wid,d,dy,c,m);
+ const orange=0xdf612e, trim=0x949a96, glass=0x475f65;
+ box(0,0,-.43,3.32,3.08,.86,0x878579);
+ a.block(...f(0,0),3.32,3.08);
+ for(let i=0;i<8;i++)box(-1.47+i*.42,-1.58,-.19,.418,.12,.24,i%2?white:navy);
+ for(let i=0;i<3;i++){
+  box(.65,-1.71-i*.28,-.14*(i+1)-.26,.91,.28,.52,0x99978b);
  }
- // Standing seams on the sloping zinc hood and a folded lower drip edge.
- box(.08,-.18,2.65,3.62,2.25,.1,navy);
- const ridge=(u,t)=>{const [x,z]=f(u,-.7+t*1.74);return [x,y+3.27-.57*t,z]};
- w.face([ridge(-1.73,0),ridge(-1.73,1),ridge(1.89,1),ridge(1.89,0)],0x41464c,1);
- for(const u of [-1.73,1.89])w.face([ridge(u,0),ridge(u,1),[...ridge(u,0)].map((v,i)=>i===1?v-.57:v)],navy,1);
- box(.08,-.7,3.30,3.73,.14,.06,silver);
- box(.08,1.04,2.665,3.68,.09,.07,0x8c9293);
- for(let i=1;i<8;i++){
-  const u=-1.73+i*.4525;
-  const raised=t=>{const p=ridge(u,t);p[1]+=.024;return p};
-  w.face([ridge(u,0),raised(0),raised(1),ridge(u,1)],0x777d83,1);
+ a.block(...f(.65,-1.96),.91,.84);
+ // Front opening and service window, with white returns at the corners.
+ for(const [u,width] of [[-1.35,.26],[.06,.28],[1.27,.30]]){
+  box(u,-1.21,.43,width,.16,.86,orange);
+  box(u,-1.21,1.65,width,.16,1.58,white);
  }
- // The yellow board is clamped to the post, both blue boards to the kiosk.
- box(-1.23,.645,1.46,.77,.08,1.02,navy);
- panel(-1.23,.707,1.64,'PERHATIAN','#e8bd51','#392e24',.711,.46,'TAR UMT');
- for(let i=0;i<4;i++)box(-1.23,.706,1.11+i*.069,.59,.042,.022,0xcfa947);
- box(.42,.414,1.77,1.60,.076,.65,navy);
- panel(.42,.475,1.77,'PINTU 2','#23548d','#fff9ed',1.51,.565,'KESELAMATAN   /   SECURITY');
- a.block(...f(-1.23,.645),.77,.08);
- if(a.after)for(const u of [-.34,-.28,1.1,1.18]){
-  const h=.21+.18*Math.abs(Math.sin(u*18));
-  w.box(f,u,.344,y+1.097-h/2,.035,.015,h,0x8f6144,3);
+ box(-.65,-1.21,.43,1.14,.16,.86,orange);
+ box(-.65,-1.21,1.55,1.14,.07,1.38,glass,2);
+ for(const u of [-1.2,-.66,-.1])box(u,-1.26,1.55,.045,.06,1.38,trim);
+ for(const h of [.88,2.06,2.24])box(-.65,-1.27,h,1.14,.12,.05,trim);
+ box(.66,-1.22,2.22,.92,.18,.07,trim);
+ box(.66,-1.22,2.34,.92,.12,.17,glass);
+ box(-.65,-1.21,2.34,1.14,.16,.2,white);
+ box(0,-1.21,2.61,2.96,.16,.34,white);
+ for(const sign of [-1,1]){
+  const u=1.39*sign;
+  box(u,0,.43,.18,2.26,.86,orange);
+  for(const v of [-.94,.94])box(u,v,1.65,.18,.38,1.58,white);
+  box(u,0,1.55,.096,1.5,1.38,glass,2);
+  for(const v of [-.72,0,.72])box(u+sign*.063,v,1.55,.055,.043,1.38,trim);
+  box(u,0,2.34,.18,1.5,.2,white);
+  box(u,0,2.61,.18,2.26,.34,white);
  }
+ box(0,1.21,.43,2.96,.16,.86,orange);
+ box(0,1.21,1.57,2.96,.12,1.42,glass,2);
+ for(const u of [-1.35,-.45,.45,1.35])box(u,1.25,1.57,.093,.10,1.42,white);
+ box(0,1.21,2.53,2.96,.16,.5,white);
+ box(0,0,2.84,3.51,3.08,.12,white);
+ box(0,0,2.95,3.55,3.11,.10,0x51585a);
+ box(0,.54,.47,2.40,.66,.94,0x484646);
+ box(.59,-.14,.255,.37,.37,.51,0x275080);
+ for(const [u,h,label,bg,ink,width,height,subtitle] of [
+  [0,2.53,'PINTU 2','#23548d','#fff9ed',1.42,.38,'KESELAMATAN   /   SECURITY'],
+  [-.94,1.49,'PERHATIAN','#e8bd51','#392e24',.63,.59,'TAR UMT']
+ ]){
+  box(u,1.33,h,width+.07,.06,height+.05,navy);
+  const [x,z]=f(u,1.385);
+  a.sign?.(label,x,y+h,z,width,height,{background:bg,color:ink,subtitle});
+ }
+ if(a.after)for(const u of [-1.28,-.28,.1,1.21])
+  box(u,-1.299,.68,.045,.014,.35,0x8f6144,3);
 }
 
 function hydrant(w,a,grade,road,t){
- const A=road.at(t-12.18,-7.22),B=road.at(t-14.78,-7.22);
+ const A=road.at(t-15.65,-7.48),B=road.at(t-18.25,-7.48);
  const yaw=Math.atan2(A[1]-B[1],B[0]-A[0]),l=Math.hypot(B[0]-A[0],B[1]-A[1]);
  const f=frame(A,yaw),h=grade(...A)+1.02;
  const pipe=(x,y,z,r)=>{const [X,Z]=f(x,z);return [X,h+y+r,Z]};

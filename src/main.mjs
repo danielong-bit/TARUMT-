@@ -275,14 +275,22 @@ function terrainCut(r){
  terrainCuts.push({...r,feather:r.feather??.1,delta:null});
 }
 function sign(label,x,y,z,w,h,o={}){
- const c=document.createElement('canvas');c.width=512;c.height=128;
- const ctx=c.getContext('2d');ctx.fillStyle=o.background||'#3c4032';ctx.fillRect(0,0,512,128);
- ctx.fillStyle=o.color||'#f9edd2';ctx.font='bold 62px Arial,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
- ctx.fillText(label,256,o.subtitle?44:68,475);
- if(o.subtitle){
-  ctx.font='bold 32px Arial,sans-serif';ctx.fillText(o.subtitle,256,96,455);
+ const c=document.createElement('canvas');c.width=512;c.height=o.busNumber?512:128;
+ const ctx=c.getContext('2d');ctx.fillStyle=o.background||'#3c4032';
+ if(o.busNumber){
+  ctx.beginPath();ctx.arc(256,256,253,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 65px Georgia';
+  ctx.fillText('BUS STOP',256,158);
+  ctx.font='bold 300px Georgia';ctx.fillText(String(o.busNumber),256,412);
+ }else{
+  ctx.fillRect(0,0,512,128);
+  ctx.fillStyle=o.color||'#f9edd2';ctx.font='bold 62px Arial,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.fillText(label,256,o.subtitle?44:68,475);
+  if(o.subtitle){
+   ctx.font='bold 32px Arial,sans-serif';ctx.fillText(o.subtitle,256,96,455);
+  }
  }
- const m=new T.MeshStandardMaterial({map:texFrom(c),roughness:.7,side:T.DoubleSide});
+ const m=new T.MeshStandardMaterial({map:texFrom(c),alphaTest:o.busNumber ? .5 : 0,roughness:.7,side:T.DoubleSide});
  const q=new T.Mesh(planeGeo,m);q.scale.set(w,h,1);q.position.set(x,y,z);q.rotation.y=o.yaw||0;q.receiveShadow=true;common.add(q);return q;
 }
 const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign,highRelief:terrainAvailable,dk6:terrainAvailable,scTutorial:terrainAvailable,seStudios:terrainAvailable,d108:terrainAvailable,gate2Street:terrainAvailable,citcSetback:terrainAvailable,canvasMat:(name,color,draw,reps)=>{

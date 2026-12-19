@@ -24,7 +24,15 @@ let field = createGradeField({ base: macroHeight, datum: GATE_DATUM, pads: terra
 function configureCampusCuts(localCuts) {
  return field = createGradeField({ base: macroHeight, datum: GATE_DATUM, pads: terrainAvailable ? [...sitePlatformDims, ...fixed] : [], edge: { x: 30, z: 0, w: 730, d: 400, feather: 95 }, localCuts }), field;
 }
-const hallRun = { start: 18.7, end: 28.5, z: -24.82, half: 2.4, shoulder: 7.5 }, groundGradeRefinements = Object.freeze([...sitePlatformDims, ...EAST_REFINEMENTS, COURT_BENCH, frontageGradeBand, { x: 23.6, z: -24.82, w: 9.8, d: 4.8 }, { x: 23.6, z: -24.82, w: 9.8, d: 19.8 }]);
+// Level the five internal bays across their full width, including the
+// outside roof posts. Blend into the court bank behind the back rail.
+const busPad = {x:-78.2,z:79.56,w:5.6,d:38.4};
+function busApron(x,z,h) {
+ const dx=Math.abs(x-busPad.x)-busPad.w/2, dz=Math.abs(z-busPad.z)-busPad.d/2;
+ if(dx>=3.1 || dz>=6) return h;
+ return h+(-2.56-h)*(1-smooth(dx/3.1))*(1-smooth(dz/6));
+}
+const hallRun = { start: 18.7, end: 28.5, z: -24.82, half: 2.4, shoulder: 7.5 }, groundGradeRefinements = Object.freeze([...sitePlatformDims, ...EAST_REFINEMENTS, busPad, COURT_BENCH, frontageGradeBand, { x: 23.6, z: -24.82, w: 9.8, d: 4.8 }, { x: 23.6, z: -24.82, w: 9.8, d: 19.8 }]);
 function hallApproach(x, z, y) {
  if (!terrainAvailable || x <= hallRun.start || x >= hallRun.end || Math.abs(z - hallRun.z) >= hallRun.half + hallRun.shoulder) return y;
  const t = (x - hallRun.start) / (hallRun.end - hallRun.start), eased = 0.76 * t + 0.24 * smooth(t), base = field.padLevel("arena") ?? 0, level = base + eased * ((field.padLevel("dtar") ?? 0) - base), mask = 1 - smooth((Math.abs(z - hallRun.z) - hallRun.half) / hallRun.shoulder);
@@ -51,7 +59,7 @@ function rimbaLink(x, z, y) {
 }
 function combinedGrade(x, z, y) {
  terrainAvailable && (y = yumApproachGrade(x, z, y, field.profile)), terrainAvailable && (y = blockLFrontageGrade(x, z, blockLRoadDatum(x, z, rimbaLink(x, z, y)), yumArenaLevel)), terrainAvailable && (y = blockAWalkGrade(x, z, y, field.profile)), terrainAvailable && (y = cpusBGrade(x, z, y, field.profile));
- const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, h, malinjaBase) : h;
+ const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,h), malinjaBase) : h;
 }
 const campusProfile = (x, z) => combinedGrade(x, z, field.profile(x, z)), campusGroundHeight = (x, z) => {
  const y = field.footing(x, z); if (y === null) return null; const g = combinedGrade(x, z, y);

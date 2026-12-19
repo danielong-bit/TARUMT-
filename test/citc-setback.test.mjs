@@ -50,17 +50,24 @@ for(const lite of [true,false])test('Setback keeps CITC floors, structure, entra
  assert.deepEqual(CITC_SETBACK,{x:-5.6,z:-2.4});
 });
 
-for (const lite of [true,false]) test('CITC drive canopy has an opaque underside across the former skylight gaps; Lite='+lite,()=>{
+for (const lite of [true,false]) test('CITC drive canopy has glazed entrance panels and a solid outer roof, lite='+lite,()=>{
  const {built,scene}=snapshot(lite,true);
  const roof=scene.getObjectByName('Arrival · arrival-citc / structure');
  assert(roof);
  scene.updateMatrixWorld(true);
  const opaque=roof.children.filter(o=>!o.material.transparent);
+ const glass=roof.children.filter(o=>o.material.transparent && o.material.name.includes('laminated'));
  const ray=new T.Raycaster(),up=new T.Vector3(0,1,0);
- for(const u of [-5.24,-1.24,2.14,4.74,8.24,10.24])for(const v of [26.3,28.5,30.3,32.25]){
+ for(const u of [-5.24,-1.24,2.14,4.74,8.24,10.64])for(const v of [26.3,28.5,30.3,32.25]){
   const [x,z]=built[2].world(u,v);
   ray.set(new T.Vector3(x,4.91,z),up);
-  const hit=ray.intersectObjects(opaque,false)[0];
-  assert(hit&&hit.point.y<5.22,[u,v,'sky visible through drive roof'].join(' '));
+  if (u>0 && v<28.78) {
+   const pane=ray.intersectObjects(glass,false)[0];
+   assert(pane && pane.point.y>5.48 && pane.point.y<5.54,[u,v,'missing canopy pane'].join(' '));
+   assert(!ray.intersectObjects(opaque,false).some(hit=>hit.point.y<5.55),'blocked skylight');
+  } else {
+   const hit=ray.intersectObjects(opaque,false)[0];
+   assert(hit && hit.point.y<5.22,[u,v,'gap under solid roof'].join(' '));
+  }
  }
 });
