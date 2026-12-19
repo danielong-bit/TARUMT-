@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 import { makeNightMask, nightSign } from "./campus-night-signs.mjs";
 import { crown, portico } from "./arena-2026.mjs";
 import { buildArenaMark } from "./arena-mark.mjs";
@@ -7,7 +8,8 @@ import { arenaHeightAPI, clipCore, corePost } from "./arena-vertical.mjs";
 import { buildSkyField, stipple, skyPaint } from "./sky-field.mjs";
 import { buildArenaApron } from "./arena-apron.mjs";
 import { campusProfile } from "./campus-height.mjs";
-function buildArena(THREE, host) {
+function buildArena(...args){return buildNow(buildArenaStages(...args));}
+export function* buildArenaStages(THREE, host) {
  const api = arenaHeightAPI(host), T = THREE, { sin, cos, PI } = Math, root = new T.Group(), growth = new T.Group();
  root.name = "Arena \xB7 colonnade, Bayu Walk & roof athletics", growth.name = "Arena \xB7 monsoon growth", api.scene.add(root), api.after && api.after.add(growth);
  const H = 20.5, L = 12.5, N = 64, dy = 3.22, bottom = 4.4; let seed = 952631; const rnd = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
@@ -29,6 +31,7 @@ function buildArena(THREE, host) {
  }, 0.5), concrete = fairConcrete(T), columnFinish = fairConcrete(T, { column: !0 }), zinc = galvanisedRail(T), firedClay = runningBrick(T, { x: 2.2, y: 10.9 }), podiumClay = firedClay.clone();
  for (const key of ["map", "bumpMap", "roughnessMap"])
   podiumClay[key] = firedClay[key].clone(), podiumClay[key].repeat.set(4.5, 2.4);
+ yield;
  function vineMap(over) {
   return material(over ? "wild creepers" : "curtains of vines", 6850359, 1024, 256, (g, w, h) => {
    const palette = over ? ["#465227", "#58612d", "#333f1d", "#81913a", "#94a342", "#768b33"] : ["#344931", "#4c6133", "#5f7339", "#697b42", "#778748", "#7d8d4d", "#919c59"];
@@ -47,6 +50,7 @@ function buildArena(THREE, host) {
    g.fillRect(i * 16, 0, 1, w), g.fillRect(0, i * 16, h, 1);
  }, 0.32), floor = bayuPaving(T); floor.color.set("#e4e3e1"), floor.roughness = 0.555;
  const shadow = material("recesses", 4474691), slab = material("balcony slab", 12236460), soffit = fairConcrete(T), steel = zinc; soffit.color.set("#eae6de");
+ yield;
  const surfaces = /* @__PURE__ */ new Map(), instances = /* @__PURE__ */ new Map(), temp = new T.Object3D(), cuboid = new T.BoxGeometry(), column = new T.CylinderGeometry(0.5, 0.5, 1, 14), bush = new T.IcosahedronGeometry(0.5, 0), sleeve = new T.CylinderGeometry(0.5, 0.5, 1, 14, 1, !0);
  function put(geo, x, y, z, w, h, d, color, ry = 0, rz = 0, rx = 0, group = root, finish = plain) {
   const key = geo.uuid + group.uuid + finish.uuid;
@@ -81,6 +85,7 @@ function buildArena(THREE, host) {
  function panel(m, x, y, z, w, h, a = 0, group = root) {
   const u = cos(a) * w / 2, v = -sin(a) * w / 2; quad(m, [x - u, y - h / 2, z - v], [x + u, y - h / 2, z + v], [x + u, y + h / 2, z + v], [x - u, y + h / 2, z - v], 0, 1, 0, 1, group);
  }
+ yield;
  const apron = api.highRelief ? buildArenaApron(T, root, campusProfile, [floor, steel, soffit], api.lite) : null;
  apron || (plate(floor, 30.28, 0.039, 4.6), skin(steel, 29.83, 0.043, 30.26, 0.043), skin(soffit, 26, 0.044, 26.14, 0.044)), plate(soffit, 30.5, H - 0.59), skin(concrete, 30.5, H - 0.59, 30.5, H, 0.65), skin(slab, 29.91, H - 0.73, 30.5, H - 0.59), skin(steel, 30.53, H - 0.11, 30.53, H + 0.04);
  for (let i = 0; i < N; i++) {
@@ -116,6 +121,7 @@ function buildArena(THREE, host) {
    const px = x + side * 0.48 * cos(a), pz = z - side * 0.48 * sin(a); B(px, 0.043 + (apron?.delta(px, pz) ?? 0), pz, 0.105, 0.062, 0.093, 13224121, a, 0, 0, root, zinc);
   }
  }
+ yield;
  const wood = material("cafe table hardwood", 12161120, 128, 256, (g, w, h) => {
   g.fillStyle = "#a88660", g.fillRect(0, 0, w, h); for (let i = 0; i < 480; i++)
    g.globalAlpha = 0.1 + rnd() * 0.16, g.fillStyle = i % 2 ? "#5a422f" : "#e5c49f", g.fillRect(rnd() * w, rnd() * h, 0.28 + rnd() * 1.27, 8 + rnd() * 110);
@@ -135,6 +141,7 @@ function buildArena(THREE, host) {
  B(24.85, Y + 5.79, 0, 8.97, 0.18, 30.4, 2305076, 0, -0.08);
  for (let i = -2; i <= 2; i++) for (let j = -6; j <= 6; j++) B(24.83 + i * 1.69, Y + 5.93 - 0.135 * i, j * 2.25, 1.62, 0.07, 2.18, 3428195, 0, -0.08);
  const newKit = { root, H, B, C, material, path, panel, growth, wild, api, brick: podiumClay, quad, apron }; crown(T, newKit), portico(T, newKit);
+ yield;
  const sky = buildSkyField(T, api, root, { firedClay, concrete, path }); root.userData.skyField = sky;
  const metal = material("night fixture housings", 3817796), cool = nightSign(material("cool corridor lenses", 12963280), 2.4, { colour: "#d9edff" }), warm = nightSign(material("warm lower recess lenses", 10588264), 1.28, { colour: "#ffcb73" });
  for (const i of [6, 10, 14, 18, 22, 27, 30]) {
@@ -156,6 +163,7 @@ function buildArena(THREE, host) {
   for (let i = 1; i < 6; i++) g.fillRect(1, 253 * i - 4, w - 2, 5); letters(g, w, "#154283");
  }), bannerInk = makeNightMask(T, 192, 1536, (g, w) => letters(g, w, "#327eff")); bannerInk && nightSign(banner, 3.25, { mask: bannerInk }); const [sx, sz, sa] = path(13.5, 29.23);
  panel(banner, sx, H * 0.529, sz, 1.18, 9.44, sa);
+ yield;
  const angle = 0.246, xm = 8.23, zm = 43.39, entry = apron?.delta(xm, zm) ?? 0, frontage = material("street-side parking apron", 5658967, 768, 320, (g, w, h) => {
   g.fillStyle = "#4b4f4e", g.fillRect(0, 0, w, h); for (let j = 0; j < 17e3; j++)
    g.fillStyle = j % 2 ? "#575b58" : "#444845", g.fillRect(j * 223 % w, (j * 67 + (j / w | 0) * 13) % h, j % 4 === 0 ? 2 : 1, 1);
@@ -186,6 +194,7 @@ function buildArena(THREE, host) {
    apron && Math.abs(px + 30.3) < 1.25 && pz > -1.15 && pz < 7.15 || put(bush, px, 0.19 + (apron?.delta(px, pz) ?? 0), pz, w, h, d, j % 2 ? 4874281 : 6847799, a, 0, 0, growth);
   }
  }
+ yield;
  for (const { m, group, p, uv, idx } of surfaces.values()) {
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)), g.setIndex(idx), g.computeVertexNormals(), g.computeBoundingSphere();

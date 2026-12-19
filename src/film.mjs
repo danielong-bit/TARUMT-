@@ -101,6 +101,21 @@ void main(){
 }` }), sz = new T.Vector2();
  function resize() { renderer.getDrawingBufferSize(sz), (rt.width !== sz.x || rt.height !== sz.y) && (rt.setSize(sz.x, sz.y), composite.uniforms.size.value.copy(sz)); }
  return {
+  prepare(){
+   // Both full-screen passes are independent of the campus meshes.
+   const prior=renderer.getRenderTarget(), priorMaterial=surface.material;
+   try{
+    surface.material=meter;
+    renderer.setRenderTarget(history[0]);
+    renderer.compile(screen,ortho);
+    surface.material=composite;
+    renderer.setRenderTarget(null);
+    renderer.compile(screen,ortho);
+   }finally{
+    surface.material=priorMaterial;
+    renderer.setRenderTarget(prior);
+   }
+  },
   render(scene, { dt, blend, light, grade, fast = !1 } = {}) {
    resize(), renderer.setRenderTarget(rt), renderer.clear(), renderer.render(scene, camera);
    const u = composite.uniforms;

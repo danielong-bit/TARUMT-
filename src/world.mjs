@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 import { installHeritageKitchen } from "./campus-packs/heritage-kitchen.mjs";
 import { fitRimbaEastCanopy } from "./rimba-east-link.mjs";
 import { rimbaWalk } from "./rimba-walk.mjs";
@@ -22,7 +23,8 @@ const map = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], landmarks = [
  ["Casuarina Caf\xE9 \xB7 SC", 1563.1, 482.15], ["SE004 \xB7 Architecture Gallery", 1684, 512], ["FAFB \xB7 SA", 1614, 602.2], ["VTAR Institute", 1289.5, 789], ["Gate 7", 1374, 808],
  ["East Campus", 1607, 559]
 ].map(([name, x, y]) => ({ name, p: map(x, y) })).concat([{ name: "Gate 3 \xB7 Red Bricks", p: GATE3 }, { name: "Taman Melati covered approach", p: MELATI_START }]);
-function buildWorld(T, a) {
+function buildWorld(...args){return buildNow(buildWorldStages(...args));}
+export function* buildWorldStages(T, a) {
  const { scene, after, present, box, mat, block, sign, flat, canvasMat, rng } = a, gray = mat("paving", "#716f65"), dark = mat("asphalt", "#555951"), curb = mat("curb", "#b4ac97"), paint = mat("chalk", "#eee4c7"), concrete = mat("cement", "#c9c0aa"), cream = mat("cream", "#ded3b8"), red = mat("red oxide", "#733d33"), roof = mat("roof", "#734038"), moss = mat("moss", "#5d603a"), green = mat("grass", "#797e45"), steel = mat("steel", "#3a433c"), rust = mat("rust", "#633d2f"), window = mat("fumed glass", "#3d5651"), metal = mat("rail", "#878d78"), board = mat("school bus ivory", "#c7b587"), plastic = mat("canteen chair", "#3f584e"), rgb = mat("court", "#b16b4d"), blue = mat("blue court", "#647e7c"), brick = canvasMat("brick", "#87604c", (c, w, h) => {
   for (let y = 0; y < h; y += 16)
    for (let x = -32; x < w; x += 53) { const l = 28 + rng() * 16; c.fillStyle = "hsl(" + Math.round(14 + rng() * 12) + ",27%," + l + "%)", c.fillRect(x + (y % 32 ? 27 : 0), y, 51, 14); }
@@ -46,12 +48,17 @@ function buildWorld(T, a) {
   }
   options.front !== !1 && sign(name, x, Math.min(h - 0.45, 3.25), z + d * 0.5 + 0.08, Math.min(w - 1, 14), 0.72, { background: "#3d4740" }), options.entry && (box(x - 0.05, 1.33, z + d * 0.5 + 0.06, 2.6, 2.66, 0.12, steel), box(x, 2.9, z + d * 0.5 + 1, 4, 0.16, 2.4, roof)), foot && seatHillsideBlock(T, a, { code: options.hillside, x, z, w, d, first, apron, concrete, curb });
  }
+ yield;
  const teaching = installTeachingCourts(T, a, { map }); for (let i = 0; i < 54; i++) rng(); for (let i = 0; i < 42; i++) rng();
+ yield;
  { const [x, z] = map(396, 718); flat(x, z, 15.2, 16.4, tile, 0.041), box(x, 3.6, z, 12.8, 7.2, 14, brick), block(x, z, 12.8, 14); for (let i = 0; i < 16; i++) rng(); }
  for (let i = 0; i < 60; i++) rng(); flat(...map(262, 723), 30.4, 17.4, ground, 0.029); for (let i = 0; i < 36; i++) rng(); for (let i = 0; i < 36; i++) rng();
+ yield;
  bld("DK A", 477, 510, 14, 15, 5.8, { peak: !0, hillside: "DK A" }), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0 }), bld("DK B", 205, 487, 10, 10, 5.4);
+ yield;
  for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0 });
  for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a); installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
+ yield;
  bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" }); for (const [j, x, z, h] of [[0, -108, -157, 53], [1, -135, -177, 61], [2, -95, -174, 66], [3, -155, -165, 50]]) {
   const creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
   box(x, h / 2, z, 19, h, 15, creamTower), box(x, h + 0.35, z, 19.8, 0.7, 15.8, wall); for (let row = 0; row < Math.round(h / 2.9) - 1; row++) {
@@ -68,6 +75,7 @@ function buildWorld(T, a) {
    const t = j / l; { const p = x + (xx - x) * t + Math.cos(aY) * 1.67, q = z + (zz - z) * t - Math.sin(aY) * 1.67; box(p, 1.48, q, 0.23, 2.96, 0.23, steel), block(p, q, 0.26, 0.26); }
   }
  }
+ yield;
  a.highRelief ? fitRimbaEastCanopy(a, { roof, concrete, steel }) : covered([423.5, 624], [393, 629]), a.highRelief ? rimbaWalk(T, a, { roof, concrete, steel }) : covered([371, 630], [371, 700]), a.highRelief ? fitWestShelters(a, { roof, concrete, steel }, map) : (covered([365, 700], [272, 701]), covered([252, 570], [332, 570]), covered([337, 573], [337, 641]));
  function canteen(label, px, py, w, d, shade) {
   const [x, z] = map(px, py); flat(x, z, w, d, tile, 0.068), box(x, 3.65, z, w + 0.8, 0.17, d + 0.65, shade), box(x, 3.83, z, w + 0.9, 0.18, d + 0.75, shade);
@@ -86,7 +94,9 @@ function buildWorld(T, a) {
    damage.rotation.x = 0.72, after.add(damage);
   }
  }
+ yield;
  const campusYum = buildYumYum(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
+ yield;
  const gate = gateAssembly(T, a, ...map(669, 782), buildGate, buildStreet); buildMelati(T, a), installSouthCourts(T, a, map), installArenaEastCourts(T, a, map), a.scene.userData.campusBusArcade = !0;
  {
   const [x, z] = map(806, 734); box(x, 2.55, z, 4.4, 0.16, 1.38, red), box(x, 0.48, z, 3, 0.13, 0.45, concrete), block(x, z, 3, 0.45); for (const side of [-1, 1])
@@ -108,6 +118,7 @@ function buildWorld(T, a) {
   }
  }
  bus(-81.66, 91.4), bus(43.23751, 43.58332, 1.5465453), a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.079174, roadPose: { pitch: 0.028676, roll: -6027e-6 } }), campusCompact(T, a, -13.46, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.46, 46.5, 0.055));
+ yield;
  const track = new T.Group(); track.rotation.y = 0.74, track.position.set(-288, 0, -81), scene.add(track); const tb = (x, y, z, w, h, d, m) => track.add(box(x, y, z, w, h, d, m));
  tb(0, 11, 0, 6.4, 1.44, 242, concrete); for (const s of [-1, 1]) tb(s * 2.55, 11.86, 0, 0.36, 0.78, 242, concrete); const pierProfile = new T.Shape();
  pierProfile.moveTo(-1.03, 0.05), pierProfile.lineTo(1.03, 0.05), pierProfile.lineTo(1.03, 8.53), pierProfile.lineTo(2.06, 9.87), pierProfile.lineTo(2.06, 10.29), pierProfile.lineTo(-2.06, 10.29), pierProfile.lineTo(-2.06, 9.87), pierProfile.lineTo(-1.03, 8.53), pierProfile.closePath();

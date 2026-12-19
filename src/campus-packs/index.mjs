@@ -1,3 +1,4 @@
+import {buildNow} from "../build-stages.mjs";
 import { installRimba } from "./rimba.mjs";
 import { installBlockB } from "./block-b.mjs";
 import { installArrivalBlocks } from "./campus-arrivals.mjs";
@@ -12,9 +13,11 @@ function installRoadsAndPublicStop(T, a, context) {
 }
 import { installClubPool } from "./club-pool.mjs";
 const packs = [installRimba, installBlockB, installArrivalBlocks, installCpusCourt, installClubPool, installCampusInfill, installRoadsAndPublicStop];
-function applyCampusPacks(T, a, context) {
+function applyCampusPacks(...args){return buildNow(applyCampusPacksStages(...args));}
+export function* applyCampusPacksStages(T, a, context) {
  const zones = [], seen = /* @__PURE__ */ new Set(); for (const install of packs) {
   const result = install(T, a, context);
+  yield;
   for (const zone of result?.zones ?? []) { if (!zone?.id || seen.has(zone.id)) throw Error("Campus pack has duplicate zone " + zone?.id); seen.add(zone.id), zones.push(Object.freeze({ ...zone })); }
  }
  return Object.freeze(zones);

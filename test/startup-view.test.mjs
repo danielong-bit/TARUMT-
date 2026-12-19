@@ -55,3 +55,22 @@ test('street sectors share immutable textures, with isolated materials and tier 
  assert.equal(low.map.anisotropy,2);assert.equal(road.map.anisotropy,8);
  assert.equal(road.map.colorSpace,T.SRGBColorSpace);assert.equal(road.bumpMap.colorSpace,T.NoColorSpace);
 });
+
+test('startup batches share texture uploads and exclude hidden maps and render targets',async()=>{
+ const {scene,camera,old,renderer}=fixture(),uploads=[];
+ const map=new T.Texture({width:1,height:1}),target=new T.WebGLRenderTarget(1,1);
+ const geometry=new T.BoxGeometry();
+ for(let i=0;i<80;i++){
+  const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({map,roughnessMap:target.texture}));
+  mesh.position.z=-3;scene.add(mesh);
+ }
+ const hidden=new T.Mesh(geometry,new T.MeshStandardMaterial({map:new T.Texture({width:1,height:1})}));
+ hidden.visible=false;scene.add(hidden);
+ const queued=new Set();
+ renderer.compile=batch=>batch.children.forEach(o=>queued.add(o));
+ renderer.compileAsync=async view=>assert.deepEqual([...queued],view.children);
+ renderer.initTexture=texture=>{assert.equal(renderer.target,old);uploads.push(texture);};
+ await prepareStartupView(T,renderer,scene,camera,true);
+ assert.equal(queued.size,80);
+ assert.deepEqual(uploads,[map]);
+});

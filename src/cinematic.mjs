@@ -46,7 +46,22 @@ const output = "#include <opaque_fragment>", haze = (
 #endif
 `
 );
+// Three expands the PBR calculation once per lamp. Keep one loop for the
+// unshadowed campus lamps. Shadow samplers still require constant indices.
+function compactLamps(source) {
+ if(!source)return null;
+ const start=source.indexOf('#if ( NUM_POINT_LIGHTS > 0 )');
+ const end=source.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )',start);
+ if(start<0 || end<0)return null;
+ const original=source.slice(start,end);
+ const loop=original.replace('#pragma unroll_loop_start','').replace('#pragma unroll_loop_end','')
+  .replace(/#if [^\n]*UNROLLED_LOOP_INDEX[\s\S]*?#endif/,'')
+  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );',
+   'getPointLightInfo( pointLight, geometryPosition, directLight ); if (!directLight.visible) continue;');
+ return source.slice(0,start)+'#if NUM_POINT_LIGHT_SHADOWS > 0\n'+original+'#else\n'+loop+'#endif\n'+source.slice(end);
+}
 function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
+ const lights=compactLamps(T.ShaderChunk?.lights_fragment_begin);
  const full = !lite && sun?.isDirectionalLight && sun.castShadow, taps = samples === 4 ? 4 : samples === 8 ? 8 : 16, uniforms = { uCampusEra: { value: 0 } };
  full && (uniforms.uTwilight = { value: 0 }), full && (uniforms.uAgeTex = { value: weatherMap(T) }), full && (uniforms.uCampusSunMatrix = { value: sun.shadow.matrix });
   const code = haze + (full ? shafts(taps) : "") + `
@@ -58,7 +73,9 @@ function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
   if (!m || saved.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) return;
   const compile = m.onBeforeCompile, cache = m.customProgramCacheKey, key = cache.call(m) + "|campus-air-v1-" + (full ? "sun" + taps : "mist");
   saved.set(m, { compile, cache }), m.onBeforeCompile = function(shader, renderer) {
-      compile.call(this, shader, renderer), shader.fragmentShader.includes(output) && (Object.assign(shader.uniforms, uniforms), full && m.isMeshStandardMaterial && !/^Monsoon/.test(m.name) && (shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_fragment>", patina + `
+      compile.call(this, shader, renderer);
+      if(lights)shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lights);
+      shader.fragmentShader.includes(output) && (Object.assign(shader.uniforms, uniforms), full && m.isMeshStandardMaterial && !/^Monsoon/.test(m.name) && (shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_fragment>", patina + `
 #include <lights_physical_fragment>`)), shader.fragmentShader = declarations + shader.fragmentShader.replace(output, code + output));
   }, m.customProgramCacheKey = () => key, m.needsUpdate = !0;
  }

@@ -1,3 +1,4 @@
+import {groundData} from '../src/ground-data.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
@@ -20,4 +21,15 @@ test("scene terrain raises road vertices and rigid structures, keeps instanced p
  for (const size of [1500, 16]) { const floor = new T.Mesh(new T.PlaneGeometry(), material); floor.rotation.x = -Math.PI / 2, floor.scale.set(size, size, 1), root.add(floor); }
  const result = gradeLegacyScene(T, { roots: [root], grade: () => 0, lite: !0 });
  assert.equal(result.groundMeshes, 1), assert.equal(root.children.length, 2), assert.equal(root.children.filter((x) => x.name === "V7 \xB7 terrain mesh").length, 1);
+});
+
+test('Transferred terrain preserves the synchronous mesh, openings, colours and normals',()=>{
+ const profile=(x,z)=>Math.sin(x*.8)*Math.cos(z*.2);
+ const options={bounds:[-8,-8,8,8],near:[-8,-8,8,8],step:2,cutRects:[{x:2,z:2,w:2,d:3}]};
+ const raw=groundData(profile,options);
+ const preparedGround=structuredClone(raw,{transfer:[raw.position.buffer,raw.color.buffer,raw.uv.buffer,raw.index.buffer]});
+ const reference=makeCampusGround(T,profile,options).geometry;
+ const actual=makeCampusGround(T,()=>assert.fail('duplicate elevation work'),{...options,preparedGround}).geometry;
+ assert.deepEqual(actual.index.array,reference.index.array);
+ for(const key of ['position','color','uv','normal'])assert.deepEqual(actual.attributes[key].array,reference.attributes[key].array);
 });

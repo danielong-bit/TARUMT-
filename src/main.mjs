@@ -1,3 +1,5 @@
+import {startGround} from './startup-ground.mjs';
+import {buildInFrames} from './build-stages.mjs';
 import {registerNightSigns,nightSignLevel} from './campus-night-signs.mjs';
 import {BOOM_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
 import {fitRain,standLights} from './last-light.mjs';
@@ -43,7 +45,7 @@ import {createWalkCaptions} from './walk-captions.mjs';
 import {mountGuide,guideLandmarks,projectPoint} from './campus-guide.mjs';
 import {guidePath} from './guide-paths.mjs';
 import {contourPaths,addReliefLayer} from './grade-contours.mjs';
-import {applyCampusPacks} from './campus-packs/index.mjs';
+import {applyCampusPacksStages} from './campus-packs/index.mjs';
 import gateGLB from './assets/gate1-blender.glb?inline';
 import {loadCampusGate} from './gate-model.mjs';
 import {gatePoint,gateAngle,gateEntranceSpawn,gateEntranceYaw} from './gate-alignment.mjs';
@@ -63,18 +65,18 @@ import rustRaster from './assets/rust-steel.webp?inline';
 import wetPaver from './assets/wet-paver.webp?inline';
 import asphaltRaster from './assets/asphalt.webp?inline';
 import {MELATI_START,MELATI_PATH} from './melati.mjs';
-import {buildWorld,map,landmarks} from './world.mjs';
+import {buildWorldStages,map,landmarks} from './world.mjs';
 import irradiance from './irradiance.json';
 import {sampleBlend} from './probes.mjs';
 import {createSpatialFill} from './lighting-v5.mjs';
-import {buildArena} from './arena.mjs';
+import {buildArenaStages} from './arena.mjs';
 import {buildEcology} from './ecology.mjs';
 import {createAudio} from './audio.mjs';
 import {installDebris} from './detail.mjs';
 import {mixAt} from './motion.mjs';
 import {createSupportField,createVerticalMover} from './vertical-motion.mjs';
 import {campusGroundHeight,campusProfile,terrainAvailable,worldV7,configureCampusCuts,groundGradeRefinements,malinjaBase} from './campus-height.mjs';
-import {gradeLegacyScene} from './grade-scene.mjs';
+import {gradeStages} from './grade-scene.mjs';
 import {campusPositionSound} from './campus-listener.mjs';
 import {sportsAt} from './sports-state.mjs';
 import {bindGraphicsRecovery} from './graphics-recovery.mjs';
@@ -193,7 +195,6 @@ function yieldStartup(message){
 camera.position.set(gateEntranceSpawn[0],1.68,gateEntranceSpawn[1]);
 camera.rotation.set(.058,gateEntranceYaw,0,'YXZ');
 sky.position.copy(camera.position);
-renderer.render(scene,camera);
 await yieldStartup();
 let forceFrame=true,disposed=false;
 let randomState=0x327e51;
@@ -298,19 +299,24 @@ const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign
  if(name==='brick'||name==='walk tile')rasterFill(m,name==='brick'?'brick':'tile',name==='brick'?[2,1]:[3,4]);
  return m;
 },rng};
-const [surfaceInputs,gateMark,gateVisual,decodedTree,decodedBranch,rasterRows]=await Promise.all([
+const takeGround=terrainAvailable?startGround(lite):null;
+const assetsReady=Promise.all([
  campusSwatches(),loadGateMark(),loadCampusGate(gateGLB),
  decodeImage(treeAtlas),decodeImage(branchAtlas),
  Promise.all(Object.entries(atlas).map(async([k,src])=>[k,await decodeImage(src)]))
 ]);
+if(!qa && film && !isSoftwareGl)film.prepare();
+const samples=fastCapture?(query.has('lean')?4:8):isSoftwareGl?4:native?16:8;
+
+const [surfaceInputs,gateMark,gateVisual,decodedTree,decodedBranch,rasterRows]=await assetsReady;
 for(const [k,img] of rasterRows)if(img)decodedAtlas[k]=img;
 setCampusSwatches(surfaceInputs);api.gateMark=gateMark;api.gateVisual=gateVisual;api.lite=lite;
 await yieldStartup('Loading buildings…');
-const world=buildWorld(T,api);
+const world=await buildInFrames(buildWorldStages(T,api),yieldStartup);
 await yieldStartup();
-const arena=buildArena(T,api);
+const arena=await buildInFrames(buildArenaStages(T,api),yieldStartup);
 await yieldStartup('Loading streets…');
-const campusZones=[...(world.zones??[]),...applyCampusPacks(T,api,{map,landmarks,lite,dem:terrainAvailable})];
+const campusZones=[...(world.zones??[]),...await buildInFrames(applyCampusPacksStages(T,api,{map,landmarks,lite,dem:terrainAvailable}),yieldStartup)];
 await yieldStartup();
 const westGrade=installWestGrade(T,api);campusZones.unshift(...westGrade.zones);
 await yieldStartup();
@@ -331,14 +337,15 @@ function batchFlatBoxes(group){
 for(const {x,z,r} of (nature.trunks??[]))if(r>.13)block(x,z,r*1.15,r*1.15);
 if(terrainCuts.length)configureCampusCuts(terrainCuts);
 await yieldStartup('Preparing terrain…');
-const gradeStats=(terrainAvailable||terrainCuts.length)?gradeLegacyScene(T,{roots:[common,present,after],grade:campusProfile,lite,cutRects:terrainCuts,refineRects:groundGradeRefinements,pads:[
+const preparedGround=await takeGround?.(terrainCuts);
+const gradeStats=(terrainAvailable||terrainCuts.length)?await buildInFrames(gradeStages(T,{preparedGround,roots:[common,present,after],grade:campusProfile,lite,cutRects:terrainCuts,refineRects:groundGradeRefinements,pads:[
  {x:0,z:0,names:['Arena · colonnade','Arena · monsoon']},
  {x:-184.62,z:-6.46,names:['West Garden · ']},
  {x:citcInset(...CITC_ORIGINAL,terrainAvailable)[0],z:citcInset(...CITC_ORIGINAL,terrainAvailable)[1],names:['CITC · ']},
  {x:map(388,508)[0],z:map(388,508)[1],names:['Block D · Teaching court / ']},
  ...(terrainAvailable?[{x:51.34,z:-24.82,extraY:DTAR_LIFT,names:['DTAR · Block T / ']}]:[]),
-]}):null;
-await yieldStartup();
+]}),yieldStartup):null;
+await yieldStartup('Loading Jalan Malinja…');
 if(terrainAvailable){
  for(const s of walkSupports)s.y+=campusProfile(...(s.gradeAnchor??[s.x,s.z]));
  for(const b of colliders){
@@ -351,6 +358,7 @@ if(terrainAvailable){
 }
 if(terrainAvailable)campusZones.push(...installMalinja(T,api,{baseY:malinjaBase,grade:campusProfile}).zones);
 if(terrainAvailable){const vergeTexture=decodedTree?texFrom(decodedTree):new T.TextureLoader().load(treeAtlas);campusZones.unshift(installMalinjaStart(T,{...api,vergeTexture},campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,vergeTexture,streetObstacles:colliders},campusProfile);}
+await yieldStartup();
 if(terrainAvailable){installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);installRimbaEastLink(T,api,campusProfile);installYumRimbaApproach(T,api,campusProfile);installYumRimbaCrossing(T,api,campusProfile);installYumRimbaSide(T,api,campusProfile);}
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
 await yieldStartup('Preparing campus views…');
@@ -359,9 +367,11 @@ const treeAnchors=rainwood(T,common,after,campusProfile);
 const renderCells=splitRenderCells(T,scene);
 renderCells.terrain=tileTerrain(T,scene);
 const updateTerrain=terrainRange(scene);
+await yieldStartup();
 const updateTrees=reclaim(T,scene,treeAnchors,campusProfile,lite,reduce,decodedTree);
 const updateVisibility=viewCells(T,[common,present,after,...updateTrees.groups],lite);
 if(terrainAvailable)installSetapakEdge(T,scene,{grade:campusProfile,lite});
+await yieldStartup();
 const baked=lite?null:createSpatialFill(T,common,irradiance,.41);
 const afterMats=new Set(),presentMats=new Set();
 function fade(g,set){const clones=new Map();g.traverse(o=>{if(!o.isMesh||!o.material)return;const clone=m=>{if(!clones.has(m)){const c=m.clone();c.transparent=true;c.forceSinglePass=true;clones.set(m,c);set.add(c);const list=stateClones.get(m)||[];list.push(c);stateClones.set(m,list);}return clones.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});}
@@ -398,7 +408,7 @@ if(!lite){
 mirror.material.vertexShader=mirror.material.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec2 patchUv;').replace('vUv = textureMatrix', 'patchUv = position.xy; vUv = textureMatrix');
 mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform vec3 color;', 'uniform vec3 color; uniform float opacity; uniform float ripple; varying vec2 patchUv;').replace('texture2DProj( tDiffuse, vUv )','texture2D( tDiffuse, vUv.xy/vUv.w + vec2(sin(patchUv.y * 14. + ripple), sin(patchUv.x * 6. - ripple)) * .0011 )').replace('blendOverlay( base.rgb, color ), 1.0','mix(base.rgb,blendOverlay(base.rgb,color),.22), opacity * (1.-smoothstep(.62,1.02,length(patchUv/vec2(3.35,1.46))))');scene.add(mirror);
 }
-const cinematic=createCinematic(T,{scene,sun,lite,samples:fastCapture?(query.has('lean')?4:8):isSoftwareGl?4:native?16:8});
+const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
 if(mirror&&!native)cacheReflection(T,mirror,()=>({
  time,blend,light:quantizeReflectionLight(skyU.evening.value,skyU.tourNight.value,skyU.tourCloudCover.value),
@@ -899,7 +909,9 @@ function cycle(t,prepare=false){
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked,glow,wx,tourAfterglow});
- if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);frame++;
+ if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
+ if(frame===0)$('world').classList.remove('preparing');
+ frame++;
 }
 let qaFrozen=false,reel=null;
 function startFilm(){
@@ -1133,7 +1145,7 @@ function teardownScene(){
 addEventListener('pagehide',teardownScene);
 addEventListener('beforeunload',teardownScene);
 if(!qa){
- await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,24)));
+ await yieldStartup();
  if(!disposed&&!graphics.lost()&&!reel){
   // Resolve the live camera and lights first, including a direct Places jump.
   // Keep input responsive while the driver links the visible shader programs.

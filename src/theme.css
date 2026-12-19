@@ -597,4 +597,20 @@ body:has(#tour-env-fullscreen[hidden]) #tour-environment{
   transition:none!important;animation:none!important;
  }
 }
+/* The still is captured from the default camera, before the first live frame. */
+#world.preparing{background:#19221e url('./assets/arrival-preview.jpg') center/cover no-repeat}
+#world.preparing>canvas{opacity:0}
+#world.preparing::after{
+ content:"";position:fixed;left:0;bottom:0;z-index:10;width:32%;height:3px;
+ background:linear-gradient(90deg,transparent,#c8edff,transparent);
+ animation:campus-loading 1.55s ease-in-out infinite;pointer-events:none;
+}
+@keyframes campus-loading{from{transform:translateX(-100%)}to{transform:translateX(315%)}}
+@media(prefers-reduced-motion:reduce){#world.preparing::after{animation:none;width:100%}}
+body:has(#world.preparing) #entry[hidden]~#loading-view{display:block}
+#loading-view{
+ display:none;position:fixed;left:50%;bottom:12%;transform:translateX(-50%);
+ font:500 14px system-ui;color:white;background:rgba(13,21,31,.8);border-radius:24px;
+ padding:9px 18px;pointer-events:none;z-index:6;
+}
 

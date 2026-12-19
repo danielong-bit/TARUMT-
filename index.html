@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172420"><title>Welcome to TAR UMT · V34 · Jalan Malinja to Yum Yum</title></head><body>
-<div id="world"></div><button hidden id="malinja-hint" type="button" title="N · 显示或隐藏步行指引"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · 落点</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
+<div id="world" class="preparing"></div><button hidden id="malinja-hint" type="button" title="N · 显示或隐藏步行指引"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · 落点</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
 <summary id="tour-env-label" aria-label="飞行环境设置">☀ 晴朗 · 白天 · 2026</summary>
 <div id="tour-env-panel" aria-label="环境设置">
 <fieldset><legend>校园年代</legend><button type="button" data-env="era" value="0">2026 现在</button><button type="button" data-env="era" value="1">2126 末日</button></fieldset>
@@ -71,6 +71,7 @@
 </section>
 <button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Shift</button><button id="low" aria-pressed="false">Crouch</button></div></section>
 <button id="campus-guide" type="button" aria-label="Open campus map" hidden>Map <span aria-hidden="true">▦</span></button>
+<div id="loading-view" role="status">Opening campus…</div>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
   <header><div><p class="guide-kicker">TAR UMT · SETAPAK</p><h2 id="guide-title">Campus guide</h2></div><form method="dialog"><button>Resume</button></form></header>
   <div class="guide-regions"><button data-guide-region="west" type="button" hidden>West Campus</button><button data-guide-region="east" type="button" hidden>East Campus</button></div>
