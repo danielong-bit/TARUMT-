@@ -34,6 +34,16 @@ function dayPassMark(g) {
  g.fillStyle = "#181a1d", g.font = "900 54px Arial", g.fillText("DAY PASS 8", 256, 62, 380);
  g.restore();
 }
+function hoursMark(g) {
+ // Official Red Bricks hours (tarc.edu.my DSA): Mon-Fri 7:30-17:00, Sat 8:00-16:00.
+ g.save();
+ g.fillStyle = "#faf7f0", g.fillRect(0, 0, 512, 128);
+ g.fillStyle = "#c81e2b", g.fillRect(0, 0, 512, 7), g.fillRect(0, 121, 512, 7);
+ g.textAlign = "center", g.textBaseline = "middle";
+ g.fillStyle = "#20242a", g.font = "900 30px Arial", g.fillText("OPENING HOURS", 256, 34, 452);
+ g.font = "700 23px Arial", g.fillText("MON\u2013FRI 7:30 AM \u2013 5:00 PM", 256, 70, 456), g.fillText("SAT 8:00 AM \u2013 4:00 PM", 256, 100, 456);
+ g.restore();
+}
 function ceiling(k) {
  const { box, plane } = k; box(0, 3.813, 0, 15.715, 0.236, 25.631, "#d8d6ce", "stone"), box(0, 4.027, 0, 15.582, 0.178, 25.616, "#965143", "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#eeece6");
  for (let i = 0; i < 16; i++) {
@@ -55,6 +65,7 @@ function structure(k) {
   plane("U", tx, floor + 4e-3, tz, 0.88, 0.88, "#d8d8d3", "tile");
  for (const s of sides) { box(-0.27, 3.238, s * 12.378, 9.35, 0.885, 0.426, ivory, "stone"); for (const x of [-3.75, 0.862, 4.168]) box(x, 3.483, s * 11.91, 0.228, 0.409, 0.961, ivory, "stone"); }
  sign("N", -0.22, 3.24, -12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("S", -0.22, 3.24, 12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("E", 7.537, 3.312, 0, 3.008, 0.623, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark);
+ sign("N", 3.0, 3.24, -12.603, 2.5, 0.6, "OPENING HOURS", "#20242a", "#faf7f0", hoursMark);
  for (const z of [-12.426, 12.426])
   box(-0.012, 3.864, z, 15.368, 0.478, 0.144, brick, "brick"), box(-0.012, 4.126, z, 15.42, 0.07, 0.213, "#e8e0d6");
  for (const s of sides)
@@ -128,6 +139,8 @@ function bilabilaMart(k) {
  // Bright yellow 2026 bilabila mart fascia spanning the south wing (z=4.14..11.56).
  box(-3.65, 3.0, 7.85, 0.26, 0.64, 7.42, "#f5c518", "paint");
  sign("E", -3.512, 3.0, 7.85, 4.1, 0.58, "bilabila mart", "#181a1d", "#f5c518", bilabilaMark);
+ // Unit plate G/S11 (the mart's real suite code on the Red Bricks fascia).
+ sign("E", -3.512, 3.0, 10.7, 1.35, 0.42, "G/S11", "#181a1d", "#f5c518");
  // Clean lit white interior cavity & back wall.
  box(-5.85, 1.56, 7.85, 0.28, 3.04, 7.36, "#f6f6f2", "tile");
  box(-4.72, 2.66, 7.85, 2.15, 0.08, 7.28, "#f0f2f4", "glow", "present");

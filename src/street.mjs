@@ -80,8 +80,17 @@ function buildStreet(T, a, gx, gz) {
   const arm = b(x + s * 0.49, 7.43, z, 1.07, 0.066, 0.065, steel); arm.rotation.z = s * 0.2, b(x + s * 1.01, 7.51, z, 0.36, 0.087, 0.22, black);
  }
  const stop = new T.Mesh(new T.CircleGeometry(0.4, 8, P / 8), new T.MeshStandardMaterial({ color: 10173493, roughness: 0.92 })), [sx, sz] = o(-7.3, -5.6);
- stop.position.set(sx, 1.83, sz), scene.add(stop), b(-7.3, 0.84, -5.63, 0.046, 1.62, 0.049, steel); const label = a.sign("BERHENTI", sx, 1.83, sz + 5e-3, 0.67, 0.155, { background: "#9b3c35" });
- label && (label.castShadow = !1); for (const [x, z] of [[4.8, 24], [-12.5, 13.1], [17.1, 19.6]]) {
+ stop.position.set(sx, 1.83, sz), scene.add(stop); const rim = new T.Mesh(new T.CircleGeometry(0.435, 8, P / 8), white); rim.position.set(sx, 1.83, sz - 4e-3), scene.add(rim), b(-7.3, 0.84, -5.63, 0.046, 1.62, 0.049, steel); const label = a.sign("STOP", sx, 1.83, sz + 5e-3, 0.67, 0.155, { background: "#9b3c35" });
+ label && (label.castShadow = !1);
+ // Navy campus wayfinding board on posts, west flank of the gate line (matches the
+ // two-tone direction sign standing beside the gate in the 2023 and 2026 photos).
+ const navy = mat("street wayfinding board", "#242a44"), boardX = -10.7, boardZ = -1;
+ b(boardX, 1.45, boardZ, 1.15, 0.95, 0.06, navy);
+ b(boardX - 0.4, 0.49, boardZ, 0.05, 0.98, 0.05, steel);
+ b(boardX + 0.4, 0.49, boardZ, 0.05, 0.98, 0.05, steel);
+ a.sign("HALA TUJU KAMPUS", boardX, 1.66, boardZ + 0.035, 1.05, 0.5, { background: "#242a44", color: "#eef1f6" });
+ a.sign("\u2190", boardX, 1.18, boardZ + 0.035, 1.05, 0.36, { background: "#242a44", color: "#eef1f6" });
+ for (const [x, z] of [[4.8, 24], [-12.5, 13.1], [17.1, 19.6]]) {
   const q = new T.Mesh(new T.CylinderGeometry(0.29, 0.29, 0.011, 18), drain); q.position.set(gx + x, 0.092, gz + z), q.receiveShadow = !0, scene.add(q);
  }
  for (let i = 0; i < 64; i++) {
