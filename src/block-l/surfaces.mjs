@@ -10,12 +10,12 @@ function pixels(T, n, name, fn, lite) {
 }
 function wallMaps(T, lite) {
  const n = lite ? 128 : 256, tex = (name, fn, w = n) => pixels(T, w, name, fn, lite), edge = (u, v) => Math.min(frac(u), 1 - frac(u), frac(v), 1 - frac(v)), pix = (u, v, x, y) => 227 + hash(x, y, 21) * 12 + 6 * Math.sin(u * 12.57 + v * 6.28) * Math.cos(v * 6.28), tiles = (check) => tex(check ? "stall tile band" : "pale ceramic", (u, v, x, y) => {
-  const ix = Math.floor(u * 8), iz = Math.floor(v * 8), j = edge(u * 8, v * 8), groove = j < (lite ? 0.022 : 0.012) ? 38 : j < 0.046 ? 5 : 0, s = 228 + (hash(ix, iz, 66) - 0.35) * 16 + (hash(x, y, 838) - 0.5) * 8 - groove - (check && (ix + iz) % 2 ? 51 : 0);
-  return [s + 4, s + 3, s - 0.8];
+  const ix = Math.floor(u * 8), iz = Math.floor(v * 8), j = edge(u * 8, v * 8), groove = j < (lite ? 0.026 : 0.016) ? 62 : j < 0.048 ? 10 : 0, base = check ? 228 : 239, s = base + (hash(ix, iz, 66) - 0.35) * (check ? 16 : 9) + (hash(x, y, 838) - 0.5) * 6 - groove - (check && (ix + iz) % 2 ? 51 : 0);
+  return check ? [s + 4, s + 3, s - 0.8] : [s + 1, s + 1.5, s - 0.5];
  }), coat = tex("fine plaster", (u, v, x, y) => {
   const k = pix(u, v, x, y) + 10 + (hash(x, y, 58) > 0.997 ? -15 : 0); return [k + 1, k, k - 2];
  }, 128), column = tex("porcelain column skirt", (u, v, x, y) => {
-  const k = pix(u, v, x, y) + 5 - (edge(2 * u, v * 4) < 0.013 ? 35 : 0); return [k + 1, k + 1, k];
+  const j = edge(u * 4, v * 6), groove = j < (lite ? 0.028 : 0.018) ? 48 : j < 0.045 ? 8 : 0, k = pix(u, v, x, y) + 10 + (hash(Math.floor(u * 4), Math.floor(v * 6), 31) - 0.5) * 9 - groove; return [k + 1, k + 0.5, k - 1];
  }), pavers = tex("dogbone interlock", (u, v, x, y) => {
   const row = Math.floor(16 * v), i = u * 9 + 0.5 * (row % 2), t = frac(16 * v), step = t < 0.23 || t > 0.77 ? 0.085 : 0, g = frac(i + step); let j = Math.min(t, 1 - t, g * 1.74, (1 - g) * 1.74);
   (g < 0.09 || g > 0.91) && (j = Math.min(j, Math.abs(0.23 - Math.min(t, 1 - t))));
@@ -79,12 +79,15 @@ function createArt(T, lite) {
   rect(0, 0, w, h, "#f8f6de"), rect(0, 9, w, 61, "#079072"), rect(0, 77, w, 6, "#19a484"), text("W E L C O M E", w / 2, 40, 32, "#ffffff", 800);
  }), panel("store", 998, 600, 508, 75, (w, h) => {
   rect(0, 0, w, h, "#dcc29e"), text("CONVENIENCE STORE", w / 2, h * 0.55, 64, "#352430", 400, w - 30);
- }), panel("restaurant", 720, 1821, 596, 86, (w, h) => {
-  rect(0, 0, w, h, "#344744"), text("RESTAURANT", w / 2, h * 0.52, 49, "#f1dfb2", 700, w - 48);
- }), panel("coffee", 1518, 416, 526, 121, (w, h) => {
-  rect(0, 0, w, h, "#141b20"), text("Cotti Coffee", w * 0.5, h * 0.53, 61, "#f2ffff", 800, w - 51);
+ }), panel("hallSign", 720, 1821, 596, 86, (w, h) => {
+  rect(0, 0, w, h, "#f6f5ef"), rect(0, h - 5, w, 5, "#1f618d");
+  text("YUM YUM", w / 2, h * 0.5, 40, "#1c364f", 800, w - 40);
+ }), panel("miniMart", 1518, 416, 526, 121, (w, h) => {
+  rect(0, 0, w, h, "#0e7e6b"), rect(0, 0, w, 6, "#f7f8f0"), rect(0, h - 6, w, 6, "#f7f8f0");
+  ellipse(66, h * 0.5, 32, 32, "#ffffff"), ellipse(66, h * 0.5, 20, 20, "#d83324"), rect(55, h * 0.5 - 4, 22, 8, "#ffffff");
+  text("TAR Mini Mart", 308, h * 0.51, 50, "#ffffff", 800, 386);
  }), panel("label", 1518, 544, 526, 130, (w, h) => {
-  rect(0, 0, w, h, "#244d45"), text("BLOCK L", w * 0.5, 45, 53, "#f5ecd9", 800, w - 41), text("YUM YUM CAFETERIA", w * 0.5, 98, 32, "#eef5d9", 500, w - 22);
+  rect(0, 0, w, h, "#244d45"), text("YUM YUM", w * 0.5, h * 0.52, 64, "#f5ecd9", 800, w - 48);
  });
  function plate(x, y, r, seed) {
   ellipse(x, y + 4, r, r * 0.79, "#5b34286c"), ellipse(x, y, r, r * 0.79, "#fff9ec"), ellipse(x, y, r * 0.84, r * 0.64, "#eee4cb"), ellipse(x - r * 0.28, y, r * 0.4, r * 0.46, "#fffefa");
@@ -93,20 +96,82 @@ function createArt(T, lite) {
    ellipse(x + r * (0.25 + 0.46 * Math.cos(a) * rad), y + r * (0.03 + 0.42 * Math.sin(a) * rad), r * (0.05 + 0.14 * hash(i, seed, 70)), r * 0.1, ["#c8501a", "#5b9627", "#da932c", "#ae3229", "#396332", "#6e381e"][(i + seed) % 6]);
   }
  }
+ const menuItems = [
+  [["Nasi Lemak", "RM 2.00"], ["Roti Canai", "RM 1.50"], ["Chicken Kebab", "RM 6.20"]],
+  [["Chicken Chop", "RM 7.50"], ["Fish & Chips", "RM 8.00"], ["Pasta", "RM 6.50"]],
+  [["Curry Noodle", "RM 6.00"], ["Wantan Mee", "RM 5.50"], ["Pan Mee", "RM 5.50"]],
+  [["Chicken Rice", "RM 5.50"], ["Roasted", "RM 6.00"], ["Char Siew", "RM 6.00"]],
+  [["Veg. Fried Rice", "RM 5.50"], ["Mixed Rice", "RM 6.00"], ["2 Veg + 1 Meat", "RM 6.50"]],
+  [["Teriyaki Bento", "RM 6.90"], ["Mexican Bun", "RM 2.70"], ["Sushi Set", "RM 5.50"]]
+ ];
  for (let i = 0; i < foods.length; i++) {
   const x = 4 + i % 3 * 681, y = 684 + Math.floor(i / 3) * 400; panel("food" + i, x, y, 675, 99, (w, h) => {
    rect(0, 0, w, h, "#e4dfd2"), text(foods[i], w * 0.5, h * 0.57, 85, "#2e2726", 400, 612);
   }), panel("menu" + i, x, y + 105, 675, 277, (w, h) => {
    const base = ["#8a3221", "#236261", "#b34428", "#b37b21", "#993d17", "#352f30"][i]; rect(0, 0, w, h, "#f9efd6"), rect(0, 0, w, 57, base), text(foods[i], w / 2, 30, 35, "#fff9de", 800);
-   for (let k = 0; k < 3; k++)
-    plate(114 + k * 224, 149, 87, i * 3 + k), round(58 + k * 224, 232, 114, 8, 4, base), round(73 + k * 224, 250, 83, 4, 2, "#bc9b66"), k && rect(222 * k, 70, 2, 184, "#7b4b2929");
+   for (let k = 0; k < 3; k++) {
+    const cx = 114 + k * 224, [dish, price] = menuItems[i][k];
+    plate(cx, 144, 78, i * 3 + k), text(dish, cx, 232, 20, "#2f2622", 700, 198), text(price, cx, 258, 22, base, 800, 160), k && rect(222 * k, 70, 2, 184, "#7b4b2929");
+   }
   });
  }
- panel("drinks", 4, 1489, 352, 550, (w, h) => {
-  rect(0, 0, w, h, "#5c3829"), line(17, 15, w - 15, 15, "#ca9b5a", 3), text("C O F F E E", w / 2, 53, 39, "#ffd78b", 700);
-  const labels = ["Latte", "Mocha", "Americano", "Iced coffee", "Milk tea", "Cocoa"]; for (let i = 0; i < 6; i++) {
-   const x = 94 + 162 * (i % 2), y = 162 + 146 * Math.floor(i / 2);
-   ellipse(x, y, 62, 43, "#dbae75"), ellipse(x, y - 10, 61, 40, "#fdf6de"), ellipse(x, y - 17, 46, 32, "#74431f"), g.strokeStyle = "#ffdfb0", g.lineWidth = 5, g.beginPath(), g.arc(x, y - 18, 21, 0, Math.PI * 1.77), g.stroke(), text(labels[i], x, y + 59, 20, "#fff0c6", 600, 150);
+ panel("ivyWall", 4, 1489, 256, 256, (w, h) => {
+  // Lush layered botanical climbing-ivy texture (reuses former unused ceilingGrid slot).
+  gradient(w, h, [[0, "#1c381f"], [0.5, "#152c18"], [1, "#0f2213"]]);
+  for (let v = 0; v < 14; v++) {
+   const vx = 10 + v * 18 + (hash(v, 1, 73) - 0.5) * 6;
+   line(vx, 0, vx + (hash(v, 2, 79) - 0.5) * 14, h, "#2d3b24", 2);
+  }
+  const greens = ["#1e4722", "#2b622b", "#3d7c33", "#559740", "#6bae4d"];
+  for (let n = 0; n < 220; n++) {
+   const lx = hash(n, 3, 211) * w, ly = hash(n, 4, 223) * h;
+   const sz = 7 + hash(n, 5, 227) * 9, ang = hash(n, 6, 229) * 6.283;
+   const c = greens[Math.floor(hash(n, 7, 233) * greens.length)];
+   g.save(), g.translate(lx, ly), g.rotate(ang);
+   g.fillStyle = "#0a170c66", g.beginPath(), g.ellipse(1.5, 2, sz, sz * 0.66, 0, 0, 6.283), g.fill();
+   g.fillStyle = c, g.beginPath(), g.ellipse(0, 0, sz, sz * 0.64, 0, 0, 6.283), g.fill();
+   g.strokeStyle = "#8bc86344", g.lineWidth = 1, g.beginPath(), g.moveTo(-sz * 0.7, 0), g.lineTo(sz * 0.7, 0), g.stroke();
+   g.restore();
+  }
+ }), panel("bluePoster", 268, 1489, 88, 158, (w, h) => {
+  gradient(w, h, [[0, "#edf6fb"], [0.45, "#a9d0ec"], [1, "#0f4e8e"]]);
+  g.fillStyle = "#ffffff", g.beginPath(), g.moveTo(0, 68), g.lineTo(w, 34), g.lineTo(w, 54), g.lineTo(0, 88), g.closePath(), g.fill();
+  g.fillStyle = "#174277", g.beginPath(), g.moveTo(0, 96), g.lineTo(w, 72), g.lineTo(w, h), g.lineTo(0, h), g.closePath(), g.fill();
+  text("TAR UMT", w / 2, 22, 13, "#0c3566", 800, w - 12);
+  rect(16, 136, w - 32, 3, "#89c5f4");
+ }), panel("wallTv", 268, 1655, 88, 88, (w, h) => {
+  gradient(w, h, [[0, "#101e34"], [0.6, "#1f3e6e"], [1, "#0a111d"]]);
+  rect(6, 10, 44, 34, "#e6eef8"), rect(8, 12, 40, 20, "#3b82c4"), ellipse(28, 22, 11, 7, "#f4b942");
+  rect(54, 10, 28, 16, "#cf3d47"), rect(54, 30, 28, 14, "#4aa996");
+  rect(6, 52, 76, 12, "#d8e6f8"), rect(8, 55, 48, 6, "#1b365d"), rect(6, 70, 56, 8, "#8fbce6");
+ }), panel("storeStickers", 4, 1753, 352, 118, (w, h) => {
+  // Photo 1 crisp circular red/white convenience-store decals on bright cool glass (aspect-compensated radii).
+  gradient(w, h, [[0, "#cfdbe0"], [0.5, "#d8e3e6"], [1, "#b8c7cc"]]);
+  rect(0, 0, w, 4, "#9aa9ad");
+  const cols = 5, cw = w / cols;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) {
+   const cx = (c + 0.5) * cw, cy = r === 0 ? 31 : 86;
+   const redCol = (c + r) % 2 ? "#d62828" : "#e64a19";
+   ellipse(cx, cy, 27, 17, "#ffffff"), ellipse(cx, cy, 22, 14, redCol);
+   ellipse(cx, cy, 13, 8.2, "#ffffff"), ellipse(cx, cy, 7.6, 4.8, redCol);
+  }
+ }), panel("plantWall", 4, 1879, 352, 160, (w, h) => {
+  // Photo 2 signature hanging potted-plant wall across the bright daylight windows.
+  gradient(w, h, [[0, "#edf7fa"], [0.5, "#f9fcfd"], [1, "#e2f0f3"]]);
+  rect(0, 0, w, 6, "#7a7e7b"), rect(0, h - 6, w, 6, "#7a7e7b");
+  const cols = 12, rows = 6, cw = w / cols, rh = (h - 14) / rows;
+  const potCols = ["#f0c419", "#d6352e", "#5aa83c", "#f3d13d", "#3c8e3c", "#c82d28"];
+  for (let c = 0; c < cols; c++) {
+   const cx = (c + 0.5) * cw;
+   rect(cx - 0.6, 4, 1.2, h - 8, "#3e464270");
+   for (let r = 0; r < rows; r++) {
+    const cy = 12 + (r + 0.5) * rh;
+    // Little leafy plant tuft above pot.
+    ellipse(cx - 4, cy - 5, 4.5, 3.2, "#3f7d2f"), ellipse(cx + 4, cy - 5, 4.5, 3.2, "#5ca33b"), ellipse(cx, cy - 7, 4.2, 3.8, "#72b846");
+    // Yellow, green, or red hanging pot.
+    const pc = potCols[(c * 3 + r * 5) % potCols.length];
+    rect(cx - 6.5, cy - 2, 13, 10, pc), rect(cx - 7.5, cy - 3, 15, 3, "#ffffff44"), rect(cx + 2, cy - 2, 4.5, 10, "#00000022");
+   }
   }
  }), panel("orders", 365, 1489, 336, 234, (w, h) => {
   rect(0, 0, w, h, "#102128"), text("READY", 85, 37, 27, "#efba62", 700), text("PICK UP", 246, 37, 27, "#b6f9d0", 700), line(166, 21, 166, 210, "#4e6b71", 2); for (let i = 0; i < 3; i++)
@@ -131,15 +196,14 @@ function createArt(T, lite) {
   rect(0,0,w,h,"#f4f3ea");
   for(const offset of [3,0]){
    const color=offset?"#a2a7ab":"#134987";
-   text("JABATAN HARTA BENDA DAN PENYELENGGARAAN",645+offset,33+offset,51,color,800,1260);
-   text("DEPARTMENT OF ESTATES & MAINTENANCE",645+offset,88+offset,37,color,700,1180);
+   text("FACILITIES MANAGEMENT",645+offset,59+offset,64,color,800,1200);
   }
  }), panel("yes",1330,1812,700,90,(w,h)=>{
-  rect(0,0,w,h,"#056ac1");text("yes",92,39,74,"white",900);rect(189,16,3,58,"#94dbff");
-  text("BLOCK L    /    YUM YUM CAFETERIA",445,46,32,"white",700,460);
+  rect(0,0,w,h,"#056ac1");text("yes",106,42,74,"white",900);rect(210,18,3,54,"#94dbff");
+  text("Yum Yum",456,46,42,"#eef7ff",700,420);
  }), panel("directions",1710,1710,323,90,(w,h)=>{
-  rect(0,0,w,h,"#163d72");text("↑   YUM YUM    ·    BLOCK L",161,24,25,"white",700,296);
-  text("←   RIMBA         ARENA   →",161,68,21,"#edf7ff",600,296);
+  rect(0,0,w,h,"#163d72");text("↑  Yum Yum",161,26,26,"white",700,290);
+  text("← Rimba    Arena →",161,66,22,"#edf7ff",600,296);
  }); const map = g ? new T.CanvasTexture(canvas) : null;
  return map && (map.name = "Block L / original letterforms and panels", map.colorSpace = T.SRGBColorSpace, map.anisotropy = lite ? 2 : 8, map.needsUpdate = !0), { uv, map };
 }

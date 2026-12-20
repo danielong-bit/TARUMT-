@@ -76,12 +76,13 @@ function entranceDetail(k) {
   k.box(u,5.055,19.31,.24,.19,1.14,white);
   k.box(u,4.735,18.89,.24,.45,.30,white);
  }
- // The open door has a parked pair on each side. Keep the contrast
- // stripes on the panes only and leave the handles and central gap clear.
- if (k.a?.support) for (const side of [-1,1]) for (const pane of [-1,1]) {
+ // Keep the contrast stripes on the outer glass panes in both open and
+ // closed-door modes, leaving the handles and central gap clear.
+ const stripeV = k.a?.support ? 18.591 : 18.57;
+ for (const side of [-1,1]) for (const pane of [-1,1]) {
   const u=2.927+side*2.239+pane*.398;
-  k.box(u,1.255,18.591,.584,.102,.012,charcoal);
-  k.box(u,1.182,18.591,.584,.044,.012,orange);
+  k.box(u,1.255,stripeV,.584,.102,.012,charcoal);
+  k.box(u,1.182,stripeV,.584,.044,.012,orange);
  }
  // Fit the linked seats to the free glazed bay on the existing pad.
  // The opposite side stays open for the café terrace and its railing.
@@ -153,7 +154,8 @@ export function citcFrontage(k) {
   k.box(u, .135, v, .52, .27, .52, charcoal);
   k.box(u, 2.61, v, .46, 4.68, .46, 0x888b89);
   k.box(u, 5.05, v, .65, .20, .65, alloy);
-  if(u<0)k.box(u, 5.05, (v + .325 + inner) / 2, .23, .20, inner - v - .325, 0x71797c);
+  const [z0, z1] = u < 0 ? [v + .325, inner] : [back - .02, v - .325];
+  k.box(u, 5.05, (z0 + z1) / 2, .23, .20, z1 - z0, 0x71797c);
  }
  for (const u of [-.574, 6.59]) {
   k.block(u, 19.11, .40, .40, "covered entrance pier");

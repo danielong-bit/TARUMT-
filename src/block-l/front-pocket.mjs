@@ -48,11 +48,30 @@ function frontPocket(k) {
   }
   solid(x2, z2, 1.95, 1.78);
  }
- const x = -46.39, z = 15.72;
- box(x, 0.46, z, 0.58, 0.92, 1.91, 8484458, "coat"), box(x + 0.08, 0.94, z, 0.78, 0.07, 2.02, 8419700, "metal"), box(x - 0.36, 1.66, z, 0.12, 1.42, 2.4, 12688240, "coat"), box(x - 0.22, 2.42, z, 0.46, 0.37, 2.44, 3426116, "coat"), k.artFace("restaurant", x + 0.017, 2.42, z, 2.11, 0.28, Math.PI / 2, "poster");
- for (const i of [-1, 0, 1])
-  box(x + 0.12, 1.02, z + i * 0.51, 0.3, 0.105, 0.355, 14668989, "ceramic"), piece("drum", x - 0.02, 1.12, z + i * 0.51, 0.23, 0.11, 0.23, 10777658, "poly");
- solid(x, z, 0.84, 2.04); const segments = 12, insideEdge = -40.8 - 0.15 / 2; for (const z2 of [rim.north, rim.south]) {
+ // Photo 1: Curved grey arched entrance canopy nested over the ramp leading to the Store & hall.
+ const cx0 = -44.14, cx1 = -40.82, cz0 = 6.02, cz1 = 9.08, cmid = (cz0 + cz1) * 0.5, cspr = 3.6, crise = 0.44, segs = k.lite ? 6 : 8;
+ const archY = (t) => cspr + crise * Math.sin(t * Math.PI), archZ = (t) => cz0 + (cz1 - cz0) * t;
+ for (let i = 0; i < segs; i++) {
+  const t0 = i / segs, t1 = (i + 1) / segs, z0 = archZ(t0), z1 = archZ(t1), y0 = archY(t0), y1 = archY(t1);
+  panel([[cx0, y0, z0], [cx1, y0, z0], [cx1, y1, z1], [cx0, y1, z1]], 0x9aa3a6, "rib", [cx0 / 1.5, t0 * 2, cx1 / 1.5, t1 * 2]);
+  if (!k.lite) panel([[cx0, y0 - 0.035, z0], [cx0, y1 - 0.035, z1], [cx1, y1 - 0.035, z1], [cx1, y0 - 0.035, z0]], 0x6f787b, "metal");
+  for (const xe of [cx0, cx1]) bar([xe, y0 - 0.04, z0], [xe, y1 - 0.04, z1], 0.055, 0xd8dede, "metal");
+ }
+ for (const xe of [cx0, cx1]) {
+  bar([xe, cspr - 0.04, cz0], [xe, cspr - 0.04, cz1], 0.06, 0xd8dede, "metal");
+  const ties = k.lite ? [0.25, 0.5, 0.75] : [0.2, 0.4, 0.5, 0.6, 0.8];
+  for (const t of ties) bar([xe, cspr - 0.02, archZ(t)], [xe, archY(t) - 0.04, archZ(t)], 0.038, 0xcbd3d5, "metal");
+  if (!k.lite) {
+   bar([xe, cspr - 0.02, archZ(0.2)], [xe, archY(0.4) - 0.04, archZ(0.4)], 0.03, 0xcbd3d5, "metal");
+   bar([xe, cspr - 0.02, archZ(0.8)], [xe, archY(0.6) - 0.04, archZ(0.6)], 0.03, 0xcbd3d5, "metal");
+  }
+ }
+ for (const zc of [cz0, cz1]) {
+  box((cx0 + cx1) * 0.5, cspr - 0.05, zc, cx1 - cx0 + 0.08, 0.1, 0.075, 0x5c6669, "metal");
+  box(-40.82, (drop + cspr) * 0.5, zc, 0.095, cspr - drop, 0.095, 0x6c7578, "metal");
+  bar([-40.82, cspr - 0.55, zc], [-41.32, cspr - 0.05, zc], 0.045, 0x6c7578, "metal");
+ }
+ const segments = 12, insideEdge = -40.8 - 0.15 / 2; for (const z2 of [rim.north, rim.south]) {
   const north = z2 === rim.north, end = z2 + (north ? -0.018 : 0.018); for (let i = 0; i < segments; i++) {
    const x2 = rim.west + (insideEdge - rim.west) * i / segments, X = rim.west + (insideEdge - rim.west) * (i + 1) / segments, y = Math.max(0, campusProfile(x2, z2) - top), Y = Math.max(0, campusProfile(X, z2) - top), face = [[x2, -0.24, z2], [X, -0.24, z2], [X, Y, z2], [x2, y, z2]], cap = [[x2, y, z2], [X, Y, z2], [X, Y, end], [x2, y, end]];
    panel(north ? face : [...face].reverse(), curb, "coat"), panel(north ? cap : [...cap].reverse(), curb, "coat");

@@ -54,7 +54,27 @@ export function* buildWorldStages(T, a) {
  { const [x, z] = map(396, 718); flat(x, z, 15.2, 16.4, tile, 0.041), box(x, 3.6, z, 12.8, 7.2, 14, brick), block(x, z, 12.8, 14); for (let i = 0; i < 16; i++) rng(); }
  for (let i = 0; i < 60; i++) rng(); flat(...map(262, 723), 30.4, 17.4, ground, 0.029); for (let i = 0; i < 36; i++) rng(); for (let i = 0; i < 36; i++) rng();
  yield;
- bld("DK A", 477, 510, 14, 15, 5.8, { peak: !0, hillside: "DK A" }), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0 }), bld("DK B", 205, 487, 10, 10, 5.4);
+ bld("DK A", 477, 510, 14, 15, 5.8, { peak: !0, hillside: "DK A" }), (() => {
+  // DK A geometric triangular mural accents on south/upper facade (0 rng calls, 0 colliders).
+  const [dx, dz] = map(477, 510), zS = dz + 7.5;
+  const mW = mat("dk-a mural white", "#f4f1ea"), mS = mat("dk-a mural sage", "#7f8e68"), mT = mat("dk-a mural terracotta", "#c4623d"), mC = mat("dk-a mural charcoal", "#3b4046");
+  const tri = (pts, zOff, m) => {
+   const sh = new T.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
+   const o = new T.Mesh(new T.ShapeGeometry(sh), m);
+   o.position.set(dx, 0, zS + zOff), o.receiveShadow = !0, o.userData.gradeAnchor = [dx, dz], o.name = "DK A geometric mural", scene.add(o);
+  };
+  tri([[-6.95, 3.89], [6.95, 3.89], [6.95, 5.79], [-6.95, 5.79]], 0.23, mW);
+  tri([[-6.95, 3.89], [0.6, 3.89], [-3.6, 5.79], [-6.95, 5.79]], 0.242, mS);
+  tri([[-2.2, 3.89], [4.9, 3.89], [1.1, 5.79]], 0.252, mT);
+  tri([[2.4, 5.79], [6.95, 4.15], [6.95, 5.79]], 0.262, mC);
+  tri([[-4.4, 3.89], [-1.4, 3.89], [-2.9, 5.15]], 0.27, mW);
+  tri([[4.2, 3.89], [6.95, 3.89], [6.95, 4.72]], 0.272, mS);
+  tri([[-6.95, 4.82], [-5.3, 5.79], [-6.95, 5.79]], 0.276, mC);
+  tri([[-6.95, 0.95], [-6.08, 0.95], [-6.08, 2.84], [-6.95, 2.84]], 0.04, mT);
+  tri([[-6.95, 0.95], [-6.08, 0.95], [-6.95, 2.2]], 0.052, mS);
+  tri([[5.6, 0.95], [6.95, 0.95], [6.95, 2.84], [5.6, 2.84]], 0.04, mC);
+  tri([[5.6, 2.84], [6.95, 1.55], [6.95, 2.84]], 0.052, mW);
+ })(), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0 }), bld("DK B", 205, 487, 10, 10, 5.4);
  yield;
  for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0 });
  for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a); installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();

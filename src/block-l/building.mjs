@@ -1,4 +1,4 @@
-import { PI } from "./kit.mjs";
+import { PI, H } from "./kit.mjs";
 import { subtractEntryFloor } from "./front-pocket.mjs";
 const cream = 15723229, steel = 13158850, iron = 6908780, edge = 9276035, roofRed = 11750722, oxide = 10831677, shade = 5392707;
 function flooring(k) {
@@ -12,21 +12,36 @@ function flooring(k) {
   [-57.03, -48.8, 7.15, 20.44, "ceramic"], [-48.8, -44.13, 7.15, 11.19, "ceramic"], [-45.81, -43.2, -13.47, 7.15, "pavers"], [-43.2, -40.79, -13.47, 7.15, "ceramic", 16048336],
   [-44.13, -40.79, 7.15, 11.19, "pavers"], [-48.8, -40.79, 11.19, 20.44, "pavers"]
  ]) for (const rect of k.a.highRelief ? subtractEntryFloor(x0, x1, z0, z1) : [[x0, x1, z0, z1]])
-  horizontal(...rect, 0, tint ?? (style === "pavers" ? 16381421 : 16776694), style, style === "pavers" ? 1.99 : 2.42);
+  horizontal(...rect, 0, tint ?? (style === "pavers" ? 16381421 : 0xf4f5f1), style, style === "pavers" ? 1.99 : 2.42);
  for (const [x, z, w, d] of [
   [-48.92, 15.8, 0.22, 9.22], [-55.2, 18.87, 3.52, 0.18], [-52.16, 17.65, 6.35, 0.19], [-55.24, 7.11, 3.51, 0.17], [-46.15, 0.87, 0.18, 12.57], [-46.15, -9.99, 0.18, 6.94], [-46.03, 11.11, 5.52, 0.13]
  ])
   horizontal(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 18e-4, 14195591, "ceramic");
 }
 function pier(k, x, z, h = 3.2, size = 0.368, inside = !0) {
- const { box, contact, solid } = k; box(x, h * 0.5, z, size, h, size, cream, "coat"); const s = size + 0.041;
- box(x, 0.625, z, s, 1.25, s, inside ? 12367272 : 11644061, "column"), box(x, 0.053, z, s + 0.018, 0.106, s + 0.018, 8485748, "poly"), box(x, 1.25, z, s + 5e-3, 0.019, s + 5e-3, 14209735, "poly"), contact(x, z, size + 0.59, size + 0.6), solid(x, z, s + 0.018, s + 0.018);
+ const { box, contact, solid } = k;
+ const split = 1.62, s = size + 0.041;
+ box(x, (h + split) * 0.5, z, size, h - split, size, inside ? 0xf2efe8 : cream, "column");
+ box(x, split * 0.5, z, s, split, s, inside ? 0xa49b91 : 0x9c958d, "column");
+ box(x, 0.053, z, s + 0.018, 0.106, s + 0.018, 0x6f6963, "poly");
+ box(x, split, z, s + 6e-3, 0.022, s + 6e-3, 0xd8d3ca, "poly");
+ contact(x, z, size + 0.59, size + 0.6), solid(x, z, s + 0.018, s + 0.018);
 }
 function ceiling(k, x0, x1, z0, z1, y = 3.19) {
- const { horizontal, box } = k, nx = Math.round((x1 - x0) / 1.17), nz = Math.round((z1 - z0) / 0.59), w = (x1 - x0) / nx, d = (z1 - z0) / nz, tones = [16183775, 15131083, 14344138, 10930108, 7779247, 13559508, 15790044, 15330783];
- box((x0 + x1) / 2, y + 0.066, (z0 + z1) / 2, x1 - x0, 0.119, z1 - z0, 12171432, "paint"); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-  const x = x0 + i * w, z = z0 + j * d, hash = ((i * 167 + j * 43 + i * j * 61) % 37 + 37) % 37, col = tones[(hash + i % 3 * 2) % 8];
-  horizontal(x + 5e-3, x + w - 5e-3, z + 5e-3, z + d - 5e-3, y, col, "coat", 0.64, 0.97 + hash * 1e-3);
+ const { horizontal, box } = k, step = 0.6;
+ // Structural ceiling slab preserves overhead raycast headroom and blocks sky leaks.
+ box((x0 + x1) / 2, y + 0.066, (z0 + z1) / 2, x1 - x0, 0.119, z1 - z0, 0xc3c9cc, "paint");
+ // Crisp 600mm acoustic drop-ceiling grid (1 quad per bay instead of hundreds of tile quads).
+ horizontal(x0, x1, z0, z1, y, 0xe3e6e7, "ceramic", step * 8, 1);
+ // Scattered pale sky-blue & muted mint-green accent tiles matching Photo 2.
+ const xStart = Math.ceil(x0 / step), xEnd = Math.floor(x1 / step);
+ const zStart = Math.ceil(z0 / step), zEnd = Math.floor(z1 / step);
+ const accents = [0x8eaac4, 0xc1d5cf, 0x9db8ce, 0xcbdad5];
+ for (let i = xStart; i < xEnd; i++) for (let j = zStart; j < zEnd; j++) {
+  const hash = ((i * 167 + j * 43 + i * j * 61) % 37 + 37) % 37;
+  if (hash > 3) continue;
+  const tx = i * step, tz = j * step;
+  horizontal(tx + 0.012, tx + step - 0.012, tz + 0.012, tz + step - 0.012, y - 0.002, accents[hash], "coat", 1, 0.985);
  }
 }
 function ridge(k, x0, x1, z0, z1, y, rise, c = roofRed) {
@@ -93,6 +108,31 @@ function spine(k) {
  for (const z of [-20.67, -16.84, -12.36, -7.66, -2.32, 1.28, 4.82]) pier(k, z < -12 ? -46.51 : -45.96, z, 3.79, 0.275);
  for (const z of [-16.84, -12.36, -7.66, -3.2, 1.28, 9.29, 13.81]) pier(k, -53.41, z, 3.22, 0.343); for (const z of [-5.92, -1.14, 3.92, 9.61, 14.08, 18.72]) pier(k, -56.82, z, 3.936, 0.29, !1);
  for (const [z, w] of [[-3.53, 4.34], [1.33, 4.5], [11.84, 4.09], [16.46, 4.2]]) lattice(k, -56.81, z, w, 1.18);
+ // Photo 2 signature decorative hanging potted-plant wall across the west daylight windows.
+ // Bay 1 starts clear of the north masonry wall (z <= -4.49) and pier (-1.14); all bays stay inside pier collars.
+ const potColors = [0xf0c419, 0xd6352e, 0x5aa83c, 0xf3d13d, 0x3c8e3c, 0xc82d28];
+ for (const [z, w] of [[-2.9, 3.16], [1.33, 4.5], [11.84, 4.09], [16.4, 4.24]]) {
+  k.set("shell");
+  artFace("plantWall", -56.69, 2.09, z, w - 0.14, 1.76, H, "poster");
+  box(-56.71, 3.01, z, 0.08, 0.08, w - 0.08, 0xe8e5dc, "coat");
+  // Thin 3D instanced yellow/green/red hanging pots + green shoots in front of the daylight window bay.
+  k.set("salon");
+  const cols = Math.max(3, Math.round(w / (k.lite ? 1.0 : 0.54))), rows = k.lite ? 2 : 3;
+  for (let c = 0; c < cols; c++) {
+   const pz = z - (w - 0.44) * 0.5 + (c + 0.5) * (w - 0.44) / cols;
+   for (let r = 0; r < rows; r++) {
+    const py = 1.44 + r * (k.lite ? 0.68 : 0.46), pCol = potColors[(c * 3 + r * 5) % potColors.length];
+    k.box(-56.62, py, pz, 0.085, 0.11, 0.125, pCol, "poly");
+    k.lite || k.box(-56.6, py + 0.085, pz, 0.09, 0.065, 0.115, r % 2 ? 0x4b9338 : 0x62aa3f, "poly", c * 0.5, 0.18);
+   }
+  }
+ }
+ k.set("shell");
+ // Small wall TV & tall blue poster right beside the open entrance doorway leading to Store / Rimba corridor (Photo 2).
+ artFace("bluePoster", -47.96, 1.56, 7.648, 0.72, 1.24, PI, "poster");
+ k.box(-46.9, 2.26, 7.655, 0.86, 0.54, 0.06, 0x1b2025, "metal");
+ // Keep wallTv on the present layer so it reuses present/screen (0 extra draw) and powers off in 2126.
+ k.set("present"), artFace("wallTv", -46.9, 2.26, 7.618, 0.78, 0.46, PI, "screen"), k.set("shell");
  for (const z of [-7.86, -2.29, 2.33]) { const d = z < -6 ? 1.99 : 3.87; box(-45.975, 3.012, z, 0.176, 0.308, d, cream, "coat"); }
  for (const [x, z, d] of [[-56.78, -1.04, 10.72], [-56.78, 13.61, 10.64], [-46.064, -10.106, 19.9]]) {
   box(x, 3.44, z, 0.126, 0.437, d, 6379861, "metal"); for (let i = 0; i < 4; i++) box(x - 0.048, 3.27 + i * 0.104, z, 0.241, 0.026, d, 12431264, "metal");
@@ -110,7 +150,6 @@ function spine(k) {
  }
  for (const [x, z] of [[-58.82, -17.25], [-59.65, -13], [-58.97, -9.93]])
   box(x, 4.97, z, 0.61, 1.72, 0.52, 10988197, "metal"), box(x + 0.23, 5.83, z, 1.08, 0.37, 0.55, 12171957, "metal"), box(x + 0.72, 5.47, z, 0.31, 0.44, 0.471, 9673624, "metal");
- artFace("label", -51.64, 3.175, 4.93, 1.912, 0.352, 0, "poster");
 }
 function eastShed(k) {
  const { box, bar, panel } = k;

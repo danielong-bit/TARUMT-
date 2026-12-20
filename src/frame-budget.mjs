@@ -39,8 +39,8 @@ export function tileTerrain(T,scene,size=120){
   const x=Math.round((p.getX(a)+p.getX(b)+p.getX(c))/(size*3));
   const z=Math.round((p.getZ(a)+p.getZ(b)+p.getZ(c))/(size*3));
   const key=x+','+z;
-  if(!bins.has(key))bins.set(key,{index:[],box:new T.Box3()});
-  const chunk=bins.get(key);
+  let chunk=bins.get(key);
+  if(!chunk){chunk={index:[],box:new T.Box3()};bins.set(key,chunk);}
   chunk.index.push(a,b,c);
   for(let j=i;j<i+3;j++)chunk.box.expandByPoint(v.fromBufferAttribute(p,idx[j]));
  }
@@ -61,16 +61,21 @@ export function tileTerrain(T,scene,size=120){
 // Terrain farther than 2.65 exponential fog lengths is effectively the fog
 // colour. Test nearest point in the tile bounds, not the centre of the tile.
 export function terrainRange(scene){
- const tiles=scene.getObjectByName('V7 · terrain mesh / tiles')?.children??[];
+ const tiles=(scene.getObjectByName('V7 · terrain mesh / tiles')?.children??[]).map(tile=>{
+  const {min,max}=tile.geometry.boundingBox;
+  return {tile,minX:min.x,maxX:max.x,minZ:min.z,maxZ:max.z,on:tile.visible};
+ });
  let lastX=Infinity,lastZ=Infinity,lastRadius=-1;
  return (x,z,density)=>{
   const r=2.65/Math.max(.001,density);
   if(Math.abs(lastRadius-r)<3&&(x-lastX)**2+(z-lastZ)**2<9)return;
   lastX=x;lastZ=z;lastRadius=r;
-  for(const tile of tiles){
-   const box=tile.geometry.boundingBox;
-   const dx=Math.max(box.min.x-x,0,x-box.max.x),dz=Math.max(box.min.z-z,0,z-box.max.z);
-   tile.visible=dx*dx+dz*dz<(r+(tile.visible?12:0))**2;
+  const r2=r*r,rOn2=(r+12)*(r+12);
+  for(let i=0;i<tiles.length;i++){
+   const t=tiles[i];
+   const dx=Math.max(t.minX-x,0,x-t.maxX),dz=Math.max(t.minZ-z,0,z-t.maxZ);
+   const on=dx*dx+dz*dz<(t.on?rOn2:r2);
+   if(on!==t.on){t.on=on;t.tile.visible=on;}
   }
  };
 }
@@ -81,13 +86,13 @@ export function cacheReflection(T,mirror,readState){
  const draw=mirror.onBeforeRender;
  let stamp=-Infinity,lastBlend,lastLight,lastGeometry;
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
- mirror.onBeforeRender=function(renderer,scene,camera,...rest){
+ mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
   const {time,blend,light,force}=readState();
   if(!force&&time>=stamp&&time-stamp<.09&&Math.abs(lastBlend-blend)<.004&&
     lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position)&&
     eye.distanceToSquared(camera.position)<.000004&&Math.abs(rot.dot(camera.quaternion))>.9999999&&
     projection.equals(camera.projectionMatrix))return;
-  draw.call(this,renderer,scene,camera,...rest);
+  draw.call(this,renderer,scene,camera,geometry,material,group);
   eye.copy(camera.position);rot.copy(camera.quaternion);pos.copy(mirror.position);
   projection.copy(camera.projectionMatrix);lastGeometry=mirror.geometry;
   stamp=time;lastBlend=blend;lastLight=light;

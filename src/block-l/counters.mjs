@@ -47,14 +47,25 @@ function counters(k) {
 const iron = 6711656;
 function foyer(k) {
  const { box, piece, wall, solid, artFace, counts } = k, x0 = -48.71, x1 = -44.18, z0 = 11.025, w = x1 - x0, c = (x1 + x0) / 2;
- k.set("shell"), solid(c, 9.378, w, 3.436), box(c, 1.295, 7.748, w, 2.59, 0.15, pale, "coat"), box(x0 + 0.04, 1.339, 9.376, 0.132, 2.69, 3.354, pale, "coat"), box(x1 - 0.047, 1.339, 9.376, 0.104, 2.69, 3.354, pale, "coat"), box(x1 + 6e-3, 1.166, 9.376, 0.065, 2.26, 3.017, 15262165, "column"), box(x1 + 0.051, 0.117, 9.376, 0.065, 0.214, 3.17, 10722958, "coat"), box(x1 + 0.067, 1.843, 9.376, 0.098, 0.61, 2.39, 2700851, "metal"), artFace("label", x1 + 0.123, 1.843, 9.376, 2.32, 0.54, H, "poster"), box(x1 - 0.064, 3.59, 10.91, 0.151, 2.02, 0.189, 11051674, "metal"), box(c, 3.128, 10.83, w, 0.986, 0.104, 11382431, "rib"), box(c, 2.661, 9.376, w + 0.081, 0.153, 3.41, 13881022, "coat"), box(c, 2.594, 9.376, w, 0.145, 3.415, 13880253, "coat"), box(c, 0.047, z0, w, 0.103, 0.111, 12433577, "metal"), box(c, 2.501, z0, w + 0.074, 0.085, 0.124, 13420471, "metal"), box(c, 2.137, z0, w, 0.043, 0.067, steel, "metal");
- for (let i = 0; i <= 6; i++) {
-  const x2 = x0 + i * w / 6; if (box(x2, 1.283, z0, 0.036, 2.462, 0.082, 13225672, "metal"), i < 6) {
-   const u = x2 + w / 12;
-   piece("plane", u, 1.279, z0 + 3e-3, w / 6 - 0.014, 2.442, 1, 13890811, "glass"), artFace(i === 1 ? "welcome" : "brand", u, 1.096, z0 + 0.048, w / 6 - 0.021, 0.184, 0, "poster"), i !== 1 && box(u, 0.057, z0 + 0.01, w / 6 - 0.02, 0.115, 0.118, steel, "metal");
+ k.set("shell"), solid(c, 9.378, w, 3.436), box(c, 1.295, 7.748, w, 2.59, 0.15, pale, "coat"), box(x0 + 0.04, 1.339, 9.376, 0.132, 2.69, 3.354, pale, "coat"), box(x1 - 0.055, 0.117, 9.376, 0.08, 0.214, 3.17, 10722958, "coat"), box(x1 - 0.02, 2.34, 9.376, 0.105, 0.44, 3.35, 0x244d45, "metal"), box(x1 + 0.036, 2.16, 9.376, 0.02, 0.035, 3.35, 0xe8ece8, "metal"), box(x1 - 0.064, 3.59, 10.91, 0.151, 2.02, 0.189, 11051674, "metal"), box(c, 3.128, 10.83, w, 0.986, 0.104, 11382431, "rib"), box(c, 2.661, 9.376, w + 0.081, 0.153, 3.41, 13881022, "coat"), box(c, 2.594, 9.376, w, 0.145, 3.415, 13880253, "coat"), box(c, 0.047, z0, w, 0.103, 0.111, 12433577, "metal"), box(c, 2.501, z0, w + 0.074, 0.085, 0.124, 13420471, "metal"), box(c, 2.137, z0, w, 0.043, 0.067, steel, "metal");
+ // Photo 1 Store east glazed wall facing zebra crossing/canopy with red/orange/white circular sticker decals.
+ for (let i = 0; i <= 3; i++) {
+  const zz = 7.75 + i * 3.275 / 3;
+  box(x1 - 0.02, 1.15, zz, 0.046, 2.02, 0.055, 13225672, "metal");
+  if (i < 3) {
+   const zm = zz + 3.275 / 6, pw = 3.275 / 3 - 0.064, sh = pw / 1.878;
+   piece("plane", x1 - 0.015, 1.16, zm, pw, 1.88, 1, 13890811, "glass", H);
+   artFace("storeStickers", x1 - 0.004, 0.5, zm, pw, sh, H, "poster");
   }
  }
- artFace("store", x0 + 1.06, 2.319, z0 + 0.044, 1.817, 0.281, 0, "poster"), artFace("bin", x0 + 0.381, 0.521, z0 + 0.052, 0.722, 0.905, 0, "poster");
+ for (let i = 0; i <= 6; i++) {
+  const x2 = x0 + i * w / 6; if (box(x2, 1.283, z0, 0.036, 2.462, 0.082, 13225672, "metal"), i < 6) {
+   const u = x2 + w / 12, pw = w / 6 - 0.044, sh = pw / 1.878;
+   piece("plane", u, 1.279, z0 + 3e-3, pw, 2.442, 1, 13890811, "glass"), artFace(i === 1 ? "welcome" : "brand", u, 1.16, z0 + 0.022, pw, 0.16, 0, "poster");
+   i !== 1 && (i !== 0 && artFace("storeStickers", u, 0.39, z0 + 0.022, pw, sh, 0, "poster"), box(u, 0.057, z0 + 0.01, pw, 0.115, 0.118, steel, "metal"));
+  }
+ }
+ artFace("miniMart", x0 + 1.06, 2.319, z0 + 0.052, 1.817, 0.31, 0, "poster"), artFace("bin", x0 + w / 12, 0.535, z0 + 0.022, w / 6 - 0.047, 0.82, 0, "poster");
  for (const h of [0.813, 1.347]) box(x0 + 0.879, h, z0 + 0.093, 0.021, 0.141, 0.053, steel, "metal");
  box(x0 + 0.879, 1.069, z0 + 0.139, 0.021, 0.685, 0.031, 12760461, "metal"), box(c, 2.598, z0 + 7e-3, w + 0.16, 0.151, 0.21, 12369078, "metal"), k.set("salon");
  for (const [s, z3] of [8.158, 9.146, 10.14].entries()) {
@@ -72,11 +83,40 @@ function foyer(k) {
   const x2 = x0 + 0.61 + i * 0.981;
   piece("drum", x2, 2.507, z3, 0.178, 0.062, 0.178, 8747366, "metal"), k.set("present"), piece("drum", x2, 2.468, z3, 0.153, 0.033, 0.153, 16768938, "lamp"), k.set("salon");
  }
- const coffee = frame(k, -48.82, 12.805, H);
- coffee.solid(0, -0.055, 3.39, 0.845), coffee.box(0, 1.246, -0.4, 3.66, 2.492, 0.141, 12434613, "coat"), coffee.box(0.075, 0.397, 0.044, 2.367, 0.811, 0.571, pale, "column"), coffee.box(0.075, 0.843, 0.099, 2.447, 0.071, 0.588, 3486e3, "poly"), coffee.box(1.675, 1.234, -0.017, 0.184, 2.467, 0.778, pale, "coat"), coffee.box(0.636, 2.103, -0.038, 1.823, 0.67, 0.65, 15525595, "coat"), coffee.box(-1.226, 1.171, 0.093, 0.835, 2.331, 0.531, 13221042, "coat"), coffee.sign("drinks", -1.222, 1.173, 0.372, 0.757, 1.935, "poster"), coffee.box(-0.224, 2.182, 0.276, 1.624, 0.349, 0.129, 1517099), coffee.box(0, 2.511, -0.039, 3.57, 0.131, 0.856, cream, "coat"), coffee.box(0.079, 1.117, 7e-3, 0.597, 0.411, 0.315, 2434852, "metal"), coffee.box(0.101, 1.274, 0.189, 0.471, 0.065, 0.058, 10793896, "metal");
- for (const u of [-0.519, 0.584, 0.97])
-  coffee.shape("drum", u, 1.014, 0.162, 0.162, 0.242, 0.162, 2565669, "poly"), coffee.shape("drum", u, 1.194, 0.162, 0.16, 0.119, 0.16, 7493958, "poly");
- k.set("present"), coffee.sign("coffee", -0.224, 2.186, 0.349, 1.533, 0.274, "screen"), k.set("shell"); const z2 = 16.818, low = 2.585, hi = 4.77, fHeight = hi - low, fCenter = (hi + low) * 0.5;
+ // Convenience Store / Mini Mart west glazed extension (replaces removed Cotti Coffee, keeps corridor collider intact).
+ const mart = frame(k, -48.82, 12.805, H);
+ mart.solid(0, -0.055, 3.39, 0.845);
+ mart.box(0, 1.246, -0.4, 3.66, 2.492, 0.141, 0xf2f3ee, "coat");
+ mart.box(0, 0.06, 0.08, 3.57, 0.12, 0.62, 10722958, "coat");
+ mart.box(0, 2.511, -0.039, 3.57, 0.131, 0.856, cream, "coat");
+ mart.box(0, 2.18, 0.29, 3.36, 0.46, 0.12, 0x0e7e6b, "metal");
+ mart.sign("miniMart", 0, 2.18, 0.36, 1.88, 0.36, "poster");
+ for (let i = 0; i <= 3; i++) {
+  const u = -1.65 + i * 1.1;
+  mart.box(u, 1.02, 0.34, 0.048, 1.88, 0.05, 13225672, "metal");
+  if (i < 3) {
+   const um = u + 0.55, pw = 1.04, sh = pw / 1.878;
+   mart.shape("plane", um, 1.02, 0.33, pw, 1.84, 1, 13890811, "glass");
+   mart.sign("storeStickers", um, 0.44, 0.348, pw, sh, "poster");
+  }
+ }
+ // Bright Mini Mart shelving + chilled beverage column visible through the upper glass.
+ k.set("salon");
+ mart.box(1.38, 1.38, -0.22, 0.56, 1.02, 0.24, 0xe8f1f5, "metal");
+ k.set("present"), mart.box(1.38, 1.38, -0.09, 0.48, 0.9, 0.02, 0xeffaff, "lamp"), k.set("salon");
+ for (let r = 0; r < 3; r++) {
+  const sy = 0.92 + r * 0.34;
+  mart.box(-0.22, sy, -0.06, 2.66, 0.042, 0.34, 14997692, "metal");
+  k.set("present");
+  for (let j = 0; j < 7; j++) {
+   const ju = -1.35 + j * 0.37, col = snacks[(r * 3 + j) % snacks.length], bh = 0.14 + (j % 3) * 0.045;
+   mart.box(ju, sy + 0.022 + bh * 0.5, -0.04, 0.17, bh, 0.12, col, "poly");
+   counts.shopItems++;
+  }
+  k.set("salon");
+ }
+ k.set("present"), mart.box(0, 1.9, 0.05, 3.0, 0.032, 0.08, 0xfffef4, "lamp"), k.set("shell");
+ const z2 = 16.818, low = 2.585, hi = 4.77, fHeight = hi - low, fCenter = (hi + low) * 0.5;
  box(c, fCenter, z0 - 0.033, w + 0.118, fHeight + 0.117, 0.161, black, "metal"), box(c, 5.097, z0 - 0.065, w + 0.171, 0.658, 0.095, 10132634, "rib"), box(x0 - 0.087, fCenter, (z0 + z2) / 2, 0.167, fHeight + 0.118, z2 - z0 + 0.101, black, "metal"), box(x0 - 0.116, 5.184, (z0 + z2) / 2, 0.186, 0.744, z2 - z0 + 0.12, 11053733, "rib");
  for (let i = 0; i < 6; i++) {
   const v = (i + 0.5) * w / 6;
@@ -96,8 +136,7 @@ function foyer(k) {
  }
  fissure([c + 0.46, fCenter - 0.04], 1.25, (x2, y) => [x2, y, z0 + 0.075]), fissure([(z0 + z2) / 2 - 0.48, fCenter + 0.055], 0.88, (z3, y) => [x0 + 0.022, y, z3]), k.set("detail"), piece("drum", -48.391, 0.483, 11.259, 0.165, 0.57, 0.165, 11350822, "poly"), piece("cone", -48.391, 0.774, 11.259, 0.161, 0.067, 0.161, 12466470, "poly"), box(-48.391, 0.867, 11.259, 0.161, 0.065, 0.078, 4800050, "metal"), box(-48.395, 0.534, 11.342, 0.098, 0.167, 7e-3, 14997436), solid(-48.391, 11.271, 0.16, 0.16), box(-48.621, 0.166, 11.58, 0.41, 0.298, 0.38, 11102524, "clay"), solid(-48.621, 11.58, 0.41, 0.38);
  const x = -48.04, z = 15.147; for (const s of [-1, 1]) piece("box", x, 0.313, z + s * 0.084, 0.34, 0.631, 0.031, 14660390, "poly", 0, -0.246 * s);
- artFace("safe", x, 0.351, z + 0.147, 0.245, 0.357, 0, "poster"), box(x, 0.634, z, 0.346, 0.061, 0.065, 15844645, "poly"), solid(x, z, 0.34, 0.335), k.set("present");
- for (let i = 0; i < 6; i++) piece("cone", -48.542, 0.975 + 0.034 * i, 12.694, 0.084, 0.132, 0.084, 15655894, "poly", 0, PI);
+ artFace("safe", x, 0.351, z + 0.147, 0.245, 0.357, 0, "poster"), box(x, 0.634, z, 0.346, 0.061, 0.065, 15844645, "poly"), solid(x, z, 0.34, 0.335);
 }
 const cream = 14933451;
 export { counters, foyer };

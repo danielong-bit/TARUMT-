@@ -33,7 +33,7 @@ function installYumRimbaApproach(T, a, grade = campusProfile) {
  const slots = a.lite ? 30 : 50; for (let j = 0; j < slots; j++) box(dx, low + 7e-3, z - 0.988 + (j + 0.5) * 1.976 / slots, 0.148, 4e-3, 0.88 / slots, 9606280);
  const sx = foot + span * 3.5, sy = roof(3) - 0.456; box(sx, sy, z, 0.078, 0.368, 1.832, cream); for (const side of [-1, 1]) {
   box(sx, sy + 0.218, z + side * 0.64, 0.032, 0.076, 0.031, shadow);
-  const board = a.sign?.( side > 0 ? "RIMBA / BLOCK C" : "YUM YUM", sx + side * 0.043, sy, z, 1.784, 0.328, { yaw: side * Math.PI / 2, background: "#364b43", color: "#f9f3db" } );
+  const board = a.sign?.( side > 0 ? "RIMBA" : "YUM YUM", sx + side * 0.043, sy, z, 1.784, 0.328, { yaw: side * Math.PI / 2, background: "#364b43", color: "#f9f3db", aspect: 1.784 / 0.328 } );
   board?.isMesh && (board.name = "Block L / west rain walk / wayfinding");
  }
  box(-67.937, low + 0.632, z, 0.034, 0.397, 0.523, olive); for (const sign of [-1, 1]) rod([-67.917, low + 0.632, z - 0.092], [-67.917, low + 0.632 + 0.124 * sign, z + 0.054], 0.047, cream);

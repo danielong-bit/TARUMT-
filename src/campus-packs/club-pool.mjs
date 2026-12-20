@@ -42,22 +42,22 @@ function installClubPool(T, a, { map, lite = a.lite ?? !1 } = {}) {
    }
    for (let j = 0; j < lanes; j++) {
     const px = x - w / 2 + (j + 0.5) * w / lanes, pz = z - d / 2 - 0.202;
-    hard(px, 0.112, pz, 0.487, 0.069, 0.358, lead), hard(px, 0.274, pz, 0.28, 0.322, 0.25, leg), hard(px, 0.449, pz, 0.547, 0.086, 0.478, cream, 0, 0.063), hard(px, 0.496, pz, 0.489, 0.02, 0.413, blue, 0, 0.063), lite || rod([px - 0.173, 0.29, pz + 0.185], [px + 0.173, 0.29, pz + 0.185], 0.035, steel);
+    hard(px, 0.112, pz, 0.487, 0.076, 0.358, lead), hard(px, 0.274, pz, 0.28, 0.322, 0.25, leg), hard(px, 0.449, pz, 0.547, 0.086, 0.478, cream, 0, 0.063), hard(px, 0.496, pz, 0.489, 0.02, 0.413, blue, 0, 0.063), lite || rod([px - 0.173, 0.29, pz + 0.185], [px + 0.173, 0.29, pz + 0.185], 0.035, steel);
    }
    expose(x, z - d / 2 - 0.181, w - 0.692, 0.537); for (const side of [-1, 1]) {
     const cx = x + side * w / 2, cz = z + side * 5.91; for (const f of [-1, 1]) {
-     const zz = cz + f * 0.224, points = [[cx + side * 0.409, 0.078, zz], [cx + side * 0.409, 0.734, zz], [cx + side * 0.357, 0.857, zz], [cx + side * 0.218, 0.921, zz], [cx + side * 0.015, 0.921, zz], [cx - side * 0.128, 0.839, zz], [cx - side * 0.158, 0.682, zz], [cx - side * 0.158, 0.091, zz]];
+     const zz = cz + f * 0.224, points = [[cx + side * 0.409, 0.078, zz], [cx + side * 0.409, 0.734, zz], [cx + side * 0.357, 0.857, zz], [cx + side * 0.218, 0.921, zz], [cx + side * 0.015, 0.921, zz], [cx - side * 0.128, 0.839, zz], [cx - side * 0.158, 0.682, zz], [cx - side * 0.158, -0.48, zz]];
      for (let j = 1; j < points.length; j++) rod(points[j - 1], points[j], 0.044, steel); hard(cx + side * 0.409, 0.091, zz, 0.123, 0.034, 0.123, steel);
     }
-    rod([cx - side * 0.158, 0.202, cz - 0.224], [cx - side * 0.158, 0.202, cz + 0.224], 0.047), expose(cx + side * 0.208, cz, 0.501, 0.524);
+    for (const ry of [0.202, -0.008, -0.218, -0.428]) rod([cx - side * 0.158, ry, cz - 0.224], [cx - side * 0.158, ry, cz + 0.224], 0.047); expose(cx + side * 0.208, cz, 0.501, 0.524);
    }
   }
  }
  drawPoolCanopy({ hard, rod, expose, lite }); const sx = 11.61; for (const z of [-2.39, 2.39]) {
-  hard(sx + 0.62, 0.456, z, 0.507, 0.112, 3.39, cream); for (const side of [-1, 1]) hard(sx + 0.62, 0.257, z + side * 1.115, 0.36, 0.37, 0.212, leg);
+  hard(sx + 0.62, 0.456, z, 0.507, 0.112, 3.39, cream); for (const side of [-1, 1]) hard(sx + 0.62, 0.257, z + side * 1.115, 0.36, 0.37, 0.212, leg), hard(sx + 0.835, 0.6075, z + side * 1.115, 0.088, 0.475, 0.11, leg);
   for (let i = 0; i < 2; i++) hard(sx + 0.846, 0.673 + 0.121 * i, z, 0.085, 0.102, 3.27, cream); expose(sx + 0.62, z, 0.537, 3.398);
  }
- const ring = [sx - 1.546, 1.326, 0.035]; for (let i = 0; i < 20; i++) {
+ const ring = [sx - 1.546, 1.326, 0.035]; hard(sx - 1.52, 1.586, ring[2], 0.2, 0.038, 0.04, "#35675d"), hard(sx - 1.609, 1.622, ring[2], 0.022, 0.096, 0.036, steel); for (let i = 0; i < 20; i++) {
   const arc = (n) => [ring[0], ring[1] + 0.326 * Math.cos(n * tau / 20), ring[2] + 0.326 * Math.sin(n * tau / 20)]; rod(arc(i), arc(i + 1), 0.108, i % 5 === 0 ? cream : "#d4552c");
  }
  expose(ring[0], ring[2], 0.124, 0.771); for (let i = 0; i < 2; i++) {

@@ -2,39 +2,64 @@ import { sides, tau } from "./bay-kit.mjs";
 import { ceilingLamp, ceilingFan, chair, grove, vine, fallen, notices } from "./fixtures.mjs";
 const floor = 0.112, aisleSlab = Object.freeze({ w: 14.974, d: 24.971 });
 function redBricksFloorSupport([x, z]) { return { id: "red-bricks-dining", x, z, ...aisleSlab, y: floor, gradeAnchor: [x, z], priority: 12 }; }
-const ivory = "#eeeae0", white = "#fffdf7", conduit = "#c7c9bc", steel = "#a7b4b7", brick = "#ebe0d7", iron = "#424345", timber = "#8c6347", cabinets = "#615d52", charcoal = "#242425", band = ["#f3bdc4", "#ef9eaf", "#f4bbb4", "#f4dab5", "#f7e2a2", "#ddecbe", "#bee0c7", "#c9e4df", "#b7d6e5"], aprons = ["#e7b92b", "#457aa0", "#e78756", "#8db04c"], seatBlue = "#255991", seatGold = "#efb22c";
+const ivory = "#f5f3ee", white = "#fffdf9", conduit = "#d2d4cb", steel = "#b4bec0", brick = "#eee3da", iron = "#3b3d40", timber = "#8c6347", cabinets = "#6c675c", charcoal = "#26282c", band = ["#f9c6c2", "#fbd6be", "#fbedb3", "#f4f2c2", "#d8efd1", "#cdebe4", "#f5f4f8", "#c8e3f6", "#a8d2ee"], aprons = ["#68c926", "#f57c20", "#4bb8e8"], seatWhite = "#f4f3ef", seatBrown = "#352c28";
 function signMark(g) {
- g.save(), g.translate(92, 0), g.fillStyle = "#20242a", g.font = "900 50px Arial", g.fillText("THE", 0, 38, 107), g.fillText("RED", 0, 82, 107), g.translate(221, 58), g.font = "900 90px Arial", g.lineWidth = 6, g.strokeStyle = "#362824", g.strokeText("BRICKS", 0, -1, 310), g.lineWidth = 2.3, g.strokeStyle = "#f3dec5", g.strokeText("BRICKS", 0, -1, 310), g.fillStyle = "#ac1828", g.fillText("BRICKS", 0, -1, 310), g.font = "italic bold 31px Georgia,serif", g.fillStyle = "#222222", g.fillText("cafeteria", 102, 50, 160), g.restore();
+ g.save();
+ g.fillStyle = "#faf7f0", g.fillRect(0, 0, 512, 128);
+ g.fillStyle = "#c81e2b", g.fillRect(0, 0, 512, 7), g.fillRect(0, 121, 512, 7);
+ g.textAlign = "center", g.textBaseline = "middle";
+ g.fillStyle = "#20242a", g.font = "900 44px Arial", g.fillText("THE", 92, 42, 108), g.fillText("RED", 92, 87, 108);
+ g.font = "900 78px Arial", g.lineWidth = 5, g.strokeStyle = "#2e201c", g.strokeText("BRICKS", 308, 53, 286);
+ g.lineWidth = 2, g.strokeStyle = "#f5e4cd", g.strokeText("BRICKS", 308, 53, 286);
+ g.fillStyle = "#c81e2b", g.fillText("BRICKS", 308, 53, 286);
+ g.font = "italic bold 30px Georgia,serif", g.fillStyle = "#222428", g.fillText("cafeteria", 308, 99, 175);
+ g.restore();
+}
+function burpMark(g) {
+ g.save();
+ g.fillStyle = "#d62828", g.fillRect(0, 0, 512, 128);
+ g.fillStyle = "#fff4e0", g.font = "700 20px Arial", g.textAlign = "left", g.fillText("MEDAN SELERA", 18, 22, 160);
+ g.textAlign = "center", g.textBaseline = "middle";
+ g.fillStyle = "#161618", g.font = "900 74px Arial", g.fillText("BURP", 276, 56, 260);
+ g.fillStyle = "#fffbe6";
+ for (const bx of [175, 212, 250, 290, 326, 364]) g.beginPath(), g.arc(bx, 56, 3.2, 0, tau), g.fill();
+ g.fillStyle = "#f9f1d8", g.font = "700 18px Arial", g.fillText("FOOD SATISFACTION", 276, 104, 240);
+ g.restore();
 }
 function ceiling(k) {
- const { box, plane } = k; box(0, 3.813, 0, 15.715, 0.236, 25.631, "#c6c3b6", "stone"), box(0, 4.027, 0, 15.582, 0.178, 25.616, "#965143", "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#c5c8c2");
+ const { box, plane } = k; box(0, 3.813, 0, 15.715, 0.236, 25.631, "#d8d6ce", "stone"), box(0, 4.027, 0, 15.582, 0.178, 25.616, "#965143", "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#eeece6");
  for (let i = 0; i < 16; i++) {
   const x = (i - 7.5) * 0.902, c = band[Math.min(8, Math.max(0, Math.floor((i - 3) * 0.775)))];
-  for (let j = 0; j < 26; j++) { const z = (j - 12.5) * 0.938; plane("D", x, 3.634, z, 0.895, 0.93, j % 2 === 0 ? "#f3efe7" : c); }
+  for (let j = 0; j < 26; j++) { const z = (j - 12.5) * 0.938; plane("D", x, 3.634, z, 0.888, 0.924, j % 2 === 0 ? "#f8f6f0" : c); }
  }
  for (const x of [-5.75, -2.47, 2.446, 5.9]) for (let j = 0; j < 6; j++) ceilingLamp(k, x, 3.571, -9.353 + j * 3.74, 1.042, 0.594);
  for (const x of [-0.52, 3.922]) for (const z of [-9.11, -4.926, 0, 4.926, 9.11]) ceilingFan(k, x, 3.63, z, 0.6);
 }
 function structure(k) {
- const { box, solid, plane, sign, block, contact } = k; box(0, 0.049, 0, 15, 0.122, 25, "#b7aea0", "stone"), plane("U", 0, floor, 0, aisleSlab.w, aisleSlab.d, "#eee9de", "tile");
+ const { box, solid, plane, sign, block, contact } = k; box(0, 0.049, 0, 15, 0.122, 25, "#c2b9aa", "stone"), plane("U", 0, floor, 0, aisleSlab.w, aisleSlab.d, "#f5f2ea", "tile");
  for (const z of [-11.53, -7.28, -2.886, 2.886, 7.28, 11.53]) {
-  plane("U", 0, floor + 2e-3, z, 14.836, 0.151, "#7d7973", "tile"); for (const x of [0.862, 7.175])
-   solid(x, 1.863, z, 0.322, 3.54, 0.325, white, "stone"), box(x, 0.176, z, 0.384, 0.172, 0.388, "#aeaa9a", "stone"), contact(x, z, 0.925, 1.015, floor + 6e-3);
+  plane("U", 0, floor + 2e-3, z, 14.836, 0.22, "#4f5358", "tile"); for (const x of [0.862, 7.175])
+   solid(x, 1.863, z, 0.322, 3.54, 0.325, white, "stone"), box(x, 0.176, z, 0.384, 0.172, 0.388, "#bab5a6", "stone"), contact(x, z, 0.925, 1.015, floor + 6e-3);
   Math.abs(z) > 11 && box(-0.032, 3.383, z, 14.954, 0.566, 0.382, white, "stone");
  }
- for (let j = -18; j <= 18; j++) plane("U", -1.661, floor + 5e-3, j * 0.602, 3.6, 0.061, "#aaa198"); for (const x of [-3.53, 0.212]) plane("U", x, floor + 6e-3, 0, 0.061, 23.121, "#a79e94");
+ for (const x of [-3.53, 0.212, 6.95]) plane("U", x, floor + 5e-3, 0, 0.19, 23.25, "#4d5257", "tile");
+ for (const [tx, tz] of [[-2.4, -9.2], [-1.2, -5.6], [-2.0, -1.6], [-1.0, 2.4], [-2.6, 5.8], [-0.8, 9.4], [1.8, -6.2], [3.6, -2.2], [4.4, 3.8], [2.4, 7.6], [5.2, -9.6]])
+  plane("U", tx, floor + 4e-3, tz, 0.88, 0.88, "#d8d8d3", "tile");
  for (const s of sides) { box(-0.27, 3.238, s * 12.378, 9.35, 0.885, 0.426, ivory, "stone"); for (const x of [-3.75, 0.862, 4.168]) box(x, 3.483, s * 11.91, 0.228, 0.409, 0.961, ivory, "stone"); }
- sign("N", -0.22, 3.24, -12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#bd2536", null, signMark), sign("S", -0.22, 3.24, 12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#bd2536", null, signMark), sign("E", 7.537, 3.312, 0, 3.008, 0.623, "THE RED BRICKS cafeteria", "#bd2536", null, signMark);
+ sign("N", -0.22, 3.24, -12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("S", -0.22, 3.24, 12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("E", 7.537, 3.312, 0, 3.008, 0.623, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark);
  for (const z of [-12.426, 12.426])
-  box(-0.012, 3.864, z, 15.368, 0.478, 0.144, brick, "brick"), box(-0.012, 4.126, z, 15.42, 0.07, 0.213, "#e2dacf");
+  box(-0.012, 3.864, z, 15.368, 0.478, 0.144, brick, "brick"), box(-0.012, 4.126, z, 15.42, 0.07, 0.213, "#e8e0d6");
  for (const s of sides)
-  box(s * 7.365, 3.375, 0, 0.315, 0.773, 24.862, white, "stone"), box(s * 7.39, 3.878, 0, 0.263, 0.393, 25.018, brick, "brick"), box(s * 7.428, 4.136, 0, 0.377, 0.113, 25.19, "#bdb5ae");
- box(0.864, 3.58, 0, 0.314, 0.258, 23.272, ivory), solid(-7.27, 1.791, 0, 0.359, 3.54, 24.93, brick, "brick"); for (const s of sides) {
+  box(s * 7.365, 3.375, 0, 0.315, 0.773, 24.862, white, "stone"), box(s * 7.39, 3.878, 0, 0.263, 0.393, 25.018, brick, "brick"), box(s * 7.428, 4.136, 0, 0.377, 0.113, 25.19, "#c4bcb5");
+ box(0.864, 3.58, 0, 0.314, 0.258, 23.272, ivory), k.beam([7.02, 3.34, -11.55], [7.02, 3.34, 11.55], 0.065, "#c82328", "metal"), solid(-7.27, 1.791, 0, 0.359, 3.54, 24.93, brick, "brick"); for (const s of sides) {
   const z = s * 12.28;
-  solid(-5.555, 1.82, z, 3.8, 3.5, 0.31, brick, "brick"), notices(k, s > 0 ? "S" : "N", -5.53, 1.754, z + s * 0.164, 2.551, 1.309, "BLOCK G"), box(-5.53, 2.568, z + s * 0.246, 2.698, 0.081, 0.345, "#d9cfbe");
+  solid(-5.555, 1.82, z, 3.8, 3.5, 0.31, brick, "brick"), notices(k, s > 0 ? "S" : "N", -5.53, 1.754, z + s * 0.164, 2.551, 1.309, ""), box(-5.53, 2.568, z + s * 0.246, 2.698, 0.081, 0.345, "#dfd5c5");
  }
  for (const z of [-7.28, 7.28])
   k.ring(0.851, 0.472, z + 0.364, 0.091, 0.612, "#ba3938", "paint", 10), k.ring(0.851, 0.859, z + 0.364, 0.074, 0.147, "#6b4c3a", "paint", 7, 0.042), box(0.851, 0.948, z + 0.364, 0.17, 0.041, 0.056, charcoal), block(0.851, z + 0.353, 0.213, 0.206);
+ for (const [bx, bz, c] of [[6.2, 8.3, "#d62828"], [6.2, 8.92, "#1e6db8"], [6.2, 9.54, "#2e8c40"], [6.2, 10.16, "#d62828"], [6.2, 10.78, "#2e8c40"]])
+  box(bx, floor + 0.44, bz, 0.46, 0.88, 0.48, c, "paint"), box(bx, floor + 0.9, bz, 0.5, 0.08, 0.52, "#24282c", "metal"), block(bx, bz, 0.48, 0.5);
+ box(6.92, 2.55, 2.886, 0.34, 0.64, 0.42, "#1c1f24", "metal"), box(6.74, 2.55, 2.886, 0.02, 0.5, 0.3, "#31363d", "metal");
  for (const z of [-11.53, 7.28]) {
   const v = z === -11.53 ? -0.168 : 0.168; plane(v < 0 ? "N" : "S", 0.862, 2.091, z + v, 0.241, 0.31, "#f0ecc8"), plane(v < 0 ? "N" : "S", 0.862, 2.207, z + v * 1.02, 0.193, 0.042, "#944238");
  }
@@ -43,9 +68,9 @@ function lightbox(k, x, z, line) {
  k.box(x, 2.846, z, 0.148, 0.524, 4.42, "#ede9dc"), k.sign("E", x + 0.081, 2.819, z, line === "MIXED RICE" ? 2.48 : 3.595, 0.365, line, "#342829", null, "heading");
 }
 function roller(k, x, z, w) {
- k.box(x, 1.721, z, 0.109, 2.95, w, "#786e64", "metal"); for (let i = 0; i < 27; i++)
-  k.plane("E", x + 0.06, 0.327 + i * 0.099, z, w - 0.114, 0.021, "#bab7ac"), k.plane("E", x + 0.061, 0.299 + i * 0.099, z, w - 0.114, 9e-3, "#584e45");
- k.box(x + 0.106, 0.263, z, 0.142, 0.17, w - 0.07, "#71675f"), k.box(x + 0.103, 0.635, z, 0.05, 0.062, 0.38, "#c0b3a8");
+ k.box(x, 1.721, z, 0.109, 2.95, w, "#aeb3b5", "metal"); for (let i = 0; i < 27; i++)
+  k.plane("E", x + 0.06, 0.327 + i * 0.099, z, w - 0.114, 0.021, "#dde1e4"), k.plane("E", x + 0.061, 0.299 + i * 0.099, z, w - 0.114, 9e-3, "#7a8085");
+ k.box(x + 0.106, 0.263, z, 0.142, 0.17, w - 0.07, "#93989c"), k.box(x + 0.103, 0.635, z, 0.05, 0.062, 0.38, "#cfd3d6");
 }
 function serving(k, z, line, closed = !1) {
  const { box, plane, beam } = k;
@@ -72,13 +97,15 @@ function serving(k, z, line, closed = !1) {
 function bakery(k) {
  const { box, plane, sign, ring } = k, z = -8.365; box(-4.25, 1.654, z, 0.846, 3.112, 5.84, "#684127", "wood"), box(-3.807, 1.387, z + 0.67, 0.131, 2.356, 4.231, "#927451", "wood");
  for (const s of sides) box(-3.647, 1.546, z + 0.67 + 2.057 * s, 0.346, 2.847, 0.072, "#775234", "wood"); for (let i = 0; i < 4; i++) {
-  const y = 0.536 + i * 0.426; box(-3.583, y, z + 0.67, 0.422, 0.068, 4.042, "#e7bf8b", "wood"), box(-3.616, y + 0.355, z + 0.67, 0.12, 0.024, 4.022, "#ffda8a", "glow", "present");
+  const y = 0.536 + i * 0.426; box(-3.583, y, z + 0.67, 0.422, 0.068, 4.042, "#e8c493", "wood"), box(-3.616, y + 0.355, z + 0.67, 0.12, 0.024, 4.022, "#ffefc4", "glow", "present");
   for (let j = 0; j < 7; j++) {
-   if ((j * 2 + i) % 4 === 2) continue; const zz = z - 0.933 + j * 0.532; ring(-3.577, y + 0.095, zz, 0.127, 0.103, i === 3 ? "#c47833" : "#dda459", "paint", 7, 0.086, "present");
+   if ((j * 2 + i) % 4 === 2) continue; const zz = z - 0.933 + j * 0.532;
+   box(-3.55, y + 0.052, zz, 0.28, 0.018, 0.34, "#8e9396", "metal", "present");
+   ring(-3.577, y + 0.115, zz, 0.118, 0.096, ["#d48c3e", "#c2712c", "#ecc17a", "#a6622b"][(i + j) % 4], "paint", 8, 0.088, "present");
   }
  }
  for (let i = 0; i < 4; i++)
-  plane("E", -3.731, 0.734 + i * 0.426, z + 0.67, 3.969, 0.341, "#ffd693", "glow", "present"), box(-3.367, 0.577 + i * 0.426, z + 0.67, 0.024, 0.037, 4.006, "#ac7d40", "metal");
+  plane("E", -3.731, 0.734 + i * 0.426, z + 0.67, 3.969, 0.341, "#f3ead8", "tile", "present"), box(-3.367, 0.577 + i * 0.426, z + 0.67, 0.024, 0.037, 4.006, "#ac7d40", "metal");
  plane("E", -3.357, 1.516, z + 0.67, 4.048, 2.468, "#b9d1d5", "glass"); for (let i = -1; i <= 1; i++) box(-3.361, 1.514, z + 0.658 + i * 1.323, 0.027, 2.471, 0.022, steel);
  box(-3.65, 0.335, z + 0.673, 0.733, 0.414, 4.165, timber, "wood"), box(-3.65, 2.883, z + 0.673, 0.74, 0.329, 4.264, timber, "wood"), box(-3.49, 1.675, z - 2.086, 0.403, 3.12, 1.228, "#dac7b5", "wood"), sign("E", -3.281, 2.27, z - 2.086, 1.027, 0.956, "88 \u9762\u5305\u5C4B", "#e6f4ff", "#343c43", (g) => {
   g.save(), g.scale(1, 0.25), g.font = "bold 227px Arial", g.fillText("88", 256, 147), g.lineWidth = 13, g.lineJoin = "round", g.strokeStyle = "#e6f4ff";
@@ -86,20 +113,23 @@ function bakery(k) {
   pen(x, [[0, 0], [101, 0]]), pen(x, [[45, 0], [36, 23]]), pen(x, [[6, 106], [6, 23], [96, 23], [96, 106], [6, 106]]); for (const a of [31, 71]) pen(x, [[a, 25], [a, 106]]);
   for (const b of [49, 77]) pen(x, [[31, b], [71, b]]);
   x = 194, pen(x, [[22, -6], [16, 10], [0, 33]]), pen(x, [[14, 12], [91, 12], [91, 75], [74, 85]]), pen(x, [[17, 34], [64, 34], [64, 60], [19, 60]]), pen(x, [[19, 34], [19, 98], [31, 105], [95, 105], [103, 87]]), x = 352, pen(x, [[0, 108], [10, 82], [14, 1], [99, 1], [99, 22], [13, 22]]), pen(x, [[25, 37], [103, 37]]), pen(x, [[48, 38], [28, 61], [91, 57]]), pen(x, [[77, 42], [101, 67]]), pen(x, [[65, 61], [65, 107]]), pen(x, [[30, 81], [96, 81]]), pen(x, [[13, 107], [109, 107]]), g.restore();
- }), plane("E", -3.276, 1.277, z - 2.086, 0.511, 0.704, "#dfd1a2"); for (let i = 0; i < 4; i++) plane("E", -3.268, 1.423 - 0.081 * i, z - 2.084, 0.409, 0.012, "#7c5441");
+ }), sign("E", -3.274, 1.32, z - 2.086, 0.96, 0.26, "FRESH BUNS", "#6b3f20", "#f4ecd8", "heading");
 }
 function market(k) {
  const { box, block } = k; block(-5.19, 0.036, 3.81, 23.047); for (const z of [-11.4, -5.213, -0.543, 4.089, 8.715, 11.631])
-  box(-5.427, 1.658, z, 3.56, 3.147, 0.17, white, "tile"), box(-3.643, 1.611, z, 0.287, 3.032, 0.229, white, "stone");
- box(-3.82, 3.325, 0.034, 0.462, 0.561, 23.145, white, "stone"), bakery(k), serving(k, -2.885, "MASAKAN MALAYSIA", !0), serving(k, 1.765, "MIXED RICE"), roller(k, -3.721, 6.394, 4.451), roller(k, -3.721, 10.17, 2.651), box(-5.075, 1.877, 8.017, 2.41, 3.07, 7.186, cabinets), notices(k, "E", -3.646, 1.765, 9.997, 1.292, 0.755, "BLOCK G");
+  box(-5.427, 1.658, z, 3.56, 3.147, 0.17, white, "tile"), box(-3.643, 1.611, z, 0.287, 3.032, 0.229, z === 8.715 ? "#d62828" : white, "stone");
+ for (let p = 0; p < 4; p++) k.plane("E", -3.492, 1.1 + p * 0.44, 8.715, 0.2, 0.28, ["#f6c945", "#e95d47", "#4ba3c7", "#7ab648"][p], "paint");
+ box(-3.82, 3.325, 0.034, 0.462, 0.561, 23.145, white, "stone"), box(-3.66, 3.0, 8.05, 0.26, 0.62, 7.26, "#d62828", "paint"), k.sign("E", -3.522, 3.0, 6.45, 2.55, 0.56, "BURP FOOD SATISFACTION", "#161618", "#d62828", burpMark), bakery(k), serving(k, -2.885, "MASAKAN MALAYSIA", !0), serving(k, 1.765, "MIXED RICE"), roller(k, -3.721, 6.394, 4.451), roller(k, -3.721, 10.17, 2.651), box(-5.075, 1.877, 8.017, 2.41, 3.07, 7.186, cabinets), notices(k, "E", -3.646, 1.765, 9.997, 1.292, 0.755, "");
+ box(-3.55, 2.56, 10.65, 0.22, 0.28, 0.88, "#f4f4f0", "metal"), box(-3.6, 2.41, 10.2, 0.055, 0.048, 1.25, "#e2e2dc", "metal");
 }
 function seating(k) {
  const { box, contact, block } = k; for (let row = 0; row < 2; row++) for (const s of sides) {
   const x = 2.226 + row * 3.197, start = 1.762; for (let j = 0; j < 4; j++) {
-   const z = s * (start + 0.978 + j * 2.018), c = aprons[(j + (s > 0 ? 1 : 0) + row * 2) % 4]; box(x, 0.875, z, 0.835, 0.073, 2.008, c), box(x, 0.817, z, 0.759, 0.06, 1.956, "#4b4c45");
+   const z = s * (start + 0.978 + j * 2.018), c = aprons[(j + row + (s > 0 ? 1 : 0)) % 3]; box(x, 0.875, z, 0.835, 0.073, 2.008, c), box(x, 0.817, z, 0.759, 0.06, 1.956, "#4b4c45");
+   box(x, 0.935, z, 0.055, 0.048, 0.14, "#f5f1e6", "paint");
    for (const u of sides) for (const v of sides) box(x + u * 0.326, 0.462, z + v * 0.874, 0.042, 0.703, 0.046, iron); for (const u of sides) box(x + u * 0.327, 0.326, z, 0.036, 0.039, 1.755, iron);
    block(x, z, 2.21, 2.013), contact(x, z, 3.406, 2.681, floor + 6e-3); for (let i = 0; i < 3; i++) for (const side of sides) {
-    const dz = z + (i - 1) * 0.633, move = 0.048 + 0.105 * k.rand(), hue = (i + 3 * j + row * 7 + (side === 1 ? 1 : 4)) % 6 === 0 ? seatGold : seatBlue;
+    const dz = z + (i - 1) * 0.633, move = 0.048 + 0.105 * k.rand(), hue = (i + 3 * j + row * 7 + (side === 1 ? 1 : 4)) % 3 === 0 ? seatBrown : seatWhite;
     chair(k, x + side * (0.673 + move), floor, dz, (side === 1 ? Math.PI : 0) + (k.rand() - 0.5) * 0.151, "stack", hue);
    }
   }

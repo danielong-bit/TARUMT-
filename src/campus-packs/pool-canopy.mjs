@@ -22,9 +22,10 @@ function drawPoolCanopy({ hard, rod, expose, lite = !1 }) {
   }
  }); for (const sign of [-1, 1]) {
   const x = sign * H;
-  hard(x, eave - 0.075, mid, 0.135, 0.189, L + 0.081, pale), hard(x, eave - 0.213, mid, 0.097, 0.103, L + 0.013, shadow), hard(sign * footX, eave - 0.499, mid, 0.177, 0.134, L - 0.444, dark);
+  hard(x, eave - 0.075, mid, 0.135, 0.189, L + 0.081, pale), hard(x, eave - 0.213, mid, 0.097, 0.103, L + 0.013, shadow), hard(x + sign * 0.115, eave - 0.11, mid, 0.11, 0.11, L + 0.081, shadow), hard(sign * footX, eave - 0.499, mid, 0.177, 0.134, L - 0.444, dark);
+  for (let k = 1; k < frames.length; k++) hard(sign * footX, eave - 0.586, (frames[k - 1] + frames[k]) * 0.5, 0.074, 0.04, 1.18, "#eef3f5");
  }
- const { westX, westFeet } = POOL_CANOPY, a = westX - 0.215, b = -footX - 0.044, c = -8.64, d = 0.074, w = b - a, depth = d - c; hard((a + b) * 0.5, 2.755, (c + d) * 0.5, w, 0.108, depth, "#e3e6de");
+ const { westX, westFeet } = POOL_CANOPY, a = westX - 0.215, b = -footX - 0.044, c = -8.64, d = 0.074, w = b - a, depth = d - c, lz0 = frames[0] - 0.09, lz1 = westFeet.at(-1) + 0.09; hard((a + b) * 0.5, 2.755, (c + d) * 0.5, w, 0.108, depth, "#e3e6de"), hard(-6.12, 2.556, (lz0 + lz1) * 0.5, 0.14, 0.152, lz1 - lz0, shadow);
  for (const x of [a + 0.05, b - 0.05]) hard(x, 2.653, (c + d) * 0.5, 0.105, 0.153, depth + 0.014, shadow); for (const z of westFeet)
   hard(westX, 1.359, z, 0.153, 2.574, 0.153, blue), hard(westX, 0.198, z, base, 0.248, base, dark), hard((a + b) * 0.5, 2.556, z, w - 0.061, 0.152, 0.118, steel), expose(westX, z, base, base);
  for (let j = 0; j <= 8; j++) hard((a + b) * 0.5, 2.824, c + 0.044 + j * (depth - 0.088) / 8, w + 8e-3, 0.038, 0.082, j % 2 ? pale : "#afc0c1"); const sx = 11.61; for (const side of [-1, 1]) {

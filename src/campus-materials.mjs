@@ -22,6 +22,9 @@ function swatchSample(name, u, v, fallback = 128) {
 }
 function mesh(T, name, p) { const m = new T.MeshStandardMaterial(p); return m.name = name, m; }
 const concreteMaps = /* @__PURE__ */ new WeakMap();
+function greyRgba(T, w, h, src) {
+ return rgba(T, w, h, (d) => { for (let i = 0; i < src.length; i++) { const v = src[i]; write(d, i * 4, v, v, v); } }, !1);
+}
 function fairConcrete(T, { column = !1, wet = !1 } = {}) {
  if (!concreteMaps.has(T)) {
   const H = new Uint8Array(131072), R = new Uint8Array(256 * 512), map = rgba(T, 256, 512, (d) => {
@@ -29,7 +32,7 @@ function fairConcrete(T, { column = !1, wet = !1 } = {}) {
     const u = x / 256, v = y / 512, i = y * 256 + x, grain = hash(x, y, 35) - 0.5, broad = n(u * 6, v * 6, 51, 6) - 0.5, speck = n(u * 52, v * 52, 279, 52) - 0.5, section = y % 128 / 128, seam = Math.min(section, 1 - section) < 9e-3, streak = Math.max(0, n(u * 42, v * 6, 772, 42) - 0.54) * Math.max(0, Math.sin(v * Math.PI * 10 + u * 5)) * 0.52, pin = hash(x, y, 9) > 0.994, scan = swatchSample("concrete", u, v, 155) - 155, paint = 179 + broad * 16 + speck * 5 + grain * 8 + scan * 0.5 - streak * 61 - (pin ? 16 : 0) - (seam ? 10 : 0);
     write(d, i * 4, paint + 4, paint + 2, paint - 3), H[i] = 133 + grain * 24 + speck * 12 + scan * 0.34 - (pin ? 50 : 0) - (seam ? 32 : 0), R[i] = 214 + grain * 19 + broad * 23;
    }
-  }), heights = rgba(T, 256, 512, (d) => H.forEach((v, i) => write(d, i * 4, v, v, v)), !1), roughness = rgba(T, 256, 512, (d) => R.forEach((v, i) => write(d, i * 4, v, v, v)), !1);
+  }), heights = greyRgba(T, 256, 512, H), roughness = greyRgba(T, 256, 512, R);
   concreteMaps.set(T, { map, heights, roughness });
  }
  const pack = concreteMaps.get(T), repeats = column ? [2, 2] : [1, 1], use = (t) => { const v = t.clone(); return v.repeat.set(...repeats), v.needsUpdate = !0, v; };
@@ -44,7 +47,7 @@ function runningBrick(T, { x = 1, y = 1 } = {}) {
    const u = i / 512, v = j / 512, k = j * 512 + i, { col, row, s, t } = masonryCell(u, v), grit = hash(i, j, 852) - 0.5, grains = n(u * 65, v * 65, 544, 65) - 0.5, tint = hash((col % 9 + 9) % 9, (row % 28 + 28) % 28, 71) - 0.5, irregular = 5e-3 * Math.sin((t * 7 + u * 12) * 6.283) + 5e-3 * grains, a = Math.min(s + irregular, 1 - s, t + irregular, 1 - t), joint = a < 0.057, arris = Math.min(1, Math.max(0, (a - 0.057) * 31)), orient = tint < 0 ? 1 - s : s, detail = swatchSample("clay", orient, t, 126) - 126, scale = tint * 31 + grains * 14 + grit * 9 + detail * 0.24;
    joint ? write(d, k * 4, 147 + grit * 20, 125 + grit * 20, 108 + grit * 17) : write(d, k * 4, 168 + scale + arris * 9, 112 + scale * 0.77 + arris * 6, 88 + scale * 0.7 + arris * 5), heights[k] = joint ? 66 + grit * 35 : 111 + arris * 58 + grains * 12 + grit * 14 + detail * 0.16, rough[k] = joint ? 229 : 203 + Math.round(tint * 24);
   }
- }), bump = rgba(T, 512, 512, (d) => heights.forEach((v, i) => write(d, i * 4, v, v, v)), !1), roughnessMap = rgba(T, 512, 512, (d) => rough.forEach((v, i) => write(d, i * 4, v, v, v)), !1);
+ }), bump = greyRgba(T, 512, 512, heights), roughnessMap = greyRgba(T, 512, 512, rough);
  for (const m of [map, bump, roughnessMap]) m.repeat.set(x, y);
  return mesh(T, "Fired clay / recessed mortar", { map, bumpMap: bump, roughnessMap, roughness: 1, bumpScale: 0.034, side: T.DoubleSide });
 }

@@ -12,7 +12,8 @@ function installRoadsAndPublicStop(T, a, context) {
  return result;
 }
 import { installClubPool } from "./club-pool.mjs";
-const packs = [installRimba, installBlockB, installArrivalBlocks, installCpusCourt, installClubPool, installCampusInfill, installRoadsAndPublicStop];
+import { installStudentHostel } from "./hostel.mjs";
+const packs = [installRimba, installBlockB, installArrivalBlocks, installCpusCourt, installClubPool, installCampusInfill, installStudentHostel, installRoadsAndPublicStop];
 function applyCampusPacks(...args){return buildNow(applyCampusPacksStages(...args));}
 export function* applyCampusPacksStages(T, a, context) {
  const zones = [], seen = /* @__PURE__ */ new Set(); for (const install of packs) {

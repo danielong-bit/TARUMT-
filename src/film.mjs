@@ -9,15 +9,17 @@ function cameraFilm(T, renderer, camera, { lite } = {}) {
   colorTex: { value: rt.texture }, prev: { value: null }, dt: { value: 0 }, fresh: { value: 1 }
   }, fragmentShader: `
 varying vec2 vUv;uniform sampler2D colorTex,prev;uniform float dt,fresh;
+vec3 sane(vec3 c){return vec3((c.r>0.&&c.r<65000.)?min(c.r,16.):0.,(c.g>0.&&c.g<65000.)?min(c.g,16.):0.,(c.b>0.&&c.b<65000.)?min(c.b,16.):0.);}
 void main(){
  float accum=0.; float den=0.;
  for(int y=0;y<5;y++)for(int x=0;x<7;x++){
   vec2 uv=vec2(.077+float(x)*.141,.092+float(y)*.194);
-  float g=dot(texture2D(colorTex,uv).rgb,vec3(.2126,.7152,.0722));
+  float g=dot(sane(texture2D(colorTex,uv).rgb),vec3(.2126,.7152,.0722));
   float w=1.-.69*min(1.,length((uv-.5)*1.35));
   accum+=log(max(.045,min(g,2.2)))*w;den+=w;
  }
- float dest=clamp(.30/exp(accum/den),.77,1.29), prior=texture2D(prev,vec2(.5)).x;
+ float dest=clamp(.30/exp(accum/den),.77,1.29), rawPrior=texture2D(prev,vec2(.5)).x;
+ float prior=(rawPrior>=.77&&rawPrior<=1.29)?rawPrior:1.;
  float f=mix(1.-exp(-min(dt,.08)*1.86),1.,fresh);
  gl_FragColor=vec4(mix(prior,dest,f),0.,0.,1.);
 }` }), composite = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
@@ -27,9 +29,12 @@ void main(){
   }, fragmentShader: `
 varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex;uniform vec2 size,zRange;uniform float blend,power,evening,gradeStrength,gradeWarmth,gradeNight,gradeShafts,gradeClarity;uniform vec3 sunUV;
 float depth(vec2 uv){float n=zRange.x,f=zRange.y;float z=texture2D(dep,uv).r;return n*f/max(.00001,f-z*(f-n));}
+bool ok1(float v){return v>=0.&&v<65000.;}
+bool ok3(vec3 c){return ok1(c.r)&&ok1(c.g)&&ok1(c.b);}
+vec3 sane(vec3 c){return vec3((c.r>0.&&c.r<65000.)?min(c.r,16.):0.,(c.g>0.&&c.g<65000.)?min(c.g,16.):0.,(c.b>0.&&c.b<65000.)?min(c.b,16.):0.);}
 vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
 vec3 hot(vec2 p){
- vec3 c=texture2D(colorTex,clamp(p,vec2(.001),vec2(.999))).rgb;
+ vec3 c=sane(texture2D(colorTex,clamp(p,vec2(.001),vec2(.999))).rgb);
  float luma=dot(c,vec3(.2126,.7152,.0722));
  float peak=max(c.r,max(c.g,c.b));
  float energy=max(luma,peak*.80);
@@ -38,7 +43,18 @@ vec3 hot(vec2 p){
 void main(){
  vec2 lens=vUv-.5;
  vec2 uv=clamp(.5+lens*(1.0+.016*dot(lens,lens)),vec2(.0002),vec2(.9998)),px=1./size;
- vec3 color=texture2D(colorTex,uv).rgb;
+ vec3 raw=texture2D(colorTex,uv).rgb;
+ vec3 color;
+ if(ok3(raw)){
+  color=min(raw,vec3(16.));
+ }else{
+  vec3 acc=vec3(0.);float wt=0.;
+  vec3 n0=texture2D(colorTex,clamp(uv+vec2(px.x,0.),vec2(.0002),vec2(.9998))).rgb;if(ok3(n0)){acc+=min(n0,vec3(16.));wt+=1.;}
+  vec3 n1=texture2D(colorTex,clamp(uv-vec2(px.x,0.),vec2(.0002),vec2(.9998))).rgb;if(ok3(n1)){acc+=min(n1,vec3(16.));wt+=1.;}
+  vec3 n2=texture2D(colorTex,clamp(uv+vec2(0.,px.y),vec2(.0002),vec2(.9998))).rgb;if(ok3(n2)){acc+=min(n2,vec3(16.));wt+=1.;}
+  vec3 n3=texture2D(colorTex,clamp(uv-vec2(0.,px.y),vec2(.0002),vec2(.9998))).rgb;if(ok3(n3)){acc+=min(n3,vec3(16.));wt+=1.;}
+  color=wt>0.?acc/wt:vec3(0.);
+ }
  float z=depth(uv),ao=0.;
  // Opposite-sided samples reject a constant depth slope, to retain planar paving.
  float rad=clamp(58./max(2.,z),1.4,13.0)*max(1.,size.y/1100.);
@@ -62,7 +78,7 @@ void main(){
   +(hot(uv+r2*.707)+hot(uv-r2*.707)+hot(uv+vec2(r2.x,-r2.y)*.707)+hot(uv+vec2(-r2.x,r2.y)*.707))*.85;
  vec3 wide=hot(uv+vec2(r3.x,0.))+hot(uv-vec2(r3.x,0.))+hot(uv+vec2(0.,r3.y))+hot(uv-vec2(0.,r3.y))
   +(hot(uv+r3*.707)+hot(uv-r3*.707)+hot(uv+vec2(r3.x,-r3.y)*.707)+hot(uv+vec2(-r3.x,r3.y)*.707))*.85;
- vec3 bloom=inner*.026+mid*.018+wide*.011;
+ vec3 bloom=sane(inner*.026+mid*.018+wide*.011);
  color+=bloom*(1.0+.65*gradeNight)*power;
  float gs=max(gradeStrength,evening);
  if(gs>.001){
@@ -87,16 +103,17 @@ void main(){
      for(int i=0;i<12;i++){
        vec2 probe=uv+delta*((float(i)+.5)/12.);
        float openSky=smoothstep(150.,420.,depth(probe));
-       rays+=openSky*min(1.,texture2D(colorTex,probe).r*.7);
+       rays+=openSky*min(1.,sane(texture2D(colorTex,probe).rgb).r*.7);
      }
      color+=vec3(1.,.57,.30)*rays*.012*sw*sunUV.z*exp(-3.6*length(delta))*smoothstep(1.,8.,z);
    }
  }
- float exposure=texture2D(meterTex,vec2(.5)).x;
+ float rawExp=texture2D(meterTex,vec2(.5)).x;
+ float exposure=(rawExp>=.77&&rawExp<=1.29)?rawExp:1.;
  color*=exposure*mix(1.,.99,blend);
  color=mix(color,color*vec3(1.046,1.009,.937),.20+.31*blend);
  color*=1.-.10*pow(min(1.,length((uv-.5)*vec2(1.16,1.37))),1.85);
- gl_FragColor=vec4(aces(max(color,0.)),1.);
+ gl_FragColor=vec4(aces(sane(color)),1.);
  #include <colorspace_fragment>
 }` }), sz = new T.Vector2();
  function resize() { renderer.getDrawingBufferSize(sz), (rt.width !== sz.x || rt.height !== sz.y) && (rt.setSize(sz.x, sz.y), composite.uniforms.size.value.copy(sz)); }

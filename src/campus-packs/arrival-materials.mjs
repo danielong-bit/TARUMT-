@@ -47,8 +47,8 @@ function glazing(material) {
 const labels = {
  cafeBoard: [1714, 361, 328, 68, "FM Cafe", 16777215, "cafeBoard"],
  kkb: [0, 0, 1240, 72, "BANGUNAN TAN SRI KHAW KAI BOH", 1528201], kkbZh: [0, 74, 720, 90, "\u4E39\u65AF\u91CC\u8A31\u555F\u8B28\u6A13", 1593732],
- kkbRoof: [0, 166, 1550, 80, "KOLEJ UNIVERSITI TUNKU ABDUL RAHMAN", 5148081], ttss: [0, 250, 1480, 85, "BANGUNAN TUN TAN SIEW SIN", 2182512],
- tower: [1560, 0, 150, 584, "\u62C9\u66FC\u5B78\u9662", 1462918, "column"], age: [1250, 0, 292, 80, "1969 \xB7 2013", 12244715], motto: [0, 340, 700, 219, "BEYOND", 16777199, "motto"],
+ kkbRoof: [0, 166, 1550, 80, "UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN", 5148081, "kkbRoof"], ttss: [0, 250, 1480, 85, "BANGUNAN TUN TAN SIEW SIN", 2182512],
+ tower: [1560, 0, 150, 584, "\u62C9\u66FC\u7406\u5DE5\u5927\u5B78", 1462918, "column"], age: [1250, 0, 292, 80, "EST. 1969", 12244715], motto: [0, 340, 700, 219, "BEYOND", 16777199, "motto"],
  cyber: [0, 565, 1600, 86, "BANGUNAN TUN DR LING LIONG SIK", 1532312], ttssDoor: [0, 658, 940, 115, "BANGUNAN TUN TAN SIEW SIN", 2240311, "title"], fm: [1604, 590, 430, 430, "fm", 3613977, "coin"],
  menu: [1245, 656, 350, 356, "NASI LEMAK", 16377801, "menu"], plaque: [0, 795, 870, 191, "BEYOND EDUCATION", 16248540, "mural"], gate: [730, 350, 680, 132, "CYBER CENTRE", 14872565],
  crest: [1712, 0, 299, 348, "", 16777215, "crest"]
@@ -62,23 +62,25 @@ function labelAtlas(T, lite) {
   }, disk = (u, v, r, col) => {
    g.fillStyle = col, g.beginPath(), g.arc(u, v, r, 0, Math.PI * 2), g.fill();
   }; if (role === "crest")
-   g.beginPath(), g.moveTo(22, 24), g.lineTo(w - 22, 24), g.lineTo(w - 25, h * 0.5), g.bezierCurveTo(w - 34, h * 0.81, w * 0.67, h * 0.9, w * 0.5, h - 18), g.bezierCurveTo(w * 0.25, h * 0.875, 30, h * 0.8, 22, h * 0.43), g.closePath(), g.fillStyle = "#1f4d69", g.fill(), g.lineWidth = 11, g.strokeStyle = "#dec385", g.stroke(), g.clip(), g.fillStyle = "#963c38", g.fillRect(12, 12, w - 24, 77), g.fillStyle = "#fff5db", type("1969", w / 2, 61, 39, 154), disk(w / 2, 175, 61, "#dfc586"), disk(w / 2, 175, 39, "#245573"), g.fillStyle = "#f9eed1", type("T", w / 2, 184, 90, 90, "Georgia,serif");
-  else if (role === "column")
-   [...txt].forEach((v, i) => type(v, w / 2, h * (i + 0.52) / 4, h * 0.208, w * 0.87, family));
+   g.beginPath(), g.moveTo(22, 24), g.lineTo(w - 22, 24), g.lineTo(w - 25, h * 0.5), g.bezierCurveTo(w - 34, h * 0.81, w * 0.67, h * 0.9, w * 0.5, h - 18), g.bezierCurveTo(w * 0.25, h * 0.875, 30, h * 0.8, 22, h * 0.43), g.closePath(), g.fillStyle = "#f8f6ee", g.fill(), g.lineWidth = 11, g.strokeStyle = "#1d4f7a", g.stroke(), g.clip(), g.fillStyle = "#af1b2f", g.fillRect(12, 12, w - 24, 77), g.fillStyle = "#fff5db", type("1969", w / 2, 58, 39, 154), g.fillStyle = "#dfc586", g.fillRect(12, 89, w - 24, 8), g.fillStyle = "#af1b2f", type("TAR", w / 2, 154, 74, 180), g.fillStyle = "#217296", type("UMT", w / 2, 230, 68, 150);
+  else if (role === "column") {
+   const chars = [...txt], count = chars.length, pix = Math.min(h * 0.208, h * 0.82 / count);
+   chars.forEach((v, i) => type(v, w / 2, h * (i + 0.52) / count, pix, Math.min(w * 0.87, pix), family));
+  }
   else if (role === "han")
    type(txt, w / 2, h * 0.55, h * 0.865, h * 0.9, '"Noto Serif CJK TC",' + family);
   else if (role === "title")
-   g.fillStyle = "#af1b2f", type("TAR", w * 0.455, h * 0.265, 60, 152), g.fillStyle = "#217296", type("UMT", w * 0.57, h * 0.265, 60, 152), g.fillStyle = "#273136", type(txt, w / 2, h * 0.781, 42, w - 40);
+   g.fillStyle = "#af1b2f", type("TAR", w * 0.42, h * 0.265, 60, 152), g.fillStyle = "#217296", type("UMT", w * 0.595, h * 0.265, 60, 152), g.fillStyle = "#273136", type(txt, w / 2, h * 0.781, 42, w - 40);
   else if (role === "coin") {
    disk(w / 2, h / 2, 209, "#442f23"), disk(w / 2, h / 2, 203, "#faeecb"), disk(w / 2, h / 2, 196, "#77583e"), disk(w / 2, h / 2, 191, "#f5e7c7"), g.fillStyle = "#3d291d", type("fm", w * 0.435, h * 0.37, 182, 198, "Georgia,serif", "italic 400"), type("cafe", w * 0.647, h * 0.539, 74, 142, "Georgia,serif", "italic 500"), g.strokeStyle = "#4c3021", g.lineWidth = 4;
    for (let i = -1; i <= 1; i++) { const px = w / 2 + 23 * i; g.strokeRect(px - 11, 273 + 14 * Math.abs(i), 22, 43 - 14 * Math.abs(i)); }
-   type("FORT MARGHERITTA", w / 2, h * 0.817, 19, 217);
+   type("FORT MARGHERITA", w / 2, h * 0.817, 19, 217);
   } else if (role === "menu" || role === "cafeBoard") {
    const wide = role === "cafeBoard";
    g.fillStyle = wide ? "#33241d" : "#f4ebd4";
    g.fillRect(0,0,w,h);
    g.fillStyle = wide ? "#ffdda5" : "#563628";
-   type("Fort Margheritta Cafe",w/2,wide?25:38,wide?26:30,w-24,"Georgia,serif","italic 600");
+   type("Fort Margherita Cafe",w/2,wide?25:38,wide?26:30,w-24,"Georgia,serif","italic 600");
    if(wide) type("COFFEE    /    RICE    /    PASTA",w/2,53,12,240);
    else for(const [i,name] of ["COFFEE","PASTA","NASI LEMAK","DESSERTS"].entries()){
     const y=64+i*71;
@@ -92,7 +94,9 @@ function labelAtlas(T, lite) {
   else if (role === "mural") {
    g.fillStyle = "#193042", g.fillRect(0, 0, w, h), g.fillStyle = "#c6d6d1", type(txt, w / 2, h * 0.29, 65, w * 0.78); for (let i = 0; i < 27; i++)
     g.fillStyle = ["#7c5746", "#946543", "#446376", "#305167"][i % 4], g.fillRect(20 + 30.9 * i, 95 + 30 * Math.sin(i * 0.82), 28, 130);
-  } else
+  } else if (role === "kkbRoof")
+   g.shadowColor = "rgba(15,30,39,.45)", g.shadowOffsetY = 2, g.shadowBlur = 2, type(txt, w / 2, h * 0.545, 52, w - 29);
+  else
    g.shadowColor = "rgba(15,30,39,.45)", g.shadowOffsetY = 2, g.shadowBlur = 2, txt === "\u4E39\u65AF\u91CC\u8A31\u555F\u8B28\u6A13" ? [...txt].forEach((ch, i) => type(ch, (i + 0.5) * w / 7, h * 0.56, h * 0.8, w * 0.12, family)) : type(txt, w / 2, h * 0.545, h * 1.015, w - 29);
   g.restore();
  }

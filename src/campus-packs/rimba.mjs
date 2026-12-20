@@ -21,7 +21,7 @@ function finishPalette(T, lite) {
  }), wood = texture("grooved timber", (u, v, r) => 210 + 15 * r + 19 * Math.sin(PI * (v * 34 + Math.cos(u * 5 + v * 2) * 0.94)) + 11 * Math.cos(v * 116 + Math.sin(u * 17)) - 58 * (v < 0.015 || v > 0.985)), turf = texture("short artificial lawn", (u, v, r) => 166 + r * 75 + 16 * Math.sin((v + u) * PI * 88) + 8 * Math.cos(u * 37 - v * 33));
  return {
   wall: make("paint and structural members", { map: cast }), tile: make("main floor", { map: porcelain, roughness: 0.61 }), timber: make("warm seat boards", { map: wood }),
-  grass: make("tier facing", { map: turf, roughness: 0.98 }), skylight: make("opal roof inserts", { color: 15070970, emissive: 10333863, emissiveIntensity: 0.44, roughness: 0.53 }),
+  grass: make("tier facing", { map: turf, roughness: 0.98 }), skylight: make("opal roof inserts", { color: 15792893, emissive: 11982546, emissiveIntensity: 0.48, roughness: 0.5 }),
   lamp: make("present battens", { emissive: 16764535, emissiveIntensity: 2.08, roughness: 0.53 }), leaf: make("fictional sprouting vines", { roughness: 0.95 })
  };
 }
@@ -45,7 +45,7 @@ function ring(k) {
    if (near(h - TAU / 56, inner, outer) && threshold(a), near(h + TAU / 56, inner, outer) && threshold(b), j === 0 && k.surface("timber", [p(a, inner, 0.114), p(b, inner, 0.114), p(b, inner, 0.493), p(a, inner, 0.493)], 7491644), j === 2) {
     k.surface("timber", [p(a, outer, 0.119), p(b, outer, 0.119), p(b, outer, 0.486), p(a, outer, 0.486)], col, [0, 0, 1, 1], [0.32, 0.52, 0.82, 0.79]);
     for (const [y, t, c] of [[0.125, 0.067, DARK], [0.463, 0.047, 7356457]])
-     k.surface("wall", [p(a, outer + 7e-3, y), p(b, outer + 7e-3, y), p(b, outer + 7e-3, y + t), p(a, outer + 7e-3, y + t)], c);
+     k.surface("wall", [p(a, outer + 0.012, y), p(b, outer + 0.012, y), p(b, outer + 0.012, y + t), p(a, outer + 0.012, y + t)], c);
    }
   }
  }
@@ -75,7 +75,7 @@ function bank(k) {
    id: "rimba-sill-" + (x < R ? "west" : "east"), x, z: a + 0.2, w: stairWidth, d: 0.4, y: FL, priority: 4
   });
  }
- const cap = [14604749, 7695713, 11763798, 6379599, 13285780, 11635810, 11907229]; for (const [start, end, stair] of spans) {
+ const cap = [14470322, 11050894, 12815967, 10261122, 13942422, 12556136, 13221546]; for (const [start, end, stair] of spans) {
   const l2 = end - start - 5e-3, x = (end + start) / 2, count = stair ? rows * 2 : rows, depth = stair ? d / 2 : d; for (let i = 0; i < count; i++) {
    const z = a - i * depth, y = FL + (i + 1) * (stair ? h / 2 : h), c = stair ? 10855067 : cap[i];
    if (k.box(x, (FL + y - 0.043) / 2, z - depth / 2, l2, y - FL - 0.043, depth - 3e-3, stair ? 8948097 : 5268280), k.box(x, y - 0.027, z - depth / 2 + 0.014, l2, 0.055, depth + 0.03, c), stair) {
@@ -83,9 +83,9 @@ function bank(k) {
      id: "rimba-" + (x < R ? "west" : "east") + "-" + (i + 1), x, z: z - depth / 2, w: stairWidth, d: depth, y: y + lift, stair: !0, priority: 6
     }), k.box(x, y + 2e-3, z - 0.017, l2 - 0.055, 7e-3, 0.034, 15590076), k.box(x, y - 0.06, z + 0.012, l2, 0.093, 8e-3, 7895923); continue;
    }
-   k.face("grass", x, y - 0.166, z + 3e-3, l2, h - 0.053, 7578177, 0, [0, 0, Math.ceil(l2 / 0.47), 1], [0.62, 0.61, 1, 0.99]), k.box(x, y - 0.059, z + 0.034, l2, 0.029, 0.025, 4672566);
+   k.face("grass", x, y - 0.166, z + 6e-3, l2, h - 0.053, 6992706, 0, [0, 0, Math.ceil(l2 / 0.47), 1], [0.78, 0.77, 1, 0.99]), k.box(x, y - 0.059, z + 0.034, l2, 0.029, 0.025, 4672566);
    const divisions = Math.max(1, Math.floor(l2)); for (let j = 0; j < divisions; j++) {
-    const offset = (j + 0.5) * l2 / divisions; k.top(start + offset, z - 0.217, l2 / divisions - 8e-3, 0.441, c, y + 4e-3, i % 2 ? "tile" : "timber", [0, 0, 2, 1]);
+    const offset = (j + 0.5) * l2 / divisions; k.top(start + offset, z - 0.217, l2 / divisions - 8e-3, 0.441, c, y + 6e-3, i % 2 ? "tile" : "timber", [0, 0, 2, 1]);
    }
    for (let slot = start + 0.78; slot + 0.075 < end; slot += 2.51)
     k.box(slot, y - 0.178, z + 0.016, 0.149, 0.126, 0.021, 4674116), k.box(slot, y - 0.178, z + 0.029, 0.119, 0.103, 7e-3, 14473417);
@@ -122,7 +122,7 @@ function roof(k) {
  const mastZ = bankRear + 0.156; box(R + 0.21, rise(R + 0.21) - 0.17, (mastZ + 4.462) / 2, 0.174, 0.145, mastZ - 4.462 + 0.1, STEEL);
  const supports = [[W + 0.244, [4.462, 14.731, 17.314]], [R + 0.21, [mastZ, 16.356]], [E - 0.101, [4.462, 7.154, 10.615, 14.125, 17.314]]]; for (const [x, zs] of supports)
   for (const z of zs) {
-   const height = rise(x) - 0.101;
+   const height = rise(x) - 0.06;
    if (box(x, height / 2 + 0.013, z, 0.15, height, 0.157, STEEL), box(x, 0.221, z, 0.3, 0.274, 0.3, 8354928), box(x, 0.388, z, 0.277, 0.062, 0.28, ANTHRACITE), box(x, height - 0.114, z, 0.251, 0.154, 0.271, ANTHRACITE), k.block(x, z, 0.306, 0.306, "Rimba \xB7 roof mast"), !k.lite) for (const dx of [-1, 1]) for (const dz of [-1, 1]) box(x + dx * 0.109, 0.43, z + dz * 0.108, 0.034, 0.037, 0.033, 10264470);
    const zz = z > 12 ? -1 : 1; beam([x, height - 0.918, z], [x, height - 0.121, z + 0.82 * zz], 0.082, STEEL, "box");
   }
@@ -139,7 +139,7 @@ function roof(k) {
   [-113.686, 15.477, 2.463, 1.466], [-109.762, 5.464, 2.224, 2.444], [-109.371, 10.177, 1.316, 1.845], [-109.738, 14.01, 1.896, 1.766]
  ])
   batten([x, z], [x + dx, z]), batten([x + dx, z], [x + dx, z + dz]), z > 11.51 && batten([x + dx, z], [x + dx, z - 0.74]);
- for (const x of [W + 0.119, E - 0.178]) { box(x, 2.25, 4.451, 0.085, 4.36, 0.085, 8752521); for (const y of [0.453, 1.649, 3.37]) box(x, y, 4.451, 0.109, 0.069, 0.103, 10857124); }
+ for (const x of [W + 0.119, E - 0.178]) { const pipeH = rise(x) - 0.11; box(x, 0.07 + pipeH / 2, 4.451, 0.085, pipeH, 0.085, 8752521); for (const y of [0.453, 1.649, 3.37]) box(x, y, 4.451, 0.109, 0.069, 0.103, 10857124); }
 }
 function aging(k) {
  k.inLayer("after", () => {
@@ -160,6 +160,14 @@ function aging(k) {
 }
 function installRimba(T, a, { lite = a.lite ?? !1 } = {}) {
  const parents = [...new Set([a.scene, a.present, a.after].filter(Boolean))], start = parents.map((p) => p.children.length), k = arrivalKit(T, { ...a, lite }, finishPalette(T, lite), "rimba", [0, 0], 0, 26197124);
+ // Hang double-sided TAR UMT banner from the central east roof truss (z=10.615, clear >= 3.47m above floor).
+ // The loop below lifts every newly added child (including a.sign meshes on a.scene) by RIMBA_TILE.lift once.
+ const bx = (R + E) / 2, bz = 10.615, bw = 3.0, bh = 0.78, by = 3.86;
+ for (const dx of [-1.15, 1.15]) {
+  const px = bx + dx, chord = rise(px) - 0.29, topY = by + bh / 2;
+  k.box(px, (chord + topY) / 2, bz, 0.032, chord - topY, 0.032, STEEL);
+ }
+ a.sign?.("TAR UMT", bx, by, bz, bw, bh, { background: "#1b3556", color: "#f6f2e8", aspect: bw / bh, yaw: 0 });
  floor(k), ring(k), bank(k), roof(k), aging(k); const site = k.finish(), cx = (W + E) / 2, cz = (N + S) / 2;
  for (let i = 0; i < parents.length; i++) for (const o of parents[i].children.slice(start[i]))
   if (a.highRelief && (o.position.y += RIMBA_TILE.lift), !!o.isLOD) { o.position.set(cx, o.position.y, cz); for (const child of o.children) child.position.set(-cx, 0, -cz); }

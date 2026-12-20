@@ -1,9 +1,9 @@
 const RAD = 180 / Math.PI, ARRIVAL_RADIUS = 3, GUIDE_MINI = { l: -302, r: 127, n: -137, s: 131 }, region = (x) => x >= 133 ? "east" : "west", guidingStops = [
- ["Gate 1", "Gate 1", "Main entrance"], ["Bayu Walk", "TAR UMT Arena", "Arena colonnade"], ["Yum Yum", "Yum Yum \xB7 Block L", "Block L cafeteria"],
- ["Library", "Library", "i CHILL \xB7 Sunnydae \xB7 Level G"], ["DTAR", "DTAR \xB7 Block T", "Main Hall"], ["Red Bricks", "Red Bricks \xB7 Block G", "Block G"],
- ["Gate 3", "Gate 3 \xB7 Red Bricks", "West entrance"], ["Taman Melati", "Taman Melati covered approach", "LRT-side walkway"], ["Hostels", "TAR UMT Hostel", "Exterior only"],
- ["Casuarina Caf\xE9", "Casuarina Caf\xE9 \xB7 SC", "Block SC"], ["SE004", "SE004 \xB7 Architecture Gallery", "Architecture gallery"], ["FAFB", "FAFB \xB7 SA", "Block SA breezeway"],
- ["VTAR", "VTAR Institute", "South-east campus"], ["Gate 7", "Gate 7", "East entrance"]
+  ["Gate 1", "Gate 1", ""], ["Bayu Walk", "TAR UMT Arena", ""], ["Yum Yum", "Yum Yum \xB7 Block L", "7:30–17:00"],
+ ["Library", "Library", "Sunnydae · 8:00–19:00"], ["DTAR", "DTAR \xB7 Block T", ""], ["Red Bricks", "Red Bricks \xB7 Block G", "7:30–17:00"],
+ ["Gate 3", "Gate 3 \xB7 Red Bricks", ""], ["Taman Melati", "Taman Melati covered approach", ""], ["Hostels", "TAR UMT Hostel", ""],
+ ["Casuarina Caf\xE9", "Casuarina Caf\xE9 \xB7 SC", "7:30–17:00"], ["SE004", "SE004 \xB7 Architecture Gallery", ""], ["FAFB", "FAFB \xB7 SA", ""],
+ ["VTAR", "VTAR Institute", ""], ["Gate 7", "Gate 7", ""]
 ];
 function projectPoint(x, z) { return [x - GUIDE_MINI.l, z - GUIDE_MINI.n]; }
 function mapHeading(yaw) { return -yaw * RAD; }

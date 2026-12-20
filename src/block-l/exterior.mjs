@@ -18,14 +18,26 @@ function upper(k){
  box(-51.55,4.75,11.45,10.1,.5,.1,white,"coat");
  for(const z of [-18,-12,-6,0,6,11])box(-46.25,7.91,z,.15,.5,.16,white,"metal");
  box(-51.55,5.09,-4.1,10.5,.18,31.2,white,"coat");
- box(-51.55,6.42,-4.1,10.5,2.48,31.2,0xffdfc9,"clay");
+ // Photo 1 left/east facade: red-brown horizontal brick band + cream upper storey + white grid clerestory.
+ box(-51.55,5.52,-4.1,10.5,.68,31.2,0xb86d4c,"clay");
+ box(-51.55,6.76,-4.1,10.5,1.8,31.2,0xf2efe4,"coat");
+ // Pale grey/olive corrugated cladding strip above the right terrace green awning (2cm proud of beam).
+ panel([[-46.19,4.16,-4.8],[-46.19,4.16,11.4],[-46.19,4.96,11.4],[-46.19,4.96,-4.8]],0xb4bba8,"rib",[0,0,10,1]);
  for(let i=0;i<10;i++){
   const z=-18.14+3.12*i;
   box(x+.04,6.44,z,.08,1.17,2.78,dark,"metal");
-  for(const off of [-.69,0,.69])box(x+.1,6.44,z+off,.04,1.17,.045,metal,"metal");
-  for(let j=0;j<5;j++)box(x+.2,6.03+j*.21,z,.16,.047,2.86,i<5?white:0x56656a,"metal",0,0,-.17);
-  box(x+.15,5.8,z,.3,.1,2.91,white,"coat");
+  for(const off of [-.69,0,.69])box(x+.1,6.44,z+off,.04,1.17,.048,0xf5f4ec,"metal");
+  box(x+.11,6.44,z,.035,.045,2.78,0xf5f4ec,"metal");
+  if(!k.lite)for(const dy of [-.34,.34])box(x+.11,6.44+dy,z,.03,.032,2.78,0xf5f4ec,"metal");
+  box(x+.15,5.82,z,.28,.1,2.91,white,"coat");
   if(i%2===0)box(x+.085,6.42,z-1.49,.17,2.48,.14,white,"coat");
+ }
+ // Photo 1 right upper wall: compact row of split AC condenser units flush on the upper white band.
+ for(const az of [0.05,1.4,2.75,4.1,5.45]){
+  box(x+.39,7.38,az,.34,.5,.68,0xe6e7e2,"metal");
+  box(x+.565,7.38,az-.1,.02,.34,.34,0x2a3136,"metal");
+  for(const dz of [-.24,.24])box(x+.24,7.11,az+dz,.34,.04,.04,0x6e7578,"metal");
+  if(!k.lite)for(const dy of [-.29,-.25])box(x+.31,7.38+dy,az,.24,.03,.58,0x8a9194,"metal");
  }
  box(x+.1,7.6,-11.9,.2,.96,15.6,white,"coat");
  artFace("estates",x+.226,7.59,-11.9,12.8,.84,east);
@@ -49,8 +61,11 @@ function upper(k){
   for(let n=-4;n<=4;n++)box(-51.55+n,6.45,z+Math.sign(z)*.13,.059,1.17,.06,metal,"metal");
  }
  for(const z of [11.21,14,17,19.45])box(-40.72,4.57,z,.053,.95,.054,white,"metal");
- box(-40.72,3.77,15.3,.12,.65,8.74,blue,"metal");
- artFace("yes", -40.637,3.77,15.3,8.65,.61,east);
+ box(-40.72,3.77,15.3,.12,.52,8.74,blue,"metal");
+ artFace("yes", -40.637,3.77,15.3,8.65,.48,east);
+ // Clean shopfront trim band without floating yellow slab.
+ box(-40.69,3.47,15.3,.14,.065,8.78,0xe6be2e,"metal");
+ box(-40.69,4.07,15.3,.14,.065,8.78,0xe6ebe6,"metal");
 }
 
 function kapcai(k,z,col){
@@ -90,29 +105,51 @@ function terrace(k){
   for(let i=0;i<n*2;i++){
    const z=a+(i+.5)*len/(n*2);
    panel([[-41.54,drop+.016,z-.29],[-41.83,drop+.016,z],[-41.54,drop+.016,z+.29],[-41.25,drop+.016,z]],0xb36445,"ceramic");
-   box(-40.13,drop+.026,z,.14,.052,len/(2*n)-.01,i%2?white:dark,"coat");
+   box(-40.13,drop+.026,z,.14,.052,len/(2*n)-.01,i%2?0xf5f5ef:0x1d2226,"coat");
   }
   box(-40.36,drop+.004,mid,.22,.008,len,0x1d2226,"metal");
   for(let i=0;i<len/.12-1;i++)box(-40.36,drop+.011,a+.06+i*.12,.22,.006,.038,0x616769,"metal");
+  // Photo 1 right terrace: flat green corrugated awning overhead (clear >= 2.48m).
+  panel([[-42.44,drop+2.68,a],[-42.44,drop+2.68,b],[-40.82,drop+2.48,b],[-40.82,drop+2.48,a]],0x2e7d47,"rib",[a/1.4,0,b/1.4,1]);
+  box(-40.82,drop+2.43,mid,.06,.11,len,0x1f5633,"metal");
   for(const h of [.16,1.01])box(edge,drop+h,mid,.06,.06,len,metal,"metal");
   solid(edge,mid,.1,len);
+  const ivyCols=[0x2f6b2c,0x468837,0x5ea142,0x255223];
   for(let i=0;i<=n;i++){
    const z=a+i*len/n;
-   box(edge,drop+.5,z,.061,1,.061,metal,"metal");
-   if(i<n)for(const s of [-1,1])for(const t of [-1,1]){
-    bar([edge,drop+.585,z+(.5+s*.48)*len/n],[edge,drop+.585+t*.39,z+.5*len/n],.031,metal);
+   box(edge,drop+1.24,z,.061,2.48,.061,0x26312a,"metal");
+   if(i<n){
+    const zm=z+.5*len/n, bw=len/n-.12;
+    if(i%3===1){
+     // Recessed louvered service door with frame, slats, and handle (no flat black void).
+     box(edge-.02,drop+1.22,zm,.04,2.38,bw,0x2b3630,"metal");
+     for(let s=0;s<6;s++)box(edge+.006,drop+.48+s*.28,zm,.025,.08,bw-.18,0x44524a,"metal");
+     box(edge+.025,drop+1.06,zm+bw*.34,.03,.16,.03,0xd2c4a6,"metal");
+     k.set("present"),box(edge+.03,drop+2.36,zm,.05,.045,.26,0xfff2cc,"lamp"),k.set("shell");
+    } else {
+     // Lush botanical climbing-ivy trellis panel using procedural ivyWall texture.
+     box(edge+.01,drop+1.26,zm,.03,2.32,bw+.02,0x223823,"coat");
+     k.artFace("ivyWall",edge+.038,drop+1.26,zm,bw+.02,2.32,east,"poster");
+    }
    }
   }
  }
  for(const [i,c] of [blue,0xa52f24,0x434951,0x146c71].entries())kapcai(k,-11.55+1.56*i,c);
+ // Photo 1 right terrace: warm timber benches under trees.
  for(const z of [-1.4,1.4,3.42]){
-  box(-42,drop+.46,z,.48,.1,1.62,white,"metal");
-  for(const dz of [-.59,.59])box(-42,drop+.205,z+dz,.36,.41,.105,white,"coat");
-  box(-42.21,drop+.72,z,.062,.42,1.62,white,"metal");
+  for(const ox of [-.14,0,.14])box(-42+ox,drop+.45,z,.11,.055,1.62,0x8e5e38,"coat");
+  for(const dz of [-.59,.59])box(-42,drop+.21,z+dz,.38,.42,.09,0x2a3136,"metal");
+  for(const oz of [-.59,.59])box(-42-.2,drop+.6,z+oz,.055,.32,.07,0x2a3136,"metal");
+  box(-42.21,drop+.72,z,.052,.22,1.62,0x7d502d,"coat");
   solid(-42,z,.48,1.62);
  }
- box(-42,drop+.42,5.37,.47,.84,.47,0x777e83,"metal");
- box(-42,drop+.87,5.37,.51,.06,.51,dark,"metal");
+ // Photo 1 right terrace: iconic red postal/drop box on pedestal base.
+ box(-42,drop+.06,5.37,.48,.12,.48,0x363b40,"metal");
+ box(-42,drop+.24,5.37,.32,.26,.32,0x9e1d20,"metal");
+ box(-42,drop+.62,5.37,.47,.52,.47,0xc8282b,"metal");
+ box(-42,drop+.91,5.37,.52,.07,.52,0xd63235,"metal");
+ box(-41.76,drop+.7,5.37,.02,.08,.28,0x1e2226,"metal");
+ box(-41.76,drop+.52,5.37,.015,.16,.24,0xf0ede6,"coat");
  solid(-42,5.37,.51,.51);
 }
 
@@ -155,7 +192,7 @@ function island(k){
  const cx=-44.65;
  for(let i=0;i<12;i++){
   const point=(n,z)=>[cx-1.17*Math.cos(n*Math.PI/12),3.05+.53*Math.sin(n*Math.PI/12),z];
-  panel([point(i,20),point(i,26),point(i+1,26),point(i+1,20)],white,"rib",[0,0,5,1]);
+  panel([point(i,20),point(i,26),point(i+1,26),point(i+1,20)],0xb7bec0,"rib",[0,0,5,1]);
   for(const z of [20.45,23,25.8])bar(point(i,z),point(i+1,z),.052,metal);
  }
  for(const x of [cx-1.12,cx+1.12])for(const z of [20.65,23,25.8]){

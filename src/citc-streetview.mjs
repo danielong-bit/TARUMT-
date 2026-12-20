@@ -50,7 +50,7 @@ export function installCitcStreetview(T,a,grade){
   const f=frame([x,z],Math.atan2(-dz,dx));
   // At the observed junction the near fence is open steel; farther along
   // the right boundary it reads as a peach render wall with a dark plinth.
-  const solid=n>=2,h=solid?1.43:1.19,paint=[0xb19d84,0xac937a,0xb39c86][n%3];
+  const solid=n>=2,h=solid?1.43:1.19,paint=[0xc6a68c,0xc09f89,0xcbaa95][n%3];
   w.box(f,0,0,y+.13,length+.018,.25,.28,0x494b48);
   if(solid){
    w.box(f,0,0,y+.84,length+.018,.23,1.18,paint);
