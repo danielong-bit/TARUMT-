@@ -2,7 +2,7 @@ import { sides, tau } from "./bay-kit.mjs";
 import { ceilingLamp, ceilingFan, chair, grove, vine, fallen, notices } from "./fixtures.mjs";
 const floor = 0.112, aisleSlab = Object.freeze({ w: 14.974, d: 24.971 });
 function redBricksFloorSupport([x, z]) { return { id: "red-bricks-dining", x, z, ...aisleSlab, y: floor, gradeAnchor: [x, z], priority: 12 }; }
-const ivory = "#f5f3ee", white = "#fffdf9", conduit = "#d2d4cb", steel = "#b4bec0", brick = "#eee3da", iron = "#3b3d40", timber = "#8c6347", cabinets = "#6c675c", charcoal = "#26282c", band = ["#f9c6c2", "#fbd6be", "#fbedb3", "#f4f2c2", "#d8efd1", "#cdebe4", "#f5f4f8", "#c8e3f6", "#a8d2ee"], aprons = ["#68c926", "#f57c20", "#4bb8e8"], seatWhite = "#f4f3ef", seatBrown = "#352c28";
+const ivory = "#f5f3ee", white = "#fffdf9", conduit = "#d2d4cb", steel = "#b4bec0", brick = "#eee3da", iron = "#3b3d40", timber = "#8c6347", cabinets = "#6c675c", charcoal = "#26282c", band = ["#f9c6c2", "#fbd6be", "#fbedb3", "#f4f2c2", "#d8efd1", "#cdebe4", "#f5f4f8", "#c8e3f6", "#a8d2ee"], aprons = ["#dfe2e6", "#4bb8e8", "#f2c633"], seatNavy = "#1e4273", seatMustard = "#d9a426";
 function signMark(g) {
  g.save();
  g.fillStyle = "#faf7f0", g.fillRect(0, 0, 512, 128);
@@ -15,15 +15,23 @@ function signMark(g) {
  g.font = "italic bold 30px Georgia,serif", g.fillStyle = "#222428", g.fillText("cafeteria", 308, 99, 175);
  g.restore();
 }
-function burpMark(g) {
+function bilabilaMark(g) {
  g.save();
- g.fillStyle = "#d62828", g.fillRect(0, 0, 512, 128);
- g.fillStyle = "#fff4e0", g.font = "700 20px Arial", g.textAlign = "left", g.fillText("MEDAN SELERA", 18, 22, 160);
+ g.fillStyle = "#f5c518", g.fillRect(0, 0, 512, 128);
+ g.fillStyle = "#181a1d", g.fillRect(0, 0, 512, 6), g.fillRect(0, 122, 512, 6);
  g.textAlign = "center", g.textBaseline = "middle";
- g.fillStyle = "#161618", g.font = "900 74px Arial", g.fillText("BURP", 276, 56, 260);
- g.fillStyle = "#fffbe6";
- for (const bx of [175, 212, 250, 290, 326, 364]) g.beginPath(), g.arc(bx, 56, 3.2, 0, tau), g.fill();
- g.fillStyle = "#f9f1d8", g.font = "700 18px Arial", g.fillText("FOOD SATISFACTION", 276, 104, 240);
+ const sx = 4 / (4.1 / 0.58);
+ g.translate(256, 64), g.scale(sx, 1);
+ g.fillStyle = "#d92b2b", g.font = "800 28px Arial", g.fillText("KEDAI SERBANEKA", 0, -35, 380);
+ g.fillStyle = "#181a1d", g.font = "900 72px Arial", g.fillText("bilabila", -76, 17, 400);
+ g.fillStyle = "#d92b2b", g.font = "900 48px Arial", g.fillText("mart", 184, 22, 180);
+ g.restore();
+}
+function dayPassMark(g) {
+ g.save();
+ g.fillStyle = "#f5c518", g.fillRect(0, 0, 512, 128);
+ g.textAlign = "center", g.textBaseline = "middle";
+ g.fillStyle = "#181a1d", g.font = "900 54px Arial", g.fillText("DAY PASS 8", 256, 62, 380);
  g.restore();
 }
 function ceiling(k) {
@@ -115,12 +123,44 @@ function bakery(k) {
   x = 194, pen(x, [[22, -6], [16, 10], [0, 33]]), pen(x, [[14, 12], [91, 12], [91, 75], [74, 85]]), pen(x, [[17, 34], [64, 34], [64, 60], [19, 60]]), pen(x, [[19, 34], [19, 98], [31, 105], [95, 105], [103, 87]]), x = 352, pen(x, [[0, 108], [10, 82], [14, 1], [99, 1], [99, 22], [13, 22]]), pen(x, [[25, 37], [103, 37]]), pen(x, [[48, 38], [28, 61], [91, 57]]), pen(x, [[77, 42], [101, 67]]), pen(x, [[65, 61], [65, 107]]), pen(x, [[30, 81], [96, 81]]), pen(x, [[13, 107], [109, 107]]), g.restore();
  }), sign("E", -3.274, 1.32, z - 2.086, 0.96, 0.26, "FRESH BUNS", "#6b3f20", "#f4ecd8", "heading");
 }
+function bilabilaMart(k) {
+ const { box, plane, sign } = k, goods = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#fdd835", "#f4f5f0"];
+ // Bright yellow 2026 bilabila mart fascia spanning the south wing (z=4.14..11.56).
+ box(-3.65, 3.0, 7.85, 0.26, 0.64, 7.42, "#f5c518", "paint");
+ sign("E", -3.512, 3.0, 7.85, 4.1, 0.58, "bilabila mart", "#181a1d", "#f5c518", bilabilaMark);
+ // Clean lit white interior cavity & back wall.
+ box(-5.85, 1.56, 7.85, 0.28, 3.04, 7.36, "#f6f6f2", "tile");
+ box(-4.72, 2.66, 7.85, 2.15, 0.08, 7.28, "#f0f2f4", "glow", "present");
+ // Tall glass-door cold-drink chiller (south bay) & 3-tier stocked snack gondolas.
+ box(-5.32, 1.24, 9.95, 0.58, 2.16, 2.38, "#e6edf2", "metal");
+ plane("E", -5.01, 1.24, 9.95, 2.2, 1.98, "#e8f7ff", "glow", "present");
+ for (let r = 0; r < 4; r++) {
+  const sy = 0.52 + r * 0.44;
+  box(-4.98, sy, 9.95, 0.08, 0.04, 2.22, steel, "metal");
+  for (let j = 0; j < 7; j++) box(-4.95, sy + 0.13, 9.02 + j * 0.31, 0.09, 0.2, 0.14, goods[(r * 2 + j) % goods.length], "paint", "present");
+ }
+ for (let r = 0; r < 4; r++) {
+  const sy = 0.5 + r * 0.42;
+  box(-4.58, sy, 6.18, 0.42, 0.045, 3.65, "#f0f1ed", "metal");
+  for (let j = 0; j < (k.lite ? 6 : 10); j++) {
+   const zz = 4.65 + j * (k.lite ? 0.55 : 0.32), gh = 0.14 + (j % 3) * 0.055;
+   box(-4.52, sy + 0.025 + gh * 0.5, zz, 0.18, gh, 0.16, goods[(r * 3 + j) % goods.length], "paint", "present");
+  }
+ }
+ // Frameless glazed storefront with crisp aluminum mullions.
+ box(-3.72, 0.14, 7.85, 0.12, 0.22, 7.36, "#c6c9cb", "metal");
+ for (const mz of [4.22, 5.55, 6.88, 8.21, 9.54, 11.46]) box(-3.72, 1.4, mz, 0.048, 2.52, 0.05, steel, "metal");
+ for (const [gz, gw] of [[5.55, 2.62], [9.84, 3.2]]) plane("E", -3.725, 1.42, gz, gw, 2.48, "#cfe6ec", "glass");
+ // Yellow DAY PASS 8 kiosk right outside north edge of storefront (clear of N-S aisle).
+ box(-3.36, 0.72, 4.78, 0.34, 1.38, 0.44, "#f5c518", "paint");
+ box(-3.18, 1.04, 4.78, 0.02, 0.44, 0.34, "#16202a", "glow", "present");
+ sign("E", -3.175, 1.335, 4.78, 0.36, 0.1, "DAY PASS 8", "#181a1d", "#f5c518", dayPassMark);
+}
 function market(k) {
- const { box, block } = k; block(-5.19, 0.036, 3.81, 23.047); for (const z of [-11.4, -5.213, -0.543, 4.089, 8.715, 11.631])
-  box(-5.427, 1.658, z, 3.56, 3.147, 0.17, white, "tile"), box(-3.643, 1.611, z, 0.287, 3.032, 0.229, z === 8.715 ? "#d62828" : white, "stone");
- for (let p = 0; p < 4; p++) k.plane("E", -3.492, 1.1 + p * 0.44, 8.715, 0.2, 0.28, ["#f6c945", "#e95d47", "#4ba3c7", "#7ab648"][p], "paint");
- box(-3.82, 3.325, 0.034, 0.462, 0.561, 23.145, white, "stone"), box(-3.66, 3.0, 8.05, 0.26, 0.62, 7.26, "#d62828", "paint"), k.sign("E", -3.522, 3.0, 6.45, 2.55, 0.56, "BURP FOOD SATISFACTION", "#161618", "#d62828", burpMark), bakery(k), serving(k, -2.885, "MASAKAN MALAYSIA", !0), serving(k, 1.765, "MIXED RICE"), roller(k, -3.721, 6.394, 4.451), roller(k, -3.721, 10.17, 2.651), box(-5.075, 1.877, 8.017, 2.41, 3.07, 7.186, cabinets), notices(k, "E", -3.646, 1.765, 9.997, 1.292, 0.755, "");
- box(-3.55, 2.56, 10.65, 0.22, 0.28, 0.88, "#f4f4f0", "metal"), box(-3.6, 2.41, 10.2, 0.055, 0.048, 1.25, "#e2e2dc", "metal");
+ const { box, block } = k; block(-5.19, 0.036, 3.81, 23.047); for (const z of [-11.4, -5.213, -0.543, 4.089, 11.631])
+  box(-5.427, 1.658, z, 3.56, 3.147, 0.17, white, "tile"), box(-3.643, 1.611, z, 0.287, 3.032, 0.229, z === 4.089 ? "#f5c518" : white, "stone");
+ box(-3.82, 3.325, 0.034, 0.462, 0.561, 23.145, white, "stone"), bakery(k), serving(k, -2.885, "MASAKAN MALAYSIA", !0), serving(k, 1.765, "MIXED RICE"), bilabilaMart(k);
+ box(-5.58, 2.38, 7.65, 0.22, 0.28, 0.88, "#f4f4f0", "metal"), box(-5.64, 2.24, 7.22, 0.055, 0.048, 1.15, "#e2e2dc", "metal");
 }
 function seating(k) {
  const { box, contact, block } = k; for (let row = 0; row < 2; row++) for (const s of sides) {
@@ -129,7 +169,7 @@ function seating(k) {
    box(x, 0.935, z, 0.055, 0.048, 0.14, "#f5f1e6", "paint");
    for (const u of sides) for (const v of sides) box(x + u * 0.326, 0.462, z + v * 0.874, 0.042, 0.703, 0.046, iron); for (const u of sides) box(x + u * 0.327, 0.326, z, 0.036, 0.039, 1.755, iron);
    block(x, z, 2.21, 2.013), contact(x, z, 3.406, 2.681, floor + 6e-3); for (let i = 0; i < 3; i++) for (const side of sides) {
-    const dz = z + (i - 1) * 0.633, move = 0.048 + 0.105 * k.rand(), hue = (i + 3 * j + row * 7 + (side === 1 ? 1 : 4)) % 3 === 0 ? seatBrown : seatWhite;
+    const dz = z + (i - 1) * 0.633, move = 0.048 + 0.105 * k.rand(), hue = (i + 3 * j + row * 7 + (side === 1 ? 1 : 4)) % 3 === 0 ? seatMustard : seatNavy;
     chair(k, x + side * (0.673 + move), floor, dz, (side === 1 ? Math.PI : 0) + (k.rand() - 0.5) * 0.151, "stack", hue);
    }
   }
