@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172420"><title>Welcome to TAR UMT · V34 · Jalan Malinja to Yum Yum</title></head><body>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><title>TAR UMT · The Campus After</title></head><body>
 <div id="world" class="preparing"></div><button hidden id="malinja-hint" type="button" title="N · 显示或隐藏步行指引"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · 落点</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
 <summary id="tour-env-label" aria-label="飞行环境设置">☀ 晴朗 · 白天 · 2026</summary>
 <div id="tour-env-panel" aria-label="环境设置">
@@ -20,8 +20,15 @@
   <div class="touch-controls"><span>Left joystick: Walk</span><span>Drag: Look</span><span><b>Map</b> Campus guide</span><span><b>Shift</b> Switch era</span></div>
 </aside>
 <section id="entry" data-cover-state="loading">
+  <div class="campus-brand">
+    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+      <circle cx="18" cy="18" r="16"/><path d="M6.7 6.7 17.9 12.2M22.1 2.5 23 15.1M33.5 13.9 23 20.9M29.3 29.3 18.1 23.8M13.9 33.5 13 20.9M2.5 22.1 13 15.1M18 12.2 23 15.1V20.9L18 23.8 13 20.9V15.1Z"/>
+    </svg>
+    <strong>TAR UMT</strong><span>Setapak, Kuala Lumpur</span>
+  </div>
   <header class="cover-mark">
-    <h1 class="welcome-title"><span class="welcome-top">WELCOME TO</span> <span class="welcome-name"><span class="welcome-tar">TAR</span> <span class="welcome-umt">UMT</span></span></h1>
+    <h1 class="welcome-title">The Campus<br><em>After</em></h1>
+    <p id="story-tagline">Find five lost photographs across a century.</p>
   </header>
   <p id="entry-help" role="status">Loading campus…</p>
   <div class="spatial-dock-wrap entry-routes" aria-busy="true">
@@ -42,13 +49,15 @@
     </div>
     <div id="options-popover" class="glass-popover glass-options" role="region" aria-label="Scene options" hidden>
       <div id="film-options" class="options-list">
+        <label class="apple-switch"><span>Photo mode</span><input type="checkbox" id="photo-mode"><i aria-hidden="true"></i></label>
         <label class="apple-switch"><span>Afterglow</span><input type="checkbox" id="evening" checked><i aria-hidden="true"></i></label>
         <button id="sky-mode" class="apple-switch-btn" type="button" role="switch" aria-pressed="false" hidden><span>Detailed Clouds</span><i aria-hidden="true"></i></button>
         <label class="apple-switch"><span>4K Film</span><input type="checkbox" id="film-4k"><i aria-hidden="true"></i></label>
       </div>
     </div>
     <nav class="spatial-dock" aria-label="Campus controls">
-      <button id="enter" type="button" disabled>Enter <span aria-hidden="true">↗</span></button>
+      <button id="story-start" type="button" disabled><span>Start story</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      <button id="enter" type="button" disabled>Free roam <span aria-hidden="true">↗</span></button>
       <span class="dock-sep" aria-hidden="true"></span>
       <div class="era-segment" role="group" aria-label="Era" data-era="0">
         <span class="era-thumb" aria-hidden="true"></span>
@@ -69,6 +78,12 @@
     </nav>
   </div>
 </section>
+<section id="walk-story" hidden aria-label="Story controls">
+  <button id="journal" type="button" aria-label="Photo journal"></button>
+  <div id="objective"><span id="bearing">↑</span><div><b id="story-stop"></b><span id="story-task"></span></div></div>
+  <button id="story-action" type="button"></button>
+</section>
+<dialog id="roll" aria-labelledby="roll-heading"></dialog>
 <button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Shift</button><button id="low" aria-pressed="false">Crouch</button></div></section>
 <button id="campus-guide" type="button" aria-label="Open campus map" hidden>Map <span aria-hidden="true">▦</span></button>
 <div id="loading-view" role="status">Opening campus…</div>

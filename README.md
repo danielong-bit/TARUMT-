@@ -62,3 +62,22 @@ cp release/TAR-UMT-The-Campus-After.html play/index.html
 ```
 
 The saved game embeds the geometry, map, procedural finishes, textures and existing lighting data. The baked charts cover Gate 1 and Bayu Walk. The street and gate additions use the game's real-time sun, shadows and ambient lighting. This repository includes the existing lighting cache and report. It does not contain the original offline baking tools.
+
+## The last roll · Story mode
+
+Choose **Start story** to follow a new mystery from Pintu 2 to Yum Yum, or **Free roam** to
+explore the campus on your own. Follow the compass to five stops and photograph each gold
+paper crane. At the right viewpoint press **E** (or **Open camera**); switch years with
+**T** and search the viewfinder. Select **Photo mode** in the scene settings for a
+camera-first version that does not require 3D graphics.
+
+Each print unlocks part of a journal. At Yum Yum, switch to 2126 and put the photographs
+in chronological order to reveal a message and choose one of two endings. Progress and
+unlocked endings save on this device. Nothing leaves the browser.
+
+In the 3D walk, **J** opens the journal; a touch button is also shown. The gold **Auto-walk**
+button offers optional hands-free travel. It uses the collision-tested path, can be stopped,
+and never replaces normal movement. If you stray from the route, the compass points back
+or the button returns you to your last checkpoint. The existing **G** campus guide, **P**
+pause, and **T** era controls remain available. Free roam, flights and the cinematic are
+unchanged.
