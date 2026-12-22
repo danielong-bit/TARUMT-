@@ -13,7 +13,14 @@ function createSupportField({ ground = () => 0, surfaces = [] } = {}) {
   ids: Object.freeze([...ids]),
   at(x, z) {
    if (!finite(x) || !finite(z)) return []; const list = [], base = ground(x, z); if (finite(base) && list.push({ id: "ground", y: base, priority: -1 }), !grid) return list;
-   const local = queryObbCell(grid, x, z), big = grid.big; if (!local && !big) return list; const scan = local && big ? [...local, ...big].sort((a, b) => a.idx - b.idx) : local || big;
+   const local = queryObbCell(grid, x, z), big = grid.big; if (!local && !big) return list;
+   let scan;
+   if (local && big) {
+    scan = []; let i = 0, j = 0;
+    while (i < local.length && j < big.length) scan.push(local[i].idx <= big[j].idx ? local[i++] : big[j++]);
+    while (i < local.length) scan.push(local[i++]);
+    while (j < big.length) scan.push(big[j++]);
+   } else scan = local || big;
    for (let i = 0; i < scan.length; i++) {
     const e = scan[i], dx = x - e.x, dz = z - e.z, u = e.rot ? e.c * dx - e.s * dz : dx, v = e.rot ? e.s * dx + e.c * dz : dz; if (Math.abs(u) > e.hw + EPS || Math.abs(v) > e.hd + EPS) continue;
     const r = e.raw, y = r.y + r.slopeX * dx + r.slopeZ * dz;
@@ -44,15 +51,46 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   const bs = queryObbCell(grid, x, z); return !(bs && blocked(bs, x, y, z, height) || grid.big && blocked(grid.big, x, y, z, height));
  }
  const set = (p, x, z, s) => { p.x = x, p.z = z, p.y = s.y, p.supportId = s.id; }, heightOf = (p, h) => finite(h) && h > 0 ? h : finite(p.bodyHeight) && p.bodyHeight > 0 ? p.bodyHeight : bodyHeight;
+ const opts = [];
+ function better(a, b, sid, py) {
+  if (a.priority !== b.priority) return a.priority > b.priority;
+  const sa = a.id === sid, sb = b.id === sid;
+  if (sa !== sb) return sa;
+  const da = Math.abs(a.y - py), db = Math.abs(b.y - py);
+  if (da !== db) return da < db;
+  return a.y > b.y;
+ }
  function place(p, { x, z, id, y, bodyHeight: height } = {}) {
   if (!p || !finite(x) || !finite(z) || y !== void 0 && !finite(y)) return !1;
-  const support = field.at(x, z).filter((s) => id !== void 0 ? s.id === id : y !== void 0 ? Math.abs(s.y - y) < 0.04 : s.id === "ground").find((s) => open(x, s.y, z, heightOf(p, height)));
-  return !support || y !== void 0 && Math.abs(support.y - y) >= 0.04 ? !1 : (set(p, x, z, support), !0);
+  const list = field.at(x, z), h = heightOf(p, height);
+  for (let i = 0; i < list.length; i++) {
+   const s = list[i];
+   if (!(id !== void 0 ? s.id === id : y !== void 0 ? Math.abs(s.y - y) < 0.04 : s.id === "ground")) continue;
+   if (!open(x, s.y, z, h)) continue;
+   return y !== void 0 && Math.abs(s.y - y) >= 0.04 ? !1 : (set(p, x, z, s), !0);
+  }
+  return !1;
  }
  function advance(p, x, z) {
-  const distance = Math.hypot(x - p.x, z - p.z), options = field.at(x, z).filter((s2) => s2.y >= p.y - stepDown - EPS && s2.y <= p.y + stepUp + EPS && (s2.id !== p.supportId || Math.abs(s2.y - p.y) <= (s2.stair ? 1.1 : maxContinuousSlope) * distance + EPS));
-  options.sort((a, b) => b.priority - a.priority || +(b.id === p.supportId) - +(a.id === p.supportId) || Math.abs(a.y - p.y) - Math.abs(b.y - p.y) || b.y - a.y);
-  const s = options.find((t) => open(x, t.y, z, heightOf(p))); return s ? (set(p, x, z, s), !0) : !1;
+  const distance = Math.hypot(x - p.x, z - p.z), py = p.y, sid = p.supportId, lo = py - stepDown - EPS, hi = py + stepUp + EPS;
+  const list = field.at(x, z);
+  opts.length = 0;
+  for (let i = 0; i < list.length; i++) {
+   const s2 = list[i];
+   if (s2.y >= lo && s2.y <= hi && (s2.id !== sid || Math.abs(s2.y - py) <= (s2.stair ? 1.1 : maxContinuousSlope) * distance + EPS)) opts.push(s2);
+  }
+  const n = opts.length;
+  if (!n) return !1;
+  const h = heightOf(p);
+  if (n === 1) return open(x, opts[0].y, z, h) ? (set(p, x, z, opts[0]), !0) : !1;
+  for (let k = 0; k < n; k++) {
+   let best = k;
+   for (let i = k + 1; i < n; i++) if (better(opts[i], opts[best], sid, py)) best = i;
+   const s = opts[best];
+   if (open(x, s.y, z, h)) return set(p, x, z, s), !0;
+   if (best !== k) opts[best] = opts[k];
+  }
+  return !1;
  }
  function move(p, dx, dz, _dt) {
   if (!p || ![p.x, p.z, p.y, dx, dz].every(finite)) return p; const length = Math.hypot(dx, dz); if (length < EPS || length > 128) return p;

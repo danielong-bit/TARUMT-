@@ -187,7 +187,7 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));
-sky.renderOrder=-100; scene.add(sky);
+sky.renderOrder=10; scene.add(sky);
 function yieldStartup(message){
  if(qa)return Promise.resolve();
  if(message)showEntryNotice(message);
@@ -336,12 +336,26 @@ const nature=buildEcology(T,{...api,ecology:{shadows:!lite,sprays:true,palms:geo
  vines:geo([[648,790,6.25,2.7,2.95,0],[691,790,6.25,2.7,3.4,0],[667,787,5.91,2.65,2.7,0],[673,789,6.23,3.3,2.35,0],[844,591,9.36,6,7,0],[396,697,7.36,7,4.9,Math.PI],[579,682.5,3.78,3.3,2.2,0],[375,635,3.1,3,1.6,Math.PI/2]]),
  debris:geo([[682,807,2.8],[765,790,2.8],[547,748,2],[528,629,2.2],[876,718,2.1]]),
  groves:geo([[1131,523,81,115,84],[1225,331,53,64,47],[1419,715,67,42,38],[284,918,66,38,45],[310,261,55,52,36],[1690,282,100,40,43]])}});
-function batchFlatBoxes(group){
- const by=new Map();
- for(const o of group.children.slice()){if(o.geometry!==boxGeo||o.children.length||!o.visible)continue;
-  const key=o.material.uuid+':'+o.castShadow+':'+o.receiveShadow+':'+o.renderOrder+':'+o.layers.mask;let a=by.get(key);if(!a)by.set(key,a=[]);a.push(o);}
- for(const a of by.values()){if(a.length<4)continue;const m=new T.InstancedMesh(boxGeo,a[0].material,a.length);m.castShadow=a[0].castShadow;m.receiveShadow=a[0].receiveShadow;m.renderOrder=a[0].renderOrder;m.layers.mask=a[0].layers.mask;
- for(let i=0;i<a.length;i++){a[i].updateMatrix();m.setMatrixAt(i,a[i].matrix);group.remove(a[i]);}m.computeBoundingSphere();group.add(m);}
+function batchStaticMeshes(group){
+ if(!group||group.isLOD||!group.children?.length)return;
+ const by=new Map(),kids=group.children.slice();
+ for(let i=0;i<kids.length;i++){
+  const o=kids[i];
+  if(o.children.length&&!o.isLOD)batchStaticMeshes(o);
+  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible||o.name)continue;
+  if(!o.geometry||!o.material||Array.isArray(o.material)||o.morphTargetInfluences||o.onBeforeRender!==T.Mesh.prototype.onBeforeRender)continue;
+  if(o.userData?.dynamic||o.userData?.leaveUnchanged||o.userData?.gradeSurface)continue;
+  const key=o.geometry.uuid+':'+o.material.uuid+':'+o.castShadow+':'+o.receiveShadow+':'+o.renderOrder+':'+o.layers.mask+':'+o.frustumCulled;
+  let a=by.get(key);if(!a)by.set(key,a=[]);a.push(o);
+ }
+ for(const a of by.values()){
+  if(a.length<2)continue;
+  const first=a[0],m=new T.InstancedMesh(first.geometry,first.material,a.length);
+  m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.renderOrder=first.renderOrder;
+  m.layers.mask=first.layers.mask;m.frustumCulled=first.frustumCulled;
+  for(let i=0;i<a.length;i++){a[i].updateMatrix();m.setMatrixAt(i,a[i].matrix);group.remove(a[i]);}
+  m.computeBoundingSphere();group.add(m);
+ }
 }
 for(const {x,z,r} of (nature.trunks??[]))if(r>.13)block(x,z,r*1.15,r*1.15);
 if(terrainCuts.length)configureCampusCuts(terrainCuts);
@@ -371,7 +385,7 @@ await yieldStartup();
 if(terrainAvailable){installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);installRimbaEastLink(T,api,campusProfile);installYumRimbaApproach(T,api,campusProfile);installYumRimbaCrossing(T,api,campusProfile);installYumRimbaSide(T,api,campusProfile);}
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
 await yieldStartup('Preparing campus views…');
-batchFlatBoxes(common);batchFlatBoxes(after);batchFlatBoxes(present);
+batchStaticMeshes(common);batchStaticMeshes(after);batchStaticMeshes(present);
 const treeAnchors=rainwood(T,common,after,campusProfile);
 const renderCells=splitRenderCells(T,scene);
 renderCells.terrain=tileTerrain(T,scene);
@@ -383,17 +397,18 @@ if(terrainAvailable)installSetapakEdge(T,scene,{grade:campusProfile,lite});
 await yieldStartup();
 const baked=lite?null:createSpatialFill(T,common,irradiance,.41);
 const afterMats=new Set(),presentMats=new Set();
-const fade=(g,set)=>{const clones=new Map();g.traverse(o=>{if(!o.isMesh||!o.material)return;const clone=m=>{if(!clones.has(m)){const c=m.clone();c.transparent=true;c.forceSinglePass=true;clones.set(m,c);set.add(c);const list=stateClones.get(m)||[];list.push(c);stateClones.set(m,list);}return clones.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});};
+const fade=(g,set)=>{const clones=new Map();g.traverse(o=>{if(!o.isMesh||!o.material)return;const clone=m=>{if(!clones.has(m)){const c=m.clone();c.userData.phaseWasOpaque=!m.transparent&&(m.opacity??1)>=1&&m.depthWrite!==false&&!m.alphaMap&&!m.userData?.phaseKeepTransparent;c.transparent=true;c.forceSinglePass=true;clones.set(m,c);set.add(c);const list=stateClones.get(m)||[];list.push(c);stateClones.set(m,list);}return clones.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});};
 fade(after,afterMats);fade(present,presentMats);
 function freezeStaticMatrices(roots){
  const skip=new Set([BOOM_PIVOT,'Rimba · Sculta rotor']);
- for(const root of roots){
-  root.updateMatrix();root.matrixAutoUpdate=false;
-  root.traverse(o=>{
-   if(!o.isMesh||skip.has(o.name)||o.userData?.dynamic)return;
-   o.updateMatrix();o.matrixAutoUpdate=false;
-  });
- }
+ const freezeNode=(o)=>{
+  let dynamic=skip.has(o.name)||!!o.userData?.dynamic;
+  const kids=o.children;
+  for(let i=0;i<kids.length;i++)if(freezeNode(kids[i]))dynamic=true;
+  if(!dynamic){o.updateMatrix();o.matrixAutoUpdate=false;}
+  return dynamic;
+ };
+ for(const root of roots)freezeNode(root);
 }
 freezeStaticMatrices([common,present,after,...updateTrees.groups]);
 const updateNightSigns=registerNightSigns(scene);
@@ -511,7 +526,7 @@ if(!mover.place(p,{x:p.x,z:p.z,id:'ground'})){
 const entranceBoom=scene.getObjectByName(BOOM_PIVOT);
 let entranceBoomOpen=false,boomShadowAngle=0;
 let footShown=p.y;
-let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastPx='',lastPy='';
+let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 const trialBlue=new T.Color('#628288'), trialHorizon=new T.Color('#ffda9e'),trialHaze=new T.Color('#d3b989'),trialGround=new T.Color('#605547'),trialSun=new T.Color(duskSun.color),trialAmbient=new T.Color('#a1bec6'),trialDayAmbient=hemi.color.clone();
 const libraryWarm=new T.Color(librarySun.color),libraryCool=new T.Color('#c6dcec');
 let trialDusk=0,trialShadow=-1,lastLibraryLight=-1;
@@ -721,12 +736,13 @@ document.addEventListener('mousemove',e=>{if(!paused&&document.pointerLockElemen
 renderer.domElement.addEventListener('pointerdown',e=>{if(paused||document.pointerLockElement)return;tryCapturePointer(renderer.domElement,e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
 renderer.domElement.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){look(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,e=>{if(e.pointerId===drag?.id)drag=null;});
-const stick=$('stick');const steer=e=>{const r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/36,y=(e.clientY-r.top-r.height/2)/36,l=Math.max(1,Math.hypot(x,y));joystick.x=x/l;joystick.y=y/l;stick.firstElementChild.style.transform='translate('+joystick.x*32+'px,'+joystick.y*32+'px)';};
-stick.addEventListener('pointerdown',e=>{if(paused||stickID!==null)return;stickID=e.pointerId;tryCapturePointer(stick,e.pointerId);steer(e);});
+const stick=$('stick');let stickRect=null;
+const steer=e=>{const r=stickRect||(stickRect=stick.getBoundingClientRect()),x=(e.clientX-r.left-r.width/2)/36,y=(e.clientY-r.top-r.height/2)/36,l=Math.max(1,Math.hypot(x,y));joystick.x=x/l;joystick.y=y/l;stick.firstElementChild.style.transform='translate('+joystick.x*32+'px,'+joystick.y*32+'px)';};
+stick.addEventListener('pointerdown',e=>{if(paused||stickID!==null)return;stickID=e.pointerId;stickRect=stick.getBoundingClientRect();tryCapturePointer(stick,e.pointerId);steer(e);});
 stick.addEventListener('pointermove',e=>{if(stickID===e.pointerId)steer(e);});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(stickID===e.pointerId){stickID=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';}});
-for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerId===drag?.id)drag=null;if(e.pointerId===stickID){stickID=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';}});
-addEventListener('resize',()=>{if(reel)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitBuffer();film?.reset();forceFrame=true;});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(stickID===e.pointerId){stickID=null;stickRect=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';}});
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerId===drag?.id)drag=null;if(e.pointerId===stickID){stickID=null;stickRect=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';}});
+addEventListener('resize',()=>{stickRect=null;if(reel)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitBuffer();film?.reset();forceFrame=true;});
 const has=(...seq)=>seq.some(k=>keys.has(k));
 let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
 function flightGround(x,z,commit){
@@ -830,10 +846,10 @@ function cycle(t,prepare=false){
  const blossomOn=glowSwitch.checked||glow||tourAfterglow>.16;
  flowerTick(blossomOn,time,p,blend,{night:wx?.night??0,dusk:glow?1:wx?.dusk??0,rain:wx?.rain??0});
  if(glow){
-  fog.color.set('#939ccc').lerp(colors.aHi,blend*.46);fog.density=.0087+.005*blend;
+  fog.color.copy(afterglowFogBase).lerp(colors.aHi,blend*.46);fog.density=.0087+.005*blend;
   if(roof>0){fog.color.lerp(roofMist,roof*.62);fog.density*=1-.25*roof;}
-  hemi.color.set('#a2baf4');hemi.groundColor.set('#745c72');hemi.intensity=.83+.29*roof-.16*blend;
-  sun.color.set('#ffca88');sun.intensity=3.3-1.1*blend;
+  hemi.color.copy(afterglowHemi);hemi.groundColor.copy(afterglowGround);hemi.intensity=.83+.29*roof-.16*blend;
+  sun.color.copy(afterglowSun);sun.intensity=3.3-1.1*blend;
  }
  skyU.tourCloudCover.value=wx?.cloud??0;skyU.tourNight.value=wx?.night??0;
  const tourSun=(wx?.dusk??0)+(wx?.night??0)*.75;
@@ -894,24 +910,34 @@ function cycle(t,prepare=false){
   const inside=Math.abs(p.x)<9.5&&p.z<36&&p.z>-8;
   const atLibrary=libraryLight>.18&&!!libraryMirror;
   const water=atLibrary?libraryMirror:inside?bayuMirror:(p.z>74&&streetMirror?streetMirror:gateMirror);
-  mirror.rotation.set(-Math.PI*.5,inside||atLibrary?0:gateAngle,0,'YXZ');
-  if(water)mirror.position.set(water.x,water.y,water.z);
-  mirror.scale.set(atLibrary?water.w/6.7:inside?1.14:1,atLibrary?water.d/2.92:inside?1:1.39,1);
+  if(water!==lastMirrorWater||inside!==lastMirrorInside||atLibrary!==lastMirrorAtLib){
+   lastMirrorWater=water;lastMirrorInside=inside;lastMirrorAtLib=atLibrary;
+   mirror.rotation.set(-Math.PI*.5,inside||atLibrary?0:gateAngle,0,'YXZ');
+   if(water)mirror.position.set(water.x,water.y,water.z);
+   mirror.scale.set(atLibrary?water.w/6.7:inside?1.14:1,atLibrary?water.d/2.92:inside?1:1.39,1);
+  }
   mirror.visible=!sports?.above&&!!water&&(glow||blend>.04||(wx?.wet??0)>.04)&&(atLibrary||inside||Math.hypot(p.x-water.x,p.z-water.z)<32);
-  mirror.material.uniforms.opacity.value=Math.max(glow?.66+.34*blend:blend,(wx?.wet??0)*.78)*(atLibrary?.53:inside?.72:.91);mirror.material.uniforms.ripple.value=reduce?0:time*1.18;
+  let nextMirrorOpacity=Math.max(glow?.66+.34*blend:blend,(wx?.wet??0)*.78)*(atLibrary?.53:inside?.72:.91);
+  if(mirror.visible){
+   const nextRipple=reduce?0:time*1.18;
+   if(mirror.material.uniforms.ripple.value!==nextRipple)mirror.material.uniforms.ripple.value=nextRipple;
+  }
   const onOverflightDeck=onDeck&&overTourDeck;
   const tourReflect=onOverflightDeck?tourAfterglow*(1-T.MathUtils.smoothstep(Math.abs(p.z),20.4,24.4)):0;
   deckRain((glow&&onDeck)||tourReflect>.025,arena.position.y);
-  if(tourReflect>.025&&!glow)mirror.material.uniforms.opacity.value=tourReflect;
+  if(tourReflect>.025&&!glow)nextMirrorOpacity=tourReflect;
+  if(nextMirrorOpacity!==lastMirrorOpacity){lastMirrorOpacity=nextMirrorOpacity;mirror.material.uniforms.opacity.value=nextMirrorOpacity;}
  }
  dust.visible=blend>.006;
  if(dust.visible){
-  dust.material.opacity=blend*.245;
-  if(!reduce||p.x!==lastDustX||p.y!==lastDustY||p.z!==lastDustZ){
-   lastDustX=p.x;lastDustY=p.y;lastDustZ=p.z;
-   const drift=reduce?0:time;
+  const nextDustOpacity=blend*.245;
+  if(nextDustOpacity!==lastDustOpacity){lastDustOpacity=nextDustOpacity;dust.material.opacity=nextDustOpacity;}
+  const drift=reduce?0:time;
+  if(drift!==lastDustTime||p.x!==lastDustX||p.y!==lastDustY||p.z!==lastDustZ){
+   lastDustTime=drift;lastDustX=p.x;lastDustY=p.y;lastDustZ=p.z;
    for(let i=0;i<pPos.length;i+=3){
-    pPos[i]=pBase[i]+p.x+Math.sin(drift*.11+pBase[i])*.65;
+    const bx=pBase[i];
+    pPos[i]=bx+p.x+Math.sin(drift*.11+bx)*.65;
     pPos[i+1]=p.y+.18+((pBase[i+1]+drift*.12)%9.5);
     pPos[i+2]=pBase[i+2]+p.z;
    }
@@ -932,7 +958,7 @@ function cycle(t,prepare=false){
   }
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
- updateVisibility(p.x,p.z);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow);
+ updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow);
  if(prepare)return prepareStartupView(T,renderer,scene,camera,!!film);
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
@@ -1070,12 +1096,18 @@ const guide=mountGuide({dialog:panel,travel,onArrive,svg:$('guide-svg'),list:$('
  onResume:()=>{if(wasStarted)$('enter').click();},
  onClose:()=>{if(wasStarted){$('entry').hidden=false;$('enter').focus();}}});
 let reliefAdded=false;
+function ensureGuideRelief(){
+ if(!terrainAvailable||reliefAdded||disposed)return;
+ const paths=contourPaths({sample:campusProfile,bounds:[-320,-155,390,201],step:7,interval:2,project:projectPoint});
+ addReliefLayer($('guide-svg'),paths);reliefAdded=true;
+}
+if(terrainAvailable&&!qa){
+ const schedule=window.requestIdleCallback||(fn=>setTimeout(fn,250));
+ schedule(()=>ensureGuideRelief(),{timeout:2000});
+}
 function openGuide(){
  if(paused)return;setPause(true);$('entry').hidden=true;guide.open();
- if(terrainAvailable&&!reliefAdded){
-  const paths=contourPaths({sample:campusProfile,bounds:[-320,-155,390,201],step:7,interval:2,project:projectPoint});
-  addReliefLayer($('guide-svg'),paths);reliefAdded=true;
- }
+ ensureGuideRelief();
 }
 // Respond to a real touch even if the joystick just ended a drag.
 // Desktop and keyboard still use the ordinary button click.

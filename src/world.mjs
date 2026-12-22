@@ -152,7 +152,7 @@ export function* buildWorldStages(T, a) {
   }
   return body;
  }
- const activeTrain = train(present, cream); train(after, rust); const courtLamp = [608, a.highRelief === !0 ? 826 : 815]; a.highRelief === !0 && block(...map(...courtLamp), 0.09, 0.09);
+ const activeTrain = train(present, cream); activeTrain.userData.dynamic = !0; train(after, rust); const courtLamp = [608, a.highRelief === !0 ? 826 : 815]; a.highRelief === !0 && block(...map(...courtLamp), 0.09, 0.09);
  const lamps = []; for (const [px, py] of [[512, 858], courtLamp, [673, 736], [635, 567], [543, 544], [430, 541], [308, 609], [806, 748], [917, 713], [947, 755], [1315, 461]]) {
   const [x, z] = map(px, py); box(x, 2.62, z, 0.09, 5.3, 0.09, steel), box(x + 0.45, 5.18, z, 0.96, 0.11, 0.27, steel), box(x + 0.62, 5.13, z, 0.45, 0.035, 0.23, cream), lamps.push([x, z]);
  }

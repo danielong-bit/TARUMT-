@@ -9,7 +9,9 @@ function createEraMaterials(present, after) {
     m.depthWrite = false;
     continue;
    }
-   m.depthWrite = solid && !m.userData.phaseKeepTransparent;
+   const keepTransparent = !!m.userData.phaseKeepTransparent;
+   m.depthWrite = solid && !keepTransparent;
+   if (m.userData.phaseWasOpaque && "transparent" in m) m.transparent = !solid;
    m.opacity = weight * (m.userData.phaseOpacity ?? 1);
   }
  }; return (blend) => { const v = clamp01(blend); return v === last ? !1 : (apply(after, v), apply(present, 1 - v), last = v, !0); };

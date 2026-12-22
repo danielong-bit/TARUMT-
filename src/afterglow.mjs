@@ -45,12 +45,13 @@ function floweringGate(T, scene, crowns, grade, lite, reduce, arena, preloadedBr
  const count = lite ? 360 : 1250, swarmMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), swarm = new T.InstancedMesh(petal, swarmMat, count), seeds = Array.from({ length: count }, (_, i) => {
   const [x, z] = gatePoint(-36 + 34 * rnd(), 56 + 19 * rnd());
   return swarm.setColorAt(i, color.set(["#ff95a7", "#ffd4be", "#d64f72", "#963959", "#ffb2ae"][i % 5])), { x, z, h: grade(x, z) + 0.055, a: rnd() * 6.28, b: rnd(), size: 0.021 + 0.045 * rnd(), speed: 0.047 + 0.051 * rnd() };
- }); scene.add(swarm), swarm.frustumCulled = !1; const roofTick = reclaimStand(T, arena, sprig, flowers, petal, lite, reduce); let frozen = !1; return (on, t, p, era, mood = null) => {
+ }); scene.add(swarm), swarm.frustumCulled = !1; const roofTick = reclaimStand(T, arena, sprig, flowers, petal, lite, reduce); let frozen = !1, lastEm = -1, lastTr = -1, lastTg = -1, lastTb = -1; return (on, t, p, era, mood = null) => {
   const night = mood?.night ?? 0, dusk = mood?.dusk ?? 1, rain = mood?.rain ?? 0;
   const dayMix = Math.max(0, 1 - dusk - night);
-  flowers.emissiveIntensity = (0.84 * dusk + 0.44 * dayMix + 0.22 * night) + (0.62 * (1 - 0.65 * night)) * era;
-  const petalTone = 1 - 0.54 * night - 0.12 * rain;
-  swarmMat.color.setRGB(petalTone, petalTone * (1 - 0.06 * night), petalTone * (1 + 0.14 * night));
+  const em = (0.84 * dusk + 0.44 * dayMix + 0.22 * night) + (0.62 * (1 - 0.65 * night)) * era;
+  if (em !== lastEm) { lastEm = em; flowers.emissiveIntensity = em; }
+  const petalTone = 1 - 0.54 * night - 0.12 * rain, tg = petalTone * (1 - 0.06 * night), tb = petalTone * (1 + 0.14 * night);
+  if (petalTone !== lastTr || tg !== lastTg || tb !== lastTb) { lastTr = petalTone; lastTg = tg; lastTb = tb; swarmMat.color.setRGB(petalTone, tg, tb); }
   roofTick(on && p.y > 14 && Math.hypot(p.x, p.z) < 80, t, era), canopy.visible = swarm.visible = on && Math.hypot(p.x + 19, p.z - 63) < 83;
   if (!(!on || !swarm.visible) && !(reduce && frozen)) {
    reduce && (t = 0), frozen = !0;

@@ -6,22 +6,34 @@ function viewRange(o,r,lite){
  return 10+(fine?Math.min(range,34+r):range)*(lite?.78:1);
 }
 function viewCells(T, roots, lite) {
- const bins = /* @__PURE__ */ new Map(), ball = new T.Sphere(); for (const root of roots)
+ const bins = /* @__PURE__ */ new Map(), largeList = [], ball = new T.Sphere(); for (const root of roots)
   root.updateMatrixWorld(!0), root.traverse((o) => {
    if (!o.isMesh || o.isSkinnedMesh || o.layers.mask !== 1 || !o.frustumCulled || !o.geometry?.attributes?.position) return; const src = o.isInstancedMesh ? o : o.geometry;
-   if (src.boundingSphere || src.computeBoundingSphere(), ball.copy(src.boundingSphere).applyMatrix4(o.matrixWorld), !Number.isFinite(ball.radius) || ball.radius > 62) return;
-   const x = Math.round(ball.center.x / 12) * 12, z = Math.round(ball.center.z / 12) * 12, dist = viewRange(o,ball.radius,lite), key = x + " " + z + " " + dist;
+   if (src.boundingSphere || src.computeBoundingSphere(), ball.copy(src.boundingSphere).applyMatrix4(o.matrixWorld), !Number.isFinite(ball.radius)) return;
+   if (ball.radius > 62) {
+    if (ball.radius <= 180 && !o.name.startsWith("V7 \xB7 terrain") && !o.name.startsWith("Ground / "))
+     largeList.push({ o, x: ball.center.x, z: ball.center.z, r: ball.radius, on: !0 });
+    return;
+   }
+   const x = Math.round(ball.center.x / 12) * 12, z = Math.round(ball.center.z / 12) * 12, dist = viewRange(o, ball.radius, lite), key = x + " " + z + " " + dist, pad = ball.radius + 8.5;
    let bin = bins.get(key);
-   if (!bin) { bin = { x, z, onR2: (dist + 6) ** 2, offR2: dist ** 2, list: [], on: !0 }; bins.set(key, bin); }
+   if (!bin) { bin = { x, z, dist, pad, list: [], on: !0 }; bins.set(key, bin); }
+   else if (pad > bin.pad) bin.pad = pad;
    bin.list.push(o);
   });
  const binList = [...bins.values()];
- let px = 1 / 0, pz = 1 / 0; return (x, z) => {
-  if (!Number.isFinite(x) || !Number.isFinite(z) || (x - px) ** 2 + (z - pz) ** 2 < 4) return;
-  px = x, pz = z;
+ let px = 1 / 0, pz = 1 / 0, lastFogR = -1; return (x, z, density = 0) => {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+  const fogR = Number.isFinite(density) && density > 0 ? 2.65 / Math.max(0.001, density) : 1 / 0;
+  if ((x - px) ** 2 + (z - pz) ** 2 < 4 && (fogR === lastFogR || Math.abs(fogR - lastFogR) < 6)) return;
+  px = x, pz = z, lastFogR = fogR;
   for (let i = 0; i < binList.length; i++) {
-   const b = binList[i], dx = x - b.x, dz = z - b.z, on = dx * dx + dz * dz < (b.on ? b.onR2 : b.offR2);
+   const b = binList[i], dx = x - b.x, dz = z - b.z, eff = fogR < 1 / 0 ? Math.min(b.dist, fogR + b.pad) : b.dist, lim = b.on ? eff + 6 : eff, on = dx * dx + dz * dz < lim * lim;
    if (on !== b.on) { b.on = on; const mask = on ? 1 : 0; for (let j = 0; j < b.list.length; j++) b.list[j].layers.mask = mask; }
+  }
+  for (let i = 0; i < largeList.length; i++) {
+   const m = largeList[i], lim = fogR === 1 / 0 ? 1 / 0 : fogR + m.r + (m.on ? 6 : 0), on = lim === 1 / 0 || (x - m.x) ** 2 + (z - m.z) ** 2 < lim * lim;
+   if (on !== m.on) { m.on = on; m.o.layers.mask = on ? 1 : 0; }
   }
  };
 }

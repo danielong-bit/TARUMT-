@@ -5,7 +5,7 @@ function gatherCells(positions, cell = 38) {
 }
 function splitRenderCells(T, root, cell = 38) {
  const candidates = []; root.traverse((o) => {
-  o.isInstancedMesh && o.count >= 14 && !o.morphTexture && !o.children.length && !Object.values(o.geometry.attributes).some((a) => a.isInstancedBufferAttribute) && candidates.push(o);
+  o.isInstancedMesh && o.count >= 14 && !o.parent?.userData?.dynamic && !o.morphTexture && !o.children.length && !Object.values(o.geometry.attributes).some((a) => a.isInstancedBufferAttribute) && candidates.push(o);
  }); const M = new T.Matrix4(), C = new T.Color(); let splits = 0, drawables = 0; for (const src of candidates) {
   const parent = src.parent, positions = []; if (!parent) continue;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;

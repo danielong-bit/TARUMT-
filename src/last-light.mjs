@@ -57,8 +57,10 @@ function standLights(T, arena) {
     float core=exp(-length(uv*vec2(.62,1.8))*46.);
     gl_FragColor=vec4(vec3(1.,.43,.105)*halo*.4+vec3(3.2,1.86,.74)*core,power);
    }`
- })); return halos.name = "Sky Field \xB7 under-canopy lamps", arena.add(halos), (evening, era, onRoof, height) => {
-  for (const m of fixtures) m.emissiveIntensity = (evening ? 1.96 : 0.84) * (1 - era); halos.visible = evening && onRoof && era < 0.98, power.value = 1 - era, pixels.value = height;
+ })); let lastEm = -1; return halos.name = "Sky Field \xB7 under-canopy lamps", arena.add(halos), (evening, era, onRoof, height) => {
+  const em = (evening ? 1.96 : 0.84) * (1 - era);
+  if (em !== lastEm) { lastEm = em; for (const m of fixtures) m.emissiveIntensity = em; }
+  halos.visible = evening && onRoof && era < 0.98, power.value = 1 - era, pixels.value = height;
  };
 }
 function reclaimStand(T, arena, sprig, flowers, petal, lite, reduce) {

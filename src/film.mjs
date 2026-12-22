@@ -99,13 +99,16 @@ void main(){
    float sw=max(gradeShafts,evening);
    if(sunUV.z>0.&&sw>.01){
      vec2 delta=sunUV.xy-uv;
-     float rays=0.;
-     for(int i=0;i<12;i++){
-       vec2 probe=uv+delta*((float(i)+.5)/12.);
-       float openSky=smoothstep(150.,420.,depth(probe));
-       rays+=openSky*min(1.,sane(texture2D(colorTex,probe).rgb).r*.7);
+     float rayMask=exp(-3.6*length(delta))*smoothstep(1.,8.,z);
+     if(rayMask>.004){
+       float rays=0.;
+       for(int i=0;i<12;i++){
+         vec2 probe=uv+delta*((float(i)+.5)/12.);
+         float openSky=smoothstep(150.,420.,depth(probe));
+         rays+=openSky*min(1.,sane(texture2D(colorTex,probe).rgb).r*.7);
+       }
+       color+=vec3(1.,.57,.30)*rays*.012*sw*sunUV.z*rayMask;
      }
-     color+=vec3(1.,.57,.30)*rays*.012*sw*sunUV.z*exp(-3.6*length(delta))*smoothstep(1.,8.,z);
    }
  }
  float rawExp=texture2D(meterTex,vec2(.5)).x;

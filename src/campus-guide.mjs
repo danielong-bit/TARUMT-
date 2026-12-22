@@ -26,19 +26,40 @@ function closeToGuidePin(places, x, z, area = region(x)) { return places.some((s
 const frames = { west: [-28, -23, 492, 375], east: [400, -23, 292, 375] }, glyph = "M 0 -12 L 8 8 L 0 4 L -8 8 Z", ring = "M0 -15a15 15 0 1 1 0 30a15 15 0 1 1 0 -30", headings = [0, 3, -3, 6, -6, 9, -9, 12, -12, 14, -14, 16, -16].flatMap((u) => [16, 18, 20].map((r) => [u, +(6 + Math.sqrt(r * r - u * u)).toFixed(2)]));
 headings.push([0, -15], [0, -12], [6, -13], [-6, -13], [12, -10], [-12, -10]);
 function guideMarker(places, x, z, yaw, area = region(x)) {
- const c = Math.cos(yaw), s = Math.sin(yaw), pins = [], clear = 10.5;
- for (const { p } of places) { const dx = p[0] - x, dz = p[1] - z; region(p[0]) !== area || dx * dx + dz * dz > 1600 || pins.push([c * dx - s * dz, -s * dx - c * dz]); }
- if (!closeToGuidePin(places, x, z, area)) {
-  let tip = 12; for (const [u2, v2] of pins) v2 > 0 && Math.abs(u2) < clear && (tip = Math.min(tip, v2 - Math.sqrt(clear * clear - u2 * u2))); if (tip === 12) return { halo: !1, d: glyph };
-  const cut = 12 - tip, back = +(8 + cut * 0.55).toFixed(2);
-    return { halo: !1, d: `M 0 ${-tip.toFixed(2)} L 8 ${back} L 0 ${+(4 + cut * 0.25).toFixed(2)} L -8 ${back} Z` };
+ const c = Math.cos(yaw), s = Math.sin(yaw), px = [], pz = [], clear = 10.5, clear2 = clear * clear;
+ let close = !1;
+ for (let i = 0; i < places.length; i++) {
+  const pt = places[i].p;
+  if (region(pt[0]) !== area) continue;
+  const dx = pt[0] - x, dz = pt[1] - z, d2 = dx * dx + dz * dz;
+  if (d2 < 196) close = !0;
+  if (d2 <= 1600) px.push(c * dx - s * dz), pz.push(-s * dx - c * dz);
  }
- const [l, t, w, h] = frames[area], [mx, my] = projectPoint(x, z);
- function inside(u2, v2) { const a = mx + c * u2 - s * v2, b = my - s * u2 - c * v2; return a > l + 1.2 && a < l + w - 1.2 && b > t + 1.2 && b < t + h - 1.2; }
- const [u, v] = headings.find(([u2, v2]) => inside(u2, v2) && inside(u2 - 4, v2 - 6) && inside(u2 + 4, v2 - 6) && pins.every(([a, b]) => {
-  const dx = Math.abs(a - u2), dy = b - v2, f = Math.min(1, Math.max(0, (4 * dx - 6 * dy) / 52)); return Math.hypot(dx - 4 * f, dy + 6 * f) >= clear;
- })) ?? headings[0];
-  return { halo: !0, d: `${ring} M ${u - 4} ${6 - v} L ${u} ${-v} L ${u + 4} ${6 - v}` };
+ if (!close) {
+  let tip = 12;
+  for (let i = 0; i < px.length; i++) {
+   const u2 = px[i], v2 = pz[i];
+   if (v2 > 0 && Math.abs(u2) < clear) { const edge = v2 - Math.sqrt(clear2 - u2 * u2); if (edge < tip) tip = edge; }
+  }
+  if (tip === 12) return { halo: !1, d: glyph };
+  const cut = 12 - tip, back = +(8 + cut * 0.55).toFixed(2);
+  return { halo: !1, d: `M 0 ${-tip.toFixed(2)} L 8 ${back} L 0 ${+(4 + cut * 0.25).toFixed(2)} L -8 ${back} Z` };
+ }
+ const [l, t, w, h] = frames[area], [mx, my] = projectPoint(x, z), l1 = l + 1.2, r1 = l + w - 1.2, t1 = t + 1.2, b1 = t + h - 1.2;
+ const inside = (u2, v2) => { const a = mx + c * u2 - s * v2, b = my - s * u2 - c * v2; return a > l1 && a < r1 && b > t1 && b < b1; };
+ let chosen = headings[0];
+ for (let i = 0; i < headings.length; i++) {
+  const hd = headings[i], u2 = hd[0], v2 = hd[1];
+  if (!inside(u2, v2) || !inside(u2 - 4, v2 - 6) || !inside(u2 + 4, v2 - 6)) continue;
+  let ok = !0;
+  for (let j = 0; j < px.length; j++) {
+   const dx = Math.abs(px[j] - u2), dy = pz[j] - v2, f = Math.min(1, Math.max(0, (4 * dx - 6 * dy) / 52)), ex = dx - 4 * f, ey = dy + 6 * f;
+   if (ex * ex + ey * ey < clear2) { ok = !1; break; }
+  }
+  if (ok) { chosen = hd; break; }
+ }
+ const u = chosen[0], v = chosen[1];
+ return { halo: !0, d: `${ring} M ${u - 4} ${6 - v} L ${u} ${-v} L ${u + 4} ${6 - v}` };
 }
 function escapePath(points) { return points.map(([x, z], i) => [i ? "L" : "M", ...projectPoint(x, z).map((v) => v.toFixed(1))].join(" ")).join(" "); }
 function mountGuide({ dialog, svg, list, reader, field, stops, paths, onClose, onResume, regionButtons = [], travel, onArrive }) {
@@ -83,12 +104,21 @@ function mountGuide({ dialog, svg, list, reader, field, stops, paths, onClose, o
   list.append(li), groups.push({ stop, li, dot, t, visitRows });
  }
  const arrow = add("path", { d: glyph, class: "guide-you", "aria-hidden": !0 }); groups.length && svg.insertBefore(arrow, groups[0].dot);
+ let lastArrowTf = "", lastArrowDisp = null, lastArrowHalo = null, lastArrowD = "", lastNoteText = "", lastPlayerText = "", lastAria = "";
  function render() {
   const [x, z, yaw, footY, supportId] = reader(), [mx, my] = projectPoint(x, z), area = region(x);
-  arrow.setAttribute("transform", "translate(" + mx + " " + my + ") rotate(" + mapHeading(yaw) + ")"), arrow.style.display = area === shown ? "" : "none";
-  const marker = guideMarker(places, x, z, yaw, area); arrow.classList.toggle("guide-you-halo", marker.halo), arrow.setAttribute("d", marker.d);
+  const tf = "translate(" + mx + " " + my + ") rotate(" + mapHeading(yaw) + ")", disp = area === shown ? "" : "none";
+  if (tf !== lastArrowTf) arrow.setAttribute("transform", lastArrowTf = tf);
+  if (disp !== lastArrowDisp) arrow.style.display = lastArrowDisp = disp;
+  const marker = guideMarker(places, x, z, yaw, area);
+  if (marker.halo !== lastArrowHalo) arrow.classList.toggle("guide-you-halo", lastArrowHalo = marker.halo);
+  if (marker.d !== lastArrowD) arrow.setAttribute("d", lastArrowD = marker.d);
   const nearest = nearestGuideStop(places, x, z, area, footY, supportId), side = area === "east" ? "East" : "West", visit = nearest?.visitDistance < ARRIVAL_RADIUS ? nearest.visit?.label : null, prefix = (nearest?.s.label ?? "") + " \xB7 ", detail = visit && visit !== nearest.s.label ? " \xB7 " + (visit.startsWith(prefix) ? visit.slice(prefix.length) : visit) : "", text = area !== shown ? "You\u2019re in " + side + " Campus \xB7 Off this map" : nearest && nearest.d < 45 ? "Near " + nearest.s.label + detail + " \xB7 " + side + " Campus" : "You\u2019re in " + side + " Campus";
-  return note.textContent = (area === shown ? "Gold arrow: you \xB7 " : "") + "N \u2191 \xB7 Solid: roads \xB7 Dashed: walks" + relief, playerNote.textContent = text, svg.setAttribute("aria-label", "Schematic game map. " + text + "."), area === shown && nearest?.visitDistance < ARRIVAL_RADIUS ? nearest : null;
+  const nextNote = (area === shown ? "Gold arrow: you \xB7 " : "") + "N \u2191 \xB7 Solid: roads \xB7 Dashed: walks" + relief, nextAria = "Schematic game map. " + text + ".";
+  if (nextNote !== lastNoteText) note.textContent = lastNoteText = nextNote;
+  if (text !== lastPlayerText) playerNote.textContent = lastPlayerText = text;
+  if (nextAria !== lastAria) svg.setAttribute("aria-label", lastAria = nextAria);
+  return area === shown && nearest?.visitDistance < ARRIVAL_RADIUS ? nearest : null;
  }
  function revealArrival(nearest) {
   const group = nearest && groups.find((g) => g.stop === nearest.s); if (!group || group.li.hidden || !list.clientHeight || list.scrollHeight <= list.clientHeight) return;
@@ -101,9 +131,15 @@ function mountGuide({ dialog, svg, list, reader, field, stops, paths, onClose, o
  function setRegion(want) {
   shown = want === "east" && hasEast ? "east" : "west", svg.setAttribute("viewBox", frames[shown].join(" ")); for (const btn of regionButtons)
    btn.hidden = !hasEast, btn.setAttribute("aria-pressed", String(btn.dataset.guideRegion === shown));
-  for (const { stop, li, dot, t } of groups)
-   li.hidden = region(stop.p[0]) !== shown, dot.style.display = t.style.display = li.hidden ? "none" : "";
-  return list.scrollTop = 0, dialog.scrollTop = 0, body.scrollTop = 0, render();
+  for (const { stop, li, dot, t } of groups) {
+   const hide = region(stop.p[0]) !== shown, disp = hide ? "none" : "";
+   if (li.hidden !== hide) li.hidden = hide;
+   if (dot.style.display !== disp) dot.style.display = t.style.display = disp;
+  }
+  if (list.scrollTop) list.scrollTop = 0;
+  if (dialog.scrollTop) dialog.scrollTop = 0;
+  if (body.scrollTop) body.scrollTop = 0;
+  return render();
  }
  for (const btn of regionButtons) btn.addEventListener("click", () => { const want = btn.dataset.guideRegion; want !== shown && revealArrival(setRegion(want)); });
  return dialog.addEventListener("close", () => {
