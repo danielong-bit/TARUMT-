@@ -1,10 +1,23 @@
 function weatherMap(T) {
- const buf = new Uint8Array(1048576); let seed = 64; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, levels = [4, 8, 16, 32, 64, 128, 256].map((s) => {
-  const d = Float32Array.from({ length: s * s }, rnd), at = (x, y) => d[x % s + s * (y % s)]; return (u, v) => {
-   const x = u * s / 512, y = v * s / 512, i = x | 0, j = y | 0, a = x - i, b = y - j; return (1 - b) * ((1 - a) * at(i, j) + a * at(i + 1, j)) + b * ((1 - a) * at(i, j + 1) + a * at(i + 1, j + 1));
-  };
- }); for (let i = 0; i < 512 * 512; i++) {
-  let u = i % 512, v = i / 512 | 0, y = 0, s = 0; for (let k = 0; k < 7; k++) { const a = levels[k](u, v) - 0.5; y += a * Math.pow(0.74, k), s += a * Math.pow(0.81, 6 - k); }
+ const buf = new Uint8Array(1048576); let seed = 64; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
+ const sizes = [4, 8, 16, 32, 64, 128, 256], grids = sizes.map((s) => Float32Array.from({ length: s * s }, rnd)), masks = sizes.map((s) => s - 1), scales = sizes.map((s) => s / 512), wY = sizes.map((_, k) => Math.pow(0.74, k)), wS = sizes.map((_, k) => Math.pow(0.81, 6 - k));
+ const [g0, g1, g2, g3, g4, g5, g6] = grids, [m0, m1, m2, m3, m4, m5, m6] = masks, [s0, s1, s2, s3, s4, s5, s6] = sizes, [sc0, sc1, sc2, sc3, sc4, sc5, sc6] = scales, [wy0, wy1, wy2, wy3, wy4, wy5, wy6] = wY, [ws0, ws1, ws2, ws3, ws4, ws5, ws6] = wS;
+ for (let i = 0; i < 512 * 512; i++) {
+  const u = i & 511, v = i >> 9; let y = 0, s = 0, x, yy, ix, iy, a, b, o, q, r, c, w;
+  x = u * sc0; yy = v * sc0; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m0; q = (ix + 1) & m0; r = (iy & m0) * s0; c = ((iy + 1) & m0) * s0;
+  w = (1 - b) * ((1 - a) * g0[o + r] + a * g0[q + r]) + b * ((1 - a) * g0[o + c] + a * g0[q + c]) - 0.5; y += w * wy0; s += w * ws0;
+  x = u * sc1; yy = v * sc1; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m1; q = (ix + 1) & m1; r = (iy & m1) * s1; c = ((iy + 1) & m1) * s1;
+  w = (1 - b) * ((1 - a) * g1[o + r] + a * g1[q + r]) + b * ((1 - a) * g1[o + c] + a * g1[q + c]) - 0.5; y += w * wy1; s += w * ws1;
+  x = u * sc2; yy = v * sc2; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m2; q = (ix + 1) & m2; r = (iy & m2) * s2; c = ((iy + 1) & m2) * s2;
+  w = (1 - b) * ((1 - a) * g2[o + r] + a * g2[q + r]) + b * ((1 - a) * g2[o + c] + a * g2[q + c]) - 0.5; y += w * wy2; s += w * ws2;
+  x = u * sc3; yy = v * sc3; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m3; q = (ix + 1) & m3; r = (iy & m3) * s3; c = ((iy + 1) & m3) * s3;
+  w = (1 - b) * ((1 - a) * g3[o + r] + a * g3[q + r]) + b * ((1 - a) * g3[o + c] + a * g3[q + c]) - 0.5; y += w * wy3; s += w * ws3;
+  x = u * sc4; yy = v * sc4; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m4; q = (ix + 1) & m4; r = (iy & m4) * s4; c = ((iy + 1) & m4) * s4;
+  w = (1 - b) * ((1 - a) * g4[o + r] + a * g4[q + r]) + b * ((1 - a) * g4[o + c] + a * g4[q + c]) - 0.5; y += w * wy4; s += w * ws4;
+  x = u * sc5; yy = v * sc5; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m5; q = (ix + 1) & m5; r = (iy & m5) * s5; c = ((iy + 1) & m5) * s5;
+  w = (1 - b) * ((1 - a) * g5[o + r] + a * g5[q + r]) + b * ((1 - a) * g5[o + c] + a * g5[q + c]) - 0.5; y += w * wy5; s += w * ws5;
+  x = u * sc6; yy = v * sc6; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m6; q = (ix + 1) & m6; r = (iy & m6) * s6; c = ((iy + 1) & m6) * s6;
+  w = (1 - b) * ((1 - a) * g6[o + r] + a * g6[q + r]) + b * ((1 - a) * g6[o + c] + a * g6[q + c]) - 0.5; y += w * wy6; s += w * ws6;
   buf[4 * i] = Math.max(0, Math.min(255, 128 + y * 155)), buf[4 * i + 1] = Math.max(0, Math.min(255, 128 + s * 136)), buf[4 * i + 2] = rnd() * 255, buf[4 * i + 3] = 255;
  }
  const t = new T.DataTexture(buf, 512, 512);

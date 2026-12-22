@@ -211,10 +211,11 @@ export function* buildArenaStages(THREE, host) {
   for (const obj of layer.children.slice()) obj.isMesh && (obj.material.userData.bayuTrim || /^Bayu · /.test(obj.material.name)) && detail.add(obj);
   detail.children.length && (pockets.push(detail), layer.add(detail));
  }
- let visible = !0; return root.userData.updateLighting = (blend, time = 0, player) => {
+ let visible = !0, lastBlend = -1; return root.userData.updateLighting = (blend, time = 0, player) => {
   const distance = player ? Math.hypot(player.x, player.z) : 0, next = visible ? distance < 97 : distance < 83;
   if (next !== visible) { for (const group of pockets) group.visible = next; visible = next; }
-  entryLetters.visible = root.userData.entranceDetail.visible = visible, entryLetters.userData.updateFinish(blend), root.userData.standDetail.visible = !player || player.y > 14 && distance < 91, sky.update(player), bayu.update(blend, time), root.userData.updatePorticoLenses(blend), plinth.color.copy(presentPlinth).lerp(formerPlinth, blend);
+  entryLetters.visible = root.userData.entranceDetail.visible = visible, root.userData.standDetail.visible = !player || player.y > 14 && distance < 91, sky.update(player), bayu.update(blend, time, visible);
+  if (blend !== lastBlend) { lastBlend = blend; entryLetters.userData.updateFinish(blend), root.userData.updatePorticoLenses(blend), plinth.color.copy(presentPlinth).lerp(formerPlinth, blend); }
  }, root;
 }
 export { buildArena };

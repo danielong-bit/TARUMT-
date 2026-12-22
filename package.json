@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "perf:check": "node scripts/perf-audit.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "pack": "node scripts/pack.mjs"

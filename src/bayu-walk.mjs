@@ -146,7 +146,7 @@ function buildBayuWalk(T, ctx) {
    name: "Bayu \xB7 contact", map: new T.CanvasTexture(c), transparent: !0, opacity: 0.49, depthWrite: !1, polygonOffset: !0, polygonOffsetFactor: -1, polygonOffsetUnits: -1
   }), obj = new T.InstancedMesh(pad, m, pads.length); pads.forEach((matrix, n) => obj.setMatrixAt(n, matrix)), obj.name = "Bayu \xB7 contact", obj.computeBoundingSphere(), root.add(obj);
  }
- let old = -1; return { info, update(blend, time = 0) {
+ let old = -1; return { info, update(blend, time = 0, active = !0) {
   if (blend !== old) {
    const on = 1 - blend;
    warm.emissiveIntensity = 1.68 * on, strip.emissiveIntensity = 1.22 * on, signLight.emissiveIntensity = 3.45 * on + 0.36 * blend, upperGlass.emissiveIntensity = 0.29 * on, wall.emissiveIntensity = 0.65 * on, nosing.emissiveIntensity = 0.022 * on, rebated.emissiveIntensity = 0.105 * on;
@@ -154,7 +154,7 @@ function buildBayuWalk(T, ctx) {
     lamp.intensity = day * on + dusk * blend, lamp.color.set(bayuDayColor).lerp(warmDusk, blend);
    market?.update(blend), old = blend;
   }
-  fans(blend, time);
+  fans(blend, time, active);
  } };
 }
 function addTower(T, ctx, rod, shade) {
@@ -194,8 +194,9 @@ function addFans(T, ctx, info, connect, trim) {
  }
  const blades = new T.InstancedMesh(rotor, new T.MeshStandardMaterial({ name: "Bayu \xB7 axial fan blades", color: 1514521, roughness: 0.53, side: T.DoubleSide }), fans.length);
  blades.receiveShadow = !0, blades.name = "Bayu \xB7 axial fan blades"; let old = NaN, acc = 0, last = 0;
- function turn(blend, time) {
-  const dt = Math.max(0, Math.min(0.09, time - last)); if (last = time, acc += dt * (1 - blend), old !== acc) {
+ function turn(blend, time, active = !0) {
+  const dt = Math.max(0, Math.min(0.09, time - last)); last = time, acc += dt * (1 - blend);
+  if (active && blades.layers.mask !== 0 && old !== acc) {
    old = acc; for (let i = 0; i < fans.length; i++)
     temp.rotation.z = acc * (1.38 + 0.082 * i) + 0.12 * i, temp.updateMatrix(), blades.setMatrixAt(i, mat.multiplyMatrices(basis[i], temp.matrix));
    blades.instanceMatrix.needsUpdate = !0;

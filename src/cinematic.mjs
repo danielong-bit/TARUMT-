@@ -23,26 +23,29 @@ const output = "#include <opaque_fragment>", haze = (
   // affine, so one origin and one increment suffice for the whole eye ray.
   // 28 m plus the 7 m camera follow threshold fit inside its 62 m half extent.
   const int airTaps = ${taps};
-  float airStep = airReach / float(airTaps);
-  vec3 airUV = (uCampusSunMatrix * vec4(cameraPosition, 1.0)).xyz;
-  vec3 airDelta = mat3(uCampusSunMatrix) * (airDirection * airStep);
-  airUV.z += directionalLightShadows[0].shadowBias;
-  // Stable, spatial jitter avoids discrete slice bands without frame history.
-  float airOffset = interleavedGradientNoise(gl_FragCoord.xy);
-  airUV += airOffset * airDelta;
-  float airY = cameraPosition.y + airDirection.y * airStep * airOffset;
   float airLit = 0.0;
-  for (int s = 0; s < airTaps; ++s) {
-    float airDensity = 1.0 - smoothstep(1.3, 9.0, airY);
-    airLit += texture(directionalShadowMap[0], airUV) * airDensity;
-    airUV += airDelta;
-    airY += airDirection.y * airStep;
+  float airMinY = min(cameraPosition.y, cameraPosition.y + airDirection.y * airReach);
+  if (airMinY < 9.0) {
+    float airStep = airReach / float(airTaps);
+    vec3 airUV = (uCampusSunMatrix * vec4(cameraPosition, 1.0)).xyz;
+    vec3 airDelta = mat3(uCampusSunMatrix) * (airDirection * airStep);
+    airUV.z += directionalLightShadows[0].shadowBias;
+    // Stable, spatial jitter avoids discrete slice bands without frame history.
+    float airOffset = interleavedGradientNoise(gl_FragCoord.xy);
+    airUV += airOffset * airDelta;
+    float airY = cameraPosition.y + airDirection.y * airStep * airOffset;
+    for (int s = 0; s < airTaps; ++s) {
+      float airDensity = 1.0 - smoothstep(1.3, 9.0, airY);
+      if (airDensity > 0.0) airLit += texture(directionalShadowMap[0], airUV) * airDensity;
+      airUV += airDelta;
+      airY += airDirection.y * airStep;
+    }
+    float airAlignment = dot(-geometryViewDir, directionalLights[0].direction);
+    float airForward = smoothstep(-0.3, 1.0, airAlignment);
+    float airPhase = 0.22 + 0.33 * airForward + 1.22 * pow(airForward, 4.0);
+    vec3 airGold = mix(vec3(1.0, 0.85, 0.61), vec3(1.0, 0.64, 0.30), uCampusEra);
+    outgoingLight += airGold * (airLit * airStep * airPhase * (mix(0.00062, 0.00645, uCampusEra)+.0026*uTwilight));
   }
-  float airAlignment = dot(-geometryViewDir, directionalLights[0].direction);
-  float airForward = smoothstep(-0.3, 1.0, airAlignment);
-  float airPhase = 0.22 + 0.33 * airForward + 1.22 * pow(airForward, 4.0);
-  vec3 airGold = mix(vec3(1.0, 0.85, 0.61), vec3(1.0, 0.64, 0.30), uCampusEra);
-  outgoingLight += airGold * (airLit * airStep * airPhase * (mix(0.00062, 0.00645, uCampusEra)+.0026*uTwilight));
 #endif
 `
 );

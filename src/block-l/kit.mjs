@@ -169,7 +169,7 @@ function kit(T, a) {
   for (const [key, b] of faces) { const g = geo(T, b.p, b.uv, b.idx, b.rgb); g.computeBoundingBox(), g.computeBoundingSphere(), mount(b.layer, new T.Mesh(g, material(b.style)), key, b.style); }
   const indicator = roots.present.children.find((q) => q.material?.name?.endsWith("lamp")) || roots.present.children[0]; let last = -1; return (t) => {
    const visible = a.present?.visible !== !1;
-   if (power.value = visible ? Math.max(0, Math.min(1, indicator?.material?.opacity ?? 1)) : 0, !(!fanMesh || !Number.isFinite(t) || !visible || reducedMotion || last === t || !roots.salon.visible)) {
+   if (power.value = visible ? Math.max(0, Math.min(1, indicator?.material?.opacity ?? 1)) : 0, !(!fanMesh || !Number.isFinite(t) || !visible || reducedMotion || last === t || !roots.salon.visible || fanMesh.layers.mask === 0)) {
     last = t; for (const r of rotors) {
      const ang = r.theta + t * (2.18 + r.b % 4 * 0.21);
      pos.set(r.x + r.arm * Math.cos(ang), r.y, r.z - r.arm * Math.sin(ang)), quat.setFromEuler(e.set(0.036, ang, 0, "YXZ")), dims.set(0.487, 0.061, 0.153), fanMesh.setMatrixAt(r.i, mat.compose(pos, quat, dims));

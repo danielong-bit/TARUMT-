@@ -110,16 +110,24 @@ function showEntryNotice(text){
  const el=$('entry-help');if(!el)return;
  el.textContent=text||'';el.hidden=!text;
 }
+const coverUi={seg:document.querySelector('.era-segment'),eraPresent:$('era-present'),future:$('future'),placesPop:$('places-popover'),optsPop:$('options-popover'),placesToggle:$('places-toggle'),optsToggle:$('options-toggle')};
+let lastCoverEra=-1,lastCoverPanel=Symbol();
 function syncCoverUi(){
- const seg=document.querySelector('.era-segment');
- if(seg)seg.dataset.era=String(coverState.era);
- $('era-present')?.setAttribute('aria-pressed',String(coverState.era===0));
- $('future')?.setAttribute('aria-pressed',String(coverState.era===1));
- const placesOpen=coverState.openPanel==='places',optsOpen=coverState.openPanel==='options';
- if($('places-popover'))$('places-popover').hidden=!placesOpen;
- if($('options-popover'))$('options-popover').hidden=!optsOpen;
- $('places-toggle')?.setAttribute('aria-expanded',String(placesOpen));
- $('options-toggle')?.setAttribute('aria-expanded',String(optsOpen));
+ const era=coverState.era,panel=coverState.openPanel;
+ if(era!==lastCoverEra){
+  lastCoverEra=era;
+  if(coverUi.seg)coverUi.seg.dataset.era=String(era);
+  coverUi.eraPresent?.setAttribute('aria-pressed',String(era===0));
+  coverUi.future?.setAttribute('aria-pressed',String(era===1));
+ }
+ if(panel!==lastCoverPanel){
+  lastCoverPanel=panel;
+  const placesOpen=panel==='places',optsOpen=panel==='options';
+  if(coverUi.placesPop)coverUi.placesPop.hidden=!placesOpen;
+  if(coverUi.optsPop)coverUi.optsPop.hidden=!optsOpen;
+  coverUi.placesToggle?.setAttribute('aria-expanded',String(placesOpen));
+  coverUi.optsToggle?.setAttribute('aria-expanded',String(optsOpen));
+ }
 }
 function lockEntry(lock){
  for(const key of ['enter','enter-campus','enter-gate1','enter-melati','return-gate','places-toggle','options-toggle','play-film','film-4k','roof-start','future','era-present','sky-mode','evening'])$(key).disabled=lock;

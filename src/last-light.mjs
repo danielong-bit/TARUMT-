@@ -70,16 +70,40 @@ function reclaimStand(T, arena, sprig, flowers, petal, lite, reduce) {
   const front = i % 4 === 0, ledge = i % 4 === 1, x = front ? 20.77 + rnd() * 6.8 : 20.41, z = front ? 20.01 : ledge ? 16 + rnd() * 3.6 : -14.8 + rnd() * 29.4, y = H + (front || ledge ? 3.83 : 6.12), w = (front || ledge ? 1.9 : 1.45) * (0.48 + 1.35 * rnd());
   o.position.set(x, y, z), o.rotation.set(rnd() * 0.98 - 0.49, front ? rnd() * 2 - 1 : -0.44 - rnd() * 2.55, (i % 5 === 0 ? 0.32 : -1.34) + rnd() * 1.5 - 0.75, "YXZ"), o.scale.set(w, w * 0.665, w), o.updateMatrix(), stems.push([o.position.clone(), o.quaternion.clone(), w]), tree.setColorAt(i, c.setScalar(0.58 + rnd() * 1.4));
  }
- const windSeeds = Array.from({ length: N }, (_, i) => (drift.setColorAt(i, c.set(["#ff899b", "#ffe1b6", "#ee6486", "#aa435f", "#ffb2ae"][i % 5])), [rnd(), rnd() * 6.28, 0.04 + rnd() * 0.046, 0.017 + rnd() * 0.041, 8 + rnd() * 21]));
+ const settledSeeds = [], movingSeeds = [], restSin = Math.sin(-1.57), restCos = Math.cos(-1.57);
+ for (let i = 0; i < N; i++) {
+  drift.setColorAt(i, c.set(["#ff899b", "#ffe1b6", "#ee6486", "#aa435f", "#ffb2ae"][i % 5]));
+  const phase = rnd(), angle = rnd() * 6.28, speed = 0.04 + rnd() * 0.046, r = 0.017 + rnd() * 0.041, z = 8 + rnd() * 21, ca = Math.cos(angle), sa = Math.sin(angle);
+  if (i % 3 === 0) {
+   settledSeeds.push({ idx: i, x: 20.26 - phase * 13.2, y: H + 0.034, z: z + phase * 3.5, ca, sa, r });
+  } else {
+   movingSeeds.push({ idx: i, phase, angle, ca, sa, speed, r, z });
+  }
+ }
  tree.receiveShadow = !0, tree.frustumCulled = drift.frustumCulled = !1, arena.add(tree, drift); let previous = -1; return (on, t, era) => {
   const k = T.MathUtils.smoothstep(era, 0.1, 0.99); if (tree.visible = drift.visible = on && k > 0, !(!tree.visible || reduce && k === previous)) {
-   previous = k, reduce && (t = 0); for (let i = 0; i < n; i++) {
+   const kChanged = k !== previous; previous = k, reduce && (t = 0); for (let i = 0; i < n; i++) {
     const [p, q, w] = stems[i];
     o.position.copy(p), o.quaternion.copy(q), o.rotateZ(0.034 * Math.sin(t * 1.64 + p.z * 0.65)), o.scale.set(k * w, k * w * 0.665, k * w), o.updateMatrix(), tree.setMatrixAt(i, o.matrix);
    }
-   for (let i = 0; i < N; i++) {
-    const [phase, angle, speed, r, z] = windSeeds[i], settled = i % 3 === 0, u = settled ? phase : (phase + t * speed) % 1, a = t * 1.3 + angle, x = 20.26 - u * 13.2 + (settled ? 0 : Math.sin(a) * 0.74), h = settled ? 0.034 : 0.04 + (1 - u) * (5.2 + 0.8 * Math.cos(a));
-    o.position.set(x, H + h, z + u * 3.5 + (settled ? 0 : Math.sin(a * 0.67) * 1.55)), o.rotation.set(settled ? -1.57 : a * 1.38, angle, settled ? 0 : a * 0.82, "YXZ"), o.scale.setScalar(r * k * (settled ? 1 : Math.min(1, u * 8, (1 - u) * 13))), o.updateMatrix(), drift.setMatrixAt(i, o.matrix);
+   const arr = drift.instanceMatrix.array;
+   if (kChanged) {
+    for (let j = 0; j < settledSeeds.length; j++) {
+     const s = settledSeeds[j], sc = s.r * k, m = s.idx * 16;
+     arr[m] = s.ca * sc; arr[m + 1] = 0; arr[m + 2] = -s.sa * sc; arr[m + 3] = 0;
+     arr[m + 4] = s.sa * restSin * sc; arr[m + 5] = restCos * sc; arr[m + 6] = s.ca * restSin * sc; arr[m + 7] = 0;
+     arr[m + 8] = restCos * s.sa * sc; arr[m + 9] = -restSin * sc; arr[m + 10] = restCos * s.ca * sc; arr[m + 11] = 0;
+     arr[m + 12] = s.x; arr[m + 13] = s.y; arr[m + 14] = s.z; arr[m + 15] = 1;
+    }
+   }
+   for (let j = 0; j < movingSeeds.length; j++) {
+    const s = movingSeeds[j], u = (s.phase + t * s.speed) % 1, a = t * 1.3 + s.angle, sc = s.r * k * Math.min(1, u * 8, (1 - u) * 13);
+    const rx = a * 1.38, rz = a * 0.82, bSin = Math.sin(rx), aCos = Math.cos(rx), ca = s.ca, sa = s.sa, e = Math.cos(rz), f = Math.sin(rz);
+    const ce = ca * e, cf = ca * f, de = sa * e, df = sa * f, m = s.idx * 16;
+    arr[m] = (ce + df * bSin) * sc; arr[m + 1] = (aCos * f) * sc; arr[m + 2] = (cf * bSin - de) * sc; arr[m + 3] = 0;
+    arr[m + 4] = (de * bSin - cf) * sc; arr[m + 5] = (aCos * e) * sc; arr[m + 6] = (df + ce * bSin) * sc; arr[m + 7] = 0;
+    arr[m + 8] = (aCos * sa) * sc; arr[m + 9] = -bSin * sc; arr[m + 10] = (aCos * ca) * sc; arr[m + 11] = 0;
+    arr[m + 12] = 20.26 - u * 13.2 + Math.sin(a) * 0.74; arr[m + 13] = H + 0.04 + (1 - u) * (5.2 + 0.8 * Math.cos(a)); arr[m + 14] = s.z + u * 3.5 + Math.sin(a * 0.67) * 1.55; arr[m + 15] = 1;
    }
    tree.instanceMatrix.needsUpdate = drift.instanceMatrix.needsUpdate = !0;
   }
