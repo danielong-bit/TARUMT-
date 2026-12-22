@@ -119,14 +119,6 @@ function createAudio() {
   if (disposed || (disposed = !0, clearInterval(clock), clearTimeout(sleep), page?.removeEventListener("visibilitychange", visibility), !ctx)) return; const c = ctx;
   out.gain.setTargetAtTime(0, c.currentTime, 6e-3), setTimeout(() => { c.close().catch(() => { }); }, 56), ctx = out = noise = day = late = keys = tone = room = keysSpace = null;
  }
- function shutter() {
-  if(!ctx||off())return;
-  const t=ctx.currentTime;
-  burst(out,t,1900,.74,.32,.065,.002);
-  burst(out,t+.085,780,.9,.22,.075,.002);
-  piano(69,t+.12,.035);
-  piano(76,t+.24,.025);
- }
- return { start, mix, step, position, mute, shutter, dispose };
+ return { start, mix, step, position, mute, dispose };
 }
 export { createAudio };
