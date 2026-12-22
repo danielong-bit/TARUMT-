@@ -460,7 +460,7 @@ if(mirror&&!native)cacheReflection(T,mirror,()=>{
  reflState.light=quantizeReflectionLight(skyU.evening.value,skyU.tourNight.value,skyU.tourCloudCover.value);
  reflState.force=forceNow;
  reflState.defer=!forceNow&&sun.shadow.needsUpdate;
- reflState.minInterval=trailer||forceNow?0:0.05;
+ reflState.minInterval=trailer||forceNow?0:(Math.abs(blend-target)>.005?0.12:0.05);
  return reflState;
 },{beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
 const lightStand=standLights(T,arena);
@@ -557,13 +557,13 @@ const tourCloud=new T.Color('#6c8498'),tourCloudHorizon=new T.Color('#c2cfd8'),t
  tourRainSky=new T.Color('#485e70'),tourRainHorizon=new T.Color('#859aa8'),tourDuskSunDir=new T.Vector3();
 const tourGateLamp=new T.PointLight('#dceeff',0,7.2,1.9);
 const [lampX,lampZ]=gatePoint(-19.04,54.95);
-tourGateLamp.position.set(lampX,5.12,lampZ);tourGateLamp.visible=false;scene.add(tourGateLamp);
+tourGateLamp.position.set(lampX,5.12,lampZ);scene.add(tourGateLamp);
 const tourBoothLamp=new T.PointLight('#9eeeff',0,9.5,1.8);
 const [lightX,lightZ]=gatePoint(-19.04,53.65);
-tourBoothLamp.position.set(lightX,2.22,lightZ);tourBoothLamp.visible=false;scene.add(tourBoothLamp);
+tourBoothLamp.position.set(lightX,2.22,lightZ);scene.add(tourBoothLamp);
 const tourTriLamp=new T.PointLight('#ffe2a6',0,6.5,2.0);
 const [triX,triZ]=gatePoint(-13.55,53.30);
-tourTriLamp.position.set(triX,5.05,triZ);tourTriLamp.visible=false;scene.add(tourTriLamp);
+tourTriLamp.position.set(triX,5.05,triZ);scene.add(tourTriLamp);
 const glowSwitch=$('evening');
 glowSwitch.checked=query.get("look")!=='original';
 function matchFlightLight(){
@@ -755,7 +755,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEven
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerId===drag?.id)drag=null;if(e.pointerId===stickID){stickID=null;stickRect=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';}});
 addEventListener('resize',()=>{stickRect=null;if(reel)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitBuffer();film?.reset();forceFrame=true;});
 const has=(...seq)=>seq.some(k=>keys.has(k));
-let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
+let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1,lastPresentVis=true,lastAfterVis=false,wasFadingEra=false;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
 function flightGround(x,z,commit){
  const candidate={bodyHeight:1.76};
  if(!mover.place(candidate,{x,z,id:FLIGHT_LANDING.id}))return null;
@@ -904,13 +904,17 @@ function cycle(t,prepare=false){
  activeNightSignLevel=nightSignLevel({night:wx?.night,dusk:wx?.dusk,afterglow:glow,era:blend});
  updateNightSigns(activeNightSignLevel);
  const gateLightsOn=lamps>.018&&blend<.998;
- tourGateLamp.visible=tourBoothLamp.visible=tourTriLamp.visible=gateLightsOn;
- const gateLampScale=lamps*(1-blend);
+ const gateLampScale=gateLightsOn?lamps*(1-blend):0;
  tourGateLamp.intensity=3.4*gateLampScale;
  tourBoothLamp.intensity=3.1*gateLampScale;
  tourTriLamp.intensity=1.9*gateLampScale;
  tourRain(wx?.rain??0,time,p,!reduce&&!trailer&&(p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11));
  present.visible=blend<.998;after.visible=blend>.002;
+ const eraVisChanged=present.visible!==lastPresentVis||after.visible!==lastAfterVis;
+ if(eraVisChanged){lastPresentVis=present.visible;lastAfterVis=after.visible;}
+ const fadingEra=Math.abs(blend-target)>.005;
+ if(wasFadingEra&&!fadingEra)reflForceOnce=true;
+ wasFadingEra=fadingEra;
  if(applyEraMaterials(blend)&&qa)phaseUpdates++;
  const wetOpacity=Math.max(glow?.53+.47*blend:blend,wx?.wet*.72||0)*.78;
  if(Math.abs(wetOpacity-lastWetOpacity)>.0005||(wetOpacity===0||wetOpacity===.78)&&wetOpacity!==lastWetOpacity){
@@ -958,7 +962,7 @@ function cycle(t,prepare=false){
  }
  if(!paused&&!trailer&&!airborne&&frame%18===0&&campusZones.length)captions.sample(p,sports);
  world.tick(time);arena.userData.updateLighting(blend,time,p);
- if((lastShadowX-p.x)**2+(lastShadowZ-p.z)**2>49||(time-lastShadowTime>.16&&(Math.abs(blend-lastSunBlend)>.48||Math.abs(trialShadow-trialDusk)>.12||Math.abs(lastLibraryLight-libraryLight)>.08))||blend!==lastSunBlend&&(blend===0||blend===1)){
+ if((lastShadowX-p.x)**2+(lastShadowZ-p.z)**2>49||eraVisChanged||(!glow&&time-lastShadowTime>.16&&(Math.abs(blend-lastSunBlend)>.48||Math.abs(trialShadow-trialDusk)>.48||Math.abs(lastLibraryLight-libraryLight)>.08))||blend!==lastSunBlend&&(blend===0||blend===1)){
   lastSunBlend=blend;trialShadow=trialDusk;lastLibraryLight=libraryLight;lastShadowX=p.x;lastShadowZ=p.z;lastShadowTime=time;sun.target.position.set(p.x,p.y,p.z);
   const sx=-74-4*blend,sy=54-30*blend,sz=23-40*blend;
   sun.position.set(p.x+sx+(librarySun.x-sx)*libraryLight,p.y+sy+(librarySun.y-sy)*libraryLight-tourSun*38,p.z+sz+(librarySun.z-sz)*libraryLight);
@@ -1227,7 +1231,7 @@ if(!qa){
    if(!disposed&&!graphics.lost()&&!reel&&(p.x!==x||p.z!==z))await cycle(last,true);
   }catch(error){console.warn('Shader warm-up skipped',error);}
   if($('entry-help').textContent==='Preparing graphics…')showEntryNotice('');
-  warmCampusIdle(T,renderer,scene,camera,!!film,{software:isSoftwareGl,isStopped:()=>disposed||graphics.lost(),isBusy:()=>!paused&&(keys.size>0||drag!==null||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')}).catch(()=>{});
+  warmCampusIdle(T,renderer,scene,camera,!!film,{software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],isStopped:()=>disposed||graphics.lost(),isBusy:()=>!paused&&(keys.size>0||drag!==null||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')}).catch(()=>{});
   last=performance.now();
  }
 }

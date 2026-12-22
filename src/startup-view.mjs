@@ -95,13 +95,13 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen) 
 
 // Progressively warm remaining campus textures and unique shader variants during
 // idle time so first teleports and era switches do not hitch on GPU upload/link.
-export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { isStopped = () => false, isBusy = () => false, software = false } = {}) {
+export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { isStopped = () => false, isBusy = () => false, software = false, priorityRoots = [] } = {}) {
  const gl = renderer.getContext();
  if (isStopped() || gl.isContextLost()) return;
  const wait = (ms) => software ? new Promise(resolve => setTimeout(resolve, ms)) : waitIdle(ms);
  const pendingMaps = [], mapSeen = new Set();
  const pendingMeshes = [], shaderSeen = new Set();
- scene.traverse(o => {
+ const collect = o => {
   if (!(o.isMesh || o.isLine || o.isPoints) || !o.material) return;
   const mats = Array.isArray(o.material) ? o.material : [o.material];
   for (let i = 0; i < mats.length; i++) {
@@ -120,7 +120,9 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
     pendingMeshes.push(o);
    }
   }
- });
+ };
+ for (let i = 0; i < priorityRoots.length; i++) priorityRoots[i]?.traverse?.(collect);
+ scene.traverse(collect);
  if (renderer.initTexture && pendingMaps.length) {
   let idx = 0;
   while (idx < pendingMaps.length) {
@@ -151,15 +153,16 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
     }
     const slice = pendingMeshes.slice(i, i + 4);
     const masks = slice.map(o => o.layers.mask);
+    const vis = slice.map(o => o.visible);
     const previous = renderer.getRenderTarget();
     try {
-     for (let k = 0; k < slice.length; k++) slice[k].layers.mask = 1;
+     for (let k = 0; k < slice.length; k++) { slice[k].layers.mask = 1; slice[k].visible = true; }
      batch.children = slice;
      renderer.setRenderTarget(target);
      renderer.compile(batch, camera, scene);
     } finally {
      renderer.setRenderTarget(previous);
-     for (let k = 0; k < slice.length; k++) slice[k].layers.mask = masks[k];
+     for (let k = 0; k < slice.length; k++) { slice[k].layers.mask = masks[k]; slice[k].visible = vis[k]; }
      batch.children = [];
     }
    }

@@ -108,6 +108,24 @@ check(
   'throttles boom shadows and bypasses shafts in puddle reflection',
 );
 check(
+  'era',
+  'Constant NUM_POINT_LIGHTS on KeyT/KeyL',
+  !mainSrc.includes('tourGateLamp.visible='),
+  'avoids PBR shader recompilation during era switches',
+);
+check(
+  'era',
+  'Era switch shadow throttle',
+  mainSrc.includes('eraVisChanged') && mainSrc.includes('Math.abs(trialShadow-trialDusk)>.48'),
+  'stops redundant shadow refreshes during 1.4s KeyT fade',
+);
+check(
+  'warmup',
+  '2126 priority idle warm-up',
+  mainSrc.includes('priorityRoots:[after') && readSrc('src/startup-view.mjs').includes('priorityRoots'),
+  'pre-warms 2126 era shaders & textures first',
+);
+check(
   'contract',
   'Original drag smoother preserved',
   mainSrc.includes('1-Math.exp(-dt*18)'),
