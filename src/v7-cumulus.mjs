@@ -100,7 +100,7 @@ const bank=`
 
 // The material and its uniforms dictionary keep their identities, even after
 // repeated toggles. Three r185 can therefore reuse both cached shader programs.
-let installed;
+let installed, defaultCells = null;
 const startMarker='vec2 p=d.xz/',endMarker='float s=max(0.,dot(d,sun));';
 export function hasCumulus(material){
  return installed?.has(material)??false;
@@ -132,7 +132,7 @@ export function installCumulus(T,material,options={}){
  if(!options.enabled||!canInstallCumulus(T,material,options))return false;
  if(hasCumulus(material))return true;
  const src=material.fragmentShader,start=src.indexOf(startMarker),end=src.indexOf(endMarker);
- const {data,width,height}=weatherCells();
+ const {data,width,height}=defaultCells??(defaultCells=weatherCells());
  const grid=new T.DataTexture(data,width,height);
  grid.name='West Monsoon · cloud extinction';
  grid.format=T.RGBAFormat;grid.type=T.UnsignedByteType;

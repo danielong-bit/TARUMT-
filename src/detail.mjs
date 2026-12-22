@@ -11,6 +11,6 @@ function installDebris(T, root, colliders, lite) {
   }
   mesh.computeBoundingSphere(), root.add(mesh), materials.push(m);
  }
- return (f) => { root.visible = f > 3e-3; for (const mat of materials) mat.opacity = f * 0.87, mat.depthWrite = f > 0.995; };
+ let last = -1; return (f) => { if (f === last) return; last = f; root.visible = f > 3e-3; for (let i = 0; i < materials.length; i++) { const mat = materials[i]; mat.opacity = f * 0.87; mat.depthWrite = f > 0.995; } };
 }
 export { installDebris };

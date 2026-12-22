@@ -2,6 +2,12 @@
 // culled interiors. Restrict the warm-up to what the first camera can see.
 const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
 
+const uploadedMaps=new WeakSet();
+const MAP_KEYS=['map','alphaMap','bumpMap','roughnessMap','emissiveMap'];
+const waitIdle=(delay)=>typeof globalThis.requestIdleCallback==='function'
+ ?new Promise(resolve=>globalThis.requestIdleCallback(()=>resolve(),{timeout:1500}))
+ :new Promise(resolve=>setTimeout(resolve,delay));
+
 // Upload only the maps used by the first camera. Without this, the first
 // interactive draw also has to transfer all the canvas and raster images.
 async function uploadMaps(renderer,view,gl){
@@ -10,11 +16,12 @@ async function uploadMaps(renderer,view,gl){
  let start=performance.now();
  for(const object of view.children){
   for(const material of (Array.isArray(object.material)?object.material:[object.material])){
-   for(const key of ['map','alphaMap','bumpMap','roughnessMap','emissiveMap']){
+   for(const key of MAP_KEYS){
     const map=material?.[key];
-    if(!map?.image || map.isRenderTargetTexture || seen.has(map))continue;
+    if(!map?.image || map.isRenderTargetTexture || seen.has(map) || uploadedMaps.has(map))continue;
     if(gl.isContextLost())return;
     seen.add(map);
+    uploadedMaps.add(map);
     renderer.initTexture(map);
     if(performance.now()-start>10){
      await yieldToBrowser();
@@ -83,5 +90,81 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen) 
   if (!gl.isContextLost()) await Promise.race([Promise.all([ready,uploadMaps(renderer,view,gl)]), lost]);
  } finally {
   gl.canvas.removeEventListener('webglcontextlost', cancel);
+ }
+}
+
+// Progressively warm remaining campus textures and unique shader variants during
+// idle time so first teleports and era switches do not hitch on GPU upload/link.
+export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { isStopped = () => false, isBusy = () => false, software = false } = {}) {
+ const gl = renderer.getContext();
+ if (isStopped() || gl.isContextLost()) return;
+ const wait = (ms) => software ? new Promise(resolve => setTimeout(resolve, ms)) : waitIdle(ms);
+ const pendingMaps = [], mapSeen = new Set();
+ const pendingMeshes = [], shaderSeen = new Set();
+ scene.traverse(o => {
+  if (!(o.isMesh || o.isLine || o.isPoints) || !o.material) return;
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  for (let i = 0; i < mats.length; i++) {
+   const m = mats[i];
+   if (!m) continue;
+   for (let j = 0; j < MAP_KEYS.length; j++) {
+    const map = m[MAP_KEYS[j]];
+    if (map?.image && !map.isRenderTargetTexture && !uploadedMaps.has(map) && !mapSeen.has(map)) {
+     mapSeen.add(map);
+     pendingMaps.push(map);
+    }
+   }
+   const key = (m.type ?? '') + '|' + (m.customProgramCacheKey?.() ?? '') + '|' + Number(!!m.map) + Number(!!m.bumpMap) + Number(!!m.alphaMap) + Number(!!m.emissiveMap) + Number(!!m.transparent) + Number(m.alphaTest > 0) + Number(!!m.vertexColors) + Number(!!o.isInstancedMesh) + Number(!!o.isSkinnedMesh);
+   if (!shaderSeen.has(key)) {
+    shaderSeen.add(key);
+    pendingMeshes.push(o);
+   }
+  }
+ });
+ if (renderer.initTexture && pendingMaps.length) {
+  let idx = 0;
+  while (idx < pendingMaps.length) {
+   await wait(software ? 60 : 16);
+   if (isStopped() || gl.isContextLost()) return;
+   if (isBusy()) { await new Promise(resolve => setTimeout(resolve, 120)); continue; }
+   const sliceStart = performance.now();
+   while (idx < pendingMaps.length) {
+    const map = pendingMaps[idx++];
+    if (!uploadedMaps.has(map)) {
+     uploadedMaps.add(map);
+     renderer.initTexture(map);
+    }
+    if (performance.now() - sliceStart > 4) break;
+   }
+  }
+ }
+ if (typeof renderer.compile === 'function' && pendingMeshes.length) {
+  const batch = new T.Group();
+  const target = offscreen ? new T.WebGLRenderTarget(1, 1) : null;
+  try {
+   for (let i = 0; i < pendingMeshes.length; i += 4) {
+    await wait(software ? 90 : 24);
+    if (isStopped() || gl.isContextLost()) return;
+    while (isBusy()) {
+     await new Promise(resolve => setTimeout(resolve, 140));
+     if (isStopped() || gl.isContextLost()) return;
+    }
+    const slice = pendingMeshes.slice(i, i + 4);
+    const masks = slice.map(o => o.layers.mask);
+    const previous = renderer.getRenderTarget();
+    try {
+     for (let k = 0; k < slice.length; k++) slice[k].layers.mask = 1;
+     batch.children = slice;
+     renderer.setRenderTarget(target);
+     renderer.compile(batch, camera, scene);
+    } finally {
+     renderer.setRenderTarget(previous);
+     for (let k = 0; k < slice.length; k++) slice[k].layers.mask = masks[k];
+     batch.children = [];
+    }
+   }
+  } finally {
+   target?.dispose();
+  }
  }
 }

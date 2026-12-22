@@ -26,10 +26,13 @@ function createAudio() {
   } else hiss(band, ctx.currentTime);
  }
  function build() {
-  const rate = ctx.sampleRate; noise = ctx.createBuffer(1, rate * 4, rate); const samples = noise.getChannelData(0); for (let i = 0; i < samples.length; i++) samples[i] = rnd(-1, 1);
-  out = gain(ctx.destination, 0); const ir = ctx.createBuffer(2, Math.round(rate * 1.85), rate); for (let side = 0; side < 2; side++) {
-   const d = ir.getChannelData(side); let v = 0; for (let i = Math.round(rate * 0.024); i < d.length; i++)
-    v = 0.66 * v + 0.34 * rnd(-1, 1), d[i] = v * Math.exp(-3.55 * i / rate) * 0.047 * Math.sqrt(48e3 / rate);
+  const rate = ctx.sampleRate;
+  let lcg = 0x51a7c3d1;
+  const fastRnd = () => ((lcg = (Math.imul(lcg, 1664525) + 1013904223) >>> 0) * 4.656612875245797e-10 - 1);
+  noise = ctx.createBuffer(1, rate * 4, rate); const samples = noise.getChannelData(0); for (let i = 0; i < samples.length; i++) samples[i] = fastRnd();
+  out = gain(ctx.destination, 0); const ir = ctx.createBuffer(2, Math.round(rate * 1.85), rate), startI = Math.round(rate * 0.024), scale = 0.047 * Math.sqrt(48e3 / rate), decay = Math.exp(-3.55 / rate), env0 = Math.exp(-3.55 * startI / rate) * scale; for (let side = 0; side < 2; side++) {
+   const d = ir.getChannelData(side); let v = 0, ev = env0; for (let i = startI; i < d.length; i++)
+    v = 0.66 * v + 0.34 * fastRnd(), d[i] = v * ev, ev *= decay;
    d[Math.round(rate * (0.038 + side * 0.011))] += 0.38, d[Math.round(rate * (0.076 - side * 0.014))] -= 0.24;
   }
   room = ctx.createConvolver(), room.normalize = !1, room.buffer = ir, room.connect(out), day = gain(out, 0), late = gain(out, 0), late.connect(gain(room, 0.3)), keys = gain(out, 1), keysSpace = gain(room, 0.32), tone = filter(keys, "lowpass", 3100), tone.connect(keysSpace), air(day, -0.5, 680, 0.71, 0.062, 0.073, 210), air(day, 0.6, 1250, 0.8, 0.027, 0.117, 325), air(day, -0.66, 4560, 13, 0.018, 0.144, 155, 63), air(day, 0.52, 5380, 17, 0.016, 0.092, 210, 82), air(late, -0.58, 265, 1.1, 0.104, 0.106, 102), air(late, 0.47, 560, 5.6, 0.061, 0.079, 85), air(late, 0.1, 154, 8.2, 0.102, 0.064, 27), rails = gain(day, 0), railPan = pan(rails, 0), railBand = filter(railPan, "lowpass", 190, 0.74);
