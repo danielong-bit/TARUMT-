@@ -82,17 +82,22 @@ export function terrainRange(scene){
 
 // The water surface itself still animates every frame. When the camera and
 // lighting hold still, reuse its last planar view for at most 90 ms.
-export function cacheReflection(T,mirror,readState){
+export function cacheReflection(T,mirror,readState,hooks){
  const draw=mirror.onBeforeRender;
  let stamp=-Infinity,lastBlend,lastLight,lastGeometry;
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
  mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
-  const {time,blend,light,force}=readState();
-  if(!force&&time>=stamp&&time-stamp<.09&&Math.abs(lastBlend-blend)<.004&&
-    lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position)&&
-    eye.distanceToSquared(camera.position)<.000004&&Math.abs(rot.dot(camera.quaternion))>.9999999&&
-    projection.equals(camera.projectionMatrix))return;
-  draw.call(this,renderer,scene,camera,geometry,material,group);
+  const {time,blend,light,force,defer=false,minInterval=0}=readState();
+  const sameContext=stamp>-Infinity&&lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position);
+  if(!force&&sameContext&&time>=stamp){
+   if(defer||(minInterval>0&&time-stamp<minInterval))return;
+   if(time-stamp<.09&&Math.abs(lastBlend-blend)<.004&&
+     eye.distanceToSquared(camera.position)<.000004&&Math.abs(rot.dot(camera.quaternion))>.9999999&&
+     projection.equals(camera.projectionMatrix))return;
+  }
+  hooks?.beforeDraw?.();
+  try{draw.call(this,renderer,scene,camera,geometry,material,group);}
+  finally{hooks?.afterDraw?.();}
   eye.copy(camera.position);rot.copy(camera.quaternion);pos.copy(mirror.position);
   projection.copy(camera.projectionMatrix);lastGeometry=mirror.geometry;
   stamp=time;lastBlend=blend;lastLight=light;

@@ -25,7 +25,7 @@ const output = "#include <opaque_fragment>", haze = (
   const int airTaps = ${taps};
   float airLit = 0.0;
   float airMinY = min(cameraPosition.y, cameraPosition.y + airDirection.y * airReach);
-  if (airMinY < 9.0) {
+  if (uAirScale > 0.0 && airMinY < 9.0) {
     float airStep = airReach / float(airTaps);
     vec3 airUV = (uCampusSunMatrix * vec4(cameraPosition, 1.0)).xyz;
     vec3 airDelta = mat3(uCampusSunMatrix) * (airDirection * airStep);
@@ -66,11 +66,11 @@ function compactLamps(source) {
 function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
  const lights=compactLamps(T.ShaderChunk?.lights_fragment_begin);
  const full = !lite && sun?.isDirectionalLight && sun.castShadow, taps = samples === 4 ? 4 : samples === 8 ? 8 : 16, uniforms = { uCampusEra: { value: 0 } };
- full && (uniforms.uTwilight = { value: 0 }), full && (uniforms.uAgeTex = { value: weatherMap(T) }), full && (uniforms.uCampusSunMatrix = { value: sun.shadow.matrix });
+ full && (uniforms.uTwilight = { value: 0 }), full && (uniforms.uAirScale = { value: 1 }), full && (uniforms.uAgeTex = { value: weatherMap(T) }), full && (uniforms.uCampusSunMatrix = { value: sun.shadow.matrix });
   const code = haze + (full ? shafts(taps) : "") + `
 }
 `, declarations = `uniform float uCampusEra;
-` + (full ? `uniform float uTwilight; uniform sampler2D uAgeTex; uniform mat4 uCampusSunMatrix;
+` + (full ? `uniform float uTwilight; uniform float uAirScale; uniform sampler2D uAgeTex; uniform mat4 uCampusSunMatrix;
 ` : ""), saved = /* @__PURE__ */ new Map();
  function patch(m) {
   if (!m || saved.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) return;
@@ -87,6 +87,7 @@ function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
  }), {
   grain: uniforms.uAgeTex?.value, materialCount: saved.size,
   update(era, evening = !1) { full && (uniforms.uTwilight.value = Number(evening)), uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
+  setShafts(on) { full && (uniforms.uAirScale.value = on ? 1 : 0); },
   dispose() { for (const [m, { compile, cache }] of saved) m.onBeforeCompile = compile, m.customProgramCacheKey = cache, m.needsUpdate = !0; uniforms.uAgeTex?.value.dispose(), saved.clear(); }
  };
 }

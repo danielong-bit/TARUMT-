@@ -35,6 +35,28 @@ check(
   cinematic.includes('airMinY < 9.0') && cinematic.includes('if (airDensity > 0.0)'),
   'guards zero-density shadow-map taps above 9 m',
 );
+check(
+  'shader',
+  'cinematic reflection volumetric bypass',
+  cinematic.includes('uAirScale') && cinematic.includes('setShafts('),
+  'skips 16-tap volumetric shafts during planar reflection pass',
+);
+
+const filmSrc = readSrc('src/film.mjs');
+check(
+  'film',
+  'half-res separable bloom & shaft guard',
+  filmSrc.includes('bloomExtract') && filmSrc.includes('bloomBlur') && filmSrc.includes('if(openSky>0.0)'),
+  'replaces 24 full-res bloom taps with half-res separable blur',
+);
+
+const budgetSrc = readSrc('src/frame-budget.mjs');
+check(
+  'reflect',
+  'reflection defer & throttle hooks',
+  budgetSrc.includes('defer=false') && budgetSrc.includes('minInterval=0'),
+  'prevents shadow+reflection collision on same frame',
+);
 
 const blockLKit = readSrc('src/block-l/kit.mjs');
 check(
@@ -78,6 +100,12 @@ check(
   'Static mesh instanced batching',
   mainSrc.includes('function batchStaticMeshes(') && mainSrc.includes('batchStaticMeshes(common)'),
   'merges identical unnamed static meshes into InstancedMesh',
+);
+check(
+  'reflect',
+  'Gate 1 boom shadow throttle & shaft hook',
+  mainSrc.includes('Math.abs(angle-boomShadowAngle)>.35') && mainSrc.includes('cinematic.setShafts(false)'),
+  'throttles boom shadows and bypasses shafts in puddle reflection',
 );
 check(
   'contract',

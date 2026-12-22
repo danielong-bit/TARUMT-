@@ -453,13 +453,16 @@ mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform v
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
-const reflState={time:0,blend:0,light:0,force:false};
+const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0};let reflForceOnce=false;
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
+ const forceNow=trailer||graphics.lost()||reflForceOnce;reflForceOnce=false;
  reflState.time=time;reflState.blend=blend;
  reflState.light=quantizeReflectionLight(skyU.evening.value,skyU.tourNight.value,skyU.tourCloudCover.value);
- reflState.force=trailer||graphics.lost();
+ reflState.force=forceNow;
+ reflState.defer=!forceNow&&sun.shadow.needsUpdate;
+ reflState.minInterval=trailer||forceNow?0:0.05;
  return reflState;
-});
+},{beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
 const lightStand=standLights(T,arena);
 const sound=createAudio();const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
@@ -818,7 +821,8 @@ function cycle(t,prepare=false){
   entranceBoomOpen=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,entranceBoomOpen);
   const angle=gateBoomAngle(entranceBoom.rotation.z,entranceBoomOpen,dt,reduce);
   entranceBoom.rotation.z=angle;
-  if(Math.abs(angle-boomShadowAngle)>.10||angle===0&&angle!==boomShadowAngle){boomShadowAngle=angle;sun.shadow.needsUpdate=true;}
+  const boomDone=entranceBoomOpen?angle>1.25:angle===0;
+  if(Math.abs(angle-boomShadowAngle)>.35||(boomDone&&angle!==boomShadowAngle)){boomShadowAngle=angle;sun.shadow.needsUpdate=true;}
  }
  const trainXY=world.trainSound(trainAudioXY);
  const overTourDeck=p.y>=arena.position.y+20.48&&Math.hypot(p.x,Math.max(0,Math.abs(p.z)-12.5))<29.92;
@@ -1095,7 +1099,7 @@ function onArrive(pose){
  route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
  footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
- resetShadow();film?.reset();last=performance.now();
+ reflForceOnce=true;resetShadow();film?.reset();last=performance.now();
  resumeWalking(pose);
 }
 const guide=mountGuide({dialog:panel,travel,onArrive,svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks.map(o=>o.name.startsWith('CITC')?{...o,p:citcInset(...o.p,terrainAvailable)}:o)),
@@ -1125,7 +1129,7 @@ function teleport(x,z,id='ground',bodyHeight){
  route.show(false);clearFlight();
  if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=0;
- velX=velZ=0;resetShadow();film?.reset();return true;
+ velX=velZ=0;reflForceOnce=true;resetShadow();film?.reset();return true;
 }
 function showShot(t){
  const pos=framePose(t);
@@ -1152,7 +1156,7 @@ if(qa)window.__campus={
  step:(ms=1000/60)=>{if(query.has("stills")&&Number.isFinite(ms)&&ms>0&&ms<=55){trailer=false;cycle(last+ms);}},
  freeze:(on=true)=>{qaFrozen=!!on;last=performance.now();},
  capture:t=>{if(!trailer){trailer=true;setPause(false);$('mute').hidden=true;$('campus-guide').hidden=true;$('touch').hidden=true;$('pause').hidden=true;clearTimeout(captionTimer);clearTimeout(helpTimer);$('help').classList.remove('show');$('world-caption').classList.remove('show');}trailerT=t;cycle(last+1000/24);},
- still:(x,z,ang,tilt,era,w,h,id='ground')=>{if(!trailer)window.__campus.capture(0);trailer=false;if(!teleport(x,z,id))throw Error('QA pose blocked or unknown floor: '+id);yaw=vyaw=ang;pitch=vpitch=tilt;blend=target=era;resetShadow();if(w&&h)window.__campus.resized(w,h);cycle(last+1000/60);trailer=true;},
+ still:(x,z,ang,tilt,era,w,h,id='ground')=>{if(!trailer)window.__campus.capture(0);trailer=false;if(!teleport(x,z,id))throw Error('QA pose blocked or unknown floor: '+id);yaw=vyaw=ang;pitch=vpitch=tilt;blend=target=era;reflForceOnce=true;resetShadow();if(w&&h)window.__campus.resized(w,h);cycle(last+1000/60);trailer=true;},
  lens:(f)=>{camera.fov=f;camera.updateProjectionMatrix();film?.reset();},
  resized:(w,h)=>{camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(1);renderer.setSize(w,h,false);}
 };
