@@ -1,3 +1,7 @@
+import {dtarSupports} from './teaching-courts/dtar-porch.mjs';
+import {yumFloorParts} from './block-l/building.mjs';
+import {frontageFrame, SECONDARY_GATES} from './campus-packs/secondary-gates.mjs';
+import {busBayFrame, busBayOffsets} from './bus-bays.mjs';
 // All drawing is in the existing game X/Z projection. No independent map origin.
 import {parkingThroat} from './campus-packs/official-parking-layout.mjs';
 import {northDriveEnd} from './campus-packs/north-drive-end.mjs';
@@ -58,9 +62,14 @@ export function zoomAt(view,frame,factor,x=view.cx,y=view.cy){
 }
 // Names cross-checked against the user-provided July 2026 official campus PDF;
  // positions come from our actual 3D model and road gates, not page pixels.
-export function officialMapLandmarks(landmarks){
+export function officialMapLandmarks(landmarks, roads){
+ // Use the constructed portal axis when the road index is available.
+ const portals = new Map();
+ if (roads) for (const gate of SECONDARY_GATES) {
+  portals.set(gate.n, frontageFrame(gate, roads).f(0, gate.v));
+ }
  const sites=ROAD_GATES.filter(g=>![1,3,7].includes(g.number)).map(g=>({
-  label:'Gate '+g.number,p:[...g.p],detail:({2:'CITC / Taman Bunga Raya',4:'Taska & Tadika CECE approach',5:'Hostel entrance',6:'Jalan Genting Kelang approach'})[g.number]+' · Map only'
+  label:'Gate '+g.number,p:portals.get(g.number) ?? [...g.p],detail:({2:'CITC / Taman Bunga Raya',4:'CECE · Basketball & volleyball courts',5:'Taman Bunga Raya · Hostel entrance',6:'Arena drop-off · DTAR east loop'})[g.number]+' · Map only'
  }));
  for(const name of ['South courts','Pickleball & Futsal','Club House','DK A','Block M']){
   const l=landmarks.find(o=>o.name===name&&o.p?.every(Number.isFinite));if(l)sites.push({label:name,p:[...l.p],detail:'Official campus landmark · Map only'});
@@ -75,7 +84,7 @@ export const LEGACY_MAP_BUILDINGS=Object.freeze([
 ].map(Object.freeze));
 export const poolCenter=()=>{const p=poolCuts()[0];return [p.x,p.z];};
 const zoneFilter=/^(teaching-(dtar|c|d|e|f)|block-ua|club-pool|heritage-dining|arrival-(block-a|ttss|citc)|yum-yum|cpus-court|block-b|rimba)$/;
-export function drawFootprints(add,zones,project){
+export function drawFootprints(add,zones,project,highRelief=true){
  const seen=new Set(),annotations=[];
  const drawRing=ring=>ring.map(p=>project(...p).join(',')).join(' ');
  add('polygon',{points:drawRing(northDriveEnd),fill:'#c5bd9d',class:'atlas-drive-apron','data-map-road-end':'p-q-drive','aria-hidden':true});
@@ -93,6 +102,24 @@ export function drawFootprints(add,zones,project){
  for(const {id,bounds} of zones||[]){
   if(id==='teaching-c'||id==='teaching-d'||!zoneFilter.test(id)||seen.has(id)||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))continue;
   const [l,t,r,b]=bounds;if(r<=l||b<=t)continue;seen.add(id);const [x,y]=project(l,t);
+  if(id==='teaching-dtar'){
+   // Same hall, west portico steps and side exits used by installTeachingCourts.
+   for(const floor of dtarSupports(mapRoad(876,552))){
+    const [left,top]=project(floor.x-floor.w/2,floor.z-floor.d/2);
+    add('rect',{x:left,y:top,width:floor.w,height:floor.d,
+     class:floor.id==='dtar-hall-floor'?'atlas-facility-area':'atlas-drive-apron',
+     fill:'#c5bd9d','data-map-zone':id,'data-map-footprint':floor.id,'aria-hidden':true});
+   }
+   continue;
+  }
+  if(id==='yum-yum'){
+   for(const [part,x0,x1,z0,z1] of yumFloorParts(highRelief)){
+    const [left,top]=project(x0,z0);
+    add('rect',{x:left,y:top,width:x1-x0,height:z1-z0,class:'atlas-facility-area',
+     'data-map-zone':id,'data-map-footprint':part,'aria-hidden':true});
+   }
+   continue;
+  }
   add('rect',{x,y,width:r-l,height:b-t,class:id==='rimba'?'atlas-garden-area':'atlas-facility-area','data-map-zone':id,'aria-hidden':true});
  }
  // The actual rendered SA–SG diagram centres, angles and dimensions from the 3D wing builder.
@@ -190,4 +217,15 @@ export function cardPreviews(stop,node,previews={},base=''){
   if(url&&!found.some(r=>r.url===url))found.push({url,exact:key===node?.key});
  }
  return found;
+}
+
+// Numbering follows the physical signs from the courts south towards CITC.
+export function drawBusBays(add, project) {
+ busBayOffsets.forEach((v,i)=>{
+  const [x,y] = project(...busBayFrame(.65,v));
+  add('rect',{x:x-1.5,y:y-3.47,width:3,height:6.94,rx:.45,fill:'#214259',
+   'data-map-bay':i+1,'aria-hidden':true});
+  add('text',{x,y:y+.75,'font-size':2.2,'font-weight':700,'text-anchor':'middle',
+   fill:'#fff9e4','aria-hidden':true},String(i+1));
+ });
 }

@@ -1,12 +1,25 @@
 import { PI, H } from "./kit.mjs";
 import { rampScreenX, subtractEntryFloor } from "./front-pocket.mjs";
 const cream = 15723229, steel = 13158850, iron = 6908780, edge = 9276035, roofRed = 11750722, oxide = 10831677, shade = 5392707;
+// Keep the guide outline and the actual slab/support breaks in sync.
+export function yumFloorParts(highRelief) {
+ const plan = [
+  ["yum-rear", -61.36, -45.81, -23.35, -6.41],
+  ["yum-east", -45.81, -40.79, -13.47, 7.15],
+  ["yum-hall", -57.03, -45.81, -6.41, 7.15],
+  ["yum-south", -57.03, -48.8, 7.15, 20.44],
+  ["yum-foyer", -48.8, -40.79, 7.15, 20.44]
+ ];
+ return plan.flatMap(([id,...rect]) => {
+  const pieces = highRelief ? subtractEntryFloor(...rect) : [rect];
+  return pieces.map((bounds,i) => [i ? id+"-"+i : id, ...bounds]);
+ });
+}
+
 function flooring(k) {
  const { box, support, horizontal } = k;
  function part(id, x0, x1, z0, z1) { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; support(id, x0, x1, z0, z1), box(x, -0.123, z, x1 - x0, 0.23, z1 - z0, 11842473, "coat"); }
- part("yum-rear", -61.36, -45.81, -23.35, -6.41);
- const parts = (id, x, X, z, Z) => { const rs = k.a.highRelief ? subtractEntryFloor(x, X, z, Z) : [[x, X, z, Z]]; for (const [i, r] of rs.entries()) part(i ? id + "-" + i : id, ...r); };
- parts("yum-east", -45.81, -40.79, -13.47, 7.15), part("yum-hall", -57.03, -45.81, -6.41, 7.15), part("yum-south", -57.03, -48.8, 7.15, 20.44), parts("yum-foyer", -48.8, -40.79, 7.15, 20.44);
+ for (const slab of yumFloorParts(k.a.highRelief)) part(...slab);
  for (const [x0, x1, z0, z1, style, tint] of [
   [-61.36, -56.75, -23.35, -20.07, "ceramic"], [-61.36, -56.75, -20.07, -6.41, "checker"], [-56.75, -45.81, -23.35, -6.41, "ceramic"], [-57.03, -45.81, -6.41, 7.15, "ceramic"],
   [-57.03, -48.8, 7.15, 20.44, "ceramic"], [-48.8, -44.13, 7.15, 11.19, "ceramic"], [-45.81, -43.2, -13.47, 7.15, "pavers"], [-43.2, -40.79, -13.47, 7.15, "ceramic", 16048336],

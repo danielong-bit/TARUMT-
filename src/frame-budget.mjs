@@ -91,13 +91,13 @@ export function cacheReflection(T,mirror,readState,hooks){
  let stamp=-Infinity,lastBlend,lastLight,lastGeometry;
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
  mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
-  const {time,blend,light,force,defer=false,minInterval=0}=readState();
+  const {time,blend,light,force}=readState();
   const sameContext=stamp>-Infinity&&lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position);
   if(!force&&sameContext&&time>=stamp){
-   if(defer||(minInterval>0&&time-stamp<minInterval))return;
-   if(time-stamp<.09&&Math.abs(lastBlend-blend)<.004&&
-     eye.distanceToSquared(camera.position)<.000004&&Math.abs(rot.dot(camera.quaternion))>.9999999&&
-     projection.equals(camera.projectionMatrix))return;
+   // A stale texture also has a stale projective matrix. Never hold it
+   // across a change of view, even on a shadow update or an era fade.
+   if(time-stamp<.09&&lastBlend===blend&&eye.equals(camera.position)&&
+     rot.equals(camera.quaternion)&&projection.equals(camera.projectionMatrix))return;
   }
   hooks?.beforeDraw?.();
   try{draw.call(this,renderer,scene,camera,geometry,material,group);}

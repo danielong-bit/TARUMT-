@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { readFileSync } from "node:fs";
-import { guidePath } from "../src/guide-paths.mjs";
+import { guidePath, guideStrokes } from "../src/guide-paths.mjs";
 import { createRoadIndex } from "../src/campus-packs/campus-road-math.mjs";
 import { campusGroundHeight as ground, campusProfile as grade, worldV7, configureCampusCuts } from "../src/campus-height.mjs";
 import { buildYumYum } from "../src/yum-yum.mjs";
@@ -11,10 +11,12 @@ import { installYumRimbaSide, YUM_RIMBA_SIDE_PATH } from "../src/yum-rimba-side.
 import { createVerticalMover, createSupportField } from "../src/vertical-motion.mjs";
 test("G keeps both branches and replaces only the two obsolete strokes", () => {
  const main = readFileSync(new URL("../src/main.mjs", import.meta.url), "utf8"), menu = main.slice(main.indexOf("const guide=mountGuide("), main.indexOf("let reliefAdded="));
- assert.match(menu, /\['walk',YUM_RIMBA_SIDE_PATH\]/), assert.match(menu, /line\.kind,guidePath\(line,terrainAvailable\)/), assert.doesNotMatch(menu, /line\.kind,line\.p\]/);
+ assert.match(menu, /\['walk',YUM_RIMBA_SIDE_PATH\]/), assert.match(menu, /guideStrokes\(line,terrainAvailable\)/), assert.doesNotMatch(menu, /line\.kind,line\.p\]/);
  for (const recurve of [!0, !1]) {
   const { lines } = createRoadIndex({ recurve }), orig = structuredClone(lines.map((l) => l.p)), changed = []; for (const line of lines) {
-   assert.equal(guidePath(line, !1), line.p); const path = guidePath(line, !0); path !== line.p && changed.push(line.id), assert.deepEqual([path[0], path.at(-1)], [line.p[0], line.p.at(-1)]);
+   assert.equal(guidePath(line, !1), line.p); const path = guidePath(line, !0); const points = guideStrokes(line,true).flatMap((s,i)=>s[1].slice(i?1:0));
+   assert.deepEqual(points,path);
+   path !== line.p && changed.push(line.id), assert.deepEqual([path[0], path.at(-1)], [line.p[0], line.p.at(-1)]);
   }
   assert.deepEqual(changed.sort(), ["rimba-north", "yum-lane"]), assert.deepEqual(lines.map((l) => l.p), orig);
  }

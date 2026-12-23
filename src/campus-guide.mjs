@@ -1,4 +1,4 @@
-import {drawPin,drawFootprints,pinKind,poolCenter,officialMapLandmarks} from './guide-atlas.mjs';
+import {drawBusBays,drawPin,drawFootprints,pinKind,poolCenter,officialMapLandmarks} from './guide-atlas.mjs';
 import {atlasTools} from './guide-map-panel.mjs';
 const RAD = 180 / Math.PI, ARRIVAL_RADIUS = 3, GUIDE_MINI = { l: -302, r: 127, n: -137, s: 131 }, region = (x) => x >= 133 ? "east" : "west", guidingStops = [
   ["Gate 1", "Gate 1", ""], ["Bayu Walk", "TAR UMT Arena", ""], ["Yum Yum", "Yum Yum \xB7 Block L", "7:30–17:00"],
@@ -64,7 +64,7 @@ function guideMarker(places, x, z, yaw, area = region(x)) {
  return { halo: !0, d: `${ring} M ${u - 4} ${6 - v} L ${u} ${-v} L ${u + 4} ${6 - v}` };
 }
 function escapePath(points) { return points.map(([x, z], i) => [i ? "L" : "M", ...projectPoint(x, z).map((v) => v.toFixed(1))].join(" ")).join(" "); }
-function mountGuide({ dialog, svg, list, reader, field, stops, paths, zones=[], landmarks=[], previews={}, previewBase="", referenceUrl="", onClose, onResume, regionButtons = [], travel, onArrive }) {
+function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, stops, paths, zones=[], landmarks=[], previews={}, previewBase="", referenceUrl="", onClose, onResume, regionButtons = [], travel, onArrive }) {
  const ns = "http://www.w3.org/2000/svg", groups = [], dom = (tag, cls, text) => {
   const e = document.createElement(tag); return cls && (e.className = cls), text && (e.textContent = text), e;
  }, create = (tag, attrs) => {
@@ -74,7 +74,7 @@ function mountGuide({ dialog, svg, list, reader, field, stops, paths, zones=[], 
   if(!/^(Bus Stops|Bus Stop LRT|Fern House)/.test(name)||!p?.every(Number.isFinite)||places.some(s=>s.label===name))continue;
   places.push({id:next++,label:name,p,detail:'Game landmark · map only',visits:[]});
  }
- for(const s of officialMapLandmarks(landmarks)){
+ for(const s of officialMapLandmarks(landmarks, roads)){
   if(!places.some(p=>p.label===s.label))places.push({id:next++,...s,visits:[]});
  }
  const arenaStop=places.find(s=>s.label==='Bayu Walk');if(arenaStop)arenaStop.mapLabel='TAR UMT Arena';
@@ -106,12 +106,14 @@ function mountGuide({ dialog, svg, list, reader, field, stops, paths, zones=[], 
  gradient("atlas-water-shade",[[0,"#78b6bc"],[1,"#377e8a"]]);
  gradient("atlas-arena",[[0,"#b29c84"],[1,"#816f61"]]);
  // Road casing is separate from the centre stroke; intersections remain joined.
- drawFootprints(add,zones,projectPoint);
+ drawFootprints(add,zones,projectPoint,highRelief);
  for(const [kind,points,width,id] of paths) {
   if(kind==="road")add("path",{d:escapePath(points),class:"atlas-road-casing",...(Number.isFinite(width)?{style:'stroke-width:'+(width+.7)+(id==='p-q-drive'?';stroke-linecap:butt':'')}:{}),"aria-hidden":true});
   else if(kind==="walk"&&Number.isFinite(width))add("path",{d:escapePath(points),class:"atlas-walk-surface",style:'stroke-width:'+width,"aria-hidden":true});
  }
- for(const [kind,points,width,id] of paths) add("path",{d:escapePath(points),class:"guide-path "+kind,...(kind==="road"&&Number.isFinite(width)?{style:'stroke-width:'+width+(id==='p-q-drive'?';stroke-linecap:butt':'')}:{})}); for (const stop of places) {
+ for(const [kind,points,width,id] of paths) add("path",{d:escapePath(points),class:"guide-path "+kind,...(kind==="road"&&Number.isFinite(width)?{style:'stroke-width:'+width+(id==='p-q-drive'?';stroke-linecap:butt':'')}:{})});
+ if (landmarks.some(l=>/^Bus Stops/.test(l.name))) drawBusBays(add,projectPoint);
+ for (const stop of places) {
   const [x,y]=projectPoint(...stop.p),n=stop.id+1,pinData=drawPin(add,create,stop,x,y),{dot,pin}=pinData,kind=pinKind(stop.label);
   const li = dom("li"), chip = dom("span", "guide-chip", ({gate:"↦",dining:"♨",study:"▤",pool:"≈",sport:"○",bus:"▣",hall:"△",park:"♧",place:"◇"})[kind]), label = dom("b", null, stop.label), detail = dom("span", null, stop.visits[0]?.detail ?? stop.detail), text = dom("div", "guide-info"), visitRows = /* @__PURE__ */ new Map();
   text.append(label, detail), li.append(chip, text), stop.visits.length === 0 && li.append(dom("span", "guide-readonly", "Map only")); for (let i = 0; i < stop.visits.length; i++) {

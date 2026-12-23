@@ -2,8 +2,10 @@ import {frame} from './campus-packs/campus-road-geometry.mjs';
 
 // These are the existing numbered campus bus bays, counted from the
 // courts back toward Gate 2. No new shuttle route or timetable is assumed.
+export const busBayFrame=frame([-78.2,79.56]);
+export const busBayOffsets=Object.freeze([-2,-1,0,1,2].map(i=>i*7.48));
 export function dressBusBays(w,a,grade){
- const f=frame([-78.2,79.56]),blue=0x214259,amber=0xe0af45;
+ const f=busBayFrame,blue=0x214259,amber=0xe0af45;
  const at=(u,v)=>grade(...f(u,v));
  const box=(u,v,h,du,dv,dh,c)=>w.box(f,u,v,at(u,v)+h,du,dv,dh,c);
  const stroke=(u,v,du,dv,h,c)=>{
@@ -12,8 +14,8 @@ export function dressBusBays(w,a,grade){
    return [x,grade(x,z)+h,z];
   }),c);
  };
- for(let n=0;n<5;n++){
-  const v=(n-2)*7.48,end=v+3.48;
+ for(let n=0;n<busBayOffsets.length;n++){
+  const v=busBayOffsets[n],end=v+3.48;
   // Number blades on the soffit also face people entering from the end.
   for(const u of [.652,1.324])box(u,end,2.82,.029,.039,.326,0x606660);
   box(.99,end,2.423,1.01,.067,.52,blue);

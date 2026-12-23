@@ -57,7 +57,7 @@ import {libraryMorningWeight,librarySun,libraryRainPools,rainFitsForecourt} from
 import {createRoadIndex} from './campus-packs/campus-road-math.mjs';
 import {createWalkCaptions} from './walk-captions.mjs';
 import {mountGuide,guideLandmarks,projectPoint} from './campus-guide.mjs';
-import {guidePath} from './guide-paths.mjs';
+import {guideStrokes,yumEntryStrokes} from './guide-paths.mjs';
 import {contourPaths,addReliefLayer,terrainShadeGrid} from './grade-contours.mjs';
 import {applyCampusPacksStages} from './campus-packs/index.mjs';
 import gateGLB from './assets/gate1-blender.glb?inline';
@@ -441,7 +441,8 @@ let activeNightSignLevel=0;
 const applyEraMaterials=createEraMaterials(presentMats,afterMats);
 await yieldStartup();
 let phaseUpdates=0;
-const debrisLayer=new T.Group();scene.add(debrisLayer);const updateDebris=installDebris(T,debrisLayer,colliders,lite);
+const field=createSupportField({pavement,ground:terrainAvailable?gateFooting(campusGroundHeight):campusGroundHeight,surfaces:walkSupports});
+const debrisLayer=new T.Group();scene.add(debrisLayer);const updateDebris=installDebris(T,debrisLayer,colliders,lite,field);
 const drizzleN=lite?350:890,pPos=new Float32Array(drizzleN*3),pBase=new Float32Array(drizzleN*3);
 for(let i=0;i<pPos.length;i+=3){pBase[i]=rng()*51-25.5;pBase[i+1]=rng()*9.5;pBase[i+2]=rng()*51-25.5;}
 const pd=new T.BufferGeometry();pd.setAttribute('position',new T.BufferAttribute(pPos,3));
@@ -470,20 +471,17 @@ mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform v
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
-const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0};let reflForceOnce=false;
+const reflState={time:0,blend:0,light:0,force:false};let reflForceOnce=false;
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
  const forceNow=trailer||graphics.lost()||reflForceOnce;reflForceOnce=false;
  reflState.time=time;reflState.blend=blend;
  reflState.light=quantizeReflectionLight(skyU.evening.value,skyU.tourNight.value,skyU.tourCloudCover.value);
  reflState.force=forceNow;
- reflState.defer=!forceNow&&sun.shadow.needsUpdate;
- reflState.minInterval=trailer||forceNow?0:(Math.abs(blend-target)>.005?0.12:0.05);
  return reflState;
 },{beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
 const lightStand=standLights(T,arena);
 const sound=createAudio();const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
-const field=createSupportField({pavement,ground:terrainAvailable?gateFooting(campusGroundHeight):campusGroundHeight,surfaces:walkSupports});
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
 const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels});
@@ -991,6 +989,8 @@ function cycle(t,prepare=false){
    if(water)mirror.position.set(water.x,water.y,water.z);
    mirror.scale.set(atLibrary?water.w/6.7:inside?1.14:1,atLibrary?water.d/2.92:inside?1:1.39,1);
   }
+  // Even a stationary viewer sees moving petals reflected under the Gate 1 trees.
+  if(blossomOn&&!reduce&&water&&(water===streetMirror||water===gateMirror))reflForceOnce=true;
   mirror.visible=!sports?.above&&!!water&&(glow||blend>.04||(wx?.wet??0)>.04)&&(atLibrary||inside||Math.hypot(p.x-water.x,p.z-water.z)<32);
   let nextMirrorOpacity=Math.max(glow?.66+.34*blend:blend,(wx?.wet??0)*.78)*(atLibrary?.53:inside?.72:.91);
   if(mirror.visible){
@@ -1176,9 +1176,10 @@ function onArrive(pose){
  reflForceOnce=true;resetShadow();film?.reset();last=performance.now();
  resumeWalking(pose);
 }
-const guide=mountGuide({dialog:panel,travel,onArrive,zones:campusZones,landmarks,previews:mapPreviewUrls,referenceUrl:mapPreviewUrls['official-campus-map']??'',svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks.map(o=>o.name.startsWith('CITC')?{...o,p:citcInset(...o.p,terrainAvailable)}:o)),
+const guideRoads=createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true});
+const guide=mountGuide({highRelief:terrainAvailable,roads:guideRoads,dialog:panel,travel,onArrive,zones:campusZones,landmarks,previews:mapPreviewUrls,referenceUrl:mapPreviewUrls['official-campus-map']??'',svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks.map(o=>o.name.startsWith('CITC')?{...o,p:citcInset(...o.p,terrainAvailable)}:o)),
  regionButtons:[...document.querySelectorAll('[data-guide-region]')],
- paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],...(hasPool?[['walk',POOL_PARKING_WALK]]:[]),['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true}).lines.map(line=>[line.kind,guidePath(line,terrainAvailable),line.width,line.id]),...(terrainAvailable?[['malinja',MALINJA_YUM]]:[])],
+ paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],...(hasPool?[['walk',POOL_PARKING_WALK]]:[]),['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...guideRoads.lines.flatMap(line=>guideStrokes(line,terrainAvailable)),...(terrainAvailable?[...yumEntryStrokes(),['malinja',MALINJA_YUM]]:[])],
  onResume:()=>{if(wasStarted)$('enter').click();},
  onClose:()=>{if(wasStarted){$('entry').hidden=false;$('enter').focus();}}});
 let reliefAdded=false;
