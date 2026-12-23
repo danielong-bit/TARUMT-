@@ -1,4 +1,4 @@
-import { redBricksRoof, installWestOutline } from "./red-bricks-plan.mjs";
+import { redBricksRoof, installWestOutline, roofMetal, parapet, solarRows } from "./red-bricks-plan.mjs";
 import { sides, tau } from "./bay-kit.mjs";
 import { ceilingLamp, ceilingFan, chair, grove, vine, fallen, notices } from "./fixtures.mjs";
 const floor = 0.112, aisleSlab = Object.freeze({ w: 14.974, d: 24.971 });
@@ -57,7 +57,8 @@ function entranceFittings(k) {
  }
 }
 function ceiling(k) {
- const { box, plane } = k; box(0, 3.813, 0, redBricksRoof.w, 0.236, redBricksRoof.d, "#d8d6ce", "stone"), box(0, 4.027, 0, 15.582, 0.178, 25.616, "#965143", "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#eeece6");
+ const { box, plane } = k; box(0, 3.813, 0, redBricksRoof.w, 0.236, redBricksRoof.d, parapet, "brick"), box(0, 4.027, 0, 15.582, 0.178, 25.616, roofMetal, "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#eeece6");
+ solarRows(k, 0, 4.116, 0, 3.14, 18);
  for (let i = 0; i < 16; i++) {
   const x = (i - 7.5) * 0.902, c = band[Math.min(8, Math.max(0, Math.floor((i - 3) * 0.775)))];
   for (let j = 0; j < 26; j++) { const z = (j - 12.5) * 0.938; plane("D", x, 3.634, z, 0.888, 0.924, j % 2 === 0 ? "#f8f6f0" : c); }
@@ -65,6 +66,38 @@ function ceiling(k) {
  for (const x of [-5.75, -2.47, 2.446, 5.9]) for (let j = 0; j < 6; j++) ceilingLamp(k, x, 3.571, -9.353 + j * 3.74, 1.042, 0.594);
  for (const x of [-0.52, 3.922]) for (const z of [-9.11, -4.926, 0, 4.926, 9.11]) ceilingFan(k, x, 3.63, z, 0.6);
 }
+function entranceVeranda(k) {
+ // Fold the sheet down towards the lawn. Cantilever it from the fascia
+ // so the signed entrance and the two serving aisles remain unobstructed.
+ const silver = "#cbd5e1", folds = k.lite ? 48 : 96;
+ const edge = (i, front) => [-3.56 + 7.98 * i / folds, (front ? 2.61 : 2.77) + (i % 2) * .041, front ? -14.02 : -12.42];
+ for (let i = 0; i < folds; i++) {
+  const strip = [edge(i, false), edge(i + 1, false), edge(i + 1, true), edge(i, true)];
+  k.face(strip, silver, "metal");
+  k.face(strip.slice().reverse(), silver, "metal", "scene", .78);
+ }
+ for (const x of [-3.47, -.22, 4.33])
+  k.beam([x, 2.74, -12.4], [x, 2.58, -14.02], .07, steel, "metal");
+ k.box(.43, 2.605, -14.04, 8.03, .115, .09, silver, "metal");
+ k.box(-.22, 2.5, -14.105, 2.16, .42, .064, "#1d4ed8", "metal");
+ k.sign("N", -.22, 2.5, -14.14, 2.1, .39, "KANTIN 1", "#ffffff", "#1d4ed8");
+
+ // Recess the station on the west verge, beyond the dining aisle sweep.
+ const x = -3.02, base = .065;
+ k.box(x, -.048, -14.04, .88, .226, 2.16, "#b8b5ad", "stone");
+ k.box(x - .39, .111, -14.04, .1, .092, 2.16, "#aaa89e", "stone");
+ for (const [i, color] of ["#2563eb", "#92400e", "#ea580c"].entries()) {
+  const z = -13.36 - i * .68;
+  k.solid(x, base + .44, z, .54, .88, .55, color, "paint");
+  k.box(x, base + .93, z, .6, .1, .61, color, "metal");
+  k.plane("U", x, base + .982, z, .18, .37, charcoal);
+  k.plane("E", x + .272, base + .62, z, .35, .14, white);
+ }
+ // Cross the level lawn strip between the north and east footways.
+ for (let i = 0; i < 13; i++)
+  k.box(1.85 + i * .65, -.021, -13.27, .6, .12, .6, "#b8b5ad", "stone");
+}
+
 function structure(k) {
  const { box, solid, plane, sign, block, contact } = k; box(0, 0.049, 0, 15, 0.122, 25, "#c2b9aa", "stone"), plane("U", 0, floor, 0, aisleSlab.w, aisleSlab.d, "#f5f2ea", "tile");
  for (const z of [-11.53, -7.28, -2.886, 2.886, 7.28, 11.53]) {
@@ -78,11 +111,12 @@ function structure(k) {
  for (const s of sides) { box(-0.27, 3.238, s * 12.378, 9.35, 0.885, 0.426, ivory, "stone"); for (const x of [-3.75, 0.862, 4.168]) box(x, 3.483, s * 11.91, 0.228, 0.409, 0.961, ivory, "stone"); }
  sign("N", -0.22, 3.24, -12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("S", -0.22, 3.24, 12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("E", 7.537, 3.312, 0, 3.008, 0.623, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark);
  entranceFittings(k);
+ entranceVeranda(k);
  sign("N", 3.0, 3.24, -12.603, 2.5, 0.6, "OPENING HOURS", "#20242a", "#faf7f0", hoursMark);
  for (const z of [-12.426, 12.426])
-  box(-0.012, 3.864, z, 15.368, 0.478, 0.144, brick, "brick"), box(-0.012, 4.126, z, 15.42, 0.07, 0.213, "#e8e0d6");
+  box(-0.012, 3.864, z, 15.368, 0.478, 0.144, parapet, "brick"), box(-0.012, 4.126, z, 15.42, 0.07, 0.213, "#e8e0d6");
  for (const s of sides)
-  box(s * 7.365, 3.375, 0, 0.315, 0.773, 24.862, white, "stone"), box(s * 7.39, 3.878, 0, 0.263, 0.393, 25.018, brick, "brick"), box(s * 7.428, 4.136, 0, 0.377, 0.113, 25.19, "#c4bcb5");
+  box(s * 7.365, 3.375, 0, 0.315, 0.773, 24.862, white, "stone"), box(s * 7.39, 3.878, 0, 0.263, 0.393, 25.018, parapet, "brick"), box(s * 7.428, 4.136, 0, 0.377, 0.113, 25.19, "#c4bcb5");
  box(0.864, 3.58, 0, 0.314, 0.258, 23.272, ivory), k.beam([7.02, 3.34, -11.55], [7.02, 3.34, 11.55], 0.065, "#c82328", "metal"), solid(-7.27, 1.791, 0, 0.359, 3.54, 24.93, brick, "brick"); for (const s of sides) {
   const z = s * 12.28;
   solid(-5.555, 1.82, z, 3.8, 3.5, 0.31, brick, "brick"), notices(k, s > 0 ? "S" : "N", -5.53, 1.754, z + s * 0.164, 2.551, 1.309, ""), box(-5.53, 2.568, z + s * 0.246, 2.698, 0.081, 0.345, "#dfd5c5");

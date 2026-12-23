@@ -13,6 +13,22 @@ export function redBricksFootprints(projectMap){
  return [{id:'red-bricks-hall',x,z,...redBricksRoof},
   {id:'red-bricks-west-wing',x:x+wing.x,z:z+wing.z,w:wing.w,d:wing.d}];
 }
+export const roofMetal = "#c2c8ce", parapet = "#a44a3f";
+
+// The centre of each roof stays clear for maintenance. The aluminium
+// carrier projects between modules so the seams remain visible from above.
+export function solarRows(k, x, y, z, offset, length) {
+ for (const side of [-1, 1]) {
+  const row = x + side * offset;
+  k.box(row, y + .06, z, 2.06, .12, length, "#99a9b6", "metal");
+  for (let i = 0; i < length; i++) {
+   const mid = z - length / 2 + i + .5;
+   k.box(row, y + .144, mid, 1.98, .048, .958, "#1e3a5f", "metal");
+   if (!k.lite) k.plane("U", row, y + .17, mid, .018, .958, "#718ea4", "metal");
+  }
+ }
+}
+
 export function installWestOutline(k){
  const {x,z,w,d}=redBricksWing;
  // Same modelling language as the existing hall, not a claim about the real facade.
@@ -20,6 +36,7 @@ export function installWestOutline(k){
  const outer=x-w/2+.17,backWall=-7.27,depth=d-.34,wallW=backWall-outer;
  const y0=-.58,y1=3.47;
  k.solid((outer+backWall)/2,(y0+y1)/2,z,wallW,y1-y0,depth,'#eee3da','brick');
- k.box(x,3.55,z,w,.19,d,'#d8d6ce','stone');
- k.box(x+.045,3.685,z,w-.09,.08,d-.09,'#965143','metal');
+ k.box(x,3.55,z,w,.19,d,parapet,'brick');
+ k.box(x+.045,3.685,z,w-.09,.08,d-.09,roofMetal,'metal');
+ solarRows(k, x, 3.725, z, 1.95, 9);
 }
