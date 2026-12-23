@@ -15,6 +15,7 @@ function subtractEntryFloor(x0, x1, z0, z1) {
   });
  return rows;
 }
+export const rampScreenX = -41.3;
 function frontPocket(k) {
  if (!k.a.highRelief) return; const { a, box, panel, bar, solid, support, horizontal, piece, counts } = k; k.set("shell"); for (const cut of entryCuts) a.terrainCut?.(cut);
  const curb = 13090221, rail = 14408653, strip = 14072953;
@@ -50,7 +51,7 @@ function frontPocket(k) {
  }
  // WK-27: keep the curved ramp frame and turn its glazing up under the high portal.
  // Both sill posts sit behind the west asphalt edge at x=-40.925.
- const cx0 = -44.14, cx1 = -41.3, cz0 = 6.02, cz1 = 9.08, cmid = (cz0 + cz1) * 0.5, cspr = 3.6, crise = 0.44, segs = k.lite ? 6 : 8;
+ const cx0 = -44.14, cx1 = rampScreenX, cz0 = 6.02, cz1 = 9.08, cmid = (cz0 + cz1) * 0.5, cspr = 3.6, crise = 0.44, segs = k.lite ? 6 : 8;
  const archY = (t) => cspr + crise * Math.sin(t * Math.PI), archZ = (t) => cz0 + (cz1 - cz0) * t;
  for (let i = 0; i < segs; i++) {
   const t0 = i / segs, t1 = (i + 1) / segs, z0 = archZ(t0), z1 = archZ(t1), y0 = archY(t0), y1 = archY(t1);
