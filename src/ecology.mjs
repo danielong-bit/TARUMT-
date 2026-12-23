@@ -115,6 +115,12 @@ function buildEcology(THREE, api) {
    const a = tau * (j + 0.17) / n, t = top ? j % 2 ? -0.42 : -0.61 : j % 2 ? 0.53 : 0.24; list.push([[p[0] + rx * cos(a) * 0.81, p[1] - ry * t, p[2] + rz * sin(a) * 0.82], a, rx * 1.04, ry * 1.15]);
   }
  }
+ // Keep the planted wall on its own spacing without advancing the grove RNG.
+ for (const [i, [x, z]] of (scene.userData.dtarPalms ?? []).entries()) {
+  const y = .72, scale = 1.12 + .04 * (i % 3);
+  palms.push(place(x, y, z, scale, i * 2.4, scale, scale, .96));
+  trunks.push({ x, y, z, r: .25 * scale, type: "palm" });
+ }
  batch(scene, "royal palms", palms, ({ rod, frond, crown }) => {
   const stem = (t) => [0.53 * t * t - 0.17 * t, 7.35 * t, 0.2 * sin(3 * t)]; for (let j = 0; j < 10; j++) {
    const t = j / 10, r = 0.21 + 0.095 * Math.exp(-11 * t) - 0.074 * t, c = j >= 8 ? 8492115 : j % 3 ? 11706500 : 9734261;

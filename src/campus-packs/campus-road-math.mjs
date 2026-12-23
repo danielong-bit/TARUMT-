@@ -43,13 +43,14 @@ function createRoadIndex({ recurve = !1, includeExisting = !0 } = {}) {
  const lines = ROAD_NETWORK.map((q) => q.extension && !recurve ? makeCurve({ ...q, points: q.points.slice(8), width: 9.6 }) : makeCurve(q)), byId = new Map(lines.map((q) => [q.id, q])), all = includeExisting ? [...lines, makeCurve({ id: "existing-jalan-malinja", kind: "road", width: 16.15, points: [streetPoint(-91), streetPoint(recurve ? 38 : 87)], round: 0 })] : lines, cells = /* @__PURE__ */ new Map(), segs = [];
  for (const q of all)
   for (let i = 0; i + 1 < q.p.length; i++) {
-   const a = q.p[i], b = q.p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], d2 = dx * dx + dz * dz; if (d2 <= 1e-12) continue; const k = { q, i, x: a[0], z: a[1], dx, dz, inv: 1 / d2 }; segs.push(k);
+   const a = q.p[i], b = q.p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], d2 = dx * dx + dz * dz; if (d2 <= 1e-12) continue; const kind = q.pedestrian?.(mix(a, b, .5)) ? "walk" : q.kind;
+   const k = { q, i, kind, x: a[0], z: a[1], dx, dz, inv: 1 / d2 }; segs.push(k);
    const r = q.half + PAD, l = Math.floor((Math.min(a[0], b[0]) - r) / CELL), r0 = Math.floor((Math.max(a[0], b[0]) + r) / CELL), u = Math.floor((Math.min(a[1], b[1]) - r) / CELL), v = Math.floor((Math.max(a[1], b[1]) + r) / CELL);
    for (let cx = l; cx <= r0; cx++) for (let cz = u; cz <= v; cz++) { const code = cellKey(cx, cz); let list = cells.get(code); list || cells.set(code, list = []), list.push(k); }
   }
  function scan(list, px, pz, margin, skip, kind) {
   for (let i = 0; i < list.length; i++) {
-   const a = list[i]; if (a.q === skip || a.q.id === skip || kind && a.q.kind !== kind) continue; const lim = a.q.half + margin; if (lim <= 0) continue;
+   const a = list[i]; if (a.q === skip || a.q.id === skip || kind && a.kind !== kind) continue; const lim = a.q.half + margin; if (lim <= 0) continue;
    const dx = px - a.x, dz = pz - a.z, t = clamp((dx * a.dx + dz * a.dz) * a.inv, 0, 1); if ((dx - a.dx * t) ** 2 + (dz - a.dz * t) ** 2 < lim * lim) return a.q;
   }
   return !1;

@@ -106,5 +106,34 @@ function signs(w, a) {
   const a1 = pt(f(-0.16, 0.052), 1.68), b = pt(f(0.16, 0.052), 1.68), c = pt(f(0.078, 0.052), 1.793), d = pt(f(-0.078, 0.052), 1.793); w.face([a1, b, c, d], 2436396, 1);
  }
 }
-function createRoadFixtures(w, a, index) { roofLink(w), melati(w, a), markers(w, a, index), signs(w, a); }
+function dtarFrontage(w, a) {
+ // Cast-in-place panels with a continuous coping and a raised planting bed.
+ const wall = frame([27, -45.23]), concrete = 0xb8b2a6;
+ const panels = w.lite ? 4 : 16, length = 44 / panels;
+ for (let i = 0; i < panels; i++) {
+  const mid = (i + .5) * length;
+  w.box(wall, mid, 0, .46, length, .32, 1.44, concrete);
+  w.box(wall, mid, 0, 1.22, length - .005, .4, .1, 0xd1cdc2);
+  w.box(wall, mid, -.49, .31, length, .66, .99, 0x645342);
+  if (!w.lite) w.box(wall, mid, .16, .56, .035, .032, 1.18, 0x898477);
+ }
+ a.block?.(49, -45.54, 44, 1.04, 0);
+ a.scene.userData.dtarPalms = Array.from({length: 8}, (_, i) => wall(2.75 + i * 5.5, -.45));
+
+ // Follow the Arena incline in short rectangular roof bays. Span the
+ // promenade without a central support between the Arena and porch.
+ const f = frame([0, -24.22]), roof = 0xf2f4f7, steel = 0x6b7280;
+ const bay = w.lite ? 2 : 1;
+ for (let i = 0; i < 14; i += bay) {
+  const x = 18 + i + bay / 2;
+  w.box(f, x, 0, 3.59, bay, 4.5, .12, roof);
+  if (!w.lite) w.box(f, x, 0, 3.67, .043, 4.46, .05, roof);
+  for (const side of [-1, 1]) w.box(f, x, side * 2.08, 3.44, bay, .13, .2, roof);
+ }
+ for (const x of [19, 23, 31.85]) {
+  w.box(f, x, 0, 3.43, .14, 4, .19, steel);
+  for (const side of [-1, 1]) w.post(f, x, side * 1.97, -.12, .135, .135, 3.54, steel, 1, !w.lite);
+ }
+}
+function createRoadFixtures(w, a, index) { roofLink(w), dtarFrontage(w, a), melati(w, a), markers(w, a, index), signs(w, a); }
 export { createRoadFixtures };

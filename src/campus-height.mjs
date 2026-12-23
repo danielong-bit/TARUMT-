@@ -69,9 +69,28 @@ function rimbaLink(x, z, y) {
  }
  if (west === 0) return y; const start = field.profile(x, north), end = field.profile(x, south), walk = start + (end - start) * easedFall(z - north, south - north, 0.9); return y + (walk - y) * west;
 }
+// Level the full carriageway, including the outside of the two return
+// bends. A common datum for the pavement, terrain and mover avoids a lip.
+function dtarDriveGrade(x, z, y) {
+ if (x <= 16 || x >= 93 || z <= -48 || z >= 32) return y;
+ const north = smooth((x - 16) / 6) * smooth((-34 - z) / 4.5);
+ const turn = smooth((z + 15) / 6);
+ const east = smooth((x - 66 + 5 * turn) / 1.5) * smooth((1 - z) / 4);
+ const courts = smooth((x - 56) / 5) * smooth((z + 11.8) / 3.7) * smooth((32 - z) / 5);
+ const hillside = smooth((z + 24) / 16);
+ const width = 13 + 5 * hillside;
+ const weight = Math.max(north, east, courts) * smooth((z + 48) / 3) * smooth((74 + width - x) / width);
+ if (!weight) return y;
+ const hall = field.padLevel("dtar"), approach = hall - .82 * smooth((29 - x) / 7);
+ // Finish the descent on the straight, before turning towards Gate 6.
+ const grade = approach + (COURT_BENCH.y - approach) * smooth((z + 31) / 14);
+ // Ease onto the steep hillside beyond the outer shoulder.
+ const bank = Math.min(Math.max(0, y - grade), .42 * Math.max(0, x - 74));
+ return y + (grade + bank * hillside - y) * weight;
+}
 function combinedGrade(x, z, y) {
  terrainAvailable && (y = yumApproachGrade(x, z, y, field.profile)), terrainAvailable && (y = blockLFrontageGrade(x, z, blockLRoadDatum(x, z, rimbaLink(x, z, y)), yumArenaLevel)), terrainAvailable && (y = blockAWalkGrade(x, z, y, field.profile)), terrainAvailable && (y = cpusBGrade(x, z, y, field.profile));
- const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,h), malinjaBase) : h;
+ const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,dtarDriveGrade(x,z,h)), malinjaBase) : h;
 }
 const campusProfile = (x, z) => combinedGrade(x, z, field.profile(x, z)), campusGroundHeight = (x, z) => {
  const y = field.footing(x, z); if (y === null) return null; const g = combinedGrade(x, z, y);

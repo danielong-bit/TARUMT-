@@ -66,7 +66,7 @@ function surfacePath(w, index, q) {
  if(q.id==="p-q-drive")drawNorthDriveEnd(w);
  if (q.id === "red-bricks-spine" || q.id === "cpus-to-b") return pairedFootway(w, q);
  const walk = q.kind === "walk", y = walk ? walkY : roadY, h = q.half, bed = w.graded && q.id === "arena-east" ? 6909036 : slate, n = q.s.length, primary = q.id === "gate1-to-library", ends = w.graded && q.id === "gate6-dropoff" ? /* @__PURE__ */ new Map() : null, start = ends ? q.nearest(q.points.at(-3)).t : 1 / 0, special = primary || q.id === "bus-loop" || q.id === "gate3-spur" || q.id === "arena-east";
- for (let i = 0; i < n - 1; i++) { const a = q.s[i], b = q.s[i + 1]; span(w, q, a, b, -h, h, y, walk ? concrete : bed); }
+ for (let i = 0; i < n - 1; i++) { const a = q.s[i], b = q.s[i + 1]; span(w, q, a, b, -h, h, y, walk || q.pedestrian?.(q.at((a+b)/2)) ? concrete : bed); }
  if (walk) {
   for (let i = 0; i < n - 1; i++) for (const side of [-1, 1])
    span(w, q, q.s[i], q.s[i + 1], (h - 0.13) * side, h * side, y + 3e-3, 9145730), w.graded && q.id === "east-gate-volley" && courtWalkEdge(w, q.at(q.s[i], h * side).map(Math.fround), q.at(q.s[i + 1], h * side).map(Math.fround), y + 3e-3, side);
@@ -81,7 +81,7 @@ function surfacePath(w, index, q) {
   return;
  }
  for (let i = 0; i < n - 1; i++) {
-  const a = q.s[i], b = q.s[i + 1], m = q.at(0.5 * (a + b)), segment = q.id === "gate6-dropoff" ? 5.8 : special ? nearGate(m) ? 0.72 : 1.8 : 2.2, count = Math.max(1, Math.round((b - a) / segment));
+  const a = q.s[i], b = q.s[i + 1], m = q.at(0.5 * (a + b)), segment = q.id === "dtar-north" && w.lite ? 7 : q.id === "gate6-dropoff" ? 5.8 : special ? nearGate(m) ? 0.72 : 1.8 : w.lite && b - a > 12 ? 2.9 : 2.2, count = Math.max(1, Math.round((b - a) / segment));
   for (let j = 0; j < count; j++) {
    const d = (b - a) / count, from = a + j * d, to = from + d, t = (from + to) * 0.5;
    if (primary && t < 12.6 || q.id === "bus-loop" && q.at(t)[1] >= 62 && q.at(t)[1] <= 100 || q.id === "gate1-to-gate2" && t < 9) continue;
