@@ -4,6 +4,27 @@ import { chair, ceilingLamp, grove, fallen, vine } from "./fixtures.mjs";
 import { installLectureBank } from "./lecture-bank.mjs";
 import { installDk6 } from "./dk6.mjs";
 const blue = "#273659", indigo = "#172850", edge = "#425877", light = "#e9e4d5", sky = "#99c9d0", sash = "#4f5f61", brick = "#f2dfd2", dark = "#41484b", colors = ["#b63e3a", "#e4af23", "#246ecb", "#3a9e61", "#ca602d", "#75527d"];
+// Fit the hips to the surveyed roof edging. Keep the slab below as the
+// continuous soffit over the rectangular rooms, including DK 2 and DK 6.
+const fascia = "#94a3b8", roofing = "#bfc5ca";
+function hippedRoof(k, x, z, width, depth, base) {
+ const a = width / 2, b = depth / 2, cut = Math.min(a, b) * .39;
+ const outline = [[-a + cut, -b], [-a, -b + cut], [-a, b - cut], [-a + cut, b],
+  [a - cut, b], [a, b - cut], [a, -b + cut], [a - cut, -b]];
+ const ring = (sx, sz, y) => outline.map(([u, v]) => [x + sx * u, y, z + sz * v]);
+ const bottom = ring(1, 1, base - .015), lip = ring(1, 1, base + .148);
+ const crown = ring(.24, .105, base + 1.45);
+ for (let i = 0; i < 8; i++) {
+  const j = (i + 1) % 8;
+  k.face([bottom[j], bottom[i], [x, base - .015, z]], fascia, "metal");
+  k.face([bottom[i], bottom[j], lip[j], lip[i]], fascia, "metal");
+  k.face([lip[i], lip[j], crown[j], crown[i]], roofing, "metal");
+  k.face([crown[i], crown[j], [x, base + 1.45, z]], roofing, "metal");
+  // Folded hip flashings finish just inside the drip line.
+  const start = lip[i].map((v, axis) => v + .02 * (crown[i][axis] - v));
+  k.beam(start, crown[i], .048, fascia, "metal");
+ }
+}
 function lectureShell(k, x, z, id, open = !1, graded = !1) {
  const { solid, plane, box, sign } = k, h = id >= 5 ? 4.871 : 4.709, { hw, hd, roofW, roofD } = lectureShellPlan(id), entrySide = id === 1 || id === 4 ? -1 : 1, near = entrySide > 0 ? "S" : "N";
  open || (solid(x, h / 2, z, hw * 2, h, hd * 2, brick, "brick"), box(x, 0.286, z, hw * 2 + 0.053, 0.49, hd * 2 + 0.079, blue)); for (const sx of sides) {
@@ -18,7 +39,8 @@ function lectureShell(k, x, z, id, open = !1, graded = !1) {
    plane(face, dx, 3.451, zz + signZ * 0.011, 1.861, 0.625, "#3e5752", "paint", "scene", [0.51, 0.55, 1.22, 1.04]), box(dx, 3.465, zz + signZ * 0.037, 0.052, 0.652, 0.042, "#959c95"), box(dx, 3.841, zz + signZ * 0.128, 2.044, 0.069, 0.342, blue);
   }
  }
- box(x, h + 0.027, z, 2 * hw + 0.61, 0.427, hd * 2 + 0.668, blue), box(x, h + 0.292, z, roofW, 0.099, roofD, edge), box(x, h + 0.395, z, 2 * hw + 0.146, 0.109, hd * 2 + 0.089, "#625d57");
+ box(x, h + .027, z, 2 * hw + .61, .427, 2 * hd + .668, fascia);
+ hippedRoof(k, x, z, roofW, roofD, h + .2405);
  const u = x + (id % 2 === 1 ? 1.971 : -1.971), v = z + entrySide * hd; if (!open) {
   box(u, 1.336, v + entrySide * 0.036, 1.947, 2.613, 0.092, blue); for (const sx of sides) {
    const dx = u + sx * 0.426;
@@ -49,7 +71,9 @@ function vestibule(k) {
   if (box(-3.912, 2.631, z + s * 0.197, 0.653, 5.467, 0.172, indigo), s < 0) for (const a of sides)
    box(2.521 + a * 0.978, 0.465, z + s * 0.772, 0.051, 0.821, 0.051, light), k.beam([2.521 + a * 0.978, 0.997, z + s * 0.162], [2.521 + a * 0.978, 0.867, z + s * 0.974], 0.045, light), block(2.521 + a * 0.978, z + s * 0.557, 0.053, 0.863);
  }
- box(0, 5.367, 0, 9.841, 0.429, 8.294, blue), box(0, 5.626, 0, dk2Roof.w, 0.121, dk2Roof.d, edge), box(0, 5.747, 0, 9.574, 0.125, 8.11, "#6e6c64", "metal"), box(0, 5.101, 0, 9.21, 0.116, 7.418, "#c8c6be");
+ box(0, 5.367, 0, 9.841, .429, 8.294, fascia);
+ hippedRoof(k, 0, 0, dk2Roof.w, dk2Roof.d, 5.5815);
+ box(0, 5.101, 0, 9.21, .116, 7.418, "#c8c6be");
 }
 function lectureRoom(k, api) {
  const { box, plane } = k; for (const s of sides) {
