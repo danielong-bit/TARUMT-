@@ -1,14 +1,24 @@
-# TAR UMT · Living Campus — V17
+# TAR UMT KL · 3D 校园
+
+[下载单文件游戏](play/index.html) · [游玩、纠错与资料来源](docs/CAMPUS-OVERVIEW.md)
+
+从三维鸟瞰搜索校园地点，点击图钉或底部场景进入步行。B 返回鸟瞰，G 打开原地图，F 截图纠错。桌面端可在「漫游导览」选择飞行，或从原版菜单切换年代。
+
+Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
+
+## Previous releases
+
+### TAR UMT · Living Campus — V17
 
 Frozen V17 release (2026-12-23). [Play offline](play/index.html) or open the hosted Living Campus. See the [V17 official-grid results](docs/map-evidence/V17-grid-summary.json) and [DTAR evidence](docs/qa/v17-dtar/summary.json). This release passed 683 automated tests; the map still has 30 partial-match cells.
 
 ---
 
-# TAR UMT · The Campus After — V34
+### TAR UMT · The Campus After — V34
 
 Walk from Jalan Malinja through Gate 2 past CITC and all five campus bus bays to Yum Yum. Explore the same Setapak campus in 2026 and 2126.
 
-**[Download the offline game](play/index.html)** with GitHub’s Download raw file button. Open the saved HTML file in Chrome or Edge with WebGL 2 enabled. The cover is a live view of the game.
+**[Download the offline game](play/index.html)** with GitHub’s Download raw file button. Open the saved HTML file in Chrome or Edge with WebGL 2 enabled. Choose the original menu under 漫游导览 for the classic game cover.
 
 选择 **Gate 2 · CITC → Yum Yum**。出生点在 Jalan Malinja，向左转进 Pintu 2。经过 CITC 门廊后，沿校内车道走到斑马线，进入校巴站长廊。从 BUS 5 走到 BUS 1，沿球场旁的路转向停车区，经 Block C 过道和西侧楼梯到 Yum Yum。按 **N** 开关方向提示，按 **G** 看橙色路线。
 
@@ -27,6 +37,7 @@ Both pictures are eye-height captures from the playable scene with the interface
 | WASD or arrows · hold Shift | Walk · run |
 | Mouse or drag | Look |
 | N | Show or hide the walking directions to Yum Yum |
+| B · F | Aerial overview · report a map issue |
 | G | Campus map, marked walking route and travel points |
 | T | Change era while walking or during a guided flight |
 | L | Toggle the entry lighting, including in flight |

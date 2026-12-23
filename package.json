@@ -10,6 +10,7 @@
     "test": "node --test test/*.test.mjs",
     "perf:check": "node scripts/perf-audit.mjs",
     "dev": "vite --host 127.0.0.1",
+    "serve": "node scripts/serve-campus.mjs",
     "build": "vite build",
     "pack": "node scripts/pack.mjs"
   },

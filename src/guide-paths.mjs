@@ -1,3 +1,4 @@
+import {gateLocal,streetPoint,STREET_CUT} from './campus-packs/campus-road-plan.mjs';
 import { YUM_YUM_ROUTES } from "./yum-yum.mjs";
 function guidePath(line, highRelief) {
  const { id, p } = line;
@@ -24,4 +25,12 @@ export function guideStrokes(line, highRelief) {
 export function yumEntryStrokes() {
  return ['roadside-stairs','roadside-ramp','coffee-store-to-yum'].map(key=>
   ['walk',YUM_YUM_ROUTES[key],1.35,key]);
+}
+
+// street.mjs builds these two surfaces directly, outside ROAD_NETWORK.
+export function gateFrontageStrokes(){
+ return [
+  ['road',[streetPoint(-91),streetPoint(STREET_CUT)],16.15,'existing-jalan-malinja'],
+  ['road',[gateLocal(0,-7.3),gateLocal(0,0),streetPoint(0)],14,'gate1-apron']
+ ];
 }

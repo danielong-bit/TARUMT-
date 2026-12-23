@@ -1,0 +1,168 @@
+import {campusProfile as ground} from '../campus-height.mjs';
+
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const half=Math.tan(17*Math.PI/180);
+export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss}){
+ const find=id=>root.querySelector('#oa-'+id);
+ const stage=find('stage'),compass=find('compass'),mode=find('flat');
+ const perspective=new T.PerspectiveCamera(34,1,.4,2100),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,2100);
+ const home=()=>({x:innerWidth<660?-23:-47,z:innerWidth<660?-19:-10,d:innerWidth<660?410:301,a:-.17,t:.91});
+ let spot=null,atHome=true,pose=home(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
+ const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
+ const pointer=new T.Vector2(),pointerMap=new Map();
+ const excluded=new Set();
+ function arrange(){
+  const w=innerWidth,h=innerHeight,narrow=w<680,head=root.querySelector('header').offsetHeight;
+  const boxes=[[0,0,narrow?w-75:352,head+84],[w-86,0,w,head+96],[w-75,h-(narrow?315:302),w,h],
+   [Math.max(0,w/2-430),h-(narrow?97:122),w/2+430,h]];
+  const overlap=([l,t,r,b])=>boxes.some(([x,y,u,z])=>l<u&&r>x&&t<z&&b>y);
+  const marker=find('here');
+  marker.hidden=true;
+  if(spot){
+   v.set(spot.x,spot.y,spot.z).project(camera);
+   const x=(v.x+1)*w/2,y=(1-v.y)*h/2;
+   if(v.z<1&&v.z> -1){
+    marker.style.left=x+'px';marker.style.top=y+'px';marker.hidden=false;
+    boxes.push([x-15,y-15,x+15,y+15]);
+   }
+  }
+  const ordered=selected?[selected,...plan.places.filter(p=>p!==selected)]:plan.places;
+  const pad=pose.d<155?6:narrow?6:16;
+  for(const p of ordered){
+   const pin=pins.get(p);
+   if(excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
+   v.set(p.x,ground(p.x,p.z)+p.h,p.z).project(camera);
+   const x=Math.round((v.x+1)*w/2),y=Math.round((1-v.y)*h/2);
+   const width=p.width/2;
+   const box=[x-width-pad,y-61-pad*.6,x+width+pad,y+6];
+   if(x-width<5||x+width>w-5||y<head+64||y>h-12||v.z>1||v.z< -1||(p!==selected&&overlap(box))){pin.hidden=true;continue;}
+   pin.hidden=false;pin.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
+   pin.classList.toggle('oa-chosen',p===selected);
+   boxes.push(box);
+  }
+ }
+ function draw(){
+  if(!active)return;
+  const {x,z,d,a,t}=pose,aspect=innerWidth/innerHeight;
+  const y=ground(x,z)+5;
+  if(flat){
+   camera=ortho;
+   Object.assign(camera,{left:-d*half*aspect,right:d*half*aspect,top:d*half,bottom:-d*half});
+   camera.position.set(x,y+d,z);camera.up.set(Math.sin(a),0,-Math.cos(a));
+  }else{
+   camera=perspective;camera.aspect=aspect;
+   const r=d*Math.cos(t);camera.position.set(x+r*Math.sin(a),y+d*Math.sin(t),z+r*Math.cos(a));
+  }
+  camera.lookAt(x,y,z);camera.updateProjectionMatrix();
+  model.scene.fog.near=d*.858;model.scene.fog.far=Math.max(d*1.73,d+100);
+  renderer.info.reset();renderer.render(model.scene,camera);
+  compass.style.transform='rotate('+a+'rad)';
+  arrange();
+ }
+ function tick(now){
+  frame=0;
+  if(transition){
+   const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
+   for(const k of Object.keys(to))pose[k]=from[k]+(to[k]-from[k])*f;
+   if(u===1)transition=null;else schedule();
+  }
+  draw();
+ }
+ function schedule(){if(!frame&&active)frame=requestAnimationFrame(tick);}
+ function fly(to,duration=640){
+  if(reduce||software){Object.assign(pose,to);transition=null;}
+  else transition={from:{...pose},to,start:performance.now(),duration};
+  schedule();
+ }
+ function focus(p){
+  atHome=false;selected=p;
+  // Keep the chosen roof clear of the left inspector and mobile sheet.
+  const mobile=innerWidth<680,dx=mobile?0:-12,dz=mobile?-3:0;
+  fly({x:p.x+dx*Math.cos(pose.a)+dz*Math.sin(pose.a),z:p.z-dx*Math.sin(pose.a)+dz*Math.cos(pose.a),d:p.arrival==='arena-roof'?183:133});
+ }
+ function pan(dx,dy){
+  const scale=pose.d*half*2/innerHeight;
+  const u=-dx*scale,v=-dy*scale/(flat?1:Math.sin(pose.t));
+  pose.x=clamp(pose.x+u*Math.cos(pose.a)+v*Math.sin(pose.a),-300,370);
+  pose.z=clamp(pose.z-u*Math.sin(pose.a)+v*Math.cos(pose.a),-167,183);
+ }
+ function zoom(scale,px=innerWidth/2,py=innerHeight/2){
+  atHome=false;transition=null;
+  const d=clamp(pose.d*scale,62,Math.min(1150,680/Math.max(1,innerWidth/innerHeight*.65)));
+  pan((px-innerWidth/2)*(d/pose.d-1),(py-innerHeight/2)*(d/pose.d-1));
+  pose.d=d;schedule();
+ }
+ function at(x,y,precise=false){
+  pointer.set(x/innerWidth*2-1,1-y/innerHeight*2);
+  ray.setFromCamera(pointer,camera);
+  const p=precise?ray.intersectObject(model.terrain)[0]?.point:ray.ray.intersectPlane(plane,v);
+  return p?{x:p.x,z:p.z}:null;
+ }
+ let moved=false,spread=0,rotate=false;
+ const dist=()=>{const [a,b]=pointerMap.values();return Math.hypot(a.x-b.x,a.y-b.y);};
+ stage.oncontextmenu=e=>e.preventDefault();
+ stage.onpointerdown=e=>{
+  if(e.target.closest('button'))return;
+  atHome=false;transition=null;stage.setPointerCapture(e.pointerId);
+  pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
+  if(pointerMap.size===2){spread=dist();moved=true;return;}
+  moved=false;rotate=e.button===2||e.shiftKey;
+ };
+ stage.onpointermove=e=>{
+  const old=pointerMap.get(e.pointerId);if(!old)return;
+  const dx=e.clientX-old.x,dy=e.clientY-old.y;
+  if(!moved&&Math.hypot(e.clientX-old.sx,e.clientY-old.sy)<4)return;
+  moved=true;old.x=e.clientX;old.y=e.clientY;
+  if(pointerMap.size===2){
+   const length=dist();
+   if(length>0&&spread>0)zoom(spread/length);spread=length;
+  }else if(rotate){
+   pose.a-=dx*.006;pose.t=clamp(pose.t+dy*.005,.58,1.45);
+  }else pan(dx,dy);
+  schedule();
+ };
+ stage.onpointerup=e=>{
+  if(!pointerMap.delete(e.pointerId)||moved||rotate||pointerMap.size)return;
+  const pt=at(e.clientX,e.clientY);
+  if(pt){
+   let hit=null,closest=Infinity;
+   for(const p of plan.places){
+    if(excluded.has(p.kind))continue;
+    v.set(p.x,ground(p.x,p.z)+p.h*.55,p.z).project(camera);
+    const dist=Math.hypot((v.x-pointer.x)*innerWidth/2,(v.y-pointer.y)*innerHeight/2);
+    if(dist<closest&&dist<clamp(7900/pose.d,16,72)){closest=dist;hit=p;}
+   }
+   if(hit){choose(hit);return;}
+  }
+  dismiss();
+ };
+ stage.onlostpointercapture=stage.onpointercancel=e=>pointerMap.delete(e.pointerId);
+ stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.0017,-.55,.55)),e.clientX,e.clientY);},{passive:false});
+ stage.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();atHome=false;transition=null;
+  pan(e.key==='ArrowLeft'?70:e.key==='ArrowRight'?-70:0,e.key==='ArrowUp'?70:e.key==='ArrowDown'?-70:0);
+  schedule();
+ };
+ function flatten(value){flat=value;mode.textContent=flat?'3D':'2D';mode.title=flat?'切换三维图':'切换平面图';mode.setAttribute('aria-label',mode.title);}
+ mode.onclick=()=>{atHome=false;flatten(!flat);fly({a:0},360);};
+ compass.onclick=()=>{atHome=false;fly({a:pose.a-Math.atan2(Math.sin(pose.a),Math.cos(pose.a))},400);};
+ find('plus').onclick=()=>zoom(.79);find('minus').onclick=()=>zoom(1.26);
+ function resize(){
+  if(!active)return;
+  if(atHome){pose=home();transition=null;}
+  renderer.setPixelRatio(Math.min(1.75,Math.max(software?1.36:1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
+  renderer.setSize(innerWidth,innerHeight);
+  schedule();
+ }
+ addEventListener('resize',resize);
+ renderer.domElement.addEventListener('webglcontextrestored',schedule);
+ return {
+  show(position){spot=position;active=true;resize();},hide(){active=false;transition=null;pointerMap.clear();},
+  home(){atHome=true;selected=null;flatten(false);fly(home());},
+  clear(){selected=null;schedule();},focus,excluded,schedule,draw,
+  locate(x,z){atHome=false;fly({x,z,d:155});},
+  snapshot(){draw();return {mode:flat?'2D':'3D',...pose};},
+  point:(u,v)=>at(u*innerWidth,v*innerHeight,true)
+ };
+}
