@@ -4,6 +4,8 @@
 
 从三维鸟瞰搜索校园地点，点击图钉或底部场景进入步行。B 返回鸟瞰，G 打开原地图，F 截图纠错。桌面端可在「漫游导览」选择飞行，或从原版菜单切换年代。
 
+「漫游导览」提供步行、导航、天气、航拍、模型编辑与相册。「校园数据」可下载楼名核对图。编辑先存为本机鸟瞰草稿，核对后再更新第一人称模型。
+
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 
 ## Previous releases

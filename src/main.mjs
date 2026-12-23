@@ -110,6 +110,10 @@ import './guide-v7.css';
 import {guideArrivals,createGuideTravel} from './guide-travel.mjs';
 import {computeParallaxTarget,stepParallax,createCoverState} from './cover-stage.mjs';
 
+import {walkMap} from './overview/walk-map.mjs';
+import {follow} from './overview/navigate.mjs';
+import {periodAt} from './overview/weather.mjs';
+import {takePhoto} from './overview/album.mjs';
 import {portalUI} from './overview/portal.mjs';
 import {control as overviewControl} from './overview/ui.mjs';
 import {createCorrections} from './overview/corrections.mjs';
@@ -181,7 +185,8 @@ function fitBuffer(){
  renderer.setSize(innerWidth,innerHeight);
 }
 fitBuffer();
-$('malinja-hint').onclick=()=>route.show(false);
+let autoWalk=null,portalWeather=false;
+$('malinja-hint').onclick=()=>{autoWalk=null;route.show(false);};
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=isSoftwareGl?T.BasicShadowMap:T.PCFShadowMap;
 $('world').append(renderer.domElement);
@@ -636,11 +641,13 @@ function matchFlightLight(){
  syncTourEnv();
 }
 glowSwitch.onchange=()=>{
+ portalWeather=false;
  if(flight?.mode==='tour')matchFlightLight();
  resetShadow();film?.reset();forceFrame=true;};
 addEventListener('keydown',e=>{
  if(studentDialogue.isOpen()||e.target?.closest?.('input,textarea,[contenteditable]'))return;
- if(e.code==='KeyN'&&!paused&&!reel&&!flight&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)route.toggle();
+ if(portal.active||corrections.active)return;
+ if(e.code==='KeyN'&&!paused&&!reel&&!flight&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){route.toggle();autoWalk=null;}
  if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel)glowSwitch.click();
 });
 await yieldStartup();
@@ -874,7 +881,7 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
 }
 function cycle(t,prepare=false){
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
- const weather=flight?.mode==='tour'&&!trailer?tourWeather.step(dt,reduce):null;
+ const weather=(flight?.mode==='tour'||portalWeather)&&!trailer?tourWeather.step(dt,reduce):null;
  const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
  if(!qa&&!native&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed)){fitBuffer();film?.reset();}
  if(trailer){showShot(trailerT);trailerT+=1/24;}
@@ -884,7 +891,13 @@ function cycle(t,prepare=false){
  if(!paused&&!trailer&&!studentDialogue.isOpen()){
   const f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','ArrowDown'))-joystick.y, s=Number(has('KeyD','ArrowRight'))-Number(has('KeyA','ArrowLeft'))+joystick.x;
   if(airborne){if(flight.mode==='tour')updateTour(dt);else updateFlight(dt,f,s);}
+  else if(autoWalk&&!f&&!s){
+   const heading=autoWalk(p,dt,yaw);
+   if(heading===null)autoWalk=null;
+   else yaw=heading;
+  }
   else{
+  autoWalk=null;
   const len=Math.max(1,Math.hypot(f,s)),sp=(crouch?1.38:(has('ShiftLeft','ShiftRight')?5:3.12))/len;
   const inX=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,inZ=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
   const ease=reduce?1:1-Math.exp(-dt*(Math.abs(f)+Math.abs(s)>0?16:23));
@@ -984,7 +997,7 @@ function cycle(t,prepare=false){
  tourGateLamp.intensity=3.4*gateLampScale;
  tourBoothLamp.intensity=3.1*gateLampScale;
  tourTriLamp.intensity=1.9*gateLampScale;
- tourRain(wx?.rain??0,time,p,!reduce&&!trailer&&(p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11));
+ tourRain(wx?.rain??0,time,p,!reduce&&!trailer&&(portalWeather||p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11));
  present.visible=blend<.998;after.visible=blend>.002;
  const eraVisChanged=present.visible!==lastPresentVis||after.visible!==lastAfterVis;
  if(eraVisChanged){lastPresentVis=present.visible;lastAfterVis=after.visible;}
@@ -1188,7 +1201,7 @@ const hasPool=campusZones.some(z=>z.id==='club-pool');
 const travel=createGuideTravel({mover,player:p,readView:()=>({yaw,pitch,crouched:crouch}),
  nodes:guideArrivals({v9:true,gateWayfinding:terrainAvailable,hostel:campusZones.some(z=>z.id==='student-hostel')?{id:'ground',x:246,z:-116.6,yaw:-.535,pitch:-.095}:null,pool:hasPool?{id:'ground',x:77.42,z:-81.77,yaw:.64,pitch:-.14}:null,poolParking:hasPool&&terrainAvailable?{id:'ground',x:46.8,z:-91,yaw:0,pitch:-.06}:null,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:{"id":"arena.sky-field","label":"Sky Field · Arena L6","x":-17.45,"z":5.2,"yaw":-1.28,"pitch":-0.074},west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citcSetback:terrainAvailable,citcExterior:field.ids.includes('citc-exterior'),citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
 function onArrive(pose){
- route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
+ autoWalk=null;route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
  footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
  reflForceOnce=true;resetShadow();film?.reset();last=performance.now();
@@ -1220,10 +1233,16 @@ function openGuide(){
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
 $('oa-walk-tools').innerHTML=overviewControl('guide','map','地点 · G','地点')+
- overviewControl('back','layers','鸟瞰 · B','鸟瞰')+overviewControl('report','edit','纠错 · F','纠错');
+ overviewControl('back','layers','鸟瞰 · B','鸟瞰')+overviewControl('shoot-walk','photo','存入校园相册','拍照')+overviewControl('report','edit','纠错 · F','纠错');
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
 $('oa-report').onclick=correctWalk;
+$('oa-shoot-walk').onclick=async()=>{
+ if(paused||disposed)return;
+ cycle(performance.now());
+ const saved=await takePhoto(renderer.domElement);
+ captions.arrive(p,saved?'已存入校园相册':'已下载照片');
+};
 const mapActions=document.createElement('nav');
 mapActions.id='oa-paused';mapActions.lang='zh-Hans';
 mapActions.innerHTML=overviewControl('overview','layers','校园总览 · B','校园总览')+overviewControl('issue','edit','纠错 · F','纠错');
@@ -1250,7 +1269,7 @@ function correctWalk(){
 function teleport(x,z,id='ground',bodyHeight){
  if(!mover.place(p,{x,z,id,bodyHeight}))return false;
  if(studentDialogue.isOpen())studentDialogue.close('teleport');
- route.show(false);clearFlight();
+ autoWalk=null;route.show(false);clearFlight();
  if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=0;
  velX=velZ=0;reflForceOnce=true;resetShadow();film?.reset();return true;
@@ -1270,7 +1289,7 @@ function showShot(t){
  yaw=vyaw=pos.yaw;pitch=vpitch=pos.pitch;target=pos.phase>.5?1:0;trailerBlend=pos.phase;trailerPose=pos;
 }
 
-if(qa)window.__audit={T,common,present,after,scene,renderer};
+if(qa)window.__audit={mover,T,common,present,after,scene,renderer};
 if(qa)window.__campus={
  arrivals:()=>travel.nodes.map(n=>({...n,ready:travel.ready(n.key)})),
  supportsAt:(x,z)=>field.at(x,z),
@@ -1347,18 +1366,30 @@ function teardownScene(){
 addEventListener('pagehide',teardownScene);
 addEventListener('beforeunload',teardownScene);
 portal.ready({
- enter(action,night){
+ enter(action,environment){
+  const applyLight=()=>{
+   const {hour,weather}=environment,period=periodAt(hour);
+   portalWeather=true;glowSwitch.checked=period==='dusk'&&weather==='wet';
+   tourWeather.select('weather',weather);tourWeather.select('period',period);
+   tourWeather.step(1/60,true);syncTourEnv();
+  };
   if(graphics.lost()||disposed)return false;
-  if(action==='classic'){setPause(true);return true;}
-  if(action==='resume'){resumeWalking();return true;}
+  if(action==='classic'){portalWeather=false;setPause(true);return true;}
+  if(action==='resume'){applyLight();resumeWalking();return true;}
   if(action==='flight-start'||action==='manual-flight'){
-   startArenaFlight(action==='flight-start');return !!flight;
+   startArenaFlight(action==='flight-start');if(flight)applyLight();return !!flight;
   }
-  const pose=travel.jump(action);
+  const walk=typeof action==='object'?action:null;
+  const pose=travel.jump(walk?walk.start:action);
   if(!pose)return false;
-  selectCoverEra(0);blend=0;
-  glowSwitch.checked=night;
-  onArrive(pose);return true;
+  selectCoverEra(0);blend=0;applyLight();
+  if(walk){
+   const [x,z]=walk.points[1];
+   onArrive({...pose,yaw:Math.atan2(p.x-x,p.z-z),pitch:-.06,captureLook:false});
+   route.guide(walkMap(walk));
+   if(walk.auto)autoWalk=follow(walk,mover);
+  }else onArrive(pose);
+  return true;
  },
  fit(){
   camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();

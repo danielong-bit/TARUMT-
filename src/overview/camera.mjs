@@ -1,20 +1,36 @@
 import {campusProfile as ground} from '../campus-height.mjs';
 
+import {fadeLabel} from './proof.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const half=Math.tan(17*Math.PI/180);
 export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss}){
  const find=id=>root.querySelector('#oa-'+id);
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
- const perspective=new T.PerspectiveCamera(34,1,.4,2100),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,2100);
+ const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
  const home=()=>({x:innerWidth<660?-23:-47,z:innerWidth<660?-19:-10,d:innerWidth<660?410:301,a:-.17,t:.91});
  let spot=null,atHome=true,pose=home(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const pointer=new T.Vector2(),pointerMap=new Map();
  const excluded=new Set();
+ let overlay=null,animate=null;
+ function project(x,z,height=.5){
+  v.set(x,ground(x,z)+height,z).project(camera);
+  return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2];
+ }
+ function opacity(p){
+  const tier=p.kind==='gate'||['library','arena-roof','dtar','hostel','sa'].includes(p.arrival)?2:p.arrival?1:0;
+  const distance=flat?pose.d:camera.position.distanceTo(v.set(p.x,ground(p.x,p.z)+p.h,p.z));
+  return p===selected?1:fadeLabel(distance,tier);
+ }
  function arrange(){
   const w=innerWidth,h=innerHeight,narrow=w<680,head=root.querySelector('header').offsetHeight;
   const boxes=[[0,0,narrow?w-75:352,head+84],[w-86,0,w,head+96],[w-75,h-(narrow?315:302),w,h],
    [Math.max(0,w/2-430),h-(narrow?97:122),w/2+430,h]];
+  const panel=find('panel');
+  if(!panel.hidden){
+   const rect=panel.getBoundingClientRect();
+   boxes.push([rect.left,rect.top,rect.right,rect.bottom]);
+  }
   const overlap=([l,t,r,b])=>boxes.some(([x,y,u,z])=>l<u&&r>x&&t<z&&b>y);
   const marker=find('here');
   marker.hidden=true;
@@ -26,16 +42,20 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
     boxes.push([x-15,y-15,x+15,y+15]);
    }
   }
+  if(overlay?.hidePins){find('pins').hidden=true;marker.hidden=true;return;}
+  find('pins').hidden=false;
   const ordered=selected?[selected,...plan.places.filter(p=>p!==selected)]:plan.places;
   const pad=pose.d<155?6:narrow?6:16;
   for(const p of ordered){
    const pin=pins.get(p);
-   if(excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
+   const alpha=opacity(p);
+   if(alpha<.23||excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
    v.set(p.x,ground(p.x,p.z)+p.h,p.z).project(camera);
    const x=Math.round((v.x+1)*w/2),y=Math.round((1-v.y)*h/2);
    const width=p.width/2;
    const box=[x-width-pad,y-61-pad*.6,x+width+pad,y+6];
    if(x-width<5||x+width>w-5||y<head+64||y>h-12||v.z>1||v.z< -1||(p!==selected&&overlap(box))){pin.hidden=true;continue;}
+   pin.style.opacity=alpha.toFixed(2);pin.inert=alpha<.38;
    pin.hidden=false;pin.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
    pin.classList.toggle('oa-chosen',p===selected);
    boxes.push(box);
@@ -54,13 +74,17 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    const r=d*Math.cos(t);camera.position.set(x+r*Math.sin(a),y+d*Math.sin(t),z+r*Math.cos(a));
   }
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();
-  model.scene.fog.near=d*.858;model.scene.fog.far=Math.max(d*1.73,d+100);
-  renderer.info.reset();renderer.render(model.scene,camera);
+  model.scene.fog.near=d*(.858-.42*model.haze);
+  model.scene.fog.far=Math.max(d*(1.73-.42*model.haze),d+78);
+  renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
   compass.style.transform='rotate('+a+'rad)';
-  arrange();
+  arrange();overlay?.paint?.(project,pose);
+  if(model.raining&&!reduce)schedule();
  }
  function tick(now){
   frame=0;
+  if(!active)return;
+  if(animate?.(now,pose))schedule();
   if(transition){
    const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
    for(const k of Object.keys(to))pose[k]=from[k]+(to[k]-from[k])*f;
@@ -88,7 +112,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  }
  function zoom(scale,px=innerWidth/2,py=innerHeight/2){
   atHome=false;transition=null;
-  const d=clamp(pose.d*scale,62,Math.min(1150,680/Math.max(1,innerWidth/innerHeight*.65)));
+  const d=clamp(pose.d*scale,62,Math.max(pose.d,680/Math.max(1,innerWidth/innerHeight*.65)));
   pan((px-innerWidth/2)*(d/pose.d-1),(py-innerHeight/2)*(d/pose.d-1));
   pose.d=d;schedule();
  }
@@ -102,7 +126,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const dist=()=>{const [a,b]=pointerMap.values();return Math.hypot(a.x-b.x,a.y-b.y);};
  stage.oncontextmenu=e=>e.preventDefault();
  stage.onpointerdown=e=>{
-  if(e.target.closest('button'))return;
+  if(e.target.closest('button')||overlay?.locked)return;
   atHome=false;transition=null;stage.setPointerCapture(e.pointerId);
   pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
   if(pointerMap.size===2){spread=dist();moved=true;return;}
@@ -124,10 +148,11 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  stage.onpointerup=e=>{
   if(!pointerMap.delete(e.pointerId)||moved||rotate||pointerMap.size)return;
   const pt=at(e.clientX,e.clientY);
+  if(overlay?.tap){overlay.tap(at(e.clientX,e.clientY,true));return;}
   if(pt){
    let hit=null,closest=Infinity;
    for(const p of plan.places){
-    if(excluded.has(p.kind))continue;
+    if(excluded.has(p.kind)||opacity(p)<.38)continue;
     v.set(p.x,ground(p.x,p.z)+p.h*.55,p.z).project(camera);
     const dist=Math.hypot((v.x-pointer.x)*innerWidth/2,(v.y-pointer.y)*innerHeight/2);
     if(dist<closest&&dist<clamp(7900/pose.d,16,72)){closest=dist;hit=p;}
@@ -137,9 +162,9 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   dismiss();
  };
  stage.onlostpointercapture=stage.onpointercancel=e=>pointerMap.delete(e.pointerId);
- stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.0017,-.55,.55)),e.clientX,e.clientY);},{passive:false});
+ stage.addEventListener('wheel',e=>{e.preventDefault();if(overlay?.locked)return;zoom(Math.exp(clamp(e.deltaY*.0017,-.55,.55)),e.clientX,e.clientY);},{passive:false});
  stage.onkeydown=e=>{
-  if(!e.key.startsWith('Arrow'))return;
+  if(overlay?.locked||!e.key.startsWith('Arrow'))return;
   e.preventDefault();atHome=false;transition=null;
   pan(e.key==='ArrowLeft'?70:e.key==='ArrowRight'?-70:0,e.key==='ArrowUp'?70:e.key==='ArrowDown'?-70:0);
   schedule();
@@ -163,6 +188,19 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   clear(){selected=null;schedule();},focus,excluded,schedule,draw,
   locate(x,z){atHome=false;fly({x,z,d:155});},
   snapshot(){draw();return {mode:flat?'2D':'3D',...pose};},
+  overlay(tool){overlay=tool;schedule();},
+  animation(fn){animate=fn;transition=null;atHome=false;schedule();},
+  view(changes,top=false){flatten(top);atHome=false;transition=null;Object.assign(pose,changes);schedule();},
+  pose:()=>({...pose,flat}),project,
+  frame(points,top=true){
+   const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+   const l=Math.min(...xs),r=Math.max(...xs),u=Math.min(...zs),b=Math.max(...zs);
+   const mobile=innerWidth<680;
+   const left=mobile?24:Math.min(374,innerWidth*.38),right=82;
+   const bottom=mobile?innerHeight*.44+67:133,head=145;
+   const scale=Math.max((r-l+24)/Math.max(120,innerWidth-left-right),(b-u+28)/Math.max(88,innerHeight-bottom-head));
+   this.view({x:(l+r)/2-(left-right)*scale/2,z:(u+b)/2-(head-bottom)*scale/2,d:clamp(scale*innerHeight/(2*half),119,1910),a:0},top);
+  },
   point:(u,v)=>at(u*innerWidth,v*innerHeight,true)
  };
 }

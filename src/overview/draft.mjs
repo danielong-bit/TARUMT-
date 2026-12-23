@@ -1,0 +1,71 @@
+// A draft is a sparse set of offsets from this particular footprint survey.
+// Nothing from a file can supply HTML, meshes, arbitrary URLs or executable code.
+export const revision='tarumt-kl-2026.1';
+export const emptyDraft=()=>({revision,buildings:{},roads:{},trees:[]});
+const aliases={TTSS:'Tun Tan Siew Sin',SA:'FAFB',SC:'Casuarina Café',SE:'SE004','DTAR porch':'DTAR'};
+export function editGroups(base){
+ const groups=new Map();
+ let key='',hostel=0;
+ base.wings.forEach((w,i)=>{
+  if(w.name==='Malinja')return;
+  if(w.name)key=w.name==='Hostel'?'宿舍 · '+(++hostel):aliases[w.name]??w.name.replace('BLOCK','Block');
+  if(!groups.has(key))groups.set(key,{key,parts:[],pin:base.places.findIndex(p=>p.label===key)});
+  groups.get(key).parts.push(i);
+ });
+ for(const g of groups.values()){
+  const pin=base.places[g.pin];
+  const mean=axis=>g.parts.reduce((s,i)=>s+base.wings[i][axis],0)/g.parts.length;
+  g.x=pin?.x??mean('x');g.z=pin?.z??mean('z');
+  g.h=Math.max(...g.parts.map(i=>base.wings[i].h));
+ }
+ return groups;
+}
+const inRange=(n,l,h)=>Number.isFinite(n)&&n>=l&&n<=h;
+export const validPosition=p=>p&&inRange(p.x,-315,382)&&inRange(p.z,-155,224);
+export function readDraft(obj,base,groups){
+ const out=emptyDraft();
+ const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(obj?.revision!==revision||!record(obj.buildings)||!record(obj.roads)||!Array.isArray(obj.trees)||obj.trees.length>350)return null;
+ for(const [key,val] of Object.entries(obj.buildings)){
+  if(!groups.has(key)||!validPosition(val)||!inRange(val.scale,.5,2))return null;
+  const {x,z,scale}=val;out.buildings[key]={x,z,scale};
+ }
+ for(const [id,r] of Object.entries(obj.roads)){
+  const road=base.roads[id];
+  if(!/^\d+$/.test(id)||!road||!Array.isArray(r?.points)||r.points.length!==road[1].length||!inRange(r.width,.5,24))return null;
+  if(!r.points.every(a=>Array.isArray(a)&&a.length===2&&validPosition({x:a[0],z:a[1]})))return null;
+  out.roads[id]={width:r.width,points:r.points.map(a=>a.slice())};
+ }
+ for(const t of obj.trees){
+  if(!validPosition(t)||!['green','pink','gold'].includes(t.type))return null;
+  out.trees.push({x:t.x,z:t.z,type:t.type});
+ }
+ return out;
+}
+export function applyDraft(plan,base,groups,draft){
+ plan.wings=base.wings.map(w=>({...w}));
+ plan.roads=base.roads.map((r,i)=>{
+  const edit=draft.roads[i];
+  return edit?[r[0],edit.points,edit.width,r[3]]:r;
+ });
+ plan.trees=draft.trees;
+ plan.places.forEach((p,i)=>Object.assign(p,base.places[i],{baseX:base.places[i].x}));
+ for(const [key,{x,z,scale}] of Object.entries(draft.buildings)){
+  const group=groups.get(key);
+  for(const i of group.parts){
+   const w=plan.wings[i];
+   w.x+=x-group.x;w.z+=z-group.z;w.h*=scale;
+  }
+  const p=plan.places[group.pin];
+  if(p){p.x=x;p.z=z;p.h*=scale;}
+ }
+}
+export function disposeModel(model){
+ const shared=new Set();
+ model.scene.traverse(o=>{
+  if(o.isInstancedMesh)o.dispose();
+  if(o.geometry)shared.add(o.geometry);
+  if(o.material){shared.add(o.material);if(o.material.map)shared.add(o.material.map);}
+ });
+ for(const part of shared)part.dispose();
+}

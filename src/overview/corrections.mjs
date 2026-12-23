@@ -85,7 +85,7 @@ export function createCorrections(){
      <div class="oa-instructions"><span>点击或拖动圈出问题</span>${button('undo','撤销','undo')}</div></div>
     <div class="oa-details">
      <strong></strong><small></small>
-     <textarea aria-label="问题说明" maxlength="800" required placeholder="请描述问题，例如这里少了一排课桌"></textarea>
+     <textarea aria-label="问题说明" maxlength="800" required placeholder="哪里不对，应该是什么样？一次写一处，有数字或报错可直接附上。"></textarea>
      <div class="oa-photos">
       <input hidden type="file" id="oa-feedback-file" accept="image/jpeg,image/png,image/webp">
       ${button('attach','附实拍照片','photo')}<img alt="附带的实拍照片" hidden>${control('feedback-remove','close','移除照片')}

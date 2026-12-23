@@ -97,17 +97,23 @@ export function landscape(T,plan,lite,rng,box,tree){
  }
  g.lineCap='round';line([[7,-7],[7,19]],63,'#24344361');
  const cells=new Set(),green=['#649347','#85ad56','#458252','#609650','#99b858','#558441','#739f48','#3d794d'];
+ // Use local seeds so moving a wall does not change trees across campus.
+ function localRandom(seed){
+  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ }
  function plant(x,z,r,blossom=false){
   const key=Math.floor(x/3)*512+Math.floor(z/3);
   if(cells.has(key)||!grass(x,z)||!grass(x-r*.57,z)||!grass(x+r*.57,z)||!grass(x,z-r*.57)||!grass(x,z+r*.57))return;
   cells.add(key);
+  const rng=localRandom(Math.imul(key,2246822519));
   const y=ground(x,z),height=r*(1.1+rng()*.5),tint=blossom?(rng()<.5?'#f1a8b4':'#ffc3c2'):green[Math.floor(rng()*green.length)];
   shade(x,z,r*1.28);shade(x+.89*r,z+.56*r,r*1.5,r*1.32);
   if(r>1.25)box(x,y+height*.45,z,.26,height+1.15,.26,'#726345');
   tree(x,y+height,z,r,r*(.82+rng()*.48),r,tint,rng()*6);
   if(r>1.9&&!lite)tree(x-.58*r,y+height*.86,z+r*.32,r*.66,r*.73,r*.62,tint,rng()*6);
  }
- for(const [,pts,width,id] of roads){
+ for(const [index,[,pts,width,id]] of roads.entries()){
+  const rng=localRandom(83742+index*711);
   const flower=/gate1-to-library|red-bricks-front|library-south|gate1-arena|east-campus|a-dropoff/.test(id);
   for(let i=1;i<pts.length;i++){
    const [x,z]=pts[i-1],dx=pts[i][0]-x,dz=pts[i][1]-z,len=Math.hypot(dx,dz);
@@ -126,6 +132,12 @@ export function landscape(T,plan,lite,rng,box,tree){
  for(let i=0;i<(lite?4100:5850);i++){
   const x=rng()*655-264,z=rng()*332-164,forest=x>104&&x<178&&z>-132&&z<14;
   plant(x,z,forest?3+rng()*3:1.1+rng()*2.18,!forest&&rng()<.049);
+ }
+ for(const {x,z,type} of plan.trees??[]){
+  const y=ground(x,z),r=type==='green'?2.4:1.85;
+  shade(x,z,r*1.65);
+  box(x,y+1.5,z,.28,3.4,.28,'#705540');
+  tree(x,y+3.45,z,r,r*1.13,r,({green:'#377750',pink:'#f8a2af',gold:'#e1b945'})[type]);
  }
  // Finer random variation in grass, paving and asphalt, with stable mip levels.
  const img=g.getImageData(0,0,c.width,c.height);

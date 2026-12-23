@@ -39,15 +39,16 @@ export function routeHint(x,z,yaw){
 }
 export function routeCompass(el){
  const arrow=el.querySelector('i'),line=el.querySelector('span'),dist=el.querySelector('b');
- let shown=false,lastTime=-1,lastArrow='',lastTransform='';
+ let custom=null,shown=false,lastTime=-1,lastArrow='',lastTransform='';
  return {
-  show(on){shown=on;el.hidden=!on;lastTime=-1;},
+  guide(fn){this.show(true);custom=fn;el.classList.add('planned');},
+  show(on){if(!on){custom=null;el.classList.remove('planned');}shown=on;el.hidden=!on;lastTime=-1;},
   toggle(){this.show(!shown);},
   update(p,yaw,time,hidden){
    if(!shown||hidden){if(!el.hidden)el.hidden=true;return;}
    if(time-lastTime<.075&&!el.hidden)return;
    el.hidden=false;lastTime=time;
-   const hint=routeHint(p.x,p.z,yaw);
+   const hint=custom?custom(p.x,p.z,yaw):routeHint(p.x,p.z,yaw);
    const glyph=hint.arrived?'✓':'↑';
    if(lastArrow!==glyph){lastArrow=glyph;arrow.textContent=glyph;}
    const tf='rotate('+(hint.arrived?0:hint.angle)+'rad)';

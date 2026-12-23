@@ -171,3 +171,11 @@ function installSetapakEdge(T, scene, { grade, lite = !1 }) {
  })), scene.add(root), root;
 }
 export { installSetapakEdge };
+
+// Lower-detail masses for the campus view use the walking scene's district plans.
+export function* setapakBlocks(){
+ for(const [,blocks,rows] of groups){
+  for(const [x,z,a,w,d,levels] of blocks)yield [x,z,a*rad,w,d,levels*(levels>8?1.64:1.97),false];
+  for(const [x,z,a,w] of rows)yield [x,z,a*rad,w,7.5,3.94,true];
+ }
+}

@@ -16,21 +16,21 @@ export function markFor(a,b,width,height){
  return {u:a.u,v:a.v,rx:Math.min(1,Math.max(rx,8)/width),ry:Math.min(1,Math.max(ry,8)/height)};
 }
 
-let database;
-function db(){
- if(!database)database=new Promise((resolve,reject)=>{
-  const req=indexedDB.open('tarumt-campus-reports',1);
-  req.onupgradeneeded=()=>req.result.createObjectStore('reports',{keyPath:'id'});
+const databases=new Map();
+function db(name){
+ if(!databases.has(name))databases.set(name,new Promise((resolve,reject)=>{
+  const req=indexedDB.open('tarumt-campus-'+name,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore(name,{keyPath:'id'});
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error);
- });
- return database;
+ }));
+ return databases.get(name);
 }
-export async function archive(method,value){
- const store=await db();
+export async function archive(method,value,name='reports'){
+ const store=await db(name);
  return new Promise((resolve,reject)=>{
-  const tx=store.transaction('reports',method==='getAll'?'readonly':'readwrite');
-  const op=tx.objectStore('reports')[method](value);
+  const tx=store.transaction(name,method==='getAll'?'readonly':'readwrite');
+  const op=tx.objectStore(name)[method](value);
   tx.oncomplete=()=>resolve(op.result);
   tx.onabort=()=>reject(tx.error);
  });

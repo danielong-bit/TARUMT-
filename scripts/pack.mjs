@@ -2,13 +2,19 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const dir = new URL("../dist/", import.meta.url), out = new URL("../release/", import.meta.url); let html = await readFile(new URL("index.html", dir), "utf8");
+html=html.replace("</head>","<!-- mp4-muxer\n"+await readFile(new URL("../MP4-MUXER-LICENSE.txt",import.meta.url),"utf8")+"-->\n</head>");
+// Keep the unmodified shell, without live UI state or browser photos, for local draft export.
+const template=html.replace(/<script type="module"[^>]+src="[^"]+"><\/script>/,'<!--game-->')
+ .replace(/<link rel="stylesheet"[^>]+href="[^"]+">/,'<!--theme-->');
+assert(template.includes('<!--game-->')&&template.includes('<!--theme-->'));
+html=html.replace('</head>',()=>'<meta name="tarumt-template" content="'+encodeURIComponent(template)+'"></head>');
 const scripts = [...html.matchAll(/<script type="module"[^>]+src="([^"]+)"><\/script>/g)]; assert.equal(scripts.length, 1, "Expected one offline module entry"); for (const [tag, file] of scripts) {
  const js = await readFile(new URL(file, dir), "utf8"); html = html.replace(tag, () => '<script type="module">' + js.replace(/<\/script/ig, "<\\/script") + "<\/script>");
 }
 const styles = [...html.matchAll(/<link rel="stylesheet"[^>]+href="([^"]+)">/g)]; assert(styles.length, "Missing stylesheet"); for (const [tag, file] of styles) {
  const css = await readFile(new URL(file, dir), "utf8"); for (const [, ref] of css.matchAll(/url\(\s*["']?([^"'\s)]+)/gi))
   assert(/^(?:data:|#)/i.test(ref), "CSS asset was not embedded: " + ref);
- assert(!/@import\s/i.test(css), "The offline stylesheet must not import anything"), html = html.replace(tag, () => "<style>" + css + "</style>");
+ assert(!/@import\s/i.test(css), "The offline stylesheet must not import anything"), html = html.replace(tag, () => '<style id="tarumt-theme">' + css + "</style>");
 }
 const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, (m) => m.slice(0, m.indexOf(">") + 1)).replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "");
 assert(!/<script\b[^>]*\bsrc\s*=/i.test(markup), "External scripts remain");

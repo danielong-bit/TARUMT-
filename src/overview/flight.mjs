@@ -1,0 +1,135 @@
+import {aerialPath} from './aerial-path.mjs';
+import {canEncode,fixedMovie} from './movie.mjs';
+import {button,lineLayer,saveFile,selectOptions} from './tools.mjs';
+import {validPosition} from './draft.mjs';
+
+const mime=()=>{
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return '';
+ return ['video/mp4;codecs=avc1.42001f','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+};
+function record(source,type,done){
+ const canvas=document.createElement('canvas');
+ canvas.width=1024;canvas.height=768;
+ const g=canvas.getContext('2d',{alpha:false});
+ const stream=canvas.captureStream(30);
+ const release=()=>stream.getTracks().forEach(t=>t.stop());
+ try{
+  const recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5500000});
+  const data=[];
+  let keep=true;
+  recorder.ondataavailable=e=>{if(e.data.size)data.push(e.data);};
+  recorder.onstop=()=>{
+   release();
+   if(keep&&data.length)saveFile(new Blob(data,{type}),'Flight.'+(type.includes('mp4')?'mp4':'webm'));
+   done(!!data.length&&keep);
+  };
+  recorder.onerror=()=>{keep=false;release();done(false);};
+  recorder.start(1000);
+  return {
+   draw(){
+    const w=Math.min(source.width,source.height*4/3),h=w*.75;
+    g.drawImage(source,(source.width-w)/2,(source.height-h)/2,w,h,0,0,1024,768);
+   },
+   stop(save){keep=save;if(recorder.state!=='inactive')recorder.stop();else release();}
+  };
+ }catch(error){release();throw error;}
+}
+
+export function flightPanel(ctx){
+ const {T,el,panel,camera,renderer}=ctx;
+ const type=mime(),box=panel('flight','虚拟航拍',
+  '<label>航线<select id="oa-line"></select></label>'+
+  '<div class="oa-choice">'+button('sketch','edit','在地图上画航线')+button('waypoint-undo','undo','撤销')+'</div>'+
+  '<label>高度<input id="oa-height" type="range" min="64" max="310" value="155"><output></output></label>'+
+  '<label>时长<input id="oa-seconds" type="range" min="6" max="90" value="30"><output></output></label>'+
+  '<progress id="oa-progress" value="0" max="1"></progress>'+
+  '<div class="oa-choice">'+button('hold','','暂停')+button('stop','','重置')+'</div>'+
+  button('preview','flight','开始航拍')+
+  button('capture','download','录制并下载 '+(type?.includes('mp4')?'MP4':'WebM')+' · 4∶3')+
+  '<small role="status"></small>');
+ const route=el('line'),height=el('height'),length=el('seconds'),progress=el('progress'),line=lineLayer(ctx);
+ const status=box.querySelector('[role=status]'),custom=[];
+ let running=false,paused=false,rec=null,closed=false;
+ selectOptions(route,[['orbit','环绕西校区'],['west','正门至图书馆'],['east','东西校区穿梭'],['custom','自定义航线']]);
+ let fixed=false;
+ const captureButton=el('capture');
+ captureButton.hidden=!type;
+ canEncode().then(ok=>{
+  if(!ok||closed)return;
+  fixed=true;captureButton.hidden=false;captureButton.lastChild.textContent='导出 MP4 · 24 fps · 4∶3';
+ });
+ const idle={hidePins:true,tap(){}};
+ function sync(){
+  const sketch=route.value==='custom';
+  line.layer.hidden=!sketch||running;
+  el('waypoint-undo').hidden=!sketch;el('waypoint-undo').disabled=!custom.length||running;
+  for(const id of ['seconds','height','line','sketch','preview','capture'])if(el(id))el(id).disabled=running;
+  el('hold').disabled=!running||!!rec;
+  el('hold').textContent=paused?'继续':'暂停';
+  el('stop').textContent=rec?'结束并保存':'重置';
+  height.nextElementSibling.textContent=height.value+' m';
+  length.nextElementSibling.textContent=length.value+' 秒';
+ }
+ function draw(){
+  line.set(custom,i=>String(i+1),(i,p)=>{
+   if(validPosition({x:p[0],z:p[1]}))custom[i]=p;
+   draw();
+  });
+  status.textContent=custom.length<2?'点地图添加至少两个航点':'已设 '+custom.length+' 个航点 · 拖动编号调整';
+  sync();
+ }
+ function setup(){
+  progress.value=0;status.textContent='';
+  if(route.value==='custom'){
+   camera.frame(custom.length>1?custom:[[-185,-115],[110,100]]);
+   camera.overlay({hidePins:true,paint:line.paint,tap(p){
+    if(validPosition(p)&&custom.length<32&&(!custom.length||Math.hypot(custom.at(-1)[0]-p.x,custom.at(-1)[1]-p.z)>2)){
+     custom.push([p.x,p.z]);draw();
+    }
+   }});draw();
+  }else{
+   camera.overlay(idle);camera.view(aerialPath(T,route.value,custom,+height.value)(0));
+  }
+  sync();
+ }
+ function stop(save){
+  if(rec){rec.stop(save);rec=null;}
+  paused=running=false;camera.animation(null);camera.overlay(idle);ctx.root.classList.remove('oa-recording');
+  sync();
+ }
+ function launch(capture){
+  const path=aerialPath(T,route.value,custom,+height.value);
+  if(!path){status.textContent='请先添加两个航点';return;}
+  if(capture){
+   try{const done=ok=>{
+    if(!closed)status.textContent=ok?'航拍已导出':'录制未完成';
+   };rec=fixed?fixedMovie(renderer.domElement,+length.value,done):record(renderer.domElement,type,done);}catch{status.textContent='当前浏览器无法录制，可以直接预览';return;}
+  }
+  ctx.root.classList.add('oa-recording');
+  running=true;paused=false;sync();status.textContent=capture?(fixed?'逐帧导出中 · 保持窗口可见':'正在录制 · 保持窗口可见'):'';
+  camera.overlay({hidePins:true,locked:true,afterDraw(){rec?.draw();}});
+  let elapsed=0,last=0;
+  camera.view(path(0));
+  function frame(now,pose){
+   if(paused||!running)return false;
+   if(last)elapsed+=Math.max(0,now-last);
+   last=now;
+   const t=rec?.fraction??Math.min(1,elapsed/(+length.value*1000));
+   Object.assign(pose,path(t));progress.value=t;
+   if(t>=1){requestAnimationFrame(()=>{if(!closed&&running)stop(true);});return false;}
+   return true;
+  }
+  el('hold').onclick=()=>{paused=!paused;last=0;sync();if(!paused)camera.schedule();};
+  camera.animation(frame);
+ }
+ el('stop').onclick=()=>{stop(true);setup();};
+ route.onchange=setup;
+ el('sketch').onclick=()=>{route.value='custom';setup();};
+ el('waypoint-undo').onclick=()=>{custom.pop();draw();};
+ height.oninput=()=>{if(route.value!=='custom')setup();else sync();};
+ length.oninput=sync;
+ el('preview').onclick=()=>launch(false);
+ el('capture').onclick=()=>launch(true);
+ setup();
+ return ()=>{closed=true;stop(false);line.remove();};
+}

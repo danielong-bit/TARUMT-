@@ -1,3 +1,6 @@
+import {setapakBlocks} from '../setapak-edge.mjs';
+import {ttssFacade,libraryEntrance} from './landmarks.mjs';
+import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {SKY,skyPath} from '../sports-plan.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
@@ -66,8 +69,10 @@ function buildings(plan,box,face,rng){
   const c=Math.cos(yaw),s=Math.sin(yaw),base=ground(x,z);
   const pos=(a,b,k)=>[x+a*c+k*s,base+b,z-a*s+k*c];
   const part=(a,b,k,l,m,n,color)=>box(...pos(a,b,k),l,m,n,color,yaw);
-  const isGlass=roof==='glass',brick=name.includes('Red Bricks'),isHall=roof==='hall';
-  const wall=isGlass?'#355b62':brick?'#bb7151':roof==='hostel'?'#edc166':roof==='library'?cream:rng()<.43?'#f3e1c2':'#eeeade';
+  if(name==='TTSS'){ttssFacade(part,pos,face,h);continue;}
+  if(roof==='library'&&w<28)libraryEntrance(part,w,h);
+  const brick=name.includes('Red Bricks'),isHall=roof==='hall';
+  const wall=brick?'#bb7151':roof==='hostel'?'#edc166':roof==='library'?cream:rng()<.43?'#f3e1c2':'#eeeade';
   part(0,h*.5-1.6,0,w,h+3.2,d,wall);
   if(w>3&&d>3){
    const floors=isHall?2:Math.max(1,Math.round(h/3.45)),dy=h/floors;
@@ -77,14 +82,13 @@ function buildings(plan,box,face,rng){
      part(0,y,v,w-.85,dy*.53,.11,glass);
      part(0,y-dy*.28,v,w-.5,.22,.57,stone);
      if(d>5)part(u,y,0,.1,dy*.46,d*.6,'#587585');
-     if(isGlass)part(0,y+dy*.33,v,w+.1,.7,.8,white);
     }
     const bays=Math.max(1,Math.round(w/2.45));
     for(let i=1;i<bays;i++){
-     part((i/bays-.5)*w,h*.49,side*(d/2+.16),i%3===0?.43:.18,h,.26,isGlass?'#82a09f':wall);
+     part((i/bays-.5)*w,h*.49,side*(d/2+.16),i%3===0?.43:.18,h,.26,wall);
     }
     for(let i=1;i<d/3-1;i++)part(side*(w/2+.18),h*.48,(i*3-d/2)*.67,.35,h,.34,wall);
-    if(w>9)part((w/2-1.4)*side,h*.5,side*d*.5,1.4,h,.44,isGlass?'#e28939':brick?'#8f4b37':stone);
+    if(w>9)part((w/2-1.4)*side,h*.5,side*d*.5,1.4,h,.44,brick?'#8f4b37':stone);
    }
   }
   part(0,h-.12,0,w+.68,.36,d+.68,white);
@@ -92,7 +96,7 @@ function buildings(plan,box,face,rng){
   if(['tile','hostel','library','brown'].includes(roof)&&w>3&&d>3){
    const deep=d>w,brow=Math.min(a,b),ridge=Math.max(a,b)-brow*.88,k=h+Math.min(2.3,brow*.4);
    const p=(u,y,v)=>deep?pos(v,y,u):pos(u,y,v);
-   const color=roof==='library'?'#746b63':roof==='brown'?'#735c4d':roof==='hostel'?'#827368':rng()<.56?'#bd674b':'#d47e5d';
+   const color=roof==='library'?'#a55a40':roof==='brown'?'#735c4d':roof==='hostel'?'#827368':rng()<.56?'#bd674b':'#d47e5d';
    const l=Math.max(a,b);
    for(const s of [-1,1]){
     face(p(-l,h,s*brow),p(l,h,s*brow),p(ridge,k,0),p(-ridge,k,0),color);
@@ -220,6 +224,8 @@ export function createModel(T,plan,lite){
  const box=(...args)=>blocks.push(args);
  const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args));
  scene.add(terrain);
+ // Keep roof colours independent from the plants rejected by the grass mask.
+ seed=13887;
  buildings(plan,box,face,rng);
  amenities(plan,box,face);
  buildArena(T,scene,box,face);
@@ -229,6 +235,13 @@ export function createModel(T,plan,lite){
   box(x,y+h*.5,z,19,h,15,'#eeeadd');
   for(let i=2;i<h;i+=3)box(x,y+i,z,17,1.8,15.14,'#92a0a5');
   box(x,y+h,z,20,.8,16,white);
+ }
+ // Continue the surveyed neighborhood at the edge of wide route views.
+ box(0,-31,0,2400,36,2400,'#b9c7a9');
+ for(const [x,z,a,w,d,h,terrace] of setapakBlocks()){
+  const y=ground(x,z);
+  box(x,y+h/2-8,z,w,h+16,d,'#d4d5c9',a);
+  box(x,y+h+.24,z,w+.38,.65,d+.41,terrace?'#aa7658':'#9ca5a6',a);
  }
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -261,9 +274,5 @@ export function createModel(T,plan,lite){
   tones.push(ao,ao,ao*.91);
  }
  canopy.setAttribute('color',new T.Float32BufferAttribute(tones,3));batch(plants,canopy,true);
- return {scene,terrain,light(night){
-  sky.intensity=night?.65:1.66;sun.intensity=night?.51:2.05;
-  sky.color.set(night?'#a1c3fc':'#fffefa');sky.groundColor.set(night?'#8baff0':'#cfdfef');
-  sun.color.set(night?'#9bcaff':'#fff0d3');scene.fog.color.set(night?'#233956':'#f3f6f4');
- }};
+ return {scene,terrain,haze:0,light:atmosphere(T,scene,sky,sun,plan,lite)};
 }
