@@ -44,4 +44,23 @@ function onNorthApron(T, a, kit, row, isHall = !1) {
  const datum = high - 0.125, rigid = kit.local(x, z, theta, datum - height(0, 0), !0);
  return skirt(rigid, w, d, Math.max(0.34, datum - low + 0.28), datum, height), rigid.closePane = (u, v, row2) => row2 === 0 && datum - height(u, v) < 1, isHall && (rigid.highSill = (u) => datum - height(u, d / 2 + 0.32) > 0.27), rigid.slab = (s, t, W2, D2, c, h) => drawRim(T, a, normal, theta, w, d, W2, D2, c, h, height, label || "return"), rigid.compactAc = !0, rigid;
 }
-export { onNorthApron };
+// Seat the existing (centre-graded) sealed hostel blocks and CECE crosswing
+// without raising their roofs, shifting thresholds or extending colliders.
+function onPinnedApron(T, a, kit, row) {
+ const [label,px,pz,yaw,w,d]=row, b=kit.local(px,pz,yaw,0,true);
+ if (!a.highRelief || !T) return b;
+ const height=(u,v)=>campusProfile(...b.point(u,v)), datum=height(0,0);
+ let low=datum;
+ for (const sign of [-1,1]) for (const axis of [0,1]){
+  const length=axis?d:w, n=Math.ceil(length/.45);
+  for(let i=0;i<=n;i++){const along=length*(i/n-.5);low=Math.min(low,axis?height(sign*w/2,along):height(along,sign*d/2));}
+ }
+ if(datum-low<.045)return b; // Already seated on a level pad.
+ // One retained foundation plus a terrain-following perimeter apron. No
+ // full-width false wall in any through-passage: only closed blocks call this.
+ const depth=datum-low+.24;
+ b.put(0,-depth/2,0,w+.031,depth+.06,d+.031,"#918b7f");
+ b.slab=(u,v,W,D,color,top)=>drawRim(T,a,b,yaw,w,d,W,D,color,top,height,label);
+ return b;
+}
+export { onNorthApron, onPinnedApron };

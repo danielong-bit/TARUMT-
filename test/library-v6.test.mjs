@@ -75,3 +75,20 @@ const route = [
    });
  }
 });
+
+test("Library service counter: stacked gold lettering stays within the photo-fit end fascia", () => {
+ for (const lite of [false, true]) {
+  const f = fixture(lite);
+  const lines = ["counter", "counterSub"].map(id => f.labels.find(label => label.id === id));
+  assert(lines.every(Boolean));
+  const [top, bottom] = lines;
+  assert.equal(top.u, bottom.u);
+  assert.equal(top.v, bottom.v);
+  assert(top.y - top.h / 2 > bottom.y + bottom.h / 2);
+  assert(top.u - top.w / 2 > -9.928 && top.u + top.w / 2 < -8.79 + .1);
+  assert(top.v > -4.3);
+  const counter = f.collision.find(c => c.why === "service counter");
+  assert.equal(counter.w, 1.284);
+  assert.equal(counter.d, 7.034);
+ }
+});

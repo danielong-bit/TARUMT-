@@ -2,11 +2,12 @@ import GroundWorker from './ground.worker.mjs?worker&inline';
 import {entryCuts} from './block-l/front-pocket.mjs';
 import {riseWest,riseYard} from './block-l/placement.mjs';
 import {WEST_CUT} from './west-grade.mjs';
+import {poolCuts} from './campus-packs/pool-layout.mjs';
 
 // Start while the browser decodes images. A map with different openings
 // must use its actual cuts instead of a speculative ground mesh.
 export function startGround(lite){
- const cutRects=[...entryCuts,riseWest,riseYard,WEST_CUT].map(({x,z,w,d})=>({x,z,w,d}));
+ const cutRects=[...entryCuts,riseWest,riseYard,WEST_CUT,...poolCuts()].map(({x,z,w,d})=>({x,z,w,d}));
  let worker;
  try{worker=new GroundWorker();}catch{return ()=>null;}
  let stop;

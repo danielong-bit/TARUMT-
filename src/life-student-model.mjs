@@ -1,0 +1,70 @@
+// Real supplied Yuri model; the authored gait stays intact, except for removing
+// the forward root translation because the campus movement system owns position.
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+export function inPlaceWalk(clip){
+ const walk=clip.clone();
+ let stride=0;
+ for(const track of walk.tracks){
+  if(!/^rootground\.position$/i.test(track.name.replace(/[_ -]/g,'')))continue;
+  const v=track.values;stride=Math.hypot(v[v.length-3]-v[0],v[v.length-1]-v[2]);
+  for(let i=0;i<v.length;i+=3){v[i]=0;v[i+2]=0;}
+ }
+ return {walk,stride:stride||1.5};
+}
+const rigKey=name=>name.toLowerCase().replace(/[^a-z0-9]/g,'');
+export function transferCompatibleWalk(T,reference,target){
+ const src=new Map(),dst=new Map();
+ reference.model.traverse(o=>{if(o.isBone)src.set(rigKey(o.name),o);});
+ target.traverse(o=>{if(o.isBone)dst.set(rigKey(o.name),o);});
+ const core=['rootground','roothips','legleftthigh','legleftknee','legleftankle','legrightthigh','legrightknee','legrightankle','spineupper','armleftelbow','armrightelbow'];
+ if(!core.every(k=>src.has(k)&&dst.has(k)))throw Error('Additional student has no matching Walk rig');
+ reference.model.updateMatrixWorld(true);target.updateMatrixWorld(true);
+ const tracks=[],delta=new T.Quaternion(),result=new T.Quaternion(),sample=new T.Quaternion();
+ for(const track of reference.walk.tracks){
+  const split=track.name.lastIndexOf('.'),key=rigKey(track.name.slice(0,split)),prop=track.name.slice(split+1),a=src.get(key),b=dst.get(key);
+  if(!a||!b||prop!=='quaternion')continue;
+  // Relative rotations preserve the target's own bone lengths and rest orientation.
+  const values=new Float32Array(track.values.length);
+  const into=b.getWorldQuaternion(new T.Quaternion()).invert().multiply(a.getWorldQuaternion(new T.Quaternion()));
+  const out=into.clone().invert(),inv=a.quaternion.clone().invert();
+  for(let i=0;i<values.length;i+=4){
+   delta.copy(inv).multiply(sample.fromArray(track.values,i));
+   result.copy(b.quaternion).multiply(into).multiply(delta).multiply(out).normalize().toArray(values,i);
+  }
+  tracks.push(new T.QuaternionKeyframeTrack(b.name+'.quaternion',track.times,values));
+ }
+ if(tracks.length<10)throw Error('Additional student has insufficient compatible motion tracks');
+ return new T.AnimationClip('Transferred Walk',reference.walk.duration,tracks);
+}
+export async function prepareStudentModel(T,url,reference){
+ const asset=await new GLTFLoader().loadAsync(url);
+ const model=asset.scene;
+ const clip=asset.animations.find(a=>/^walk$/i.test(a.name))
+  ??asset.animations.find(a=>/walk/i.test(a.name)&&!/(back|arc|left|right|strafe)/i.test(a.name));
+ if(!clip&&!reference)throw Error('Student GLB is missing its authored Walk animation');
+ const motion=clip?inPlaceWalk(clip):{walk:transferCompatibleWalk(T,reference,model),stride:reference.stride};
+ const {walk,stride}=motion;
+ const mixer=new T.AnimationMixer(model);mixer.clipAction(walk).play();mixer.setTime(0);
+ model.updateMatrixWorld(true);
+ const bounds=new T.Box3().setFromObject(model,true);
+ const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+ if(!Number.isFinite(size.y)||size.y<.1)throw Error('Invalid student dimensions');
+ mixer.stopAllAction();mixer.uncacheRoot(model);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.isSkinnedMesh)o.frustumCulled=false;}});
+ return {model,walk,stride,motionSource:clip?'authored':'compatible-rig transfer',originalHeight:size.y,center,foot:bounds.min.y,
+  instantiate(){
+   const wrapper=new T.Group(),base=clone(model),pivot=new T.Group();
+   pivot.position.set(-center.x,-bounds.min.y,-center.z);pivot.add(base);wrapper.add(pivot);
+   const mixer=new T.AnimationMixer(base),action=mixer.clipAction(walk);action.play();
+   return {wrapper,mixer,action,pivot,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);}};
+  },
+  dispose(){
+   const geometries=new Set(),materials=new Set(),textures=new Set();
+   model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);});
+   for(const g of geometries)g.dispose();for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);m.dispose();}for(const t of textures)t.dispose();
+  }
+ };
+}
+export function directionYaw(dx,dz,dir=1){return Math.atan2(dx*dir,dz*dir);}
+export function easeTurn(from,to,dt){const delta=Math.atan2(Math.sin(to-from),Math.cos(to-from));return from+delta*(1-Math.exp(-9*Math.max(0,dt)));}

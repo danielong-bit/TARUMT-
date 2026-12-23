@@ -1,3 +1,4 @@
+import { redBricksRoof, installWestOutline } from "./red-bricks-plan.mjs";
 import { sides, tau } from "./bay-kit.mjs";
 import { ceilingLamp, ceilingFan, chair, grove, vine, fallen, notices } from "./fixtures.mjs";
 const floor = 0.112, aisleSlab = Object.freeze({ w: 14.974, d: 24.971 });
@@ -44,8 +45,19 @@ function hoursMark(g) {
  g.font = "700 23px Arial", g.fillText("MON\u2013FRI 7:30 AM \u2013 5:00 PM", 256, 70, 456), g.fillText("SAT 8:00 AM \u2013 4:00 PM", 256, 100, 456);
  g.restore();
 }
+// DSA Block G entrance photograph (first image under Red Bricks):
+// https://www.tarc.edu.my/files/dsa/85E6AB1D-E151-444B-A06F-6F46C999A4E5.jpg
+// Three short, dark fittings project above the entrance lettering. The silhouette
+// is visible, not the wiring, throw or dimensions: approximate visual meshes only.
+function entranceFittings(k) {
+ for (const x of [-1.65, -.22, 1.21]) {
+  k.box(x, 3.648, -12.603, .065, .112, .033, "#5c5652", "metal");
+  k.beam([x,3.663,-12.61], [x,3.699,-12.803], .028, "#4d4c49", "metal");
+  k.beam([x,3.731,-12.768], [x,3.644,-12.865], .085, "#414345", "metal", "scene", .053);
+ }
+}
 function ceiling(k) {
- const { box, plane } = k; box(0, 3.813, 0, 15.715, 0.236, 25.631, "#d8d6ce", "stone"), box(0, 4.027, 0, 15.582, 0.178, 25.616, "#965143", "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#eeece6");
+ const { box, plane } = k; box(0, 3.813, 0, redBricksRoof.w, 0.236, redBricksRoof.d, "#d8d6ce", "stone"), box(0, 4.027, 0, 15.582, 0.178, 25.616, "#965143", "metal"), box(0, 3.681, 0, 14.86, 0.063, 24.68, "#eeece6");
  for (let i = 0; i < 16; i++) {
   const x = (i - 7.5) * 0.902, c = band[Math.min(8, Math.max(0, Math.floor((i - 3) * 0.775)))];
   for (let j = 0; j < 26; j++) { const z = (j - 12.5) * 0.938; plane("D", x, 3.634, z, 0.888, 0.924, j % 2 === 0 ? "#f8f6f0" : c); }
@@ -65,6 +77,7 @@ function structure(k) {
   plane("U", tx, floor + 4e-3, tz, 0.88, 0.88, "#d8d8d3", "tile");
  for (const s of sides) { box(-0.27, 3.238, s * 12.378, 9.35, 0.885, 0.426, ivory, "stone"); for (const x of [-3.75, 0.862, 4.168]) box(x, 3.483, s * 11.91, 0.228, 0.409, 0.961, ivory, "stone"); }
  sign("N", -0.22, 3.24, -12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("S", -0.22, 3.24, 12.603, 3.637, 0.783, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark), sign("E", 7.537, 3.312, 0, 3.008, 0.623, "THE RED BRICKS cafeteria", "#c81e2b", "#faf7f0", signMark);
+ entranceFittings(k);
  sign("N", 3.0, 3.24, -12.603, 2.5, 0.6, "OPENING HOURS", "#20242a", "#faf7f0", hoursMark);
  for (const z of [-12.426, 12.426])
   box(-0.012, 3.864, z, 15.368, 0.478, 0.144, brick, "brick"), box(-0.012, 4.126, z, 15.42, 0.07, 0.213, "#e8e0d6");
@@ -208,5 +221,5 @@ function screen(k) {
   fallen(k, 0.105, 0.123, 3.115 * s, 2.884, 18), fallen(k, 5.51, 0.124, 0.974 * s, 1.861, 11);
  }
 }
-function installRedBricks(kit, at) { const k = kit.district("The Red Bricks \xB7 Block G", at, 918362); structure(k), ceiling(k), market(k), seating(k), screen(k), k.finish(); }
+function installRedBricks(kit, at) { const k = kit.district("The Red Bricks \xB7 Block G", at, 918362); structure(k), ceiling(k), installWestOutline(k), market(k), seating(k), screen(k), k.finish(); }
 export { installRedBricks, redBricksFloorSupport };

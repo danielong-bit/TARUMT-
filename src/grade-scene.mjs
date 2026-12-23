@@ -1,3 +1,4 @@
+import {surfaceParkingGround} from './campus-packs/parking-ground.mjs';
 import {buildNow} from './build-stages.mjs';
 import { groundData } from "./ground-data.mjs";
 import { prepareCampusRoads } from "./refine-road.mjs";
@@ -10,11 +11,11 @@ function makeCampusGround(T, profile, options={}) {
  for(const [name,size] of [['position',3],['uv',2],['color',3]])g.setAttribute(name,new T.BufferAttribute(data[name],size));
  g.setIndex(new T.BufferAttribute(data.index,1));
  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
- const tinted = material?.clone(); tinted && (tinted.vertexColors = !0); const mesh = new T.Mesh(g, tinted); return mesh.name = "V7 \xB7 terrain mesh", mesh.receiveShadow = !0, mesh;
+ const tinted = material?.clone(); tinted && (tinted.vertexColors = !0); const mesh = new T.Mesh(g, tinted); if(tinted?.name==="laterite")surfaceParkingGround(T,mesh,profile); return mesh.name = "V7 \xB7 terrain mesh", mesh.receiveShadow = !0, mesh;
 }
 const pathMesh = (o) => /^Campus streets \/ /.test(o.name) || o.userData.gradeSurface === !0 || /^(?:Campus|V7) \/ .*?(?:pavement|road|walkway|path)/i.test(o.name), flatRoad = (m) => /asphalt|long road|road edge|road paint|laterite/i.test(m?.name ?? "");
 function gradeLegacyScene(...args){return buildNow(gradeStages(...args));}
-export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], refineRects = [], pads = [], preparedGround, lite = !1, adaptiveGround = !0 } = {}) {
+export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], refineRects = [], pads = [], preparedGround, roadPlayerBed, lite = !1, adaptiveGround = !0 } = {}) {
  if (!Array.isArray(roots) || typeof grade != "function") throw Error("Invalid grading scene");
  const stats = { groundMeshes: 0, layoutBatches: 0, deformedVertices: 0, rigid: 0, instances: 0 }, refined = prepareCampusRoads(T, { roots, grade, lite, stats: stats.roads = {} }), pos = new T.Vector3(), center = new T.Vector3(), origin = new T.Vector3(), step = new T.Matrix4(), inverse = new T.Matrix4(), bbox = new T.Box3();
  yield;
@@ -26,9 +27,10 @@ export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], 
   return new T.PlaneGeometry(g.parameters.width, g.parameters.height, nx, ny);
  }
  function bend(o, geometry) {
-  geometry ??= o.geometry.clone(); const v = geometry.getAttribute("position"); if (!(!v || v.count < 3)) {
+  geometry ??= o.geometry.clone(); const v = geometry.getAttribute("position"), orig=roadPlayerBed && /^Campus streets \/ [^:]+:[^:]+:0$/.test(o.name) ? v.clone() : null; if (!(!v || v.count < 3)) {
    inverse.copy(o.matrixWorld).invert(); for (let i = 0; i < v.count; i++)
     pos.fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld), pos.y += grade(pos.x, pos.z), pos.applyMatrix4(inverse), v.setXYZ(i, pos.x, pos.y, pos.z);
+   if(orig)roadPlayerBed.collect(orig,v,geometry.index,o.matrixWorld);
    v.needsUpdate = !0, geometry.computeVertexNormals(), geometry.computeBoundingBox(), geometry.computeBoundingSphere(), o.geometry = geometry, stats.deformedVertices += v.count, stats.layoutBatches++;
   }
  }

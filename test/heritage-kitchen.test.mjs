@@ -78,3 +78,16 @@ test("Heritage Kitchen stays on the old pad and does not consume the world seed 
  }
  t.diagnostic(samples + " downcasts, all three visible surfaces, maximum 2cm surface seam.");
 });
+test("DSA frontage: the main restaurant name hangs beneath the open shelter on the fenced side, not on the yellow dining gable",()=>{
+ for(const lite of [false,true]){
+  const {root,bodies}=build(lite);
+  const plaque=root.getObjectByName("Heritage Kitchen / signboard");assert(plaque);
+  const bb=new T.Box3().setFromObject(plaque), mid=bb.getCenter(new T.Vector3()), [x,z]=HERITAGE_GATE;
+  const localX=mid.x-x, localZ=mid.z-z;
+  assert(localX>-7.148&&localX<-2.648);
+  assert(localZ>.50&&localZ<1.05);
+  assert(bb.min.y-root.position.y>1.6&&bb.max.y-root.position.y<2.883);
+  assert(bodies.some(c=>c.kind==="railing"&&Math.abs(c.x-mid.x)<c.w/2&&c.z<mid.z));
+  assert(bb.max.x<x-1.508, "should not project across the guest entrance");
+ }
+});

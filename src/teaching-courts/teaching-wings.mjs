@@ -1,3 +1,4 @@
+import { TEACHING_WING_SITES, WING_ROOF, BRIDGE_SLAB } from './teaching-wing-plan.mjs';
 import { sides } from "./bay-kit.mjs";
 import { aircon, ceilingLamp, stoneTable, notices, grove, vine, fallen } from "./fixtures.mjs";
 import { installLabs } from "./laboratories.mjs";
@@ -22,7 +23,7 @@ function handrail(k, x, z, w, y) {
 function galleries(k, t, w, letter, bim = null) {
  const { plane, box, solid, block } = k, inner = t > 0 ? "N" : "S", outer = t > 0 ? "S" : "N", depth = 9.451; for (const y of [3.469, 6.623, 9.781])
   box(0, y, t * 7.544, 2 * w + 0.36, 0.203, depth, roof, "stone"), box(0, y + 4e-3, t * 2.831, 2 * w + 0.391, 0.246, 0.148, "#e5ded0"), box(0, y - 7e-3, t * 12.268, 2 * w + 0.377, 0.249, 0.129, light);
- box(0, 10.018, t * 7.542, 2 * w + 0.61, 0.38, 9.673, lime, "stone"), box(0, 10.253, t * 7.527, 2 * w + 0.721, 0.104, 9.796, "#babbb4", "metal"), box(0, 10.364, t * 7.559, 2 * w - 0.217, 0.109, 9.118, "#acab9f");
+ box(0, 10.018, t * 7.542, 2 * w + 0.61, 0.38, 9.673, lime, "stone"), box(0, 10.253, t * WING_ROOF.z, 2 * w + WING_ROOF.overhang, 0.104, WING_ROOF.depth, "#babbb4", "metal"), box(0, 10.364, t * 7.559, 2 * w - 0.217, 0.109, 9.118, "#acab9f");
  for (const x of [-(w - 0.524), -9.303, -5.616, -2.357, 2.357, 5.616, 9.303, w - 0.524])
   solid(x, 4.978, t * 3.164, 0.226, 9.691, 0.251, light, "stone"), box(x, 0.337, t * 3.164, 0.279, 0.476, 0.306, "#b9b7ae"), k.contact(x, t * 3.164, 1.302, 1.26, 0.121);
  for (const level of [0, 1]) {
@@ -61,7 +62,7 @@ function bridge(k, w, letter) {
  for (const t of sides) {
   box(0, 0.052, t * 8.376, 2 * w, 0.127, 10.806, "#bbb3aa", "stone"), plane("U", 0, 0.119, t * 8.376, 2 * w, 10.754, "#d2cbbd", "tile"), plane("U", 0, 0.121, t * 7.149, 3.564, 12.822, "#dbd4c4", "tile");
   for (const y of [3.46, 6.63, 9.798])
-   box(0, y, t * 1.43, 8.482, 0.312, 2.861, white, "stone"), box(t * 4.101, y + 0.062, 0, 0.246, 0.427, 5.872, roof);
+   box(0, y, t * BRIDGE_SLAB.z, BRIDGE_SLAB.width, 0.312, BRIDGE_SLAB.halfDepth, white, "stone"), box(t * 4.101, y + 0.062, 0, 0.246, 0.427, 5.872, roof);
   for (const x of [-3.663, 3.663])
    box(x, 6.529, t * 2.37, 0.19, 6.395, 0.236, white), box(x, 6.519, t * 0.99, 0.152, 6.386, 0.218, white);
   for (const y of [3.673, 6.821])
@@ -85,5 +86,5 @@ function wing(kit, at, w, letter, api) {
  }
  return letter === "C" && installLabs(k), bim && bim.build(), k.finish(), bim?.zones ?? [];
 }
-function installTeachingWings(kit, map, api) { return wing(kit, map(465, 624), 13.9, "C"), wing(kit, map(388, 508), 13.4, "D", api); }
+function installTeachingWings(kit, map, api) { let zones; for(const {letter,diagram,halfWidth} of TEACHING_WING_SITES) zones=wing(kit,map(...diagram),halfWidth,letter,letter==="D"?api:undefined); return zones; }
 export { installTeachingWings };

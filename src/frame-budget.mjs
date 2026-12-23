@@ -33,29 +33,33 @@ export function tileTerrain(T,scene,size=120){
  const src=scene.getObjectByName('V7 · terrain mesh');
  const g=src?.geometry;
  if(!g?.index||!src.parent)return 0;
- const p=g.attributes.position,idx=g.index.array,bins=new Map(),v=new T.Vector3();
- for(let i=0;i<idx.length;i+=3){
-  const a=idx[i],b=idx[i+1],c=idx[i+2];
-  const x=Math.round((p.getX(a)+p.getX(b)+p.getX(c))/(size*3));
-  const z=Math.round((p.getZ(a)+p.getZ(b)+p.getZ(c))/(size*3));
-  const key=x+','+z;
-  let chunk=bins.get(key);
-  if(!chunk){chunk={index:[],box:new T.Box3()};bins.set(key,chunk);}
-  chunk.index.push(a,b,c);
-  for(let j=i;j<i+3;j++)chunk.box.expandByPoint(v.fromBufferAttribute(p,idx[j]));
- }
  const group=new T.Group();
  group.name=src.name+' / tiles';
  group.position.copy(src.position);group.quaternion.copy(src.quaternion);group.scale.copy(src.scale);
- for(const [key,{index,box}] of bins){
-  const tile=new T.BufferGeometry();
-  for(const [name,attribute] of Object.entries(g.attributes))tile.setAttribute(name,attribute);
-  tile.setIndex(index);tile.boundingBox=box;tile.boundingSphere=box.getBoundingSphere(new T.Sphere());
-  const mesh=new T.Mesh(tile,src.material);mesh.name='Ground / '+key;
-  mesh.receiveShadow=src.receiveShadow;mesh.castShadow=src.castShadow;group.add(mesh);
+ const sources=[src,...src.children.filter(o=>o.isMesh&&o.userData.parkingMask)];
+ let count=0;
+ for(const surface of sources){
+  const geo=surface.geometry,p=geo.attributes.position,idx=geo.index.array,bins=new Map(),v=new T.Vector3();
+  for(let i=0;i<idx.length;i+=3){
+   const a=idx[i],b=idx[i+1],c=idx[i+2];
+   const x=Math.round((p.getX(a)+p.getX(b)+p.getX(c))/(size*3));
+   const z=Math.round((p.getZ(a)+p.getZ(b)+p.getZ(c))/(size*3));
+   const key=x+','+z;let chunk=bins.get(key);
+   if(!chunk){chunk={index:[],box:new T.Box3()};bins.set(key,chunk);}
+   chunk.index.push(a,b,c);
+   for(let j=i;j<i+3;j++)chunk.box.expandByPoint(v.fromBufferAttribute(p,idx[j]));
+  }
+  for(const [key,{index,box}] of bins){
+   const tile=new T.BufferGeometry();
+   for(const [name,attribute] of Object.entries(geo.attributes))tile.setAttribute(name,attribute);
+   tile.setIndex(index);tile.boundingBox=box;tile.boundingSphere=box.getBoundingSphere(new T.Sphere());
+   const mesh=new T.Mesh(tile,surface.material);mesh.name=surface===src?'Ground / '+key:surface.name+' / '+key;
+   if(surface.userData.parkingMask)mesh.userData.parkingMask=surface.userData.parkingMask;
+   mesh.receiveShadow=surface.receiveShadow;mesh.castShadow=surface.castShadow;group.add(mesh);count++;
+  }
  }
  src.parent.add(group);src.removeFromParent();
- return bins.size;
+ return count;
 }
 
 // Terrain farther than 2.65 exponential fog lengths is effectively the fog

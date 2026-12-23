@@ -117,11 +117,17 @@ function createAudio() {
   return sync();
  }
  function mix(x) { Number.isFinite(x) && (blend = Math.max(0, Math.min(1, x)), applyMix()); }
+ // Map opens before pause fades ambient audio. One short, quiet instrument
+ // cue uses the current context, obeys Sound off and finishes before suspend.
+ function mapCue() {
+  if(!ctx||ctx.state!=="running"||off())return false;
+  const t=ctx.currentTime+.003;ring(ctx.destination,t,523.25,.019,.072,.009);ring(ctx.destination,t+.027,659.25,.014,.068,.009);return true;
+ }
  function mute(on) { muted = !!on, started && sync(); }
  function dispose() {
   if (disposed || (disposed = !0, clearInterval(clock), clearTimeout(sleep), page?.removeEventListener("visibilitychange", visibility), !ctx)) return; const c = ctx;
   out.gain.setTargetAtTime(0, c.currentTime, 6e-3), setTimeout(() => { c.close().catch(() => { }); }, 56), ctx = out = noise = day = late = keys = tone = room = keysSpace = null;
  }
- return { start, mix, step, position, mute, dispose };
+ return { start, mix, step, position, mute, mapCue, dispose };
 }
 export { createAudio };

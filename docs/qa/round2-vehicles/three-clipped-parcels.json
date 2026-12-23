@@ -1,0 +1,134 @@
+[
+  {
+    "seq": 3,
+    "name": "Block B / Block C",
+    "diagramRect": [
+      427,
+      693,
+      491,
+      713
+    ],
+    "polygon": [
+      [
+        -101.32000000000001,
+        23.12
+      ],
+      [
+        -79.56,
+        23.12
+      ],
+      [
+        -79.56,
+        29.92
+      ],
+      [
+        -101.32000000000001,
+        29.92
+      ]
+    ],
+    "parkedChecked": 75,
+    "parkedIntersecting": [],
+    "nearestParked": {
+      "id": "Rimba-cars-3",
+      "distance": 5.870000000000001,
+      "x": -83.95,
+      "z": 15
+    },
+    "shuttlePoses": 1388,
+    "shuttleIntersecting": 0,
+    "nearestBus": {
+      "circumferenceAt": 162.125,
+      "edgeGap": 27.43466160234906,
+      "x": -87.20562437881655,
+      "z": 60.105965575249634
+    }
+  },
+  {
+    "seq": 171,
+    "name": "TTSS / CITC",
+    "diagramRect": [
+      397,
+      831,
+      419,
+      907
+    ],
+    "polygon": [
+      [
+        -111.52000000000001,
+        70.04
+      ],
+      [
+        -104.04,
+        70.04
+      ],
+      [
+        -104.04,
+        95.88000000000001
+      ],
+      [
+        -111.52000000000001,
+        95.88000000000001
+      ]
+    ],
+    "parkedChecked": 75,
+    "parkedIntersecting": [],
+    "nearestParked": {
+      "id": "CITC-bays-3",
+      "distance": 10.038261595623538,
+      "x": -91.75153045369665,
+      "z": 69.91
+    },
+    "shuttlePoses": 1388,
+    "shuttleIntersecting": 0,
+    "nearestBus": {
+      "circumferenceAt": 72.25,
+      "edgeGap": 3.101588000455963,
+      "x": -100.64341915261936,
+      "z": 101.61781591477916
+    }
+  },
+  {
+    "seq": 174,
+    "name": "Pool west / UA",
+    "diagramRect": [
+      773,
+      293,
+      845,
+      387
+    ],
+    "polygon": [
+      [
+        16.32,
+        -112.88000000000001
+      ],
+      [
+        40.800000000000004,
+        -112.88000000000001
+      ],
+      [
+        40.800000000000004,
+        -80.92
+      ],
+      [
+        16.32,
+        -80.92
+      ]
+    ],
+    "parkedChecked": 75,
+    "parkedIntersecting": [],
+    "nearestParked": {
+      "id": "Library-motorcycle-8",
+      "distance": 22.514467570875393,
+      "x": -6.279999999999994,
+      "z": -76.75999999999999
+    },
+    "shuttlePoses": 1388,
+    "shuttleIntersecting": 0,
+    "nearestBus": {
+      "circumferenceAt": 166.5,
+      "edgeGap": 172.5922117274211,
+      "x": -84.1603025832235,
+      "z": 63.124377773948254
+    }
+  }
+]

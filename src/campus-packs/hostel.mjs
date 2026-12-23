@@ -9,7 +9,9 @@ const HOSTEL_ENTRY = Object.freeze({
  courtyard: Object.freeze([255.6, -104.5]),
  southMonument: Object.freeze([230.5, -83.5]),
  bikeShelter: Object.freeze([262.2, -119.8]),
- parcelKiosk: Object.freeze([249.2, -119.8]),
+ // Place this inferred fixture just off the Gate 5 approach, with its
+ // south-facing counter toward the path and its back clear of the shelter.
+ parcelKiosk: Object.freeze([249.2, -122.05]),
 });
 const HOSTEL_BOUNDS = Object.freeze([192, -140, 316, -78]);
 

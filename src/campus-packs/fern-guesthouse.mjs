@@ -36,12 +36,25 @@ function surfaces(k, lite) {
 function raisedLetters(T, k, left, top, d) {
  const { box, beam } = k, y = top + 0.96, z = d / 2 - 0.67; for (let j = -2; j <= 2; j++) box(left + j * 0.719, y, z - 0.068, 0.033, 1.91, 0.051, steel);
  for (const dy of [-0.835, -0.148, 0.834]) box(left, y + dy, z - 0.062, 2.9, 0.029, 0.044, steel);
- for (const j of [-1, 1]) beam([left + 1.328 * j, top + 0.15, z - 1.05], [left + 1.328 * j, top + 1.681, z - 0.066], 0.042, steel); for (let j = 0; j < 13; j++) {
-  const n = j / 12, xx = left - 0.67 + 1.18 * n, yy = y + 0.474 - 0.208 * n, off = 0.196 * Math.sin(Math.PI * Math.pow(n, 0.76)) + 0.036;
-  for (const dir of [-1, 1]) beam([xx, yy, z], [xx + 0.085, yy + dir * off, z + 4e-3], 0.044, leaf);
+ for (const j of [-1, 1]) beam([left + 1.328 * j, top + 0.15, z - 1.05], [left + 1.328 * j, top + 1.681, z - 0.066], 0.042, steel); // In the official front elevation the fern is an arch with tapered, swept
+ // leaflets. Its spine starts above the F and drops toward the right; it is
+ // not the straight diagonal comb of the earlier sign.
+ const spine=t=>[left-.91+1.84*t,y+.35+.25*Math.sin(Math.PI*t)-.28*t,z];
+ for (let i=0;i<16;i++) {
+  const t=i/16, next=(i+1)/16, start=spine(t), end=spine(next);
+  beam(start,end,.028,leaf);
+  const length=.04+.21*Math.pow(Math.sin(Math.PI*(t+.03)),.67);
+  for(const side of [-1,1]) {
+   const mid=[start[0]+.055,start[1]+side*length*.62,z+.008];
+   const tip=[start[0]+.14,start[1]+side*length,z+.009];
+   beam(start,mid,.044,leaf);beam(mid,tip,.027,leaf);
+  }
  }
- beam([left - 0.811, y + 0.488, z], [left + 0.654, y + 0.225, z], 0.036, leaf); const m = k.map("roofline type", (g, w, h) => {
-  g.fillStyle = "#24573b", g.textAlign = "center", g.textBaseline = "middle", g.font = "bold 96px Arial, sans-serif", g.fillText("FERNHOUSE", w / 2, h * 0.526, w * 0.979);
+ const m = k.map("roofline type", (g, w, h) => {
+  g.textAlign = "center", g.textBaseline = "middle", g.font = "italic 100px Georgia, 'Times New Roman', serif";
+  // The real uppercase letters have dark-green faces, a pale bevel and open sky behind them.
+  g.lineJoin="round", g.lineWidth=3.4, g.strokeStyle="#d7d5b0", g.strokeText("FERNHOUSE",w/2,h*.52,w*.965);
+  g.fillStyle="#2b5438",g.fillText("FERNHOUSE",w/2,h*.52,w*.965);
  }, 718, 136, { side: T.FrontSide, transparent: !1, alphaTest: 0.49, roughness: 0.71, emissive: 1060121, emissiveIntensity: 0.29 }); typeof document > "u" && (m.visible = !1);
  const x = left - 1.388, X = left + 1.388; k.quad([x, y - 0.721, z], [X, y - 0.721, z], [X, y - 0.126, z], [x, y - 0.126, z], 16777215, m);
 }
@@ -60,10 +73,27 @@ function installFernExterior(T, a, b, { width: w, depth: d, tall }) {
    panel(0, h * 0.5 + 0.054, 0.074, width + 0.123, 0.078, 0.172, light); for (const s of [-1, 1]) panel(s * (width * 0.5 + 0.036), 0, 0.055, 0.075, h + 0.116, 0.123, wall);
   }
  }
+ // CPE front and three-quarter photographs both show two twin lights with
+ // a wide cream pier, bronze joinery and a separate transom. Keep the
+ // opaque curtain backing; this is the guesthouse exterior, not an entry.
+ function towerFront(y, cy) {
+  const z=d/2, W=span-.317, H=2.205, pier=.196, reveal=.069;
+  const lightW=(W-pier)/2;
+  for(const side of [-1,1]){
+   const px=left+side*(lightW+pier)/2;
+   box(px,y,z+.069,lightW,H,.086,0x8e7960);
+   box(px,y,z+.121,lightW-2*reveal,H-2*reveal,.03,cy,0,0,0,shade);
+   box(px,y,z+.151,.042,H-.08,.035,0xa79370);
+   box(px,y+H*.26,z+.152,lightW-.054,.058,.035,0x9b896c);
+  }
+  box(left,y,z+.136,pier,H+.083,.133,0xe4dac2);
+  box(left,y+H/2+.041,z+.114,W+.093,.075,.224,0xefe4cd);
+  box(left,y-H/2-.039,z+.115,W+.102,.075,.244,0xd5c8ac);
+ }
  for (const side of [-1, 1]) {
   const angle = side > 0 ? 0 : turn, z0 = d / 2 * side; if (tall) {
    box(left, roof + 0.591, z0 + 0.07 * side, span - 0.327, 1.082, 0.063, white, 0, 0, 0, brick), box(left, roof + 0.591, z0 + 0.111 * side, 0.083, 1.174, 0.084, wall);
-   for (const y of [datum + 1.61, datum + 4.67]) window(left, y, z0 + 0.061 * side, angle, span - 0.311, 2.241, 7967129); box(left, datum + 3.128, z0 + 0.086 * side, span + 0.04, 0.164, 0.118, wall);
+   for (const y of [datum + 1.61, datum + 4.67]) { if(side>0)towerFront(y,y>datum+3?0xd9d1b8:0xc1bab0); else window(left, y, z0 + 0.061 * side, angle, span - 0.311, 2.241, 7967129); } box(left, datum + 3.128, z0 + 0.086 * side, span + 0.04, 0.164, 0.118, wall);
   }
   const count = tall ? 4 : 3, unit = (w - span - 0.215) / count; for (let i = 0; i < count; i++) {
    const x2 = -w / 2 + span + 0.107 + (i + 0.5) * unit; for (let j = 0; j < (tall ? 2 : 1); j++) {

@@ -1,9 +1,9 @@
 import { sportKit, stipple } from "./sports-kit.mjs";
-import { UA } from "./sports-plan.mjs";
+import { UA, uaRoofFootprints } from "./sports-plan.mjs";
 function installUaSports(T, api, { map } = {}) {
  const [cx, cz] = map ? map(947, 285) : [UA.x, UA.z]; if (Math.abs(cx - UA.x) > 1e-3 || Math.abs(cz - UA.z) > 1e-3) throw Error("UA map scale changed");
  const K = sportKit(T, api.scene, "Sports Complex \xB7 Block UA"), { box, beam, quad, sign, root, end } = K, half = Math.PI / 2, west = -half, light = 14933708, framing = 14207406, white = 15986141, dark = 5002061, chestnut = 8539448, shadow = 4669236, paint = 2516055, pale = 8493454, oxide = 10045749, window = 4351088, copper = 11297602;
- root.userData.gradeAnchor = [cx, cz]; const footprints = [];
+ root.userData.gradeAnchor = [cx, cz]; const footprints = [], [mainRoof,returnRoof] = uaRoofFootprints();
  function block(x, z, w, d, minY = -0.19, maxY = 11.37, why = "shell") { api.block(x, z, w, d, 0, { minY, maxY, gradeAnchor: [cx, cz] }), footprints.push({ x, z, w, d, why }); }
  const material = K.map("mineral plaster", (g, w, h) => stipple(g, w, h, "#fffdf3", 0.12), 128, 128), plaster = (x, y, z, w, h, d, c = light) => box(x, y, z, w, h, d, c, 0, 0, 0, material), rail = (x, y, z, w, h, d, c = paint) => box(x, y, z, w, h, d, c, 0, 0, 0, K.dark), glow = (x, y, z, w, h, d) => box(x, y, z, w, h, d, 16773578, 0, 0, 0, K.glowing), deck = K.map("concourse stone", (g, w, h) => {
   stipple(g, w, h, "#cbc3ab", 0.19), g.fillStyle = "#817f76"; for (let i = 0; i < 4; i++)
@@ -15,7 +15,7 @@ function installUaSports(T, api, { map } = {}) {
  for (const side of [-1, 1]) {
   const z = -116.15 + side * 3.91; rail(54.63, 0.067, z, 6.18, 0.018, 0.09, 9141864); for (let x = 51.64; x < 57.94; x += 1.05) rail(x, 0.073, z, 0.692, 9e-3, 0.065, 10328452);
  }
- block(77.445, -117.9, 31.07, 19.4, -0.3, 11.5, "court floor behind rail"), block(59.98, -124.7, 4, 5.8, -0.3, 11.3, "counter back rooms"), block(86.915, -105.9, 12.13, 4.6, -0.3, 7.23, "south-east return"), plaster(75.48, 11.054, -117.9, 35.62, 0.31, 20.02, 12499624), plaster(75.48, 10.704, -117.9, 35.24, 0.437, 19.79, 15064518), plaster(59.94, 1.93, -124.7, 3.92, 3.87, 5.79, 14338475), plaster(59.967, 3.954, -116.18, 4.19, 0.255, 16.15), plaster(86.915, 3.26, -105.9, 12.13, 6.52, 4.6, 14207414), plaster(86.915, 6.66, -105.9, 12.35, 0.29, 4.81, 13222312);
+ block(77.445, -117.9, 31.07, 19.4, -0.3, 11.5, "court floor behind rail"), block(59.98, -124.7, 4, 5.8, -0.3, 11.3, "counter back rooms"), block(86.915, -105.9, 12.13, 4.6, -0.3, 7.23, "south-east return"), plaster(mainRoof.x, 11.054, mainRoof.z, mainRoof.w, 0.31, mainRoof.d, 12499624), plaster(75.48, 10.704, -117.9, 35.24, 0.437, 19.79, 15064518), plaster(59.94, 1.93, -124.7, 3.92, 3.87, 5.79, 14338475), plaster(59.967, 3.954, -116.18, 4.19, 0.255, 16.15), plaster(86.915, 3.26, -105.9, 12.13, 6.52, 4.6, 14207414), plaster(returnRoof.x, 6.66, returnRoof.z, returnRoof.w, 0.29, returnRoof.d, 13222312);
  for (const sz of [-1, 1]) {
   const z = -117.9 + sz * 9.594; plaster(77.48, 2.01, z, 30.96, 4.02, 0.205, 12957596), plaster(75.48, 6.9, z, 35, 5.88, 0.203, 14010283), plaster(75.48, 10.19, z, 35, 0.82, 0.218);
   for (const y of [3.998, 6.878, 9.615]) plaster(75.42, y, z + sz * 0.145, 35.32, 0.233, 0.276); for (let j = 0; j < 8; j++) {

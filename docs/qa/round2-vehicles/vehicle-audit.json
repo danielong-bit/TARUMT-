@@ -1,0 +1,223 @@
+{
+  "siteSourceCommit": "33b072ba98fce534315cceced6e20f13bd320b5c",
+  "units": "metres unless labelled otherwise",
+  "baseline": {
+    "source": "13994ab, checked-in before/after CSV and documentation",
+    "parkedVehiclesTested": 75,
+    "parkedVehiclesOutsideTolerance": 13,
+    "parkedWheelSamples": 284,
+    "parkedWheelExceptions": 33,
+    "minParkedMM": -116.34,
+    "maxParkedMM": 221.89,
+    "shuttleWheelSamples": 1612,
+    "shuttleExceptions": 67,
+    "shuttleMinMM": -55.45,
+    "shuttleMaxMM": 21.17,
+    "solidColliderOverlaps": 1,
+    "misalignedMelatiVehicleColliders": 3
+  },
+  "tolerances": {
+    "wheel": 0.02,
+    "staticColliderPenetration": 0.012,
+    "walkingRadius": 0.31,
+    "movingCollisionStep": 0.125
+  },
+  "actors": {
+    "parkedCars": 64,
+    "parkedCoachesIncludingMinibus": 3,
+    "parkedMotorcycles": 8,
+    "distinctMovingCoaches": 1
+  },
+  "candidateByTier": {
+    "lite": {
+      "static": {
+        "n": 284,
+        "nulls": 0,
+        "out": 0,
+        "min": -0.01208,
+        "max": 0.01876
+      },
+      "count": 75,
+      "shuttle": {
+        "n": 1612,
+        "nulls": 0,
+        "out": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sampledPoses": 403,
+      "staticRegistered": 2146,
+      "walks": 82,
+      "footways": 34,
+      "roads": 23,
+      "carColliderHits": 0,
+      "carRouteBlock": 0,
+      "busColliderHits": 0,
+      "busColliderN": 1388,
+      "producer": {
+        "Library-car": 7,
+        "Library-motorcycle": 8,
+        "Melati-display": 3,
+        "legacy-coach": 2,
+        "Arena-display": 2,
+        "CITC-bays": 11,
+        "Malinja-residential": 16,
+        "Malinja-start": 9,
+        "Gate2-streetview": 13,
+        "Rimba-cars": 4
+      },
+      "parcels": [
+        {
+          "parcel": 23,
+          "name": "North campus staff",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 180,
+          "name": "Arena north / Club House",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 185,
+          "name": "Hostel road west",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 192,
+          "name": "East Campus perimeter",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 193,
+          "name": "Sri Rampai approach",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 195,
+          "name": "South junction motorcycle parking",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 354,
+          "name": "Block K student parking",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 356,
+          "name": "East Campus entry approach",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        },
+        {
+          "parcel": 891,
+          "name": "Block D north",
+          "overlappingParked": [],
+          "shuttleOverlappingPoses": 0
+        }
+      ]
+    },
+    "full": {
+      "static": {
+        "n": 284,
+        "nulls": 0,
+        "out": 0,
+        "min": -0.01208,
+        "max": 0.01709
+      },
+      "count": 75,
+      "shuttle": {
+        "n": 1612,
+        "nulls": 0,
+        "out": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sampledPoses": 403,
+      "staticRegistered": 2146,
+      "walks": 82,
+      "footways": 34,
+      "roads": 23,
+      "carColliderHits": 0,
+      "carRouteBlock": 0,
+      "busColliderHits": 0,
+      "busColliderN": 1388,
+      "producer": {
+        "Library-car": 7,
+        "Library-motorcycle": 8,
+        "Melati-display": 3,
+        "legacy-coach": 2,
+        "Arena-display": 2,
+        "CITC-bays": 11,
+        "Malinja-residential": 16,
+        "Malinja-start": 9,
+        "Gate2-streetview": 13,
+        "Rimba-cars": 4
+      }
+    }
+  },
+  "extraRouteCheck": {
+    "routes": 102,
+    "roadFootways": 34,
+    "cars": 75,
+    "minimumGap": 1.012,
+    "offenders": [],
+    "near": [
+      [
+        "Arena-display-2",
+        {
+          "nearest": "gate-arena-hall",
+          "gap": 1.012,
+          "hits": []
+        }
+      ],
+      [
+        "Rimba-cars-4",
+        {
+          "nearest": "c-transverse",
+          "gap": 1.145,
+          "hits": []
+        }
+      ]
+    ]
+  },
+  "visibleGeometry": {
+    "liteNarrowScreenTests": 104478,
+    "fullNarrowScreenTests": 105907,
+    "parkedFlags": 0,
+    "shuttleWheelFlags": 0,
+    "shuttleBodyBroadPhaseWarnings": 5,
+    "suspectCircuitIntervalM": [
+      58.75,
+      59.25
+    ],
+    "framesEvaluatedOnSuspectBend": 159,
+    "candidateTriangles": 620,
+    "intersectionsAtSuspectBend": 0
+  },
+  "nineParcelCheck": "Each of 75 parked oriented body rectangles and 1,388 shuttle poses compared against official polygons; includes rectangles cornering/crossing parcels, not just vehicle center. No contacts; cutout exclusions cannot alter that conclusion.",
+  "regressions": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "testFiles": [
+      "test/campus-vehicle-grounding.test.mjs",
+      "test/gate-arena-car-contact.test.mjs",
+      "test/life-campus-bus.test.mjs",
+      "test/vehicle-space-audit.test.mjs"
+    ]
+  },
+  "limitations": [
+    "Studio/game geometry, not geographic survey of real vehicle placement.",
+    "Wheel results use rendered tread vertices at sampled positions and report 0.00001 m increments.",
+    "Detected zero errors above tolerance, not literal zero residual or continuous-time proof.",
+    "Clearance is for registered solids, named roadside geometry and tested routes; not all unlabelled decorative triangles.",
+    "Parking-only zones contain no vehicle actors; no claim that they have populated parking or validated real-world occupancy."
+  ]
+}

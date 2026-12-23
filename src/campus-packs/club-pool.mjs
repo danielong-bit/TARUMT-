@@ -1,43 +1,83 @@
 import { drawPoolCanopy } from "./pool-canopy.mjs";
-const POOL_ORIGIN = [931, 355], DECK_SIZE = [29.62, 22.08], BASINS = Object.freeze([
- { name: "main", x: 0, z: 0, w: 10.76, d: 17.48, lanes: 8 }, { name: "west", x: -10.28, z: 5.03, w: 4.12, d: 7.05, lanes: 0 }
-]), tau = 2 * Math.PI, clamp = (v) => Math.max(0, Math.min(255, Math.round(v))), grain = (x, y) => ((Math.imul(x + 1777, 73856093) ^ Math.imul(y + 622, 19349663)) >>> 0) % 617 / 617;
+import { BASINS, DECK_SIZE, POOL_ORIGIN, POOL_WATER_Y, POOL_DECK_Y, dryDeckCells, poolCuts } from "./pool-layout.mjs";
+import { opticalWater } from "./pool-water.mjs";
+const tau = 2 * Math.PI, clamp = (v) => Math.max(0, Math.min(255, Math.round(v))), grain = (x, y) => ((Math.imul(x + 1777, 73856093) ^ Math.imul(y + 622, 19349663)) >>> 0) % 617 / 617;
 function data(T, rgba, w, h, color = !0) {
  const map = new T.DataTexture(rgba, w, h, T.RGBAFormat);
  return color && (map.colorSpace = T.SRGBColorSpace), map.magFilter = T.LinearFilter, map.minFilter = T.LinearMipmapLinearFilter, map.generateMipmaps = !0, map.anisotropy = 4, map.needsUpdate = !0, map;
 }
 function ripple(T, spec, lite) {
  const w = spec.lanes ? 128 : 64, h = spec.lanes ? 256 : 128, rgb = new Uint8Array(w * h * 4), slope = new Uint8Array(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-  const k = (j * w + i) * 4, u = (i + 0.5) / w, v = (j + 0.5) / h, x = u * spec.w, z = v * spec.d, a = x * 3.9 + Math.sin(z * 1.2 + 0.74), b = z * 5.4 - Math.cos(x * 3.2), c = z * 1.75 + x * 0.7, ca = Math.sin(a), cb = Math.cos(b), h1 = Math.sin(0.52 * z + ca * 0.5), warp = ca * 0.031 + cb * 0.021, jitter = (grain(i, j) - 0.5) * 4, distance = Math.min(u, 1 - u) * spec.w, end = Math.min(v, 1 - v) * spec.d, line = spec.lanes ? Math.abs((u + warp / spec.w) * spec.lanes % 1 - 0.5) * spec.w / spec.lanes : 10, mark = line < 0.081 && end > 0.68 || line < 0.392 && Math.abs(end - 0.75 + warp) < 0.074, edge = Math.min(distance, end) < 0.118, light = 13 * Math.sin(c) + 5 * ca * cb + 8 * h1 + 18 * Math.pow(Math.max(0, ca * 0.5 + cb * 0.5), 7) + jitter, fade = 1 - Math.min(0.43, 0.19 / (0.37 + Math.min(distance, end))), base = edge ? [35, 95, 122] : mark ? [23, 77, 106] : spec.lanes ? [52, 158, 191] : [79, 174, 195];
-  for (let l = 0; l < 3; l++) rgb[k + l] = clamp((base[l] + light) * fade);
+  const k = (j * w + i) * 4, u = (i + 0.5) / w, v = (j + 0.5) / h, x = u * spec.w, z = v * spec.d, a = x * 3.9 + Math.sin(z * 1.2 + 0.74), b = z * 5.4 - Math.cos(x * 3.2), c = z * 1.75 + x * 0.7, ca = Math.sin(a), cb = Math.cos(b), h1 = Math.sin(0.52 * z + ca * 0.5), jitter = (grain(i, j) - 0.5) * 4, distance = Math.min(u, 1 - u) * spec.w, end = Math.min(v, 1 - v) * spec.d, edge = Math.min(distance, end) < 0.118, light = 13 * Math.sin(c) + 5 * ca * cb + 8 * h1 + 18 * Math.pow(Math.max(0, ca * 0.5 + cb * 0.5), 7) + jitter, fade = 1 - Math.min(0.43, 0.19 / (0.37 + Math.min(distance, end))), base = edge ? [84, 144, 166] : spec.lanes ? [100, 185, 215] : [124, 201, 216];
+  for (let l = 0; l < 3; l++) rgb[k + l] = clamp((base[l] + .18*light + jitter) * (0.94+0.06*fade));
   rgb[k + 3] = slope[k + 3] = 255, slope[k] = clamp(127 + 23 * Math.cos(a) + 13 * Math.sin(c)), slope[k + 1] = clamp(127 + 28 * Math.sin(b) + 9 * ca), slope[k + 2] = 251;
  }
- const material = new T.MeshStandardMaterial({ name: "Pool / rippled lap tiles", map: data(T, rgb, w, h), roughness: 0.28, metalness: 0.055 });
- return lite || (material.normalMap = data(T, slope, w, h, !1), material.normalScale.set(0.38, 0.38)), material;
+ const material = new T.MeshStandardMaterial({ name: "Pool / optically refracted lap tiles", map: data(T, rgb, w, h), roughness: 0.16, metalness: 0 });
+ return lite || (material.normalMap = data(T, slope, w, h, !1), material.normalScale.set(0.13, 0.13)), material;
 }
-function paving(T) {
- const out = new Uint8Array(442368); for (let j = 0; j < 288; j++) for (let i = 0; i < 384; i++) {
-  const k = 4 * (j * 384 + i), joints = i % 8 === 0 || j % 8 === 0, value = grain(i >> 3, j >> 3) * 8 + grain(i, j) * 6 - 8 - (joints ? 20 : 0);
-  out[k] = clamp(198 + value), out[k + 1] = clamp(193 + value), out[k + 2] = clamp(178 + value), out[k + 3] = 255;
+function paving(T,lite) {
+ const tw=lite?512:768,th=lite?384:576, [W,D]=DECK_SIZE, out=new Uint8Array(tw*th*4);
+ for(let j=0;j<th;j++)for(let i=0;i<tw;i++){
+  const k=4*(j*tw+i), x=((i+.5)/tw-.5)*W,z=(.5-(j+.5)/th)*D;
+  const joints=i%(tw/48)<1||j%(th/36)<1, value=grain(Math.floor(i*48/tw),Math.floor(j*36/th))*8+grain(i,j)*6-8-(joints?20:0);
+  let r=198+value,g=193+value,b=178+value;
+  // A continuous slotted drain follows the coping, as in the poolside reference.
+  // Integrated into the deck map rather than drawing hundreds of extra pieces.
+  for(const p of BASINS){
+   const dx=Math.abs(x-p.x)-p.w/2,dz=Math.abs(z-p.z)-p.d/2;
+   const edge=Math.max(dx,dz);
+   if(edge>.19&&edge<.43&&Math.min(dx,dz)<.43){
+    const along=dx>dz?z:x, slat=((Math.floor(along/.068)%2)+2)%2;
+    [r,g,b]=slat?[215,212,200]:[97,105,101];break;
+   }
+  }
+  out[k]=clamp(r);out[k+1]=clamp(g);out[k+2]=clamp(b);out[k+3]=255;
  }
- return new T.MeshStandardMaterial({ name: "Pool / nonslip paving", map: data(T, out, 384, 288), roughness: 0.73 });
+ return new T.MeshStandardMaterial({ name: "Pool / nonslip paving", map: data(T, out, tw, th), roughness: 0.73 });
+}
+function deckGeometry(T, cells) {
+ const [W,D]=DECK_SIZE, pos=[], uv=[], index=[];
+ for(const [x0,z0,x1,z1] of cells){
+  const base=pos.length/3;
+  for(const [x,z] of [[x0,z0],[x0,z1],[x1,z0],[x1,z1]]){
+   pos.push(x,0,z);uv.push((x+W/2)/W,(D/2-z)/D);
+  }
+  index.push(base,base+1,base+2,base+2,base+1,base+3);
+ }
+ const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();return g;
 }
 function installClubPool(T, a, { map, lite = a.lite ?? !1 } = {}) {
- const [X, Z] = map(...POOL_ORIGIN), [W, D] = DECK_SIZE, cream = "#edece1", ceramic = "#91b7b9", steel = "#9aaeb6", leg = "#d1d3c9", rail = "#617985", blue = "#2b6394", red = "#be4e38", lead = "#524e4b", cube = new T.BoxGeometry(1, 1, 1), section = new T.CylinderGeometry(0.5, 0.5, 1, lite ? 5 : 7), slab = new T.PlaneGeometry(1, 1), data2 = [[], []], m = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), s = new T.Vector3(), yx = new T.Vector3(0, 1, 0), p = new T.Vector3(), expose = (x, z, w, d) => a.block(X + x, Z + z, w, d, 0), hard = (x, y, z, w, h, d, hex, rz = 0, rx = 0) => {
+ const [X, Z] = map(...POOL_ORIGIN), [W, D] = DECK_SIZE, cream = "#edece1", ceramic = "#bbc5bc", steel = "#9aaeb6", leg = "#d1d3c9", blue = "#2b6394", lead = "#524e4b", cube = new T.BoxGeometry(1, 1, 1), section = new T.CylinderGeometry(0.5, 0.5, 1, lite ? 5 : 7), slab = new T.PlaneGeometry(1, 1), data2 = [[], []], m = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), s = new T.Vector3(), yx = new T.Vector3(0, 1, 0), p = new T.Vector3(), expose = (x, z, w, d) => a.block(X + x, Z + z, w, d, 0), hard = (x, y, z, w, h, d, hex, rz = 0, rx = 0) => {
   q.setFromEuler(new T.Euler(rx, 0, rz)), m.compose(v.set(X + x, y, Z + z), q, s.set(w, h, d)), data2[0].push([m.clone(), hex]);
  }, rod = (a2, b, width, hex = steel) => {
   p.set(b[0] - a2[0], b[1] - a2[1], b[2] - a2[2]); const len = p.length();
   q.setFromUnitVectors(yx, p.normalize()), m.compose(v.set(X + (a2[0] + b[0]) * 0.5, (a2[1] + b[1]) * 0.5, Z + (a2[2] + b[2]) * 0.5), q, s.set(width, len, width)), data2[1].push([m.clone(), hex]);
  }, surface = (name, x, z, w, d, y, mat) => {
-  const o = new T.Mesh(slab, mat); o.name = name, o.position.set(X + x, y, Z + z), o.rotation.x = -Math.PI / 2, o.scale.set(w, d, 1), o.receiveShadow = !0, a.scene.add(o);
- }; hard(0, 0.012, 0, W, 0.115, D, "#aaa393"), surface("Campus / club deck", 0, 0, W, D, 0.074, paving(T)); for (const pool of BASINS) {
-  const { name, x, z, w, d, lanes } = pool; surface("Campus / " + name + " basin", x, z, w, d, 0.087, ripple(T, pool, lite)), expose(x, z, w + 0.23, d + 0.23); for (const side of [-1, 1])
-   hard(x + side * (w / 2 + 0.053), 0.119, z, 0.151, 0.092, d + 0.257, cream), hard(x, 0.119, z + side * (d / 2 + 0.053), w + 0.24, 0.092, 0.151, cream), hard(x + side * (w / 2 + 0.2), 0.085, z, 0.108, 0.019, d + 0.415, ceramic), hard(x, 0.085, z + side * (d / 2 + 0.2), w + 0.514, 0.019, 0.108, ceramic), hard(x + side * (w / 2 + 0.31), 0.08, z, 0.074, 0.011, d + 0.61, rail), hard(x, 0.08, z + side * (d / 2 + 0.31), w + 0.7, 0.011, 0.074, rail);
+  const o = new T.Mesh(slab, mat); o.name = name, o.position.set(X + x, y, Z + z), o.rotation.x = -Math.PI / 2, o.scale.set(w, d, 1), o.receiveShadow = !0, a.scene.add(o); return o;
+ };
+ const cells=dryDeckCells(), deck=new T.Mesh(deckGeometry(T,cells),paving(T,lite));
+ deck.name="Campus / club deck";deck.position.set(X,POOL_DECK_Y,Z);deck.receiveShadow=true;deck.userData.gradeAnchor=[X,Z];a.scene.add(deck);
+ for(const [x0,z0,x1,z1] of cells)hard((x0+x1)/2,.012,(z0+z1)/2,x1-x0,.115,z1-z0,"#aaa393");
+ for(const cut of poolCuts(map))a.terrainCut?.(cut);
+ for (const pool of BASINS) {
+  const { name, x, z, w, d, lanes, depth } = pool, floor=POOL_WATER_Y-depth;
+  const water=ripple(T,pool,lite), finish=opticalWater(T,water,pool,lite);
+  finish(surface("Campus / " + name + " basin", x, z, w, d, POOL_WATER_Y, water));
+  // Real recessed liner, paired with single-pass optical appearance at the waterline.
+  hard(x,floor-.04,z,w+.10,.08,d+.10,"#8bc6d4");
+  for(const side of [-1,1]){
+   const linerH=POOL_DECK_Y-floor;
+   hard(x+side*(w/2+.025),floor+linerH/2,z,.05,linerH,d+.10,"#7caec3");
+   hard(x,floor+linerH/2,z+side*(d/2+.025),w,linerH,.05,"#7caec3");
+  }
+  expose(x, z, w + 0.23, d + 0.23); for (const side of [-1, 1])
+   hard(x + side * (w / 2 + 0.053), 0.081, z, 0.151, 0.022, d + 0.257, cream), hard(x, 0.081, z + side * (d / 2 + 0.053), w + 0.24, 0.022, 0.151, cream), hard(x + side * (w / 2 + 0.2), 0.077, z, 0.108, 0.008, d + 0.415, ceramic), hard(x, 0.077, z + side * (d / 2 + 0.2), w + 0.514, 0.008, 0.108, ceramic);
   if (lanes) {
-   for (let lane = 1; lane < lanes; lane++) {
+   // Only a few floating training ropes; the full lane grid is painted on the underwater liner.
+   for (const lane of [2, 5]) {
     const cx = x - w * 0.5 + lane * w / lanes, n = lite ? 24 : 44, step = (d - 0.09) / n; for (let i = 0; i < n; i++) {
-     const cz = z - d / 2 + 0.045 + (i + 0.5) * step, tone = i % 4 === 1 ? cream : i < n * 0.16 || i > n * 0.84 ? red : blue;
-     rod([cx, 0.121, cz - step * 0.486], [cx, 0.121, cz + step * 0.486], 0.058, tone);
+     const cz = z - d / 2 + 0.045 + (i + 0.5) * step, tone = i % 7 === 0 ? cream : "#a84639";
+     rod([cx, POOL_WATER_Y + 0.015, cz - step * 0.486], [cx, POOL_WATER_Y + 0.015, cz + step * 0.486], 0.036, tone);
     }
    }
    for (let j = 0; j < lanes; j++) {

@@ -1,0 +1,988 @@
+{
+  "baseline": {
+    "counts": {
+      "supports": 414,
+      "colliders": 2662,
+      "cutouts": 8,
+      "samples": 21283,
+      "noGround": 858,
+      "solidOrWall": 6735,
+      "replacedGround": 753,
+      "overlay": 176,
+      "aboveThreshold": 12711,
+      "belowThreshold": 0,
+      "withinThreshold": 50,
+      "edgeSamples": 126,
+      "slopedEndpoints": 42
+    },
+    "courtFeet": [
+      {
+        "id": "west-full",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 25,
+        "maxAbs": 0.086
+      },
+      {
+        "id": "north-volley",
+        "samples": 15,
+        "occupied": 10,
+        "noSurface": 0,
+        "violations": 15,
+        "maxAbs": 0.086
+      },
+      {
+        "id": "south-volley",
+        "samples": 16,
+        "occupied": 9,
+        "noSurface": 0,
+        "violations": 16,
+        "maxAbs": 0.086
+      },
+      {
+        "id": "west-half",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 25,
+        "maxAbs": 0.086
+      },
+      {
+        "id": "gate-full",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 25,
+        "maxAbs": 0.086
+      },
+      {
+        "id": "pickleball-north",
+        "samples": 20,
+        "occupied": 5,
+        "noSurface": 0,
+        "violations": 20,
+        "maxAbs": 0.049
+      },
+      {
+        "id": "pickleball-middle",
+        "samples": 20,
+        "occupied": 5,
+        "noSurface": 0,
+        "violations": 20,
+        "maxAbs": 0.049
+      },
+      {
+        "id": "pickleball-south",
+        "samples": 20,
+        "occupied": 5,
+        "noSurface": 0,
+        "violations": 20,
+        "maxAbs": 0.049
+      },
+      {
+        "id": "futsal-netball",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 25,
+        "maxAbs": 0.049
+      }
+    ],
+    "openSlopeEndpointLanes": {
+      "joined": 71,
+      "occupied": 55
+    },
+    "perimeterOutcomes": {
+      "connected": 10348,
+      "solid-or-wall": 4796,
+      "stair-side-or-end-review": 94,
+      "no-open-neighbour": 50,
+      "unverified-perimeter-drop": 30
+    },
+    "unresolvedPerimeters": {
+      "yum-east": {
+        "id": "yum-east",
+        "classes": {
+          "connected": 12,
+          "solid-or-wall": 22,
+          "unverified-perimeter-drop": 4
+        },
+        "largestUnresolved": {
+          "x": -40.792,
+          "z": -11.66583,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      },
+      "yum-east-1": {
+        "id": "yum-east-1",
+        "classes": {
+          "solid-or-wall": 26,
+          "connected": 5,
+          "unverified-perimeter-drop": 7
+        },
+        "largestUnresolved": {
+          "x": -40.792,
+          "z": -1.50875,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      },
+      "citc-entry-mezzanine": {
+        "id": "citc-entry-mezzanine",
+        "classes": {
+          "solid-or-wall": 60,
+          "connected": 23,
+          "unverified-perimeter-drop": 3
+        },
+        "largestUnresolved": {
+          "x": -110.862,
+          "z": 116.64488,
+          "dy": -3.46,
+          "next": "citc-ground"
+        }
+      },
+      "west-g-pavilion": {
+        "id": "west-g-pavilion",
+        "classes": {
+          "solid-or-wall": 8,
+          "unverified-perimeter-drop": 16
+        },
+        "largestUnresolved": {
+          "x": -191.538,
+          "z": 14.935,
+          "dy": -0.187,
+          "next": "west-g-pavilion-bay"
+        }
+      }
+    },
+    "withoutOpenNeighbours": {
+      "library-level-g": 48,
+      "east-se-foot": 2
+    }
+  },
+  "final": {
+    "counts": {
+      "supports": 422,
+      "colliders": 2662,
+      "cutouts": 8,
+      "samples": 23684,
+      "noGround": 858,
+      "solidOrWall": 6978,
+      "replacedGround": 753,
+      "overlay": 798,
+      "aboveThreshold": 14247,
+      "belowThreshold": 0,
+      "withinThreshold": 50,
+      "edgeSamples": 126,
+      "slopedEndpoints": 42
+    },
+    "courtFeet": [
+      {
+        "id": "west-full",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "north-volley",
+        "samples": 15,
+        "occupied": 10,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "south-volley",
+        "samples": 16,
+        "occupied": 9,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "west-half",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "gate-full",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "pickleball-north",
+        "samples": 20,
+        "occupied": 5,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "pickleball-middle",
+        "samples": 20,
+        "occupied": 5,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "pickleball-south",
+        "samples": 20,
+        "occupied": 5,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      },
+      {
+        "id": "futsal-netball",
+        "samples": 25,
+        "occupied": 0,
+        "noSurface": 0,
+        "violations": 0,
+        "maxAbs": 0
+      }
+    ],
+    "openSlopeEndpointLanes": {
+      "joined": 71,
+      "occupied": 55
+    },
+    "perimeterOutcomes": {
+      "connected": 10867,
+      "solid-or-wall": 4973,
+      "stair-side-or-end-review": 94,
+      "no-open-neighbour": 50,
+      "unverified-perimeter-drop": 14
+    },
+    "unresolvedPerimeters": {
+      "yum-east": {
+        "id": "yum-east",
+        "classes": {
+          "connected": 12,
+          "solid-or-wall": 22,
+          "unverified-perimeter-drop": 4
+        },
+        "largestUnresolved": {
+          "x": -40.792,
+          "z": -11.66583,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      },
+      "yum-east-1": {
+        "id": "yum-east-1",
+        "classes": {
+          "solid-or-wall": 26,
+          "connected": 5,
+          "unverified-perimeter-drop": 7
+        },
+        "largestUnresolved": {
+          "x": -40.792,
+          "z": -1.50875,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      },
+      "citc-entry-mezzanine": {
+        "id": "citc-entry-mezzanine",
+        "classes": {
+          "solid-or-wall": 60,
+          "connected": 23,
+          "unverified-perimeter-drop": 3
+        },
+        "largestUnresolved": {
+          "x": -110.862,
+          "z": 116.64488,
+          "dy": -3.46,
+          "next": "citc-ground"
+        }
+      }
+    },
+    "withoutOpenNeighbours": {
+      "library-level-g": 48,
+      "east-se-foot": 2
+    }
+  },
+  "slabSides": [
+    {
+      "lite": true,
+      "courts": [
+        {
+          "id": "west-full",
+          "n": 240,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.023,
+          "maxSink": 0.023
+        },
+        {
+          "id": "north-volley",
+          "n": 220,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.023,
+          "maxSink": 0.023
+        },
+        {
+          "id": "south-volley",
+          "n": 236,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.023,
+          "maxSink": 0.023
+        },
+        {
+          "id": "west-half",
+          "n": 160,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.02055,
+          "maxSink": 0.023
+        },
+        {
+          "id": "gate-full",
+          "n": 174,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.0305,
+          "maxSink": 0.0305
+        }
+      ]
+    },
+    {
+      "lite": false,
+      "courts": [
+        {
+          "id": "west-full",
+          "n": 240,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.023,
+          "maxSink": 0.023
+        },
+        {
+          "id": "north-volley",
+          "n": 220,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.023,
+          "maxSink": 0.023
+        },
+        {
+          "id": "south-volley",
+          "n": 236,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.023,
+          "maxSink": 0.023
+        },
+        {
+          "id": "west-half",
+          "n": 160,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.02055,
+          "maxSink": 0.023
+        },
+        {
+          "id": "gate-full",
+          "n": 174,
+          "uncovered": 0,
+          "airOver3cm": 0,
+          "topBurialOver3cm": 0,
+          "maxAir": 0,
+          "maxIntrusion": 0,
+          "minSink": 0.0305,
+          "maxSink": 0.0305
+        }
+      ]
+    }
+  ],
+  "roadRenderedContactLitePaired": {
+    "definition": "Identical packed scene, same tripod and render geometry, all drawable types kept. Scan evaluates each tagged triangle centroid with the production control / road-aware ground field. Values are triangle-weighted; samples under separate bespoke floors or closed solids are not treated as errors.",
+    "before": {
+      "meshes": 66,
+      "allFaces": 86216,
+      "mixedHeightOrNonSurface": 43646,
+      "rows": {
+        "carriageway": {
+          "total": 19983,
+          "noGroundOrOccupied": 719,
+          "moverOnOtherFloor": 21,
+          "compared": 19243,
+          "underBy3cm": 19189,
+          "overBy3cm": 48,
+          "insideTolerance": 6,
+          "maxAbs": 0.08199,
+          "meanSigned": 0.06577,
+          "beyond18cm": 0,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 19189,
+              "maxAbs": 0.08199,
+              "example": [
+                360.48774,
+                -49.89631
+              ],
+              "owners": {
+                "primary campus road group": 18806,
+                "Block C \u00b7 photo-matched roadside apron": 383
+              }
+            },
+            "below fitted walking datum": {
+              "count": 48,
+              "maxAbs": 0.07206,
+              "example": [
+                -91.93572,
+                138.31953
+              ],
+              "owners": {
+                "primary campus road group": 48
+              }
+            }
+          },
+          "worst": {
+            "x": 360.48774,
+            "z": -49.89631,
+            "signed": 0.08199
+          }
+        },
+        "sidewalk": {
+          "total": 7231,
+          "noGroundOrOccupied": 203,
+          "moverOnOtherFloor": 8,
+          "compared": 7020,
+          "underBy3cm": 7013,
+          "overBy3cm": 3,
+          "insideTolerance": 4,
+          "maxAbs": 0.13053,
+          "meanSigned": 0.11248,
+          "beyond18cm": 0,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 7012,
+              "maxAbs": 0.13053,
+              "example": [
+                362.72221,
+                -35.27505
+              ],
+              "owners": {
+                "primary campus road group": 6998,
+                "CITC / Jalan Malinja photographed threshold": 14
+              }
+            },
+            "below fitted walking datum": {
+              "count": 3,
+              "maxAbs": 0.08,
+              "example": [
+                -102.26071,
+                137.27629
+              ],
+              "owners": {
+                "primary campus road group": 3
+              }
+            },
+            "above fitted walking datum": {
+              "count": 1,
+              "maxAbs": 0.07891,
+              "example": [
+                -89.35532,
+                129.393
+              ],
+              "owners": {
+                "CITC / Jalan Malinja photographed threshold": 1
+              }
+            }
+          },
+          "worst": {
+            "x": 362.72221,
+            "z": -35.27505,
+            "signed": 0.13053
+          }
+        },
+        "kerb": {
+          "total": 6540,
+          "noGroundOrOccupied": 84,
+          "moverOnOtherFloor": 0,
+          "compared": 6456,
+          "underBy3cm": 6455,
+          "overBy3cm": 0,
+          "insideTolerance": 1,
+          "maxAbs": 0.197,
+          "meanSigned": 0.17776,
+          "beyond18cm": 585,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 6445,
+              "maxAbs": 0.197,
+              "example": [
+                365.50632,
+                -50.66773
+              ],
+              "owners": {
+                "primary campus road group": 6445
+              }
+            },
+            "above fitted walking datum": {
+              "count": 10,
+              "maxAbs": 0.14063,
+              "example": [
+                -96.09,
+                129.92593
+              ],
+              "owners": {
+                "primary campus road group": 10
+              }
+            }
+          },
+          "worst": {
+            "x": 365.50632,
+            "z": -50.66773,
+            "signed": 0.197
+          }
+        },
+        "paired-pavers": {
+          "total": 196,
+          "noGroundOrOccupied": 0,
+          "moverOnOtherFloor": 0,
+          "compared": 196,
+          "underBy3cm": 196,
+          "overBy3cm": 0,
+          "insideTolerance": 0,
+          "maxAbs": 0.03946,
+          "meanSigned": 0.03707,
+          "beyond18cm": 0,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 196,
+              "maxAbs": 0.03946,
+              "example": [
+                -121.8013,
+                32.57
+              ],
+              "owners": {
+                "primary campus road group": 196
+              }
+            }
+          },
+          "worst": {
+            "x": -121.8013,
+            "z": 32.57,
+            "signed": 0.03946
+          }
+        },
+        "footway": {
+          "total": 8502,
+          "noGroundOrOccupied": 268,
+          "moverOnOtherFloor": 74,
+          "compared": 8160,
+          "underBy3cm": 8113,
+          "overBy3cm": 12,
+          "insideTolerance": 35,
+          "maxAbs": 0.256,
+          "meanSigned": 0.0535,
+          "beyond18cm": 12,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 8113,
+              "maxAbs": 0.07385,
+              "example": [
+                -42.43243,
+                -24.82054
+              ],
+              "owners": {
+                "primary campus road group": 6254,
+                "Rimba east / Block C crosswalk": 1859
+              }
+            },
+            "below fitted walking datum": {
+              "count": 12,
+              "maxAbs": 0.256,
+              "example": [
+                -108.35633,
+                17.57985
+              ],
+              "owners": {
+                "primary campus road group": 12
+              }
+            }
+          },
+          "worst": {
+            "x": -115.95667,
+            "z": 12.39167,
+            "signed": -0.256
+          }
+        },
+        "lower-kerb": {
+          "total": 118,
+          "noGroundOrOccupied": 14,
+          "moverOnOtherFloor": 0,
+          "compared": 104,
+          "underBy3cm": 104,
+          "overBy3cm": 0,
+          "insideTolerance": 0,
+          "maxAbs": 0.13423,
+          "meanSigned": 0.12138,
+          "beyond18cm": 0,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 104,
+              "maxAbs": 0.13423,
+              "example": [
+                -42.36828,
+                -14.32805
+              ],
+              "owners": {
+                "primary campus road group": 12,
+                "Block C \u00b7 westbound crossing refuge": 92
+              }
+            }
+          },
+          "worst": {
+            "x": -42.36828,
+            "z": -14.32805,
+            "signed": 0.13423
+          }
+        }
+      }
+    },
+    "after": {
+      "meshes": 66,
+      "allFaces": 86216,
+      "mixedHeightOrNonSurface": 43646,
+      "rows": {
+        "carriageway": {
+          "total": 19983,
+          "noGroundOrOccupied": 719,
+          "moverOnOtherFloor": 21,
+          "compared": 19243,
+          "underBy3cm": 233,
+          "overBy3cm": 62,
+          "insideTolerance": 18948,
+          "maxAbs": 0.11205,
+          "meanSigned": 0.00065,
+          "beyond18cm": 0,
+          "residuals": {
+            "sampled face below higher tagged pavement": {
+              "count": 14,
+              "maxAbs": 0.11205,
+              "example": [
+                -73.75,
+                12.9
+              ],
+              "owners": {
+                "primary campus road group": 2,
+                "Block C \u00b7 photo-matched roadside apron": 12
+              }
+            },
+            "below fitted walking datum": {
+              "count": 48,
+              "maxAbs": 0.07206,
+              "example": [
+                -91.93572,
+                138.31953
+              ],
+              "owners": {
+                "primary campus road group": 48
+              }
+            },
+            "bare-ground feet below candidate surface": {
+              "count": 233,
+              "maxAbs": 0.066,
+              "example": [
+                -87.85,
+                12.6
+              ],
+              "owners": {
+                "Block C \u00b7 photo-matched roadside apron": 233
+              }
+            }
+          },
+          "worst": {
+            "x": -73.75,
+            "z": 12.9,
+            "signed": -0.11205
+          }
+        },
+        "sidewalk": {
+          "total": 7231,
+          "noGroundOrOccupied": 203,
+          "moverOnOtherFloor": 8,
+          "compared": 7020,
+          "underBy3cm": 15,
+          "overBy3cm": 6,
+          "insideTolerance": 6999,
+          "maxAbs": 0.08,
+          "meanSigned": 3e-05,
+          "beyond18cm": 0,
+          "residuals": {
+            "below fitted walking datum": {
+              "count": 3,
+              "maxAbs": 0.08,
+              "example": [
+                -102.26071,
+                137.27629
+              ],
+              "owners": {
+                "primary campus road group": 3
+              }
+            },
+            "sampled face below higher tagged pavement": {
+              "count": 3,
+              "maxAbs": 0.06598,
+              "example": [
+                363.93712,
+                -35.41067
+              ],
+              "owners": {
+                "primary campus road group": 3
+              }
+            },
+            "above fitted walking datum": {
+              "count": 1,
+              "maxAbs": 0.07891,
+              "example": [
+                -89.35532,
+                129.393
+              ],
+              "owners": {
+                "CITC / Jalan Malinja photographed threshold": 1
+              }
+            },
+            "sampled face above a different tagged pavement": {
+              "count": 14,
+              "maxAbs": 0.05146,
+              "example": [
+                -86.65411,
+                126.48206
+              ],
+              "owners": {
+                "CITC / Jalan Malinja photographed threshold": 14
+              }
+            }
+          },
+          "worst": {
+            "x": -102.26071,
+            "z": 137.27629,
+            "signed": -0.08
+          }
+        },
+        "kerb": {
+          "total": 6540,
+          "noGroundOrOccupied": 84,
+          "moverOnOtherFloor": 0,
+          "compared": 6456,
+          "underBy3cm": 10,
+          "overBy3cm": 0,
+          "insideTolerance": 6446,
+          "maxAbs": 0.14063,
+          "meanSigned": 8e-05,
+          "beyond18cm": 0,
+          "residuals": {
+            "above fitted walking datum": {
+              "count": 10,
+              "maxAbs": 0.14063,
+              "example": [
+                -96.09,
+                129.92593
+              ],
+              "owners": {
+                "primary campus road group": 10
+              }
+            }
+          },
+          "worst": {
+            "x": -96.09,
+            "z": 129.92593,
+            "signed": 0.14063
+          }
+        },
+        "paired-pavers": {
+          "total": 196,
+          "noGroundOrOccupied": 0,
+          "moverOnOtherFloor": 0,
+          "compared": 196,
+          "underBy3cm": 0,
+          "overBy3cm": 0,
+          "insideTolerance": 196,
+          "maxAbs": 0.02469,
+          "meanSigned": -0.00191,
+          "beyond18cm": 0,
+          "residuals": {},
+          "worst": {
+            "x": -175.69865,
+            "z": 9.0097,
+            "signed": -0.02469
+          }
+        },
+        "footway": {
+          "total": 8502,
+          "noGroundOrOccupied": 268,
+          "moverOnOtherFloor": 74,
+          "compared": 8160,
+          "underBy3cm": 1859,
+          "overBy3cm": 43,
+          "insideTolerance": 6258,
+          "maxAbs": 0.256,
+          "meanSigned": 0.01084,
+          "beyond18cm": 12,
+          "residuals": {
+            "below fitted walking datum": {
+              "count": 12,
+              "maxAbs": 0.256,
+              "example": [
+                -108.35633,
+                17.57985
+              ],
+              "owners": {
+                "primary campus road group": 12
+              }
+            },
+            "sampled face below higher tagged pavement": {
+              "count": 31,
+              "maxAbs": 0.12746,
+              "example": [
+                195.66252,
+                -125.82538
+              ],
+              "owners": {
+                "primary campus road group": 31
+              }
+            },
+            "bare-ground feet below candidate surface": {
+              "count": 1859,
+              "maxAbs": 0.0561,
+              "example": [
+                -119.29278,
+                1.69967
+              ],
+              "owners": {
+                "Rimba east / Block C crosswalk": 1859
+              }
+            }
+          },
+          "worst": {
+            "x": -115.95667,
+            "z": 12.39167,
+            "signed": -0.256
+          }
+        },
+        "lower-kerb": {
+          "total": 118,
+          "noGroundOrOccupied": 14,
+          "moverOnOtherFloor": 0,
+          "compared": 104,
+          "underBy3cm": 92,
+          "overBy3cm": 0,
+          "insideTolerance": 12,
+          "maxAbs": 0.121,
+          "meanSigned": 0.05987,
+          "beyond18cm": 0,
+          "residuals": {
+            "bare-ground feet below candidate surface": {
+              "count": 3,
+              "maxAbs": 0.121,
+              "example": [
+                -74.635,
+                0.08356
+              ],
+              "owners": {
+                "Block C \u00b7 westbound crossing refuge": 3
+              }
+            },
+            "sampled face above a different tagged pavement": {
+              "count": 89,
+              "maxAbs": 0.066,
+              "example": [
+                -73.6375,
+                3.01972
+              ],
+              "owners": {
+                "Block C \u00b7 westbound crossing refuge": 89
+              }
+            }
+          },
+          "worst": {
+            "x": -74.7415,
+            "z": -0.09672,
+            "signed": 0.121
+          }
+        }
+      }
+    },
+    "exercisedRoutes": {
+      "full": {
+        "0": {
+          "routes": 102,
+          "verifiedDirections": 204,
+          "arrivals": 48,
+          "allDirectionsPassed": true,
+          "allArrivalsPassed": true,
+          "maxHeightStep": 0.15
+        },
+        "1": {
+          "routes": 102,
+          "verifiedDirections": 204,
+          "arrivals": 48,
+          "allDirectionsPassed": true,
+          "allArrivalsPassed": true,
+          "maxHeightStep": 0.15
+        }
+      },
+      "lite": {
+        "0": {
+          "routes": 102,
+          "verifiedDirections": 204,
+          "arrivals": 48,
+          "allDirectionsPassed": true,
+          "allArrivalsPassed": true,
+          "maxHeightStep": 0.15
+        },
+        "1": {
+          "routes": 102,
+          "verifiedDirections": 204,
+          "arrivals": 48,
+          "allDirectionsPassed": true,
+          "allArrivalsPassed": true,
+          "maxHeightStep": 0.15
+        }
+      }
+    }
+  }
+}

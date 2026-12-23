@@ -7,3 +7,13 @@ test("relief contour aligns with a measured plane, deterministic off-grid saddle
  const cut = contourPaths({ ...basic, sample: (x, z) => x < 5 ? null : x * 0.5 }); assert(!cut.some((x) => x.level === 0 || x.level === 2));
  const saddle = { ...basic, sample: (x, z) => (x - 4) * (z - 5) }; assert.deepEqual(contourPaths(saddle), contourPaths(saddle)), assert.throws(() => contourPaths({ ...saddle, step: 3e-3 }));
 });
+
+test("hillshade is deterministic, derived from real relative relief and transparent in voids",async()=>{
+ const {terrainShadeGrid}=await import("../src/grade-contours.mjs");
+ const conf={sample:(x,z)=>z<5?NaN:x*.12+z*.08,bounds:[0,0,20,20],step:5};
+ const a=terrainShadeGrid(conf),b=terrainShadeGrid(conf);
+ assert.equal(a.width,4);assert.equal(a.height,4);assert.deepEqual(a.rgba,b.rgba);
+ for(let i=0;i<4;i++)assert.equal(a.rgba[i*4+3],0);
+ assert(a.rgba[4*4+3]>0);assert(a.rgba.at(-3)>a.rgba[4*4+1]);
+ assert.throws(()=>terrainShadeGrid({...conf,step:.001}));
+});

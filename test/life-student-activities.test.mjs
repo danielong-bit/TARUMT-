@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {locateActivityStations,activityBeat,makeActivityRig} from '../src/life-student-activities.mjs';
+import {buildYumYum} from '../src/yum-yum.mjs';
+import {gradeLegacyScene} from '../src/grade-scene.mjs';
+import {campusProfile,campusGroundHeight,worldV7} from '../src/campus-height.mjs';
+import {createVerticalMover,createSupportField} from '../src/vertical-motion.mjs';
+function findStations(lite){
+ const root=new T.Group(),scene=new T.Group(),present=new T.Group(),after=new T.Group(),surfaces=[],colliders=[];
+ root.add(scene,present,after);
+ buildYumYum(T,{scene,present,after,lite,highRelief:true,block:(x,z,w,d,yaw)=>colliders.push({x,z,w,d,yaw}),support:s=>surfaces.push({...s,y:s.y+campusProfile(...s.gradeAnchor)})});
+ gradeLegacyScene(T,{roots:[scene,present,after],grade:campusProfile,makeGround:false});
+ const field=createSupportField({surfaces,ground:campusGroundHeight}),mover=createVerticalMover({field,colliders,world:worldV7});
+ return locateActivityStations(T,root,mover);
+}
+test('in both campus presets each diner occupies an actual furnished seat, facing a real meal',()=>{
+ for(const lite of [true,false]){
+  const diners=findStations(lite).filter(p=>p.kind==='eat');assert.equal(diners.length,4);
+  for(const p of diners){
+   assert(Math.abs(p.seat-.4665)<.003);assert(Math.abs(p.tray.y-p.y-.794)<.004);
+   const dx=p.tray.x-p.x,dz=p.tray.z-p.z,d=Math.hypot(dx,dz);
+   assert(d>.45&&d<.8);assert((dx*Math.sin(p.heading)+dz*Math.cos(p.heading))/d>.82);
+  }
+ }
+});
+test('every role has a distinct routine and reduced motion freezes its phase',()=>{
+ for(const role of ['eat','wait','read','talk']){
+  const actions=new Set(Array.from({length:60},(_,i)=>activityBeat(role,i*.51,8).action));assert(actions.size>1);
+  assert.deepEqual(activityBeat(role,0,8,true),activityBeat(role,850,8,true));
+ }
+ assert.notEqual(activityBeat('talk',2,8).action,activityBeat('talk',2,9).action);
+});
+function actualRestRig(){
+ // Read the joint hierarchy/transforms directly from the shipped binary, without
+ // requiring a graphics context/image decoder in the node unit-test process.
+ const glb=fs.readFileSync(new URL('../src/assets/student-yuri.glb',import.meta.url));
+ const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+ const nodes=j.nodes.map(n=>{const o=new T.Bone();o.name=n.name;o.position.fromArray(n.translation||[0,0,0]);o.quaternion.fromArray(n.rotation||[0,0,0,1]);o.scale.fromArray(n.scale||[1,1,1]);return o;});
+ j.nodes.forEach((n,i)=>(n.children||[]).forEach(k=>nodes[i].add(nodes[k])));
+ const wrapper=new T.Group(),pivot=new T.Group();wrapper.add(pivot);j.scenes[0].nodes.forEach(i=>pivot.add(nodes[i]));return {wrapper,pivot};
+}
+test('native GLB thighs rest above chair, shins under knees, wrist rises to mouth, reset restores gait rig',()=>{
+ const {wrapper,pivot}=actualRestRig(),rig=makeActivityRig(T,{wrapper,pivot});assert(rig.usable);
+ const V=()=>new T.Vector3(),pos=n=>rig.getBone(n).getWorldPosition(V()),original=pos('leg left ankle');
+ const station={kind:'eat',seat:.4665,tray:{x:0,y:.794,z:.57}};
+ const beat={lift:0,breath:0,look:0};
+ rig.pose(station,beat);const hip=pos('leg left thigh'),knee=pos('leg left knee'),ank=pos('leg left ankle'),wrist=pos('arm right wrist');
+ assert(Math.abs(hip.y-.5475)<.002);assert(knee.z-hip.z>.33);assert(knee.y-ank.y>.33);assert(ank.y>-.02&&ank.y<.19);
+ assert(wrist.y>station.tray.y);rig.pose(station,{...beat,lift:1});
+ const up=pos('arm right wrist'),head=pos('head neck upper');
+ assert(up.y-wrist.y>.15);assert(head.distanceTo(up)<.20);
+ // Previously this type of pooled skeleton could carry its bent legs into a walk.
+ rig.reset();assert(original.distanceTo(pos('leg left ankle'))<1e-5);
+});
+test('a walking student arrives at the bus bay, dwells and departs in both directions with no position jump',async()=>{
+ const {stopOnWalk}=await import('../src/life-student-activities.mjs');
+ const {lifeRouteClock}=await import('../src/campus-life.mjs');const stop={s:4,duration:6,kind:'wait'};
+ const at=t=>stopOnWalk(10,t,1,stop,lifeRouteClock);
+ assert(at(3.99).moving);assert.equal(at(4).activity.kind,'wait');assert.equal(at(9.99).s,4);
+ assert(Math.abs(at(10.01).s-4.01)<.001);
+ assert.equal(at(23.81).dir,-1);assert.equal(at(23.81).activity.kind,'wait');assert(Math.abs(at(29.81).s-3.99)<.001);
+});
+test('100 repeated meal cycles do not accumulate forearm twist',()=>{
+ const avatar=actualRestRig(),rig=makeActivityRig(T,avatar);avatar.wrapper.rotation.y=-1.76;
+ const station={kind:'eat',seat:.4665,tray:{x:-.54,y:.794,z:-.1}},beat={lift:.11,look:.21,breath:.005};
+ rig.pose(station,beat);const forearm=rig.getBone('arm right elbow'),first=forearm.quaternion.clone();
+ for(let i=0;i<100;i++)rig.pose(station,activityBeat('eat',i*.32,12));
+ rig.pose(station,beat);assert(first.angleTo(forearm.quaternion)<.0001);
+});
+test('utensil is held at the posed middle knuckle at every tested bite height',()=>{
+ const avatar=actualRestRig(),rig=makeActivityRig(T,avatar),prop=new T.Group();avatar.wrapper.add(prop);
+ const station={kind:'eat',seat:.4665,tray:{x:.18,y:.794,z:.55}};
+ avatar.wrapper.rotation.y=.91; avatar.wrapper.scale.setScalar(.94);
+ for(const lift of [0,.5,1]){
+  rig.pose(station,{lift,look:0,breath:0},prop);
+  const grip=rig.getBone('arm right finger 3 b').getWorldPosition(new T.Vector3());
+  assert(grip.distanceTo(prop.getWorldPosition(new T.Vector3()))<.008);
+ }
+});

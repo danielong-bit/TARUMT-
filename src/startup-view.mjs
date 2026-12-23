@@ -3,7 +3,9 @@
 const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
 
 const uploadedMaps=new WeakSet();
-const MAP_KEYS=['map','alphaMap','bumpMap','roughnessMap','emissiveMap'];
+// Include the actual surface slots used by the campus. In particular, the
+// pool water and metalwork otherwise upload their normal/sky maps at arrival.
+const MAP_KEYS=['map','alphaMap','bumpMap','roughnessMap','emissiveMap','normalMap','envMap'];
 const waitIdle=(delay)=>typeof globalThis.requestIdleCallback==='function'
  ?new Promise(resolve=>globalThis.requestIdleCallback(()=>resolve(),{timeout:1500}))
  :new Promise(resolve=>setTimeout(resolve,delay));
@@ -107,14 +109,16 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
   for (let i = 0; i < mats.length; i++) {
    const m = mats[i];
    if (!m) continue;
+   let slots = 0;
    for (let j = 0; j < MAP_KEYS.length; j++) {
     const map = m[MAP_KEYS[j]];
+    if (map) slots |= 1 << j;
     if (map?.image && !map.isRenderTargetTexture && !uploadedMaps.has(map) && !mapSeen.has(map)) {
      mapSeen.add(map);
      pendingMaps.push(map);
     }
    }
-   const key = (m.type ?? '') + '|' + (m.customProgramCacheKey?.() ?? '') + '|' + Number(!!m.map) + Number(!!m.bumpMap) + Number(!!m.alphaMap) + Number(!!m.emissiveMap) + Number(!!m.transparent) + Number(m.alphaTest > 0) + Number(!!m.vertexColors) + Number(!!o.isInstancedMesh) + Number(!!o.isSkinnedMesh);
+   const key = (m.type ?? '') + '|' + (m.customProgramCacheKey?.() ?? '') + '|' + slots + '|' + (m.side ?? '') + '|' + (m.normalMap ? m.normalMapType : '') + '|' + Number(!!m.transparent) + Number(m.alphaTest > 0) + Number(!!m.vertexColors) + Number(!!o.isInstancedMesh) + Number(!!o.isSkinnedMesh);
    if (!shaderSeen.has(key)) {
     shaderSeen.add(key);
     pendingMeshes.push(o);

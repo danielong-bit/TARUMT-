@@ -1,15 +1,43 @@
 import { sportKit } from "./sports-kit.mjs";
+// KL Campus Map, p. 1: three crosswise courts west of the single longitudinal
+// futsal/netball court. Offsets fit the existing slab; they are not a survey.
+const pickleballRows = Object.freeze([["north",-7.45], ["middle",0], ["south",7.45]]);
+// Width/depth follow world +X/+Z. These are the actual painted playing areas,
+// not plate, roof, or obstruction extents.
+export function arenaEastCourtFootprints(map) {
+ const [u,v] = map(841,662), [x,z] = map(882,664);
+ const court = (id, sport, x, z, width, depth) => Object.freeze({id, sport, x, z, width, depth, yaw:0});
+ return Object.freeze([
+  ...pickleballRows.map(([name, dz]) => court("pickleball-"+name,"pickleball",u,v+dz,10.24,4.66)),
+  court("futsal-netball","futsal-netball",x,z,12.2,20.2*23/24)
+ ]);
+}
+const halfNet = 2.66, plateY = .049;
+function paintPickleball(g, courts, centreZ) {
+ g.fillStyle = "#3869a2"; g.fillRect(0, 0, 13, 24);
+ for (const court of courts) {
+  const cy = 12 + court.z - centreZ, halfW = court.width/2, halfD = court.depth/2, kitchen = 1.63;
+  g.fillStyle = "#437db8"; g.fillRect(6-halfW, cy-halfD, 2*halfW, 2*halfD);
+  g.fillStyle = "#213e6a"; g.fillRect(6-kitchen, cy-halfD, 2*kitchen, 2*halfD);
+  g.strokeRect(6-halfW, cy-halfD, 2*halfW, 2*halfD); g.strokeRect(6-kitchen, cy-halfD, 2*kitchen, 2*halfD);
+  g.beginPath(); g.moveTo(6-halfW, cy); g.lineTo(6-kitchen, cy); g.moveTo(6+kitchen, cy); g.lineTo(6+halfW, cy); g.stroke();
+ }
+}
 function installArenaEastCourts(T, a, map) {
- const [u, v] = map(841, 662), [x, z] = map(882, 664), K = sportKit(T, a.scene, "Arena east \xB7 courts"), { box, quad, beam, sign, root } = K, anchor = [46.91, 12.84];
+ const footprints = arenaEastCourtFootprints(map), western = footprints.slice(0,3), {x:u,z:v} = western[1], futsal = footprints[3], {x,z} = futsal;
+ const halfFutsalW = futsal.width/2, halfFutsalTexD = futsal.depth/2 * 24/23;
+ const K = sportKit(T, a.scene, "Arena east \xB7 courts"), { box, quad, beam, sign, root } = K, anchor = [46.91, 12.84];
  root.userData.gradeAnchor = anchor;
+ if(a.highRelief)a.support?.({id:"arena-east-courts.slab",x:46.91,z:12.67,w:28.24,d:25.48,y:.035,gradeAnchor:anchor,priority:1});
  const stop = (x2, z2, w, d, maxY) => a.block(x2, z2, w, d, 0, { minY: 0.02, maxY, gradeAnchor: anchor }), steel = 6519168, cream = 14868949, red = 11943986, white = 16774620, paint = K.map("acrylic", (g, W, H) => {
-  g.scale(W / 28, H / 24), g.lineWidth = 0.073, g.strokeStyle = "#faf9e7", g.fillStyle = "#3869a2", g.fillRect(0, 0, 13, 24), g.fillStyle = "#437db8", g.fillRect(1.43, 2.03, 9.14, 19.94), g.fillStyle = "#213e6a", g.fillRect(1.43, 8.82, 9.14, 6.36), g.strokeRect(1.43, 2.03, 9.14, 19.94), g.strokeRect(1.43, 8.82, 9.14, 6.36), g.beginPath(), g.moveTo(6, 2.03), g.lineTo(6, 8.82), g.moveTo(6, 15.18), g.lineTo(6, 21.97), g.stroke(), g.fillStyle = "#397eb0", g.fillRect(13, 0, 15, 24), g.translate(21, 12), g.fillStyle = "#ddad49";
+  g.scale(W / 28, H / 24), g.lineWidth = 0.073, g.strokeStyle = "#faf9e7", paintPickleball(g, western, v), g.fillStyle = "#397eb0", g.fillRect(13, 0, 15, 24), g.translate(21, 12), g.fillStyle = "#ddad49";
   for (const s of [-1, 1])
-   g.save(), g.scale(1, s), g.beginPath(), g.arc(0, 10.1, 3.67, Math.PI, Math.PI * 2), g.fill(), g.stroke(), g.restore();
-  g.strokeRect(-6.1, -10.1, 12.2, 20.2), g.beginPath(), g.arc(0, 0, 1.63, 0, Math.PI * 2), g.moveTo(-6.1, 0), g.lineTo(6.1, 0), g.stroke();
+   g.save(), g.scale(1, s), g.beginPath(), g.arc(0, halfFutsalTexD, 3.67, Math.PI, Math.PI * 2), g.fill(), g.stroke(), g.restore();
+  g.strokeRect(-halfFutsalW, -halfFutsalTexD, futsal.width, 2*halfFutsalTexD), g.beginPath(), g.arc(0, 0, 1.63, 0, Math.PI * 2), g.moveTo(-halfFutsalW, 0), g.lineTo(halfFutsalW, 0), g.stroke();
  }, a.lite ? 560 : 896, a.lite ? 480 : 768); box(46.91, -0.011, 12.67, 28.24, 0.092, 25.48, 12105642); const plate = (x2, z2, w, d, offset, tint) => {
+  if(a.highRelief)a.support?.({id:offset===0?"arena-east-courts.pickle":"arena-east-courts.futsal",x:x2,z:z2,w,d,y:plateY,gradeAnchor:anchor,priority:2});
   quad(
-   [x2 - w / 2, 0.049, z2 + d / 2], [x2 + w / 2, 0.049, z2 + d / 2], [x2 + w / 2, 0.049, z2 - d / 2], [x2 - w / 2, 0.049, z2 - d / 2], paint.map ? 16777215 : tint, paint,
+   [x2 - w / 2, plateY, z2 + d / 2], [x2 + w / 2, plateY, z2 + d / 2], [x2 + w / 2, plateY, z2 - d / 2], [x2 - w / 2, plateY, z2 - d / 2], paint.map ? 16777215 : tint, paint,
    [offset / 28, 0, (offset + w) / 28, 0, (offset + w) / 28, 1, offset / 28, 1]
   );
  }; plate(u, v, 12, 24, 0, 4951939), plate(x, z, 14, 23, 14, 3767984);
@@ -17,8 +45,14 @@ function installArenaEastCourts(T, a, map) {
  function screen(cx, cz, dx, dz, h, repeat, tint = 16777215) {
   quad([cx - dx, 0.065, cz - dz], [cx + dx, 0.065, cz + dz], [cx + dx, h, cz + dz], [cx - dx, h, cz - dz], tint, net, [0, 0, repeat, 0, repeat, 1, 0, 1]);
  }
- screen(u, v, 5.04, 0, 1.17, 9, 7439008), box(u, 1.18, v, 10.08, 0.041, 0.039, white); for (const s of [-1, 1]) box(u + s * 5.04, 0.658, v, 0.097, 1.228, 0.097, steel);
- stop(u, v, 10.19, 0.104, 1.28), sign(u, 0.713, v + 0.045, 2.45, 0.385, 0, "PICKLEBALL", "", { bare: !0, bg: "#245656" }), box(x, 5.586, z, 14.47, 0.189, 23.48, cream), box(x, 5.723, z, 14.58, 0.11, 23.56, 15265005);
+ for (const {z:cz} of western) {
+  screen(u, cz, 0, halfNet, .94, 5, 7439008);
+  box(u, .95, cz, .039, .041, 2 * halfNet, white);
+  for (const s of [-1, 1]) box(u, .536, cz + s * halfNet, .097, .976, .097, steel);
+  stop(u, cz, .104, 2 * halfNet + .11, 1.03);
+ }
+ sign(u + .045, .53, v, 1.36, .23, Math.PI / 2, "PICKLEBALL", "", { bare: !0, bg: "#245656" });
+ box(x, 5.586, z, 14.47, 0.189, 23.48, cream), box(x, 5.723, z, 14.58, 0.11, 23.56, 15265005);
  for (const s of [-1, 1]) {
   const side = x + s * 6.78; for (let j = -2; j <= 2; j++) {
    const p = z + j * 5.58;
@@ -26,7 +60,7 @@ function installArenaEastCourts(T, a, map) {
   }
   const end = z + s * 11.324; for (let j = 0; j < 9; j++) box(x, 2.63 + j * 0.301, end, 13.89, 0.204, 0.153, 7636105, 0, 0, 0.28); box(x, 5.354, end, 14.27, 0.287, 0.224, cream);
   for (const y of [2.51, 5.352]) box(side, y, z, 0.137, 0.124, 22.786, steel); if (!a.lite) for (let i = 0; i < 8; i++) box(side, 2.819 + i * 0.315, z, 0.098, 0.182, 22.694, 11188662);
-  const mouth = z + s * 10.1 * 23 / 24, back = mouth + s * 0.844; for (const q of [-1, 1]) {
+  const mouth = z + s * futsal.depth/2, back = mouth + s * 0.844; for (const q of [-1, 1]) {
    const px = x + q * 1.527; for (let i = 0; i < 6; i++) box(px, 0.204 + i * 0.308, mouth, 0.091, 0.308, 0.091, i % 2 ? white : red);
    beam([px, 1.884, mouth], [px, 1.73, back], 0.071, white), box(px, 0.889, back, 0.055, 1.693, 0.055, white), screen(px, (mouth + back) / 2, 0, 0.422, 1.719, 1);
   }

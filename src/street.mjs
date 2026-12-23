@@ -2,6 +2,8 @@ import { installGateCourt } from "./south-courts.mjs";
 import { gateAngle, gatePoint } from "./gate-alignment.mjs";
 import { gateHomeFinishes } from "./gate-homes.mjs";
 import { buildGateEntryEdges } from "./gate-entry-edge.mjs";
+import { buildGateWayfinding } from "./gate-wayfinding.mjs";
+import { buildGateFrontageFence } from "./gate-frontage-fence.mjs";
 function buildStreet(T, a, gx, gz) {
  const { scene, present, after, box, flat, mat, block } = a, P = Math.PI, asphalt = mat("gate asphalt", "#565954"), drain = mat("street drain", "#383c38"), curb = mat("street curb concrete", "#bfbfb4"), dark = mat("street kerb dark", "#333733"), yellow = mat("street junction paint", "#cda744"), white = mat("street lane paint", "#c5c3b8"), tile = mat("street sidewalk", "#a3a095"), copper = mat("terracotta roof", "#a67a6a"), green = mat("street verge", "#727c3d"), olive = mat("street hedge", "#5a683c"), black = mat("street rail", "#323837"), steel = mat("street galvanized metal", "#919690"), skew = 0.045, kerbGuide = (u, opposite = !1) => (opposite ? 34 : 16) - u * skew, kerbFront = (u, opposite = !1) => kerbGuide(u, opposite) + (opposite ? 1 : -1) * 0.14, o = (x, z) => [gx + x, gz + z], pave = (x, z, w, d, m, y = 0.096) => flat(...o(x, z), w, d, m, y), b = (x, y, z, w, h, d, m, angle = 0) => box(gx + x, y, gz + z, w, h, d, m, angle), barrier = (x, z, w, d) => block(...o(x, z), w, d);
  function line(x, z, xx, zz, w, m, y = 0.11) { const d = Math.hypot(xx - x, zz - z), q = b((x + xx) / 2, y, (z + zz) / 2, w, 8e-3, d, m, Math.atan2(xx - x, zz - z)); return q.receiveShadow = !0, q; }
@@ -50,7 +52,7 @@ function buildStreet(T, a, gx, gz) {
   }
   b(s * 15.62, 0.12, 6.02, 5.65, 0.19, 9.52, green), barrier(s * 15.65, 5.6, 4, 8.6);
  }
- a.highRelief === !0 && buildGateEntryEdges(T, a, gx, gz); let seed = 486431;
+ a.highRelief === !0 && (buildGateEntryEdges(T, a, gx, gz),buildGateFrontageFence(T,a,gx,gz)); let seed = 486431;
  const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, leaf = new T.IcosahedronGeometry(1, 1), shade = [3622188, 4609076, 5596224, 6450239, 7371335];
  function clusters(n, group, settings) {
   const q = new T.InstancedMesh(leaf, new T.MeshStandardMaterial({ color: 16777215, roughness: 0.97 }), n), dummy = new T.Object3D(); for (let i = 0; i < n; i++) {
@@ -82,14 +84,7 @@ function buildStreet(T, a, gx, gz) {
  const stop = new T.Mesh(new T.CircleGeometry(0.4, 8, P / 8), new T.MeshStandardMaterial({ color: 10173493, roughness: 0.92 })), [sx, sz] = o(-7.3, -5.6);
  stop.position.set(sx, 1.83, sz), scene.add(stop); const rim = new T.Mesh(new T.CircleGeometry(0.435, 8, P / 8), white); rim.position.set(sx, 1.83, sz - 4e-3), scene.add(rim), b(-7.3, 0.84, -5.63, 0.046, 1.62, 0.049, steel); const label = a.sign("STOP", sx, 1.83, sz + 5e-3, 0.67, 0.155, { background: "#9b3c35" });
  label && (label.castShadow = !1);
- // Navy campus wayfinding board on posts, west flank of the gate line (matches the
- // two-tone direction sign standing beside the gate in the 2023 and 2026 photos).
- const navy = mat("street wayfinding board", "#242a44"), boardX = -10.7, boardZ = -1;
- b(boardX, 1.45, boardZ, 1.15, 0.95, 0.06, navy);
- b(boardX - 0.4, 0.49, boardZ, 0.05, 0.98, 0.05, steel);
- b(boardX + 0.4, 0.49, boardZ, 0.05, 0.98, 0.05, steel);
- a.sign("HALA TUJU KAMPUS", boardX, 1.66, boardZ + 0.035, 1.05, 0.5, { background: "#242a44", color: "#eef1f6" });
- a.sign("\u2190", boardX, 1.18, boardZ + 0.035, 1.05, 0.36, { background: "#242a44", color: "#eef1f6" });
+ buildGateWayfinding(T, a, gx, gz, steel);
  for (const [x, z] of [[4.8, 24], [-12.5, 13.1], [17.1, 19.6]]) {
   const q = new T.Mesh(new T.CylinderGeometry(0.29, 0.29, 0.011, 18), drain); q.position.set(gx + x, 0.092, gz + z), q.receiveShadow = !0, scene.add(q);
  }

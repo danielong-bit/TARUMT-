@@ -1,5 +1,5 @@
 import { workshop } from "./teaching-courts/bay-kit.mjs";
-import { gardenCourt } from "./west-garden.mjs";
+import { gardenCourt, pavilionRise } from "./west-garden.mjs";
 import { campusProfile } from "./campus-height.mjs";
 const WEST_GRADE_ANCHOR = Object.freeze([-184.62, -6.46]), WEST_CUT = Object.freeze({
  id: "west-g-cut", x: -186.5, z: 17.25, w: 13, d: 13.5, depth: 1.31, gradeAnchor: WEST_GRADE_ANCHOR
@@ -19,7 +19,7 @@ function westSurfaces({ southOpen = hasWestGardenThreshold() } = {}) {
  add("head", X - W / 2, E - 0.15, 8.62, TOP, 0, 13), add("garden", N, RX - RW / 2, BASE, S, LOW, 9, 0, "gravel"), add("pavilion-bay", N, X - W / 2, TOP, BASE, LOW, 9, 0, "gravel"), add("ramp-foot", RX - RW / 2, E, RAMP_END, S, LOW, 9), add("ramp", RX - RW / 2, RX + RW / 2, TOP, RAMP_END, LOW * 0.5, 13, LOW / (RAMP_END - TOP));
  for (const [flight, origin, y0] of [["upper", TOP, 0], ["lower", END_MID, LOW * 0.5]])
   for (let j = 0; j < 7; j++) { const from = origin + j * RUN; add(flight + "-" + (j + 1), X - W / 2, X + W / 2, from, from + RUN, y0 - (j + 1) * STEP, 14, 0, "stairs"); }
- return add("mid", X - W / 2, X + W / 2, MID, END_MID, LOW * 0.5, 13), southOpen && add("sill", X - SOUTH_HALF, X + SOUTH_HALF, S - SILL_SPAN, S, LOW + SILL_RISE, 16), add("pavilion", -191.54, -187.4, 13.9, 18.04, LOW + 0.187, 15, 0, "tile"), out;
+ return add("mid", X - W / 2, X + W / 2, MID, END_MID, LOW * 0.5, 13), southOpen && add("sill", X - SOUTH_HALF, X + SOUTH_HALF, S - SILL_SPAN, S, LOW + SILL_RISE, 16), add("pavilion", -191.54, -187.4, 13.9, 18.04, LOW + pavilionRise, 15, 0, "tile"), out;
 }
 function railing(k, A, B, { height = 0.933, posts = !0, atGrade = !0, ink = rail, spacing = 0.184 } = {}) {
  const [x, y, z] = A, [xx, yy, zz] = B, len = Math.hypot(xx - x, zz - z), axis = Math.atan2(xx - x, zz - z), pt = (u, h) => [x + u * (xx - x), y + u * (yy - y) + h, z + u * (zz - z)];

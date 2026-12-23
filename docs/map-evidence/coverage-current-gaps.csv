@@ -1,0 +1,290 @@
+cell,id,feature,kind,testedSamples,withoutMatchingEvidence,percentWithEvidence,scope
+E09,6,Gate 1 west / TTSS lot,parking,1692,1386,18.1,sample misses; review locally before moving or adding anything
+G05,14,Library east / staff lot,parking,1008,1008,0.0,sample misses; review locally before moving or adding anything
+F04,5,Northern staff parking,parking,1358,962,29.2,sample misses; review locally before moving or adding anything
+H04,7,Pool / UA west lot,parking,1542,940,39.0,sample misses; review locally before moving or adding anything
+I03,7,Pool / UA west lot,parking,880,797,9.4,sample misses; review locally before moving or adding anything
+O03,75,Central Hostel,building,1150,733,36.3,sample misses; review locally before moving or adding anything
+J04,30,Main swimming pool,water,820,675,17.7,sample misses; review locally before moving or adding anything
+E10,6,Gate 1 west / TTSS lot,parking,717,669,6.7,sample misses; review locally before moving or adding anything
+E04,5,Northern staff parking,parking,987,617,37.5,sample misses; review locally before moving or adding anything
+I04,7,Pool / UA west lot,parking,2052,612,70.2,sample misses; review locally before moving or adding anything
+P03,75,Central Hostel,building,690,535,22.5,sample misses; review locally before moving or adding anything
+G06,106,Arena illustrated track and pitch,arena,1548,409,73.6,sample misses; review locally before moving or adding anything
+E07,71,Block C,building,1010,366,63.8,sample misses; review locally before moving or adding anything
+D09,6,Gate 1 west / TTSS lot,parking,424,356,16.0,sample misses; review locally before moving or adding anything
+H03,7,Pool / UA west lot,parking,380,333,12.4,sample misses; review locally before moving or adding anything
+E07,4,Block C / B lot,parking,400,288,28.0,sample misses; review locally before moving or adding anything
+J04,32,Heritage Kitchen / east clubhouse arm,building,332,268,19.3,sample misses; review locally before moving or adding anything
+D06,70,Block D,building,666,267,59.9,sample misses; review locally before moving or adding anything
+I05,8,UA south lot,parking,1800,245,86.4,sample misses; review locally before moving or adding anything
+D11,28,CITC and FM Cafe,building,1067,244,77.1,sample misses; review locally before moving or adding anything
+F12,1,"White road and path network (mixed, not road-type evidence)",circulation,286,240,16.1,sample misses; review locally before moving or adding anything
+F10,1,"White road and path network (mixed, not road-type evidence)",circulation,323,232,28.2,sample misses; review locally before moving or adding anything
+J06,68,DTAR / Block T,building,630,231,63.3,sample misses; review locally before moving or adding anything
+H05,106,Arena illustrated track and pitch,arena,228,227,0.4,sample misses; review locally before moving or adding anything
+S06,10,East outer lot,parking,875,226,74.2,sample misses; review locally before moving or adding anything
+H05,14,Library east / staff lot,parking,224,224,0.0,sample misses; review locally before moving or adding anything
+F06,63,Block L / Yum Yum,building,749,212,71.7,sample misses; review locally before moving or adding anything
+R04,10,East outer lot,parking,759,208,72.6,sample misses; review locally before moving or adding anything
+K06,39,Block V,building,434,208,52.1,sample misses; review locally before moving or adding anything
+A05,1,"White road and path network (mixed, not road-type evidence)",circulation,239,207,13.4,sample misses; review locally before moving or adding anything
+N05,9,East inner-west lot,parking,983,207,78.9,sample misses; review locally before moving or adding anything
+D10,6,Gate 1 west / TTSS lot,parking,213,205,3.8,sample misses; review locally before moving or adding anything
+G09,1,"White road and path network (mixed, not road-type evidence)",circulation,380,202,46.8,sample misses; review locally before moving or adding anything
+H05,7,Pool / UA west lot,parking,198,198,0.0,sample misses; review locally before moving or adding anything
+R05,10,East outer lot,parking,587,198,66.3,sample misses; review locally before moving or adding anything
+G08,80,Gate 1 east basketball,court,323,198,38.7,sample misses; review locally before moving or adding anything
+N06,13,East inner-east lot,parking,911,190,79.1,sample misses; review locally before moving or adding anything
+C09,67,TTSS / west tower,building,708,184,74.0,sample misses; review locally before moving or adding anything
+G04,14,Library east / staff lot,parking,180,180,0.0,sample misses; review locally before moving or adding anything
+H08,106,Arena illustrated track and pitch,arena,1378,170,87.7,sample misses; review locally before moving or adding anything
+H08,1,"White road and path network (mixed, not road-type evidence)",circulation,527,161,69.4,sample misses; review locally before moving or adding anything
+G03,40,DK C and DK D,building,710,152,78.6,sample misses; review locally before moving or adding anything
+G12,1,"White road and path network (mixed, not road-type evidence)",circulation,152,152,0.0,sample misses; review locally before moving or adding anything
+S03,1,"White road and path network (mixed, not road-type evidence)",circulation,152,151,0.7,sample misses; review locally before moving or adding anything
+J03,29,Sports Complex UA,building,1400,150,89.3,sample misses; review locally before moving or adding anything
+H05,8,UA south lot,parking,896,146,83.7,sample misses; review locally before moving or adding anything
+D05,70,Block D,building,449,145,67.7,sample misses; review locally before moving or adding anything
+E11,28,CITC and FM Cafe,building,278,145,47.8,sample misses; review locally before moving or adding anything
+N06,9,East inner-west lot,parking,596,141,76.3,sample misses; review locally before moving or adding anything
+S04,10,East outer lot,parking,421,140,66.7,sample misses; review locally before moving or adding anything
+N05,13,East inner-east lot,parking,316,132,58.2,sample misses; review locally before moving or adding anything
+I06,68,DTAR / Block T,building,1562,130,91.7,sample misses; review locally before moving or adding anything
+F07,1,"White road and path network (mixed, not road-type evidence)",circulation,296,129,56.4,sample misses; review locally before moving or adding anything
+I07,106,Arena illustrated track and pitch,arena,442,129,70.8,sample misses; review locally before moving or adding anything
+E06,71,Block C,building,360,126,65.0,sample misses; review locally before moving or adding anything
+L08,26,DK ABA / ABB,building,648,126,80.6,sample misses; review locally before moving or adding anything
+B07,57,Block G / Red Bricks,building,742,124,83.3,sample misses; review locally before moving or adding anything
+J05,8,UA south lot,parking,936,123,86.9,sample misses; review locally before moving or adding anything
+S05,10,East outer lot,parking,577,123,78.7,sample misses; review locally before moving or adding anything
+J06,39,Block V,building,537,123,77.1,sample misses; review locally before moving or adding anything
+E08,4,Block C / B lot,parking,360,120,66.7,sample misses; review locally before moving or adding anything
+G08,106,Arena illustrated track and pitch,arena,546,119,78.2,sample misses; review locally before moving or adding anything
+E06,17,D east pocket,parking,117,117,0.0,sample misses; review locally before moving or adding anything
+E06,70,Block D,building,186,106,43.0,sample misses; review locally before moving or adding anything
+A06,1,"White road and path network (mixed, not road-type evidence)",circulation,284,99,65.1,sample misses; review locally before moving or adding anything
+D08,58,Block A / KKB,building,585,99,83.1,sample misses; review locally before moving or adding anything
+E05,46,DK A,building,224,98,56.2,sample misses; review locally before moving or adding anything
+I08,106,Arena illustrated track and pitch,arena,146,98,32.9,sample misses; review locally before moving or adding anything
+K08,11,Southeast motorcycle lot,parking,1036,96,90.7,sample misses; review locally before moving or adding anything
+G05,106,Arena illustrated track and pitch,arena,95,95,0.0,sample misses; review locally before moving or adding anything
+C08,74,Block H / CPUS,building,924,95,89.7,sample misses; review locally before moving or adding anything
+F06,55,Block M,building,408,94,77.0,sample misses; review locally before moving or adding anything
+F09,1,"White road and path network (mixed, not road-type evidence)",circulation,123,93,24.4,sample misses; review locally before moving or adding anything
+N03,75,Central Hostel,building,92,92,0.0,sample misses; review locally before moving or adding anything
+F09,79,West 3x3,court,285,90,68.4,sample misses; review locally before moving or adding anything
+D04,62,Block P,building,888,86,90.3,sample misses; review locally before moving or adding anything
+C08,2,Dotted mapped link network (not surveyed walkway widths),link,86,86,0.0,sample misses; review locally before moving or adding anything
+E08,58,Block A / KKB,building,285,86,69.8,sample misses; review locally before moving or adding anything
+M07,25,DK ABC / ABD,building,410,83,79.8,sample misses; review locally before moving or adding anything
+J05,39,Block V,building,81,81,0.0,sample misses; review locally before moving or adding anything
+E07,16,C east pocket,parking,81,81,0.0,sample misses; review locally before moving or adding anything
+F07,16,C east pocket,parking,81,81,0.0,sample misses; review locally before moving or adding anything
+M07,27,DK ABE / ABF,building,487,80,83.6,sample misses; review locally before moving or adding anything
+G09,80,Gate 1 east basketball,court,190,80,57.9,sample misses; review locally before moving or adding anything
+K04,34,Fern House / Z main and return,building,385,77,80.0,sample misses; review locally before moving or adding anything
+K05,37,DK E,building,440,75,83.0,sample misses; review locally before moving or adding anything
+J04,29,Sports Complex UA,building,280,74,73.6,sample misses; review locally before moving or adding anything
+D09,67,TTSS / west tower,building,132,73,44.7,sample misses; review locally before moving or adding anything
+K04,35,Block Y,building,482,70,85.5,sample misses; review locally before moving or adding anything
+D03,62,Block P,building,168,69,58.9,sample misses; review locally before moving or adding anything
+E06,46,DK A,building,424,67,84.2,sample misses; review locally before moving or adding anything
+I04,31,Learner pool,water,96,66,31.2,sample misses; review locally before moving or adding anything
+K05,39,Block V,building,66,66,0.0,sample misses; review locally before moving or adding anything
+E05,15,D / PA staff lot,parking,450,65,85.6,sample misses; review locally before moving or adding anything
+G13,1,"White road and path network (mixed, not road-type evidence)",circulation,64,64,0.0,sample misses; review locally before moving or adding anything
+F11,1,"White road and path network (mixed, not road-type evidence)",circulation,125,63,49.6,sample misses; review locally before moving or adding anything
+M08,73,VTAR Institute,building,350,62,82.3,sample misses; review locally before moving or adding anything
+D10,1,"White road and path network (mixed, not road-type evidence)",circulation,357,62,82.6,sample misses; review locally before moving or adding anything
+K05,36,Block X,building,357,61,82.9,sample misses; review locally before moving or adding anything
+K03,34,Fern House / Z main and return,building,126,60,52.4,sample misses; review locally before moving or adding anything
+C04,69,PA,building,869,60,93.1,sample misses; review locally before moving or adding anything
+G04,5,Northern staff parking,parking,168,57,66.1,sample misses; review locally before moving or adding anything
+E07,2,Dotted mapped link network (not surveyed walkway widths),link,105,57,45.7,sample misses; review locally before moving or adding anything
+F09,76,West full basketball,court,475,57,88.0,sample misses; review locally before moving or adding anything
+L09,72,CECE / Taska and Tadika,building,888,57,93.6,sample misses; review locally before moving or adding anything
+E05,70,Block D,building,161,56,65.2,sample misses; review locally before moving or adding anything
+C07,74,Block H / CPUS,building,84,56,33.3,sample misses; review locally before moving or adding anything
+F03,60,Block R,building,605,55,90.9,sample misses; review locally before moving or adding anything
+G04,44,DK Z,building,270,55,79.6,sample misses; review locally before moving or adding anything
+I03,29,Sports Complex UA,building,168,54,67.9,sample misses; review locally before moving or adding anything
+G07,1,"White road and path network (mixed, not road-type evidence)",circulation,316,53,83.2,sample misses; review locally before moving or adding anything
+L08,11,Southeast motorcycle lot,parking,241,53,78.0,sample misses; review locally before moving or adding anything
+J05,32,Heritage Kitchen / east clubhouse arm,building,242,51,78.9,sample misses; review locally before moving or adding anything
+D08,1,"White road and path network (mixed, not road-type evidence)",circulation,412,51,87.6,sample misses; review locally before moving or adding anything
+I08,1,"White road and path network (mixed, not road-type evidence)",circulation,629,51,91.9,sample misses; review locally before moving or adding anything
+C11,1,"White road and path network (mixed, not road-type evidence)",circulation,314,51,83.8,sample misses; review locally before moving or adding anything
+B06,1,"White road and path network (mixed, not road-type evidence)",circulation,397,49,87.7,sample misses; review locally before moving or adding anything
+J08,1,"White road and path network (mixed, not road-type evidence)",circulation,738,49,93.4,sample misses; review locally before moving or adding anything
+B06,57,Block G / Red Bricks,building,448,47,89.5,sample misses; review locally before moving or adding anything
+F09,78,South volleyball,court,513,47,90.8,sample misses; review locally before moving or adding anything
+H06,106,Arena illustrated track and pitch,arena,2222,46,97.9,sample misses; review locally before moving or adding anything
+F07,2,Dotted mapped link network (not surveyed walkway widths),link,48,46,4.2,sample misses; review locally before moving or adding anything
+L11,1,"White road and path network (mixed, not road-type evidence)",circulation,122,45,63.1,sample misses; review locally before moving or adding anything
+N04,9,East inner-west lot,parking,55,44,20.0,sample misses; review locally before moving or adding anything
+M05,9,East inner-west lot,parking,160,44,72.5,sample misses; review locally before moving or adding anything
+I05,7,Pool / UA west lot,parking,42,42,0.0,sample misses; review locally before moving or adding anything
+F06,1,"White road and path network (mixed, not road-type evidence)",circulation,205,42,79.5,sample misses; review locally before moving or adding anything
+D08,2,Dotted mapped link network (not surveyed walkway widths),link,52,41,21.2,sample misses; review locally before moving or adding anything
+H04,14,Library east / staff lot,parking,40,40,0.0,sample misses; review locally before moving or adding anything
+K09,72,CECE / Taska and Tadika,building,310,40,87.1,sample misses; review locally before moving or adding anything
+B05,45,DK B,building,109,39,64.2,sample misses; review locally before moving or adding anything
+Q06,18,SA,building,200,38,81.0,sample misses; review locally before moving or adding anything
+C07,57,Block G / Red Bricks,building,104,38,63.5,sample misses; review locally before moving or adding anything
+N03,96,Hostel wing 1,building,308,37,88.0,sample misses; review locally before moving or adding anything
+A06,56,Block K,building,90,36,60.0,sample misses; review locally before moving or adding anything
+R07,10,East outer lot,parking,54,36,33.3,sample misses; review locally before moving or adding anything
+E03,61,Block Q,building,730,35,95.2,sample misses; review locally before moving or adding anything
+D05,15,D / PA staff lot,parking,630,34,94.6,sample misses; review locally before moving or adding anything
+G07,106,Arena illustrated track and pitch,arena,1352,34,97.5,sample misses; review locally before moving or adding anything
+M06,27,DK ABE / ABF,building,139,32,77.0,sample misses; review locally before moving or adding anything
+B08,1,"White road and path network (mixed, not road-type evidence)",circulation,313,32,89.8,sample misses; review locally before moving or adding anything
+D09,1,"White road and path network (mixed, not road-type evidence)",circulation,840,32,96.2,sample misses; review locally before moving or adding anything
+G04,43,DK W,building,256,31,87.9,sample misses; review locally before moving or adding anything
+L08,25,DK ABC / ABD,building,65,31,52.3,sample misses; review locally before moving or adding anything
+E10,1,"White road and path network (mixed, not road-type evidence)",circulation,669,31,95.4,sample misses; review locally before moving or adding anything
+K04,1,"White road and path network (mixed, not road-type evidence)",circulation,104,30,71.2,sample misses; review locally before moving or adding anything
+G05,2,Dotted mapped link network (not surveyed walkway widths),link,43,30,30.2,sample misses; review locally before moving or adding anything
+E11,1,"White road and path network (mixed, not road-type evidence)",circulation,558,30,94.6,sample misses; review locally before moving or adding anything
+R06,24,SG,building,318,29,90.9,sample misses; review locally before moving or adding anything
+K04,36,Block X,building,170,28,83.5,sample misses; review locally before moving or adding anything
+F08,77,North volleyball,court,456,28,93.9,sample misses; review locally before moving or adding anything
+I04,65,Block S,building,96,27,71.9,sample misses; review locally before moving or adding anything
+N07,13,East inner-east lot,parking,140,27,80.7,sample misses; review locally before moving or adding anything
+C06,57,Block G / Red Bricks,building,72,24,66.7,sample misses; review locally before moving or adding anything
+G06,55,Block M,building,40,24,40.0,sample misses; review locally before moving or adding anything
+F07,71,Block C,building,42,24,42.9,sample misses; review locally before moving or adding anything
+B07,1,"White road and path network (mixed, not road-type evidence)",circulation,299,23,92.3,sample misses; review locally before moving or adding anything
+G04,2,Dotted mapped link network (not surveyed walkway widths),link,107,22,79.4,sample misses; review locally before moving or adding anything
+F08,1,"White road and path network (mixed, not road-type evidence)",circulation,507,22,95.7,sample misses; review locally before moving or adding anything
+F08,76,West full basketball,court,38,22,42.1,sample misses; review locally before moving or adding anything
+F08,4,Block C / B lot,parking,27,21,22.2,sample misses; review locally before moving or adding anything
+F03,61,Block Q,building,150,20,86.7,sample misses; review locally before moving or adding anything
+G04,41,DK Y,building,135,20,85.2,sample misses; review locally before moving or adding anything
+F05,55,Block M,building,438,20,95.4,sample misses; review locally before moving or adding anything
+G05,55,Block M,building,40,20,50.0,sample misses; review locally before moving or adding anything
+I05,33,Club House west arm,building,80,20,75.0,sample misses; review locally before moving or adding anything
+F07,4,Block C / B lot,parking,30,20,33.3,sample misses; review locally before moving or adding anything
+C06,50,DK 1,building,121,19,84.3,sample misses; review locally before moving or adding anything
+N08,73,VTAR Institute,building,198,19,90.4,sample misses; review locally before moving or adding anything
+H04,41,DK Y,building,132,18,86.4,sample misses; review locally before moving or adding anything
+J04,31,Learner pool,water,48,18,62.5,sample misses; review locally before moving or adding anything
+D04,1,"White road and path network (mixed, not road-type evidence)",circulation,755,17,97.7,sample misses; review locally before moving or adding anything
+C05,45,DK B,building,143,17,88.1,sample misses; review locally before moving or adding anything
+M09,73,VTAR Institute,building,135,17,87.4,sample misses; review locally before moving or adding anything
+S03,10,East outer lot,parking,195,16,91.8,sample misses; review locally before moving or adding anything
+C05,1,"White road and path network (mixed, not road-type evidence)",circulation,62,16,74.2,sample misses; review locally before moving or adding anything
+Q05,21,SD,building,648,16,97.5,sample misses; review locally before moving or adding anything
+C06,2,Dotted mapped link network (not surveyed walkway widths),link,129,16,87.6,sample misses; review locally before moving or adding anything
+E06,2,Dotted mapped link network (not surveyed walkway widths),link,24,16,33.3,sample misses; review locally before moving or adding anything
+F06,46,DK A,building,16,16,0.0,sample misses; review locally before moving or adding anything
+F07,63,Block L / Yum Yum,building,819,16,98.0,sample misses; review locally before moving or adding anything
+N09,73,VTAR Institute,building,16,16,0.0,sample misses; review locally before moving or adding anything
+L03,1,"White road and path network (mixed, not road-type evidence)",circulation,356,15,95.8,sample misses; review locally before moving or adding anything
+D06,2,Dotted mapped link network (not surveyed walkway widths),link,113,15,86.7,sample misses; review locally before moving or adding anything
+M06,9,East inner-west lot,parking,376,15,96.0,sample misses; review locally before moving or adding anything
+L07,25,DK ABC / ABD,building,36,15,58.3,sample misses; review locally before moving or adding anything
+E08,1,"White road and path network (mixed, not road-type evidence)",circulation,291,15,94.8,sample misses; review locally before moving or adding anything
+R08,1,"White road and path network (mixed, not road-type evidence)",circulation,141,15,89.4,sample misses; review locally before moving or adding anything
+L03,34,Fern House / Z main and return,building,49,14,71.4,sample misses; review locally before moving or adding anything
+B04,12,Northwest / Block K lot,parking,1127,13,98.8,sample misses; review locally before moving or adding anything
+E04,59,Block N,building,351,13,96.3,sample misses; review locally before moving or adding anything
+E05,59,Block N,building,351,13,96.3,sample misses; review locally before moving or adding anything
+F05,2,Dotted mapped link network (not surveyed walkway widths),link,134,13,90.3,sample misses; review locally before moving or adding anything
+R06,10,East outer lot,parking,13,13,0.0,sample misses; review locally before moving or adding anything
+P06,18,SA,building,107,12,88.8,sample misses; review locally before moving or adding anything
+C11,28,CITC and FM Cafe,building,51,12,76.5,sample misses; review locally before moving or adding anything
+H03,40,DK C and DK D,building,150,11,92.7,sample misses; review locally before moving or adding anything
+R05,21,SD,building,252,11,95.6,sample misses; review locally before moving or adding anything
+C06,52,DK 3,building,71,11,84.5,sample misses; review locally before moving or adding anything
+K07,3,Central green tract,reserve,2500,11,99.6,sample misses; review locally before moving or adding anything
+D11,1,"White road and path network (mixed, not road-type evidence)",circulation,216,11,94.9,sample misses; review locally before moving or adding anything
+G03,60,Block R,building,100,10,90.0,sample misses; review locally before moving or adding anything
+P03,100,Hostel wing 5,building,252,10,96.0,sample misses; review locally before moving or adding anything
+C05,48,DK 6,building,131,10,92.4,sample misses; review locally before moving or adding anything
+I05,65,Block S,building,240,10,95.8,sample misses; review locally before moving or adding anything
+L05,3,Central green tract,reserve,2500,10,99.6,sample misses; review locally before moving or adding anything
+E09,1,"White road and path network (mixed, not road-type evidence)",circulation,396,10,97.5,sample misses; review locally before moving or adding anything
+E10,28,CITC and FM Cafe,building,460,10,97.8,sample misses; review locally before moving or adding anything
+L03,3,Central green tract,reserve,1795,9,99.5,sample misses; review locally before moving or adding anything
+N03,98,Hostel wing 3,building,252,9,96.4,sample misses; review locally before moving or adding anything
+E04,61,Block Q,building,414,9,97.8,sample misses; review locally before moving or adding anything
+F04,60,Block R,building,333,9,97.3,sample misses; review locally before moving or adding anything
+J04,33,Club House west arm,building,108,9,91.7,sample misses; review locally before moving or adding anything
+L04,3,Central green tract,reserve,2405,9,99.6,sample misses; review locally before moving or adding anything
+C05,53,DK 5,building,130,9,93.1,sample misses; review locally before moving or adding anything
+J05,33,Club House west arm,building,270,9,96.7,sample misses; review locally before moving or adding anything
+K05,3,Central green tract,reserve,1400,9,99.4,sample misses; review locally before moving or adding anything
+D06,52,DK 3,building,59,9,84.7,sample misses; review locally before moving or adding anything
+F06,71,Block C,building,27,9,66.7,sample misses; review locally before moving or adding anything
+R06,23,SF,building,400,9,97.8,sample misses; review locally before moving or adding anything
+K08,3,Central green tract,reserve,1173,9,99.2,sample misses; review locally before moving or adding anything
+M08,25,DK ABC / ABD,building,134,9,93.3,sample misses; review locally before moving or adding anything
+M03,3,Central green tract,reserve,1255,8,99.4,sample misses; review locally before moving or adding anything
+G04,42,DK X,building,128,8,93.8,sample misses; review locally before moving or adding anything
+I04,33,Club House west arm,building,32,8,75.0,sample misses; review locally before moving or adding anything
+F05,46,DK A,building,8,8,0.0,sample misses; review locally before moving or adding anything
+J05,37,DK E,building,28,8,71.4,sample misses; review locally before moving or adding anything
+Q06,22,SE,building,287,8,97.2,sample misses; review locally before moving or adding anything
+Q06,24,SG,building,30,8,73.3,sample misses; review locally before moving or adding anything
+G08,1,"White road and path network (mixed, not road-type evidence)",circulation,369,8,97.8,sample misses; review locally before moving or adding anything
+O03,99,Hostel wing 4,building,216,7,96.8,sample misses; review locally before moving or adding anything
+Q03,101,Hostel wing 6,building,216,7,96.8,sample misses; review locally before moving or adding anything
+F04,2,Dotted mapped link network (not surveyed walkway widths),link,15,7,53.3,sample misses; review locally before moving or adding anything
+H04,42,DK X,building,126,7,94.4,sample misses; review locally before moving or adding anything
+M04,3,Central green tract,reserve,2237,7,99.7,sample misses; review locally before moving or adding anything
+D03,1,"White road and path network (mixed, not road-type evidence)",circulation,80,6,92.5,sample misses; review locally before moving or adding anything
+M04,9,East inner-west lot,parking,12,6,50.0,sample misses; review locally before moving or adding anything
+B05,12,Northwest / Block K lot,parking,633,6,99.1,sample misses; review locally before moving or adding anything
+C06,51,DK 4,building,66,6,90.9,sample misses; review locally before moving or adding anything
+F06,2,Dotted mapped link network (not surveyed walkway widths),link,39,6,84.6,sample misses; review locally before moving or adding anything
+K06,3,Central green tract,reserve,1906,6,99.7,sample misses; review locally before moving or adding anything
+N06,27,DK ABE / ABF,building,7,6,14.3,sample misses; review locally before moving or adding anything
+I07,82,Centre pickleball,court,175,6,96.6,sample misses; review locally before moving or adding anything
+I07,83,South pickleball,court,191,6,96.9,sample misses; review locally before moving or adding anything
+Q07,24,SG,building,224,6,97.3,sample misses; review locally before moving or adding anything
+E08,2,Dotted mapped link network (not surveyed walkway widths),link,33,6,81.8,sample misses; review locally before moving or adding anything
+D04,69,PA,building,176,5,97.2,sample misses; review locally before moving or adding anything
+S04,1,"White road and path network (mixed, not road-type evidence)",circulation,121,5,95.9,sample misses; review locally before moving or adding anything
+C05,49,DK 7,building,71,5,93.0,sample misses; review locally before moving or adding anything
+C05,54,DK 8,building,71,5,93.0,sample misses; review locally before moving or adding anything
+D05,49,DK 7,building,60,5,91.7,sample misses; review locally before moving or adding anything
+M05,3,Central green tract,reserve,2246,5,99.8,sample misses; review locally before moving or adding anything
+D06,51,DK 4,building,55,5,90.9,sample misses; review locally before moving or adding anything
+I06,1,"White road and path network (mixed, not road-type evidence)",circulation,250,5,98.0,sample misses; review locally before moving or adding anything
+L06,3,Central green tract,reserve,2500,5,99.8,sample misses; review locally before moving or adding anything
+I07,81,North pickleball,court,188,5,97.3,sample misses; review locally before moving or adding anything
+J07,1,"White road and path network (mixed, not road-type evidence)",circulation,325,5,98.5,sample misses; review locally before moving or adding anything
+Q07,18,SA,building,282,5,98.2,sample misses; review locally before moving or adding anything
+H04,2,Dotted mapped link network (not surveyed walkway widths),link,12,4,66.7,sample misses; review locally before moving or adding anything
+A05,12,Northwest / Block K lot,parking,327,4,98.8,sample misses; review locally before moving or adding anything
+A05,56,Block K,building,10,4,60.0,sample misses; review locally before moving or adding anything
+D05,54,DK 8,building,59,4,93.2,sample misses; review locally before moving or adding anything
+P06,19,SB,building,828,4,99.5,sample misses; review locally before moving or adding anything
+L07,3,Central green tract,reserve,2451,4,99.8,sample misses; review locally before moving or adding anything
+R07,24,SG,building,228,4,98.2,sample misses; review locally before moving or adding anything
+O05,1,"White road and path network (mixed, not road-type evidence)",circulation,375,3,99.2,sample misses; review locally before moving or adding anything
+Q05,22,SE,building,55,3,94.5,sample misses; review locally before moving or adding anything
+R05,22,SE,building,190,3,98.4,sample misses; review locally before moving or adding anything
+R07,1,"White road and path network (mixed, not road-type evidence)",circulation,414,3,99.3,sample misses; review locally before moving or adding anything
+S07,10,East outer lot,parking,133,3,97.7,sample misses; review locally before moving or adding anything
+N03,99,Hostel wing 4,building,36,2,94.4,sample misses; review locally before moving or adding anything
+P03,101,Hostel wing 6,building,36,2,94.4,sample misses; review locally before moving or adding anything
+B05,1,"White road and path network (mixed, not road-type evidence)",circulation,220,2,99.1,sample misses; review locally before moving or adding anything
+M06,3,Central green tract,reserve,1832,2,99.9,sample misses; review locally before moving or adding anything
+M07,3,Central green tract,reserve,617,2,99.7,sample misses; review locally before moving or adding anything
+D08,74,Block H / CPUS,building,42,2,95.2,sample misses; review locally before moving or adding anything
+J08,3,Central green tract,reserve,738,2,99.7,sample misses; review locally before moving or adding anything
+J08,11,Southeast motorcycle lot,parking,17,2,88.2,sample misses; review locally before moving or adding anything
+F09,77,North volleyball,court,38,2,94.7,sample misses; review locally before moving or adding anything
+B03,12,Northwest / Block K lot,parking,1,1,0.0,sample misses; review locally before moving or adding anything
+H03,2,Dotted mapped link network (not surveyed walkway widths),link,88,1,98.9,sample misses; review locally before moving or adding anything
+K03,1,"White road and path network (mixed, not road-type evidence)",circulation,721,1,99.9,sample misses; review locally before moving or adding anything
+N03,2,Dotted mapped link network (not surveyed walkway widths),link,2,1,50.0,sample misses; review locally before moving or adding anything
+C05,2,Dotted mapped link network (not surveyed walkway widths),link,56,1,98.2,sample misses; review locally before moving or adding anything
+B06,45,DK B,building,6,1,83.3,sample misses; review locally before moving or adding anything
+O06,1,"White road and path network (mixed, not road-type evidence)",circulation,316,1,99.7,sample misses; review locally before moving or adding anything
+N07,27,DK ABE / ABF,building,1,1,0.0,sample misses; review locally before moving or adding anything
+L08,3,Central green tract,reserve,474,1,99.8,sample misses; review locally before moving or adding anything
+C12,1,"White road and path network (mixed, not road-type evidence)",circulation,163,1,99.4,sample misses; review locally before moving or adding anything

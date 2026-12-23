@@ -70,7 +70,8 @@ test("one constrained unambiguous cut, one origin, identical lite and full movem
 }), test("a player can step onto the tiled pavilion, cross it and get back without jumping", () => {
  const path = [[-184.62, 18.7], [-186.53, 18.7], [-186.53, 15.963], [-189.47, 15.963], [-189.47, 18.7], [-184.62, 18.7]]; for (const f of [full, lite]) {
   const log = walk(f, path, "west-g-garden");
-  assert.ok(log.some((p) => p.supportId === "west-g-pavilion")), near(Math.max(...log.map((p) => p.y)), f.datum - 1.22 + 0.187), near(log.at(-1).y, f.datum - 1.22);
+  assert.ok(log.every((p,i)=>i===0||Math.abs(p.y-log[i-1].y)<=0.18),"pavilion threshold exceeds 18 cm");
+  assert.ok(log.some((p) => p.supportId === "west-g-pavilion")), near(Math.max(...log.map((p) => p.y)), f.datum - 1.22 + 0.17), near(log.at(-1).y, f.datum - 1.22);
  }
 }), test("wall and stair rails reject shortcuts over a drop without trapping the intended route", () => {
  for (const f of [full, lite]) {

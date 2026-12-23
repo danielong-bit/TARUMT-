@@ -1,0 +1,29 @@
+✔ parked compact body follows longitudinal and transverse grade at any heading (39.206894ms)
+✔ actual emitted static tread against parking/driving surface, lite=true (5541.715407ms)
+✔ actual rolling shuttle tread vs rendered road for full circuit, lite=true (3084.326211ms)
+✔ actual emitted static tread against parking/driving surface, lite=false (3026.398457ms)
+✔ actual rolling shuttle tread vs rendered road for full circuit, lite=false (3134.834329ms)
+✔ Gate 1/Arena display cars meet pavement without crossing the real kerb; lite=true (7594.066596ms)
+ℹ wheel gaps 0.00203, -0.00300, 0.00300, -0.00300
+ℹ wheel gaps 0.01551, 0.00257, -0.00100, 0.01709
+✔ Gate 1/Arena display cars meet pavement without crossing the real kerb; lite=false (5018.567975ms)
+ℹ wheel gaps 0.00203, -0.00300, 0.00300, -0.00300
+ℹ wheel gaps 0.01551, 0.00257, -0.00100, 0.01709
+✔ tiled footpath registers actual cap triangles, not fascia, vehicles, lines or shelter (90.723729ms)
+✔ parking apron registers actual cap triangles, not fascia, vehicles, lines or shelter (48.999239ms)
+✔ raised refuge registers actual cap triangles, not fascia, vehicles, lines or shelter (18.598214ms)
+✔ physical upper kerb wins only inside fitted Gate 2 apron, never over a cut or a higher floor (0.949335ms)
+✔ CITC narrow yellow shoulder marks follow the sampled walking skin, never the old nominal marking datum (256.321975ms)
+✔ closed shuttle circuit: sampled body stays on driveable asphalt and clear of parked vehicles (268.017913ms)
+✔ shuttle arrives alongside the bay, holds while boarding, then drives a complete circuit (92.394714ms)
+✔ player ahead is yielded to; moving away releases the brake; no present-era bus in 2126 (45.620309ms)
+✔ rolling tyres use four independent contacts on sloped road grade, wheel rotation follows distance (20.436128ms)
+✔ registered parked vehicles leave footways, known route centerlines and solids clear; moving coach clears full circuit (5187.566688ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15395.031145

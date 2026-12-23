@@ -1,0 +1,42 @@
+{
+  "full": {
+    "parked": 118,
+    "wheels": 448,
+    "outside20mm": 0,
+    "maxAbsMetres": 0.01709,
+    "shuttlePoses": 403,
+    "shuttleWheelContacts": 1612,
+    "outside2mmShuttle": 0,
+    "maxAbsShuttleMetres": 0
+  },
+  "lite": {
+    "parked": 118,
+    "wheels": 448,
+    "outside20mm": 0,
+    "maxAbsMetres": 0.01876,
+    "shuttlePoses": 403,
+    "shuttleWheelContacts": 1612,
+    "outside2mmShuttle": 0,
+    "maxAbsShuttleMetres": 0
+  },
+  "clearance": {
+    "vehicles": 118,
+    "routes": 108,
+    "threshold": 0.31,
+    "failing": 0,
+    "nearest": {
+      "id": "Arena-display-2",
+      "nearest": "gate-arena-hall",
+      "gap": 1.012,
+      "hits": []
+    }
+  },
+  "parcelCounts": {
+    "bays": 191,
+    "cars": 39,
+    "motorcycles": 4,
+    "curbs": 63,
+    "lamps": 14,
+    "plants": 104
+  }
+}

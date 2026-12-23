@@ -1,0 +1,861 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tar-umt@1.0.0 test
+> node --test test/*.test.mjs
+
+✔ Arena apron desktop: closed inlays, grade fit and exact inner slab (1163.355698ms)
+ℹ 6669 triangles; 186732 probes; maximum interpolation error 0.01489 units
+✔ Arena apron lite: closed inlays, grade fit and exact inner slab (552.583982ms)
+ℹ 4677 triangles; 130956 probes; maximum interpolation error 0.01787 units
+✔ Arena apron: graded entrance, column bases and the roof datum remain independent (2879.513487ms)
+✔ Arena apron: the east bank clears the underside of the first overhang (1313.010666ms)
+ℹ 25529 open samples, 43495 candidate triangles, 0 body intersections
+✔ Arena apron: production grade is added once to all column shoes and the nine entrance stops (942.626886ms)
+ℹ 146 centre attempts denied; 528 cardinal replays; grade range 0.000 to 4.732
+✔ Arena east: acrylic, curb, lines, perimeter and sign all use the same physical grade (406.790019ms)
+ℹ 19602 hardcourt contact points
+✔ Arena east: local blend only, leaving the original hills beyond the court approaches (692.737316ms)
+ℹ largest local grade 0.72756 at 73.51000000000047,-0.2200000000000019
+✔ Arena east: approaches connect continuously to the footpath, road and central aisle (84.230232ms)
+ℹ 4576 two-way approach steps using the real support field
+✔ Arena court descent has closed sides below the walk, not a crossbar; lite=true (5739.963088ms)
+✔ Arena court descent has closed sides below the walk, not a crossbar; lite=false (2795.767947ms)
+✔ guide model and paint use the same court rectangles, not the shelter/slab (7.557504ms)
+✔ Arena east: fitted sheltered futsal, two striped goals, clear midfield and approaches, lite=false (573.488474ms)
+ℹ 3209 positions, 1718 finite triangles, 5 static drawables
+✔ Arena east: fitted sheltered futsal, two striped goals, clear midfield and approaches, lite=true (205.345341ms)
+ℹ 3209 positions, 1526 finite triangles, 5 static drawables
+✔ starts at existing raised roof and cannot walk through the net below the flight ceiling (4.899244ms)
+✔ whole route is controlled and descent away from the apron stops at cruise floor (21.648994ms)
+✔ bounded swept movement cannot pass a finite blocked cell, and pause drops all velocity (8.405705ms)
+✔ a brief early Q buffers only inside a valid touchdown column, never through a denied landing (5.112743ms)
+✔ Arena: tower and podium reuse identical clay pixels with independent texture transforms (6181.46523ms)
+✔ Arena portico ends before the KL162 walk, not on Jalan Malinja; lite=true (6736.19017ms)
+✔ Arena portico ends before the KL162 walk, not on Jalan Malinja; lite=false (4750.49269ms)
+✔ Arena photo-based street: both sidewalk strips and road lanes clear in Full and Lite (4962.185717ms)
+✔ Arena sign frontage covers the photographed stalls without spilling onto the sidewalk (4096.713687ms)
+✔ Arena 41968: exposed feet above gravel, 2126 regrowth and a clear return past the sign (2647.726572ms)
+✔ Arena rooftop architecture has height-limited collision and an open bend (18.856312ms)
+✔ Street-facing signs and glass awning are generated, with no street-level seat batches (16.588449ms)
+✔ Arena exterior keeps the same fixtures, with Present canopy warmth and subdued plinth (5.214038ms)
+✔ Arena inner lane: solid graded kerb, dropped pedestrian mouth; lite=true (4839.113222ms)
+✔ Arena inner lane: solid graded kerb, dropped pedestrian mouth; lite=false (4863.264038ms)
+✔ Arena straight kerb alternates only on the fence side, lite=true (1942.341992ms)
+✔ Arena straight kerb alternates only on the fence side, lite=false (2740.256248ms)
+✔ Arena inner service reach is straight and stays separate from KL162 (133.134973ms)
+✔ photo-backed Arena lane paint stops before the portico and stays on the inner road (998.124051ms)
+✔ Arena shoulder: no exposed ground between the KL162 walk and the public lane (502.554956ms)
+✔ Skyfield opening frames the actual timer pavilion and stand on opposite thirds, with red lanes in front (59.573008ms)
+✔ reverse reveal keeps a recognizable Arena subject in frame continuously until the gate handoff (73.259674ms)
+✔ Gate 1 canopy is in frame before descent and booth remains in frame at touchdown (0.366969ms)
+✔ whole tour follows the proven high corridor and stays over a known support when low (98.248915ms)
+✔ reduced motion removes banking and preserves the route; bounded endpoints never overshoot (0.526134ms)
+✔ Arrival identities stay distinct, map-derived and exterior-only (10.291706ms)
+✔ The ecological exclusion plates have not resized or changed elevation (7.488735ms)
+✔ Touch and full detail use identical blockers, signs and era-independent exterior thresholds (18.663817ms)
+✔ Public crossings, protected porches and FM terrace route are reversible on the real movement grid (205.67348ms)
+✔ Closed doors, café seats and porch columns have real collision instead of visual-only barriers (1.159217ms)
+✔ Every primitive has finite geometry and nonzero triangles, with a lower-cost mobile path (183.144546ms)
+✔ Leaf cutouts are locally synthesized and transparent between branches; opaque signage stays independent (26.546974ms)
+✔ No tight unconnected island appears around public planting, entry returns or café seating (583.546695ms)
+✔ Every body-height 3D prop is covered by a contact or lies beyond the walk limit (98.534456ms)
+✔ Bayu: asymmetric cut-out, open longitudinal street and a continuous stadium perimeter (7.133507ms)
+✔ Bayu desktop: straight paths and a slalom are walkable in both directions, counters are solid (77.717725ms)
+✔ Bayu desktop: real geometry clears the aisle, both axes and upper daylight slit in BOTH eras (688.217185ms)
+✔ Bayu desktop: two dim fixtures survive dusk while the fans and signs shut off (39.151625ms)
+✔ Bayu desktop: close-detail culling survives batching and restores; no collision or scene rewrite (400.540082ms)
+✔ Bayu touch: straight paths and a slalom are walkable in both directions, counters are solid (148.373734ms)
+✔ Bayu touch: real geometry clears the aisle, both axes and upper daylight slit in BOTH eras (206.50506ms)
+✔ Bayu touch: two dim fixtures survive dusk while the fans and signs shut off (4.045142ms)
+✔ Bayu touch: close-detail culling survives batching and restores; no collision or scene rewrite (49.580019ms)
+✔ Local grade eases the drop-off, retains both endpoint levels and respects site boundaries (231.007872ms)
+✔ Block A walking line preserves the ground beneath real brickwork and is reversible (1395.867976ms)
+✔ A–B and B–Rimba link by a shared west approach, with no jump to the building center (106.007814ms)
+✔ new pavement samples the terrain, adds no obstruction on the walking centerline (1561.894328ms)
+✔ Block B is a dated, exterior-only facade on the original diagram anchor (2.407346ms)
+✔ Every instance is finite, nondegenerate and inside the per-device mesh budget (13.871027ms)
+✔ Twin hipped roofs, canopy return, glazed doors and side bands resolve in real meshes (179.616048ms)
+✔ The public walks avoid the actual model from crouch to standing and remain reversible (235.852072ms)
+✔ All finishes are deterministic, local and suitable for the offline renderer (150.335647ms)
+✔ Block L west curb follows a continuous apron-to-road section without a dip at the zebra (198.056884ms)
+✔ frontage fitting does not regrade the west stairs, Arena or unrelated street segments (0.3143ms)
+✔ Block L · shoulders fit without moving the upper court or the two lower landings (4308.68756ms)
+ℹ Peak local gradients: {"service approach":0.341,"west flight":0.2483,"lawn flight":0.2572,"bus walk":0.3316}
+✔ Block L · both open flanks walk both ways, west walk merges gradually, turf sits below both flight rims (8741.425803ms)
+ℹ {"rimSamples":724,"minimumRimGap":0.12691414764396614,"walked":1906,"worstTurfGap":0.05859575634171865,"maxBus":0.17775527105387603}
+✔ Block L · desktop/full rendered canopy, floor and doorway headroom (15649.148ms)
+ℹ Arena cover: minimum rendered overhead 2.480; foot residual 0.00000; 2 supports
+ℹ C cover: minimum rendered overhead 2.431; foot residual 0.00000; 18 supports
+ℹ C descent north edge: minimum rendered overhead 2.431; foot residual 0.00000; 17 supports
+ℹ C descent south edge: minimum rendered overhead 2.431; foot residual 0.00000; 17 supports
+ℹ stall-to-foyer: minimum rendered overhead 3.023; foot residual 0.00000; 4 supports
+ℹ cross aisle: minimum rendered overhead 2.505; foot residual 0.00000; 6 supports
+ℹ main apron: minimum rendered overhead 3.023; foot residual 0.00000; 4 supports
+ℹ roadside sidewalk: minimum rendered overhead Infinity; foot residual 0.00000; 1 supports
+ℹ roadside step flight: minimum rendered overhead 2.858; foot residual 0.00000; 10 supports
+ℹ roadside ramp: minimum rendered overhead 2.480; foot residual 0.00000; 4 supports
+ℹ shops to cafeteria: minimum rendered overhead 3.190; foot residual 0.00000; 2 supports
+ℹ LED passage: minimum rendered overhead 2.435; foot residual 0.00000; 2 supports
+ℹ 12015 actual-mesh probes, including stair motion and crouch-to-standing safety margin
+✔ Block L · phone/lite rendered canopy, floor and doorway headroom (2799.565678ms)
+ℹ Arena cover: minimum rendered overhead 2.480; foot residual 0.00000; 2 supports
+ℹ C cover: minimum rendered overhead 2.431; foot residual 0.00000; 18 supports
+ℹ C descent north edge: minimum rendered overhead 2.431; foot residual 0.00000; 17 supports
+ℹ C descent south edge: minimum rendered overhead 2.431; foot residual 0.00000; 17 supports
+ℹ stall-to-foyer: minimum rendered overhead 3.023; foot residual 0.00000; 4 supports
+ℹ cross aisle: minimum rendered overhead 2.505; foot residual 0.00000; 6 supports
+ℹ main apron: minimum rendered overhead 3.023; foot residual 0.00000; 4 supports
+ℹ roadside sidewalk: minimum rendered overhead Infinity; foot residual 0.00000; 1 supports
+ℹ roadside step flight: minimum rendered overhead 2.858; foot residual 0.00000; 10 supports
+ℹ roadside ramp: minimum rendered overhead 2.480; foot residual 0.00000; 4 supports
+ℹ shops to cafeteria: minimum rendered overhead 3.190; foot residual 0.00000; 2 supports
+ℹ LED passage: minimum rendered overhead 2.435; foot residual 0.00000; 2 supports
+ℹ 12015 actual-mesh probes, including stair motion and crouch-to-standing safety margin
+✔ Block L · the road cover, landings and ceramic hall have different footfall materials (4.402675ms)
+✔ Gate 1 courts and bus bays connect over the actual terrain in both directions (121.830706ms)
+✔ Approach retains a slope margin and does not regrade bus fittings or court bank away from the two paths (39.113491ms)
+✔ portrait phones keep both sides of a walk visible without fisheye (27.603396ms)
+✔ desktop, tablets and landscape keep their composition (13.655322ms)
+✔ at most two stable cats, on supported unblocked ground, never in 2126 or beyond range (22.767895ms)
+✔ cat paws land on a finished walk slab rather than the raw earth under it (5.522661ms)
+✔ the rain-dusk light field stays on the Gate 1–Bayu route and dies smoothly before Melati (51.983808ms)
+✔ guide lists only real available map stops, maps west and north consistently, and reflects world yaw (133.515219ms)
+✔ terrain datum and principal hills, civic sites and lower approaches remain in that order (10.097025ms)
+✔ DTAR fitted approach and Red Bricks stair top meet both site datums without artificial grade cliffs (43.574286ms)
+✔ Gate 1 and raised Arena plaza don’t overlap into a hidden height wall (20.727257ms)
+✔ pool water and its adjoining public recreation decks share one level (3.584267ms)
+✔ All five internal bus bays share a level walkway and seat footings below the court bank (64.465244ms)
+✔ east pack: low/high have identical geometry blockers and named coverages (816.843826ms)
+✔ east pack: each route walks through an opening and returns; negative checks hit solid furniture and walls (359.500475ms)
+✔ ridge collider slices cover visible ellipsoid silhouettes but preserve the central ring (64.042543ms)
+✔ opaque glass and actual fern leaflets use finite texture and mesh buffers (166.589344ms)
+✔ campus life uses multiple distinct campus zones, not an isolated showcase (6.275854ms)
+✔ route preflight follows real support grade and rejects solid obstructions (80.326165ms)
+✔ walk cycles pause at both ends and reverse rather than teleport (0.545654ms)
+✔ authored walk removes only horizontal root translation, not bone motion (65.540856ms)
+✔ an approaching player does not hide students, and yielding uses legal support (42.037953ms)
+✔ the elevated train sound follows the visible train on the Gate 3 side and fades after the shift (24.200745ms)
+✔ Bayu gets a sheltered tile response and distant Gate 1 does not play the LRT sound (7.321797ms)
+✔ brick bond staggers alternate rows and carries separate relief and roughness (340.014089ms)
+✔ column variations use real color, bump, roughness and opaque concrete (250.388462ms)
+✔ weathered glass and damp retain transparency throughout timeline transitions (182.235595ms)
+✔ only marked signs light up; midday and 2126 turn off the modern letters (12.43414ms)
+✔ tag and base fixture intensity survive standard cloning without global style changes (16.85027ms)
+✔ Arena night fixtures are batched and their warm and cool emitters switch off independently of concrete (4896.548664ms)
+✔ entrance check catches interior collisions even when both endpoints are outside them (5.474725ms)
+✔ unknown areas and unphotographed envelopes cannot count as verified interior (1.029146ms)
+✔ entering a verified interior resolves the tighter area over the general campus exterior (0.376029ms)
+✔ Melati: a standing/crouched player passes beneath both correctly suspended approach panels (2410.900013ms)
+ℹ 328 eye-height samples; eye-to-panel minimum 0.427m, measured panel-to-roof clearance 0.163m
+✔ numbered secondary markers are readable from both sides, off travel lanes and hard shoulders (1168.152598ms)
+✔ road plan: unique, complete, dimensions finite, no pavement through the seven courts (686.473748ms)
+✔ road geometry: nondegenerate buffers, no external texture dependency and covered zebra under a true roof (9936.710328ms)
+✔ road planting helper is deterministic and leaves a non-conflicting site intact (307.302313ms)
+✔ combined entrances: both gate lanes, covered walk, DK crossing, cafeteria, library and the bus route stay connected (37765.721113ms)
+ℹ 58 independent route centrelines; 4950.4 game metres; 148764 samples, centre and ±0.30m, camera body radius 0.31
+ℹ 22002 intermediate walking samples; 325 real generated trunks; 8 road crossings.
+✔ Gate 1 public walk: both planted verges clear to head height and KL162 remains reachable (6041.875885ms)
+✔ only the designated adult persona gains relationship progress; repeated replies do not farm points (19.370158ms)
+✔ a planned rendezvous switches only after leaving visible distance, then both date topics unlock a mutual promise (1.722509ms)
+✔ local story typed prompts and view describe adult fictional character (5.737427ms)
+✔ parked compact body follows longitudinal and transverse grade at any heading (43.478054ms)
+✔ actual emitted static tread against parking/driving surface, lite=true (20994.103572ms)
+✔ actual rolling shuttle tread vs rendered road for full circuit, lite=true (22367.827145ms)
+✔ actual emitted static tread against parking/driving surface, lite=false (26471.43703ms)
+✔ actual rolling shuttle tread vs rendered road for full circuit, lite=false (39667.125796ms)
+✔ air composes with diffuse probes once and restores the previous shaders (957.516593ms)
+✔ lite and no-sun paths use a height mist without the shaft loop or any new sampler (49.33734ms)
+✔ export mode has its own eight-tap program key and full remains sixteen (1602.310976ms)
+✔ CITC audio follows its room or actual walking support; no repeated label down the stair (18.570592ms)
+✔ Map offers separate CITC entrance, verified atrium and Level 1 positions if built (7.126691ms)
+✔ Graded CITC glass, piers and roof stay separate in both eras, lite=true (1785.209074ms)
+✔ Graded CITC glass, piers and roof stay separate in both eras, lite=false (1546.060389ms)
+✔ CITC waiting seats touch the landing and leave a clear aisle to the doorway (1013.415546ms)
+✔ CITC map jump and return use the tiled landing when installed (467.833421ms)
+✔ Gate 2 lanes clear the graded soffit and CITC landing connects without a lip (819.997388ms)
+✔ CITC shallow roof keeps eaves and extends symmetrically above the existing ceiling (1.229186ms)
+✔ Glazing remains single pass and does not write depth; roof cue uses no extra render target (1.244655ms)
+✔ Setback keeps CITC floors, structure, entrance & map stops in one frame; Lite=true (1811.061767ms)
+✔ Setback keeps CITC floors, structure, entrance & map stops in one frame; Lite=false (1432.158853ms)
+✔ CITC drive canopy has glazed entrance panels and a solid outer roof, lite=true (570.292002ms)
+✔ CITC drive canopy has glazed entrance panels and a solid outer roof, lite=false (1302.28015ms)
+✔ Street View Gate 2 entrance stays at actual ground and keeps a walkable center true (3390.370898ms)
+✔ Street View Gate 2 entrance stays at actual ground and keeps a walkable center false (1973.854025ms)
+✔ formerly intersecting Gate 2 parking slot is gone; new solid props keep independent footprints (991.877683ms)
+✔ CITC opens the original arrival shell without moving its entrance or the other sites (743.838071ms)
+✔ CITC offers explicit grade-aware floor choices, not a snap to the highest floor (26.528715ms)
+✔ 13 public walks reverse cleanly, including Gate 2, both labs, study pods and the upper loop (3620.939186ms)
+ℹ 520 walks / 147920 moves / largest vertical change 0.173
+✔ Physical glass, parapets, lecture-room desks, railings and opaque walls block movement (34.900705ms)
+✔ No disconnected playable floor pockets hidden behind return walls (1075.03768ms)
+ℹ 29878 connected floor cells at local y=0.1
+ℹ 23244 connected floor cells at local y=3.56
+✔ Finite geometry, real detail reduction, bounded draw budget and matching furniture contacts (533.221034ms)
+ℹ full 15 batches / 73242 triangles / 3447 contact samples
+ℹ lite 13 batches / 37072 triangles / 2247 contact samples
+✔ Pool deck leaves space to both existing shells and uses five drawables (1387.804744ms)
+✔ No walking through basins: all wet samples forbidden, dry circuits work forward and reverse on both tiers (1229.471336ms)
+✔ computeParallaxTarget maps viewport edges cleanly and respects reduced motion (23.382494ms)
+✔ stepParallax smoothly approaches target and returns to origin when inactive (0.915714ms)
+✔ createCoverState enforces mutually exclusive popovers, era toggle, and backdrop dive-in (0.461019ms)
+✔ CPUS east spur ↔ B west porch: shaded bend, no grass or steep bank, lite=true (8404.819772ms)
+ℹ {"steps":1914,"casts":558,"missing":0,"first":null,"slope":0.06483024695226963,"bank":0.03961749259589797}
+✔ CPUS east spur ↔ B west porch: shaded bend, no grass or steep bank, lite=false (6113.879072ms)
+ℹ {"steps":1914,"casts":558,"missing":0,"first":null,"slope":0.06483024695226963,"bank":0.03961749259589797}
+✔ one paved slab bed from north CPUS to the Rimba corner, lite=true (10638.360914ms)
+ℹ {"casts":1488,"missing":0,"stacked":0,"buried":0,"collision":0}
+✔ one paved slab bed from north CPUS to the Rimba corner, lite=false (8531.309238ms)
+ℹ {"casts":1488,"missing":0,"stacked":0,"buried":0,"collision":0}
+✔ Block H · two closed teaching wings, open ground galleries, no fictional lecture room (15544.277697ms)
+✔ Block H · deterministic local batched geometry and shared physical extents (3587.19838ms)
+✔ D108 is an opt-in, first-floor teaching lab; no fabricated access on the ground (217.021128ms)
+✔ Both old D axes remain open and both BIM rooms can be reached via all 18 risers (645.997993ms)
+ℹ 400 paths / 60000 movement samples / max rise 0.19161
+✔ Explicit D108 landings, safe turn, aisle and enclosed gallery (3.827311ms)
+✔ Map only offers the single checked D108 gallery and returns to the ground (25.310242ms)
+✔ No sealed standing-height pockets in the upper floor and landing (398.782257ms)
+ℹ 10185 connected first-floor cells
+✔ No new material family or invalid BIM geometry and a bounded mobile budget (292.294957ms)
+ℹ full Block D delta against same-mode baseline: 13964 triangles
+ℹ lite Block D delta against same-mode baseline: 9560 triangles
+✔ DK 1 + 4 awnings: real paving, rain cover and two-way walking, lite=true (8667.198946ms)
+ℹ 2679 visible surface samples, 5348 movements; deck 0.0341 to 0.0661
+✔ DK 1 + 4 awnings: real paving, rain cover and two-way walking, lite=false (12336.666229ms)
+ℹ 2679 visible surface samples, 5348 movements; deck 0.0341 to 0.0661
+✔ West shelter sound eases into the real eave, not an entire street or lawn (7.272727ms)
+✔ DK W/X/Y/Z and paired halls: sealed shells, fitted rims and sightlines, lite=true (4588.733594ms)
+ℹ 8022 steps; 5676 oriented rim samples; 7 standing views
+✔ DK W/X/Y/Z and paired halls: sealed shells, fitted rims and sightlines, lite=false (2665.390745ms)
+ℹ 8022 steps; 5676 oriented rim samples; 7 standing views
+✔ DK2 remains illustrative, light and full have the same doors, risers and seat contacts (55.816314ms)
+✔ both entrances, each tier in both directions, rear landing, cross-aisle and unchanged Red Bricks path (304.28736ms)
+ℹ 200 routes / 24280 measured substeps / highest 0.1305
+✔ solid seats, wall, boards; optional front-aisle map landing survives pad and stride checks (4.310685ms)
+✔ Closed DK 3 doorstep clears Red Bricks Avenue in both directions; lite=true (2906.248164ms)
+ℹ {"standingColumns":4110,"porchAboveGrade":0.13176842018901674}
+✔ Closed DK 3 doorstep clears Red Bricks Avenue in both directions; lite=false (2521.29975ms)
+ℹ {"standingColumns":4110,"porchAboveGrade":0.13176842018901674}
+✔ DK 6 is opt-in only; the existing shell stays shut on flat builds or without its flag (554.959912ms)
+✔ correlate all 23 named contacts with graded geometry, including the lip both sides of the door (86.845386ms)
+ℹ 414 deck/door casts over full and lite builds
+✔ walk from DK 2 through the court, enter DK 6, climb one side, cross and return on the other (620.651906ms)
+ℹ 160 reversible paths / 50080 mover calls / largest single rise 0.1305
+✔ chair bank, lectern, board and walls resist; suggested map stop passes the collar/stride/back contract (6.531162ms)
+✔ no isolated footprint beside the console, in either rake, or along the rear crossover (3156.026202ms)
+ℹ 3350 standing columns linked to the sill on a 0.08 m grid
+✔ DTAR east approach: 21×21 rendered triangle/motion probe in Lite (10199.655682ms)
+✔ DTAR east approach: 21×21 rendered triangle/motion probe in Full (7097.407907ms)
+✔ DTAR: the two planter beds and front posts reach their own paving, lite=false (70.339479ms)
+✔ DTAR: sloping rails meet each post on the aisle side, inside the existing collision margin, lite=false (39.999344ms)
+✔ DTAR: contact shadows follow the six porch surfaces, with one continuous UV footprint per side, lite=false (21.725931ms)
+✔ DTAR: every Aftermath leaf rests on one landing or tread, not across a riser, lite=false (3.776095ms)
+✔ DTAR: the two planter beds and front posts reach their own paving, lite=true (0.329346ms)
+✔ DTAR: sloping rails meet each post on the aisle side, inside the existing collision margin, lite=true (34.120392ms)
+✔ DTAR: contact shadows follow the six porch surfaces, with one continuous UV footprint per side, lite=true (0.212961ms)
+✔ DTAR: every Aftermath leaf rests on one landing or tread, not across a riser, lite=true (0.111457ms)
+✔ DTAR: red stage flight joins the deck but not the public cross aisle, lite=false (1346.350367ms)
+✔ DTAR: red stage flight joins the deck but not the public cross aisle, lite=true (901.039051ms)
+✔ DTAR: return display and two window banks face the hall, timber fronts have a curved underside, lite=false (638.472564ms)
+✔ DTAR: return display and two window banks face the hall, timber fronts have a curved underside, lite=true (136.235513ms)
+✔ photo-supported DTAR porch offers one lower and one upper landing with four walkable risers (118.134881ms)
+✔ DTAR modeled side thresholds connect to the shared ground with no cliff (12.105744ms)
+✔ DTAR is a solid raised floor, not an underpass (2.432134ms)
+✔ DTAR side impacts stop at the tall risers; the foot and common aisle still walk both ways (45.679157ms)
+✔ DTAR porch sides reject buried feet without blocking the lower landing (6.182554ms)
+✔ a solid slab masks only the raw ground, never another elevated walkway (15.047109ms)
+✔ G → DTAR: W up four steps, through the open bay and S back with ±6° drift, lite=false (417.752857ms)
+✔ G → DTAR: W up four steps, through the open bay and S back with ±6° drift, lite=true (206.934544ms)
+✔ SC: historical serving-bay cues, separate blue chairs and long laminate tables retain route footprints (71.382469ms)
+✔ Gate 7 · east-campus map stop is opt-in, gives a full first stride and returns exactly (24.517634ms)
+roots 30 minimum road shoulder gap 1.080 minimum shelter centreline gap 3.111
+✔ optional East infill preserves all original transforms, procedural vertex buffers and old trunk sequence in both tiers (3669.285166ms)
+✔ new roots clear both road alignments, shoulders, walkway roofposts and the fitted hills (573.213614ms)
+✔ official SB: all plan breaks register to existing scene datum while street-level remains open (17.448104ms)
+✔ V7 East: high SC terrace, middle SE and low SA agree with intact block floors and unchanged approaches (52.470011ms)
+✔ V7 East: three original guide pins allow stride, reversal and map return on ground (47.222749ms)
+✔ V7 East: reversible sc-main-aisle (68.709812ms)
+ℹ sc-main-aisle 309 samples; span 0.0990; 2 floor IDs
+✔ V7 East: reversible sc-table-crossing (90.423556ms)
+ℹ sc-table-crossing 1103 samples; span 0.0990; 2 floor IDs
+✔ V7 East: reversible se-gallery (51.604544ms)
+ℹ se-gallery 693 samples; span 0.1190; 3 floor IDs
+✔ V7 East: reversible se-making (54.982067ms)
+ℹ se-making 813 samples; span 0.1190; 3 floor IDs
+✔ V7 East: reversible court-sc-se (125.919477ms)
+ℹ court-sc-se 2439 samples; span 2.3490; 3 floor IDs
+✔ V7 East: reversible court-sa-sb (96.273855ms)
+ℹ court-sa-sb 1561 samples; span 1.1200; 9 floor IDs
+✔ V7 East: reversible court-sc-sg (80.501617ms)
+ℹ court-sc-sg 1745 samples; span 2.2500; 1 floor IDs
+✔ V7 East: reversible se-breezeway (38.241846ms)
+ℹ se-breezeway 441 samples; span 0.1050; 2 floor IDs
+✔ V7 East: reversible sa-breezeway (45.452188ms)
+ℹ sa-breezeway 537 samples; span 0.5760; 9 floor IDs
+✔ V7 East: reversible sa-main (19.244221ms)
+ℹ sa-main 667 samples; span 0.5760; 9 floor IDs
+✔ V7 East: reversible sa-ramp (54.218619ms)
+ℹ sa-ramp 733 samples; span 0.5760; 6 floor IDs
+✔ V7 East: reversible sa-west (30.80273ms)
+ℹ sa-west 957 samples; span 0.5760; 6 floor IDs
+✔ V7 East: reversible se-return (16.698189ms)
+ℹ se-return 329 samples; span 3.7150; 22 floor IDs
+✔ V7 East: SA guards, SE stair cheeks and occupied stalls stop ground walk; underpass stays open (1.675446ms)
+✔ V7 East: two-way arrival, road loop, flank and footway centre-lines stay open with installed rails (495.581324ms)
+ℹ 31304 road samples
+✔ V7 East: bound sampled ground slope below the mover lockout (1232.442256ms)
+ℹ peak 0.7393 at 278.75,-78.25; lockouts 0
+✔ V7 East: SE breezeway has a paved threshold to the existing shaded walk (5156.170215ms)
+ℹ 603 bidirectional contacts in Lite
+ℹ 603 bidirectional contacts in Full
+✔ V7 East: triangle proof for approach grades, actual visible treads and standing clearance (15172.962474ms)
+ℹ {"lite":true,"count":5002,"triangles":39341,"maxSupport":0.007622988475202597,"max":0.10213022872140698,"worst":["court-sc-sg",{"bodyHeight":1.76,"x":320.00225352113216,"z":-20.341577464788983,"y":-5.28,"supportId":"ground","groundSkin":0},[{"y":-5.177869771278593,"name":"East · shaded longitudinal court"},{"y":-5.287432902354916,"name":"V7 · terrain mesh"}]],"head":[],"sink":[]}
+ℹ {"lite":false,"count":5002,"triangles":47166,"maxSupport":0.007622988475202597,"max":0.10086936875413066,"worst":["court-sc-sg",{"bodyHeight":1.76,"x":320.00225352113216,"z":-20.341577464788983,"y":-5.28,"supportId":"ground","groundSkin":0},[{"y":-5.17913063124587,"name":"East · shaded longitudinal court"},{"y":-5.3078680362134545,"name":"V7 · terrain mesh"}]],"head":[],"sink":[]}
+✔ V7 East: pavement is continuous from all three SA toes to the legacy crosswalk; no hidden lower passage or front-face self-shadow (362.009247ms)
+ℹ lite paved apron samples: 2139
+ℹ full paved apron samples: 2139
+✔ V7 East: SA slab corners and SE downhill toe cannot be entered from below; approach lane fits off-centre walkers (40.013576ms)
+✔ Gate 7: inward stride, SA stair, SE004 gallery and Casuarina counter connect both ways (504.456744ms)
+ℹ lite / 1.76 body: 8975 poses; max rise 0.1050
+ℹ lite / 1.18 body: 3837 poses; max rise 0.1050
+ℹ full / 1.76 body: 8975 poses; max rise 0.1050
+ℹ full / 1.18 body: 3837 poses; max rise 0.1050
+✔ Gate 7 to SA: both posts of the clipped curb rail sit on paving, its bars stop walkers, both ends stay passable (804.305126ms)
+✔ Rendered Full and Lite terrain meets all 11 school/skyline footings, with no gap above the footing (44304.035967ms)
+✔ stable era performs no repeated material writes; intermediate and return states still update (12.103337ms)
+✔ Fernhouse uses the existing two sealed boxes, independent of quality; the bend is not a guest room (83.139038ms)
+✔ Footfall and rendered retaining skirts agree at the high and low sides, even near corners (3712.906559ms)
+ℹ 984 apron rays, rendered tread above feet 0.03683–0.03958
+✔ Walk from Sports over both public approaches and return on the same grade (1828.830788ms)
+ℹ 51554 collision-resolved steps, both tiers, standing and crouched.
+✔ Fernhouse photo-facing tower retains paired glazed lights around the solid center pier on both storeys (19.216403ms)
+✔ cinematic filter stays continuously active (strength=1) across every weather and period transition (20.240318ms)
+✔ rain and mist enable clarity compensation while filterOff cleanly disables grading (4.031444ms)
+✔ quantizeReflectionLight collapses micro-steps during weather transitions (0.361484ms)
+✔ Walking, free flight and a new guided flight use the same settings at entry (99.911887ms)
+✔ Resolution budget ignores outliers, adjusts with hysteresis and keeps native capture (38.883094ms)
+✔ Render tiles share the graded vertices and preserve each terrain triangle (725.983256ms)
+✔ Planar refresh follows movement, changes to light, captures and elapsed time (9.224945ms)
+✔ Playback redraws every available frame, menus yield, hidden tabs draw none (10.450545ms)
+✔ Slow menu frames back off cleanly while explicit forced frames still fire (0.267124ms)
+✔ Map-only garden exteriors stay grounded from public road, lite=true (15805.90811ms)
+ℹ 2 public-road exterior hits at 0.035, 0.033
+✔ Map-only garden exteriors stay grounded from public road, lite=false (16729.77706ms)
+ℹ 2 public-road exterior hits at 0.035, 0.033
+✔ Gate 1 motif is a single inset: offset indentations, upward winding and no underside slab (78.198059ms)
+✔ apron inset remains shared at Gate 1 with both travel lanes open, lite=true (1302.739478ms)
+✔ apron inset remains shared at Gate 1 with both travel lanes open, lite=false (812.431986ms)
+✔ Gate 1/Arena display cars meet pavement without crossing the real kerb; lite=true (30749.086143ms)
+ℹ wheel gaps 0.00203, -0.00300, 0.00300, -0.00300
+ℹ wheel gaps 0.01551, 0.00257, -0.00100, 0.01709
+✔ Gate 1/Arena display cars meet pavement without crossing the real kerb; lite=false (19006.251834ms)
+ℹ wheel gaps 0.00203, -0.00300, 0.00300, -0.00300
+ℹ wheel gaps 0.01551, 0.00257, -0.00100, 0.01709
+✔ embedded Blender export is metric, uses 11 batches, and supplies two clear lanes (1331.696326ms)
+✔ photo-based curb is painted on the existing riser only (119.930911ms)
+✔ Arena sign uses orange letters only in Present, with the same shared mesh (446.583888ms)
+✔ Gate 1 painted curb stays inside the existing planted islands in both tiers (315.804362ms)
+✔ Gate 1 arrow chevrons point along each lane and do not run into the divider dashes (800.565254ms)
+✔ Gate 1 explicitly distinguishes the existing approach from the inside quick start (83.757842ms)
+✔ Gate 1: fitted stowed leaves stop passage only over visible steel; lite=true (962.028786ms)
+✔ Gate 1: fitted stowed leaves stop passage only over visible steel; lite=false (477.523373ms)
+✔ Gate 1: the no-GLB procedural fallback retains its original stowed fence and physical reach (128.528068ms)
+✔ Gate 1 wayfinding graphics stay on their portrait board through rotated datum and terrain grading (1011.006636ms)
+✔ white west boundary occupies the back of the sidewalk and leaves the existing court entrance (15.244793ms)
+✔ fence panels and masonry piers grade together; no registered public path is blocked (334.534227ms)
+✔ Gate 1 booth keeps the light level through era switches and cached daylight (36.819546ms)
+✔ brightenGateSignPixels turns right-side dark neutral subtitle ink into backlit white while preserving crest and red/blue TAR UMT letters (40.844207ms)
+✔ nightSign and registerNightSigns scale additive MeshBasicMaterial opacity smoothly across day, dusk, night, and 2126 (43.5182ms)
+✔ Gate 1 homes retain all lot barriers and keep both eras on their original grade anchors (1987.578772ms)
+✔ photo-based sign copy keeps both distinct roadside notices (2.799569ms)
+✔ Gate 1 Blender notice fits either side of centre mullion without hiding text behind thinner rails (4443.380313ms)
+✔ rotating physical gate lanes retains walkability with oriented collision (2672.660184ms)
+✔ Gate 1 transverse asphalt stays above its terrain through both bends and the entry mouth (3094.944342ms)
+✔ KL162 follows the circled BAS bay, with a connected Arena-side footway (11103.915092ms)
+✔ both rotated entrance lanes link through the full campus scene (23160.944777ms)
+✔ all eight transits start at one registered Gate 1 point with ordered landmark checks (16.304137ms)
+✔ signed-distance checks reject thin obstacles and keep tangent paths (11.249946ms)
+✔ rotated collision footprints and world boundary are respected even on diagonals (0.487315ms)
+✔ Gate 1: both shoulders follow the sloping street in both directions, lite=true (385.158384ms)
+✔ Gate 1: lane dashes sit just above the actual asphalt, lite=true (139.056981ms)
+✔ Gate 1: opposite row is sealed to the slope and both pitched sheets, lite=true (37.440361ms)
+✔ Gate 1: both shoulders follow the sloping street in both directions, lite=false (658.394231ms)
+✔ Gate 1: lane dashes sit just above the actual asphalt, lite=false (238.480843ms)
+✔ Gate 1: opposite row is sealed to the slope and both pitched sheets, lite=false (58.081117ms)
+✔ oval roof and booth keep two real lanes open, center cannot be crossed (199.335173ms)
+✔ worker and fallback use same deterministic placement and keep debris out of colliders (12.65073ms)
+✔ Aftermath Gate 1: weathered arms rest on the apron and both lanes remain open (lite) (1434.02454ms)
+ℹ [{"name":"arena-hall","samples":10157,"hit":26,"maxGap":0.08046,"minApronClear":0.00179,"closest":[-16.13212,48.106,0.16946,0.089],"steps":940},{"name":"courts-bus","samples":4074,"hit":16,"maxGap":0.07885,"minApronClear":0.00179,"closest":[-25.45302,53.86095,0.16785,0.089],"steps":378}]
+✔ Aftermath Gate 1: weathered arms rest on the apron and both lanes remain open (full) (576.971111ms)
+ℹ [{"name":"arena-hall","samples":10157,"hit":26,"maxGap":0.08046,"minApronClear":0.00179,"closest":[-16.13212,48.106,0.16946,0.089],"steps":940},{"name":"courts-bus","samples":4074,"hit":16,"maxGap":0.07885,"minApronClear":0.00179,"closest":[-25.45302,53.86095,0.16785,0.089],"steps":378}]
+✔ Aftermath Gate 1: the readable plate is bolted to the west post and clear of the former eye clip (lite) (1762.35694ms)
+ℹ {"presentAsset":true,"accepted":23,"legacyEyeClips":1,"currentBodyRayHits":0,"bottom":2.205}
+✔ Aftermath Gate 1: the readable plate is bolted to the west post and clear of the former eye clip (full) (431.135774ms)
+ℹ {"presentAsset":true,"accepted":23,"legacyEyeClips":1,"currentBodyRayHits":0,"bottom":2.205}
+✔ No-GLB fallback keeps Present at the original pose; only Aftermath moves (335.665052ms)
+✔ Arena-side lever is a sharp geometric assembly; only its single hinge moves (5.593739ms)
+✔ only the Arena approach trips the proximity cue, including from either side of the arm (5.934545ms)
+✔ arm rises then eases back without an angle overshoot at normal PC frame times (3.066417ms)
+✔ banded grading preserves rotated pads and overlap priority on both sides of each seam (26.026541ms)
+✔ very distant or very broad pads remain visible without allocating world-sized arrays (0.755585ms)
+✔ relief contour aligns with a measured plane, deterministic off-grid saddle, no phantom line in void (118.873195ms)
+✔ hillshade is deterministic, derived from real relative relief and transparent in voids (16.952621ms)
+✔ grid interpolation preserves anchors and fails closed outside (28.260938ms)
+✔ site pad is flat, pad edges blend continuously, cut can create a real hole (12.782358ms)
+✔ neighbor pad blend never bleeds across actual level building footprint (2.173349ms)
+✔ scene terrain raises road vertices and rigid structures, keeps instanced props and supports an exact terrain cut (104.24146ms)
+✔ small laterite patches do not get mistaken for the one campus base terrain (22739.427591ms)
+✔ Transferred terrain preserves the synchronous mesh, openings, colours and normals (459.96023ms)
+✔ surface scanner distinguishes buried open surfaces, deliberate terrain cuts and elevated levels (77.886092ms)
+✔ ramp endpoint search checks rotated supports and signed 18 cm steps (22.210234ms)
+✔ feet rest on the 9 actual painted sports courts, not 4.9–8.6 cm inside the acrylic (2415.005672ms)
+✔ court shadow pass uses back faces only; visible roof, post and concrete remain two-sided (122.862391ms)
+✔ road scanner ignores paint and vertical faces; reports the real difference strictly above 3 cm (2.261017ms)
+✔ loss always permits restoration, pauses only once and does not reset on duplicate restores (16.763307ms)
+✔ a canvas lost during loading stays paused until a real restoration event (3.765619ms)
+✔ G at Gate 7 reveals its button in the independent desktop list only (161.524168ms)
+✔ CITC Level 1: exact nested label and action reveal; changing districts and Return work as before (41.299443ms)
+✔ Do not reveal in a stacked map, an unscrollable list, or when not at a known arrival (68.486658ms)
+✔ a tall nested label cannot hide its action; there is no motion when the target is already visible (17.403065ms)
+✔ CITC: standing under the gallery, changing floors at the same XZ, and returning (28.581577ms)
+✔ original map is an optional separate view that zooms, fits, closes and resets without invoking travel (7.432184ms)
+✔ zoom is cursor-anchored and cannot pan/scale past the selected district (18.620664ms)
+✔ category and capture semantics remain distinct; missing captures do not imply an in-game view (1.067868ms)
+✔ label placements are deterministic and hidden semantically minor names expand only with zoom (1.174692ms)
+✔ footprints use both real basin cuts and actual Arena perimeter, library wings, hostel blocks and SA–SG models (40.61831ms)
+✔ cartographic track and pool marks are derived from existing model, with no extra basin or footprint (41.215148ms)
+✔ official map adds only game-backed, non-teleport gates and names, with no fabricated location (48.935495ms)
+✔ atlas sport polygons are actual model rectangles, including three separate pickleball courts (12.100007ms)
+✔ full map draws all five southern and four eastern actual courts, and the eight real DK roof shells (10.832227ms)
+✔ atlas reuses the actual joined Block SB roof outline and the two UA roof caps, not duplicate AABBs (60.662049ms)
+✔ Red Bricks atlas uses real hall roof and connected west wing instead of the old visit-zone AABB (24.759545ms)
+✔ atlas parking exactly matches physical registered polygons, excludes unresolved footprints (12.634799ms)
+✔ clear headings are unchanged, obstructed tips clear their pin (14.572423ms)
+✔ Rimba and both adjacent numbers remain legible in every direction (597.383651ms)
+✔ hidden region does not deflect the cue; a north-edge chevron stays inside (17.617372ms)
+✔ Walking to the Red Bricks garden staircase still identifies Red Bricks on reopening Map (68.886464ms)
+✔ guide identifies the exact nested visit separately from its map grouping (0.43509ms)
+✔ guide outline is only needed near pins in the same map region (103.474552ms)
+✔ nearest uses same-level doors even when a different floor shares XZ (23.124833ms)
+✔ a room upstairs does not mask an alternate nearby arrival at walking height (0.42104ms)
+✔ below a rooftop keep the correct building without revealing its upstairs stop (8.669366ms)
+✔ G keeps both branches and replaces only the two obsolete strokes (118.17561ms)
+✔ G · Full · dining aisle and ground bypass stay separate from the side stair (2466.580398ms)
+✔ G · Lite · dining aisle and ground bypass stay separate from the side stair (898.958201ms)
+✔ game terrain: diagonal up and downhill at three walking rates, no accumulated altitude error (410.033162ms)
+✔ rotated ramp gradients are world-space, including a floor below the origin (47.1816ms)
+✔ two flights, one landing and a step-free return link complete a loop without a floor shortcut (153.412584ms)
+✔ sudden drops and voids stop forward and diagonal movement without warping under a deck (12.123538ms)
+✔ stacked levels: same x,z represents three legal supports; one wall blocks only its own floor (13.905315ms)
+✔ teleport is by allow-listed ID only; UI, bad coordinates, floor mismatches and walls cannot alter the player (30.489369ms)
+✔ a legal point with no landing pad, a blocked first stride, and an unmodeled roof remain unavailable (8.839003ms)
+✔ explicit roof requires registered support and a matching height; return preserves original floor at same coordinates (36.249978ms)
+✔ snapshot fallback never silently selects an alternate floor; valid crouch and look return exactly (24.489689ms)
+✔ rapid jump/return cycles keep a deterministic pose and world-space mutable state outside the travel module (37.078375ms)
+✔ Map never offers the D108 arrival without the authored room support ID (0.479868ms)
+✔ The optional tutorial example is a second SC stop only with the exact registered support (2.027822ms)
+✔ DK6 preserves its separate 2023 label and requires its own hall support (0.336979ms)
+✔ SE108 requires the distinct upper studio floor and leaves SE004 unchanged (6.922466ms)
+✔ Yum Yum exposes a separately gated crossing, not a teleport into the slope (4.478594ms)
+✔ Swimming Pool appears only with configured dry-ground arrivals, each has a separate safe ID and preserves return (1.761235ms)
+✔ Hostel map arrival is optional and tied to the validated exterior ground (1.996969ms)
+✔ mapped gates 2,4,5,6 gain ground-level arrival candidates only when their terrain is active (0.310139ms)
+✔ Heritage Kitchen: listening under the green canopy, tiled porch and dining ceiling differs from the open tree court (50.177164ms)
+✔ Heritage Kitchen stays on the old pad and does not consume the world seed or block the pool deck (1878.000127ms)
+✔ Sports Complex to dining, both covered courtyards and pool laps: two-way, alternate strides and standing/crouched (1371.0614ms)
+ℹ 57412 checked physical steps; negative probes for water, furniture, tree, walls, counter and closed western wing.
+✔ The near entrance and the wider-view dry-deck arrival allow an .8 step and exact return (1483.055483ms)
+✔ The dry deck, crossing, court and indoor tiles have a continuous rendered tread, not an invisible floor (2087.897585ms)
+ℹ 9606 downcasts, all three visible surfaces, maximum 2cm surface seam.
+✔ DSA frontage: the main restaurant name hangs beneath the open shelter on the fenced side, not on the yellow dining gable (701.909981ms)
+✔ Hillside shell: sealed base below every sampled edge; no exposed tile more than .04 above or below ground (10330.625275ms)
+✔ Gate 5 parcel kiosk remains solid beside the marked hostel approach (full) (356.318378ms)
+✔ Gate 5 parcel kiosk remains solid beside the marked hostel approach (lite) (74.034027ms)
+✔ Sealed campus infill contacts rendered terrain at all footprint edges / Full (31338.687681ms)
+✔ Sealed campus infill contacts rendered terrain at all footprint edges / Lite (17620.188028ms)
+✔ KL162 fence posts meet the visible soil, not an elevated apron; lite=true (22040.254655ms)
+✔ KL162 fence posts meet the visible soil, not an elevated apron; lite=false (20324.779227ms)
+✔ switching levels reuses one target, covers all eight lanes and restores the street mesh (271.164521ms)
+✔ the seven working canopy lamps fade with the era and switch off downstairs (12.720821ms)
+✔ tiled footpath registers actual cap triangles, not fascia, vehicles, lines or shelter (507.281111ms)
+✔ parking apron registers actual cap triangles, not fascia, vehicles, lines or shelter (398.865583ms)
+✔ raised refuge registers actual cap triangles, not fascia, vehicles, lines or shelter (73.108967ms)
+✔ physical upper kerb wins only inside fitted Gate 2 apron, never over a cut or a higher floor (0.376276ms)
+✔ CITC narrow yellow shoulder marks follow the sampled walking skin, never the old nominal marking datum (886.770134ms)
+✔ Gate 2 pull-out spacing and recessed layover coach remain clear in both eras (15532.145836ms)
+ℹ Gate 2 rendered bumper gap: 2.202458 m; coach underframe 1.32 × 6.18 m, underside 0.438 m; four unchanged tyres per era.
+✔ Library graded carpark and striped pedestrian axis, lite=true (4783.403858ms)
+✔ Library graded carpark and striped pedestrian axis, lite=false (4448.497206ms)
+✔ Library: no concrete edge or slab seam through the ceramic forecourt, lite=false (8052.496443ms)
+✔ Library: no concrete edge or slab seam through the ceramic forecourt, lite=true (1591.446955ms)
+✔ Library: a roads-only preview keeps its paving when no raised deck was installed (1548.604281ms)
+✔ Library climbs two flights of eight risers and returns to ground at the same location in both geometry tiers (3859.835308ms)
+✔ Planters and plinth stop side-entry under the landing (208.135754ms)
+✔ South walkway follows the road mesh around the toes of the terraced planters (2096.781484ms)
+✔ Library morning is an east light that tapers out before other campus sites (81.563887ms)
+✔ Rain patches stay on the horizontal lower forecourt, off all stair treads (0.409953ms)
+✔ Library through walk joins Block D to the lecture lane without mounting a step or crossing a planter (3625.678605ms)
+✔ Gate transits: enter via both Library flights, but pass on the lower walk towards Q and R (723.010898ms)
+✔ Library G · closed lift jamb stops the whole body, not the landing (1365.573154ms)
+✔ Both north-apron walks use the real lower library path, not the stepped planter (995.283276ms)
+✔ Library east access, café branches, service desk and reading loop are reversible on both geometry tiers (1580.966246ms)
+✔ Photo-backed waiting lounge is on the same side of the entry axis as the service counter (331.409436ms)
+✔ Original 33×24 blocker is gone but walls, glazed panels and furniture remain solid (324.975511ms)
+✔ Procedural assets retain documented seat mix and are finite, instanced and bounded (473.296897ms)
+✔ Upgrade has deterministic seed use and the optional two-era local light payload is internally consistent (311.169014ms)
+✔ No detached standing pockets at 16cm pitch or walk-through chair backs (824.379741ms)
+✔ Library service counter: stacked gold lettering stays within the photo-fit end fascia (165.501356ms)
+✔ closed shuttle circuit: sampled body stays on driveable asphalt and clear of parked vehicles (2538.047871ms)
+✔ shuttle arrives alongside the bay, holds while boarding, then drives a complete circuit (295.089712ms)
+✔ player ahead is yielded to; moving away releases the brake; no present-era bus in 2126 (89.558712ms)
+✔ rolling tyres use four independent contacts on sloped road grade, wheel rotation follows distance (40.726918ms)
+✔ in both campus presets each diner occupies an actual furnished seat, facing a real meal (3388.039845ms)
+✔ every role has a distinct routine and reduced motion freezes its phase (36.330842ms)
+✔ native GLB thighs rest above chair, shins under knees, wrist rises to mouth, reset restores gait rig (256.373479ms)
+✔ a walking student arrives at the bus bay, dwells and departs in both directions with no position jump (189.197648ms)
+✔ 100 repeated meal cycles do not accumulate forearm twist (622.669275ms)
+✔ utensil is held at the posed middle knuckle at every tested bite height (147.676067ms)
+✔ current task changes dialogue: a diner does not claim to be waiting in a bus bay (11.417466ms)
+✔ local typed messages match English, Chinese and common Malay phrases with a candid fallback (15.061143ms)
+✔ interaction opens once, holds actor despite lost gaze, handles replies, escape and disabled modes (24.326853ms)
+✔ caller can reject a stale actor, no DOM input after disposal (1.166725ms)
+✔ compatible motion transfers rotation without changing target bone lengths (13.802183ms)
+✔ only visible, facing, same-level nearby students can be spoken to (7.90589ms)
+✔ a conversation chooses the actual actor and terminates cleanly on exit, occlusion, forbidden mode or range (4.20592ms)
+✔ contact requires real approaching player movement, not proximity, moving away, a sideways near-miss, another floor or a teleport (0.230944ms)
+✔ one short reaction per encounter, never in conversation; no stale events on disable (1.611245ms)
+✔ social bone movement and stride-to-stance overlay restore the original gait even after pool reuse (19.584524ms)
+✔ Yum Yum dining proxy blocks movement but not an eye ray above the measured furniture; walls still block (88.657803ms)
+✔ V5: bake record, atlas hashes, 768 paths per texel/lobe, nonzero energy to diffuse depth five (279.762442ms)
+✔ V5: actual gate and terrazzo receivers; roof, open sky and interior lamps yield distinct spatial values (257.195973ms)
+✔ V5: both timelines, six heights, six signed axes and rejected interior samples survive texture packing (906.638344ms)
+✔ Gate 1 new terracotta stripes stay in the finished diffuse floor chart (0.482963ms)
+✔ Malinja arrow follows the shortest yaw and visits the C crossing before the stairs (41.948791ms)
+✔ New exterior solids leave all three road lines, gate and residential approach open, lite=false (5743.751908ms)
+✔ New exterior solids leave all three road lines, gate and residential approach open, lite=true (3465.214965ms)
+✔ Malinja start and Gate 2 approach are reversible in actual terrain at normal eye height (1490.846893ms)
+✔ Malinja backdrop houses stop entry from the rear without trapping a retreat (796.01678ms)
+✔ Local road build stays small and rendered pavement tracks the same hillside as feet (251.07766ms)
+✔ All Malinja junction vehicle wheels sit on the local asphalt in both quality tiers (219.13591ms)
+✔ Malinja: public wayfinding only, no residential details or network texture (13.257177ms)
+✔ Malinja: invertible frame, bounded inflected rise, main street and exterior unaffected (120.953418ms)
+✔ Malinja: both quality settings retain identical colliders, closed yards, open lane and footways (292.340451ms)
+✔ Malinja: triangle quality, finite normals and bins stay within mobile/desktop budgets (291.656147ms)
+✔ Malinja: horizontal placement, actual road surface and camera headroom agree (604.158801ms)
+✔ opening the map before audio start, with audio muted, or after disposal is quiet (3.053158ms)
+✔ Melati ground, visible slab, standing clearance and campus return · Full (3430.891861ms)
+ℹ 10926 standing columns; maximum |concrete − foot| 0.00853
+✔ Melati ground, visible slab, standing clearance and campus return · Lite (3191.775692ms)
+ℹ 10926 standing columns; maximum |concrete − foot| 0.00853
+✔ motes have soft radially symmetric edges and transparent outer cells (2.19575ms)
+✔ the mask is one small GPU texture, with bilinear coverage and no mip chain (2.872063ms)
+✔ a long motion step cannot tunnel through a wall (4.457579ms)
+✔ circle respects corners and can slide parallel to a wall (8.14731ms)
+✔ independent of timeline blend under 20,000 randomized movement steps and reversals (340.034961ms)
+✔ reduced motion still switches instantly without changing coordinates (11.197515ms)
+✔ diagram landmarks preserve north/east relationships and intended skyline boundary (0.47232ms)
+✔ The sealed northern wings keep their map rectangles and never become fake extra rooms (50.140111ms)
+✔ The rim follows the foot surface; no suspended blank foundations, low AC boxes or severed façades (4028.367766ms)
+ℹ 15216 surface rays in both tiers; foot gap 0.0132..0.0449
+✔ North approaches, including W–DK E and both sides of X–Y, still walk in both directions (540.36532ms)
+ℹ 60788 physical steps through the exterior fixtures; the DK6 internal approach is checked in the complete game.
+✔ Each simplified rim remains outward facing; high retaining frontages read as fixed glass (15.962254ms)
+ℹ 3344 / 9920 triangles on the original sixteen skirts
+ℹ 3344 / 9920 triangles on the original sixteen skirts
+✔ All six cross-lane soffits clear real Q, R and PA glass, condensers and the walking head (88.086791ms)
+ℹ 4284 standing probes, min underside 2.6859, min join 0.1041
+✔ Official Block M: paired roof bars, two narrower links, unchanged ground envelope (115.889325ms)
+✔ Official Block V: paired roof bars, two narrower links, unchanged ground envelope (21.637615ms)
+✔ official sheet is registered once, independent of any mutable gameplay dataset (36.040448ms)
+✔ whole-sheet audit reports missing, open, and unknown separately from geometric overlap (14.392842ms)
+✔ the shipped optimized parking really exists on the visible ground, without deleting the terrain underneath (4.30545ms)
+✔ official legend and physical localization distinguish realized and unresolved parking (11148.073381ms)
+✔ registered parking uses the shipped physical ground, with no duplicate surfaces / triangles (Lite) (29401.647491ms)
+ℹ {"lite":true,"total":13225,"byLot":{"3":208,"23":1674,"171":288,"174":1131,"180":2440,"185":1442,"192":1362,"193":576,"195":866,"354":1591,"356":922,"891":725},"painted":286,"peak":0.02045534040296726,"under":-0.019955881575318912,"above":0.02045534040296726,"worst":[3,-91.48999999999997,27.699999999999996,0.02045534040296726],"extraTriangles":1332,"maskBytes":6297600}
+✔ registered parking uses the shipped physical ground, with no duplicate surfaces / triangles (Full) (28676.021965ms)
+ℹ {"lite":false,"total":13225,"byLot":{"3":208,"23":1674,"171":288,"174":1131,"180":2440,"185":1442,"192":1362,"193":576,"195":866,"354":1591,"356":922,"891":725},"painted":286,"peak":0.02101026192918609,"under":-0.018633559884183803,"above":0.02101026192918609,"worst":[891,-117.88159999999999,-70.25319999999999,0.02101026192918609],"extraTriangles":600,"maskBytes":6297600}
+✔ East irregular sections and covered-link posts meet actual emitted contact surfaces / Full (20657.702106ms)
+✔ East irregular sections and covered-link posts meet actual emitted contact surfaces / Lite (5528.712797ms)
+✔ Gate 2 cone soles follow the grade and never enter a post, tree or booth, lite=true (4608.782487ms)
+✔ Gate 2 paved walking surface, paint and return paths agree, lite=true (1346.124463ms)
+✔ Gate 2 cone soles follow the grade and never enter a post, tree or booth, lite=false (2106.856236ms)
+✔ Gate 2 paved walking surface, paint and return paths agree, lite=false (2164.136764ms)
+✔ Pintu 2 notice board, hinged gate, deep footings and era-specific wear (849.051394ms)
+✔ pool canopy Full: five drawables, closed arch sheets over the UA-facing portion only (190.450769ms)
+✔ pool canopy Full: all 17 post feet match their mesh and stop a crouched or standing body (14.346739ms)
+✔ pool canopy Full: unchanged dry loops and new west underpass clear the real graded mesh in both directions (194.645633ms)
+✔ pool canopy Lite: five drawables, closed arch sheets over the UA-facing portion only (62.353605ms)
+✔ pool canopy Lite: all 17 post feet match their mesh and stop a crouched or standing body (19.523495ms)
+✔ pool canopy Lite: unchanged dry loops and new west underpass clear the real graded mesh in both directions (101.500022ms)
+✔ V7 pool deck and west seam stay level from Sports Complex to Club House (213.757369ms)
+✔ Water opts out of the chunky campus directional-shadow texel grid without changing global or spot shadows (6.502677ms)
+✔ Both quality modes keep the wall/floor first-hit distance and animate on render; reduced motion pins the phase (5.411198ms)
+✔ Car park → UA west entrance → pool deck and back follows solid dry grade (Full) (1494.780464ms)
+✔ Car park → UA west entrance → pool deck and back follows solid dry grade (Lite) (399.291058ms)
+✔ Pool deck contains exactly the dry area; real terrain and liner holes remain separate (787.71095ms)
+✔ Both quality tiers have a lowered animated waterline, dry deck holes, liner and same collision (1745.757787ms)
+✔ Verified parking separator stops crossing, leaves UA and both dry paths open (222.626526ms)
+✔ Parking apron follows the current terrain and the separator is grounded (180.607407ms)
+✔ PROP-BUG-01: openAt & moveOnGrid reject NaN/Infinity and spatial index matches brute-force oracle over 3,000 random queries (276.967313ms)
+✔ PROP-BUG-02: mixAt is always bounded in [min,max] and never diverges on negative/NaN dt (1,000 trials) (1.612116ms)
+✔ PROP-BUG-03: createSupportField spatial index matches linear oracle in exact order including replacesGround (2,000 trials) (204.0843ms)
+✔ PROP-BUG-04: debris-layout.scatter spatial index is byte-for-byte identical to brute-force oracle (35.471087ms)
+✔ PROP-BUG-05: createGradeField 2D grid matches brute-force pads & footing rejects NaN (1,000 trials) (4.143302ms)
+✔ PROP-BUG-06: placeWater rejects NaN, zero/negative dimensions, and negative relief (118.308253ms)
+✔ PROP-BUG-07: probes & spatial fill never produce NaN, OOB reads, or Uint8 negative wraparound (57.521005ms)
+✔ PROP-BUG-08: nightSignLevel & createEraMaterials stay within [0,1] and recover from NaN/out-of-range inputs (9.549871ms)
+✔ PROP-BUG-09: gateBoomAngle, tourPose, flyStep, tourWeather, visibility, swatchSample, contours resist adversarial inputs (11.851132ms)
+✔ PROP-BUG-10: createRoadIndex.near(p, margin > 6.8) matches brute-force distance & makeCurve handles degenerate/U-turn points (148.8905ms)
+✔ PROP-HIST-01 (TURN1-40): Gate 1 alignment transform is a rigid Euclidean isometry preserving distances (1.276324ms)
+✔ PROP-HIST-02 (TURN4/5/8/15/16/22): Campus ground profile is globally finite, bounded, and continuous along all flat pads (22.912478ms)
+✔ PROP-HIST-03 (TURN31-35): Guided tour trajectory stays inside flight corridor & smoothly lands at Gate 1 (3.58451ms)
+✔ PROP-HIST-04 (INV-22): refineGround preserves cutouts (zero triangles inside cutRects) & never creates NaN vertices (25.280655ms)
+✔ PROP-HIST-05 (TURN2/6/7/25/30): validateWalkPath catches single-point barriers along long corridors (8.994923ms)
+✔ COUNTEREXAMPLE (INV-4 & INV-5): Vertical mover X+Z sequential climb can gain 2*stepUp in 1 substep, and >128m move no-ops (3.99697ms)
+✔ COUNTEREXAMPLE (INV-8): Overlapping pads in createGradeField produce a jump discontinuity (0.271636ms)
+✔ Red Bricks · north–south dining slab meets actual support, Lite=false (882.896393ms)
+ℹ {"steps":3114,"casts":2997,"maxGap":0.003999996662139904}
+✔ Red Bricks · north–south dining slab meets actual support, Lite=true (702.255089ms)
+ℹ {"steps":3114,"casts":2997,"maxGap":0.003999996662139904}
+✔ Red Bricks: three proud fittings on entrance only, Lite=false (482.915618ms)
+✔ Red Bricks: three proud fittings on entrance only, Lite=true (145.421459ms)
+✔ Red Bricks: tiled hall and low garden pavilion have separate rain cover, lite=true (1451.108414ms)
+ℹ 488 sheltered samples across four routes; stairs and return open
+✔ Red Bricks: tiled hall and low garden pavilion have separate rain cover, lite=false (1343.568196ms)
+ℹ 488 sheltered samples across four routes; stairs and return open
+✔ DK → east flank of Red Bricks → CPUS is paved both ways, lite=true (15949.861231ms)
+ℹ {"steps":3672,"casts":1218,"missing":0,"first":null}
+✔ DK → east flank of Red Bricks → CPUS is paved both ways, lite=false (12282.139522ms)
+ℹ {"steps":3672,"casts":1218,"missing":0,"first":null}
+✔ curvature adds local detail without cracks, inverted triangles or filling an authored cut (449.273556ms)
+✔ a rough synthetic profile stops on a complete refinement round, under the 16-bit mobile cap (1233.543057ms)
+✔ actual lite terrain keeps grade, one draw, authored hole and budget (4329.955096ms)
+ℹ {"step":5,"total":567207,"max":0.04418044273314914,"worst":[-119.77750091552736,19.347500228881835],"above":0.04101191156070305,"below":-0.04418044273314914,"vertices":62590,"triangles":124235,"bytes":3499370,"stats":{"initial":49500,"faces":98058,"added":12790,"addedFaces":25577,"rounds":8,"samples":375009,"limit":65500,"tolerance":0.034,"capped":false,"dtarRoadEdge":{"initial":62290,"faces":123635,"added":300,"addedFaces":600,"rounds":2,"samples":3070,"limit":62802,"tolerance":0.014,"capped":false}}}
+✔ actual full terrain keeps grade, one draw, authored hole and budget (4634.732742ms)
+ℹ {"step":3.5,"total":792398,"max":0.038553437674470725,"worst":[-179.9875,17.081249999999997],"above":0.038553437674470725,"below":-0.036579817425829386,"vertices":91906,"triangles":182620,"bytes":6235304,"stats":{"initial":77040,"faces":152888,"added":14668,"addedFaces":29336,"rounds":7,"samples":534142,"limit":95000,"tolerance":0.026,"capped":false,"dtarRoadEdge":{"initial":91708,"faces":182224,"added":198,"addedFaces":396,"rounds":2,"samples":2699,"limit":92220,"tolerance":0.014,"capped":false}}}
+✔ adaptive road split matches a shared edge even when only one adjacent face is curved (133.442599ms)
+✔ linear profile under span limit needs no refinement; reject non-finite grading (10.599364ms)
+✔ lite budget stops before the whole next round, never halfway through a shared border (961.521721ms)
+✔ actual lite campus road mesh follows gameplay grade without new cells or excessive buffers (27060.803359ms)
+ℹ {"lite":true,"drawables":66,"faces":99197,"bytes":7215950,"extraBytes":1174196,"rounds":8,"samples":258191,"peak":0.02637805696096418,"worst":{"x":-111.3690071105957,"z":19.119736194610596},"otherSamples":483798,"otherPeak":0.02767049224499285,"otherWorst":{"x":257.72250747680664,"z":-40.40497875213623,"datum":0.06000008515237143},"collapsed":0,"inverted":0,"invalid":0}
+✔ actual full campus road mesh follows gameplay grade without new cells or excessive buffers (11318.060595ms)
+ℹ {"lite":false,"drawables":66,"faces":108223,"bytes":7525878,"extraBytes":1463056,"rounds":11,"samples":284691,"peak":0.018082423138004344,"worst":{"x":369.0673522949219,"z":-36.24005126953125},"otherSamples":547552,"otherPeak":0.017841742460983134,"otherWorst":{"x":-106.2056999206543,"z":19.096248149871826,"datum":0.058000037427880624},"collapsed":0,"inverted":0,"invalid":0}
+✔ spatial batching retains every transform and tint without forcing off-camera batches (49.56879ms)
+✔ Sculta fan is bounded, quiet in reduced motion and inactive in the Aftermath (119.953039ms)
+✔ DK Walkway is opt-in and matches the verified outdoor route, not a room (8.455545ms)
+✔ Rimba · DK slabbing stops at both fitted walks and closes the rounded B junction (5602.914958ms)
+ℹ 278 pavement probes and both sign faces
+✔ Rimba → B: keep both platform levels and no excessive local slope on the connecting band (593.800884ms)
+✔ Rimba → B: follow real fixture in both directions with stock vertical limits and varied stride lengths (150.383775ms)
+✔ photo-fit parking stays in the empty south apron and off active carriageway, crossing posts do not block the road (650.792267ms)
+✔ Rimba: G landing, tile, two broad steps, gravel and reverse, without entering the tier bank (353.019663ms)
+ℹ {"samples":980,"maxGap":0.0030000015497206878}
+✔ Rimba: fitted walk to B has pavement, no floating canopy posts, same landing datums (1224.974413ms)
+ℹ {"samples":1323,"maxGap":0.013904070287407144,"minClearance":2.7916335880929903}
+✔ Rimba: the west bypass and north approach still connect to the south lawn (114.726901ms)
+ℹ {"samples":9108}
+✔ Rimba: real graded aisle climbs, raised crossing, opposite descent and return to G (413.146962ms)
+ℹ {"samples":270,"maxGap":0.0005000426908914335,"minHeadroom":2.8051910930327795}
+✔ Rimba: upper rails prevent falls; no ground-level shortcut through stair cores (0.948496ms)
+✔ Rimba west: only sound beneath the pitched roof, through CPUS turn, lite=true (1986.302331ms)
+ℹ 1536 protected positions; 2028 across CPUS join; 17856 footprint probes
+✔ Rimba west: only sound beneath the pitched roof, through CPUS turn, lite=false (1270.89624ms)
+ℹ 1536 protected positions; 2028 across CPUS join; 17856 footprint probes
+✔ Rimba · open-air photo interpretation, no new tree or per-frame hook (100.464888ms)
+✔ Rimba · roof opening and actual fig attachment at all three measured roots (1427.552614ms)
+✔ Rimba · all seven rows face the two south steps; seating blocks only the ground beneath both stair breaks (947.953457ms)
+✔ Rimba · both model detail levels can climb either aisle, cross above the north lane and descend (981.939427ms)
+✔ Rimba · Guide landing clears the fig, bank and roof with the front-facing view (5.228562ms)
+✔ Rimba · six level journeys, nine offsets, both directions, no eye intersections (1399.478782ms)
+✔ Rimba · batched geometry and mipmapped material data stay finite and deterministic (1372.80997ms)
+✔ Rimba · marker plates stay within their own stepped bay (63.082025ms)
+✔ lite uses full-detail error for centered asphalt and thin road strokes, not a paint lift (10.04809ms)
+✔ eaves change the acoustic cover but not the tarmac or dry walkway underfoot (2540.621277ms)
+✔ acoustic transition at the covered crossing has no hard 0-to-1 step (43.864516ms)
+✔ indexed rendered carriageway and sidewalk preserve ground id and normal slow steps in both directions (34.075582ms)
+✔ existing terrain cuts, higher named floors and hand-fitted Rimba or Gate 2 datum outrank lower rendered road skins (9.240691ms)
+✔ SC: controlled campus data: same supports in both modes and usable on-frame label budget (120.035507ms)
+ℹ lite / 108342 triangles / 7202 instances / 1560 px signage
+ℹ full / 142374 triangles / 8704 instances / 1560 px signage
+✔ SC: from the original café pin to a classroom and back via each of two flights (2858.742707ms)
+ℹ 25808 samples across two 12-step flights, both directions; largest height change 0.1723
+✔ SC: door, central and window aisles, café, gallery + underpass; no head clips or unrendered raised contacts (26887.353058ms)
+ℹ 10102 visual checks; biggest slab/support contact error 0.0100 m, ground 0.1120 m
+ℹ 10102 visual checks; biggest slab/support contact error 0.0100 m, ground 0.1120 m
+✔ SC: ordinary lower-level movement remains possible below the returning flight; no stair shortcuts or clipping through the desks (4.044351ms)
+✔ SC: map arrival works on its own deck only; stale support rejected; jump and return to the stair (14.404298ms)
+✔ SC: the East loop and south covered walk remain open after side stair installation (225.30293ms)
+ℹ 28554 path/road samples
+✔ SE: climb all original exterior treads, traverse both studios and their common materials bay (454.009818ms)
+ℹ 80 paths / 29016 poses / max step 0.1922
+✔ SE: verify foot and head against the actual graded triangles; Present + Aftermath audio per support (10745.810167ms)
+ℹ Lite 17128 era columns / 3426 sampled steps / peak support error 0.0045 / ground 0.0949
+ℹ Full 17128 era columns / 3426 sampled steps / peak support error 0.0073 / ground 0.0949
+✔ SE: ground rooms, SA, SC, central court, roads, original return landing and their blockers survive (260.958462ms)
+ℹ 34978 preserved transit poses
+✔ SE: grade-gated arrival, preceding landing, through-corridor and desk/rail controls (8333.056481ms)
+✔ SE: visual layer, material slots and budget, equivalent collisions on both tiers (38.396255ms)
+ℹ Lite 109694 infill triangles, including both eras, 7115 kit instances, 1872 px signage
+ℹ Full 144156 infill triangles, including both eras, 8599 kit instances, 1872 px signage
+✔ SE: no inaccessible room pockets; each passable location has a rendered deck and a clear standing column (739.433632ms)
+ℹ 12567 connected 0.1 m standing samples, both timelines
+✔ Pintu 4: actual built lintel, off-road booth and raised barrier leave a clear underpass; readable signs on both faces (10.935569ms)
+✔ Pintu 4: every apron face is grade-following, outside the existing route and within 3cm (12.108807ms)
+✔ Pintu 4: handoff camera faces the checkpoint and a pedestrian can move in both directions (9.299671ms)
+✔ Pintu 5: actual built lintel, off-road booth and raised barrier leave a clear underpass; readable signs on both faces (1.915797ms)
+✔ Pintu 5: every apron face is grade-following, outside the existing route and within 3cm (6.183193ms)
+✔ Pintu 5: handoff camera faces the checkpoint and a pedestrian can move in both directions (1.799731ms)
+✔ Pintu 6: actual built lintel, off-road booth and raised barrier leave a clear underpass; readable signs on both faces (1.363962ms)
+✔ Pintu 6: every apron face is grade-following, outside the existing route and within 3cm (2.750045ms)
+✔ Pintu 6: handoff camera faces the checkpoint and a pedestrian can move in both directions (1.846575ms)
+✔ Setapak: two shared opaque materials, no live shadows, no touching walks or the Gate 2 continuation (832.02383ms)
+✔ Setapak: same districts, rows and canopy roots on both tiers, finite faces, reliable budgets (386.134074ms)
+✔ Setapak: lower Red Bricks southern sightline has broken skyline; distant hills and sky remain visible (769.922104ms)
+✔ Setapak: cutout groves share the same stem roots across tiers and atlas cells retain open sky (546.638103ms)
+✔ real generated campus is continuous from Gate 1 to both Arena axes and within 25 m of all visible landmark centers (3866.655899ms)
+✔ Gate 3 covered walking line connects to Arena without forcing clipping around buildings (2013.681045ms)
+✔ gate east vehicle lane retains a full walkable channel beside the parked compact (2196.133776ms)
+✔ every native trailer frame has an unobstructed eye position in the same playable world (2626.77689ms)
+✔ Aftermath / lite: court turn and lawn stair apron clear at body height (1791.087629ms)
+✔ Aftermath / full: court turn and lawn stair apron clear at body height (630.489315ms)
+✔ South: retained map rectangles, rotated gate-vault outline and roadway separation (148.508206ms)
+✔ South desktop: actual two-way movement, old blocked point freed; physical obstructions retained (127.593854ms)
+ℹ {"probes":11718,"paths":24,"steps":8798,"fails":[]}
+✔ South desktop: real triangles clear 52 cm shoulder width up to 1.78 m, both eras (1122.72885ms)
+ℹ {"meshes":24,"triangles":18472,"bytes":1736368,"degenerate":0,"clashes":0,"examples":[]}
+✔ South desktop: real courts under the correct roofs, one uncovered 3×3 and no duplicate at the map glyph (1043.7245ms)
+✔ South touch: actual two-way movement, old blocked point freed; physical obstructions retained (46.397266ms)
+ℹ {"probes":11718,"paths":24,"steps":8798,"fails":[]}
+✔ South touch: real triangles clear 52 cm shoulder width up to 1.78 m, both eras (286.904531ms)
+ℹ {"meshes":24,"triangles":10758,"bytes":1011252,"degenerate":0,"clashes":0,"examples":[]}
+✔ South touch: real courts under the correct roofs, one uncovered 3×3 and no duplicate at the map glyph (703.031814ms)
+✔ V7 south courts: structural meshes and real acrylic align with all tiered foot elevations (1256.834472ms)
+✔ V7 south courts: the Gate-to-bus crossing stays continuous between the adjacent platforms (1.337655ms)
+✔ V7 south courts: the lower outdoor half-court has a walkable approach, not a sudden shelf (2.100454ms)
+✔ official South Courts topology matches the five acrylic meshes, without moving their structural approaches (1276.108355ms)
+✔ V7 Court 1 / full: north foyer, gate, hood, volleyball and south openings (24832.650844ms)
+ℹ 4095 floor/grade samples; 5336 two-way mover commands
+✔ V7 Court 1 / lite: north foyer, gate, hood, volleyball and south openings (10203.980762ms)
+ℹ 4095 floor/grade samples; 5336 two-way mover commands
+✔ Sports sound: the same X/Z distinguishes a dry rooftop pitch from the tiled street below (13.082152ms)
+✔ Sports sound: all eight lanes at all 64 chords and both sprint extensions (37.90356ms)
+✔ Sports sound: only the actual porch and viewing threshold are sheltered at Block UA (0.616779ms)
+✔ Sky Field: certified reference is not conflated with compressed game distance (37.638077ms)
+✔ Sky Field: slab subtraction preserves UVs, area and intact exterior (2.699871ms)
+✔ Sky Field desktop: actual world shell, six return stairs both ways, no drop on ground crossing (127.40575ms)
+✔ Sky Field desktop: bottom landing stays flush and all flight rails block lateral overlap (11.128389ms)
+✔ Sky Field desktop: all lanes both directions, grass crossing, solids and roof edge (926.133264ms)
+✔ Sky Field desktop: no false exit through an upper landing, no lower ghost pillars (1.632113ms)
+✔ Sky Field touch: actual world shell, six return stairs both ways, no drop on ground crossing (124.88082ms)
+✔ Sky Field touch: bottom landing stays flush and all flight rails block lateral overlap (1.590519ms)
+✔ Sky Field touch: all lanes both directions, grass crossing, solids and roof edge (236.341037ms)
+✔ Sky Field touch: no false exit through an upper landing, no lower ghost pillars (5.448779ms)
+✔ warm the visible camera only and leave the film target, parents and transforms intact (566.249715ms)
+✔ a compilation error or a lost graphics context cannot strand the startup render target (2.286117ms)
+✔ street sectors share immutable textures, with isolated materials and tier settings (334.826373ms)
+✔ startup batches share texture uploads and exclude hidden maps and render targets (25.82031ms)
+✔ pool normal and reflection maps warm once; idle compilation keeps different surface programs (96.572707ms)
+✔ Five photographs sit in order on the existing collision-tested walk (16.388795ms)
+✔ A frame requires both its matching era and its exact walk support (4.328834ms)
+✔ Chronology solves the contact-sheet puzzle without trusting a stored answer (304.915973ms)
+✔ Progress restoration is bounded and only preserves two known endings (84.946228ms)
+✔ Off-route bearing returns to the checkpoint rather than the next destination (107.167842ms)
+✔ Final exposure is inside the hall and needs a matched camera (0.498415ms)
+✔ street connects both drives; the verge, hall and houses retain collision (1315.895569ms)
+✔ main Gate 1 street: asphalt meets the campus-side kerb without occupying the gate throat (806.652811ms)
+✔ Gate puddles stay unchanged; Bayu puddles follow the raised colonnade (11.279137ms)
+✔ Steep footprints, interior humps and missing ground cannot draw floating mirrors (9.494555ms)
+✔ The fitted east sports court does not inherit a legacy road puddle (0.690677ms)
+✔ teaching routes: open segments AND exact movement through both ends (11528.147897ms)
+✔ teaching geometry: finite shared buffers, nonzero triangles and bounded batches in both modes (930.258806ms)
+✔ Fern House: graded passage in both directions, seven aisles and intact planter barriers; lite=true (2537.987799ms)
+ℹ {"samples":6734,"maxFootGap":0.037049234064756575,"minOverhead":2.7451003428295024}
+✔ DK A: end of the south approach and four hillside edges, with a closed room; lite=true (1323.249096ms)
+ℹ {"samples":2595,"maxFootGap":0.03509375473540355}
+✔ Fern House: graded passage in both directions, seven aisles and intact planter barriers; lite=false (2294.59825ms)
+ℹ {"samples":6734,"maxFootGap":0.037049234064756575,"minOverhead":2.7451003428295024}
+✔ DK A: end of the south approach and four hillside edges, with a closed room; lite=false (271.211765ms)
+ℹ {"samples":2595,"maxFootGap":0.03509375473540355}
+✔ weather, time and speed independently converge without input jumps (30.772183ms)
+✔ V11 Afterglow activates for rain-after dusk only and blends without a threshold jump (14.395489ms)
+✔ 20-second deterministic eye-level trailer has two intentional cuts, not repeated or teleported frames within a shot (25.698245ms)
+✔ TTSS walk climbs both flights and reverses precisely, including side offsets (1505.809553ms)
+✔ Block UA desktop: maps to the sports pad, no public route into reserved courts or the counter (45.791182ms)
+✔ Block UA desktop: three bounded tennis plates and nets; no playable roof (6.133236ms)
+✔ Block UA desktop: physical mesh and two-way routes, no disconnected pool splice (2063.074853ms)
+✔ Block UA touch: maps to the sports pad, no public route into reserved courts or the counter (24.31325ms)
+✔ Block UA touch: three bounded tennis plates and nets; no playable roof (14.38178ms)
+✔ Block UA touch: physical mesh and two-way routes, no disconnected pool splice (1989.053426ms)
+✔ Block M: 51 sampled points on the connected rendered footway + player bed, Lite (1159.050667ms)
+✔ P/Q: tip has physical road and bed, outside PDF arc stays unfilled, Lite (160.653072ms)
+✔ Block M: 51 sampled points on the connected rendered footway + player bed, Full (518.303952ms)
+✔ P/Q: tip has physical road and bed, outside PDF arc stays unfilled, Full (135.495163ms)
+✔ map leaves C/D open courts uncovered and roofs correspond to raycast heights (1056.585937ms)
+✔ atlas uses nonempty physical parking throats, without counting a 13th parcel (16.898721ms)
+✔ All twelve parcels have real stall paint, physically contained occupied envelopes and unique stall centers (2660.322887ms)
+✔ North parking #23 is the four parallel stalls along the actual lot, not the sports hall (2.073214ms)
+✔ Every registered entrance has an interruption in its road-side kerb, preserving opposing kerb and lane (86.476716ms)
+✔ Seeded weather is local, reproducible, 256 KiB and entirely below the discard plane (718.599298ms)
+✔ No change if disabled, reduced motion, lite/touch, no float film, no DEM or shader anchor changed (1398.477123ms)
+✔ Installed stage changes only the cloud block; the original sun, DEM, tone map and local dusk controls survive (725.159451ms)
+✔ Capability is read-only and bypasses unavailable paths, incompatible materials and occupied slots (194.532272ms)
+✔ Repeated off/on cycles restore exact shader and live uniform identities, and retire one texture per activation (92.592975ms)
+✔ Material disposal also releases once; independent sky materials do not share weather lifetime (204.410709ms)
+✔ registered parked vehicles leave footways, known route centerlines and solids clear; moving coach clears full circuit (33226.227086ms)
+✔ physical treads ascend and descend in both directions without skipping or changing x/z on placement (52.162468ms)
+✔ floor choice is explicit and a high edge does not teleport to ground (3.092166ms)
+✔ ramps change continuously and both vertical and legacy walls are honored (68.112113ms)
+✔ invalid data fails closed; negative steps, uneven ground and deterministic replay (97.832639ms)
+✔ a steep impassable hill face is not a climbable stair (13.432973ms)
+✔ steep continuous support is allowed only for an explicitly authored flight (29.140937ms)
+✔ VTAR: 2023 and 2026 entrance geometry, unchanged July-diagram footprint and six collision zones (16.087381ms)
+✔ VTAR: opt-in exterior G arrival stands on ground, faces entrance and returns exact prior pose (17499.033578ms)
+ℹ {"lite":true,"n":1928,"peak":0.006501023630828051,"maxFloor":0.11418670470150616,"minCover":3.7063229546257155}
+ℹ {"lite":false,"n":1928,"peak":0.006501023630828051,"maxFloor":0.11418670470150616,"minCover":3.7063229546257155}
+✔ G travel, settling, and Previous spot each announce only the chosen place (2.838575ms)
+✔ actual room entry announces once, walking out clears it, coming back announces again (0.452525ms)
+✔ same X/Z on different supported floors has distinct captions, including after G (0.648665ms)
+✔ T and Resume still announce the timeline without replaying a room name (0.401602ms)
+✔ West canopies: all 21 posts meet the graded roofs and keep the walking line clear, lite=true (10928.057118ms)
+ℹ {"count":21,"gaps":0,"daylight":0,"pokes":0,"casts":2019,"holes":0,"clearance":2.677303792677914,"corners":0}
+✔ West canopies: all 21 posts meet the graded roofs and keep the walking line clear, lite=false (9304.86131ms)
+ℹ {"count":21,"gaps":0,"daylight":0,"pokes":0,"casts":2019,"holes":0,"clearance":2.677303792677914,"corners":0}
+✔ one constrained unambiguous cut, one origin, identical lite and full movement (55.197036ms)
+✔ all exported geometry is finite and the coarse ground is truly cut, not covered (2465.481751ms)
+✔ all landings, all individual treads, and every section of ramp share their exact mesh height (2740.854159ms)
+✔ both flights, midpoint, garden and ramp work both ways at different strides and lateral offsets (301.600135ms)
+✔ a player can step onto the tiled pavilion, cross it and get back without jumping (2.634112ms)
+✔ wall and stair rails reject shortcuts over a drop without trapping the intended route (33.243553ms)
+✔ survey uncertainty: if the macro surface no longer aligns, the south gap closes (184.767298ms)
+✔ south opening connection to CPUS: exact graded seam, sill and back, both mesh resolutions (1257.604421ms)
+✔ 8 DK atlas roofs match the built Three.js roof edges and the numbered rows on the supplied map (549.599447ms)
+✔ Block G has a west cross-wing, grounded, outside existing paths / sunken garden and away from both dining entrances (1695.597057ms)
+✔ Block L front rail remains exposed from its upper edge to the lower landing (81.003459ms)
+✔ Gate-side Yum Yum shops → west descent → Block C court → Rimba + optional gallery and return (9063.455772ms)
+ℹ 12168 movement samples, including each outward and return leg
+✔ Yum Yum map stop opens the high west walk and heads across the road before C (57.128634ms)
+✔ Rimba east: canopy and two low steps align with feet; ground bypass and rear lane stay clear (3858.590297ms)
+✔ Rimba east toe: the new pavement and walking surface meet the unchanged ramp without a snap (4908.521748ms)
+✔ Block L · original procedural seed budget survives a new hall + five bounded ground cuts (263.547695ms)
+✔ Block L · public axes, food queue, Arena link, C dogleg, lawn and end aprons in both directions (1402.085401ms)
+ℹ 56044 commanded movement samples; no discontinuous travel
+✔ Block L · distinct descents connect directly to dining and shops without climbing again (19971.313123ms)
+ℹ {"checks":7524,"maxGap":0.0035000001080334187}
+✔ Block L · two directional slopes and upper and lower landings respect the fitted datums (2.03265ms)
+✔ Block L · named Map arrival uses the lower foyer tile, full first stride and exact Previous (6.898648ms)
+✔ Block L · light injection is local and fan movement respects reduced motion, hidden years and invalid time (113.500176ms)
+✔ Block L · working and abandoned tray settings sit on actual tables or return stations (7.042822ms)
+✔ Block L · 2126 hanging traces stay above or outside the straight stair exit (1.103484ms)
+✔ Estates deck connects to the roadside, with seating and parked bikes off the walking line (1.764478ms)
+ℹ tests 683
+ℹ suites 0
+ℹ pass 683
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273978.047534
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

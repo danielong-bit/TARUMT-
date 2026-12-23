@@ -1,0 +1,38 @@
+{
+  "seq": 3,
+  "name": "Block B / Block C",
+  "polygon": [
+    [
+      -74.3546,
+      19.016199999999984
+    ],
+    [
+      -103.0506,
+      19.016199999999984
+    ],
+    [
+      -103.0506,
+      31.786600000000007
+    ],
+    [
+      -74.3546,
+      31.786600000000007
+    ]
+  ],
+  "parkedChecked": 75,
+  "parkedIntersecting": [],
+  "nearestParked": {
+    "id": "Rimba-cars-3",
+    "distance": 1.7661999999999836,
+    "x": -83.95,
+    "z": 15
+  },
+  "shuttlePoses": 1388,
+  "shuttleIntersecting": 0,
+  "nearestBus": {
+    "circumferenceAt": 162.125,
+    "edgeGap": 25.568061602349054,
+    "x": -87.20562437881655,
+    "z": 60.105965575249634
+  }
+}

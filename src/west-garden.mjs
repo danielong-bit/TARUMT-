@@ -1,4 +1,5 @@
 import { grove, vine } from "./teaching-courts/fixtures.mjs";
+export const pavilionRise = .17;
 const tau = 2 * Math.PI, signs = [-1, 1], tint = ["#9e4335", "#ba5d44", "#ad4a37", "#9b453d", "#c86e50"], steel = "#3e3631", shade = "#64443b", white = "#dfddce", sides = (x, z, u, v, a) => [x + Math.cos(a) * u + Math.sin(a) * v, z - Math.sin(a) * u + Math.cos(a) * v];
 function roof(k, x, y, z) {
  for (let j = 0; j < 4; j++) {
@@ -96,7 +97,7 @@ function edging(k, g) {
   const size = 0.021 + k.rand() * 0.043; k.plane("U", x, g + 2e-3, z, size, size * 0.76, i % 3 === 0 ? "#766f5e" : "#beb6a0");
  }
  for (let i = 0; i < (k.lite ? 40 : 126); i++) {
-  const x = -192.4 + k.rand() * 11.052, z = 16.951 + k.rand() * 6.696, y = g + 0.024 + (x < -187.4 && x > -191.54 && z < 18.04 ? 0.187 : 0), u = 0.129 * k.rand() + 0.05, v = 0.052 * k.rand() + 0.027;
+  const x = -192.4 + k.rand() * 11.052, z = 16.951 + k.rand() * 6.696, y = g + 0.024 + (x < -187.4 && x > -191.54 && z < 18.04 ? pavilionRise : 0), u = 0.129 * k.rand() + 0.05, v = 0.052 * k.rand() + 0.027;
   k.face([[x - u, y, z], [x, y + 0.013, z + v], [x + u * 0.6, y, z], [x - 0.015, y + 0.012, z - v]], i % 2 ? "#a39141" : "#795030", "leaf", "after");
  }
 }

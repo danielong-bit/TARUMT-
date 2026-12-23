@@ -1,0 +1,1721 @@
+{
+  "tier": "Lite",
+  "inventory": "offline physical collider fixture (no exported walkSupports)",
+  "routes": 15,
+  "traces": 90,
+  "density": 0.015,
+  "lateralOffsets": [
+    -0.45,
+    0,
+    0.45
+  ],
+  "moverSamples": 31560,
+  "blocked": 0,
+  "missingSurface": 0,
+  "soleTopOver3cm": 0,
+  "maxSoleTop": 0.011832239649097853,
+  "apronCenters": [
+    {
+      "name": "Pintu 4 / graded verge apron asphalt",
+      "total": 182,
+      "occupied": 86,
+      "reachable": 96,
+      "missingSurface": 0,
+      "over3cm": 0,
+      "max": 0.013224594836095505,
+      "worst": {
+        "x": 104.03474426269531,
+        "z": 66.1033935546875,
+        "delta": 0.013224594836095505
+      }
+    },
+    {
+      "name": "Pintu 5 / graded verge apron paving",
+      "total": 210,
+      "occupied": 95,
+      "reachable": 115,
+      "missingSurface": 0,
+      "over3cm": 0,
+      "max": 0.013094520144601773,
+      "worst": {
+        "x": 197.80100631713867,
+        "z": -143.5077133178711,
+        "delta": 0.013094520144601773
+      }
+    },
+    {
+      "name": "Pintu 6 / graded verge apron asphalt",
+      "total": 156,
+      "occupied": 77,
+      "reachable": 79,
+      "missingSurface": 0,
+      "over3cm": 0,
+      "max": 0.013027848785305274,
+      "worst": {
+        "x": 66.89955711364746,
+        "z": 34.94336986541748,
+        "delta": 0.013027848785305274
+      }
+    }
+  ],
+  "foundationPrisms": 1321,
+  "foundationCorners": 5284,
+  "foundationOver3cm": 0,
+  "missingFoundation": 0,
+  "foundationSummary": [
+    {
+      "lot": 3,
+      "kind": "curb",
+      "corners": 232,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 4.531865553936143e-7
+    },
+    {
+      "lot": 3,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 2.0973034864368856e-8
+    },
+    {
+      "lot": 23,
+      "kind": "curb",
+      "corners": 680,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 6.244275101430219e-7
+    },
+    {
+      "lot": 23,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 9.292190350507212e-8
+    },
+    {
+      "lot": 171,
+      "kind": "curb",
+      "corners": 268,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 4.0696484226998564e-7
+    },
+    {
+      "lot": 171,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 9.077595830575547e-8
+    },
+    {
+      "lot": 174,
+      "kind": "curb",
+      "corners": 484,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 4.4983032365664144e-7
+    },
+    {
+      "lot": 174,
+      "kind": "lamp",
+      "corners": 8,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 1.1829736124013834e-7
+    },
+    {
+      "lot": 180,
+      "kind": "curb",
+      "corners": 568,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 0.0000010803035337403344
+    },
+    {
+      "lot": 180,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 8.538863394136342e-8
+    },
+    {
+      "lot": 185,
+      "kind": "curb",
+      "corners": 348,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 0.0000018232614955593363
+    },
+    {
+      "lot": 185,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 2.852133409447788e-7
+    },
+    {
+      "lot": 192,
+      "kind": "curb",
+      "corners": 672,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 0.0000041062130033964195
+    },
+    {
+      "lot": 192,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 1.998092713506594e-8
+    },
+    {
+      "lot": 193,
+      "kind": "curb",
+      "corners": 372,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 0.0000013940918397459257
+    },
+    {
+      "lot": 193,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 2.0089934876788007e-7
+    },
+    {
+      "lot": 195,
+      "kind": "curb",
+      "corners": 356,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 9.157333895615238e-7
+    },
+    {
+      "lot": 195,
+      "kind": "lamp",
+      "corners": 8,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 6.195210698889397e-7
+    },
+    {
+      "lot": 354,
+      "kind": "curb",
+      "corners": 700,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 0.0000015999433102820149
+    },
+    {
+      "lot": 354,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 2.6657414053943285e-7
+    },
+    {
+      "lot": 356,
+      "kind": "curb",
+      "corners": 264,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 8.944016819389944e-7
+    },
+    {
+      "lot": 356,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 2.3640995472362647e-7
+    },
+    {
+      "lot": 891,
+      "kind": "curb",
+      "corners": 284,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 3.3154494805121004e-7
+    },
+    {
+      "lot": 891,
+      "kind": "lamp",
+      "corners": 4,
+      "missing": 0,
+      "over3cm": 0,
+      "maxGap": 0,
+      "maxBuried": 0,
+      "maxTopDatumError": 2.4861257719166474e-8
+    }
+  ],
+  "foundationResiduals": [],
+  "failedWalks": [],
+  "walks": [
+    {
+      "id": "pintu-4-through",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-4-through",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-4-through",
+      "offset": 0,
+      "reverse": false,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.011832239649097853,
+      "worst": {
+        "x": 95.96686243333333,
+        "z": 66.02650708333333,
+        "delta": 0.011832239649097853,
+        "source": "Campus streets / 1:0:0",
+        "sole": -0.6356041573757281,
+        "top": -0.6237719177266302
+      }
+    },
+    {
+      "id": "pintu-4-through",
+      "offset": 0,
+      "reverse": true,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.011832239649097853,
+      "worst": {
+        "x": 95.96686243333333,
+        "z": 66.02650708333333,
+        "delta": 0.011832239649097853,
+        "source": "Campus streets / 1:0:0",
+        "sole": -0.6356041573757281,
+        "top": -0.6237719177266302
+      }
+    },
+    {
+      "id": "pintu-4-through",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-4-through",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-5-through",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005365029532831134,
+      "worst": {
+        "x": 196.9807965119826,
+        "z": -136.74917673166146,
+        "delta": 0.005365029532831134,
+        "source": "Campus streets / 2:-3:0",
+        "sole": 3.240316206904173,
+        "top": 3.245681236437004
+      }
+    },
+    {
+      "id": "pintu-5-through",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005365029532831134,
+      "worst": {
+        "x": 196.9807965119826,
+        "z": -136.74917673166146,
+        "delta": 0.005365029532831134,
+        "source": "Campus streets / 2:-3:0",
+        "sole": 3.240316206904173,
+        "top": 3.245681236437004
+      }
+    },
+    {
+      "id": "pintu-5-through",
+      "offset": 0,
+      "reverse": false,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.003881121960068512,
+      "worst": {
+        "x": 194.65063663333333,
+        "z": -136.41910183333331,
+        "delta": 0.003881121960068512,
+        "source": "Campus streets / 2:-3:0",
+        "sole": 3.3795650074924364,
+        "top": 3.383446129452505
+      }
+    },
+    {
+      "id": "pintu-5-through",
+      "offset": 0,
+      "reverse": true,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.003881121960068512,
+      "worst": {
+        "x": 194.65063663333333,
+        "z": -136.41910183333331,
+        "delta": 0.003881121960068512,
+        "source": "Campus streets / 2:-3:0",
+        "sole": 3.3795650074924364,
+        "top": 3.383446129452505
+      }
+    },
+    {
+      "id": "pintu-5-through",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0056872198399395835,
+      "worst": {
+        "x": 194.62739162135074,
+        "z": -135.96970260167183,
+        "delta": 0.0056872198399395835,
+        "source": "Campus streets / 2:-3:0",
+        "sole": 3.449076497251802,
+        "top": 3.454763717091742
+      }
+    },
+    {
+      "id": "pintu-5-through",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 601,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0056872198399395835,
+      "worst": {
+        "x": 194.62739162135074,
+        "z": -135.96970260167183,
+        "delta": 0.0056872198399395835,
+        "source": "Campus streets / 2:-3:0",
+        "sole": 3.449076497251802,
+        "top": 3.454763717091742
+      }
+    },
+    {
+      "id": "pintu-6-through",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 602,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-6-through",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 602,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-6-through",
+      "offset": 0,
+      "reverse": false,
+      "samples": 602,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-6-through",
+      "offset": 0,
+      "reverse": true,
+      "samples": 602,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-6-through",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 602,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "pintu-6-through",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 602,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-3",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 639,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.006660263136381239,
+      "worst": {
+        "x": -77.25684860152674,
+        "z": 24.543049632541532,
+        "delta": 0.006660263136381239,
+        "source": "Official parking / grade-registered ground",
+        "sole": -2.1457312910749313,
+        "top": -2.13907102793855
+      }
+    },
+    {
+      "id": "parking-mouth-3",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 639,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.006660263136381239,
+      "worst": {
+        "x": -77.25684860152674,
+        "z": 24.543049632541532,
+        "delta": 0.006660263136381239,
+        "source": "Official parking / grade-registered ground",
+        "sole": -2.1457312910749313,
+        "top": -2.13907102793855
+      }
+    },
+    {
+      "id": "parking-mouth-3",
+      "offset": 0,
+      "reverse": false,
+      "samples": 639,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0068613910441528425,
+      "worst": {
+        "x": -77.30076759255817,
+        "z": 25.020292028037197,
+        "delta": 0.0068613910441528425,
+        "source": "Official parking / grade-registered ground",
+        "sole": -2.171156661254122,
+        "top": -2.164295270209969
+      }
+    },
+    {
+      "id": "parking-mouth-3",
+      "offset": 0,
+      "reverse": true,
+      "samples": 639,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0068613910441528425,
+      "worst": {
+        "x": -77.30076759255817,
+        "z": 25.020292028037197,
+        "delta": 0.0068613910441528425,
+        "source": "Official parking / grade-registered ground",
+        "sole": -2.171156661254122,
+        "top": -2.164295270209969
+      }
+    },
+    {
+      "id": "parking-mouth-3",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 639,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.007291829098906355,
+      "worst": {
+        "x": -77.46059357947001,
+        "z": 25.52830166518838,
+        "delta": 0.007291829098906355,
+        "source": "Official parking / grade-registered ground",
+        "sole": -2.2004921649685913,
+        "top": -2.193200335869685
+      }
+    },
+    {
+      "id": "parking-mouth-3",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 639,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.007291829098906355,
+      "worst": {
+        "x": -77.46059357947001,
+        "z": 25.52830166518838,
+        "delta": 0.007291829098906355,
+        "source": "Official parking / grade-registered ground",
+        "sole": -2.2004921649685913,
+        "top": -2.193200335869685
+      }
+    },
+    {
+      "id": "parking-mouth-23",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 208,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-23",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 208,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-23",
+      "offset": 0,
+      "reverse": false,
+      "samples": 208,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0002880719336294524,
+      "worst": {
+        "x": -105.29148379891932,
+        "z": -91.19085229015963,
+        "delta": 0.0002880719336294524,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.349744361234836,
+        "top": -0.34945628930120654
+      }
+    },
+    {
+      "id": "parking-mouth-23",
+      "offset": 0,
+      "reverse": true,
+      "samples": 208,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0002880719336294524,
+      "worst": {
+        "x": -105.29148379891932,
+        "z": -91.19085229015963,
+        "delta": 0.0002880719336294524,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.349744361234836,
+        "top": -0.34945628930120654
+      }
+    },
+    {
+      "id": "parking-mouth-23",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 208,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0008793007991023671,
+      "worst": {
+        "x": -105.74370313106412,
+        "z": -91.19385939531308,
+        "delta": 0.0008793007991023671,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.38727975781756696,
+        "top": -0.3864004570184646
+      }
+    },
+    {
+      "id": "parking-mouth-23",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 208,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0008793007991023671,
+      "worst": {
+        "x": -105.74370313106412,
+        "z": -91.19385939531308,
+        "delta": 0.0008793007991023671,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.38727975781756696,
+        "top": -0.3864004570184646
+      }
+    },
+    {
+      "id": "parking-mouth-171",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 390,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005985165009158244,
+      "worst": {
+        "x": -106.09,
+        "z": 95.48733676092544,
+        "delta": 0.005985165009158244,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.362105319463215,
+        "top": -4.356120154454056
+      }
+    },
+    {
+      "id": "parking-mouth-171",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 390,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005985165009158244,
+      "worst": {
+        "x": -106.09,
+        "z": 95.48733676092544,
+        "delta": 0.005985165009158244,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.362105319463215,
+        "top": -4.356120154454056
+      }
+    },
+    {
+      "id": "parking-mouth-171",
+      "offset": 0,
+      "reverse": false,
+      "samples": 390,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.008093592881441403,
+      "worst": {
+        "x": -106.54,
+        "z": 95.87640102827763,
+        "delta": 0.008093592881441403,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.383192505503847,
+        "top": -4.375098912622406
+      }
+    },
+    {
+      "id": "parking-mouth-171",
+      "offset": 0,
+      "reverse": true,
+      "samples": 390,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.008093592881441403,
+      "worst": {
+        "x": -106.54,
+        "z": 95.87640102827763,
+        "delta": 0.008093592881441403,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.383192505503847,
+        "top": -4.375098912622406
+      }
+    },
+    {
+      "id": "parking-mouth-171",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 390,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.008595471982728142,
+      "worst": {
+        "x": -106.99000000000001,
+        "z": 96.25050128534704,
+        "delta": 0.008595471982728142,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.402366573469585,
+        "top": -4.393771101486857
+      }
+    },
+    {
+      "id": "parking-mouth-171",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 390,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.008595471982728142,
+      "worst": {
+        "x": -106.99000000000001,
+        "z": 96.25050128534704,
+        "delta": 0.008595471982728142,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.402366573469585,
+        "top": -4.393771101486857
+      }
+    },
+    {
+      "id": "parking-mouth-174",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 439,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005761481676260338,
+      "worst": {
+        "x": 17.64506258346128,
+        "z": -108.98530894942444,
+        "delta": 0.005761481676260338,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.567141877620506,
+        "top": 2.5729033592967663
+      }
+    },
+    {
+      "id": "parking-mouth-174",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 439,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005761481676260338,
+      "worst": {
+        "x": 17.64506258346128,
+        "z": -108.98530894942444,
+        "delta": 0.005761481676260338,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.567141877620506,
+        "top": 2.5729033592967663
+      }
+    },
+    {
+      "id": "parking-mouth-174",
+      "offset": 0,
+      "reverse": false,
+      "samples": 439,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005003375058675541,
+      "worst": {
+        "x": 16.92732886632343,
+        "z": -109.65147418892595,
+        "delta": 0.005003375058675541,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.577300447676448,
+        "top": 2.5823038227351236
+      }
+    },
+    {
+      "id": "parking-mouth-174",
+      "offset": 0,
+      "reverse": true,
+      "samples": 439,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005003375058675541,
+      "worst": {
+        "x": 16.92732886632343,
+        "z": -109.65147418892595,
+        "delta": 0.005003375058675541,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.577300447676448,
+        "top": 2.5823038227351236
+      }
+    },
+    {
+      "id": "parking-mouth-174",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 439,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004869181553786017,
+      "worst": {
+        "x": 17.351085710921918,
+        "z": -110.00089073852158,
+        "delta": 0.004869181553786017,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.5870826668424525,
+        "top": 2.5919518483962385
+      }
+    },
+    {
+      "id": "parking-mouth-174",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 439,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004869181553786017,
+      "worst": {
+        "x": 17.351085710921918,
+        "z": -110.00089073852158,
+        "delta": 0.004869181553786017,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.5870826668424525,
+        "top": 2.5919518483962385
+      }
+    },
+    {
+      "id": "parking-mouth-180",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 215,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0006856055294726104,
+      "worst": {
+        "x": 13.015912687188264,
+        "z": -53.3796493799617,
+        "delta": -0.0006856055294726104,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.7016814187479326,
+        "top": 2.70099581321846
+      }
+    },
+    {
+      "id": "parking-mouth-180",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 215,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0006856055294726104,
+      "worst": {
+        "x": 13.015912687188264,
+        "z": -53.3796493799617,
+        "delta": -0.0006856055294726104,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.7016814187479326,
+        "top": 2.70099581321846
+      }
+    },
+    {
+      "id": "parking-mouth-180",
+      "offset": 0,
+      "reverse": false,
+      "samples": 215,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0014493641634012455,
+      "worst": {
+        "x": 12.617154012109864,
+        "z": -53.58819558359466,
+        "delta": -0.0014493641634012455,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.679222606319255,
+        "top": 2.6777732421558538
+      }
+    },
+    {
+      "id": "parking-mouth-180",
+      "offset": 0,
+      "reverse": true,
+      "samples": 215,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0014493641634012455,
+      "worst": {
+        "x": 12.617154012109864,
+        "z": -53.58819558359466,
+        "delta": -0.0014493641634012455,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.679222606319255,
+        "top": 2.6777732421558538
+      }
+    },
+    {
+      "id": "parking-mouth-180",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 215,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0020379604565157194,
+      "worst": {
+        "x": 12.169941336239232,
+        "z": -53.704093478020496,
+        "delta": -0.0020379604565157194,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.658155036175565,
+        "top": 2.6561170757190493
+      }
+    },
+    {
+      "id": "parking-mouth-180",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 215,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0020379604565157194,
+      "worst": {
+        "x": 12.169941336239232,
+        "z": -53.704093478020496,
+        "delta": -0.0020379604565157194,
+        "source": "Official parking / grade-registered ground",
+        "sole": 2.658155036175565,
+        "top": 2.6561170757190493
+      }
+    },
+    {
+      "id": "parking-mouth-185",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 216,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00462005862973669,
+      "worst": {
+        "x": 195.9097159866176,
+        "z": -77.9774135208817,
+        "delta": 0.00462005862973669,
+        "source": "Official parking / grade-registered ground",
+        "sole": 5.636743081422858,
+        "top": 5.6413631400525945
+      }
+    },
+    {
+      "id": "parking-mouth-185",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 216,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00462005862973669,
+      "worst": {
+        "x": 195.9097159866176,
+        "z": -77.9774135208817,
+        "delta": 0.00462005862973669,
+        "source": "Official parking / grade-registered ground",
+        "sole": 5.636743081422858,
+        "top": 5.6413631400525945
+      }
+    },
+    {
+      "id": "parking-mouth-185",
+      "offset": 0,
+      "reverse": false,
+      "samples": 216,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004333033839781564,
+      "worst": {
+        "x": 196.32285918702817,
+        "z": -77.79842330368112,
+        "delta": 0.004333033839781564,
+        "source": "Official parking / grade-registered ground",
+        "sole": 5.562228134444734,
+        "top": 5.566561168284515
+      }
+    },
+    {
+      "id": "parking-mouth-185",
+      "offset": 0,
+      "reverse": true,
+      "samples": 216,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004333033839781564,
+      "worst": {
+        "x": 196.32285918702817,
+        "z": -77.79842330368112,
+        "delta": 0.004333033839781564,
+        "source": "Official parking / grade-registered ground",
+        "sole": 5.562228134444734,
+        "top": 5.566561168284515
+      }
+    },
+    {
+      "id": "parking-mouth-185",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 216,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004642276630398179,
+      "worst": {
+        "x": 196.7524992825943,
+        "z": -77.66127886931424,
+        "delta": 0.004642276630398179,
+        "source": "Official parking / grade-registered ground",
+        "sole": 5.4868910153971635,
+        "top": 5.491533292027562
+      }
+    },
+    {
+      "id": "parking-mouth-185",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 216,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004642276630398179,
+      "worst": {
+        "x": 196.7524992825943,
+        "z": -77.66127886931424,
+        "delta": 0.004642276630398179,
+        "source": "Official parking / grade-registered ground",
+        "sole": 5.4868910153971635,
+        "top": 5.491533292027562
+      }
+    },
+    {
+      "id": "parking-mouth-192",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 207,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-192",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 207,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-192",
+      "offset": 0,
+      "reverse": false,
+      "samples": 207,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-192",
+      "offset": 0,
+      "reverse": true,
+      "samples": 207,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-192",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 207,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-192",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 207,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-193",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-193",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-193",
+      "offset": 0,
+      "reverse": false,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-193",
+      "offset": 0,
+      "reverse": true,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-193",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-193",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-195",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-195",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-195",
+      "offset": 0,
+      "reverse": false,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-195",
+      "offset": 0,
+      "reverse": true,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-195",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-195",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 205,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0,
+      "worst": null
+    },
+    {
+      "id": "parking-mouth-354",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 219,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.007542565226282605,
+      "worst": {
+        "x": -206.37471242026814,
+        "z": -58.99721431014564,
+        "delta": 0.007542565226282605,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.394027026823429,
+        "top": -4.3864844615971466
+      }
+    },
+    {
+      "id": "parking-mouth-354",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 219,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.007542565226282605,
+      "worst": {
+        "x": -206.37471242026814,
+        "z": -58.99721431014564,
+        "delta": 0.007542565226282605,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.394027026823429,
+        "top": -4.3864844615971466
+      }
+    },
+    {
+      "id": "parking-mouth-354",
+      "offset": 0,
+      "reverse": false,
+      "samples": 219,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00546061698419642,
+      "worst": {
+        "x": -206.54254733425518,
+        "z": -58.23103578751106,
+        "delta": 0.00546061698419642,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.369433398928919,
+        "top": -4.363972781944723
+      }
+    },
+    {
+      "id": "parking-mouth-354",
+      "offset": 0,
+      "reverse": true,
+      "samples": 219,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00546061698419642,
+      "worst": {
+        "x": -206.54254733425518,
+        "z": -58.23103578751106,
+        "delta": 0.00546061698419642,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.369433398928919,
+        "top": -4.363972781944723
+      }
+    },
+    {
+      "id": "parking-mouth-354",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 219,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.002519010619365325,
+      "worst": {
+        "x": -206.2377580705085,
+        "z": -57.8999715872345,
+        "delta": 0.002519010619365325,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.334537747784637,
+        "top": -4.332018737165272
+      }
+    },
+    {
+      "id": "parking-mouth-354",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 219,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.002519010619365325,
+      "worst": {
+        "x": -206.2377580705085,
+        "z": -57.8999715872345,
+        "delta": 0.002519010619365325,
+        "source": "Official parking / grade-registered ground",
+        "sole": -4.334537747784637,
+        "top": -4.332018737165272
+      }
+    },
+    {
+      "id": "parking-mouth-356",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 301,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0007873741345087448,
+      "worst": {
+        "x": 206.69139619194715,
+        "z": -4.235639145826501,
+        "delta": 0.0007873741345087448,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.3187263366634676,
+        "top": -0.31793896252895887
+      }
+    },
+    {
+      "id": "parking-mouth-356",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 301,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.0007873741345087448,
+      "worst": {
+        "x": 206.69139619194715,
+        "z": -4.235639145826501,
+        "delta": 0.0007873741345087448,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.3187263366634676,
+        "top": -0.31793896252895887
+      }
+    },
+    {
+      "id": "parking-mouth-356",
+      "offset": 0,
+      "reverse": false,
+      "samples": 301,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.002543745646540585,
+      "worst": {
+        "x": 206.79875734191194,
+        "z": -4.672644390049315,
+        "delta": 0.002543745646540585,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.29099868048616145,
+        "top": -0.28845493483962087
+      }
+    },
+    {
+      "id": "parking-mouth-356",
+      "offset": 0,
+      "reverse": true,
+      "samples": 301,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.002543745646540585,
+      "worst": {
+        "x": 206.79875734191194,
+        "z": -4.672644390049315,
+        "delta": 0.002543745646540585,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.29099868048616145,
+        "top": -0.28845493483962087
+      }
+    },
+    {
+      "id": "parking-mouth-356",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 301,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004511671729357403,
+      "worst": {
+        "x": 208.12646161442598,
+        "z": -4.809842154337882,
+        "delta": 0.004511671729357403,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.4310454549223687,
+        "top": -0.4265337831930113
+      }
+    },
+    {
+      "id": "parking-mouth-356",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 301,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.004511671729357403,
+      "worst": {
+        "x": 208.12646161442598,
+        "z": -4.809842154337882,
+        "delta": 0.004511671729357403,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.4310454549223687,
+        "top": -0.4265337831930113
+      }
+    },
+    {
+      "id": "parking-mouth-891",
+      "offset": -0.45,
+      "reverse": false,
+      "samples": 212,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00497519867462376,
+      "worst": {
+        "x": -101.508,
+        "z": -73.593,
+        "delta": 0.00497519867462376,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.2574568333086154,
+        "top": -0.25248163463399165
+      }
+    },
+    {
+      "id": "parking-mouth-891",
+      "offset": -0.45,
+      "reverse": true,
+      "samples": 212,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00497519867462376,
+      "worst": {
+        "x": -101.508,
+        "z": -73.593,
+        "delta": 0.00497519867462376,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.2574568333086154,
+        "top": -0.25248163463399165
+      }
+    },
+    {
+      "id": "parking-mouth-891",
+      "offset": 0,
+      "reverse": false,
+      "samples": 212,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005328634714876601,
+      "worst": {
+        "x": -101.508,
+        "z": -73.143,
+        "delta": 0.005328634714876601,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.2601017643293227,
+        "top": -0.2547731296144461
+      }
+    },
+    {
+      "id": "parking-mouth-891",
+      "offset": 0,
+      "reverse": true,
+      "samples": 212,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.005328634714876601,
+      "worst": {
+        "x": -101.508,
+        "z": -73.143,
+        "delta": 0.005328634714876601,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.2601017643293227,
+        "top": -0.2547731296144461
+      }
+    },
+    {
+      "id": "parking-mouth-891",
+      "offset": 0.45,
+      "reverse": false,
+      "samples": 212,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00530541510374366,
+      "worst": {
+        "x": -101.508,
+        "z": -72.693,
+        "delta": 0.00530541510374366,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.2623700396986442,
+        "top": -0.25706462459490054
+      }
+    },
+    {
+      "id": "parking-mouth-891",
+      "offset": 0.45,
+      "reverse": true,
+      "samples": 212,
+      "blocked": 0,
+      "unmeasured": 0,
+      "over3cm": 0,
+      "max": 0.00530541510374366,
+      "worst": {
+        "x": -101.508,
+        "z": -72.693,
+        "delta": 0.00530541510374366,
+        "source": "Official parking / grade-registered ground",
+        "sole": -0.2623700396986442,
+        "top": -0.25706462459490054
+      }
+    }
+  ]
+}

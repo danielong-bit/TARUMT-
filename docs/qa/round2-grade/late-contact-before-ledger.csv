@@ -1,0 +1,139 @@
+mesh,owner,triangle,surface,x,surfaceY,z,playerY,profileY,signedDY,supportId,supportTag,reason
+Campus streets / -2:0:0,primary campus road group,4530,footway,-74.39667,-1.64949,2.01,-1.58349,-1.70449,-0.066,ground,lower-kerb,sampled face below higher tagged pavement
+Campus streets / -2:0:0,primary campus road group,4531,footway,-73.68333,-1.64902,0.3,-1.58349,-1.70449,-0.06553,ground,lower-kerb,sampled face below higher tagged pavement
+Campus streets / -2:0:0,primary campus road group,4642,footway,-115.95667,-1.13752,12.39167,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4643,footway,-117.36132,-1.13752,11.40833,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4644,footway,-112.94331,-1.13752,15.81016,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4645,footway,-112.99878,-1.13752,13.3829,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4646,footway,-112.17368,-1.13752,17.4129,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4647,footway,-111.37285,-1.13752,16.83174,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4649,footway,-111.27275,-1.13752,17.00316,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4651,footway,-111.14773,-1.13752,17.15735,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4653,footway,-111.00071,-1.13752,17.29072,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4654,footway,-110.71985,-1.13752,17.45493,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4661,footway,-110.55734,-1.13752,16.9878,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:0:0,primary campus road group,4702,footway,-108.35633,-1.13752,17.57985,-0.88152,-1.19252,-0.256,ground,,below fitted walking datum
+Campus streets / -2:-1:0,primary campus road group,1632,footway,-96.74532,-0.67967,-23.29333,-0.61951,-0.72581,-0.06017,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,1125,carriageway,-32.25125,0.80408,3.76729,0.85437,0.74284,-0.05029,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,1127,carriageway,-33.0275,0.75369,3.76729,0.79361,0.69083,-0.03992,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4772,footway,-42.55844,-0.33051,27.25202,-0.26463,-0.37412,-0.06588,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4773,footway,-42.95421,-0.33272,27.42083,-0.27982,-0.38357,-0.0529,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4794,footway,-43.25523,-0.6828,25.00461,-0.62596,-0.74638,-0.05684,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4795,footway,-43.27245,-0.64626,25.47461,-0.59677,-0.71079,-0.0495,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4796,footway,-43.0918,-0.57583,25.86021,-0.51004,-0.63879,-0.06579,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4797,footway,-42.71326,-0.4901,26.16141,-0.42767,-0.54697,-0.06243,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4800,footway,-43.023,-0.41415,26.64052,-0.34729,-0.45937,-0.06686,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:0:0,primary campus road group,4801,footway,-42.73048,-0.39985,26.63142,-0.33112,-0.44568,-0.06873,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:-1:0,primary campus road group,4423,footway,-44.48475,-0.78298,-16.43585,-0.71386,-0.83779,-0.06912,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -1:-1:0,primary campus road group,4426,footway,-44.61506,-0.77164,-20.90224,-0.71869,-0.84117,-0.05295,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:1:0,primary campus road group,94,carriageway,-93.72,-4.19795,131.55477,-4.1306,-4.26461,-0.06735,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,95,carriageway,-94.84,-4.26816,131.55477,-4.20439,-4.33839,-0.06377,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,97,carriageway,-93.72,-4.28947,137.40497,-4.22343,-4.35743,-0.06604,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,98,carriageway,-94.84,-4.34233,137.40497,-4.27933,-4.41333,-0.063,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,99,carriageway,-95.4,-4.34625,135.4549,-4.28303,-4.41703,-0.06322,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,106,carriageway,-90.78,-4.09129,137.16121,-4.02062,-4.15462,-0.07067,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,107,carriageway,-90.5,-4.05695,136.67369,-3.98836,-4.12236,-0.06859,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,108,carriageway,-91.48,-4.14501,137.40497,-4.07806,-4.21206,-0.06696,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,109,carriageway,-92.04,-4.14572,135.4549,-4.08161,-4.21561,-0.06412,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,110,carriageway,-94.84,-4.29739,133.50483,-4.23135,-4.36535,-0.06604,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,111,carriageway,-93.72,-4.22718,133.50483,-4.16371,-4.29771,-0.06347,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,112,carriageway,-93.16,-4.22318,135.4549,-4.15996,-4.29396,-0.06321,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,117,carriageway,-90.08,-4.00713,135.96414,-3.93918,-4.07318,-0.06796,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,119,carriageway,-90.92,-4.01903,133.54828,-3.95308,-4.08709,-0.06594,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,120,carriageway,-89.8,-3.95083,134.54504,-3.8835,-4.01751,-0.06732,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,122,carriageway,-91.48,-4.00812,130.66664,-3.93615,-4.07015,-0.07197,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,693,kerb,-96.09,-4.21345,129.92593,-4.35408,-4.39106,0.14063,ground,,above fitted walking datum
+Campus streets / -2:1:0,primary campus road group,703,kerb,-96.09,-4.2322,131.87684,-4.27602,-4.41002,0.04383,ground,,above fitted walking datum
+Campus streets / -2:1:0,primary campus road group,704,kerb,-96.025,-4.22252,131.22807,-4.26632,-4.40032,0.0438,ground,,above fitted walking datum
+Campus streets / -2:1:0,primary campus road group,1988,carriageway,-90.07755,-3.90321,131.39123,-3.83183,-3.96583,-0.07138,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,2036,carriageway,-92.39582,-4.11602,132.59079,-4.05143,-4.18543,-0.0646,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,2037,carriageway,-94.23656,-4.27367,134.65559,-4.21374,-4.34774,-0.05992,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,2054,carriageway,-90.71363,-4.07889,136.95903,-4.01118,-4.14518,-0.06771,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,2055,carriageway,-92.26176,-4.1566,135.22049,-4.09342,-4.22742,-0.06318,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,2056,carriageway,-90.40895,-3.97235,133.14216,-3.90116,-4.03516,-0.07119,ground,,below fitted walking datum
+Campus streets / -2:1:0,primary campus road group,2168,carriageway,-89.4439,-3.96611,136.22977,-3.92819,-4.02846,-0.03792,ground,,below fitted walking datum
+Campus streets / -4:-1:0,primary campus road group,1699,footway,-190.34781,-1.51879,-27.41761,-1.39685,-1.57717,-0.12194,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 0:-2:0,primary campus road group,1287,footway,12.34553,1.82687,-130.36167,1.88543,1.77495,-0.05856,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-2:0,primary campus road group,1352,footway,28.63844,2.23163,-130.36167,2.35573,2.17763,-0.1241,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 0:-2:0,primary campus road group,1354,footway,31.89702,2.27835,-130.36167,2.39916,2.22068,-0.1208,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 2:-3:0,primary campus road group,672,footway,195.66252,4.65498,-125.82538,4.78244,4.60466,-0.12746,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 2:-3:0,primary campus road group,674,footway,195.91961,4.30347,-129.00428,4.36461,4.25321,-0.06114,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 3:-1:0,primary campus road group,2364,footway,254.06751,-2.94125,-41.29917,-2.89844,-3.01147,-0.04281,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,74,footway,58.03996,4.54624,-137.70166,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,75,footway,61.78567,4.54624,-138.1577,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,76,footway,60.54433,4.54624,-137.91152,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,80,footway,68.05745,4.54624,-138.5411,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,81,footway,65.55308,4.54624,-138.33124,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,221,footway,109.38232,2.86367,-141.96854,2.98617,2.80192,-0.12249,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,224,footway,110.62095,2.59265,-142.25005,2.70643,2.52299,-0.11378,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,257,footway,98.09908,4.54624,-141.20072,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,258,footway,97.45943,4.54624,-141.32483,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,260,footway,98.11265,4.54624,-141.02415,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,261,footway,97.48112,4.54624,-141.04232,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,262,footway,95.60556,4.54624,-140.8496,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / 0:-3:0,primary campus road group,353,footway,58.02607,4.54624,-137.84266,4.60324,4.49124,-0.057,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:2:0,primary campus road group,14,carriageway,-92.08642,-4.21246,138.47806,-4.14109,-4.27447,-0.07137,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,15,carriageway,-93.72911,-4.27562,136.8497,-4.21615,-4.35015,-0.05947,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,16,carriageway,-94.98201,-4.32347,135.48258,-4.26415,-4.39815,-0.05932,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,17,carriageway,-93.57367,-4.26421,136.68619,-4.20483,-4.33883,-0.05938,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,26,carriageway,-91.93572,-4.19956,138.31953,-4.1275,-4.2615,-0.07206,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,59,carriageway,-92.47063,-4.24283,138.83884,-4.1749,-4.30546,-0.06793,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,60,carriageway,-93.99766,-4.29573,137.1012,-4.23441,-4.36841,-0.06132,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,61,carriageway,-95.18229,-4.33687,135.67686,-4.27574,-4.40974,-0.06113,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,62,carriageway,-93.85383,-4.28547,136.96809,-4.22479,-4.35879,-0.06068,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,68,carriageway,-92.30467,-4.22992,138.68525,-4.16105,-4.29235,-0.06886,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,96,carriageway,-92.83227,-4.26869,139.13569,-4.19819,-4.33219,-0.0705,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,97,carriageway,-94.28237,-4.3146,137.3343,-4.25216,-4.38616,-0.06243,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,98,carriageway,-95.37347,-4.34834,135.83711,-4.28593,-4.41993,-0.06241,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,99,carriageway,-94.10733,-4.30365,137.19198,-4.2414,-4.3754,-0.06226,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,104,carriageway,-92.66256,-4.25667,138.9977,-4.18611,-4.31988,-0.07056,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,118,carriageway,-97.23489,-4.42568,138.42087,-4.36267,-4.49667,-0.06301,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,120,carriageway,-100.11378,-4.45875,139.44999,-4.39135,-4.52535,-0.0674,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,127,carriageway,-97.82427,-4.45615,142.93847,-4.38924,-4.52324,-0.06691,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,128,carriageway,-96.38483,-4.4282,142.42391,-4.38119,-4.50252,-0.047,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,130,carriageway,-98.52946,-4.45542,140.56895,-4.38695,-4.52095,-0.06848,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,131,carriageway,-97.60202,-4.44101,139.86291,-4.3753,-4.50931,-0.06571,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,132,carriageway,-95.63879,-4.39583,139.53086,-4.32986,-4.46386,-0.06597,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,133,carriageway,-95.35647,-4.35761,136.99083,-4.29687,-4.43087,-0.06074,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,134,carriageway,-94.68781,-4.34939,138.80688,-4.28801,-4.42201,-0.06139,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,157,carriageway,-93.59193,-4.31482,139.71643,-4.24814,-4.38214,-0.06668,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,301,kerb,-96.4979,-4.27081,134.1966,-4.31482,-4.44882,0.04401,ground,,above fitted walking datum
+Campus streets / -2:2:0,primary campus road group,302,kerb,-96.42683,-4.26839,134.2194,-4.3124,-4.4464,0.04401,ground,,above fitted walking datum
+Campus streets / -2:2:0,primary campus road group,317,kerb,-96.62699,-4.27628,134.30442,-4.3203,-4.4543,0.04403,ground,,above fitted walking datum
+Campus streets / -2:2:0,primary campus road group,318,kerb,-96.53373,-4.27305,134.31237,-4.31708,-4.45108,0.04403,ground,,above fitted walking datum
+Campus streets / -2:2:0,primary campus road group,334,kerb,-97.25571,-4.29504,134.86738,-4.34379,-4.47779,0.04875,ground,,above fitted walking datum
+Campus streets / -2:2:0,primary campus road group,347,sidewalk,-100.41085,-4.41071,135.86802,-4.33241,-4.52441,-0.0783,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,348,sidewalk,-99.47557,-4.40484,135.80953,-4.32705,-4.51905,-0.07779,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,363,sidewalk,-102.26071,-4.41392,137.27629,-4.33392,-4.52592,-0.08,ground,,below fitted walking datum
+Campus streets / -2:2:0,primary campus road group,365,kerb,-101.62255,-4.34758,138.11012,-4.39192,-4.52592,0.04433,ground,,above fitted walking datum
+Campus streets / -2:2:0,primary campus road group,366,kerb,-100.96489,-4.34717,137.69115,-4.3918,-4.5258,0.04463,ground,,above fitted walking datum
+Campus streets / 5:-1:0,primary campus road group,1327,sidewalk,357.3333,-2.92152,-51.6926,-2.85819,-3.03,-0.06333,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 5:-1:0,primary campus road group,2102,sidewalk,363.93712,-5.12798,-35.41067,-5.062,-5.24,-0.06598,ground,kerb,sampled face below higher tagged pavement
+Campus streets / 5:-1:0,primary campus road group,2104,sidewalk,363.92019,-5.114,-35.49533,-5.04815,-5.23202,-0.06585,ground,kerb,sampled face below higher tagged pavement
+Campus streets / -2:2:0,CITC / Jalan Malinja photographed threshold,202,sidewalk,-89.35532,-3.74425,129.393,-3.82316,-3.85623,0.07891,ground,,above fitted walking datum
+Campus streets / -2:2:0,CITC / Jalan Malinja photographed threshold,203,sidewalk,-89.23755,-3.73216,129.30862,-3.78083,-3.84414,0.04867,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:2:0,CITC / Jalan Malinja photographed threshold,204,sidewalk,-89.06823,-3.71227,129.0789,-3.76159,-3.82424,0.04932,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:2:0,CITC / Jalan Malinja photographed threshold,205,sidewalk,-88.9505,-3.70033,128.99456,-3.74987,-3.81229,0.04955,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:2:0,CITC / Jalan Malinja photographed threshold,206,sidewalk,-88.78115,-3.68063,128.76481,-3.73063,-3.79259,0.05,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:2:0,CITC / Jalan Malinja photographed threshold,207,sidewalk,-88.66345,-3.66887,128.6805,-3.71853,-3.78082,0.04966,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,52,sidewalk,-87.05868,-3.50412,126.88023,-3.55291,-3.61599,0.0488,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,53,sidewalk,-86.94116,-3.49455,126.79612,-3.54431,-3.60642,0.04977,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,60,sidewalk,-86.7716,-3.47827,126.56614,-3.5294,-3.59013,0.05113,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,61,sidewalk,-86.65411,-3.46934,126.48206,-3.5208,-3.58119,0.05146,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,86,sidewalk,-85.21915,-3.35711,125.06765,-3.4007,-3.46913,0.04359,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,87,sidewalk,-85.04646,-3.3455,124.97063,-3.38901,-3.45752,0.04351,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,103,sidewalk,-84.23767,-3.28716,124.38266,-3.33119,-3.39917,0.04403,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,110,sidewalk,-84.01741,-3.27045,124.19423,-3.3148,-3.38245,0.04435,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:1:0,CITC / Jalan Malinja photographed threshold,111,sidewalk,-83.88125,-3.2617,124.13674,-3.3062,-3.3737,0.0445,ground,carriageway,sampled face above a different tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,754,carriageway,-74.8,-1.63849,12.6,-1.59252,-1.70449,-0.04597,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,755,carriageway,-74.65,-1.63849,12.45,-1.59252,-1.70449,-0.04597,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,756,carriageway,-74.8,-1.63857,13.05,-1.59253,-1.7045,-0.04604,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,757,carriageway,-74.65,-1.63853,12.9,-1.59253,-1.70449,-0.046,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,780,carriageway,-74.35,-1.63849,12.6,-1.59252,-1.70449,-0.04597,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,781,carriageway,-74.2,-1.63849,12.45,-1.59251,-1.70449,-0.04598,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,782,carriageway,-74.35,-1.63857,13.05,-1.59253,-1.7045,-0.04604,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,783,carriageway,-74.2,-1.63853,12.9,-1.59252,-1.70449,-0.04601,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,806,carriageway,-73.9,-1.63852,12.6,-1.59251,-1.70449,-0.04601,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,807,carriageway,-73.75,-1.63855,12.45,-1.52653,-1.70449,-0.11202,ground,kerb,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,808,carriageway,-73.9,-1.6386,13.05,-1.59252,-1.7045,-0.04608,ground,sidewalk,sampled face below higher tagged pavement
+Campus streets / -2:0:0,Block C · photo-matched roadside apron,809,carriageway,-73.75,-1.63859,12.9,-1.52654,-1.7045,-0.11205,ground,kerb,sampled face below higher tagged pavement

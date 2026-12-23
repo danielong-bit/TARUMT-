@@ -10,10 +10,14 @@ export function apronPoint(i,j){
  return [u,inner(u)+(outer(u)-inner(u))*j];
 }
 const fade=d=>Math.max(0,Math.min(1,1-d/.62));
+const inGate2=(x,z)=>x>=-113&&x<=-88&&z>=129&&z<=144;
+// Only in the fitted Gate 2 apron: exposed physical kerbs above the
+// interlock can carry the foot. Buried roads and all Rimba cuts keep precedence.
+export const gateKerbBase=grade=>(x,z)=>inGate2(x,z)?grade(x,z):null;
 export function gateFooting(ground){
  return (x,z)=>{
   const y=ground(x,z);
-  if(y==null||x< -113||x> -88||z<129||z>144)return y;
+  if(y==null||!inGate2(x,z))return y;
   const u=x+92.6,v=z-134.24;
   // Keep the existing ground ID for spawns, guide travel and the return
   // leg. Blend back into bare grade just beyond the pavers and footpath.

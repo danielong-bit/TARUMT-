@@ -66,6 +66,8 @@ const mapRoad = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], M = (points) => 
  W("dtar-west", 3, [[27.43, -24.82], [32.01, -24.82]]), W("east-gate-volley", 2.48, [[32.4, -5.27], [31.64, 5.18], [31.64, 29.06], [32, 41.18]]),
  W("gate1-arena", 2.8, [gateLocal(7.83, -8.25), [-11.7, 43.7], [-8.1, 43.42], [-0.08, 43.25], [-0.1, 38.2]]), W("bus-stops", 2.35, [[-78.2, 52.55], [-78.2, 98.5], [-83.6, 103]]),
  W("hostel-to-court", 2.47, M([[1302, 224], [1304, 265], [1382, 268], [1383, 373]])), W("east-cafe", 2.74, M([[1450, 495], [1485, 503], [1500, 503], [1548, 503], [1643, 500]])),
+ // Official sheet dotted path #26: north junction to student parking, west of M.
+ W("block-m-west-footway", 2.04, [[-71.39,-54.4],[-70.44,-51.1],...Array.from({length:26},(_,i)=>[-70.44,-50.1+i]),[-70.44,-24.4]]),
  W("east-sa", 2.77, M([[1468, 635], [1548, 636], [1573, 645], [1614, 644], [1614, 629]]))
 ], ROAD_CROSSINGS = [
  { id: "bayu-covered", road: "gate1-to-library", at: hor, width: 4.24, verified: "aerial" },

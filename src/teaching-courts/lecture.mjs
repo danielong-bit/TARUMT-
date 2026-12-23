@@ -1,12 +1,11 @@
+import { lectureMap, lectureShellPlan, dk2Roof } from "./lecture-layout.mjs";
 import { sides } from "./bay-kit.mjs";
 import { chair, ceilingLamp, grove, fallen, vine } from "./fixtures.mjs";
 import { installLectureBank } from "./lecture-bank.mjs";
 import { installDk6 } from "./dk6.mjs";
-const blue = "#273659", indigo = "#172850", edge = "#425877", light = "#e9e4d5", sky = "#99c9d0", sash = "#4f5f61", brick = "#f2dfd2", dark = "#41484b", colors = ["#b63e3a", "#e4af23", "#246ecb", "#3a9e61", "#ca602d", "#75527d"], lectureMap = [
- [1, 254.41, 583.82], [4, 300.44, 583.82], [2, 254.41, 547.56], [3, 300.44, 547.56], [5, 254.41, 481.52], [8, 300.44, 481.52], [6, 254.41, 445.25], [7, 300.44, 445.25]
-];
+const blue = "#273659", indigo = "#172850", edge = "#425877", light = "#e9e4d5", sky = "#99c9d0", sash = "#4f5f61", brick = "#f2dfd2", dark = "#41484b", colors = ["#b63e3a", "#e4af23", "#246ecb", "#3a9e61", "#ca602d", "#75527d"];
 function lectureShell(k, x, z, id, open = !1, graded = !1) {
- const { solid, plane, box, sign } = k, h = id >= 5 ? 4.871 : 4.709, hw = 3.916, hd = id === 3 ? 3.059 : id === 1 || id === 4 ? 2.393 : 3.795, entrySide = id === 1 || id === 4 ? -1 : 1, near = entrySide > 0 ? "S" : "N";
+ const { solid, plane, box, sign } = k, h = id >= 5 ? 4.871 : 4.709, { hw, hd, roofW, roofD } = lectureShellPlan(id), entrySide = id === 1 || id === 4 ? -1 : 1, near = entrySide > 0 ? "S" : "N";
  open || (solid(x, h / 2, z, hw * 2, h, hd * 2, brick, "brick"), box(x, 0.286, z, hw * 2 + 0.053, 0.49, hd * 2 + 0.079, blue)); for (const sx of sides) {
   const side = sx > 0 ? "E" : "W", ex = x + sx * (hw + 0.014); box(ex, 2.492, z + entrySide * (hd - 0.63), 0.168, 5.012, 0.721, indigo); for (const j of [-1, 1]) {
    const p = z + j * (hd - 0.997) * 0.47; plane(side, ex + sx * 3e-3, 3.435, p, hd - 0.978, 0.756, "#3e5352", "paint", "scene", [0.54, 0.55, 1.42, 1.26]);
@@ -19,7 +18,7 @@ function lectureShell(k, x, z, id, open = !1, graded = !1) {
    plane(face, dx, 3.451, zz + signZ * 0.011, 1.861, 0.625, "#3e5752", "paint", "scene", [0.51, 0.55, 1.22, 1.04]), box(dx, 3.465, zz + signZ * 0.037, 0.052, 0.652, 0.042, "#959c95"), box(dx, 3.841, zz + signZ * 0.128, 2.044, 0.069, 0.342, blue);
   }
  }
- box(x, h + 0.027, z, 2 * hw + 0.61, 0.427, hd * 2 + 0.668, blue), box(x, h + 0.292, z, 2 * hw + 0.708, 0.099, hd * 2 + 0.752, edge), box(x, h + 0.395, z, 2 * hw + 0.146, 0.109, hd * 2 + 0.089, "#625d57");
+ box(x, h + 0.027, z, 2 * hw + 0.61, 0.427, hd * 2 + 0.668, blue), box(x, h + 0.292, z, roofW, 0.099, roofD, edge), box(x, h + 0.395, z, 2 * hw + 0.146, 0.109, hd * 2 + 0.089, "#625d57");
  const u = x + (id % 2 === 1 ? 1.971 : -1.971), v = z + entrySide * hd; if (!open) {
   box(u, 1.336, v + entrySide * 0.036, 1.947, 2.613, 0.092, blue); for (const sx of sides) {
    const dx = u + sx * 0.426;
@@ -50,7 +49,7 @@ function vestibule(k) {
   if (box(-3.912, 2.631, z + s * 0.197, 0.653, 5.467, 0.172, indigo), s < 0) for (const a of sides)
    box(2.521 + a * 0.978, 0.465, z + s * 0.772, 0.051, 0.821, 0.051, light), k.beam([2.521 + a * 0.978, 0.997, z + s * 0.162], [2.521 + a * 0.978, 0.867, z + s * 0.974], 0.045, light), block(2.521 + a * 0.978, z + s * 0.557, 0.053, 0.863);
  }
- box(0, 5.367, 0, 9.841, 0.429, 8.294, blue), box(0, 5.626, 0, 9.911, 0.121, 8.365, edge), box(0, 5.747, 0, 9.574, 0.125, 8.11, "#6e6c64", "metal"), box(0, 5.101, 0, 9.21, 0.116, 7.418, "#c8c6be");
+ box(0, 5.367, 0, 9.841, 0.429, 8.294, blue), box(0, 5.626, 0, dk2Roof.w, 0.121, dk2Roof.d, edge), box(0, 5.747, 0, 9.574, 0.125, 8.11, "#6e6c64", "metal"), box(0, 5.101, 0, 9.21, 0.116, 7.418, "#c8c6be");
 }
 function lectureRoom(k, api) {
  const { box, plane } = k; for (const s of sides) {
@@ -95,7 +94,7 @@ function installLectureQuadrangle(kit, map, api = null) {
   }
   k.finish();
  }
- const [x, z] = map(254.41, 547.56), interior = kit.district("DK 2 \xB7 representative lecture room", [x, z - 0.855], 91131);
+ const [, dk2px, dk2py] = lectureMap.find(([id]) => id === 2), [x, z] = map(dk2px, dk2py), interior = kit.district("DK 2 \xB7 representative lecture room", [x, z + dk2Roof.zOffset], 91131);
  return vestibule(interior), lectureRoom(interior, api), interior.finish(), zones;
 }
 export { installLectureQuadrangle, lectureMap };

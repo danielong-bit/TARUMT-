@@ -1,0 +1,84 @@
+{
+  "qaHtmlSha256": "7718be6e242371df660fbc33470ad869524953124fcbdd5062f27edd2c898ac4",
+  "sampleScope": "Rendered road writer (mode 0), six pre-grade height tags, traversable ground-ID triangle centroids; present/after share architecture. Not an exhaustive full campus surface or route count. Exact synthetic geometry, not survey data. Independent world-space vertical triangle intersections (including instancing and world matrices); physical upper candidate validated by source, named material, or registered cap. Nearby intersections saved within ±0.43 m from foot; roofs are not contact floors. Historical frozen 138 centers also compared.",
+  "rawTotalFinal": 41162,
+  "rawComparedPrevious": 41179,
+  "domainChange": "17 yellow road-marking triangles no longer use the sidewalk datum; 15 out-of-tolerance paint samples were rechecked on exactly the same triangle and centroid after the edit. Two had already been within tolerance.",
+  "initialRaw": 41133,
+  "primaryRaw": 2320,
+  "explicitCapsRaw": 138,
+  "finalRaw": 113,
+  "finalOutOfToleranceExposedTopWithinResiduals": 0,
+  "upperSurfaceClasses": {
+    "tagged physical pavement": 50,
+    "Rimba actual floor tile": 12,
+    "Gate 2 actual interlocking apron": 42,
+    "Jalan Malinja 2 actual paving": 6,
+    "Gate 2 actual verge unit": 3
+  },
+  "maxUpperAbsoluteErrorMetres": 0.02735,
+  "maximumCorrespondingFaceAbsError": {
+    "road marking": 0.02949,
+    "Gate 2 kerb": 0
+  },
+  "units": "metres",
+  "semanticThreshold": 0.03,
+  "initialRawDetail": "Raw numeric flags compare lower overlapping polygons too. Final raw 113 are intentionally retained, not silently removed. Only exposed top contact is 0 for this sample set.",
+  "surfaceDenominatorsBeforeAndAfter": {
+    "carriageway": {
+      "previousCompared": 19243,
+      "unregisteredFlags": 19237,
+      "primaryFlags": 295,
+      "explicitCapsFlags": 62,
+      "finalCompared": 19243,
+      "finalRawFlags": 62,
+      "rawOver18cm": 0
+    },
+    "sidewalk": {
+      "previousCompared": 7020,
+      "unregisteredFlags": 7016,
+      "primaryFlags": 21,
+      "explicitCapsFlags": 21,
+      "finalCompared": 7003,
+      "finalRawFlags": 6,
+      "rawOver18cm": 0
+    },
+    "kerb": {
+      "previousCompared": 6456,
+      "unregisteredFlags": 6455,
+      "primaryFlags": 10,
+      "explicitCapsFlags": 10,
+      "finalCompared": 6456,
+      "finalRawFlags": 0,
+      "rawOver18cm": 0
+    },
+    "paired-pavers": {
+      "previousCompared": 196,
+      "unregisteredFlags": 196,
+      "primaryFlags": 0,
+      "explicitCapsFlags": 0,
+      "finalCompared": 196,
+      "finalRawFlags": 0,
+      "rawOver18cm": 0
+    },
+    "footway": {
+      "previousCompared": 8160,
+      "unregisteredFlags": 8125,
+      "primaryFlags": 1902,
+      "explicitCapsFlags": 45,
+      "finalCompared": 8160,
+      "finalRawFlags": 45,
+      "rawOver18cm": 12
+    },
+    "lower-kerb": {
+      "previousCompared": 104,
+      "unregisteredFlags": 104,
+      "primaryFlags": 92,
+      "explicitCapsFlags": 0,
+      "finalCompared": 104,
+      "finalRawFlags": 0,
+      "rawOver18cm": 0
+    }
+  },
+  "outsideThisEvidence": "14 previously unverified support perimeter/route-end candidates remain a separate scope; this mesh contact proof is not a walk through those edges. It does not establish that those edges carry a permitted route or that every unlisted mesh in campus is safe."
+}

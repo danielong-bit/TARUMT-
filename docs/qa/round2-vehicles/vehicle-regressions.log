@@ -1,0 +1,24 @@
+✔ parked compact body follows longitudinal and transverse grade at any heading (63.943323ms)
+✔ actual emitted static tread against parking/driving surface, lite=true (5951.104046ms)
+✔ actual rolling shuttle tread vs rendered road for full circuit, lite=true (3253.663841ms)
+✔ actual emitted static tread against parking/driving surface, lite=false (3326.156698ms)
+✔ actual rolling shuttle tread vs rendered road for full circuit, lite=false (3496.506073ms)
+✔ Gate 1/Arena display cars meet pavement without crossing the real kerb; lite=true (8075.049362ms)
+ℹ wheel gaps 0.00203, -0.00300, 0.00300, -0.00300
+ℹ wheel gaps 0.01551, 0.00257, -0.00100, 0.01709
+✔ Gate 1/Arena display cars meet pavement without crossing the real kerb; lite=false (5844.607137ms)
+ℹ wheel gaps 0.00203, -0.00300, 0.00300, -0.00300
+ℹ wheel gaps 0.01551, 0.00257, -0.00100, 0.01709
+✔ closed shuttle circuit: sampled body stays on driveable asphalt and clear of parked vehicles (350.006663ms)
+✔ shuttle arrives alongside the bay, holds while boarding, then drives a complete circuit (103.857672ms)
+✔ player ahead is yielded to; moving away releases the brake; no present-era bus in 2126 (29.510696ms)
+✔ rolling tyres use four independent contacts on sloped road grade, wheel rotation follows distance (8.143323ms)
+✔ registered parked vehicles leave footways, known route centerlines and solids clear; moving coach clears full circuit (5476.713017ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16944.346433

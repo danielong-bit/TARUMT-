@@ -57,3 +57,23 @@ test("Library through walk joins Block D to the lecture lane without mounting a 
   }
  }
 });
+
+test("Both north-apron walks use the real lower library path, not the stepped planter", () => {
+ const fixture = JSON.parse(readFileSync(new URL("north-apron-walks.json", import.meta.url)));
+ const ids = ["q-r-covered-through", "hall-c-d"];
+ const line = roads.get("library-centre");
+ for (const lite of [false,true]) {
+  const m=model(lite);
+  // Old isolated-infill fixtures accepted this straight cut. With the Library
+  // installed it correctly collides with the final stepped brick planter.
+  assert.equal(m.place({}, {x:-31.707,z:-78.82,id:"ground"}),false);
+  for (const id of ids) {
+   const route=fixture.walks.find(r=>r.id===id), idx=route.points.findIndex(p=>p[1]===-92.84);
+   assert.deepEqual(route.points[0],stop);
+   assert.ok(idx>2,id+" route missing the library-to-apron turn");
+   const skirt=route.points.slice(0,idx+1);
+   for(const point of skirt.slice(1))assert.ok(line.nearest(point).distance<.025,id+" departed the visible path");
+   withReturn(m,skirt,["ground"]);
+  }
+ }
+});

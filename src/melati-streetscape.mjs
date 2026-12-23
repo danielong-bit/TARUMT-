@@ -57,8 +57,8 @@ function melatiStreetscape(T, a, band = null) {
     tree(xx, zz, 4.8 + rnd() * 3.1, 1.46 + rnd() * 1.35);
    }
    if (index % 2 === 0) {
-    const [x, z] = around(0.57, 8.06); if (campusCompact(T, a, x, z, ang + Math.PI, { color: index === 4 ? 13224124 : 6436916, lift: -0.061 }), L > 21) {
-     const [xx, zz] = around(0.82, 8.02); campusCompact(T, a, xx, zz, ang, { color: 6974319, lift: -0.061 });
+    const [x, z] = around(0.57, 8.06); if (campusCompact(T, a, x, z, ang + Math.PI, { turnCollider: true, color: index === 4 ? 13224124 : 6436916, lift: -0.061 }), L > 21) {
+     const [xx, zz] = around(0.82, 8.02); campusCompact(T, a, xx, zz, ang, { turnCollider: true, color: 6974319, lift: -0.061 });
     }
    }
    if (index === 3 || index === 5) {

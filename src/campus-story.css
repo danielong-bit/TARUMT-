@@ -1,0 +1,5 @@
+#campus-story-hud{position:fixed;left:max(12px,env(safe-area-inset-left));top:66px;z-index:3;max-width:min(290px,calc(100vw - 24px));padding:9px 12px;border:1px solid #dad0b14a;border-radius:11px;background:#14251de5;color:#f0e7d0;font:500 13px/1.4 system-ui,sans-serif;box-shadow:0 3px 18px #0003;pointer-events:none}
+#campus-story-hud[hidden]{display:none!important}
+#campus-story-hud b{display:block;color:#e7d6aa;letter-spacing:.035em;font-size:11px;text-transform:uppercase;margin-bottom:3px}
+#campus-story-hud span{display:block;font-size:13px;color:#f8f4e6}
+#story-reset{font:inherit;cursor:pointer;color:#ddd4c4;background:transparent;border:1px solid #cec4ae45;border-radius:8px;padding:8px 10px;text-align:left}

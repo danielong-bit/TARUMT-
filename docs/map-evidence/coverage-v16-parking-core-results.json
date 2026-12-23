@@ -1,0 +1,89 @@
+{
+  "method": "Matched full-scene exposed triangle/material ID at each raster sample, official PDF sheet page 1; conservative cropped portion, not full parcel.",
+  "inputs": {
+    "officialPdfSha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a"
+  },
+  "repairs": [
+    {
+      "path": 3,
+      "name": "Block C / B lot",
+      "diagramCore": [
+        427,
+        693,
+        491,
+        713
+      ],
+      "worldBounds": [
+        -101.32,
+        23.12,
+        -79.56,
+        29.92
+      ],
+      "areaInWorldUnitsSquared": 147.968,
+      "samples": 330,
+      "baselineExposedSoil": 330,
+      "baselineOtherSolid": 0,
+      "baselineTransport": 0,
+      "baselineVisibleRegisteredParking": 0,
+      "finalVisibleRegisteredParking": 318,
+      "finalPercent": 96.36,
+      "strictInteriorSamples": 310,
+      "strictInteriorVisible": 310,
+      "inclusiveMissingOnPolygonBoundary": 12
+    },
+    {
+      "path": 171,
+      "name": "Gate 1 west / TTSS lot",
+      "diagramCore": [
+        397,
+        831,
+        419,
+        907
+      ],
+      "worldBounds": [
+        -111.52,
+        70.04,
+        -104.04,
+        95.88
+      ],
+      "areaInWorldUnitsSquared": 193.2832,
+      "samples": 456,
+      "baselineExposedSoil": 456,
+      "baselineOtherSolid": 0,
+      "baselineTransport": 0,
+      "baselineVisibleRegisteredParking": 0,
+      "finalVisibleRegisteredParking": 380,
+      "finalPercent": 83.33,
+      "strictInteriorSamples": 380,
+      "strictInteriorVisible": 380,
+      "inclusiveMissingOnPolygonBoundary": 76
+    },
+    {
+      "path": 174,
+      "name": "Pool / UA west lot",
+      "diagramCore": [
+        773,
+        293,
+        845,
+        387
+      ],
+      "worldBounds": [
+        16.32,
+        -112.88,
+        40.8,
+        -80.92
+      ],
+      "areaInWorldUnitsSquared": 782.3808,
+      "samples": 1739,
+      "baselineExposedSoil": 1739,
+      "baselineOtherSolid": 0,
+      "baselineTransport": 0,
+      "baselineVisibleRegisteredParking": 0,
+      "finalVisibleRegisteredParking": 1645,
+      "finalPercent": 94.59,
+      "strictInteriorSamples": 1645,
+      "strictInteriorVisible": 1645,
+      "inclusiveMissingOnPolygonBoundary": 94
+    }
+  ]
+}

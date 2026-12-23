@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {busCircuitLength as length,busDimensions as dim,campusBusPose,installCampusBus} from '../src/life-campus-bus.mjs';
+import {createRoadIndex} from '../src/campus-packs/campus-road-math.mjs';
+import {campusProfile,worldV7} from '../src/campus-height.mjs';
+import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
+import {parkingRow} from '../src/campus-packs/campus-road-cars.mjs';
+const step=(bus,n,p=null,era=0)=>{for(let i=0;i<n;i++)bus.tick(i*.04,.04,p,null,era);};
+test('closed shuttle circuit: sampled body stays on driveable asphalt and clear of parked vehicles',()=>{
+ const road=createRoadIndex({recurve:true}),cols=[{x:-81.66,z:91.4,w:2.45,d:8.65}];
+ parkingRow(new Proxy({},{get:()=>()=>{}}),{block:(x,z,w,d,yaw)=>cols.push({x,z,w,d,yaw})});
+ const mover=createVerticalMover({field:createSupportField({ground:campusProfile}),world:worldV7,colliders:cols});
+ let samples=0;
+ for(let s=0;s<length;s+=.16){const f=campusBusPose(s);for(let i=-2;i<=2;i++)for(let j=-5;j<=5;j++){
+  const x=f.x+i*dim.width/4*f.dz+j*dim.length/10*f.dx,z=f.z-i*dim.width/4*f.dx+j*dim.length/10*f.dz;
+  assert(road.near([x,z],0,null,'road'),'pavement missing at '+[x,z]);assert(mover.open(x,campusProfile(x,z)+.38,z,2.85),'parked vehicle contact');samples++;
+ }}
+ assert(samples>59000);const start=campusBusPose(0),end=campusBusPose(length-.001);
+ assert(Math.hypot(start.x-end.x,start.z-end.z)<.002&&Math.abs(start.yaw-end.yaw)<.003);
+});
+test('shuttle arrives alongside the bay, holds while boarding, then drives a complete circuit',()=>{
+ const bus=installCampusBus(T,new T.Scene()),observer={x:-77.72,y:campusProfile(-77.72,72),z:72};
+ let door=false,departure=false,arrivals=0,prev=bus.stats(),at=null;
+ for(let i=0;i<2600&&arrivals<2;i++){
+  step(bus,1,observer);const st=bus.stats();
+  assert(st.visible);assert.notEqual(st.status,'yielding','does not stop for a person on the covered platform');
+  assert(Math.hypot(st.x-prev.x,st.z-prev.z)<.20,'never teleports across the route');
+  assert(st.totalDistance>=prev.totalDistance&&Math.abs(st.wheelAngle-prev.wheelAngle)<Math.PI*2);
+  if(st.door>.9){door=true;assert.equal(st.speed,0);assert.deepEqual([st.x,st.z],dim.stop);if(!at)at=st;else assert.equal(st.wheelAngle,at.wheelAngle);}
+  if(door&&st.speed>1){departure=true;at=null;assert.equal(st.door,0);}
+  arrivals=st.stops;prev=st;
+ }
+ assert(door&&departure&&arrivals===2);bus.dispose();
+});
+test('player ahead is yielded to; moving away releases the brake; no present-era bus in 2126',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0});
+ step(bus,290);const st=bus.stats(),q=campusBusPose(st.distance),p={x:q.x+q.dx*4.4,z:q.z+q.dz*4.4,y:0};
+ step(bus,130,p);const held=bus.stats();assert.equal(held.status,'yielding');assert.equal(held.speed,0);
+ assert(Math.hypot(p.x-held.x,p.z-held.z)>dim.length*.5+.3);step(bus,30);assert(bus.stats().speed>0);
+ step(bus,3,null,1);const hidden=bus.stats();step(bus,20,null,1);assert(!hidden.visible&&bus.stats().distance===hidden.distance);
+ step(bus,2,null,0);assert(bus.stats().visible);bus.enable(false);step(bus,4);assert(!bus.stats().visible);bus.enable(true);step(bus,2);assert(bus.stats().visible);
+ bus.dispose();assert.equal(scene.children.length,0);
+});
+test('rolling tyres use four independent contacts on sloped road grade, wheel rotation follows distance',()=>{
+ const scene=new T.Scene(),g=(x,z)=>.04*x+.065*z,bus=installCampusBus(T,scene,{grade:g});
+ step(bus,13);const root=scene.getObjectByName('TAR UMT / living shuttle');scene.updateMatrixWorld(true);
+ const tyres=root.children.filter(o=>o.name==='Shuttle / tyre');assert.equal(tyres.length,4);
+ const v=new T.Vector3();for(const tyre of tyres){tyre.getWorldPosition(v);assert(Math.abs(v.y-dim.wheelRadius-g(v.x,v.z)-.066)<1e-6);}
+ const s=bus.stats();assert(Math.abs(s.wheelAngle-(s.totalDistance/dim.wheelRadius)%(Math.PI*2))<1e-8);
+ bus.dispose();
+});

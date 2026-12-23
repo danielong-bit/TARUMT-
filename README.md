@@ -1,3 +1,9 @@
+# TAR UMT · Living Campus — V17
+
+Frozen V17 release (2026-12-23). [Play offline](play/index.html) or open the hosted Living Campus. See the [V17 official-grid results](docs/map-evidence/V17-grid-summary.json) and [DTAR evidence](docs/qa/v17-dtar/summary.json). This release passed 683 automated tests; the map still has 30 partial-match cells.
+
+---
+
 # TAR UMT · The Campus After — V34
 
 Walk from Jalan Malinja through Gate 2 past CITC and all five campus bus bays to Yum Yum. Explore the same Setapak campus in 2026 and 2126.

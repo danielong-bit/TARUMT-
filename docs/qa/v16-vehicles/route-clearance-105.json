@@ -1,0 +1,25 @@
+{
+  "routes": 105,
+  "roadFootways": 34,
+  "cars": 75,
+  "minimumGap": 1.012,
+  "offenders": [],
+  "near": [
+    [
+      "Arena-display-2",
+      {
+        "nearest": "gate-arena-hall",
+        "gap": 1.012,
+        "hits": []
+      }
+    ],
+    [
+      "Rimba-cars-4",
+      {
+        "nearest": "c-transverse",
+        "gap": 1.145,
+        "hits": []
+      }
+    ]
+  ]
+}

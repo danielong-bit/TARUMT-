@@ -1,8 +1,11 @@
+import { parkingRoadIntervals } from './parking-road-mouths.mjs';
+import { drawNorthDriveEnd } from './north-drive-end.mjs';
 import { publicGateStop, publicGateWalk, publicGateWalkPoint } from "../gate-bus-stop.mjs";
 import { drawDkApron } from "./west-apron.mjs";
 import { makeCurve } from "./campus-road-math.mjs";
 import { gateLocal, streetPoint, MELATI_BRIDGE } from "./campus-road-plan.mjs";
 import { isBlockLWestCurb } from "../block-l/frontage-grade.mjs";
+import { isRimbaParkingMouth } from "../rimba-roadside-reference.mjs";
 import { RIMBA_EAST_TOE } from "../rimba-east-toe.mjs";
 import { frame, pt } from "./campus-road-geometry.mjs";
 const SURFACE = { drive: 0.066, walk: 0.055, edge: 0.076, paint: 0.081, walkJoint: 0.06 }, slate = 5856091, seal = 3554881, concrete = 11184027, sidewalk = 10724249, white = 14934734, yellow = 15382596, roadY = SURFACE.drive, walkY = SURFACE.walk, gate3Walk = makeCurve({ points: MELATI_BRIDGE, round: 0, width: 3.11 }), nearGate = (p) => p[0] > -97 && p[0] < 67 && p[1] > -30 && p[1] < 105, hash = (n) => ((Math.imul(n, 73244475) ^ Math.imul(n + 57, 668265261)) >>> 0) / 4294967296;
@@ -60,6 +63,7 @@ function courtWalkEdge(w, A, B, y, side) {
   }
 }
 function surfacePath(w, index, q) {
+ if(q.id==="p-q-drive")drawNorthDriveEnd(w);
  if (q.id === "red-bricks-spine" || q.id === "cpus-to-b") return pairedFootway(w, q);
  const walk = q.kind === "walk", y = walk ? walkY : roadY, h = q.half, bed = w.graded && q.id === "arena-east" ? 6909036 : slate, n = q.s.length, primary = q.id === "gate1-to-library", ends = w.graded && q.id === "gate6-dropoff" ? /* @__PURE__ */ new Map() : null, start = ends ? q.nearest(q.points.at(-3)).t : 1 / 0, special = primary || q.id === "bus-loop" || q.id === "gate3-spur" || q.id === "arena-east";
  for (let i = 0; i < n - 1; i++) { const a = q.s[i], b = q.s[i + 1]; span(w, q, a, b, -h, h, y, walk ? concrete : bed); }
@@ -82,8 +86,11 @@ function surfacePath(w, index, q) {
    const d = (b - a) / count, from = a + j * d, to = from + d, t = (from + to) * 0.5;
    if (primary && t < 12.6 || q.id === "bus-loop" && q.at(t)[1] >= 62 && q.at(t)[1] <= 100 || q.id === "gate1-to-gate2" && t < 9) continue;
    const gateEdge = w.graded && index.recurve && q.id === "malinja-bend" && t < publicGateStop.start; if (q.id === "malinja-bend" && t < 1.2) { gateEdge && gateShoulder(w, q, from, to); continue; }
-   for (const side of [-1, 1]) {
-    const point = q.at(t, h * side); if (w.graded && q.id === "gate3-spur" && gate3Walk.nearest(point).distance < gate3Walk.half + 0.5 * d) continue;
+   for (const side of [-1, 1]) for(const sl of (w.graded?parkingRoadIntervals(q,side,from,to):[[from,to,false]])) {
+    const [lo,hi,open]=sl;
+    if(open){span(w,q,lo,hi,h*side,(h+.29)*side,roadY,slate);span(w,q,lo,hi,(h+.29)*side,(h+Math.max(.85,q.shoulder+.20))*side,.037,0x70716a);continue;}
+    {const from=lo,to=hi,t=(lo+hi)*.5;
+    const point = q.at(t, h * side); if (w.graded && isRimbaParkingMouth(q.id,point[0],point[1])) continue; if (w.graded && q.id === "gate3-spur" && gate3Walk.nearest(point).distance < gate3Walk.half + 0.5 * d) continue;
     if (mouth(index, q, t, Math.max(0.34, 0.5 * d), point)) { gateEdge && side === 1 && gateShoulder(w, q, from, to); continue; }
     if (atLineOfCrossing(index, q, t, 0.5 * d + 0.18)) continue;
     const scaled = q.shoulder, painted = w.graded && q.id === "student-parking" && point[1] > 4 && point[1] < 15 || special || q.id === "gate6-dropoff" || q.id === "malinja-bend" || q.id === "tun-tan-citc" || q.id === "tun-tan-drive" || q.id === "east-campus" || q.id === "sb-front", variation = 0.9 + 0.18 * hash(j + Math.floor(a * 13)), paved = scaled > 0 && !(q.id === "gate6-dropoff" && w.lite) && !interrupted(index, q, q.at(t, side * (h + scaled * 0.62)), 0.06, "walk");
@@ -92,6 +99,7 @@ function surfacePath(w, index, q) {
       for (let k = 0; k < 4; k++) edge( w, q, from + (to - from) * k / 4, from + (to - from) * (k + 1) / 4, h * side, k % 2 ? 3751231 : 14605520, variation, ends, paved );
      else edge(w, q, from, to, h * side, painted ? j % 2 ? 14605520 : 3751231 : 9473927, variation, t >= start ? ends : null, paved);
     q.id === "gate6-dropoff" || !special && !nearGate(point) || (span(w, q, from, to, side * (h - 0.27), side * (h - 0.037), roadY + 4e-3, 4475210, variation), (Math.round(a) + j) % 16 === 11 && d > 0.54 && channel(w, q, t, side));
+    }
    }
   }
  }

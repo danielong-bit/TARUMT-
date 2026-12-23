@@ -1,0 +1,56 @@
+{
+  "capture": "current",
+  "nonMeshPixelsDiscarded": {
+    "raw": 0,
+    "mask": 0,
+    "infra": 0,
+    "land": 0
+  },
+  "officialSamplesWithTerrainBelowPercent": 99.7,
+  "totalCells": 247,
+  "cellStatus": {
+    "no-mapped-feature": 96,
+    "symbol/context only": 8,
+    "sampled-overlap": 113,
+    "partial-or-conflicting": 30
+  },
+  "featureStatus": {
+    "mixed-pavement-evidence": 2,
+    "intentionally-green": 1,
+    "partial-parking-surface": 4,
+    "parking-surface-overlap": 7,
+    "parking-not-established": 3,
+    "physical-overlap": 60,
+    "visible-basin": 2,
+    "partial-overlap": 6,
+    "court-mesh-overlap": 8,
+    "partial-court-overlap": 1,
+    "symbol-only": 10,
+    "external-context": 1,
+    "arena-mesh-overlap": 1
+  },
+  "categories": {
+    "circulation": 1,
+    "link": 1,
+    "reserve": 1,
+    "parking": 14,
+    "building": 66,
+    "water": 2,
+    "court": 9,
+    "symbol": 1,
+    "gate": 7,
+    "transit": 2,
+    "context": 1,
+    "arena": 1
+  },
+  "allPixels": 581400,
+  "officialPixels": 155968,
+  "presentCommonMeshesSubmitted": 2456,
+  "maskedParkingGroundMeshes": 14,
+  "parkingGroupsWithVisibleSpecificSurface": 11,
+  "uniqueMeshMaterialSignatures": 1087,
+  "featureCount": 106,
+  "additionalNongeographicSymbols": 23,
+  "sourcePdfSha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a",
+  "sourceMaskSha256": "890ddd0a2102040527a40902a9de8236cff5c8e22e03d320c61d3caad0409364"
+}

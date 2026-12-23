@@ -21,11 +21,38 @@ function contourPaths({ sample, bounds, step = 7, interval = 2, offset = 0, proj
  }
  return [...contours].sort((a, b) => a[0] - b[0]).map(([n2, segments]) => ({ level: n2 * interval + offset, major: n2 % 2 === 0, d: segments.join("") }));
 }
-function addReliefLayer(svg, paths) {
- if (!svg || !paths.length) return null;
+// A small real-height raster, not an invented topographic texture. The same
+// world projection used for contours, roads and markers also locates this image.
+function terrainShadeGrid({sample,bounds,step=5}){
+ if(typeof sample!=="function"||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite)||!Number.isFinite(step)||step<=0)throw Error("Invalid hillshade config");
+ const [l,n,r,s]=bounds;if(r<=l||s<=n)throw Error("Invalid hillshade bounds");
+ const width=Math.ceil((r-l)/step),height=Math.ceil((s-n)/step);if(width*height>9e4)throw Error("Hillshade grid too dense");
+ const dx=(r-l)/width,dz=(s-n)/height,grid=new Float32Array(width*height);let lo=Infinity,hi=-Infinity;
+ for(let z=0;z<height;z++)for(let x=0;x<width;x++){const v=sample(l+(x+.5)*dx,n+(z+.5)*dz),i=z*width+x;grid[i]=Number.isFinite(v)?v:NaN;if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+ const rgba=new Uint8ClampedArray(width*height*4),span=Math.max(12,hi-lo);
+ const g=(x,z,fallback)=>{const h=grid[Math.max(0,Math.min(height-1,z))*width+Math.max(0,Math.min(width-1,x))];return Number.isFinite(h)?h:fallback;};
+ for(let z=0;z<height;z++)for(let x=0;x<width;x++){const i=z*width+x,h=grid[i],o=i*4;if(!Number.isFinite(h))continue;
+  const sx=(g(x+1,z,h)-g(x-1,z,h))/(2*dx),sz=(g(x,z+1,h)-g(x,z-1,h))/(2*dz);
+  const light=Math.max(0,Math.min(1,(.65+.49*sx+.58*sz)/Math.hypot(1,sx,sz))),e=(h-lo)/span;
+  // Elevation tint and oblique hillshade share the same sampled DEM.
+  // Fade only the raster's outer rim; it must not read as a hard rectangle.
+  const edge=Math.min(1,(Math.min(x,z,width-1-x,height-1-z)+.45)/4);
+  rgba[o]=23+e*38+light*19;rgba[o+1]=43+e*42+light*23;rgba[o+2]=37+e*24+light*14;rgba[o+3]=Math.round(225*edge);
+ }
+ return {width,height,rgba,bounds:[...bounds]};
+}
+function addReliefLayer(svg, paths, shade=null, project=(x,z)=>[x,z]) {
+ if (!svg || (!paths.length&&!shade)) return null;
  const ns = "http://www.w3.org/2000/svg", g = svg.ownerDocument.createElementNS(ns, "g");
  g.setAttribute("class", "guide-relief"), g.setAttribute("aria-hidden", "true"), g.setAttribute("pointer-events", "none");
+ if(shade&&svg.ownerDocument.createElement){
+  const canvas=svg.ownerDocument.createElement("canvas");canvas.width=shade.width;canvas.height=shade.height;const ctx=canvas.getContext("2d");
+  if(ctx){const pixels=ctx.createImageData(shade.width,shade.height);pixels.data.set(shade.rgba);ctx.putImageData(pixels,0,0);
+   const image=svg.ownerDocument.createElementNS(ns,"image"),[x,z]=project(shade.bounds[0],shade.bounds[1]),[r,s]=project(shade.bounds[2],shade.bounds[3]);
+   for(const [k,v] of Object.entries({x,y:z,width:r-x,height:s-z,href:canvas.toDataURL("image/png"),class:"guide-relief-shade",opacity:".96",preserveAspectRatio:"none"}))image.setAttribute(k,String(v));g.append(image);}
+ }
+
  for (const c of paths) { const p = svg.ownerDocument.createElementNS(ns, "path"); p.setAttribute("d", c.d), p.setAttribute("class", c.major ? "major" : "minor"), g.append(p); }
  return svg.prepend(g), g;
 }
-export { addReliefLayer, contourPaths };
+export { addReliefLayer, contourPaths, terrainShadeGrid };

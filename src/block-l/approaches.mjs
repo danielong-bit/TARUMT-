@@ -20,7 +20,8 @@ function approaches(k) {
  function hood(x0, x1, z0, z1, y, i) {
   const x = (x0 + x1) / 2, z = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0; box(x, y - 0.102, z, w, 0.112, d, 14012873, "metal"), box(x, y - 4e-3, z, w + 0.1, 0.07, d + 0.08, oxides[i % 4], "rib");
   for (const sign of [-1, 1])
-   box(x, y - 0.103, z + sign * d * 0.489, w + 0.12, 0.196, 0.055, 12076336, "metal"), box(x + sign * w * 0.49, y - 0.095, z, 0.046, 0.18, d, 10176048, "metal");
+   box(x, y - 0.14, z + sign * (d * 0.5 + 0.027), w + 0.12, 0.32, 0.055, 0x98473a, "metal"), box(x + sign * (w * 0.5 + .025), y - 0.14, z, 0.046, 0.32, d, 0x8b4035, "metal");
+  for(const sign of [-1,1])for(let j=0,n=Math.ceil(w/.24);j<n;j++)box(x0+w*(j+.5)/n,y-.14,z+sign*(d*.5+.065),.021,.30,.018,0x76352c,"metal");
   const lines = Math.ceil(w / 0.251); for (let j = 0; j < lines; j++) box(x0 + w * (j + 0.5) / lines, y + 0.045, z, 0.018, 0.035, d + 0.08, 12803389, "metal");
   box(x, y - 0.224, z, 0.062, 0.152, d, 12895407, "metal");
  }

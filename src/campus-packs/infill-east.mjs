@@ -1,3 +1,4 @@
+import { SB_OUTLINE, installSbShell } from "./east-sb-shell.mjs";
 import { studioBase, studioGround, installStudioFloor } from "./se-studios.mjs";
 import { cafeLevel, scTutorial } from "./sc-tutorial.mjs";
 import { facultyLanding, galleryLanding, SA_LIFT } from "./east-terraces.mjs";
@@ -25,7 +26,12 @@ function withSlabSupport(b, a, id, yaw, priority = 12) {
  } };
 }
 function commonWing(b, w, d, { code, type }, lite, vertical = !1, studios = !1) {
- const half = d / 2, end = w / 2, login = type === "gallery"; if (b.slab(0, 0, w + 0.5, d + 1.05, "#b3aea2", 0.095), !login) b.wall(0, 1.79, 0, w, 3.58, d, cool);
+ const half = d / 2, end = w / 2, login = type === "gallery"; if (b.slab(0, 0, w + 0.5, d + 1.05, "#b3aea2", 0.095), !login) {
+  // The level SD wall meets the rendered ground just below its slab.
+  // Embed only its base by 8 cm; the wall top, rim, windows and X/Z stay put.
+  const embed=vertical && code==="SD" ? .08 : 0;
+  b.wall(0,1.79-embed/2,0,w,3.58+embed,d,cool);
+ }
  else {
   b.put(0, 3.45, 0, 4.29, 0.13, d, soffit);
   for (const s of [-1, 1]) { for (const k of [-1, 1]) b.put(s * 2.128, 0.28, k * 3.38, 0.16, 0.36, 3.64, steel); b.put(0, 3.328, s * 2, 0.39, 0.065, 1.68, "#efe7c5"); }
@@ -162,15 +168,15 @@ function modelGallery(b, lite) {
 }
 function addEast(kit, a, map, zones, T) {
  const vertical = !!(a.highRelief && a.support && T); let seFront; for (const [code, px, py, yaw, w, d, type] of EAST_LAYOUT) {
-  const b = kit.local(px, py, yaw), studios = type === "gallery" && vertical && !!a.seStudios; if (type === "arc") { lectureArc(kit, zones, map); continue; }
+  const b = kit.local(px, py, yaw, 0, code === "SB"), studios = type === "gallery" && vertical && !!a.seStudios; if (type === "arc") { lectureArc(kit, zones, map); continue; }
   const mainFloor = vertical && (type === "cafe" || type === "gallery") ? withSlabSupport(b, a, type === "cafe" ? "east-sc-floor" : "east-se-breezeway-floor", yaw) : b;
-  if (type === "cafe" && vertical && a.scTutorial ? (casuarina(cafeLevel(mainFloor, a), a.lite, !0), scTutorial(T, b, a)) : type === "cafe" ? casuarina(mainFloor, a.lite) : code === "SA" ? (faculty(vertical ? kit.local(px, py, yaw, SA_LIFT) : b, a.lite, vertical), vertical && facultyLanding(b, a)) : (commonWing(mainFloor, w, d, { code, type }, a.lite, vertical, studios), vertical && type === "gallery" && galleryLanding(b, a, studios)), ["SC", "SB", "SD"].includes(code) && roofSolar(b, code, w, code === "SC" ? 8.9 : 7.99), type === "gallery") {
+  if (type === "cafe" && vertical && a.scTutorial ? (casuarina(cafeLevel(mainFloor, a), a.lite, !0), scTutorial(T, b, a)) : type === "cafe" ? casuarina(mainFloor, a.lite) : code === "SA" ? (faculty(vertical ? kit.local(px, py, yaw, SA_LIFT) : b, a.lite, vertical), vertical && facultyLanding(b, a)) : (code === "SB" ? installSbShell(T, b, a) : commonWing(mainFloor, w, d, { code, type }, a.lite, vertical, studios), vertical && type === "gallery" && galleryLanding(b, a, studios)), ["SC", "SB", "SD"].includes(code) && roofSolar(b, code, w, code === "SC" ? 8.9 : 7.99), type === "gallery") {
    vertical && (seFront = [b, (d + 1.05) / 2]); const lower = studios ? studioGround(b, a) : b;
    modelGallery(vertical ? withSlabSupport(lower, a, "east-se004-floor", yaw, 13) : lower, a.lite), makingWorkshop(vertical ? withSlabSupport(lower, a, "east-se006-floor", yaw, 13) : lower), studios && installStudioFloor(T, b, a);
    const cv = [[2.35, -4.84], [15.93, -4.84], [2.35, 4.84], [15.93, 4.84]].map((v) => b.point(...v)), xx2 = cv.map((p) => p[0]), zz2 = cv.map((p) => p[1]);
    zones.push({ id: "east-se006", displayName: "Model Making  \xB7  SE006", status: "photo-interior", bounds: [Math.min(...xx2), Math.min(...zz2), Math.max(...xx2), Math.max(...zz2)] });
   }
-  const fg = code === "SE" || code === "SC", ext = code === "SF" || code === "SA", displayName = { SA: "FAFB  \xB7  Block SA", SB: "CPSR  \xB7  Block SB", SC: "Casuarina Caf\xE9  \xB7  SC", SE: "Architecture Gallery  \xB7  SE004" }[code] || "Block " + code, corners = type === "gallery" ? [b.point(-15.9, -4.8), b.point(-2.35, 4.8), b.point(-15.9, 4.8), b.point(-2.35, -4.8)] : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, z]) => b.point(u * (w / 2 + 0.95), z > 0 && code === "SA" ? 11.41 : z * (d / 2 + 1.28))), xx = corners.map((c) => c[0]), zz = corners.map((c) => c[1]);
+  const fg = code === "SE" || code === "SC", ext = code === "SF" || code === "SA", displayName = { SA: "FAFB  \xB7  Block SA", SB: "CPSR  \xB7  Block SB", SC: "Casuarina Caf\xE9  \xB7  SC", SE: "Architecture Gallery  \xB7  SE004" }[code] || "Block " + code, corners = code === "SB" ? SB_OUTLINE.map(([u,z]) => b.point(u,z)) : type === "gallery" ? [b.point(-15.9, -4.8), b.point(-2.35, 4.8), b.point(-15.9, 4.8), b.point(-2.35, -4.8)] : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, z]) => b.point(u * (w / 2 + 0.95), z > 0 && code === "SA" ? 11.41 : z * (d / 2 + 1.28))), xx = corners.map((c) => c[0]), zz = corners.map((c) => c[1]);
   zones.push({ id: "east-" + code.toLowerCase(), status: fg ? "photo-interior" : ext ? "photo-exterior" : "map-only", displayName, bounds: [Math.min(...xx), Math.min(...zz), Math.max(...xx), Math.max(...zz)] });
  }
  vertical ? installEastWalks(T, kit, a, map, seFront) : installLinks(kit);

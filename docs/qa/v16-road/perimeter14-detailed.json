@@ -1,0 +1,490 @@
+[
+  {
+    "s": "yum-east",
+    "x": -40.792,
+    "z": -11.66583,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": "start occupied",
+    "back": {
+      "arrived": false,
+      "x": -40.9,
+      "z": -11.66583,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -11.66583,
+      "ended": "yum-east",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -11.66583,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east",
+    "x": -40.792,
+    "z": -10.2225,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": "start occupied",
+    "back": {
+      "arrived": false,
+      "x": -40.98,
+      "z": -10.2225,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -10.2225,
+      "ended": "yum-east",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -10.2225,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east",
+    "x": -40.792,
+    "z": -7.33583,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": "start occupied",
+    "back": {
+      "arrived": false,
+      "x": -41.08,
+      "z": -7.33583,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -7.33583,
+      "ended": "yum-east",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -7.33583,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east",
+    "x": -40.792,
+    "z": -5.8925,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": "start occupied",
+    "back": {
+      "arrived": false,
+      "x": -40.9,
+      "z": -5.8925,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -5.8925,
+      "ended": "yum-east",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -5.8925,
+      "ended": "estates-parking",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": -1.50875,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -1.50875,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -41.09,
+      "z": -1.50875,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -1.50875,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -1.50875,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": -0.76792,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -0.76792,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -41.09,
+      "z": -0.76792,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -0.76792,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -0.76792,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": -0.02708,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -0.02708,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -41.09,
+      "z": -0.02708,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": -0.02708,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": -0.02708,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": 1.45458,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 1.45458,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -41.09,
+      "z": 1.45458,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 1.45458,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": 1.45458,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": 2.93625,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 2.93625,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -41.09,
+      "z": 2.93625,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 2.93625,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": 2.93625,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": 5.15875,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 5.15875,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -41.09,
+      "z": 5.15875,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 5.15875,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": 5.15875,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "yum-east-1",
+    "x": -40.792,
+    "z": 5.89958,
+    "dy": 0.918,
+    "next": "ground",
+    "insideY": -0.718,
+    "outsideY": 0.2,
+    "out": "start occupied",
+    "back": {
+      "arrived": false,
+      "x": -40.89,
+      "z": 5.89958,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -40.79,
+      "z": 5.89958,
+      "ended": "yum-east-1",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -40.835,
+      "z": 5.89958,
+      "ended": "estates-seats",
+      "maxStep": 0.132
+    }
+  },
+  {
+    "s": "citc-entry-mezzanine",
+    "x": -110.862,
+    "z": 118.12293,
+    "dy": -3.46,
+    "next": "citc-ground",
+    "insideY": -0.96592,
+    "outsideY": -4.42592,
+    "out": {
+      "arrived": false,
+      "x": -110.86,
+      "z": 118.12293,
+      "ended": "citc-entry-mezzanine",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -111.16,
+      "z": 118.12293,
+      "ended": "citc-ground",
+      "maxStep": 0
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -110.86,
+      "z": 118.12293,
+      "ended": "citc-entry-mezzanine",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -110.905,
+      "z": 118.12293,
+      "ended": "citc-ground",
+      "maxStep": 0
+    }
+  },
+  {
+    "s": "citc-entry-mezzanine",
+    "x": -110.862,
+    "z": 117.3839,
+    "dy": -3.46,
+    "next": "citc-ground",
+    "insideY": -0.96592,
+    "outsideY": -4.42592,
+    "out": {
+      "arrived": false,
+      "x": -110.86,
+      "z": 117.3839,
+      "ended": "citc-entry-mezzanine",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -111.16,
+      "z": 117.3839,
+      "ended": "citc-ground",
+      "maxStep": 0
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -110.86,
+      "z": 117.3839,
+      "ended": "citc-entry-mezzanine",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -110.905,
+      "z": 117.3839,
+      "ended": "citc-ground",
+      "maxStep": 0
+    }
+  },
+  {
+    "s": "citc-entry-mezzanine",
+    "x": -110.862,
+    "z": 116.64488,
+    "dy": -3.46,
+    "next": "citc-ground",
+    "insideY": -0.96592,
+    "outsideY": -4.42592,
+    "out": {
+      "arrived": false,
+      "x": -110.86,
+      "z": 116.64488,
+      "ended": "citc-entry-mezzanine",
+      "maxStep": 0
+    },
+    "back": {
+      "arrived": true,
+      "x": -111.16,
+      "z": 116.64488,
+      "ended": "citc-ground",
+      "maxStep": 0
+    },
+    "directOut": {
+      "arrived": false,
+      "x": -110.86,
+      "z": 116.64488,
+      "ended": "citc-entry-mezzanine",
+      "maxStep": 0
+    },
+    "directIn": {
+      "arrived": true,
+      "x": -110.905,
+      "z": 116.64488,
+      "ended": "citc-ground",
+      "maxStep": 0
+    }
+  }
+]

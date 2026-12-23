@@ -1,0 +1,288 @@
+cell,cellStatus,officialFeatureId,feature,kind,samples,unmatchedSamples,evidencePercent,meanUnmatchedX,meanUnmatchedZ,minUnmatchedX,maxUnmatchedX,minUnmatchedZ,maxUnmatchedZ
+E09,partial-or-conflicting,6,Gate 1 west / TTSS lot,parking,1692,1386,18.1,-96.233,76.323,-110.16,-86.36,61.67,92.926
+G05,partial-or-conflicting,14,Library east / staff lot,parking,1008,1008,0.0,-20.74,-67.092,-32.64,-8.84,-76.265,-57.919
+H04,partial-or-conflicting,7,Pool / UA west lot,parking,1542,970,37.1,11.078,-90.814,3.4,25.16,-110.238,-76.944
+F04,partial-or-conflicting,5,Northern staff parking,parking,1358,962,29.2,-57.878,-96.412,-76.16,-42.84,-104.123,-85.777
+I03,partial-or-conflicting,7,Pool / UA west lot,parking,880,797,9.4,40.945,-117.935,25.84,55.08,-123.828,-110.918
+O03,partial-or-conflicting,75,Central Hostel,building,1150,733,36.3,245.516,-130.436,229.84,263.16,-137.418,-122.469
+E10,partial-or-conflicting,6,Gate 1 west / TTSS lot,parking,717,681,5.0,-95.221,101.421,-110.16,-86.36,93.605,118.066
+J04,partial-or-conflicting,30,Main swimming pool,water,820,675,17.7,69.586,-96.261,63.24,76.16,-108.2,-81.021
+E04,partial-or-conflicting,5,Northern staff parking,parking,987,617,37.5,-92.595,-99.321,-108.12,-76.84,-104.123,-90.534
+I04,partial-or-conflicting,7,Pool / UA west lot,parking,2052,612,70.2,46.551,-95.132,25.84,55.08,-110.238,-76.944
+P03,partial-or-conflicting,75,Central Hostel,building,690,535,22.5,274.937,-130.155,263.84,283.56,-137.418,-122.469
+G06,sampled-overlap,106,Arena illustrated track and pitch,arena,1548,409,73.6,-25.85,-30.053,-33.32,-8.84,-42.291,-8.996
+D09,partial-or-conflicting,6,Gate 1 west / TTSS lot,parking,424,390,8.0,-114.706,82.061,-121.72,-110.84,63.029,92.926
+E07,partial-or-conflicting,71,Block C,building,1010,366,63.8,-90.265,13.2,-103.36,-76.84,-8.317,17.504
+H03,partial-or-conflicting,7,Pool / UA west lot,parking,380,341,10.3,18.807,-118.034,12.92,25.16,-123.828,-110.918
+E07,partial-or-conflicting,4,Block C / B lot,parking,400,305,23.8,-89.923,21.177,-103.36,-76.84,18.862,24.978
+J04,partial-or-conflicting,32,Heritage Kitchen / east clubhouse arm,building,332,268,19.3,81.854,-86.013,77.52,86.36,-92.572,-76.944
+D06,partial-or-conflicting,70,Block D,building,666,267,59.9,-121.223,-27.166,-130.56,-110.84,-42.291,-22.586
+I05,sampled-overlap,8,UA south lot,parking,1800,245,86.4,42.907,-65.945,25.84,59.16,-68.79,-64.034
+D11,sampled-overlap,28,CITC and FM Cafe,building,1067,244,77.1,-130.125,139.339,-144.16,-113.56,136.412,143.207
+F12,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,286,240,16.1,-53.139,173.43,-65.96,-42.84,161.553,185.335
+F10,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,323,232,28.2,-62.375,104.055,-75.48,-52.36,93.605,116.707
+J06,sampled-overlap,68,DTAR / Block T,building,630,231,63.3,66.702,-24.439,59.84,68.68,-39.573,-9.676
+H05,partial-or-conflicting,106,Arena illustrated track and pitch,arena,228,227,0.4,0.716,-45.356,-8.16,12.92,-48.406,-42.97
+H05,partial-or-conflicting,14,Library east / staff lot,parking,224,224,0.0,-5.78,-67.092,-8.16,-3.4,-76.265,-57.919
+S06,sampled-overlap,10,East outer lot,parking,875,224,74.4,369.865,-26.195,365.84,380.8,-42.291,-8.996
+F06,sampled-overlap,63,Block L / Yum Yum,building,749,212,71.7,-54.336,-23.964,-63.24,-45.56,-29.381,-11.035
+D10,sampled-overlap,6,Gate 1 west / TTSS lot,parking,213,209,1.9,-115.815,97.822,-122.4,-110.84,93.605,102.438
+R04,sampled-overlap,10,East outer lot,parking,759,208,72.6,356.526,-86.836,339.32,365.16,-104.803,-76.944
+K06,sampled-overlap,39,Block V,building,434,208,52.1,103.53,-31.553,93.84,108.12,-42.291,-24.624
+A05,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,239,207,13.4,-230.379,-56.182,-236.64,-223.72,-66.752,-42.97
+N05,sampled-overlap,9,East inner-west lot,parking,983,207,78.9,207.308,-60.082,200.6,212.84,-76.265,-42.97
+G09,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,380,202,46.8,-33.667,76.854,-42.16,-23.8,69.144,85.451
+H05,partial-or-conflicting,7,Pool / UA west lot,parking,198,198,0.0,14.28,-74.566,3.4,25.16,-76.265,-72.867
+R05,sampled-overlap,10,East outer lot,parking,587,198,66.3,355.163,-65.486,336.6,365.16,-76.265,-49.085
+G08,sampled-overlap,80,Gate 1 east basketball,court,323,198,38.7,-33.523,52.383,-41.48,-29.24,48.08,58.952
+N06,sampled-overlap,13,East inner-east lot,parking,911,190,79.1,210.986,-25.958,205.36,225.76,-42.291,-8.996
+C09,sampled-overlap,67,TTSS / west tower,building,708,184,74.0,-153.68,73.173,-161.16,-144.84,63.708,86.81
+G04,sampled-overlap,14,Library east / staff lot,parking,180,180,0.0,-20.74,-78.303,-32.64,-8.84,-79.662,-76.944
+H08,sampled-overlap,106,Arena illustrated track and pitch,arena,1378,170,87.7,1.608,43.887,-8.16,25.16,29.734,48.76
+H08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,527,161,69.4,6.454,47.726,-5.44,25.16,41.285,54.195
+G03,sampled-overlap,40,DK C and DK D,building,710,152,78.6,-20.132,-129.049,-33.32,-8.84,-134.02,-121.11
+G12,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,152,152,0.0,-35.825,189.497,-42.16,-26.52,181.258,194.847
+S03,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,152,151,0.7,378.562,-117.956,371.96,384.88,-125.866,-110.918
+J03,sampled-overlap,29,Sports Complex UA,building,1400,150,89.3,76.5,-128.584,59.84,93.16,-129.264,-127.905
+H05,partial-or-conflicting,8,UA south lot,parking,896,146,83.7,10.745,-59.897,3.4,25.16,-68.79,-45.009
+D05,sampled-overlap,70,Block D,building,449,145,67.7,-122.245,-52.858,-130.56,-110.84,-54.521,-47.726
+E11,sampled-overlap,28,CITC and FM Cafe,building,278,145,47.8,-101.719,132.293,-106.76,-97.92,127.579,138.451
+S04,sampled-overlap,10,East outer lot,parking,421,142,66.3,371.141,-100.496,365.84,384.88,-110.238,-89.854
+N06,sampled-overlap,9,East inner-west lot,parking,596,141,76.3,204.183,-29.217,199.24,208.76,-42.291,-13.753
+E08,sampled-overlap,4,Block C / B lot,parking,360,137,61.9,-89.07,29.496,-103.36,-76.84,25.657,31.093
+N05,sampled-overlap,13,East inner-east lot,parking,316,132,58.2,219.3,-50.254,213.52,227.8,-55.201,-42.97
+I06,sampled-overlap,68,DTAR / Block T,building,1562,130,91.7,42.28,-24.446,35.36,59.16,-39.573,-9.676
+F07,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,296,129,56.4,-66.64,8.876,-69.36,-65.28,-8.317,24.298
+I07,sampled-overlap,106,Arena illustrated track and pitch,arena,442,129,70.8,31.011,14.406,27.88,33.32,-2.881,24.978
+E06,partial-or-conflicting,71,Block C,building,360,126,65.0,-90.731,-13.607,-103.36,-76.84,-14.432,-8.996
+L08,sampled-overlap,26,DK ABA / ABB,building,648,126,80.6,144.327,40.773,131.24,157.08,32.452,50.798
+S05,sampled-overlap,10,East outer lot,parking,577,125,78.3,370.508,-52.847,365.84,380.12,-69.47,-42.97
+B07,sampled-overlap,57,Block G / Red Bricks,building,742,124,83.3,-189.906,4.78,-201.96,-178.84,-8.317,8.67
+J05,sampled-overlap,8,UA south lot,parking,936,123,86.9,67.829,-65.868,59.84,76.84,-68.79,-64.034
+J06,sampled-overlap,39,Block V,building,537,123,77.1,83.242,-30.088,75.48,93.16,-42.291,-24.624
+G08,sampled-overlap,106,Arena illustrated track and pitch,arena,546,119,78.2,-14.331,41.194,-23.8,-8.84,31.773,46.721
+E06,partial-or-conflicting,17,D east pocket,parking,117,117,0.0,-104.72,-34.137,-108.8,-100.64,-36.855,-31.419
+E06,partial-or-conflicting,70,Block D,building,186,106,43.0,-106.074,-25.778,-110.16,-101.32,-42.291,-22.586
+A06,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,284,99,65.1,-219.029,-27.15,-226.44,-212.84,-42.291,-11.035
+D08,sampled-overlap,58,Block A / KKB,building,585,99,83.1,-133.775,43.159,-136.68,-121.72,39.247,48.76
+E05,sampled-overlap,46,DK A,building,224,98,56.2,-85.791,-46.971,-93.16,-76.84,-48.406,-42.97
+I08,sampled-overlap,106,Arena illustrated track and pitch,arena,146,98,32.9,28.761,30.268,25.84,32.64,25.657,39.926
+K08,sampled-overlap,11,Southeast motorcycle lot,parking,1036,97,90.6,114.429,54.013,98.6,127.16,39.926,57.593
+G05,partial-or-conflicting,106,Arena illustrated track and pitch,arena,95,95,0.0,-13.278,-44.751,-20.4,-8.84,-47.726,-42.97
+C08,sampled-overlap,74,Block H / CPUS,building,924,95,89.7,-162.305,36.207,-172.72,-144.84,25.657,44.003
+F06,sampled-overlap,55,Block M,building,408,94,77.0,-57.901,-35.055,-68.68,-42.84,-40.252,-34.137
+F09,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,123,93,24.4,-47.717,87.76,-54.4,-42.84,82.054,92.926
+N03,sampled-overlap,75,Central Hostel,building,92,92,0.0,228.14,-129.943,227.12,229.16,-137.418,-122.469
+F09,sampled-overlap,79,West 3x3,court,285,90,68.4,-67.32,86.924,-72.08,-62.56,79.336,91.567
+D04,sampled-overlap,62,Block P,building,888,86,90.3,-124.361,-90.06,-133.28,-117.64,-110.238,-85.777
+C08,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,86,86,0.0,-163.366,33.376,-174.76,-145.52,26.337,35.17
+E08,sampled-overlap,58,Block A / KKB,building,285,86,69.8,-99.62,43.75,-104.04,-97.92,39.247,48.76
+M07,sampled-overlap,25,DK ABC / ABD,building,410,83,79.8,172.45,15.391,161.84,179.52,10.709,24.978
+J05,sampled-overlap,39,Block V,building,81,81,0.0,84.32,-43.65,75.48,93.16,-44.329,-42.97
+E07,partial-or-conflicting,16,C east pocket,parking,81,81,0.0,-79.56,-2.881,-82.28,-76.84,-5.599,-0.163
+F07,sampled-overlap,16,C east pocket,parking,81,81,0.0,-73.44,-2.881,-76.16,-70.72,-5.599,-0.163
+M07,sampled-overlap,27,DK ABE / ABF,building,487,80,83.6,184.722,3.251,177.48,195.16,-8.317,9.35
+G09,partial-or-conflicting,80,Gate 1 east basketball,court,190,80,57.9,-31.62,62.689,-34.0,-29.24,59.631,65.746
+K04,sampled-overlap,34,Fern House / Z main and return,building,385,77,80.0,109.515,-101.37,103.36,120.36,-110.238,-95.29
+K05,sampled-overlap,37,DK E,building,440,75,83.0,103.913,-55.355,93.84,108.12,-60.637,-47.726
+J04,partial-or-conflicting,29,Sports Complex UA,building,280,74,73.6,86.7,-102.727,80.24,93.16,-107.521,-101.405
+D09,partial-or-conflicting,67,TTSS / west tower,building,132,73,44.7,-141.775,77.512,-144.16,-138.72,67.785,84.772
+K04,sampled-overlap,35,Block Y,building,482,70,85.5,111.112,-91.407,97.24,121.72,-95.29,-83.739
+D03,partial-or-conflicting,62,Block P,building,168,69,58.9,-124.972,-113.99,-133.28,-117.64,-114.995,-110.918
+E06,partial-or-conflicting,46,DK A,building,424,67,84.2,-88.501,-36.936,-93.16,-76.84,-42.291,-31.419
+I04,partial-or-conflicting,31,Learner pool,water,96,66,31.2,56.996,-85.808,55.76,59.16,-91.213,-81.021
+K05,sampled-overlap,39,Block V,building,66,66,0.0,100.98,-43.65,93.84,108.12,-44.329,-42.97
+E05,sampled-overlap,15,D / PA staff lot,parking,450,65,85.6,-101.121,-66.48,-104.04,-100.64,-75.585,-55.88
+G13,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,64,64,0.0,-27.306,197.162,-33.32,-23.12,195.527,199.604
+F11,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,125,63,49.6,-70.126,156.096,-76.16,-63.92,149.322,160.873
+M08,sampled-overlap,73,VTAR Institute,building,350,62,82.3,188.459,51.28,175.44,195.16,49.439,52.157
+D10,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,357,62,82.6,-125.109,102.679,-143.48,-110.84,93.605,106.515
+K05,sampled-overlap,36,Block X,building,357,61,82.9,104.831,-70.561,97.24,108.12,-76.265,-62.675
+K03,sampled-overlap,34,Fern House / Z main and return,building,126,60,52.4,120.133,-113.591,113.56,127.16,-114.995,-110.918
+C04,sampled-overlap,69,PA,building,869,60,93.1,-152.592,-103.682,-163.88,-144.84,-106.162,-100.726
+G04,sampled-overlap,5,Northern staff parking,parking,168,57,66.1,-41.516,-95.54,-42.16,-38.76,-104.123,-87.816
+E07,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,105,57,45.7,-95.164,3.199,-105.4,-77.52,1.196,9.35
+F09,sampled-overlap,76,West full basketball,court,475,57,88.0,-71.615,67.785,-72.08,-70.72,59.631,75.939
+L09,sampled-overlap,72,CECE / Taska and Tadika,building,888,57,93.6,143.432,78.514,127.84,154.36,70.503,84.772
+E05,sampled-overlap,70,Block D,building,161,56,65.2,-105.74,-53.502,-110.16,-101.32,-54.521,-52.483
+C07,partial-or-conflicting,74,Block H / CPUS,building,84,56,33.3,-163.54,24.638,-172.72,-154.36,24.298,24.978
+F03,sampled-overlap,60,Block R,building,605,55,90.9,-56.935,-117.404,-67.32,-42.84,-127.225,-110.918
+G04,sampled-overlap,44,DK Z,building,270,55,79.6,-28.869,-84.468,-32.64,-22.44,-91.893,-81.021
+I03,partial-or-conflicting,29,Sports Complex UA,building,168,54,67.9,56.78,-124.206,55.76,59.16,-129.264,-110.918
+G07,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,316,53,83.2,-36.245,7.119,-38.08,-34.0,3.914,10.029
+J05,sampled-overlap,32,Heritage Kitchen / east clubhouse arm,building,242,51,78.9,81.293,-66.619,77.52,86.36,-76.265,-64.713
+D08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,412,51,87.6,-126.413,49.532,-142.8,-110.84,49.439,50.798
+I08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,629,51,91.9,44.587,42.231,27.2,51.68,37.888,44.003
+L08,sampled-overlap,11,Southeast motorcycle lot,parking,241,51,78.8,133.0,55.288,127.84,137.36,42.644,57.593
+C11,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,314,51,83.8,-157.747,154.811,-163.2,-154.36,139.13,160.873
+B06,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,397,49,87.7,-196.242,-19.66,-212.16,-184.96,-31.419,-8.996
+J08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,738,49,93.4,67.806,34.74,63.92,72.76,27.016,48.76
+B06,sampled-overlap,57,Block G / Red Bricks,building,448,47,89.5,-187.376,-19.159,-201.96,-178.84,-20.547,-8.996
+F09,sampled-overlap,78,South volleyball,court,513,47,90.8,-54.371,76.271,-57.12,-44.88,63.708,81.374
+H06,sampled-overlap,106,Arena illustrated track and pitch,arena,2222,46,97.9,12.092,-40.621,-8.16,19.04,-42.291,-36.855
+F07,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,48,46,4.2,-67.409,1.861,-75.48,-58.48,1.196,2.555
+M05,sampled-overlap,9,East inner-west lot,parking,160,45,71.9,193.709,-61.135,192.44,193.8,-76.265,-43.65
+L11,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,122,45,63.1,155.493,135.914,152.32,159.12,133.694,138.451
+N04,sampled-overlap,9,East inner-west lot,parking,55,44,20.0,200.693,-78.164,195.84,204.68,-78.982,-76.944
+F06,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,205,44,78.5,-66.98,-16.872,-70.04,-65.96,-25.304,-8.996
+I05,sampled-overlap,7,Pool / UA west lot,parking,42,42,0.0,27.88,-74.566,25.84,29.92,-76.265,-72.867
+D08,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,52,41,21.2,-130.096,33.712,-142.8,-121.72,25.657,35.17
+H04,partial-or-conflicting,14,Library east / staff lot,parking,40,40,0.0,-5.78,-78.303,-8.16,-3.4,-79.662,-76.944
+K09,sampled-overlap,72,CECE / Taska and Tadika,building,310,40,87.1,121.805,78.402,121.04,127.16,70.503,90.887
+B05,sampled-overlap,45,DK B,building,109,39,64.2,-181.961,-48.911,-182.92,-178.84,-53.162,-42.97
+F06,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,39,39,0.0,-71.243,-35.6,-74.8,-70.04,-42.291,-28.701
+Q06,sampled-overlap,18,SA,building,200,38,81.0,307.145,-13.145,297.84,315.52,-14.432,-11.714
+C07,partial-or-conflicting,57,Block G / Red Bricks,building,104,38,63.5,-176.549,2.537,-178.16,-176.12,-8.317,8.67
+N03,sampled-overlap,96,Hostel wing 1,building,308,37,88.0,209.734,-135.214,200.6,218.96,-135.379,-134.7
+A06,partial-or-conflicting,56,Block K,building,90,36,60.0,-217.94,-39.573,-218.96,-216.92,-42.291,-36.855
+R07,sampled-overlap,10,East outer lot,parking,54,36,33.3,363.177,-5.467,361.08,365.16,-8.317,-2.201
+E03,sampled-overlap,61,Block Q,building,730,35,95.2,-97.337,-118.198,-107.44,-76.84,-127.225,-110.918
+D05,sampled-overlap,15,D / PA staff lot,parking,630,34,94.6,-124.36,-66.772,-124.44,-123.76,-75.585,-55.88
+G07,sampled-overlap,106,Arena illustrated track and pitch,arena,1352,34,97.5,-31.0,-3.46,-31.96,-30.6,-8.317,3.914
+M06,sampled-overlap,27,DK ABE / ABF,building,139,32,77.0,190.166,-13.285,183.6,195.16,-15.111,-9.676
+B08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,313,32,89.8,-194.501,40.797,-199.92,-189.72,26.337,54.195
+D09,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,840,32,96.2,-141.44,88.636,-144.16,-120.36,69.823,92.926
+G04,sampled-overlap,43,DK W,building,256,31,87.9,-30.008,-105.57,-32.64,-22.44,-108.2,-98.008
+F05,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,134,31,76.9,-70.391,-56.077,-71.4,-70.04,-75.585,-45.009
+L08,sampled-overlap,25,DK ABC / ABD,building,65,31,52.3,158.835,29.69,155.72,161.16,25.657,33.132
+E10,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,669,31,95.4,-103.47,105.025,-110.16,-82.28,93.605,106.515
+K04,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,104,30,71.2,100.413,-103.534,98.6,102.68,-105.482,-102.085
+G05,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,43,30,30.2,-35.7,-66.888,-36.04,-35.36,-74.906,-57.239
+F07,sampled-overlap,4,Block C / B lot,parking,30,30,0.0,-75.48,21.92,-76.16,-74.8,18.862,24.978
+E11,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,558,30,94.6,-83.277,141.486,-100.64,-76.84,128.259,150.002
+R06,sampled-overlap,24,SG,building,318,29,90.9,338.194,-15.955,331.84,350.2,-20.547,-8.996
+K04,sampled-overlap,36,Block X,building,170,28,83.5,101.296,-81.53,97.24,108.12,-83.059,-76.944
+F08,sampled-overlap,77,North volleyball,court,456,28,93.9,-55.857,50.021,-57.12,-44.88,43.324,58.952
+I04,partial-or-conflicting,65,Block S,building,96,27,71.9,38.231,-78.831,31.28,46.92,-78.982,-76.944
+F08,sampled-overlap,4,Block C / B lot,parking,27,27,0.0,-75.48,28.375,-76.16,-74.8,25.657,31.093
+N07,sampled-overlap,13,East inner-east lot,parking,140,26,81.4,206.118,-6.54,204.0,210.12,-8.317,-3.56
+C06,sampled-overlap,57,Block G / Red Bricks,building,72,24,66.7,-176.46,-16.131,-178.16,-176.12,-20.547,-8.996
+G06,sampled-overlap,55,Block M,building,40,24,40.0,-40.687,-36.742,-42.16,-40.12,-40.252,-34.137
+F07,sampled-overlap,71,Block C,building,42,24,42.9,-75.48,15.125,-76.16,-74.8,12.747,17.504
+B07,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,299,23,92.3,-208.464,-3.501,-210.8,-200.6,-8.317,24.978
+G04,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,107,22,79.4,-27.138,-91.46,-36.04,-10.2,-95.29,-77.623
+F08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,507,22,95.7,-44.849,30.599,-47.6,-42.84,29.055,32.452
+F08,sampled-overlap,76,West full basketball,court,38,22,42.1,-66.702,58.365,-72.08,-59.84,58.272,58.952
+F03,sampled-overlap,61,Block Q,building,150,20,86.7,-75.82,-116.014,-76.16,-75.48,-119.072,-112.956
+G04,sampled-overlap,41,DK Y,building,135,20,85.2,-11.356,-83.467,-13.6,-8.84,-91.893,-81.021
+F05,sampled-overlap,55,Block M,building,438,20,95.4,-68.34,-51.464,-68.68,-68.0,-54.521,-48.406
+G05,partial-or-conflicting,55,Block M,building,40,20,50.0,-40.46,-51.464,-40.8,-40.12,-54.521,-48.406
+I05,sampled-overlap,33,Club House west arm,building,80,20,75.0,54.74,-73.207,54.4,55.08,-76.265,-70.149
+C06,sampled-overlap,50,DK 1,building,121,19,84.3,-161.482,-13.753,-163.88,-157.08,-17.829,-11.035
+N08,sampled-overlap,73,VTAR Institute,building,198,19,90.4,201.96,52.157,195.84,208.08,52.157,52.157
+H04,partial-or-conflicting,41,DK Y,building,132,18,86.4,-5.856,-83.135,-8.16,-3.4,-91.893,-81.021
+J04,partial-or-conflicting,31,Learner pool,water,48,18,62.5,60.52,-84.985,59.84,61.2,-91.213,-81.021
+D04,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,755,17,97.7,-136.68,-109.479,-138.72,-134.64,-110.238,-108.88
+C05,sampled-overlap,45,DK B,building,143,17,88.1,-175.6,-52.803,-178.16,-172.72,-53.162,-52.483
+M09,sampled-overlap,73,VTAR Institute,building,135,17,87.4,177.92,62.829,175.44,186.32,59.631,67.785
+D03,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,80,16,80.0,-116.365,-120.431,-137.36,-110.84,-123.828,-110.918
+C05,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,62,16,74.2,-150.663,-71.508,-151.64,-149.6,-73.547,-70.149
+Q05,sampled-overlap,21,SD,building,648,16,97.5,308.593,-48.491,307.36,324.36,-59.278,-45.009
+C06,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,129,16,87.6,-166.09,-20.25,-174.76,-161.84,-21.227,-19.868
+E06,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,24,16,33.3,-105.57,-38.553,-109.48,-102.0,-38.893,-38.214
+F06,sampled-overlap,46,DK A,building,16,16,0.0,-76.16,-37.195,-76.16,-76.16,-42.291,-32.098
+F07,sampled-overlap,63,Block L / Yum Yum,building,819,16,98.0,-57.673,12.875,-57.8,-57.12,7.311,18.862
+N09,sampled-overlap,73,VTAR Institute,building,16,16,0.0,200.94,59.971,198.56,203.32,59.631,60.311
+L03,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,356,15,95.8,132.509,-118.166,131.92,133.28,-119.751,-116.354
+S03,partial-or-conflicting,10,East outer lot,parking,195,15,92.3,375.723,-114.315,369.24,384.88,-121.79,-110.918
+D06,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,113,15,86.7,-126.208,-34.816,-129.88,-123.08,-38.893,-19.868
+L07,sampled-overlap,25,DK ABC / ABD,building,36,15,58.3,158.939,22.758,156.4,161.16,20.221,24.978
+E08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,291,15,94.8,-105.581,50.934,-110.16,-85.68,49.439,56.234
+R08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,141,15,89.4,357.68,27.016,357.0,358.36,25.657,28.375
+L03,sampled-overlap,34,Fern House / Z main and return,building,49,14,71.4,129.88,-114.655,127.84,131.92,-114.995,-114.315
+M06,sampled-overlap,9,East inner-west lot,parking,376,14,96.3,189.574,-28.555,186.32,195.16,-40.932,-14.432
+E04,partial-or-conflicting,59,Block N,building,351,13,96.3,-94.52,-81.021,-94.52,-94.52,-85.098,-76.944
+E05,sampled-overlap,59,Block N,building,351,13,96.3,-94.52,-68.79,-94.52,-94.52,-72.867,-64.713
+R06,sampled-overlap,10,East outer lot,parking,13,13,0.0,364.742,-10.46,363.8,365.16,-13.073,-8.996
+B04,sampled-overlap,12,Northwest / Block K lot,parking,1127,12,98.9,-193.29,-95.969,-206.04,-184.28,-105.482,-82.38
+P06,sampled-overlap,18,SA,building,107,12,88.8,294.327,-14.885,291.04,297.16,-15.111,-14.432
+C11,sampled-overlap,28,CITC and FM Cafe,building,51,12,76.5,-145.52,137.431,-146.2,-144.84,136.412,138.451
+H03,partial-or-conflicting,40,DK C and DK D,building,150,11,92.7,-7.047,-130.252,-8.16,-6.12,-134.02,-121.11
+R05,sampled-overlap,21,SD,building,252,11,95.6,339.629,-59.525,333.2,340.68,-61.316,-56.56
+C06,sampled-overlap,52,DK 3,building,71,11,84.5,-146.385,-30.369,-148.24,-144.84,-30.739,-30.06
+K07,sampled-overlap,3,Central green tract,reserve,2500,11,99.6,114.611,6.076,100.64,126.48,-3.56,19.542
+D11,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,216,11,94.9,-122.895,155.067,-130.56,-117.64,152.72,158.156
+G03,sampled-overlap,60,Block R,building,100,10,90.0,-42.16,-116.014,-42.16,-42.16,-119.072,-112.956
+P03,partial-or-conflicting,100,Hostel wing 5,building,252,10,96.0,273.768,-116.354,265.2,283.56,-116.354,-116.354
+C05,sampled-overlap,48,DK 6,building,131,10,92.4,-160.14,-65.393,-163.2,-157.08,-65.393,-65.393
+I05,sampled-overlap,65,Block S,building,240,10,95.8,31.28,-73.207,31.28,31.28,-76.265,-70.149
+L05,sampled-overlap,3,Central green tract,reserve,2500,10,99.6,151.3,-58.19,135.32,161.16,-70.149,-48.406
+E09,partial-or-conflicting,1,"White road and path network (mixed, not road-type evidence)",circulation,396,10,97.5,-82.348,90.48,-82.96,-82.28,87.49,92.926
+E10,partial-or-conflicting,28,CITC and FM Cafe,building,460,10,97.8,-100.98,126.9,-104.04,-97.92,126.9,126.9
+L03,sampled-overlap,3,Central green tract,reserve,1795,9,99.5,149.298,-126.319,144.16,159.12,-131.302,-116.354
+N03,sampled-overlap,98,Hostel wing 3,building,252,9,96.4,209.591,-116.354,200.6,218.96,-116.354,-116.354
+E04,partial-or-conflicting,61,Block Q,building,414,9,97.8,-107.44,-107.521,-107.44,-107.44,-110.238,-104.803
+F04,partial-or-conflicting,60,Block R,building,333,9,97.3,-67.32,-107.521,-67.32,-67.32,-110.238,-104.803
+J04,partial-or-conflicting,33,Club House west arm,building,108,9,91.7,76.84,-78.378,75.48,77.52,-78.982,-76.944
+L04,sampled-overlap,3,Central green tract,reserve,2405,9,99.6,146.578,-87.589,131.24,161.16,-95.969,-76.944
+C05,sampled-overlap,53,DK 5,building,130,9,93.1,-160.48,-53.162,-163.2,-157.76,-53.162,-53.162
+J05,sampled-overlap,33,Club House west arm,building,270,9,96.7,76.613,-74.0,75.48,77.52,-74.906,-73.547
+K05,sampled-overlap,3,Central green tract,reserve,1400,9,99.4,113.636,-48.028,108.8,121.04,-53.162,-45.009
+D06,partial-or-conflicting,52,DK 3,building,59,9,84.7,-142.951,-30.362,-144.16,-141.44,-30.739,-30.06
+F06,sampled-overlap,71,Block C,building,27,9,66.7,-75.48,-13.753,-76.16,-74.8,-14.432,-13.073
+R06,sampled-overlap,23,SF,building,400,9,97.8,354.053,-23.945,345.44,358.36,-32.778,-19.188
+M08,sampled-overlap,25,DK ABC / ABD,building,134,9,93.3,167.204,29.432,161.84,172.72,25.657,33.132
+M03,sampled-overlap,3,Central green tract,reserve,1255,8,99.4,179.01,-121.705,171.36,185.64,-131.302,-116.354
+G04,sampled-overlap,42,DK X,building,128,8,93.8,-11.22,-108.2,-13.6,-8.84,-108.2,-108.2
+I04,partial-or-conflicting,33,Club House west arm,building,32,8,75.0,54.74,-77.963,54.4,55.08,-78.982,-76.944
+F05,sampled-overlap,46,DK A,building,8,8,0.0,-76.16,-45.348,-76.16,-76.16,-47.726,-42.97
+J05,sampled-overlap,37,DK E,building,28,8,71.4,92.565,-55.54,92.48,93.16,-60.637,-47.726
+Q06,sampled-overlap,22,SE,building,287,8,97.2,319.005,-33.882,318.92,319.6,-36.175,-32.098
+Q06,sampled-overlap,24,SG,building,30,8,73.3,325.465,-9.591,323.68,327.76,-9.676,-8.996
+G08,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,369,8,97.8,-40.63,28.97,-41.48,-39.44,27.696,30.414
+E03,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,39,7,82.1,-109.869,-122.663,-110.16,-109.48,-123.828,-121.79
+O03,partial-or-conflicting,99,Hostel wing 4,building,216,7,96.8,238.583,-116.354,230.52,245.48,-116.354,-116.354
+Q03,sampled-overlap,101,Hostel wing 6,building,216,7,96.8,306.389,-116.354,298.52,313.48,-116.354,-116.354
+F04,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,15,7,53.3,-70.331,-82.38,-71.4,-70.04,-85.098,-78.303
+H04,partial-or-conflicting,42,DK X,building,126,7,94.4,-6.12,-108.2,-8.16,-4.08,-108.2,-108.2
+M04,sampled-overlap,3,Central green tract,reserve,2237,7,99.7,180.977,-88.301,178.16,190.4,-102.085,-78.303
+M04,sampled-overlap,9,East inner-west lot,parking,12,6,50.0,194.14,-78.303,193.8,195.16,-78.982,-76.944
+C06,sampled-overlap,51,DK 4,building,66,6,90.9,-146.54,-11.035,-148.24,-144.84,-11.035,-11.035
+K06,sampled-overlap,3,Central green tract,reserve,1906,6,99.7,105.287,-23.718,98.6,119.0,-40.932,-10.355
+N06,sampled-overlap,27,DK ABE / ABF,building,7,6,14.3,196.18,-10.129,195.84,196.52,-11.035,-8.996
+I07,sampled-overlap,82,Centre pickleball,court,175,6,96.6,32.64,12.407,32.64,32.64,10.709,14.106
+I07,sampled-overlap,83,South pickleball,court,191,6,96.9,32.64,19.882,32.64,32.64,18.183,21.58
+Q07,sampled-overlap,24,SG,building,224,6,97.3,327.08,3.914,323.68,329.12,3.914,3.914
+E08,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,33,6,81.8,-104.72,38.228,-105.4,-104.04,37.888,38.567
+D04,sampled-overlap,69,PA,building,176,5,97.2,-143.344,-106.026,-144.16,-142.12,-106.162,-105.482
+S04,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,121,5,95.9,374.408,-110.103,373.32,375.36,-110.238,-109.559
+A05,partial-or-conflicting,12,Northwest / Block K lot,parking,327,5,98.5,-218.144,-69.334,-224.4,-213.52,-74.226,-62.675
+B05,sampled-overlap,12,Northwest / Block K lot,parking,633,5,99.2,-201.008,-63.898,-205.36,-195.16,-70.149,-59.278
+C05,sampled-overlap,49,DK 7,building,71,5,93.0,-146.2,-65.393,-147.56,-144.84,-65.393,-65.393
+C05,sampled-overlap,54,DK 8,building,71,5,93.0,-146.2,-53.162,-147.56,-144.84,-53.162,-53.162
+D05,sampled-overlap,49,DK 7,building,60,5,91.7,-142.8,-65.393,-144.16,-141.44,-65.393,-65.393
+M05,sampled-overlap,3,Central green tract,reserve,2246,5,99.8,182.104,-60.093,177.48,188.36,-73.547,-50.444
+D06,partial-or-conflicting,51,DK 4,building,55,5,90.9,-142.8,-11.035,-144.16,-141.44,-11.035,-11.035
+I06,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,250,5,98.0,26.656,-24.624,26.52,27.2,-25.983,-23.265
+L06,sampled-overlap,3,Central green tract,reserve,2500,5,99.8,139.4,-24.488,129.2,152.32,-34.816,-15.111
+I07,sampled-overlap,81,North pickleball,court,188,5,97.3,32.64,4.593,32.64,32.64,3.234,5.952
+J07,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,325,5,98.5,65.688,-6.686,64.6,66.64,-7.637,-5.599
+Q07,sampled-overlap,18,SA,building,282,5,98.2,315.52,-2.201,315.52,315.52,-3.56,-0.842
+H04,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,12,4,66.7,-5.95,-95.29,-7.48,-3.4,-95.29,-95.29
+A05,partial-or-conflicting,56,Block K,building,10,4,60.0,-217.94,-42.97,-218.96,-216.92,-42.97,-42.97
+D05,sampled-overlap,54,DK 8,building,59,4,93.2,-143.14,-53.162,-144.16,-142.12,-53.162,-53.162
+P06,sampled-overlap,19,SB,building,828,4,99.5,270.3,-34.646,265.2,278.12,-35.496,-32.778
+L07,sampled-overlap,3,Central green tract,reserve,2451,4,99.8,148.75,4.084,136.68,153.0,-0.163,6.632
+R07,sampled-overlap,24,SG,building,228,4,98.2,347.14,-7.297,346.12,348.16,-8.317,-6.278
+O05,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,375,3,99.2,244.12,-42.97,243.44,244.8,-42.97,-42.97
+Q05,sampled-overlap,22,SE,building,55,3,94.5,323.68,-44.329,318.92,328.44,-45.009,-43.65
+R05,sampled-overlap,22,SE,building,190,3,98.4,351.56,-47.047,351.56,351.56,-47.726,-46.367
+R07,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,414,3,99.3,357.68,24.978,357.0,358.36,24.978,24.978
+S07,sampled-overlap,10,East outer lot,parking,133,3,97.7,366.067,-8.09,365.84,366.52,-8.317,-7.637
+N03,sampled-overlap,99,Hostel wing 4,building,36,2,94.4,227.46,-116.354,227.12,227.8,-116.354,-116.354
+P03,partial-or-conflicting,101,Hostel wing 6,building,36,2,94.4,295.46,-116.354,295.12,295.8,-116.354,-116.354
+B05,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,220,2,99.1,-202.98,-61.656,-203.32,-202.64,-61.995,-61.316
+M06,sampled-overlap,3,Central green tract,reserve,1832,2,99.9,179.52,-22.925,179.52,179.52,-23.945,-21.906
+M07,sampled-overlap,3,Central green tract,reserve,617,2,99.7,163.2,2.555,163.2,163.2,-1.522,6.632
+D08,sampled-overlap,74,Block H / CPUS,building,42,2,95.2,-143.82,44.003,-144.16,-143.48,44.003,44.003
+F09,sampled-overlap,77,North volleyball,court,38,2,94.7,-57.12,59.971,-57.12,-57.12,59.631,60.311
+H03,partial-or-conflicting,2,Dotted mapped link network (not surveyed walkway widths),link,88,1,98.9,2.72,-132.661,2.72,2.72,-132.661,-132.661
+K03,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,721,1,99.9,115.6,-114.995,115.6,115.6,-114.995,-114.995
+N03,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,2,1,50.0,197.88,-138.097,197.88,197.88,-138.097,-138.097
+C05,sampled-overlap,2,Dotted mapped link network (not surveyed walkway widths),link,56,1,98.2,-168.64,-55.88,-168.64,-168.64,-55.88,-55.88
+B06,sampled-overlap,45,DK B,building,6,1,83.3,-182.24,-42.291,-182.24,-182.24,-42.291,-42.291
+O06,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,316,1,99.7,244.12,-42.291,244.12,244.12,-42.291,-42.291
+N07,sampled-overlap,27,DK ABE / ABF,building,1,1,0.0,195.84,-8.317,195.84,195.84,-8.317,-8.317
+J08,sampled-overlap,11,Southeast motorcycle lot,parking,17,1,94.1,88.4,44.683,88.4,88.4,44.683,44.683
+L08,sampled-overlap,3,Central green tract,reserve,474,1,99.8,144.16,25.657,144.16,144.16,25.657,25.657
+C12,sampled-overlap,1,"White road and path network (mixed, not road-type evidence)",circulation,163,1,99.4,-154.36,161.553,-154.36,-154.36,161.553,161.553

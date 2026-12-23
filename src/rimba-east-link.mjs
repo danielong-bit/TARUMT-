@@ -14,7 +14,7 @@ function fitRimbaEastCanopy(a, { roof, concrete, steel }) {
 }
 function installRimbaEastLink(T, a, grade = campusProfile) {
  const area = new T.Group(); area.name = "Rimba east / Block C crosswalk", a.scene.add(area);
- const writer = roadWriter(T, { scene: area, lite: a.lite }, { cell: 72 }), W = -119.39, E = -102.3, N = 1.26, S = 2.94, tint = [11775393, 11184542, 11906466, 11118236, 11446942, 11644322], point = (x, z, h = 0) => [x, grade(x, z) + 0.055 + h, z], face = (x, z, u, v, c, h = 0) => writer.face([point(x, z, h), point(x, v, h), point(u, v, h), point(u, z, h)], c), nz = [N, N + 0.109, N + 0.121, 1.859, 1.871, 2.335, 2.347, S - 0.121, S - 0.109, S], bays = 29, step = (E - W) / bays;
+ const writer = roadWriter(T, { scene: area, lite: a.lite }, { cell: 72 }), W = -119.39, E = -102.3, N = 1.26, S = 2.94, tint = [11775393, 11184542, 11906466, 11118236, 11446942, 11644322], point = (x, z, h = 0) => [x, grade(x, z) + 0.055 + h, z], face = (x, z, u, v, c) => { const cap=[point(x,z),point(x,v),point(u,v),point(u,z)]; writer.face(cap,c); a.pavement?.authoredFace(cap,.055); }, nz = [N, N + 0.109, N + 0.121, 1.859, 1.871, 2.335, 2.347, S - 0.121, S - 0.109, S], bays = 29, step = (E - W) / bays;
  for (let i = 0; i < bays; i++) {
   const x = W + i * step, u = W + (i + 1) * step, count = x > -106 ? 6 : 2, lo = x + (i ? 6e-3 : 0), hi = u - (i + 1 < bays ? 6e-3 : 0); for (let j = 0; j < nz.length - 1; j++) {
    const z = nz[j], v = nz[j + 1], edge = j === 0 || j === 8, c = j % 2 ? 7697773 : edge ? 9737351 : tint[(i * 7 + j * 5 + i * j % 7) % tint.length]; i && face(x - 6e-3, z, lo, v, 7697773);

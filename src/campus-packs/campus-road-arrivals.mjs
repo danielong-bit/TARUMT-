@@ -1,5 +1,5 @@
 import { frame, pt } from "./campus-road-geometry.mjs";
-import { parkingRow, wheel } from "./campus-road-cars.mjs";
+import { parkingRow, wheel, PARKED_COACH_LIFT } from "./campus-road-cars.mjs";
 const chamfer = 12434862, black = 3160122, white = 13751237, yellow = 15055178, steel = 8424075, ramp = frame([0, 0]), f32 = (n) => ((Math.imul(n, 73244475) ^ Math.imul(n + 57, 668265261)) >>> 0) / 4294967296;
 function gateCarriageway(w) {
  w.rect(ramp, -93.84, 80.94, 16.66, 37.75, 0.064, 5855834), w.rect(ramp, -84.21, 81.07, 4.92, 37.46, 0.065, 5856091), w.rect(ramp, -80.48, 80.18, 0.093, 36.63, 0.088, yellow), w.rect(ramp, -83.7, 80.29, 0.087, 36.87, 0.088, yellow);
@@ -56,10 +56,21 @@ function shelters(w, a) {
   w.box(f, 0.02, z, 2.913, 0.18, 1.42, 0.088, 5661795), w.box(f, 0.02, z, 2.86, 0.128, 1.345, 0.049, 14278351), w.box(f, 1.695, z + 1.91, 1.55, 0.06, 0.05, 2.801, 4741211), w.box(f, -2.45, z + 0.45, 2.963, 0.018, 0.189, 0.165, 9137749, 3);
  }
 }
-function shuttleDetail(w, a, x, z, angle = 0) {
- const f = frame([x, z], angle), B = (u, v, h, dx, dz, dy, c, m = 2) => w.box(f, u, v, h, dx, dz, dy, c, m); B(0, -0.012, 2.015, 2.312, 8.451, 0.909, 2041897); for (const s of [-1, 1]) {
-  B(s * 1.248, 0, 0.701, 0.038, 8.56, 0.289, 4542288), B(s * 1.257, 0, 0.95, 0.023, 8.58, 0.146, 9789242), B(s * 1.251, 0, 1.062, 0.024, 8.56, 0.025, 6375480);
-  for (const dz of [-2.6, 2.8]) wheel(w, f, s * 1.318, dz, 0.46, 0.43, s, { bus: !0 }); for (const dz of [-2.05, -0.69, 0.67, 2.03, 3.39])
+function shuttleDetail(w, a, x, z, angle = 0, openArches = false) {
+ const f = frame([x, z], angle), B = (u, v, h, dx, dz, dy, c, m = 2) => w.box(f, u, v, h+PARKED_COACH_LIFT, dx, dz, dy, c, m); B(0, -0.012, 2.015, 2.312, 8.451, 0.909, 2041897); for (const s of [-1, 1]) {
+  if(openArches) {
+   // Keep a continuous side above the axles, but no opaque skirt across the tyres.
+   for(const [lo,hi] of [[-4.28,-3.10],[-2.10,2.30],[3.30,4.28]]) {
+    B(s*1.214,(lo+hi)/2,.658,.050,hi-lo,.456,0xc1bca9);
+    B(s*1.244,(lo+hi)/2,.518,.020,hi-lo,.067,0x827e76);
+   }
+   for(const axle of [-2.6,2.8]) for(let i=0;i<12;i++) {
+    const point = (i,r)=>{const t=Math.PI*i/12;return pt(f(s*1.247,axle+Math.cos(t)*r),.46+PARKED_COACH_LIFT+Math.sin(t)*r);};
+    w.face([point(i,.442),point(i+1,.442),point(i+1,.492),point(i,.492)],0xbab3a0,2);
+   }
+  } else B(s * 1.248, 0, 0.701, 0.038, 8.56, 0.289, 4542288);
+  B(s * 1.257, 0, 0.95, 0.023, 8.58, 0.146, 9789242), B(s * 1.251, 0, 1.062, 0.024, 8.56, 0.025, 6375480);
+  for (const dz of [-2.6, 2.8]) wheel(w, f, s * 1.318, dz, 0.46+PARKED_COACH_LIFT, 0.43, s, { bus: !0 }); for (const dz of [-2.05, -0.69, 0.67, 2.03, 3.39])
    B(s * 1.257, dz, 2.03, 0.027, 0.116, 0.818, black), B(s * 1.267, dz - 0.316, 1.53, 0.025, 0.409, 0.053, 12961725);
   for (const y of [1.61, 2.419])
    B(s * 1.251, -0.019, y, 0.026, 8.398, 0.049, black), B(0, s * 4.343, y, 2.142, 0.022, 0.048, black);
@@ -67,10 +78,10 @@ function shuttleDetail(w, a, x, z, angle = 0) {
    B(edge * 1.092, s * 4.341, 2.02, 0.072, 0.027, 0.74, black), B(edge * 0.84, s * 4.355, 1.26, 0.472, 0.058, 0.162, 3225144), B(edge * 0.84, s * 4.389, 1.27, 0.324, 0.012, 0.106, s > 0 ? 13091748 : 9253667), B(edge * 1.118, s * 4.346, 1.2, 0.102, 0.028, 0.24, 11428402);
   B(0, s * 4.354, 0.814, 2.34, 0.115, 0.212, 4344138), B(0, s * 4.419, 0.844, 0.532, 0.017, 0.17, 2303014), B(9e-3, s * 4.432, 0.847, 0.398, 0.013, 0.05, 9476762), B(0, s * 4.359, 1.254, 0.87, 0.065, 0.34, black);
   for (let j = -2; j <= 2; j++) B(0, s * 4.397, 1.25 + j * 0.062, 0.818, 0.03, 0.019, 9541257); B(0, s * 4.353, 2.265, 1.1, 0.029, 0.24, 1779499); const p = f(0, s * 4.372);
-  a.sign?.("TAR UMT", p[0], 2.272, p[1], 1.07, 0.226, { background: "#192527", color: "#eee4af", yaw: angle + (s > 0 ? 0 : Math.PI) }), B(s * 1.229, 3.856, 2.234, 0.382, 0.097, 0.043, 3291964), B(s * 1.45, 3.856, 2.089, 0.136, 0.15, 0.355, 3226685), B(s * 1.247, 0.54, 0.89, 0.028, 0.697, 0.32, 8478025, 3);
+  a.sign?.("TAR UMT", p[0], 2.272+PARKED_COACH_LIFT, p[1], 1.07, 0.226, { background: "#192527", color: "#eee4af", yaw: angle + (s > 0 ? 0 : Math.PI) }), B(s * 1.229, 3.856, 2.234, 0.382, 0.097, 0.043, 3291964), B(s * 1.45, 3.856, 2.089, 0.136, 0.15, 0.355, 3226685), B(s * 1.247, 0.54, 0.89, 0.028, 0.697, 0.32, 8478025, 3);
  }
  B(0, 4.358, 1.989, 0.055, 0.032, 0.598, black); for (const side of [-1, 1]) {
-  const u = 0.545 * side; w.face([pt(f(u - 0.33, 4.379), 1.646), pt(f(u - 0.3, 4.379), 1.646), pt(f(u + 0.24, 4.379), 1.924), pt(f(u + 0.216, 4.379), 1.924)], 2173226, 2);
+  const u = 0.545 * side; w.face([pt(f(u - 0.33, 4.379), 1.646+PARKED_COACH_LIFT), pt(f(u - 0.3, 4.379), 1.646+PARKED_COACH_LIFT), pt(f(u + 0.24, 4.379), 1.924+PARKED_COACH_LIFT), pt(f(u + 0.216, 4.379), 1.924+PARKED_COACH_LIFT)], 2173226, 2);
  }
  B(-1.271, 1.422, 1.578, 0.034, 0.992, 1.655, black); for (const s of [-1, 1]) B(-1.292, 1.422 + s * 0.229, 1.71, 0.021, 0.393, 1.197, 4675932);
  B(-1.29, 1.422, 0.733, 0.117, 1.043, 0.084, 9410444), B(0, -0.77, 2.76, 1.57, 2.87, 0.172, 10067350); for (let i = 0; i < 11; i++) B(0, -1.92 + i * 0.178, 2.852, 1.37, 0.073, 0.025, 5989987);
@@ -87,6 +98,6 @@ function eastSpine(w, a, index) {
  }
 }
 function createCampusArrivals(w, a, index, { shelter = !0, shuttles = !0 } = {}) {
- gateCarriageway(w), parkingRow(w, a), shelter && shelters(w, a), shuttles && (shuttleDetail(w, a, -81.66, 91.4), shuttleDetail(w, a, 43.23751, 43.58332, 1.5465453)), eastSpine(w, a, index);
+ gateCarriageway(w), parkingRow(w, a), shelter && shelters(w, a), shuttles && (w.withCoachDetail(()=>shuttleDetail(w, a, -81.66, 91.4, 0, true)), shuttleDetail(w, a, 43.23751, 43.58332, 1.5465453)), eastSpine(w, a, index);
 }
 export { createCampusArrivals };

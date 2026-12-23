@@ -1,0 +1,161 @@
+{
+  "description": "Short physical parking-aisle walks on the registered parcel; these do not assert an offsite/entry route.",
+  "walks": [
+    {
+      "id": "official-parking-23",
+      "points": [
+        [
+          -72.9662,
+          -95.14
+        ],
+        [
+          -72.9662,
+          -99.14
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-180",
+      "points": [
+        [
+          38.7646,
+          -55.9984
+        ],
+        [
+          38.7646,
+          -59.9984
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-185",
+      "points": [
+        [
+          199.5628,
+          -44.3656
+        ],
+        [
+          199.5628,
+          -48.3656
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-192",
+      "points": [
+        [
+          367.317,
+          -57.6922
+        ],
+        [
+          367.317,
+          -61.6922
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-193",
+      "points": [
+        [
+          357.3856,
+          -94.8504
+        ],
+        [
+          357.3856,
+          -98.8504
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-195",
+      "points": [
+        [
+          112.4368,
+          48.6358
+        ],
+        [
+          112.4368,
+          44.6358
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-354",
+      "points": [
+        [
+          -196.7652,
+          -80.1344
+        ],
+        [
+          -193.9368,
+          -82.9628
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-356",
+      "points": [
+        [
+          217.1986,
+          -28.4824
+        ],
+        [
+          217.1986,
+          -32.4824
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-891",
+      "points": [
+        [
+          -111.2516,
+          -66.7432
+        ],
+        [
+          -111.2516,
+          -70.7432
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-3-interior",
+      "points": [
+        [
+          -81.94,
+          26.01
+        ],
+        [
+          -85.94,
+          26.01
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-171-interior",
+      "points": [
+        [
+          -107.78,
+          93.03
+        ],
+        [
+          -107.78,
+          89.03
+        ]
+      ]
+    },
+    {
+      "id": "official-parking-174-interior",
+      "points": [
+        [
+          28.05,
+          -82.25
+        ],
+        [
+          28.05,
+          -86.25
+        ]
+      ]
+    }
+  ]
+}

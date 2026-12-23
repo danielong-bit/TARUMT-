@@ -26,7 +26,10 @@ function gaugeMap(T, diamond) {
 function courtBatches(T, a, tag, originX, originZ, gradeAnchor) {
  const lite = !!a.lite, src = /* @__PURE__ */ new Map(), mats = /* @__PURE__ */ new Map(), prefix = "South Courts / " + tag + " / ";
  function mat(k, o = {}) {
-  const m = new T.MeshStandardMaterial({ name: prefix + k, vertexColors: !0, roughness: 0.79, metalness: 0.05, side: T.DoubleSide, ...o }); return m.forceSinglePass = !0, mats.set(k, m), m;
+  const m = new T.MeshStandardMaterial({ name: prefix + k, vertexColors: !0, roughness: 0.79, metalness: 0.05, side: T.DoubleSide, ...o }); // Keep visible court sheets two-sided. Depth-only back-face casting keeps
+  // the low sun from stamping triangular self-shadows onto the same fascia.
+  if (["shade", "ceramic", "steel", "roof"].includes(k)) m.shadowSide = T.BackSide;
+  return m.forceSinglePass = !0, mats.set(k, m), m;
  }
  mat("steel", { roughness: 0.68, metalness: 0.26 }), mat("frame", { roughness: 0.67, metalness: 0.17 }), mat("shade"), mat("ceramic"), mat("glass", { roughness: 0.24, transparent: !0, opacity: 0.34, depthWrite: !1 }), mat("link", { alphaMap: gaugeMap(T, !0), alphaTest: 0.32 }), mat("mesh", { alphaMap: gaugeMap(T, !1), alphaTest: 0.3 });
  const wet = mat("puddle", {

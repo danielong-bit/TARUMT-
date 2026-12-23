@@ -96,3 +96,31 @@ test("teleport is by allow-listed ID only; UI, bad coordinates, floor mismatches
  assert.deepEqual(stops.map((x) => [x.key, x.supportId]), [["yum-yum", "yum-foyer"], ["yum-crossing", "ground"]]); const p = at(fit(), -44, 15), m = fit(), t = make(m, p, stops);
  assert(t.ready("yum-crossing")), assert(t.jump("yum-crossing")), near(p.x, -38.95), assert(t.back()), near(p.x, -44);
 });
+
+test("Swimming Pool appears only with configured dry-ground arrivals, each has a separate safe ID and preserves return",()=>{
+ const deck={id:'ground',x:77.42,z:-81.77,yaw:.64,pitch:-.14};
+ const parking={id:'ground',x:46.8,z:-91,yaw:0,pitch:-.06};
+ assert(!guideArrivals().some(n=>n.key==='swimming-pool'));
+ assert(!guideArrivals({pool:{...deck,id:'water'}}).some(n=>n.key==='swimming-pool'));
+ const nodes=guideArrivals({pool:deck,poolParking:parking}).filter(n=>n.site==='Swimming Pool');
+ assert.deepEqual(nodes.map(n=>n.key),['swimming-pool','pool-parking']);
+ assert(nodes.every(n=>n.supportId==='ground'));
+ const mover=fit(()=>2.6,[],[{x:70.04,z:-91.8,w:10.76,d:17.48}]),p=at(mover,10,12),start={...p};
+ const travel=make(mover,p,nodes);for(const n of nodes){assert(travel.ready(n.key));const q=travel.jump(n.key);assert(q);near(q.x,n.x);near(q.z,n.z);assert(travel.back());assert.deepEqual(p,start);}
+});
+
+test("Hostel map arrival is optional and tied to the validated exterior ground",()=>{
+ assert(!guideArrivals().some(n=>n.key==='hostel'));
+ assert(!guideArrivals({hostel:{id:'roof'}}).some(n=>n.key==='hostel'));
+ const node=guideArrivals({hostel:{id:'ground',x:246,z:-116.6,yaw:-.535,pitch:-.095}}).find(n=>n.key==='hostel');
+ assert.equal(node.site,'Hostels');assert.equal(node.supportId,'ground');
+});
+
+test('mapped gates 2,4,5,6 gain ground-level arrival candidates only when their terrain is active',()=>{
+ for(const n of [2,4,5,6]){
+  assert(!guideArrivals().some(p=>p.key==='gate-'+n));
+  const node=guideArrivals({gateWayfinding:true}).find(p=>p.key==='gate-'+n);
+  assert.equal(node.supportId,'ground');assert.equal(node.site,'Gate '+n);
+  assert([node.x,node.z,node.yaw,node.pitch].every(Number.isFinite));
+ }
+});

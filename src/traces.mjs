@@ -43,7 +43,9 @@ function campusCompact(T, api, x, z, orient = 0, kerb = null) {
   const g = new T.Group();
   g.position.set(x, kerb?.lift ?? 0, z), g.rotation.y = orient, kerb?.roadPose && (g.userData.gradeAnchor = [x, z], g.rotation.set(kerb.roadPose.pitch, orient, kerb.roadPose.roll, "YXZ")), parent.add(g), build(g, late);
  }
- block(x, z, W, L);
+ // Street cars parallel angled Melati curbs; the two Gate display bays retain their
+ // existing axis-aligned, route-tested collision boxes.
+ block(x, z, W, L, kerb?.turnCollider ? orient : 0);
 }
 function bayuTraces(T, api) {
  const { after, present, box, mat } = api, dark = mat("forgotten belongings", "#4c4a42"), red = mat("oxidized canvas", "#775847"), paper = mat("discarded note", "#c1bca7"), green = mat("damp moss", "#56613c"), b = (g, ...args) => {

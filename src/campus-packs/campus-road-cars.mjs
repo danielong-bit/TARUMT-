@@ -1,4 +1,6 @@
 import { frame, pt } from "./campus-road-geometry.mjs";
+// The base mesh previously placed its tyres below both paved boarding bays.
+export const PARKED_COACH_LIFT=.043;
 const CAR_SPECS = [
  // half-width, half-length, roof rise, wheel radius, forward roof, rear slope
  [0.845, 1.88, 1.51, 0.286, 0.57, -1.29],
@@ -37,7 +39,7 @@ function compact(w, a, x, z, yaw, variant, colour) {
   sideGlass(zB + 0.11, -0.2, -0.18, rear + 0.06, cabin, 0.88), sideGlass(-0.12, zF - 0.05, front - 0.045, -0.1, cabin), sideGlass(-0.2, -0.12, -0.1, -0.18, trim), w.face([P(u, zB, t), P(u, zB + 0.11, t), P(v, rear + 0.06, h), P(v, rear, h)], paint, 2), w.face([P(u, zF - 0.05, t), P(u, zF, t), P(v, front, h), P(v, front - 0.045, h)], paint, 2), w.face([P(v, rear, h), P(v, front, h), P(v * 0.925, front - 0.05, H - 0.035), P(v * 0.925, rear + 0.08, H - 0.035)], paint, 2), w.face([P(u, zB, t), P(u, zF, t), P(u, zF, t - 0.084), P(u, zB, t - 0.074)], trim, 2), box(side * (W + 0.016), 0, 0.38, 0.038, ax * 1.48, 0.061, trim), box(side * (W + 5e-3), -0.14, 0.57, 6e-3, 0.012, 0.36, trim);
   for (const along of [-0.82, 0.17]) box(side * (W + 0.012), along, t - 0.172, 0.03, 0.146, 0.035, bright);
   box(side * (W + 0.033), zF - 0.29, t + 0.088, 0.196, 0.206, 0.082, paint), box(side * (W + 0.038), zF - 0.36, t + 0.107, 0.181, 0.051, 0.063, trim);
-  for (const along of [-ax, ax]) wheel(w, f, side * (W + 0.044), along, r + 0.067, r, side);
+  for (const along of [-ax, ax]) wheel(w.forWheel?.(side,Math.sign(along)) ?? w, f, side * (W + 0.044), along, r + 0.067, r, side);
   box(side * W * 0.565, L + 0.017, mid - 0.204, W * 0.44, 0.046, 0.098, bright), box(side * W * 0.59, -L - 0.016, mid - 0.177, W * 0.41, 0.044, 0.13, 9118752), box(side * W * 0.59, -L - 0.039, mid - 0.173, W * 0.36, 9e-3, 0.027, 15099977), box(side * (W + 0.026), -0.51, 0.445, 0.013, 0.4, 0.08, 7229761, 3), box(side * (W + 0.014), -0.48, 0.525, 9e-3, 0.22, 0.125, 8673602, 3), box(side * (W + 0.016), -0.39, 0.616, 6e-3, 0.067, 0.09, 5589057, 3);
  }
  w.face([P(-x1, zF, t), P(x1, zF, t), P(x2, front, h), P(-x2, front, h)], 5400436, 2, [0.38, 0.5, 1.72, 1.64]), w.face([P(-x1, zB, t), P(x1, zB, t), P(x2, rear, h), P(-x2, rear, h)], cabin, 2, [0.42, 0.49, 1.38, 1.33]), w.face([P(-x2 * 0.925, rear + 0.08, H - 0.035), P(x2 * 0.925, rear + 0.08, H - 0.035), P(x2 * 0.925, front - 0.05, H - 0.035), P(-x2 * 0.925, front - 0.05, H - 0.035)], paint, 2);

@@ -1,0 +1,1076 @@
+{
+ "vehicles": 118,
+ "routes": 108,
+ "threshold": 0.31,
+ "failing": 0,
+ "nearest": {
+  "id": "Arena-display-2",
+  "nearest": "gate-arena-hall",
+  "gap": 1.012,
+  "hits": []
+ },
+ "clearanceByVehicle": [
+  {
+   "id": "Library-car-1",
+   "x": -27.02,
+   "z": -66.54,
+   "nearest": "gate-d-library",
+   "gap": 2.515,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-car-2",
+   "x": -24.37,
+   "z": -66.54,
+   "nearest": "gate-library-east",
+   "gap": 3.63,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-car-3",
+   "x": -21.72,
+   "z": -66.54,
+   "nearest": "gate-library-east",
+   "gap": 3.63,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-car-4",
+   "x": -12.17,
+   "z": -66.54,
+   "nearest": "gate-library-east",
+   "gap": 3.63,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-1",
+   "x": -7.46,
+   "z": -67.4,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-2",
+   "x": -6.28,
+   "z": -67.4,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-car-5",
+   "x": -27.02,
+   "z": -77.62,
+   "nearest": "northwest-court",
+   "gap": 1.776,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-car-6",
+   "x": -24.37,
+   "z": -77.62,
+   "nearest": "northwest-court",
+   "gap": 1.825,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-car-7",
+   "x": -21.72,
+   "z": -77.62,
+   "nearest": "northwest-court",
+   "gap": 1.874,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-3",
+   "x": -12.76,
+   "z": -76.76,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-4",
+   "x": -11.58,
+   "z": -76.76,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-5",
+   "x": -10.11,
+   "z": -76.76,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-6",
+   "x": -8.93,
+   "z": -76.76,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-7",
+   "x": -7.46,
+   "z": -76.76,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Library-motorcycle-8",
+   "x": -6.28,
+   "z": -76.76,
+   "nearest": "gate-library-east",
+   "gap": 3.795,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Melati-display-1",
+   "x": -276.508,
+   "z": -94.602,
+   "nearest": "gate-arena-west",
+   "gap": 7.18,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Melati-display-2",
+   "x": -280.204,
+   "z": -98.655,
+   "nearest": "gate-arena-west",
+   "gap": 7.14,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Melati-display-3",
+   "x": -298.321,
+   "z": -116.585,
+   "nearest": "gate-arena-west",
+   "gap": 10.169,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "legacy-coach-1",
+   "x": -81.66,
+   "z": 91.4,
+   "nearest": "bus-walk",
+   "gap": 2.235,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "legacy-coach-2",
+   "x": 43.238,
+   "z": 43.583,
+   "nearest": "arena-east-promenade",
+   "gap": 10.426,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Arena-display-1",
+   "x": -28.75,
+   "z": 32.132,
+   "nearest": "gate-library-east",
+   "gap": 1.2,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Arena-display-2",
+   "x": -13.67,
+   "z": 46.5,
+   "nearest": "gate-arena-hall",
+   "gap": 1.012,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-1",
+   "x": -91.58,
+   "z": 64.84,
+   "nearest": "bus-walk",
+   "gap": 11.46,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-2",
+   "x": -91.68,
+   "z": 67.375,
+   "nearest": "bus-walk",
+   "gap": 11.266,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-3",
+   "x": -91.752,
+   "z": 69.91,
+   "nearest": "gate-courts-bus",
+   "gap": 11.301,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-4",
+   "x": -91.775,
+   "z": 72.445,
+   "nearest": "gate-courts-bus",
+   "gap": 11.452,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-5",
+   "x": -91.665,
+   "z": 77.515,
+   "nearest": "gate-courts-bus",
+   "gap": 11.524,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-6",
+   "x": -91.564,
+   "z": 80.05,
+   "nearest": "gate-courts-bus",
+   "gap": 11.113,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-7",
+   "x": -91.466,
+   "z": 82.585,
+   "nearest": "bus-walk",
+   "gap": 11.325,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-8",
+   "x": -91.401,
+   "z": 85.12,
+   "nearest": "bus-walk",
+   "gap": 11.01,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-9",
+   "x": -91.426,
+   "z": 90.19,
+   "nearest": "bus-walk",
+   "gap": 11.035,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-10",
+   "x": -91.509,
+   "z": 92.725,
+   "nearest": "arrival-link-citc",
+   "gap": 9.311,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "CITC-bays-11",
+   "x": -91.613,
+   "z": 95.26,
+   "nearest": "gate-rimba-citc",
+   "gap": 7.49,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-1",
+   "x": -88.957,
+   "z": 151.888,
+   "nearest": "official-gate-2-approach",
+   "gap": 11.882,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-2",
+   "x": -85.56,
+   "z": 155.706,
+   "nearest": "official-gate-2-approach",
+   "gap": 16.402,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-3",
+   "x": -81.339,
+   "z": 160.329,
+   "nearest": "official-gate-2-approach",
+   "gap": 22.594,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-4",
+   "x": -76.381,
+   "z": 155.055,
+   "nearest": "official-gate-2-approach",
+   "gap": 21.335,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-5",
+   "x": -71.166,
+   "z": 160.775,
+   "nearest": "official-gate-2-approach",
+   "gap": 28.885,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-6",
+   "x": -74.723,
+   "z": 167.693,
+   "nearest": "official-gate-2-approach",
+   "gap": 32.293,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-7",
+   "x": -69.487,
+   "z": 173.354,
+   "nearest": "official-gate-2-approach",
+   "gap": 39.9,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-8",
+   "x": -59.615,
+   "z": 173.573,
+   "nearest": "official-gate-2-approach",
+   "gap": 46.125,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-9",
+   "x": -62.576,
+   "z": 181.044,
+   "nearest": "official-gate-2-approach",
+   "gap": 50.167,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-10",
+   "x": -53.38,
+   "z": 180.486,
+   "nearest": "official-gate-2-approach",
+   "gap": 55.625,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-11",
+   "x": -56.157,
+   "z": 188.116,
+   "nearest": "official-gate-2-approach",
+   "gap": 59.474,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-12",
+   "x": -47.444,
+   "z": 187.024,
+   "nearest": "official-gate-2-approach",
+   "gap": 64.455,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-13",
+   "x": -50.518,
+   "z": 194.341,
+   "nearest": "official-gate-2-approach",
+   "gap": 68.037,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-14",
+   "x": -41.874,
+   "z": 193.204,
+   "nearest": "official-gate-2-approach",
+   "gap": 72.585,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-15",
+   "x": -35.616,
+   "z": 200.083,
+   "nearest": "official-gate-2-approach",
+   "gap": 82.075,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-residential-16",
+   "x": -40.174,
+   "z": 205.791,
+   "nearest": "official-gate-2-approach",
+   "gap": 83.427,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-1",
+   "x": -133.4,
+   "z": 166.84,
+   "nearest": "official-gate-2-approach",
+   "gap": 46.724,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-2",
+   "x": -141.76,
+   "z": 169.55,
+   "nearest": "gate-rimba-citc",
+   "gap": 56.576,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-3",
+   "x": -125.8,
+   "z": 163.75,
+   "nearest": "official-gate-2-approach",
+   "gap": 40.279,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-4",
+   "x": -145.05,
+   "z": 166.96,
+   "nearest": "gate-rimba-citc",
+   "gap": 57.447,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-5",
+   "x": -139.32,
+   "z": 164.45,
+   "nearest": "gate-rimba-citc",
+   "gap": 51.497,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-6",
+   "x": -127.95,
+   "z": 160.77,
+   "nearest": "official-gate-2-approach",
+   "gap": 40.526,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-7",
+   "x": -121.87,
+   "z": 158.41,
+   "nearest": "official-gate-2-approach",
+   "gap": 34.155,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-8",
+   "x": -115.12,
+   "z": 156.15,
+   "nearest": "official-gate-2-approach",
+   "gap": 27.372,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Malinja-start-9",
+   "x": -110.42,
+   "z": 153.56,
+   "nearest": "official-gate-2-approach",
+   "gap": 22.144,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-1",
+   "x": -84.949,
+   "z": 136.386,
+   "nearest": "official-gate-2-approach",
+   "gap": 5.426,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-2",
+   "x": -80.596,
+   "z": 131.625,
+   "nearest": "arrival-citc-drive",
+   "gap": 10.013,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-3",
+   "x": -74.38,
+   "z": 128.41,
+   "nearest": "arrival-citc-drive",
+   "gap": 15.852,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-4",
+   "x": -80.352,
+   "z": 119.523,
+   "nearest": "arrival-citc-drive",
+   "gap": 9.848,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-5",
+   "x": -68.88,
+   "z": 126.134,
+   "nearest": "arrival-citc-drive",
+   "gap": 21.453,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-6",
+   "x": -76.179,
+   "z": 115.125,
+   "nearest": "bus-walk",
+   "gap": 13.299,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-7",
+   "x": -64.043,
+   "z": 122.797,
+   "nearest": "arrival-citc-drive",
+   "gap": 26.462,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-8",
+   "x": -59.207,
+   "z": 119.46,
+   "nearest": "bus-walk",
+   "gap": 27.116,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-9",
+   "x": -66.506,
+   "z": 108.451,
+   "nearest": "bus-walk",
+   "gap": 14.085,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-10",
+   "x": -54.371,
+   "z": 116.123,
+   "nearest": "between-blocks",
+   "gap": 27.525,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-11",
+   "x": -61.67,
+   "z": 105.114,
+   "nearest": "bus-walk",
+   "gap": 15.824,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-12",
+   "x": -49.534,
+   "z": 112.786,
+   "nearest": "between-blocks",
+   "gap": 25.394,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Gate2-streetview-13",
+   "x": -56.834,
+   "z": 101.777,
+   "nearest": "between-blocks",
+   "gap": 12.973,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Rimba-cars-1",
+   "x": -77.8,
+   "z": 15.05,
+   "nearest": "c005",
+   "gap": 6.08,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Rimba-cars-2",
+   "x": -81.45,
+   "z": 15,
+   "nearest": "c005",
+   "gap": 5.08,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Rimba-cars-3",
+   "x": -83.95,
+   "z": 15,
+   "nearest": "c-transverse",
+   "gap": 3.51,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "Rimba-cars-4",
+   "x": -86.36,
+   "z": 15,
+   "nearest": "c-transverse",
+   "gap": 1.145,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-1",
+   "x": -97.85,
+   "z": 28.38,
+   "nearest": "gate-rimba-citc",
+   "gap": 4.626,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-2",
+   "x": -92.25,
+   "z": 28.38,
+   "nearest": "official-parking-3-interior",
+   "gap": 4.631,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-3",
+   "x": -98.7,
+   "z": -92.1,
+   "nearest": "q-r-covered-through",
+   "gap": 9.81,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-4",
+   "x": -92.9,
+   "z": -92.1,
+   "nearest": "q-r-covered-through",
+   "gap": 9.845,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-5",
+   "x": -81.3,
+   "z": -92.1,
+   "nearest": "official-parking-23",
+   "gap": 6.483,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-6",
+   "x": -109.85,
+   "z": 73.54,
+   "nearest": "official-parking-171-interior",
+   "gap": 13.438,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-7",
+   "x": -109.85,
+   "z": 84.84,
+   "nearest": "official-parking-171-interior",
+   "gap": 2.245,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-8",
+   "x": 25.55,
+   "z": -89.07,
+   "nearest": "official-parking-174-interior",
+   "gap": 1.727,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-9",
+   "x": 28.15,
+   "z": -99.65,
+   "nearest": "official-parking-174-interior",
+   "gap": 11.3,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-10",
+   "x": 33.35,
+   "z": -89.07,
+   "nearest": "official-parking-174-interior",
+   "gap": 4.376,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-11",
+   "x": 20.35,
+   "z": -99.65,
+   "nearest": "official-parking-174-interior",
+   "gap": 13.345,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-12",
+   "x": 35.95,
+   "z": -99.65,
+   "nearest": "block-s-west",
+   "gap": 10.38,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-13",
+   "x": 30.75,
+   "z": -110.23,
+   "nearest": "gate-library-east",
+   "gap": 14.706,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-14",
+   "x": 43.505,
+   "z": -60.888,
+   "nearest": "official-parking-180",
+   "gap": 3.845,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-15",
+   "x": 33.105,
+   "z": -60.888,
+   "nearest": "official-parking-180",
+   "gap": 4.69,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-16",
+   "x": 51.305,
+   "z": -60.888,
+   "nearest": "heritage-outer-walk",
+   "gap": 2.396,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-17",
+   "x": 25.305,
+   "z": -60.888,
+   "nearest": "official-parking-180",
+   "gap": 12.53,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-18",
+   "x": 59.105,
+   "z": -60.888,
+   "nearest": "heritage-outer-walk",
+   "gap": 2.142,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-19",
+   "x": 48.705,
+   "z": -48.468,
+   "nearest": "dtar-north",
+   "gap": 10.047,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-20",
+   "x": 201.02,
+   "z": -59.364,
+   "nearest": "gate-library-east",
+   "gap": 8.302,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-21",
+   "x": 196.018,
+   "z": -60.784,
+   "nearest": "official-parking-185",
+   "gap": 10.547,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-22",
+   "x": 195.503,
+   "z": -49.454,
+   "nearest": "official-parking-185",
+   "gap": 3.272,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-23",
+   "x": 353.787,
+   "z": -69.584,
+   "nearest": "official-parking-192",
+   "gap": 13.7,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-24",
+   "x": 356.748,
+   "z": -73.859,
+   "nearest": "official-parking-192",
+   "gap": 13.76,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-25",
+   "x": 359.667,
+   "z": -102.662,
+   "nearest": "official-parking-193",
+   "gap": 3.495,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-26",
+   "x": 353.81,
+   "z": -94.068,
+   "nearest": "official-parking-193",
+   "gap": 1.74,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-motorcycle-1",
+   "x": 123.843,
+   "z": 50.814,
+   "nearest": "official-parking-195",
+   "gap": 11.137,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-motorcycle-2",
+   "x": 101.391,
+   "z": 45.892,
+   "nearest": "official-parking-195",
+   "gap": 10.705,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-motorcycle-3",
+   "x": 95.491,
+   "z": 45.927,
+   "nearest": "pintu-4-through",
+   "gap": 15.699,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-motorcycle-4",
+   "x": 109.683,
+   "z": 50.899,
+   "nearest": "official-parking-195",
+   "gap": 2.771,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-27",
+   "x": -193.452,
+   "z": -91.762,
+   "nearest": "official-parking-354",
+   "gap": 6.741,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-28",
+   "x": -198.176,
+   "z": -71.256,
+   "nearest": "official-parking-354",
+   "gap": 7.147,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-29",
+   "x": -188.12,
+   "z": -97.455,
+   "nearest": "official-parking-354",
+   "gap": 14.161,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-30",
+   "x": -198.785,
+   "z": -86.07,
+   "nearest": "official-parking-354",
+   "gap": 3.405,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-31",
+   "x": -208.835,
+   "z": -59.865,
+   "nearest": "block-k",
+   "gap": 3.929,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-32",
+   "x": -205.895,
+   "z": -78.48,
+   "nearest": "official-parking-354",
+   "gap": 7.29,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-33",
+   "x": 218.532,
+   "z": -19.693,
+   "nearest": "official-parking-356",
+   "gap": 6.595,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-34",
+   "x": 220.965,
+   "z": -29.99,
+   "nearest": "official-parking-356",
+   "gap": 2.4,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-35",
+   "x": 216.002,
+   "z": -20.29,
+   "nearest": "official-parking-356",
+   "gap": 6.058,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-36",
+   "x": -115.122,
+   "z": -72.993,
+   "nearest": "official-parking-891",
+   "gap": 2.901,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-37",
+   "x": -107.322,
+   "z": -72.993,
+   "nearest": "official-parking-891",
+   "gap": 2.99,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-38",
+   "x": -120.322,
+   "z": -72.993,
+   "nearest": "official-parking-891",
+   "gap": 8.182,
+   "hits": [],
+   "obstacles": []
+  },
+  {
+   "id": "parcel-car-39",
+   "x": -117.722,
+   "z": -62.413,
+   "nearest": "official-parking-891",
+   "gap": 5.902,
+   "hits": [],
+   "obstacles": []
+  }
+ ]
+}

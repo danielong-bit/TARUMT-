@@ -125,7 +125,7 @@ function kit(T, a) {
   const key = layer + "/" + style + "/" + kind; batches.has(key) || batches.set(key, { kind, style, layer, items: [] }); const b = batches.get(key); pos.set(x, y, z), dims.set(w, h, d);
   const q = rotation || quat.setFromEuler(e.set(rx, yaw, rz, "YXZ")), i = b.items.length; return b.items.push([mat.compose(pos, q, dims).clone(), col]), i;
  }
- const box = (...v) => piece("box", ...v), solid = (x, z, w, d, yaw = 0) => a.block?.(x, z, w, d, yaw), wall = (x, y, z, w, h, d, c, style = "coat", yaw = 0) => {
+ const box = (...v) => piece("box", ...v), solid = (x, z, w, d, yaw = 0, range) => a.block?.(x, z, w, d, yaw, range), wall = (x, y, z, w, h, d, c, style = "coat", yaw = 0) => {
   box(x, y, z, w, h, d, c, style, yaw), solid(x, z, w, d, yaw);
  };
  function bar(A, B, w, c, style = "metal", diam = w, shape = "box") {

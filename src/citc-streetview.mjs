@@ -1,7 +1,7 @@
 import {dressBusBays} from './bus-bays.mjs';
 import {vergeDetails} from './malinja-verge.mjs';
 import {installPagar} from './pintu-fence.mjs';
-import {apronPoint,paverY,tiledVerge} from './pintu-paving.mjs';
+import {apronPoint,gateFooting,paverY,tiledVerge} from './pintu-paving.mjs';
 import {gateDetails} from './pintu-two.mjs';
 import { createRoadIndex } from './campus-packs/campus-road-math.mjs';
 import { addCITCStreetEdges } from './citc-road-frontage.mjs';
@@ -66,6 +66,6 @@ export function installCitcStreetview(T,a,grade){
  vergeDetails(neighbourhood,a,grade);
  dressBusBays(neighbourhood,a,grade);
  neighbourhood.finish();
- const street=addCITCStreetEdges(T,root,road,t,grade,a.lite,a);
+ const street=addCITCStreetEdges(T,root,road,t,grade,a.lite,{...a,gateGround:gateFooting(grade)});
  return {root,street,stats:w.finish()};
 }

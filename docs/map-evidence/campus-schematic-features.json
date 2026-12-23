@@ -1,0 +1,1775 @@
+{
+ "source": "KLCampusMap (2).pdf, p. 1, modification date 2026-07-27",
+ "pdfSha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a",
+ "pdfSize": [
+  1496.0,
+  963.0
+ ],
+ "resolution": [
+  950,
+  612
+ ],
+ "diagramWidth": 1900,
+ "features": [
+  {
+   "id": 1,
+   "kind": "circulation",
+   "name": "White road and path network (mixed, not road-type evidence)",
+   "pdfPaths": [
+    1,
+    2,
+    25,
+    27,
+    28,
+    29
+   ],
+   "pdfBounds": [
+    22.939,
+    164.29,
+    1462.943,
+    957.127
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "link",
+   "name": "Dotted mapped link network (not surveyed walkway widths)",
+   "pdfPaths": [
+    26
+   ],
+   "pdfBounds": [
+    165.585,
+    156.389,
+    1030.4,
+    583.047
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "reserve",
+   "name": "Central green tract",
+   "pdfPaths": [
+    190
+   ],
+   "pdfBounds": [
+    731.892,
+    174.193,
+    1016.809,
+    595.283
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "parking",
+   "name": "Block C / B lot",
+   "pdfPaths": [
+    3
+   ],
+   "pdfBounds": [
+    332.202,
+    536.146,
+    398.649,
+    565.714
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "parking",
+   "name": "Northern staff parking",
+   "pdfPaths": [
+    23
+   ],
+   "pdfBounds": [
+    320.121,
+    251.172,
+    483.219,
+    294.504
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "parking",
+   "name": "Gate 1 west / TTSS lot",
+   "pdfPaths": [
+    171
+   ],
+   "pdfBounds": [
+    287.904,
+    633.517,
+    371.97,
+    768.612
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "parking",
+   "name": "Pool / UA west lot",
+   "pdfPaths": [
+    174
+   ],
+   "pdfBounds": [
+    578.862,
+    204.781,
+    699.675,
+    325.092
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "parking",
+   "name": "UA south lot",
+   "pdfPaths": [
+    180
+   ],
+   "pdfBounds": [
+    578.862,
+    333.249,
+    750.014,
+    389.326
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "parking",
+   "name": "East inner-west lot",
+   "pdfPaths": [
+    185
+   ],
+   "pdfBounds": [
+    1002.65,
+    308.778,
+    1065.07,
+    462.736
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "parking",
+   "name": "East outer lot",
+   "pdfPaths": [
+    192,
+    193
+   ],
+   "pdfBounds": [
+    1351.0,
+    209.0,
+    1476.124,
+    489.0
+   ]
+  },
+  {
+   "id": 11,
+   "kind": "parking",
+   "name": "Southeast motorcycle lot",
+   "pdfPaths": [
+    195
+   ],
+   "pdfBounds": [
+    775.183,
+    584.125,
+    889.955,
+    626.889
+   ]
+  },
+  {
+   "id": 12,
+   "kind": "parking",
+   "name": "Northwest / Block K lot",
+   "pdfPaths": [
+    354
+   ],
+   "pdfBounds": [
+    50.565,
+    234.509,
+    183.548,
+    373.669
+   ]
+  },
+  {
+   "id": 13,
+   "kind": "parking",
+   "name": "East inner-east lot",
+   "pdfPaths": [
+    356
+   ],
+   "pdfBounds": [
+    1043.489,
+    362.692,
+    1099.365,
+    487.38
+   ]
+  },
+  {
+   "id": 14,
+   "kind": "parking",
+   "name": "Library east / staff lot",
+   "pdfPaths": [
+    602
+   ],
+   "pdfBounds": [
+    495.0,
+    308.0,
+    564.0,
+    360.0
+   ]
+  },
+  {
+   "id": 15,
+   "kind": "parking",
+   "name": "D / PA staff lot",
+   "pdfPaths": [
+    891
+   ],
+   "pdfBounds": [
+    282.87,
+    316.935,
+    339.249,
+    363.836
+   ]
+  },
+  {
+   "id": 16,
+   "kind": "parking",
+   "name": "C east pocket",
+   "pdfPaths": [
+    894
+   ],
+   "pdfBounds": [
+    380.527,
+    479.049,
+    408.717,
+    494.343
+   ]
+  },
+  {
+   "id": 17,
+   "kind": "parking",
+   "name": "D east pocket",
+   "pdfPaths": [
+    896
+   ],
+   "pdfBounds": [
+    318.107,
+    406.658,
+    339.249,
+    421.952
+   ]
+  },
+  {
+   "id": 18,
+   "kind": "building",
+   "name": "SA",
+   "pdfPaths": [
+    32
+   ],
+   "pdfBounds": [
+    1238.57,
+    455.769,
+    1303.67,
+    492.574
+   ]
+  },
+  {
+   "id": 19,
+   "kind": "building",
+   "name": "SB",
+   "pdfPaths": [
+    36,
+    38
+   ],
+   "pdfBounds": [
+    1178.173,
+    409.719,
+    1217.24,
+    496.626
+   ]
+  },
+  {
+   "id": 20,
+   "kind": "building",
+   "name": "SC / Casuarina",
+   "pdfPaths": [
+    30
+   ],
+   "pdfBounds": [
+    1187.96,
+    366.894,
+    1273.536,
+    392.384
+   ]
+  },
+  {
+   "id": 21,
+   "kind": "building",
+   "name": "SD",
+   "pdfPaths": [
+    40
+   ],
+   "pdfBounds": [
+    1282.6,
+    349.562,
+    1360.625,
+    389.326
+   ]
+  },
+  {
+   "id": 22,
+   "kind": "building",
+   "name": "SE",
+   "pdfPaths": [
+    41
+   ],
+   "pdfBounds": [
+    1308.776,
+    380.012,
+    1386.801,
+    419.776
+   ]
+  },
+  {
+   "id": 23,
+   "kind": "building",
+   "name": "SF",
+   "pdfPaths": [
+    42
+   ],
+   "pdfBounds": [
+    1370.305,
+    415.053,
+    1402.522,
+    449.039
+   ]
+  },
+  {
+   "id": 24,
+   "kind": "building",
+   "name": "SG",
+   "pdfPaths": [
+    34
+   ],
+   "pdfBounds": [
+    1320.349,
+    442.636,
+    1383.262,
+    503.52
+   ]
+  },
+  {
+   "id": 25,
+   "kind": "building",
+   "name": "DK ABC / ABD",
+   "pdfPaths": [
+    44,
+    45,
+    46
+   ],
+   "pdfBounds": [
+    932.032,
+    516.021,
+    987.772,
+    571.457
+   ]
+  },
+  {
+   "id": 26,
+   "kind": "building",
+   "name": "DK ABA / ABB",
+   "pdfPaths": [
+    47,
+    48,
+    49
+   ],
+   "pdfBounds": [
+    874.854,
+    566.734,
+    935.669,
+    611.335
+   ]
+  },
+  {
+   "id": 27,
+   "kind": "building",
+   "name": "DK ABE / ABF",
+   "pdfPaths": [
+    62,
+    63,
+    64
+   ],
+   "pdfBounds": [
+    981.575,
+    455.599,
+    1026.88,
+    515.988
+   ]
+  },
+  {
+   "id": 28,
+   "kind": "building",
+   "name": "CITC and FM Cafe",
+   "pdfPaths": [
+    50,
+    52,
+    54,
+    56
+   ],
+   "pdfBounds": [
+    232.531,
+    744.142,
+    345.29,
+    825.709
+   ]
+  },
+  {
+   "id": 29,
+   "kind": "building",
+   "name": "Sports Complex UA",
+   "pdfPaths": [
+    58,
+    60
+   ],
+   "pdfBounds": [
+    700.682,
+    192.545,
+    788.271,
+    258.818
+   ]
+  },
+  {
+   "id": 30,
+   "kind": "water",
+   "name": "Main swimming pool",
+   "pdfPaths": [
+    65
+   ],
+   "pdfBounds": [
+    717.797,
+    241.485,
+    748.0,
+    305.719
+   ]
+  },
+  {
+   "id": 31,
+   "kind": "water",
+   "name": "Learner pool",
+   "pdfPaths": [
+    66
+   ],
+   "pdfBounds": [
+    700.682,
+    281.249,
+    714.777,
+    305.719
+   ]
+  },
+  {
+   "id": 32,
+   "kind": "building",
+   "name": "Heritage Kitchen / east clubhouse arm",
+   "pdfPaths": [
+    67
+   ],
+   "pdfBounds": [
+    751.02,
+    278.191,
+    773.169,
+    344.464
+   ]
+  },
+  {
+   "id": 33,
+   "kind": "building",
+   "name": "Club House west arm",
+   "pdfPaths": [
+    68
+   ],
+   "pdfBounds": [
+    696.655,
+    309.798,
+    751.283,
+    332.229
+   ]
+  },
+  {
+   "id": 34,
+   "kind": "building",
+   "name": "Fern House / Z main and return",
+   "pdfPaths": [
+    69,
+    70,
+    71
+   ],
+   "pdfBounds": [
+    796.325,
+    226.191,
+    877.874,
+    273.093
+   ]
+  },
+  {
+   "id": 35,
+   "kind": "building",
+   "name": "Block Y",
+   "pdfPaths": [
+    72,
+    74
+   ],
+   "pdfBounds": [
+    796.325,
+    272.073,
+    853.711,
+    299.602
+   ]
+  },
+  {
+   "id": 36,
+   "kind": "building",
+   "name": "Block X",
+   "pdfPaths": [
+    76
+   ],
+   "pdfBounds": [
+    796.325,
+    300.621,
+    822.502,
+    348.542
+   ]
+  },
+  {
+   "id": 37,
+   "kind": "building",
+   "name": "DK E",
+   "pdfPaths": [
+    78
+   ],
+   "pdfBounds": [
+    785.25,
+    351.601,
+    822.501,
+    383.208
+   ]
+  },
+  {
+   "id": 38,
+   "kind": "building",
+   "name": "Block W",
+   "pdfPaths": [
+    80
+   ],
+   "pdfBounds": [
+    759.074,
+    357.719,
+    786.257,
+    377.091
+   ]
+  },
+  {
+   "id": 39,
+   "kind": "building",
+   "name": "Block V",
+   "pdfPaths": [
+    82,
+    83,
+    84,
+    86
+   ],
+   "pdfBounds": [
+    744.98,
+    390.346,
+    822.502,
+    436.227
+   ]
+  },
+  {
+   "id": 40,
+   "kind": "building",
+   "name": "DK C and DK D",
+   "pdfPaths": [
+    88,
+    89,
+    90
+   ],
+   "pdfBounds": [
+    493.286,
+    182.349,
+    565.774,
+    212.937
+   ]
+  },
+  {
+   "id": 41,
+   "kind": "building",
+   "name": "DK Y",
+   "pdfPaths": [
+    91
+   ],
+   "pdfBounds": [
+    538.591,
+    280.229,
+    563.76,
+    305.719
+   ]
+  },
+  {
+   "id": 42,
+   "kind": "building",
+   "name": "DK X",
+   "pdfPaths": [
+    93
+   ],
+   "pdfBounds": [
+    538.591,
+    241.485,
+    563.76,
+    266.975
+   ]
+  },
+  {
+   "id": 43,
+   "kind": "building",
+   "name": "DK W",
+   "pdfPaths": [
+    95
+   ],
+   "pdfBounds": [
+    495.3,
+    241.485,
+    520.469,
+    266.975
+   ]
+  },
+  {
+   "id": 44,
+   "kind": "building",
+   "name": "DK Z",
+   "pdfPaths": [
+    124
+   ],
+   "pdfBounds": [
+    495.3,
+    280.229,
+    520.469,
+    305.719
+   ]
+  },
+  {
+   "id": 45,
+   "kind": "building",
+   "name": "DK B",
+   "pdfPaths": [
+    126
+   ],
+   "pdfBounds": [
+    147.962,
+    369.953,
+    173.131,
+    395.443
+   ]
+  },
+  {
+   "id": 46,
+   "kind": "building",
+   "name": "DK A",
+   "pdfPaths": [
+    161
+   ],
+   "pdfBounds": [
+    355.358,
+    380.149,
+    395.629,
+    420.933
+   ]
+  },
+  {
+   "id": 47,
+   "kind": "building",
+   "name": "DK 2",
+   "pdfPaths": [
+    108
+   ],
+   "pdfBounds": [
+    191.253,
+    421.952,
+    209.375,
+    440.305
+   ]
+  },
+  {
+   "id": 48,
+   "kind": "building",
+   "name": "DK 6",
+   "pdfPaths": [
+    110
+   ],
+   "pdfBounds": [
+    191.253,
+    341.405,
+    209.375,
+    359.758
+   ]
+  },
+  {
+   "id": 49,
+   "kind": "building",
+   "name": "DK 7",
+   "pdfPaths": [
+    112
+   ],
+   "pdfBounds": [
+    227.497,
+    341.405,
+    245.619,
+    359.758
+   ]
+  },
+  {
+   "id": 50,
+   "kind": "building",
+   "name": "DK 1",
+   "pdfPaths": [
+    114
+   ],
+   "pdfBounds": [
+    191.253,
+    450.5,
+    209.375,
+    468.853
+   ]
+  },
+  {
+   "id": 51,
+   "kind": "building",
+   "name": "DK 4",
+   "pdfPaths": [
+    116
+   ],
+   "pdfBounds": [
+    227.497,
+    450.5,
+    245.619,
+    468.853
+   ]
+  },
+  {
+   "id": 52,
+   "kind": "building",
+   "name": "DK 3",
+   "pdfPaths": [
+    118
+   ],
+   "pdfBounds": [
+    227.497,
+    421.952,
+    245.619,
+    440.305
+   ]
+  },
+  {
+   "id": 53,
+   "kind": "building",
+   "name": "DK 5",
+   "pdfPaths": [
+    120
+   ],
+   "pdfBounds": [
+    191.253,
+    369.953,
+    209.375,
+    388.306
+   ]
+  },
+  {
+   "id": 54,
+   "kind": "building",
+   "name": "DK 8",
+   "pdfPaths": [
+    122
+   ],
+   "pdfBounds": [
+    227.497,
+    369.953,
+    245.619,
+    388.306
+   ]
+  },
+  {
+   "id": 55,
+   "kind": "building",
+   "name": "Block M",
+   "pdfPaths": [
+    128,
+    130,
+    144,
+    145
+   ],
+   "pdfBounds": [
+    411.737,
+    365.875,
+    480.198,
+    414.815
+   ]
+  },
+  {
+   "id": 56,
+   "kind": "building",
+   "name": "Block K",
+   "pdfPaths": [
+    132,
+    133
+   ],
+   "pdfBounds": [
+    63.393,
+    367.914,
+    124.806,
+    408.698
+   ]
+  },
+  {
+   "id": 57,
+   "kind": "building",
+   "name": "Block G / Red Bricks",
+   "pdfPaths": [
+    134,
+    136
+   ],
+   "pdfBounds": [
+    102.657,
+    445.403,
+    164.07,
+    513.715
+   ]
+  },
+  {
+   "id": 58,
+   "kind": "building",
+   "name": "Block A / KKB",
+   "pdfPaths": [
+    138
+   ],
+   "pdfBounds": [
+    253.673,
+    584.066,
+    345.289,
+    607.517
+   ]
+  },
+  {
+   "id": 59,
+   "kind": "building",
+   "name": "Block N",
+   "pdfPaths": [
+    140,
+    142
+   ],
+   "pdfBounds": [
+    352.337,
+    295.523,
+    395.628,
+    344.464
+   ]
+  },
+  {
+   "id": 60,
+   "kind": "building",
+   "name": "Block R",
+   "pdfPaths": [
+    146,
+    148,
+    150,
+    151
+   ],
+   "pdfBounds": [
+    414.757,
+    197.643,
+    483.218,
+    250.662
+   ]
+  },
+  {
+   "id": 61,
+   "kind": "building",
+   "name": "Block Q",
+   "pdfPaths": [
+    152,
+    154,
+    156,
+    157
+   ],
+   "pdfBounds": [
+    322.134,
+    197.643,
+    406.703,
+    250.662
+   ]
+  },
+  {
+   "id": 62,
+   "kind": "building",
+   "name": "Block P",
+   "pdfPaths": [
+    158
+   ],
+   "pdfBounds": [
+    261.728,
+    226.192,
+    299.986,
+    294.504
+   ]
+  },
+  {
+   "id": 63,
+   "kind": "building",
+   "name": "Block L / Yum Yum",
+   "pdfPaths": [
+    163,
+    165,
+    167
+   ],
+   "pdfBounds": [
+    424.825,
+    425.011,
+    467.109,
+    537.166
+   ]
+  },
+  {
+   "id": 64,
+   "kind": "building",
+   "name": "Block B",
+   "pdfPaths": [
+    169
+   ],
+   "pdfBounds": [
+    291.931,
+    547.362,
+    327.168,
+    583.047
+   ]
+  },
+  {
+   "id": 65,
+   "kind": "building",
+   "name": "Block S",
+   "pdfPaths": [
+    173
+   ],
+   "pdfBounds": [
+    643.296,
+    309.798,
+    681.553,
+    332.229
+   ]
+  },
+  {
+   "id": 66,
+   "kind": "building",
+   "name": "Library",
+   "pdfPaths": [
+    340,
+    343,
+    346,
+    349,
+    352
+   ],
+   "pdfBounds": [
+    411.737,
+    301.641,
+    483.218,
+    351.601
+   ]
+  },
+  {
+   "id": 67,
+   "kind": "building",
+   "name": "TTSS / west tower",
+   "pdfPaths": [
+    361
+   ],
+   "pdfBounds": [
+    197.235,
+    638.372,
+    251.743,
+    694.861
+   ]
+  },
+  {
+   "id": 68,
+   "kind": "building",
+   "name": "DTAR / Block T",
+   "pdfPaths": [
+    363,
+    365,
+    367,
+    369,
+    371,
+    373
+   ],
+   "pdfBounds": [
+    647.323,
+    400.541,
+    730.885,
+    470.893
+   ]
+  },
+  {
+   "id": 69,
+   "kind": "building",
+   "name": "PA",
+   "pdfPaths": [
+    448,
+    450,
+    452,
+    453
+   ],
+   "pdfBounds": [
+    191.253,
+    246.583,
+    243.632,
+    315.935
+   ]
+  },
+  {
+   "id": 70,
+   "kind": "building",
+   "name": "Block D",
+   "pdfPaths": [
+    464,
+    466,
+    468
+   ],
+   "pdfBounds": [
+    268.775,
+    365.875,
+    337.236,
+    441.324
+   ]
+  },
+  {
+   "id": 71,
+   "kind": "building",
+   "name": "Block C",
+   "pdfPaths": [
+    474,
+    476,
+    478
+   ],
+   "pdfBounds": [
+    331.195,
+    459.677,
+    399.656,
+    535.126
+   ]
+  },
+  {
+   "id": 72,
+   "kind": "building",
+   "name": "CECE / Taska and Tadika",
+   "pdfPaths": [
+    512,
+    514,
+    516
+   ],
+   "pdfBounds": [
+    851.698,
+    655.438,
+    929.22,
+    705.398
+   ]
+  },
+  {
+   "id": 73,
+   "kind": "building",
+   "name": "VTAR Institute",
+   "pdfPaths": [
+    533,
+    535,
+    537,
+    539,
+    541
+   ],
+   "pdfBounds": [
+    976.538,
+    607.517,
+    1054.06,
+    651.359
+   ]
+  },
+  {
+   "id": 74,
+   "kind": "building",
+   "name": "Block H / CPUS",
+   "pdfPaths": [
+    714,
+    715,
+    716,
+    718
+   ],
+   "pdfBounds": [
+    171.118,
+    549.401,
+    240.585,
+    596.302
+   ]
+  },
+  {
+   "id": 75,
+   "kind": "building",
+   "name": "Central Hostel",
+   "pdfPaths": [
+    211
+   ],
+   "pdfBounds": [
+    1096.34,
+    174.193,
+    1229.234,
+    210.898
+   ]
+  },
+  {
+   "id": 76,
+   "kind": "court",
+   "name": "West full basketball",
+   "pdfPaths": [
+    97
+   ],
+   "pdfBounds": [
+    404.689,
+    627.909,
+    433.886,
+    669.712
+   ]
+  },
+  {
+   "id": 77,
+   "kind": "court",
+   "name": "North volleyball",
+   "pdfPaths": [
+    835
+   ],
+   "pdfBounds": [
+    438.919,
+    592.223,
+    468.116,
+    634.026
+   ]
+  },
+  {
+   "id": 78,
+   "kind": "court",
+   "name": "South volleyball",
+   "pdfPaths": [
+    829
+   ],
+   "pdfBounds": [
+    438.919,
+    640.144,
+    468.116,
+    681.947
+   ]
+  },
+  {
+   "id": 79,
+   "kind": "court",
+   "name": "West 3x3",
+   "pdfPaths": [
+    841
+   ],
+   "pdfBounds": [
+    404.69,
+    675.83,
+    426.839,
+    706.418
+   ]
+  },
+  {
+   "id": 80,
+   "kind": "court",
+   "name": "Gate 1 east basketball",
+   "pdfPaths": [
+    863
+   ],
+   "pdfBounds": [
+    475.164,
+    604.106,
+    504.361,
+    645.909
+   ]
+  },
+  {
+   "id": 81,
+   "kind": "court",
+   "name": "North pickleball",
+   "pdfPaths": [
+    773
+   ],
+   "pdfBounds": [
+    647.0,
+    496.0,
+    677.79,
+    511.0
+   ]
+  },
+  {
+   "id": 82,
+   "kind": "court",
+   "name": "Centre pickleball",
+   "pdfPaths": [
+    790
+   ],
+   "pdfBounds": [
+    647.0,
+    514.0,
+    677.79,
+    529.0
+   ]
+  },
+  {
+   "id": 83,
+   "kind": "court",
+   "name": "South pickleball",
+   "pdfPaths": [
+    807
+   ],
+   "pdfBounds": [
+    647.0,
+    532.0,
+    677.79,
+    547.0
+   ]
+  },
+  {
+   "id": 84,
+   "kind": "court",
+   "name": "Futsal / netball",
+   "pdfPaths": [
+    822
+   ],
+   "pdfBounds": [
+    678.0,
+    493.0,
+    712.0,
+    550.0
+   ]
+  },
+  {
+   "id": 85,
+   "kind": "symbol",
+   "name": "Rimba named square",
+   "pdfPaths": [
+    493
+   ],
+   "pdfBounds": [
+    291.938,
+    500.48,
+    326.155,
+    535.107
+   ]
+  },
+  {
+   "id": 86,
+   "kind": "gate",
+   "name": "Gate 1 (text area)",
+   "pdfPaths": [
+    760
+   ],
+   "pdfBounds": [
+    509.909,
+    618.261,
+    576.965,
+    635.833
+   ]
+  },
+  {
+   "id": 87,
+   "kind": "gate",
+   "name": "Gate 2 (text area)",
+   "pdfPaths": [
+    757
+   ],
+   "pdfBounds": [
+    347.303,
+    808.139,
+    369.168,
+    813.417
+   ]
+  },
+  {
+   "id": 88,
+   "kind": "gate",
+   "name": "Gate 3 (text area)",
+   "pdfPaths": [
+    763
+   ],
+   "pdfBounds": [
+    60.373,
+    432.931,
+    82.115,
+    438.22
+   ]
+  },
+  {
+   "id": 89,
+   "kind": "gate",
+   "name": "Gate 4 (text area)",
+   "pdfPaths": [
+    748
+   ],
+   "pdfBounds": [
+    782.23,
+    656.22,
+    804.273,
+    661.498
+   ]
+  },
+  {
+   "id": 90,
+   "kind": "gate",
+   "name": "Gate 5 (text area)",
+   "pdfPaths": [
+    743
+   ],
+   "pdfBounds": [
+    995.667,
+    160.546,
+    1048.976,
+    166.88
+   ]
+  },
+  {
+   "id": 91,
+   "kind": "gate",
+   "name": "Gate 6 (text area)",
+   "pdfPaths": [
+    751
+   ],
+   "pdfBounds": [
+    735.919,
+    630.731,
+    757.962,
+    636.02
+   ]
+  },
+  {
+   "id": 92,
+   "kind": "gate",
+   "name": "Gate 7 (text area)",
+   "pdfPaths": [
+    745
+   ],
+   "pdfBounds": [
+    1073.19,
+    633.79,
+    1095.327,
+    639.068
+   ]
+  },
+  {
+   "id": 93,
+   "kind": "transit",
+   "name": "KL LRT bus stop symbol east of Arena",
+   "pdfPaths": [
+    880
+   ],
+   "pdfBounds": [
+    637.221,
+    582.063,
+    647.922,
+    593.3
+   ]
+  },
+  {
+   "id": 94,
+   "kind": "transit",
+   "name": "South bus stops 1-5 symbols",
+   "pdfPaths": [
+    881,
+    882,
+    883,
+    884,
+    885
+   ],
+   "pdfBounds": [
+    386.568,
+    643.203,
+    397.202,
+    719.764
+   ]
+  },
+  {
+   "id": 95,
+   "kind": "context",
+   "name": "LRT corridor line off campus",
+   "pdfPaths": [
+    14,
+    15
+   ],
+   "pdfBounds": [
+    7.292,
+    8.294,
+    311.212,
+    316.617
+   ]
+  },
+  {
+   "id": 96,
+   "kind": "building",
+   "name": "Hostel wing 1",
+   "pdfPaths": [
+    213
+   ],
+   "pdfBounds": [
+    1034.93,
+    178.271,
+    1079.228,
+    196.624
+   ]
+  },
+  {
+   "id": 97,
+   "kind": "building",
+   "name": "Hostel wing 2",
+   "pdfPaths": [
+    215
+   ],
+   "pdfBounds": [
+    1254.41,
+    178.271,
+    1298.708,
+    196.624
+   ]
+  },
+  {
+   "id": 98,
+   "kind": "building",
+   "name": "Hostel wing 3",
+   "pdfPaths": [
+    229
+   ],
+   "pdfBounds": [
+    1034.93,
+    223.132,
+    1079.228,
+    241.485
+   ]
+  },
+  {
+   "id": 99,
+   "kind": "building",
+   "name": "Hostel wing 4",
+   "pdfPaths": [
+    225
+   ],
+   "pdfBounds": [
+    1096.34,
+    223.132,
+    1140.638,
+    241.485
+   ]
+  },
+  {
+   "id": 100,
+   "kind": "building",
+   "name": "Hostel wing 5",
+   "pdfPaths": [
+    221
+   ],
+   "pdfBounds": [
+    1184.94,
+    223.132,
+    1229.238,
+    241.485
+   ]
+  },
+  {
+   "id": 101,
+   "kind": "building",
+   "name": "Hostel wing 6",
+   "pdfPaths": [
+    217
+   ],
+   "pdfBounds": [
+    1254.41,
+    223.132,
+    1298.708,
+    241.485
+   ]
+  },
+  {
+   "id": 102,
+   "kind": "building",
+   "name": "Hostel wing 7",
+   "pdfPaths": [
+    209
+   ],
+   "pdfBounds": [
+    1034.93,
+    267.994,
+    1079.228,
+    286.347
+   ]
+  },
+  {
+   "id": 103,
+   "kind": "building",
+   "name": "Hostel wing 8",
+   "pdfPaths": [
+    227
+   ],
+   "pdfBounds": [
+    1096.34,
+    267.994,
+    1140.638,
+    286.347
+   ]
+  },
+  {
+   "id": 104,
+   "kind": "building",
+   "name": "Hostel wing 9",
+   "pdfPaths": [
+    223
+   ],
+   "pdfBounds": [
+    1184.94,
+    267.994,
+    1229.238,
+    286.347
+   ]
+  },
+  {
+   "id": 105,
+   "kind": "building",
+   "name": "Hostel wing 10",
+   "pdfPaths": [
+    219
+   ],
+   "pdfBounds": [
+    1254.41,
+    267.994,
+    1298.708,
+    286.347
+   ]
+  },
+  {
+   "id": 106,
+   "kind": "arena",
+   "name": "Arena illustrated track and pitch",
+   "pdfImage": 3,
+   "pdfBounds": [
+    485,
+    375,
+    653,
+    610
+   ]
+  }
+ ],
+ "annotationSymbols": [
+  {
+   "type": "AED",
+   "pdfPath": 918,
+   "pdfCenter": [
+    1084.0,
+    626.0
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "AED",
+   "pdfPath": 923,
+   "pdfCenter": [
+    1261.0,
+    487.0
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "AED",
+   "pdfPath": 934,
+   "pdfCenter": [
+    751.0,
+    335.0
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "AED",
+   "pdfPath": 939,
+   "pdfCenter": [
+    528.0,
+    611.0
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "AED",
+   "pdfPath": 944,
+   "pdfCenter": [
+    348.0,
+    562.5
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "AED",
+   "pdfPath": 955,
+   "pdfCenter": [
+    644.0,
+    570.0
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 977,
+   "pdfCenter": [
+    390.585,
+    749.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 994,
+   "pdfCenter": [
+    307.585,
+    720.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1011,
+   "pdfCenter": [
+    301.585,
+    540.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1028,
+   "pdfCenter": [
+    301.585,
+    486.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1045,
+   "pdfCenter": [
+    291.585,
+    325.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1062,
+   "pdfCenter": [
+    405.585,
+    291.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1079,
+   "pdfCenter": [
+    504.585,
+    317.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1096,
+   "pdfCenter": [
+    487.585,
+    438.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1113,
+   "pdfCenter": [
+    741.585,
+    352.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1130,
+   "pdfCenter": [
+    739.585,
+    454.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1147,
+   "pdfCenter": [
+    690.585,
+    219.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1164,
+   "pdfCenter": [
+    815.585,
+    221.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1181,
+   "pdfCenter": [
+    1028.585,
+    420.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1198,
+   "pdfCenter": [
+    1235.585,
+    516.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1215,
+   "pdfCenter": [
+    1406.585,
+    405.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1232,
+   "pdfCenter": [
+    1017.585,
+    646.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  },
+  {
+   "type": "assembly",
+   "pdfPath": 1249,
+   "pdfCenter": [
+    840.585,
+    652.585
+   ],
+   "status": "semantic-only, not a building or surveyed equipment location"
+  }
+ ]
+}

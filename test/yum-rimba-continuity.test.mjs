@@ -13,6 +13,7 @@ import { YUM_RIMBA_VIEW as view } from "../src/yum-rimba-route.mjs";
 import { installYumRimbaSide } from "../src/yum-rimba-side.mjs";
 import { installYumRimbaCrossing } from "../src/yum-rimba-crossing.mjs";
 import { installYumRimbaApproach } from "../src/yum-rimba-approach.mjs";
+import { installRimbaRoadsideReference } from "../src/rimba-roadside-reference.mjs";
 function model() {
  const scene = new T.Group(), present = new T.Group(), after = new T.Group(), cuts = [], colliders = [], surfaces = [], api = {
   scene, present, after, lite: !1, highRelief: !0, terrainCut: (q) => cuts.push({ ...q, delta: null, feather: q.feather ?? 0.1 }),
@@ -20,7 +21,7 @@ function model() {
  }; buildYumYum(T, api), installTeachingCourts(T, api), installRimba(T, api), fitRimbaEastCanopy(api, {}), configureCampusCuts(cuts);
  for (const s of surfaces) s.y += grade(...s.gradeAnchor ?? [s.x, s.z]);
  for (const b of colliders) for (const attr of ["minY", "maxY"]) Number.isFinite(b[attr]) && (b[attr] += grade(...b.gradeAnchor ?? [b.x, b.z]));
- installYumRimbaApproach(T, api, grade), installYumRimbaCrossing(T, api, grade), installYumRimbaSide(T, api, grade); const field = createSupportField({ ground: campusGroundHeight, surfaces });
+ installYumRimbaApproach(T, api, grade), installYumRimbaCrossing(T, api, grade), installYumRimbaSide(T, api, grade), installRimbaRoadsideReference(T,api,grade); const field = createSupportField({ ground: campusGroundHeight, surfaces });
  return createVerticalMover({ field, colliders, world: worldV7 });
 }
 test("Gate-side Yum Yum shops \u2192 west descent \u2192 Block C court \u2192 Rimba + optional gallery and return", (t) => {

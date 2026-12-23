@@ -1,9 +1,10 @@
+import { northWingPlan, drawNorthWings } from "./north-wing-plan.mjs";
 import {buildNow} from "./build-stages.mjs";
 import { installHeritageKitchen } from "./campus-packs/heritage-kitchen.mjs";
 import { fitRimbaEastCanopy } from "./rimba-east-link.mjs";
 import { rimbaWalk } from "./rimba-walk.mjs";
 import { installArenaEastCourts } from "./arena-east-courts.mjs";
-import { seatHillsideBlock, clearWindowBay } from "./hillside-footing.mjs";
+import { seatHillsideBlock, seatSkylineBase, clearWindowBay } from "./hillside-footing.mjs";
 import { installUaSports } from "./ua-sports.mjs";
 import { installSouthCourts } from "./south-courts.mjs";
 import { buildYumYum } from "./yum-yum.mjs";
@@ -12,6 +13,7 @@ import { fitWestShelters } from "./west-covered.mjs";
 import { installCampusLibrary } from "./campus-library.mjs";
 import { gateAssembly } from "./gate-alignment.mjs";
 import { buildMelati, GATE3, MELATI_START } from "./melati.mjs";
+import { PARKED_COACH_LIFT } from './campus-packs/campus-road-cars.mjs';
 import { campusCompact } from "./traces.mjs";
 import { buildGate } from "./gate.mjs";
 import { buildStreet } from "./street.mjs";
@@ -34,7 +36,11 @@ export function* buildWorldStages(T, a) {
  }, [7, 7]), ground = a.mat("laterite", "#737d4a"); flat(0, 0, 1500, 1500, ground, -0.032);
  function bld(name, px, py, w, d, h, options = {}) {
   const [x, z] = map(px, py), layers = Math.max(1, Math.round(h / 3.5)), apron = flat(x, z, w + 2.4, d + 2.4, tile, 0.029), foot = options.hillside && a.highRelief && apron?.isMesh, first = scene.children.length;
-  if (box(x, h * 0.5, z, w, h, d, options.body || brick), box(x, h + 0.16, z, w + 0.7, 0.34, d + 0.74, concrete), block(x, z, w, d), options.peak) {
+  const parts = northWingPlan(options.hillside,w,d);
+  if(parts) drawNorthWings(parts,{box,x,z,w,d,h,body:options.body||brick,concrete,curb});
+  else { box(x, h * 0.5, z, w, h, d, options.body || brick); box(x, h + 0.16, z, w + 0.7, 0.34, d + 0.74, concrete); }
+  block(x, z, w, d);
+  if (options.peak) {
    box(x, h + 0.6, z, w + 0.9, 1.05, d + 0.9, roof); for (let i = 0; i < 4; i++) box(x, h + 1 + i * 0.32, z, w * (1 - i * 0.19), 0.35, d * 0.88, roof);
   }
   for (const side of [-1, 1]) for (let row = 0; row < layers; row++) {
@@ -74,13 +80,13 @@ export function* buildWorldStages(T, a) {
   tri([[-6.95, 0.95], [-6.08, 0.95], [-6.95, 2.2]], 0.052, mS);
   tri([[5.6, 0.95], [6.95, 0.95], [6.95, 2.84], [5.6, 2.84]], 0.04, mC);
   tri([[5.6, 2.84], [6.95, 1.55], [6.95, 2.84]], 0.052, mW);
- })(), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0 }), bld("DK B", 205, 487, 10, 10, 5.4);
+ })(), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0, hillside: "P" }), bld("DK B", 205, 487, 10, 10, 5.4, { hillside: "DK B" });
  yield;
- for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0 });
+ for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0, hillside: "Club House" });
  for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a); installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
  yield;
  bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" }); for (const [j, x, z, h] of [[0, -108, -157, 53], [1, -135, -177, 61], [2, -95, -174, 66], [3, -155, -165, 50]]) {
-  const creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
+  const first = scene.children.length, creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
   box(x, h / 2, z, 19, h, 15, creamTower), box(x, h + 0.35, z, 19.8, 0.7, 15.8, wall); for (let row = 0; row < Math.round(h / 2.9) - 1; row++) {
    const y = 2.5 + row * 2.9; for (let col = 0; col < 7; col++) {
     const xx = x + (col - 3) * 2.44;
@@ -88,6 +94,7 @@ export function* buildWorldStages(T, a) {
    }
    box(x, y - 1.01, z + 7.68, 19.4, 0.14, 0.58, creamTower);
   }
+  if(a.highRelief) seatSkylineBase(a,{code:"Tower "+(j+1),x,z,w:19,d:15,first,wall});
  }
  function covered(q1, q2) {
   const [x, z] = map(...q1), [xx, zz] = map(...q2), l = Math.hypot(xx - x, zz - z), aY = Math.atan2(xx - x, zz - z);
@@ -123,21 +130,29 @@ export function* buildWorldStages(T, a) {
    box(x + side * 1.06, 0.19, z, 0.2, 0.47, 0.34, concrete), box(x + side * 1.93, 1.225, z - 0.48, 0.1, 2.54, 0.11, steel), block(x + side * 1.93, z - 0.48, 0.1, 0.11);
   sign("LRT WANGSA MAJU", x, 2.32, z + 0.72, 3.8, 0.34, { background: "#41555c" });
  }
- function bus(x, z, yaw = 0) {
-  const begin = [present.children.length, after.children.length], shared = box(x, 0.71, z, 2.4, 1.1, 8.3, steel); after.add(shared), present.add(box(x, 0.71, z, 2.4, 1.1, 8.3, steel));
+ function bus(x, z, yaw = 0, insetChassis = false) {
+  const begin = [present.children.length, after.children.length];
+  for (const host of [present, after]) {
+   const chassis = insetChassis ? box(x,.57+PARKED_COACH_LIFT,z,1.32,.35,6.18,steel) : box(x,.71,z,2.4,1.1,8.3,steel);
+   if (insetChassis) chassis.name = "Bay coach / recessed underframe";
+   host.add(chassis);
+  }
   for (const s of [-1, 1]) for (const dz of [-2.6, 2.8]) {
    const tire = new T.Mesh(new T.CylinderGeometry(0.43, 0.43, 0.22, 12), steel);
-   tire.rotation.z = Math.PI / 2, tire.position.set(x + s * 1.2, 0.46, z + dz), after.add(tire), present.add(tire.clone());
+   tire.rotation.z = Math.PI / 2, tire.position.set(x + s * 1.2, 0.46+PARKED_COACH_LIFT, z + dz), after.add(tire), present.add(tire.clone());
   }
-  const add = (px, py, pz, w, h, d, m) => { after.add(box(px, py, pz, w, h, d, m)), present.add(box(px, py, pz, w, h, d, m === rust ? cream : m)); };
+  const add = (px, py, pz, w, h, d, m) => { after.add(box(px, py+PARKED_COACH_LIFT, pz, w, h, d, m)), present.add(box(px, py+PARKED_COACH_LIFT, pz, w, h, d, m === rust ? cream : m)); };
   add(x, 1.27, z, 2.45, 1.24, 8.65, board), add(x, 2.56, z, 2.46, 0.24, 8.64, rust); for (const s of [-1, 1]) for (let j = 0; j < 6; j++)
    add(x + s * 1.21, 2.05, z - 3.42 + j * 1.36, 0.065, 0.85, 1.21, window), add(x + s * 1.23, 1.19, z - 3.5 + j * 1.39, 0.035, 0.12, 1.27, rust);
   if (add(x, 2.02, z + 4.31, 2.12, 0.87, 0.04, window), add(x, 2.05, z - 4.31, 2.04, 0.82, 0.04, window), block(x, z, 2.45, 8.65, yaw), yaw) {
    const up = new T.Vector3(0, 1, 0), origin = new T.Vector3(x, 0, z);
    [present, after].forEach((host, i) => { for (const item of host.children.slice(begin[i])) item.position.sub(origin).applyAxisAngle(up, yaw).add(origin), item.rotateOnWorldAxis(up, yaw); });
   }
+  if (insetChassis) [present,after].forEach((host,i)=>{
+   for(const part of host.children.slice(begin[i])) if(part.geometry?.type!=="CylinderGeometry") part.receiveShadow=false;
+  });
  }
- bus(-81.66, 91.4), bus(43.23751, 43.58332, 1.5465453), a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.079174, roadPose: { pitch: 0.028676, roll: -6027e-6 } }), campusCompact(T, a, -13.46, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.46, 46.5, 0.055));
+ bus(-81.66, 91.4, 0, true), bus(43.23751, 43.58332, 1.5465453), a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.079174, roadPose: { pitch: 0.028676, roll: -6027e-6 } }), campusCompact(T, a, -13.67, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.67, 46.5, 0.055));
  yield;
  const track = new T.Group(); track.rotation.y = 0.74, track.position.set(-288, 0, -81), scene.add(track); const tb = (x, y, z, w, h, d, m) => track.add(box(x, y, z, w, h, d, m));
  tb(0, 11, 0, 6.4, 1.44, 242, concrete); for (const s of [-1, 1]) tb(s * 2.55, 11.86, 0, 0.36, 0.78, 242, concrete); const pierProfile = new T.Shape();

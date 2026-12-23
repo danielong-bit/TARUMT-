@@ -29,8 +29,20 @@ function configureCampusCuts(localCuts) {
 const busPad = {x:-78.2,z:79.56,w:5.6,d:38.4};
 function busApron(x,z,h) {
  const dx=Math.abs(x-busPad.x)-busPad.w/2, dz=Math.abs(z-busPad.z)-busPad.d/2;
- if(dx>=3.1 || dz>=6) return h;
- return h+(-2.56-h)*(1-smooth(dx/3.1))*(1-smooth(dz/6));
+ const base = dx>=3.1 || dz>=6 ? h : h+(-2.56-h)*(1-smooth(dx/3.1))*(1-smooth(dz/6));
+ // The two game footpaths from the basketball courts cross this bank.
+ // The old 3.1-unit feather exceeded the walker's .8 grade limit and
+ // silently blocked both directions. Keep the pads, kerbs, seats and
+ // roof footings level; change only these east-side approach strips.
+ const toe=-76.08, head=-72.1;
+ if (x<=toe || x>=head || z<64 || z>86) return base;
+ const beyond=Math.min(Math.max(66.1-z,z-69.0,0),Math.max(77.7-z,z-84.0,0));
+ if(beyond>=1.8) return base;
+ const t=easedFall(x-toe,head-toe,.12);
+ // Sample the upper endpoint, not the already-changing raw grade underfoot:
+ // otherwise the underlying bank adds to the ramp's slope midway across.
+ const link=-2.56+(field.profile(head,z)+2.56)*t;
+ return base+(link-base)*(1-smooth(beyond/1.8));
 }
 const hallRun = { start: 18.7, end: 28.5, z: -24.82, half: 2.4, shoulder: 7.5 }, groundGradeRefinements = Object.freeze([...sitePlatformDims, ...EAST_REFINEMENTS, busPad, COURT_BENCH, frontageGradeBand, { x: 23.6, z: -24.82, w: 9.8, d: 4.8 }, { x: 23.6, z: -24.82, w: 9.8, d: 19.8 }]);
 function hallApproach(x, z, y) {

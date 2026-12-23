@@ -1,3 +1,10 @@
+// Exact roof caps, as built by ua-sports.mjs; unlike a navigation zone these
+// leave the south-west opening free. World coordinates in the existing datum.
+const uaRoofs = Object.freeze([
+ Object.freeze({kind:'main', x:75.48,z:-117.9,w:35.62,d:20.02}),
+ Object.freeze({kind:'return',x:86.915,z:-105.9,w:12.35,d:4.81})
+]);
+export function uaRoofFootprints(){ return uaRoofs; }
 const SKY_ARRIVAL = Object.freeze({
  label: "Sky Field \xB7 Arena L6", id: "arena.sky-field", x: -17.45, z: 5.2, yaw: -1.28, pitch: -0.074
 }), SKY = Object.freeze({

@@ -16,4 +16,19 @@ function seatHillsideBlock(T, a, { code, x, z, w, d, first, apron, concrete, cur
  for (let y = 0.21; y > bottom + 0.17; y -= 0.825) { const course = a.box(x, y, z, w + 0.065, 0.041, d + 0.065, curb); course.userData.gradeAnchor = anchor; }
 }
 function clearWindowBay(x, z, f, side, d, sill) { const line = z + side * (d / 2 + 0.125); return height(x, z) + sill > 0.13 + Math.max(...[-1.1, 0, 1.1].map((t) => height(x + f + t, line))); }
-export { clearWindowBay, seatHillsideBlock };
+// These four background blocks do not have a public doorway or a walk apron.
+// Only seat the visible building and keep its facade pieces rigid. Do not add
+// an invisible collision volume or flatten the hill outside the footprint.
+function seatSkylineBase(a,{code,x,z,w,d,first,wall}){
+ const anchor=[x,z], level=height(x,z);
+ let low=level;
+ for(const sign of [-1,1])for(const alongX of [true,false]){
+  const n=Math.ceil((alongX?w:d)/.5);
+  for(let i=0;i<=n;i++)low=Math.min(low,height(x+(alongX?i/n-.5:sign/2)*w,z+(alongX?sign/2:i/n-.5)*d));
+ }
+ const bottom=low-level-.2,top=.06;
+ const base=a.box(x,(top+bottom)/2,z,w+.025,top-bottom,d+.025,wall);
+ if(base?.isMesh)base.name="Hillside footing · "+code;
+ for(const o of a.scene.children.slice(first))o.userData.gradeAnchor=anchor;
+}
+export { clearWindowBay, seatHillsideBlock, seatSkylineBase };

@@ -1,18 +1,34 @@
 import { courtBatches } from "./south-court-buffers.mjs";
-import { courtSurface, attachPaint } from "./south-court-skin.mjs";
+import { courtSurface, attachPaint, deck } from "./south-court-skin.mjs";
 import { hoop, volleySet, stormScatter } from "./south-court-fixtures.mjs";
 import { shelter, benches, grill } from "./south-court-shell.mjs";
 const GATE_VAULT = Object.freeze({ x: -19.2, z: 6.95, width: 13.1, depth: 14.4, eave: 4.28, rise: 2.65 }), FOYER_VAULT = Object.freeze({ x: -39.93, z: 58.7, width: 8.16, depth: 14.4, eave: 4.28, rise: 2.65 }), SOUTH_FLOORS = [
  ["west-full", 535, 824, 11, 18], ["north-volley", 576, 773, 11, 16], ["south-volley", 576, 836, 11, 18], ["west-half", 527, 874, 9, 10]
 ], cool = 3494254, brick = 11028789;
+// Registered structural slabs stay as built: approach seams, roof posts and benches
+// depend on them. The two volleyball playing surfaces, unlike their run-offs,
+// are equal rectangles on the official KL Campus Map (page 1, July 2026).
+const VOLLEY_PLAYING_DEPTH = 16;
+const GATE_PLAYING_SURFACE = Object.freeze({offsetX: 0.44, width: 6.64, depth: 14.26});
+export function southCourtFootprints(map) {
+ const courts = SOUTH_FLOORS.map(([id, px, py, width, slabDepth]) => {
+  const [x,z] = map(px,py), sport = id.endsWith("volley") ? "volleyball" : id === "west-half" ? "basketball-3x3" : "basketball";
+  return Object.freeze({id,sport,x,z,width,depth:sport === "volleyball" ? VOLLEY_PLAYING_DEPTH : slabDepth,slabDepth,yaw:0});
+ });
+ // Gate-side court is fitted inside the foyer; its play area is offset from its roof.
+ const g = GATE_PLAYING_SURFACE;
+ courts.push(Object.freeze({id:"gate-full",sport:"basketball",x:FOYER_VAULT.x+g.offsetX,z:FOYER_VAULT.z,width:g.width,depth:g.depth,yaw:0}));
+ return Object.freeze(courts);
+}
 function installGateCourt(T, a, gx, gz) {
  if (a.highRelief === !0) { const fit = (api) => basketball(T, api, FOYER_VAULT, 0, 0, !0); return a.withCampusAxes ? a.withCampusAxes(fit) : fit(a); }
  return basketball(T, a, GATE_VAULT, gx, gz, !1);
 }
 function basketball(T, a, g, gx, gz, registered) {
  const w = courtBatches(T, a, "Gate basketball", gx + g.x, gz + g.z, registered ? [g.x, g.z] : void 0), { rect } = w; attachPaint(w, a, { isGate: !0 }); const half = g.width / 2;
- shelter(w, { x: 0, z0: -g.depth / 2, z1: g.depth / 2, half, eave: g.eave, rise: g.rise, scheme: "east" }); const centre = registered ? 0.44 : -2.46;
- rect("shade", registered ? 0 : -0.38, 1e-3, 0, registered ? g.width + 0.16 : 12.23, 0.127, 14.43, 10329748), courtSurface(w, "basket", centre, 0, 6.64, 14.26); for (const s of [-1, 1]) {
+ shelter(w, { x: 0, z0: -g.depth / 2, z1: g.depth / 2, half, eave: g.eave, rise: g.rise, scheme: "east" }); const centre = registered ? GATE_PLAYING_SURFACE.offsetX : -2.46;
+ if (registered) a.support?.({id:"south-court.gate-full",x:g.x+centre,z:g.z,w:GATE_PLAYING_SURFACE.width,d:GATE_PLAYING_SURFACE.depth,y:deck,gradeAnchor:[g.x,g.z],priority:2});
+ rect("shade", registered ? 0 : -0.38, 1e-3, 0, registered ? g.width + 0.16 : 12.23, 0.127, 14.43, 10329748), courtSurface(w, "basket", centre, 0, GATE_PLAYING_SURFACE.width, GATE_PLAYING_SURFACE.depth); for (const s of [-1, 1]) {
   hoop(w, centre, s * 6.57, -s), grill(w, centre, s * 7.143, 2.78, 2.01, !1); const seat = s * (registered ? 4.46 : 3.64);
   benches(w, -half + 0.14, seat, 4.01, -1, s < 0 ? cool : brick), grill(w, -half + 0.06, seat, 4.2, 1.89);
  }
@@ -38,7 +54,13 @@ function gateWalk(w, half) {
  }
 }
 function installSouthCourts(T, a, map) {
- const [[, px, py, bw, bd], [, vx, vy, vw, vd], [, sx, sy, sw, sd], [, hx, hy, hw, hd]] = SOUTH_FLOORS, [bx, bz] = map(px, py), [x, nz] = map(vx, vy), [, sz] = map(sx, sy), [tx, tz] = map(hx, hy), grouped = a.highRelief === !0, clusters = [];
+ const [west, northCourt, southCourt, halfCourt] = southCourtFootprints(map);
+ const {x:bx,z:bz,width:bw,depth:bd} = west, {x,z:nz,slabDepth:vd} = northCourt, {z:sz,slabDepth:sd} = southCourt, {x:tx,z:tz,width:hw,depth:hd} = halfCourt;
+ const grouped = a.highRelief === !0, clusters = [];
+ // Feet use the actual rigid deck datum, not the bare terrace beneath it.
+ // The south volleyball run-off is the same slab, 0.017 below the acrylic at most.
+ if(grouped)for(const court of [west,northCourt,southCourt,halfCourt])
+  a.support?.({id:"south-court."+court.id,x:court.x,z:court.z,w:court.width,d:court.slabDepth,y:deck,gradeAnchor:court.sport==="volleyball"?[x,60]:[court.x,court.z],priority:2});
  function fresh(label, anchor) { const batch = courtBatches(T, a, label, x, 60, grouped ? anchor : void 0); return attachPaint(batch, a), clusters.push(batch), batch; }
  let w = fresh(grouped ? "West full court" : "West and volleyball", [bx, bz]); const rect = (...args) => w.rect(...args), ux = bx - x, uz = bz - 60;
  shelter(w, { x: ux, z0: uz - 8.88, z1: uz + 8.88, half: 5.37, eave: 5.45, rise: 2.24, scheme: "west" }), courtSurface(w, "basket", ux, uz, bw, bd); for (const s of [-1, 1]) {
@@ -46,8 +68,9 @@ function installSouthCourts(T, a, map) {
   rect("ceramic", ux - 5.57, 6e-3, seat, 1.2, 0.123, 5.88, 10723474), benches(w, ux - 6.1, seat, 5.74, -1, s < 0 ? cool : brick), grill(w, ux - 6.12, seat, 5.86, 2.23);
  }
  stormScatter(w, ux, uz, bw, bd, 19101), grouped && (w = fresh("Covered volleyball", [x, 60])), shelter(w, { x: 0, z0: -16.12, z1: 20.63, half: 5.32, eave: 5.68, rise: 2.06, scheme: "volley" });
- const north = nz - 60, south = sz - 60; for (const [q, width, depth, side] of [[north, vw, vd, 1], [south, sw, sd, -1]]) {
-  courtSurface(w, "volley", 0, q, width, depth, 0), volleySet(w, 0, q, side); const length = q === north ? 3.88 : 4.88; for (const m of [-1, 1]) {
+ const north = nz - 60, south = sz - 60; for (const [court, side] of [[northCourt, 1], [southCourt, -1]]) {
+  const q = court.z - 60, {width,depth,slabDepth} = court;
+  courtSurface(w, "volley", 0, q, width, depth, 0, slabDepth), volleySet(w, 0, q, side); const length = q === north ? 3.88 : 4.88; for (const m of [-1, 1]) {
    const seat = q + m * (length / 2 + 1.82); benches(w, -5.29, seat, length, -1, m < 0 ? cool : brick), grill(w, -5.3, seat, length + 0.04, 2.43); const gap = q === north && m < 0 ? 1.425 : 0;
    grill(w, 5.27, seat + gap / 2, length - 0.19 - gap, 2.42);
   }

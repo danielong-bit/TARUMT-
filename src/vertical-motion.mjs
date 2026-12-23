@@ -5,14 +5,14 @@ function rect(raw) {
  const { x, z, w, d, yaw = 0 } = raw; if (![x, z, w, d, yaw].every(finite) || w <= 0 || d <= 0) throw Error("Invalid vertical footprint");
  return { ...raw, x, z, w, d, hw: w * 0.5, hd: d * 0.5, yaw, rot: yaw !== 0, c: Math.cos(yaw), s: Math.sin(yaw) };
 }
-function createSupportField({ ground = () => 0, surfaces = [] } = {}) {
+function createSupportField({ ground = () => 0, surfaces = [], pavement = null } = {}) {
  if (typeof ground != "function" || !Array.isArray(surfaces)) throw Error("Bad support field"); const ids = /* @__PURE__ */ new Set(["ground"]), all = surfaces.map((s, order) => {
   if (typeof s.id != "string" || !s.id || ids.has(s.id) || !finite(s.y)) throw Error("Invalid or duplicate floor ID"); const slopeX = s.slopeX ?? 0, slopeZ = s.slopeZ ?? 0;
   if (![slopeX, slopeZ].every(finite) || Math.hypot(slopeX, slopeZ) > 1.1) throw Error("Invalid floor slope"); return ids.add(s.id), rect({ ...s, order, slopeX, slopeZ, priority: s.priority ?? 0 });
  }), grid = all.length ? buildObbGrid(all, 8, EPS) : null; return Object.freeze({
   ids: Object.freeze([...ids]),
   at(x, z) {
-   if (!finite(x) || !finite(z)) return []; const list = [], base = ground(x, z); if (finite(base) && list.push({ id: "ground", y: base, priority: -1 }), !grid) return list;
+   if (!finite(x) || !finite(z)) return []; const list = [], base = ground(x, z); if (finite(base) && list.push(pavement?.at(x,z,base) ?? { id: "ground", y: base, priority: -1 }), !grid) return list;
    const local = queryObbCell(grid, x, z), big = grid.big; if (!local && !big) return list;
    let scan;
    if (local && big) {
@@ -38,19 +38,19 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   const r = rect(b), minY = r.minY ?? -1 / 0, maxY = r.maxY ?? 1 / 0; if (minY >= maxY || Number.isNaN(minY) || Number.isNaN(maxY)) throw Error("Malformed collision vertical range");
   return { ...r, minY, maxY };
  }), grid = solids.length ? buildObbGrid(solids, 8, radius) : null;
- function blocked(list, x, y, z, height) {
+ function blocked(list, x, y, z, height, sight = false) {
   for (let i = 0; i < list.length; i++) {
-   const b = list[i]; if (y >= b.maxY - EPS || y + height <= b.minY + EPS) continue;
+   const b = list[i]; if (y >= (sight && finite(b.raw.sightMaxY) ? b.raw.sightMaxY : b.maxY) - EPS || y + height <= b.minY + EPS) continue;
    const dx = x - b.x, dz = z - b.z, u = b.rot ? b.c * dx - b.s * dz : dx, v = b.rot ? b.s * dx + b.c * dz : dz, xx = Math.abs(u) - b.hw, zz = Math.abs(v) - b.hd, ox = xx > 0 ? xx : 0, oz = zz > 0 ? zz : 0;
    if (ox * ox + oz * oz < R2) return !0;
   }
   return !1;
  }
- function open(x, y, z, height = bodyHeight) {
+ function open(x, y, z, height = bodyHeight, sight = false) {
   if (![x, y, z, height].every(finite) || height <= 0 || x < world.left + radius || x > world.right - radius || z < world.near + radius || z > world.far - radius) return !1; if (!grid) return !0;
-  const bs = queryObbCell(grid, x, z); return !(bs && blocked(bs, x, y, z, height) || grid.big && blocked(grid.big, x, y, z, height));
+  const bs = queryObbCell(grid, x, z); return !(bs && blocked(bs, x, y, z, height, sight) || grid.big && blocked(grid.big, x, y, z, height, sight));
  }
- const set = (p, x, z, s) => { p.x = x, p.z = z, p.y = s.y, p.supportId = s.id; }, heightOf = (p, h) => finite(h) && h > 0 ? h : finite(p.bodyHeight) && p.bodyHeight > 0 ? p.bodyHeight : bodyHeight;
+ const set = (p, x, z, s) => { p.x = x, p.z = z, p.y = s.y, p.supportId = s.id; p.groundSkin = s.groundSkin || 0; }, heightOf = (p, h) => finite(h) && h > 0 ? h : finite(p.bodyHeight) && p.bodyHeight > 0 ? p.bodyHeight : bodyHeight;
  const opts = [];
  function better(a, b, sid, py) {
   if (a.priority !== b.priority) return a.priority > b.priority;
@@ -77,7 +77,7 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   opts.length = 0;
   for (let i = 0; i < list.length; i++) {
    const s2 = list[i];
-   if (s2.y >= lo && s2.y <= hi && (s2.id !== sid || Math.abs(s2.y - py) <= (s2.stair ? 1.1 : maxContinuousSlope) * distance + EPS)) opts.push(s2);
+   if (s2.y >= lo && s2.y <= hi && (s2.id !== sid || (s2.groundSkin || 0)!==(p.groundSkin||0) || Math.abs(s2.y - py) <= (s2.stair ? 1.1 : maxContinuousSlope) * distance + EPS)) opts.push(s2);
   }
   const n = opts.length;
   if (!n) return !1;
@@ -98,6 +98,6 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
    advance(p, p.x + sx, p.z + sz) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz));
   return p;
  }
- return Object.freeze({ field, open, place, move });
+ return Object.freeze({ field, open, openSight: (x,y,z,height) => open(x,y,z,height,true), place, move });
 }
 export { createSupportField, createVerticalMover };

@@ -1,4 +1,5 @@
 import { PI } from "./kit.mjs";
+import { anchor, tile } from "./placement.mjs";
 const black = 0x1d2024, laminates = [0xe8cc30, 0xabbac4, 0xe7ece6, 0xebd13c, 0x9eb0bc, 0xc0d2c5, 0xe6e9e4, 0xedd23b], blue = [0x1544a8, 0x1b4fb8, 0x12388c, 0x2058c4, 0x17409b, 0x0f327a];
 function chair(k, x, z, sign, yaw, color) {
  const { box, piece, lite } = k, a = yaw + (sign < 0 ? PI : 0), c = Math.cos(a), s = Math.sin(a), at = (xx, zz) => [x + xx * c + zz * s, z - xx * s + zz * c], [xb, zb] = at(0, 0.162);
@@ -24,7 +25,7 @@ function table(k, left, right, z, color, n = 2) {
 function run(k, z, spans, color, tabletops) {
  for (const [a, b, n = 1, chairs = 2] of spans) {
   for (let i = 0; i < n; i++) { const left = a + (b - a) * i / n, right = a + (b - a) * (i + 1) / n; table(k, left, right, z, color, chairs), tabletops.push({ left, right, z }); }
-  const x = (a + b) / 2; k.solid(x, z, b - a + 0.015, 1.606), k.contact(x, z, b - a + 0.62, 2.15);
+  const x = (a + b) / 2; k.solid(x, z, b - a + 0.015, 1.606, 0, { sightMaxY: tile + .86, gradeAnchor: anchor }), k.contact(x, z, b - a + 0.62, 2.15);
  }
 }
 function dining(k) {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {prepareStartupView} from '../src/startup-view.mjs';
+import {prepareStartupView,warmCampusIdle} from '../src/startup-view.mjs';
 import {roadWriter} from '../src/campus-packs/campus-road-geometry.mjs';
 
 function fixture(){
@@ -73,4 +73,28 @@ test('startup batches share texture uploads and exclude hidden maps and render t
  await prepareStartupView(T,renderer,scene,camera,true);
  assert.equal(queued.size,80);
  assert.deepEqual(uploads,[map]);
+});
+
+test('pool normal and reflection maps warm once; idle compilation keeps different surface programs',async()=>{
+ const {scene,camera,renderer}=fixture();
+ const image={width:1,height:1},map=new T.Texture(image),normalMap=new T.Texture(image);
+ const envMap=new T.CubeTexture(Array(6).fill(image)),roughnessMap=new T.Texture(image);
+ const geo=new T.PlaneGeometry(1,1);
+ const meshes=[{map},{map,normalMap},{map,roughnessMap},{map,envMap},{map,normalMap}].map(params=>{
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial(params));
+  mesh.position.z=-4;scene.add(mesh);return mesh;
+ });
+ // The sky map is deliberately on a hidden era mesh: the initial visible
+ // camera must skip it, and the idle pass must subsequently queue it once.
+ meshes[3].visible=false;
+ const uploads=[],programs=[];
+ renderer.compileAsync=async()=>{};
+ renderer.initTexture=texture=>uploads.push(texture);
+ renderer.compile=batch=>programs.push(...batch.children);
+ await prepareStartupView(T,renderer,scene,camera,false);
+ assert.deepEqual(uploads,[map,normalMap,roughnessMap]);
+ await warmCampusIdle(T,renderer,scene,camera,false,{priorityRoots:[meshes[3]]});
+ assert.deepEqual(uploads,[map,normalMap,roughnessMap,envMap]);
+ assert.deepEqual(programs,[meshes[3],meshes[0],meshes[1],meshes[2]]);
+ assert.equal(meshes[3].visible,false);
 });

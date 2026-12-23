@@ -1,3 +1,5 @@
+import {drawPin,drawFootprints,pinKind,poolCenter,officialMapLandmarks} from './guide-atlas.mjs';
+import {atlasTools} from './guide-map-panel.mjs';
 const RAD = 180 / Math.PI, ARRIVAL_RADIUS = 3, GUIDE_MINI = { l: -302, r: 127, n: -137, s: 131 }, region = (x) => x >= 133 ? "east" : "west", guidingStops = [
   ["Gate 1", "Gate 1", ""], ["Bayu Walk", "TAR UMT Arena", ""], ["Yum Yum", "Yum Yum \xB7 Block L", "7:30–17:00"],
  ["Library", "Library", "Sunnydae · 8:00–19:00"], ["DTAR", "DTAR \xB7 Block T", ""], ["Red Bricks", "Red Bricks \xB7 Block G", "7:30–17:00"],
@@ -62,12 +64,23 @@ function guideMarker(places, x, z, yaw, area = region(x)) {
  return { halo: !0, d: `${ring} M ${u - 4} ${6 - v} L ${u} ${-v} L ${u + 4} ${6 - v}` };
 }
 function escapePath(points) { return points.map(([x, z], i) => [i ? "L" : "M", ...projectPoint(x, z).map((v) => v.toFixed(1))].join(" ")).join(" "); }
-function mountGuide({ dialog, svg, list, reader, field, stops, paths, onClose, onResume, regionButtons = [], travel, onArrive }) {
+function mountGuide({ dialog, svg, list, reader, field, stops, paths, zones=[], landmarks=[], previews={}, previewBase="", referenceUrl="", onClose, onResume, regionButtons = [], travel, onArrive }) {
  const ns = "http://www.w3.org/2000/svg", groups = [], dom = (tag, cls, text) => {
   const e = document.createElement(tag); return cls && (e.className = cls), text && (e.textContent = text), e;
- }, add = (tag, attrs) => {
-  const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); return svg.append(e), e;
- }, permitted = travel?.nodes.filter((node) => travel.ready(node.key)) ?? [], places = stops.map((s) => ({ ...s, visits: [] })); let next = places.reduce((n, s) => Math.max(n, s.id + 1), 0);
+ }, create = (tag, attrs) => {
+  const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); return e;
+ }, add=(tag,attrs,content)=>{const e=create(tag,attrs);if(content!==undefined)e.textContent=content;svg.append(e);return e;}, permitted = travel?.nodes.filter((node) => travel.ready(node.key)) ?? [], places = stops.map((s) => ({ ...s, visits: [] })); let next = places.reduce((n, s) => Math.max(n, s.id + 1), 0);
+ for(const {name,p} of landmarks){
+  if(!/^(Bus Stops|Bus Stop LRT|Fern House)/.test(name)||!p?.every(Number.isFinite)||places.some(s=>s.label===name))continue;
+  places.push({id:next++,label:name,p,detail:'Game landmark · map only',visits:[]});
+ }
+ for(const s of officialMapLandmarks(landmarks)){
+  if(!places.some(p=>p.label===s.label))places.push({id:next++,...s,visits:[]});
+ }
+ const arenaStop=places.find(s=>s.label==='Bayu Walk');if(arenaStop)arenaStop.mapLabel='TAR UMT Arena';
+ if(zones.some(z=>z.id==='club-pool')&&!places.some(s=>s.label==='Swimming Pool')){
+  places.push({id:next++,label:'Swimming Pool',p:poolCenter(),visits:[],detail:'Club House · open-air pool'});
+ }
  for (const node of permitted) {
   let stop = places.find((s) => s.label === node.site); stop || (stop = { id: next++, label: node.site, detail: node.detail, p: [node.x, node.z], visits: [] }, places.push(stop));
   const guideY = field?.at(node.x, node.z).find((s) => s.id === node.supportId)?.y; stop.visits.push(Number.isFinite(guideY) ? { ...node, guideY } : node);
@@ -86,24 +99,35 @@ function mountGuide({ dialog, svg, list, reader, field, stops, paths, onClose, o
   if (!pose) { notice.hidden = !1, notice.textContent = "That spot is unavailable. You\u2019re still in the same place."; return; }
   jumped = !0, dialog.close("travel"), onArrive?.(pose);
  }
- last.addEventListener("click", () => arrive(null)), head.querySelector("form")?.addEventListener("submit", (e) => {
-  !onResume || !dialog.open || (e.preventDefault(), jumped = !0, dialog.close("resume"), onResume());
- }); for (const [kind, points] of paths) add("path", { d: escapePath(points), class: "guide-path " + kind }); for (const stop of places) {
-  const [x, y] = projectPoint(...stop.p), n = stop.id + 1, dot = add("circle", { cx: x, cy: y, r: 8.1, class: "guide-stop", "aria-hidden": !0 }), t = add("text", { x, y: y + 0.5, "text-anchor": "middle", "dominant-baseline": "central", class: "guide-mark", "aria-hidden": !0 });
-  t.textContent = n;
-  const li = dom("li"), chip = dom("span", "guide-chip", String(n)), label = dom("b", null, stop.label), detail = dom("span", null, stop.visits[0]?.detail ?? stop.detail), text = dom("div", "guide-info"), visitRows = /* @__PURE__ */ new Map();
+ function resume(){if(!dialog.open)return false;jumped=!!onResume;dialog.close('resume');onResume?.();return true;}
+ last.addEventListener("click", () => arrive(null));head.querySelector("form")?.addEventListener("submit", (e) => {if(dialog.open){e.preventDefault();resume();}}); // The SVG cartographic palette shades actual footprint shapes, not new map geometry.
+ const defs=add("defs",{}),gradient=(id,colors)=>{const g=create("linearGradient",{id,x1:"0",y1:"0",x2:"1",y2:"1"});colors.forEach(([offset,color])=>g.append(create("stop",{offset,"stop-color":color})));defs.append(g);};
+ gradient("atlas-roof",[[0,"#b8b8a0"],[.46,"#8e9a82"],[1,"#657b68"]]);
+ gradient("atlas-water-shade",[[0,"#78b6bc"],[1,"#377e8a"]]);
+ gradient("atlas-arena",[[0,"#b29c84"],[1,"#816f61"]]);
+ // Road casing is separate from the centre stroke; intersections remain joined.
+ drawFootprints(add,zones,projectPoint);
+ for(const [kind,points,width,id] of paths) {
+  if(kind==="road")add("path",{d:escapePath(points),class:"atlas-road-casing",...(Number.isFinite(width)?{style:'stroke-width:'+(width+.7)+(id==='p-q-drive'?';stroke-linecap:butt':'')}:{}),"aria-hidden":true});
+  else if(kind==="walk"&&Number.isFinite(width))add("path",{d:escapePath(points),class:"atlas-walk-surface",style:'stroke-width:'+width,"aria-hidden":true});
+ }
+ for(const [kind,points,width,id] of paths) add("path",{d:escapePath(points),class:"guide-path "+kind,...(kind==="road"&&Number.isFinite(width)?{style:'stroke-width:'+width+(id==='p-q-drive'?';stroke-linecap:butt':'')}:{})}); for (const stop of places) {
+  const [x,y]=projectPoint(...stop.p),n=stop.id+1,pinData=drawPin(add,create,stop,x,y),{dot,pin}=pinData,kind=pinKind(stop.label);
+  const li = dom("li"), chip = dom("span", "guide-chip", ({gate:"↦",dining:"♨",study:"▤",pool:"≈",sport:"○",bus:"▣",hall:"△",park:"♧",place:"◇"})[kind]), label = dom("b", null, stop.label), detail = dom("span", null, stop.visits[0]?.detail ?? stop.detail), text = dom("div", "guide-info"), visitRows = /* @__PURE__ */ new Map();
   text.append(label, detail), li.append(chip, text), stop.visits.length === 0 && li.append(dom("span", "guide-readonly", "Map only")); for (let i = 0; i < stop.visits.length; i++) {
    const node = stop.visits[i], btn = dom("button", "guide-go", "Teleport");
    btn.type = "button", btn.setAttribute("aria-label", "Teleport to " + node.label), btn.dataset.guideTravel = node.key, btn.addEventListener("click", () => arrive(node));
-   const highlight = (on) => { dot.classList.toggle("active", on), t.classList.toggle("active", on); };
+   const highlight = (on) => { dot.classList.toggle("active", on), pin.classList.toggle("active", on); };
    btn.addEventListener("focus", () => highlight(!0)), btn.addEventListener("blur", () => highlight(!1)), btn.addEventListener("mouseenter", () => highlight(!0)), btn.addEventListener("mouseleave", () => highlight(btn === document.activeElement));
    let visitText = text;
    if (i > 0) { const extra = dom("div", "guide-info guide-upper"); extra.append(dom("b", null, node.label), dom("span", null, node.detail)), li.append(extra), visitText = extra; }
    visitRows.set(node.key, { text: visitText, button: btn }), li.append(btn);
   }
-  list.append(li), groups.push({ stop, li, dot, t, visitRows });
+  list.append(li), groups.push({ stop, li, ...pinData, kind, visitRows });
  }
- const arrow = add("path", { d: glyph, class: "guide-you", "aria-hidden": !0 }); groups.length && svg.insertBefore(arrow, groups[0].dot);
+ const arrow = add("path", { d: glyph, class: "guide-you", "aria-hidden": !0 }); groups.length && svg.insertBefore(arrow, groups[0].pin);
+ const atlas=atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disclaimer,credits,playerNote,notice,dom,create,frames,groups,arrive,previews,previewBase,referenceUrl,
+  onBrowse:()=>revealArrival(render())});for(const g of groups)atlas.attach(g);
  let lastArrowTf = "", lastArrowDisp = null, lastArrowHalo = null, lastArrowD = "", lastNoteText = "", lastPlayerText = "", lastAria = "";
  function render() {
   const [x, z, yaw, footY, supportId] = reader(), [mx, my] = projectPoint(x, z), area = region(x);
@@ -131,22 +155,22 @@ function mountGuide({ dialog, svg, list, reader, field, stops, paths, onClose, o
  function setRegion(want) {
   shown = want === "east" && hasEast ? "east" : "west", svg.setAttribute("viewBox", frames[shown].join(" ")); for (const btn of regionButtons)
    btn.hidden = !hasEast, btn.setAttribute("aria-pressed", String(btn.dataset.guideRegion === shown));
-  for (const { stop, li, dot, t } of groups) {
+  for (const { stop, li, pin } of groups) {
    const hide = region(stop.p[0]) !== shown, disp = hide ? "none" : "";
    if (li.hidden !== hide) li.hidden = hide;
-   if (dot.style.display !== disp) dot.style.display = t.style.display = disp;
+   if (pin.style.display !== disp) pin.style.display = disp;
   }
-  if (list.scrollTop) list.scrollTop = 0;
+  atlas.setRegion(shown);if (list.scrollTop) list.scrollTop = 0;
   if (dialog.scrollTop) dialog.scrollTop = 0;
   if (body.scrollTop) body.scrollTop = 0;
   return render();
  }
  for (const btn of regionButtons) btn.addEventListener("click", () => { const want = btn.dataset.guideRegion; want !== shown && revealArrival(setRegion(want)); });
  return dialog.addEventListener("close", () => {
-  !jumped && !dialog.open && onClose?.();
+  atlas.closed();!jumped && !dialog.open && onClose?.();
  }), { open() {
   if (dialog.open) return; jumped = !1, notice.hidden = !0, notice.textContent = "", last.hidden = !travel?.hasPrevious(); const nearest = setRegion(region(reader()[0]));
-  dialog.showModal(), dialog.scrollTop = list.scrollTop = body.scrollTop = 0, revealArrival(nearest);
- }, render };
+  dialog.showModal(), atlas.opened(), dialog.scrollTop = list.scrollTop = body.scrollTop = 0, revealArrival(nearest);
+ }, render,resume };
 }
 export { GUIDE_MINI, closeToGuidePin, escapePath, guideLandmarks, guideMarker, guidingStops, mapHeading, mountGuide, nearestGuideStop, projectPoint };

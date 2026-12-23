@@ -4,3 +4,5 @@ release/
 movie/
 takes/
 .DS_Store
+
+node_modules

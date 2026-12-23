@@ -66,8 +66,8 @@ function attachPaint(w, a, { isGate = !1 } = {}) {
  } else w.mat("roof", { map: metalRoof, roughness: 0.69, metalness: 0.22 });
 }
 const deck = 0.086;
-function courtSurface(w, type, x, z, width, depth, apron = 0.08) {
- const { rect, quad } = w; rect("shade", x, 7e-3, z, width + apron, 0.124, depth + apron, 10856088);
+function courtSurface(w, type, x, z, width, depth, apron = 0.08, slabDepth = depth) {
+ const { rect, quad } = w; rect("shade", x, 7e-3, z, width + apron, 0.124, slabDepth + apron, 10856088);
  const index = type === "basket" ? 0 : type === "volley" ? 1 : 2, top = index === 2 ? 0.5 : 1, lo = (index + 2e-3) / 3, hi = (index + 0.998) / 3, yaw = type === "half" ? Math.PI / 2 : 0, corner = (dx, dz) => [x + dx * Math.cos(yaw) + dz * Math.sin(yaw), deck, z - dx * Math.sin(yaw) + dz * Math.cos(yaw)], u = (yaw ? depth : width) / 2, v = (yaw ? width : depth) / 2;
  quad(
   "acrylic", corner(-u, -v), corner(-u, v), corner(u, v), corner(u, -v), w.mats.get("acrylic").map ? 16777215 : type === "half" ? 5527643 : type === "volley" ? 5402246 : 4483954, 1, 1, 1, "scene",

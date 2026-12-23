@@ -1,0 +1,82 @@
+{
+  "official_cells": 247,
+  "eligible_cells": 143,
+  "v16_status": {
+    "no-mapped-feature": 96,
+    "symbol/context only": 8,
+    "sampled-overlap": 114,
+    "partial-or-conflicting": 29
+  },
+  "v17_status": {
+    "no-mapped-feature": 96,
+    "symbol/context only": 8,
+    "sampled-overlap": 113,
+    "partial-or-conflicting": 30
+  },
+  "eligible_samples": 153627,
+  "v16_matched_samples": 127964,
+  "v17_matched_samples": 128157,
+  "status_changes": [
+    {
+      "cell": "B03",
+      "eligibleSamples": "1",
+      "evidenceSamples": "0",
+      "status": "partial-or-conflicting",
+      "old_matches": "1",
+      "old_status": "sampled-overlap"
+    }
+  ],
+  "remaining_cells": [
+    "B03",
+    "D03",
+    "H03",
+    "I03",
+    "O03",
+    "P03",
+    "S03",
+    "E04",
+    "F04",
+    "H04",
+    "I04",
+    "J04",
+    "A05",
+    "G05",
+    "H05",
+    "A06",
+    "D06",
+    "E06",
+    "C07",
+    "E07",
+    "D09",
+    "E09",
+    "G09",
+    "E10",
+    "F10",
+    "F11",
+    "L11",
+    "F12",
+    "G12",
+    "G13"
+  ],
+  "external_partial_cells": [
+    "F11",
+    "L11",
+    "F12",
+    "G12",
+    "G13"
+  ],
+  "mixed_partial_cells": [
+    "S03"
+  ],
+  "sampling_boundary_cells": [
+    "B03"
+  ],
+  "meshes": 2456,
+  "pixel_readback_sha256": {
+    "census-raw.png": "6cf279287f9ef730ae0dfd539ef802f50f9484b188a696da07ad28e95352126b",
+    "census-mask.png": "f55e918a8c4ccb4ed5fb44eeed2ce120c65a41a347ce2665f0952179e427408e",
+    "census-infra.png": "dbd467f20bcd57ed74cd87e6347c6d450125687abda3f2567ea8c0d37c9b5e90",
+    "census-land.png": "fbf7be63a21268653210c95ffd10d41a529f4919a948a25ca658c759d27f77b2"
+  },
+  "source_pdf_sha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a"
+}

@@ -1,0 +1,26 @@
+owner,mesh,triangle,kind,x,z,oldFaceY,newFaceY,newFootY,before,after
+primary campus road group,Campus streets / -2:1:0,693,Gate 2 kerb,-96.09,129.92593,-4.21345,-4.21345,-4.21344557333846,0.14063,0
+primary campus road group,Campus streets / -2:1:0,703,Gate 2 kerb,-96.09,131.87684,-4.2322,-4.2322,-4.23219578404198,0.04383,0
+primary campus road group,Campus streets / -2:1:0,704,Gate 2 kerb,-96.025,131.22807,-4.22252,-4.22252,-4.222520848688519,0.0438,0
+primary campus road group,Campus streets / -2:2:0,301,Gate 2 kerb,-96.4979,134.1966,-4.27081,-4.27081,-4.270808841048586,0.04401,0
+primary campus road group,Campus streets / -2:2:0,302,Gate 2 kerb,-96.42683,134.2194,-4.26839,-4.26839,-4.268393270289766,0.04401,0
+primary campus road group,Campus streets / -2:2:0,317,Gate 2 kerb,-96.62699,134.30442,-4.27628,-4.27628,-4.276277013822072,0.04403,0
+primary campus road group,Campus streets / -2:2:0,318,Gate 2 kerb,-96.53373,134.31237,-4.27305,-4.27305,-4.273051614031915,0.04403,0
+primary campus road group,Campus streets / -2:2:0,334,Gate 2 kerb,-97.25571,134.86738,-4.29504,-4.29504,-4.295040146988109,0.04875,0
+primary campus road group,Campus streets / -2:2:0,365,Gate 2 kerb,-101.62255,138.11012,-4.34758,-4.34758,-4.347584881473078,0.04433,0
+primary campus road group,Campus streets / -2:2:0,366,Gate 2 kerb,-100.96489,137.69115,-4.34717,-4.34717,-4.347170189479321,0.04463,0
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:2:0,202,road marking,-89.35532,129.393,-3.74425,-3.79367,-3.823159538974798,0.07891,0.02949
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:2:0,203,road marking,-89.23755,129.30862,-3.73216,-3.77769,-3.780834125272168,0.04867,0.00314
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:2:0,204,road marking,-89.06823,129.0789,-3.71227,-3.75859,-3.761594310559019,0.04932,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:2:0,205,road marking,-88.9505,128.99456,-3.70033,-3.74687,-3.7498739941386523,0.04955,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:2:0,206,road marking,-88.78115,128.76481,-3.68063,-3.72715,-3.7306310057972647,0.05,0.00348
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:2:0,207,road marking,-88.66345,128.6805,-3.66887,-3.71495,-3.71852851873812,0.04966,0.00358
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,52,road marking,-87.05868,126.88023,-3.50412,-3.54991,-3.5529144126982946,0.0488,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,53,road marking,-86.94116,126.79612,-3.49455,-3.54131,-3.544311960628858,0.04977,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,60,road marking,-86.7716,126.56614,-3.47827,-3.5264,-3.529399552751066,0.05113,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,61,road marking,-86.65411,126.48206,-3.46934,-3.5178,-3.5207994930181825,0.05146,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,86,road marking,-85.21915,125.06765,-3.35711,-3.39841,-3.4006967788127223,0.04359,0.00228
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,87,road marking,-85.04646,124.97063,-3.3455,-3.38653,-3.389008844547009,0.04351,0.00248
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,103,road marking,-84.23767,124.38266,-3.28716,-3.32832,-3.331188425285096,0.04403,0.00287
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,110,road marking,-84.01741,124.19423,-3.27045,-3.3118,-3.3148007650056743,0.04435,0.003
+CITC / Jalan Malinja photographed threshold,Campus streets / -2:1:0,111,road marking,-83.88125,124.13674,-3.2617,-3.3032,-3.3062011531491846,0.0445,0.003

@@ -139,8 +139,22 @@ function levelG(k, bits, spaces) {
    box(u + sg * 0.671, 0.473, v + r * 0.399, 0.051, 0.767, 0.049, "#eee9df"), bits.chair(u + sg * 0.392, v + r * 0.741, r === 1 ? PI : 0, sg === r ? "#eceae3" : "#b8bfc1"), spaces.studySeats++;
   block(u, v, 1.798, 2.075, "reading table"), bits.book(u + 0.327, 0.917, v + 0.152, 0.037), bits.book(u - 0.392, 0.918, v - 0.166, -0.31, "#946549");
  }
- box(-6.986, 0.574, -4.899, 5.884, 0.955, 1.129, "#b1b7b7", 0, "silver"), box(-6.986, 1.142, -4.89, 6.003, 0.119, 1.278, "#294655"), box(-6.986, 0.225, -4.89, 5.928, 0.161, 1.174, "#446275"), box(-6.986, 0.618, -4.332, 5.834, 0.562, 0.029, "#c1c4bf", 0, "silver"), sign("counter", -6.964, 0.639, -4.297, 2.855, 0.404);
- for (const y of [0.336, 0.446, 0.77, 0.933]) box(-6.986, y, -4.309, 5.85, 0.012, 0.021, "#747e7b");
+ // Official library handbook p.21: an ivory stone-faced service desk with
+ // a black stepped diagonal border and stacked gold lettering on its end.
+ // The existing counter's extent/collider and circulation are unchanged.
+ box(-6.986, 0.574, -4.899, 5.884, 0.955, 1.129, "#dedbd0", 0, "plaster");
+ box(-6.986, 1.142, -4.89, 6.003, 0.119, 1.278, "#282828");
+ box(-6.986, 0.225, -4.89, 5.928, 0.161, 1.174, "#292a29");
+ box(-6.986, 0.618, -4.332, 5.834, 0.562, 0.029, "#e3ded4", 0, "plaster");
+ // The band follows the face from the high worktop down at the outer end;
+ // dimensions are a photo fit, not a surveyed millwork specification.
+ pole(-4.1,.966,-4.298,-8.02,.966,-4.298,.10,"#282828","matte","box",.025);
+ pole(-8.02,.966,-4.298,-8.79,.31,-4.298,.10,"#282828","matte","box",.025);
+ pole(-8.79,.31,-4.298,-9.89,.31,-4.298,.10,"#282828","matte","box",.025);
+ // Diffuse warm trim under the black lip, without adding lights or glow.
+ box(-6.06,.876,-4.31,3.78,.028,.025,"#dabf95");
+ sign("counter",-9.31,.795,-4.278,1.05,.21);
+ sign("counterSub",-9.31,.565,-4.278,1.05,.21);
  for (const u of [-9.15, -7.18, -5.17]) box(u, 1.207, -4.446, 0.665, 0.023, 0.319, "#d0ae79", 0, "oak");
  block(-6.486, -4.89, 7.034, 1.284, "service counter"), spaces.desk++, selfCheck(k, bits, -3.469, -4.909); for (const u of [-8.82, -6.784, -4.77]) {
   box(u, 1.578, -4.886, 0.575, 0.354, 0.087, "#343a42"), box(u, 1.35, -4.894, 0.059, 0.296, 0.066, silver, 0, "silver"), box(u, 1.228, -4.88, 0.282, 0.041, 0.205, black), bits.book(u - 0.446, 1.205, -4.756, 0.175), box(u, 1.209, -5.146, 0.366, 0.017, 0.137, graphite);

@@ -1,0 +1,1825 @@
+{
+  "counts": {
+    "Library-car": 7,
+    "Library-motorcycle": 8,
+    "Melati-display": 3,
+    "legacy-coach": 2,
+    "Arena-display": 2,
+    "CITC-bays": 11,
+    "Malinja-residential": 16,
+    "Malinja-start": 9,
+    "Gate2-streetview": 13,
+    "Rimba-cars": 4
+  },
+  "blockCount": 2221,
+  "walkRoutes": 82,
+  "footwayCount": 34,
+  "roadCount": 23,
+  "list": [
+    {
+      "id": "Library-car-1",
+      "x": -27.02,
+      "z": -66.54,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-d-library",
+        "gap": 2.515,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "library-south",
+        "gap": 2.515,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-library",
+        "gap": 17.239,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-car-2",
+      "x": -24.37,
+      "z": -66.54,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.63,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "library-entry",
+        "gap": 3.63,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-library",
+        "gap": 16.26,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-car-3",
+      "x": -21.72,
+      "z": -66.54,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.63,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "library-entry",
+        "gap": 3.63,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-library",
+        "gap": 15.28,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-car-4",
+      "x": -12.17,
+      "z": -66.54,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.63,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "library-entry",
+        "gap": 3.63,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-library",
+        "gap": 12.029,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-1",
+      "x": -7.46,
+      "z": -67.4,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "library-entry",
+        "gap": 3.795,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 8.155,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-2",
+      "x": -6.28,
+      "z": -67.4,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "library-entry",
+        "gap": 3.795,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 6.975,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-car-5",
+      "x": -27.02,
+      "z": -77.62,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-qr-residence",
+        "gap": 2.515,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 1.73,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "staff-parking",
+        "gap": 16.61,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-car-6",
+      "x": -24.37,
+      "z": -77.62,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.63,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 1.73,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "staff-parking",
+        "gap": 18.69,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-car-7",
+      "x": -21.72,
+      "z": -77.62,
+      "w": 1.83,
+      "d": 3.82,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.63,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 1.73,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "staff-parking",
+        "gap": 20.899,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-3",
+      "x": -12.76,
+      "z": -76.76,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 2.845,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 13.455,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-4",
+      "x": -11.58,
+      "z": -76.76,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 2.689,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 12.275,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-5",
+      "x": -10.11,
+      "z": -76.76,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 2.495,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 10.805,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-6",
+      "x": -8.93,
+      "z": -76.76,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 2.339,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 9.625,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-7",
+      "x": -7.46,
+      "z": -76.76,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 2.227,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 8.155,
+        "hits": []
+      }
+    },
+    {
+      "id": "Library-motorcycle-8",
+      "x": -6.28,
+      "z": -76.76,
+      "w": 0.65,
+      "d": 1.77,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 3.795,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "dkwxyz-south",
+        "gap": 2.182,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "library-to-east",
+        "gap": 6.975,
+        "hits": []
+      }
+    },
+    {
+      "id": "Melati-display-1",
+      "x": -276.508,
+      "z": -94.602,
+      "w": 1.76,
+      "d": 4.15,
+      "yaw": 0.747,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-arena-west",
+        "gap": 7.18,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "red-bricks-avenue",
+        "gap": 92.655,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 37.809,
+        "hits": []
+      }
+    },
+    {
+      "id": "Melati-display-2",
+      "x": -280.204,
+      "z": -98.655,
+      "w": 1.76,
+      "d": 4.15,
+      "yaw": -2.395,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-arena-west",
+        "gap": 7.14,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "red-bricks-avenue",
+        "gap": 98.139,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 43.286,
+        "hits": []
+      }
+    },
+    {
+      "id": "Melati-display-3",
+      "x": -298.321,
+      "z": -116.585,
+      "w": 1.76,
+      "d": 4.15,
+      "yaw": 0.751,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-arena-west",
+        "gap": 10.169,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "red-bricks-avenue",
+        "gap": 123.601,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 68.696,
+        "hits": []
+      }
+    },
+    {
+      "id": "legacy-coach-1",
+      "x": -81.66,
+      "z": 91.4,
+      "w": 2.45,
+      "d": 8.65,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 2.235,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 2.235,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 0.715,
+        "hits": []
+      }
+    },
+    {
+      "id": "legacy-coach-2",
+      "x": 43.238,
+      "z": 43.583,
+      "w": 2.45,
+      "d": 8.65,
+      "yaw": 1.547,
+      "hits": [],
+      "routes": {
+        "nearest": "arena-east-promenade",
+        "gap": 10.426,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "east-gate-volley",
+        "gap": 7.026,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "malinja-bend",
+        "gap": 3.725,
+        "hits": []
+      }
+    },
+    {
+      "id": "Arena-display-1",
+      "x": -28.75,
+      "z": 32.132,
+      "w": 1.76,
+      "d": 4.15,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-library-east",
+        "gap": 1.2,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "yum-south",
+        "gap": 10.189,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-library",
+        "gap": 1.19,
+        "hits": []
+      }
+    },
+    {
+      "id": "Arena-display-2",
+      "x": -13.67,
+      "z": 46.5,
+      "w": 1.76,
+      "d": 4.15,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-arena-hall",
+        "gap": 1.012,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "gate1-arena",
+        "gap": 0.999,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-library",
+        "gap": 8.361,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-1",
+      "x": -91.58,
+      "z": 64.84,
+      "w": 1.79,
+      "d": 3.84,
+      "yaw": 1.571,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 11.46,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.46,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "tun-tan-citc",
+        "gap": 4.621,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-2",
+      "x": -91.68,
+      "z": 67.375,
+      "w": 1.94,
+      "d": 4.38,
+      "yaw": 1.546,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 11.266,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.266,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.866,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-3",
+      "x": -91.752,
+      "z": 69.91,
+      "w": 1.88,
+      "d": 4.5,
+      "yaw": -1.571,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-courts-bus",
+        "gap": 11.301,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.301,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.901,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-4",
+      "x": -91.775,
+      "z": 72.445,
+      "w": 1.86,
+      "d": 4.2,
+      "yaw": 1.596,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-courts-bus",
+        "gap": 11.452,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.452,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 6.052,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-5",
+      "x": -91.665,
+      "z": 77.515,
+      "w": 1.79,
+      "d": 3.84,
+      "yaw": 1.546,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-courts-bus",
+        "gap": 11.524,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.524,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 6.124,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-6",
+      "x": -91.564,
+      "z": 80.05,
+      "w": 1.88,
+      "d": 4.5,
+      "yaw": -1.571,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-courts-bus",
+        "gap": 11.113,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.113,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.713,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-7",
+      "x": -91.466,
+      "z": 82.585,
+      "w": 1.79,
+      "d": 3.84,
+      "yaw": 1.596,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 11.325,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.325,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.925,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-8",
+      "x": -91.401,
+      "z": 85.12,
+      "w": 1.94,
+      "d": 4.38,
+      "yaw": 1.572,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 11.01,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.01,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.61,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-9",
+      "x": -91.426,
+      "z": 90.19,
+      "w": 1.94,
+      "d": 4.38,
+      "yaw": -1.572,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 11.035,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 11.035,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.635,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-10",
+      "x": -91.509,
+      "z": 92.725,
+      "w": 1.88,
+      "d": 4.5,
+      "yaw": 1.596,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-link-citc",
+        "gap": 9.311,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 10.823,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.637,
+        "hits": []
+      }
+    },
+    {
+      "id": "CITC-bays-11",
+      "x": -91.613,
+      "z": 95.26,
+      "w": 1.86,
+      "d": 4.2,
+      "yaw": 1.572,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 7.49,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 9.02,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.911,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-1",
+      "x": -88.957,
+      "z": 151.888,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 14.882,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 47.252,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 10.973,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-2",
+      "x": -85.56,
+      "z": 155.706,
+      "w": 1.9,
+      "d": 4.204,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 19.28,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 50.581,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 15.875,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-3",
+      "x": -81.339,
+      "z": 160.329,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 25.353,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 55.337,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 22.304,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-4",
+      "x": -76.381,
+      "z": 155.055,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 23.621,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 50.472,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 21.335,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-5",
+      "x": -71.166,
+      "z": 160.775,
+      "w": 1.9,
+      "d": 4.204,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 31.169,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 56.803,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 28.885,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-6",
+      "x": -74.723,
+      "z": 167.693,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 34.936,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 63.218,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 32.171,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-7",
+      "x": -69.487,
+      "z": 173.354,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 42.48,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 69.657,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 39.846,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-8",
+      "x": -59.615,
+      "z": 173.573,
+      "w": 1.9,
+      "d": 4.204,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 48.409,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 72.231,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 46.125,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-9",
+      "x": -62.576,
+      "z": 181.044,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 52.694,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 78.718,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 50.152,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-10",
+      "x": -53.38,
+      "z": 180.486,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 57.909,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 81.067,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 55.625,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-11",
+      "x": -56.157,
+      "z": 188.116,
+      "w": 1.9,
+      "d": 4.204,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 61.963,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 87.124,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 59.473,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-12",
+      "x": -47.444,
+      "z": 187.024,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 66.739,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 89.375,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 64.455,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-13",
+      "x": -50.518,
+      "z": 194.341,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 70.504,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 95.04,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 68.037,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-14",
+      "x": -41.874,
+      "z": 193.204,
+      "w": 1.9,
+      "d": 4.204,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 74.869,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 97.098,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 72.585,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-15",
+      "x": -35.616,
+      "z": 200.083,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 84.359,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 106.212,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 82.075,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-residential-16",
+      "x": -40.174,
+      "z": 205.791,
+      "w": 1.784,
+      "d": 3.824,
+      "yaw": 0.736,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 85.863,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 109.488,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 83.427,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-1",
+      "x": -133.4,
+      "z": 166.84,
+      "w": 1.63,
+      "d": 5.82,
+      "yaw": -1.21,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 47.505,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 78.062,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 31.647,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-2",
+      "x": -141.76,
+      "z": 169.55,
+      "w": 1.42,
+      "d": 2.79,
+      "yaw": -1.26,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 56.576,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 86.821,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 29.566,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-3",
+      "x": -125.8,
+      "z": 163.75,
+      "w": 1.41,
+      "d": 2.74,
+      "yaw": -1.18,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 41.765,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 72.436,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 32.487,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-4",
+      "x": -145.05,
+      "z": 166.96,
+      "w": 1.18,
+      "d": 2.45,
+      "yaw": 1.862,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 57.447,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 87.339,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 25.913,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-5",
+      "x": -139.32,
+      "z": 164.45,
+      "w": 1.18,
+      "d": 2.45,
+      "yaw": 1.922,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 51.497,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 81.592,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "melati-return",
+        "gap": 26.789,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-6",
+      "x": -127.95,
+      "z": 160.77,
+      "w": 1.18,
+      "d": 2.45,
+      "yaw": 1.932,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 40.933,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 71.479,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 32.777,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-7",
+      "x": -121.87,
+      "z": 158.41,
+      "w": 1.18,
+      "d": 2.45,
+      "yaw": 1.982,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 35.316,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 65.99,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 26.381,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-8",
+      "x": -115.12,
+      "z": 156.15,
+      "w": 1.18,
+      "d": 2.45,
+      "yaw": 2.042,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 29.351,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 60.443,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 19.58,
+        "hits": []
+      }
+    },
+    {
+      "id": "Malinja-start-9",
+      "x": -110.42,
+      "z": 153.56,
+      "w": 1.18,
+      "d": 2.45,
+      "yaw": 2.192,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 24.207,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 55.874,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 14.358,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-1",
+      "x": -84.823,
+      "z": 136.248,
+      "w": 1.887,
+      "d": 4.53,
+      "yaw": -0.74,
+      "hits": [],
+      "routes": {
+        "nearest": "gate-rimba-citc",
+        "gap": 5.896,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 30.942,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 3.415,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-2",
+      "x": -81.139,
+      "z": 132.217,
+      "w": 1.791,
+      "d": 3.854,
+      "yaw": -0.74,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 9.5,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 27.366,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 3.343,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-3",
+      "x": -74.38,
+      "z": 128.41,
+      "w": 1.95,
+      "d": 4.407,
+      "yaw": -0.967,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 15.852,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 25.599,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 4.754,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-4",
+      "x": -80.352,
+      "z": 119.523,
+      "w": 1.887,
+      "d": 4.53,
+      "yaw": 2.175,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 9.848,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 15.167,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 3.974,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-5",
+      "x": -68.88,
+      "z": 126.134,
+      "w": 1.866,
+      "d": 4.223,
+      "yaw": -0.967,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 21.453,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 26.468,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 9.614,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-6",
+      "x": -76.179,
+      "z": 115.125,
+      "w": 1.791,
+      "d": 3.854,
+      "yaw": 2.175,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 13.299,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 13.299,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 5.831,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-7",
+      "x": -64.043,
+      "z": 122.797,
+      "w": 1.791,
+      "d": 3.854,
+      "yaw": -0.967,
+      "hits": [],
+      "routes": {
+        "nearest": "arrival-citc-drive",
+        "gap": 26.462,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 26.661,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 14.956,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-8",
+      "x": -59.207,
+      "z": 119.46,
+      "w": 1.887,
+      "d": 4.53,
+      "yaw": -0.967,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 27.116,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 27.116,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 20.172,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-9",
+      "x": -66.506,
+      "z": 108.451,
+      "w": 1.791,
+      "d": 3.854,
+      "yaw": 2.175,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 14.085,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 14.139,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 14.999,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-10",
+      "x": -54.371,
+      "z": 116.123,
+      "w": 1.791,
+      "d": 3.854,
+      "yaw": -0.967,
+      "hits": [],
+      "routes": {
+        "nearest": "between-blocks",
+        "gap": 27.525,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 28.314,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 26.205,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-11",
+      "x": -61.67,
+      "z": 105.114,
+      "w": 1.887,
+      "d": 4.53,
+      "yaw": 2.175,
+      "hits": [],
+      "routes": {
+        "nearest": "bus-walk",
+        "gap": 15.824,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 15.982,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 19.53,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-12",
+      "x": -49.534,
+      "z": 112.786,
+      "w": 1.95,
+      "d": 4.407,
+      "yaw": -0.967,
+      "hits": [],
+      "routes": {
+        "nearest": "between-blocks",
+        "gap": 25.394,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 30.297,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "gate1-to-gate2",
+        "gap": 31.679,
+        "hits": []
+      }
+    },
+    {
+      "id": "Gate2-streetview-13",
+      "x": -56.834,
+      "z": 101.777,
+      "w": 1.791,
+      "d": 3.854,
+      "yaw": 2.175,
+      "hits": [],
+      "routes": {
+        "nearest": "between-blocks",
+        "gap": 12.973,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "bus-stops",
+        "gap": 19.72,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "bus-loop",
+        "gap": 24.672,
+        "hits": []
+      }
+    },
+    {
+      "id": "Rimba-cars-1",
+      "x": -77.8,
+      "z": 15.05,
+      "w": 1.94,
+      "d": 4.38,
+      "yaw": 1.571,
+      "hits": [],
+      "routes": {
+        "nearest": "c005",
+        "gap": 6.08,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "rimba",
+        "gap": 1.066,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "student-parking",
+        "gap": 4.7,
+        "hits": []
+      }
+    },
+    {
+      "id": "Rimba-cars-2",
+      "x": -81.45,
+      "z": 15,
+      "w": 1.79,
+      "d": 3.84,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "c005",
+        "gap": 5.08,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "rimba",
+        "gap": 2.495,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "student-parking",
+        "gap": 9.645,
+        "hits": []
+      }
+    },
+    {
+      "id": "Rimba-cars-3",
+      "x": -83.95,
+      "z": 15,
+      "w": 1.88,
+      "d": 4.5,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "c-transverse",
+        "gap": 3.51,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "rimba",
+        "gap": 2.198,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "student-parking",
+        "gap": 12.1,
+        "hits": []
+      }
+    },
+    {
+      "id": "Rimba-cars-4",
+      "x": -86.36,
+      "z": 15,
+      "w": 1.79,
+      "d": 3.84,
+      "yaw": 0,
+      "hits": [],
+      "routes": {
+        "nearest": "c-transverse",
+        "gap": 1.145,
+        "hits": []
+      },
+      "footways": {
+        "nearest": "rimba",
+        "gap": 2.56,
+        "hits": []
+      },
+      "roads": {
+        "nearest": "student-parking",
+        "gap": 14.555,
+        "hits": []
+      }
+    }
+  ],
+  "bus": {
+    "sampleCount": 1388,
+    "length": 173.439,
+    "hits": []
+  }
+}

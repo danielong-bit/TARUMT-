@@ -43,8 +43,14 @@ function roadWriter(T, a, { cell = 66 } = {}) {
  const surface = new T.MeshStandardMaterial({ ...common, name: "asphalt", map: detail, bumpMap: micro, bumpScale: 0.026 });
  surface.color.setRGB(1.24, 1.24, 1.24);
  const vertical = new T.MeshStandardMaterial({ ...common, name: "Campus street fixtures", roughness: 0.74, map: metal }), smooth = new T.MeshStandardMaterial({ ...common, name: "Enamel / galvanized finish", roughness: 0.34, metalness: 0.14 }), wet = new T.MeshStandardMaterial({ ...common, name: "Wet aggregate / wet streaks", roughness: 0.23, metalness: 0.04, map: detail, bumpMap: micro, bumpScale: 0.011 });
+ // Isolate the layover coach from unrelated fixtures when switching its shadow receiver.
+ let coachDetail = false;
+ function withCoachDetail(draw) {
+  const previous = coachDetail; coachDetail = true;
+  try { return draw(); } finally { coachDetail = previous; }
+ }
  function group(p, mode) {
-  const ix = Math.floor(p[0] / cell), iz = Math.floor(p[2] / cell), key = ix + ":" + iz + ":" + mode;
+  const ix = Math.floor(p[0] / cell), iz = Math.floor(p[2] / cell), key = (coachDetail ? "BayCoach@" : "") + ix + ":" + iz + ":" + mode;
   return pieces.has(key) || pieces.set(key, { key, mode, p: [], uv: [], rgb: [], idx: [] }), pieces.get(key);
  }
  function tint(value) { return colors.has(value) || colors.set(value, new T.Color(value)), colors.get(value); }
@@ -115,10 +121,10 @@ function roadWriter(T, a, { cell = 66 } = {}) {
    const g = new T.BufferGeometry();
    g.setAttribute("position", new T.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)), g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3)), g.setIndex(idx), g.computeVertexNormals(), g.computeBoundingBox(), g.computeBoundingSphere();
    const obj = new T.Mesh(g, mode === 0 ? surface : mode === 2 ? smooth : mode === 4 ? wet : vertical);
-   obj.name = "Campus streets / " + key, obj.receiveShadow = !0, obj.castShadow = mode !== 0 && mode !== 4, (mode === 3 || mode === 4 ? a.after : a.scene).add(obj), stats.triangles += idx.length / 3, stats.drawables++, stats.vertices += p.length / 3, stats.bytes += g.index.array.byteLength + Object.values(g.attributes).reduce((r, b) => r + b.array.byteLength, 0);
+   obj.name = "Campus streets / " + key, obj.receiveShadow = !key.startsWith("BayCoach@"), obj.castShadow = mode !== 0 && mode !== 4, (mode === 3 || mode === 4 ? a.after : a.scene).add(obj), stats.triangles += idx.length / 3, stats.drawables++, stats.vertices += p.length / 3, stats.bytes += g.index.array.byteLength + Object.values(g.attributes).reduce((r, b) => r + b.array.byteLength, 0);
   }
   return stats;
  }
- return { face, top, rect, line, prism, box, post, finish, lite: a.lite === !0, graded: a.highRelief === !0 };
+ return { face, top, rect, line, prism, box, post, finish, withCoachDetail, lite: a.lite === !0, graded: a.highRelief === !0 };
 }
 export { frame, pt, roadWriter };

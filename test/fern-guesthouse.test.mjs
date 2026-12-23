@@ -60,3 +60,23 @@ const versions = [build(!1), build(!0)]; test("Fernhouse uses the existing two s
  }
  t.diagnostic(checks + " collision-resolved steps, both tiers, standing and crouched.");
 });
+test("Fernhouse photo-facing tower retains paired glazed lights around the solid center pier on both storeys",()=>{
+ const tmp=new T.Matrix4(), at=new T.Vector3(), qt=new T.Quaternion(), scale=new T.Vector3();
+ for(const {scene} of versions){
+  const root=scene.getObjectByName("Fernhouse · Block Z"), solids=root.children.find(c=>c.isInstancedMesh&&c.material.name.endsWith("porcelain / painted steel")), glass=root.children.find(c=>c.material.name.includes("opaque curtained glass"));
+  assert(solids&&glass);
+  function rows(mesh,predicate) {
+   const result=[];
+   for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,tmp);tmp.decompose(at,qt,scale);if(predicate(at,scale))result.push(at.clone());}
+   return result;
+  }
+  const face=5.64/2, center=-11.54/2+3.409/2;
+  const piers=rows(solids,(v,s)=>near(v.x,center)&&v.z>face&&near(s.x,.196)&&s.y>2);
+  assert.equal(piers.length,2);piers.sort((a,b)=>a.y-b.y);assert(near(piers[1].y-piers[0].y,3.06));
+  for(const c of piers){
+   const pair=rows(glass,(v,s)=>near(v.y,c.y)&&v.z>face&&Math.abs(v.x-center)<1.7&&s.x>1);
+   assert.equal(pair.length,2);assert(pair[0].x<c.x&&pair[1].x>c.x);
+   assert(c.z>pair[0].z&&c.z>pair[1].z,"cream pier must read in front of the curtain layer");
+  }
+ }
+});

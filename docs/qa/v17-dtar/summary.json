@@ -1,0 +1,129 @@
+{
+  "baseline": "37693b15853a1a450f54643822d221530613bd48 (V16 site checkout)",
+  "units": "metres",
+  "instrument": "Identical intersection and mover probe; 21 x 21; 5 outside pavement are retained. Terrain rays use actual indexed geometry, not ideal heights. Offline mover uses campus-road-emitted colliders; see actual scene audit for whole-scene collision.",
+  "runs": [
+    {
+      "phase": "before",
+      "tier": "full",
+      "total": 441,
+      "paired": 436,
+      "missingRoad": 5,
+      "missingTerrain": 0,
+      "moverComparisons": 436,
+      "anyTerrainAboveRoad": 228,
+      "terrainAboveRoadBy3cm": 193,
+      "maxTerrainMinusRoad": 0.26649148703128755,
+      "soleTopOver3cm": 195,
+      "maxAbsSoleTop": 0.26648228102842975,
+      "groundStats": {
+        "initial": 83081,
+        "faces": 164592,
+        "added": 7333,
+        "addedFaces": 14660,
+        "rounds": 1,
+        "samples": 513601,
+        "limit": 95000,
+        "tolerance": 0.026,
+        "capped": true
+      }
+    },
+    {
+      "phase": "rebuild",
+      "tier": "full",
+      "total": 441,
+      "paired": 436,
+      "missingRoad": 5,
+      "missingTerrain": 0,
+      "moverComparisons": 436,
+      "anyTerrainAboveRoad": 0,
+      "terrainAboveRoadBy3cm": 0,
+      "maxTerrainMinusRoad": -0.08877292202610176,
+      "soleTopOver3cm": 0,
+      "maxAbsSoleTop": 0.008760884358157472,
+      "groundStats": {
+        "initial": 83081,
+        "faces": 164592,
+        "added": 7333,
+        "addedFaces": 14660,
+        "rounds": 1,
+        "samples": 513601,
+        "limit": 95000,
+        "tolerance": 0.026,
+        "capped": true,
+        "dtarRoadEdge": {
+          "initial": 90414,
+          "faces": 179252,
+          "added": 447,
+          "addedFaces": 894,
+          "rounds": 4,
+          "samples": 3006,
+          "limit": 90926,
+          "tolerance": 0.014,
+          "capped": false
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "tier": "lite",
+      "total": 441,
+      "paired": 436,
+      "missingRoad": 5,
+      "missingTerrain": 0,
+      "moverComparisons": 436,
+      "anyTerrainAboveRoad": 23,
+      "terrainAboveRoadBy3cm": 11,
+      "maxTerrainMinusRoad": 0.06989725281001502,
+      "soleTopOver3cm": 21,
+      "maxAbsSoleTop": 0.11655734384816996,
+      "groundStats": {
+        "initial": 54340,
+        "faces": 107420,
+        "added": 10703,
+        "addedFaces": 21393,
+        "rounds": 2,
+        "samples": 387654,
+        "limit": 65500,
+        "tolerance": 0.034,
+        "capped": true
+      }
+    },
+    {
+      "phase": "rebuild",
+      "tier": "lite",
+      "total": 441,
+      "paired": 436,
+      "missingRoad": 5,
+      "missingTerrain": 0,
+      "moverComparisons": 436,
+      "anyTerrainAboveRoad": 0,
+      "terrainAboveRoadBy3cm": 0,
+      "maxTerrainMinusRoad": -0.08705395751182499,
+      "soleTopOver3cm": 0,
+      "maxAbsSoleTop": 0.010624605782169061,
+      "groundStats": {
+        "initial": 54340,
+        "faces": 107420,
+        "added": 10703,
+        "addedFaces": 21393,
+        "rounds": 2,
+        "samples": 387654,
+        "limit": 65500,
+        "tolerance": 0.034,
+        "capped": true,
+        "dtarRoadEdge": {
+          "initial": 65043,
+          "faces": 128813,
+          "added": 443,
+          "addedFaces": 886,
+          "rounds": 3,
+          "samples": 3222,
+          "limit": 65555,
+          "tolerance": 0.014,
+          "capped": false
+        }
+      }
+    }
+  ]
+}

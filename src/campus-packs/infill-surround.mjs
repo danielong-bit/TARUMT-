@@ -1,5 +1,5 @@
 import { installVtarFrontage } from "./vtar-frontage.mjs";
-import { onNorthApron } from "./north-aprons.mjs";
+import { onNorthApron, onPinnedApron } from "./north-aprons.mjs";
 import { fernGrade } from "./fern-grade.mjs";
 import { installFernExterior } from "./fern-guesthouse.mjs";
 const concrete = "#cfc8bd", white = "#e2e0d9", navy = "#334951", zinc = "#788889", red = "#8d4b36", clay = "#935947", nearRoof = "#724b42", ivory = "#e3d8bf", cream = "#d9cbb0", teak = "#845439", leaf = "#537644", HOUSING = [
@@ -85,7 +85,7 @@ function fern(b, a, T) {
 }
 function addSurround(kit, a, map, zones, T) {
  for (const row of BLOCK_LAYOUT) {
-  const [label, x, z, yaw, w, d, layers, style] = row, wing = onNorthApron(T, a, kit, row), fernSide = style === "fern-front" || style === "fern-return";
+  const [label, x, z, yaw, w, d, layers, style] = row, wing = x === 1099.2 && a.highRelief && T ? onPinnedApron(T,a,kit,["CECE crosswing",...row.slice(1)]) : onNorthApron(T, a, kit, row), fernSide = style === "fern-front" || style === "fern-return";
   if (a.highRelief && label === "BLOCK Q" && (wing.inboardAC = { row: 0, bay: 0, offset: 1 }), a.highRelief && label === "BLOCK R" && (wing.inboardAC = { row: 1, bay: 7, offset: -1 }), fernSide && a.highRelief && T ? installFernExterior(T, a, wing, { width: w, depth: d, tall: style === "fern-front" }) : teachingWing(wing, label, w, d, layers, style, a.lite), label) {
    const rotated = Math.abs(Math.sin(yaw)) > 0.7;
    zone(zones, label.split(" ").at(-1).toLowerCase(), fernSide ? "Block Z  \xB7  Fernhouse exterior" : label, map(x, z), (rotated ? d : w) + 4.1, (rotated ? w : d) + 4.1, fernSide && a.highRelief ? "photo-exterior" : "map-only");
@@ -97,7 +97,7 @@ function addSurround(kit, a, map, zones, T) {
   const [name, x, z, , w, d] = row; lecture(onNorthApron(T, a, kit, row, !0), name, w, d, name.length > 5); const size = name.length > 5 ? 19.2 : 13.75;
   zone(zones, name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"), name, map(x, z), size, size);
  }
- for (const [i, [x, y]] of HOUSING.entries()) hostel(kit.local(x, y, 0, 0, !0), a.lite, i); const c = kit.local(1476.8, 245.1, 0, 0, !0);
+ for (const [i, [x, y]] of HOUSING.entries()) hostel(onPinnedApron(T,a,kit,["Hostel "+(i+1),x,y,0,18.29,7.36]), a.lite, i); const c = kit.local(1476.8, 245.1, 0, 0, !0);
  c.slab(0, 0, 45.7, 11.11, "#ada79c", 0.091), overhead(c, 0, 0, 45.67, 6.18, 3.53, "#839390");
  for (const x of [-21.38, -14.23, -7.16, 0, 7.16, 14.23, 21.38]) for (const z of [-2.6, 2.6]) c.wall(x, 1.716, z, 0.225, 3.38, 0.225, white);
  c.put(0, 3.47, 3.17, 8.4, 0.818, 0.135, navy), c.word("TAR UMT    /    HOSTEL", 0, 3.473, 3.247, 8.29, 0.731, navy, white); const f = kit.local(1054.16, 317.1, 0.771);

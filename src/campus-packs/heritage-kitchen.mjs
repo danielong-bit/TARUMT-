@@ -10,9 +10,16 @@ function wordmark(k) {
     g.beginPath(), g.moveTo(0, -8), g.quadraticCurveTo(-20, -27, 0, -43), g.quadraticCurveTo(20, -27, 0, -8), g.closePath(), g.fillStyle = n % 2 ? "#b9953a" : "#6e9459", g.fill(), g.rotate(PI / 4);
    g.restore();
   }
-  g.textAlign = "center", g.textBaseline = "middle", g.font = "italic bold 81px Georgia, serif", g.lineJoin = "round", g.lineWidth = 4, g.strokeStyle = "#fff7cc", g.strokeText("Heritage Kitchen", w * 0.5, h * 0.52, w - 229), g.fillStyle = "#de6f41", g.fillText("Heritage Kitchen", w * 0.5, h * 0.52, w - 229);
+  g.textAlign = "center", g.textBaseline = "middle", g.font = "italic bold 81px Georgia, serif", g.lineJoin = "round", g.lineWidth = 4, g.strokeStyle = "#ae4f3e", g.strokeText("Heritage Kitchen", w * 0.5+1.5, h * 0.52+2, w - 229), g.fillStyle = "#f1e3c6", g.fillText("Heritage Kitchen", w * 0.5, h * 0.52, w - 229);
  }, 768, 144, { roughness: 0.59, emissive: 985861, emissiveIntensity: 0.72 }), { box, quad } = k;
- box(6.18, 2.68, 0.4, 5.86, 1.03, 0.13, wood), quad( [8.995, 2.224, 0.332], [3.365, 2.224, 0.332], [3.365, 3.136, 0.332], [8.995, 3.136, 0.332], typeof document > "u" ? ink : 16777215, m );
+ // The DSA exterior shows the name hanging under the open shelter,
+ // behind the fence; it is not attached to the yellow dining-room gable.
+ const cx=-4.898, front=.904, y=2.19, halfW=2.04, halfH=.356;
+ box(cx,y,front,halfW*2+.10,halfH*2+.075,.097,wood);
+ for(const side of [-1,1]) box(cx+side*1.65,2.577,front,.035,.273,.036,iron);
+ const face=front-.052;
+ quad([cx+halfW,y-halfH,face],[cx-halfW,y-halfH,face],
+      [cx-halfW,y+halfH,face],[cx+halfW,y+halfH,face],typeof document > "u" ? ink : 16777215,m);
 }
 function building(k, mat, lite, block) {
  const { box, quad, beam } = k;
