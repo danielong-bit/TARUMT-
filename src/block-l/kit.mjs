@@ -97,6 +97,8 @@ function kit(T, a) {
     m = standard({ map: maps.rib, roughness: 0.6, metalness: 0.05 }); break;
    case "contact":
     m = bright({ map: maps.contact, transparent: !0, depthWrite: !1 }); break;
+   case "awning":
+    m = standard({ roughness: 0.16, transparent: true, opacity: 0.55, depthWrite: false }); break;
    case "glass":
     m = standard({ color: 13561845, roughness: 0.12, metalness: 0.08, transparent: !0, opacity: 0.165, depthWrite: !1 }); break;
    case "poster":
@@ -158,7 +160,7 @@ function kit(T, a) {
   a.support?.({ id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, y: tile + y, gradeAnchor: [...anchor], priority: 8, ...opts });
  }
  function mount(layer2, mesh, name, style, cast = !0) {
-  mesh.name = "Block L / " + name, mesh.receiveShadow = !["lamp", "screen", "contact"].includes(style), mesh.castShadow = cast && mesh.receiveShadow && !["glass", "rain", "poster"].includes(style) && (layer2 === "shell" || layer2 === "salon" && !lite), style === "contact" && (mesh.renderOrder = 1), style === "glass" && (mesh.renderOrder = 3), mesh.computeBoundingBox?.(), mesh.computeBoundingSphere?.(), roots[layer2].add(mesh), counts.draws++, counts.triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3 * (mesh.isInstancedMesh ? mesh.count : 1);
+  mesh.name = "Block L / " + name, mesh.receiveShadow = !["lamp", "screen", "contact"].includes(style), mesh.castShadow = cast && mesh.receiveShadow && !["glass", "awning", "rain", "poster"].includes(style) && (layer2 === "shell" || layer2 === "salon" && !lite), style === "contact" && (mesh.renderOrder = 1), style === "glass" && (mesh.renderOrder = 3), mesh.computeBoundingBox?.(), mesh.computeBoundingSphere?.(), roots[layer2].add(mesh), counts.draws++, counts.triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3 * (mesh.isInstancedMesh ? mesh.count : 1);
  }
  function finish(reducedMotion) {
   let fanMesh = null; for (const [key, b] of batches) {

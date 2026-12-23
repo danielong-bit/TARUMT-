@@ -8,7 +8,7 @@ function roofLink(w) {
  // Span the full road width. Keep the two portal frames on the verges,
  // independent of the skew of the pedestrian crossing.
  const {x,z,angle}=bayuRoof, f=(u,v)=>[x+u,z+v-u*Math.tan(angle)];
- const white=0xf4f4ea, steel=0xc8d0cf, left=-5.46, right=4.76;
+ const white=0xeef2f5, steel=0xc8d0cf, left=-5.46, right=4.76;
  const crown=v=>5.91-Math.abs(v)*.105;
  for(let j=-8;j<8;j++){
   const a=j*.37,b=a+.37;
@@ -21,7 +21,8 @@ function roofLink(w) {
   const v=s*2.48;
   w.box(f,.275,s*2.95,5.53,12.55,.08,.14,white);
   for(const u of [left,right]){
-   const foot=w.graded ? -.14 : .06;
+   // West frame stands on the recessed terrace, below the road datum.
+   const foot=w.graded ? (u === left ? -1.02 : -.14) : .06;
    w.post(f,u,v,foot,.19,.19,5.12-foot,white);
    w.box(f,u,v,5.15,.36,.32,.06,steel);
    if(s===1)w.box(f,u,0,5.51,.15,5.7,.12,white);
@@ -33,6 +34,14 @@ function roofLink(w) {
    const strip=[[u,y-.032],[u,y+.032],[b,h+.032],[b,h-.032]].map(([p,q])=>pt(f(p,v),q));
    w.face(strip,white,1); w.face([...strip].reverse(),white,1);
   }
+ }
+ // Turn the covered walk along the east verge and into the Arena opening.
+ const entry = frame([-30.3, 0]);
+ w.box(entry, 0, 2.19, 5.35, 2.22, 6.58, .12, white);
+ w.box(entry, 2.29, 0, 5.35, 2.36, 2.2, .12, white);
+ for (const sign of [-1, 1]) {
+  w.box(entry, sign * 1.04, 2.2, 5.2, .1, 6.6, .18, steel);
+  w.box(entry, 2.28, sign * 1.04, 5.2, 2.46, .1, .18, steel);
  }
  for(let i=-4;i<=4;i++){
   const u=i*1.08;

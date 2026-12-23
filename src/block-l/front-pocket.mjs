@@ -48,15 +48,21 @@ function frontPocket(k) {
   }
   solid(x2, z2, 1.95, 1.78);
  }
- // Photo 1: Curved grey arched entrance canopy nested over the ramp leading to the Store & hall.
- const cx0 = -44.14, cx1 = -40.82, cz0 = 6.02, cz1 = 9.08, cmid = (cz0 + cz1) * 0.5, cspr = 3.6, crise = 0.44, segs = k.lite ? 6 : 8;
+ // WK-27: keep the curved ramp frame and turn its glazing up under the high portal.
+ // Both sill posts sit behind the west asphalt edge at x=-40.925.
+ const cx0 = -44.14, cx1 = -41.3, cz0 = 6.02, cz1 = 9.08, cmid = (cz0 + cz1) * 0.5, cspr = 3.6, crise = 0.44, segs = k.lite ? 6 : 8;
  const archY = (t) => cspr + crise * Math.sin(t * Math.PI), archZ = (t) => cz0 + (cz1 - cz0) * t;
  for (let i = 0; i < segs; i++) {
   const t0 = i / segs, t1 = (i + 1) / segs, z0 = archZ(t0), z1 = archZ(t1), y0 = archY(t0), y1 = archY(t1);
-  panel([[cx0, y0, z0], [cx1, y0, z0], [cx1, y1, z1], [cx0, y1, z1]], 0x9aa3a6, "rib", [cx0 / 1.5, t0 * 2, cx1 / 1.5, t1 * 2]);
-  if (!k.lite) panel([[cx0, y0 - 0.035, z0], [cx0, y1 - 0.035, z1], [cx1, y1 - 0.035, z1], [cx1, y0 - 0.035, z0]], 0x6f787b, "metal");
+  panel([[cx0, y0, z0], [cx1, y0, z0], [cx1, y1, z1], [cx0, y1, z1]], 0x2e7d47, "awning");
+  const head = 5.75;
+  panel([[cx1, y0, z0], [cx1, head, z0], [cx1, head, z1], [cx1, y1, z1]], 0x2e7d47, "awning");
+  bar([cx1, y0, z0], [cx1, head, z0], 0.041, 0xeef2f5, "metal");
+  bar([cx0, y0, z0], [cx1, y0, z0], 0.032, 0x93a4af, "metal");
   for (const xe of [cx0, cx1]) bar([xe, y0 - 0.04, z0], [xe, y1 - 0.04, z1], 0.055, 0xd8dede, "metal");
  }
+ bar([cx1, cspr, cz1], [cx1, 5.75, cz1], 0.041, 0xeef2f5, "metal");
+ bar([cx1, 5.75, cz0], [cx1, 5.75, cz1], 0.085, 0xeef2f5, "metal");
  for (const xe of [cx0, cx1]) {
   bar([xe, cspr - 0.04, cz0], [xe, cspr - 0.04, cz1], 0.06, 0xd8dede, "metal");
   const ties = k.lite ? [0.25, 0.5, 0.75] : [0.2, 0.4, 0.5, 0.6, 0.8];
@@ -68,8 +74,14 @@ function frontPocket(k) {
  }
  for (const zc of [cz0, cz1]) {
   box((cx0 + cx1) * 0.5, cspr - 0.05, zc, cx1 - cx0 + 0.08, 0.1, 0.075, 0x5c6669, "metal");
-  box(-40.82, (drop + cspr) * 0.5, zc, 0.095, cspr - drop, 0.095, 0x6c7578, "metal");
-  bar([-40.82, cspr - 0.55, zc], [-41.32, cspr - 0.05, zc], 0.045, 0x6c7578, "metal");
+  box(cx1, (drop + cspr) * 0.5, zc, 0.095, cspr - drop, 0.095, 0x6c7578, "metal");
+  bar([cx1, cspr - 0.55, zc], [cx1 - 0.5, cspr - 0.05, zc], 0.045, 0x6c7578, "metal");
+ }
+ // Close the buried lower deck against the Estates terrace. The wall stops
+ // at the underside of the upper paving so its walking surface stays open.
+ for (const [north, south] of [[-12.52, flight.north], [flight.south, ramp.north]]) {
+  const mid = (north + south) / 2, length = south - north;
+  box(rim.east, (drop - 0.24) / 2, mid, 0.09, drop + 0.22, length, curb, "coat");
  }
  const segments = 12, insideEdge = -40.8 - 0.15 / 2; for (const z2 of [rim.north, rim.south]) {
   const north = z2 === rim.north, end = z2 + (north ? -0.018 : 0.018); for (let i = 0; i < segments; i++) {

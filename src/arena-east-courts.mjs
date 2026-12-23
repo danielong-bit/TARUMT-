@@ -70,3 +70,48 @@ function installArenaEastCourts(T, a, map) {
  return sign(x, 3.414, z + 11.47, 5.85, 0.539, 0, "FUTSAL / NETBALL", "", { bare: !0, bg: "#284b5b" }), K.end();
 }
 export { installArenaEastCourts };
+
+// The east truss bears on the existing futsal frames. A second column line
+// in the narrow aisle between the two acrylic plates would close the walk.
+export function installPickleballRoof(T, a, map) {
+ const [x, z] = map(841, 662);
+ const [futsalX, futsalZ] = map(882, 664);
+ const { root, box, beam, end } = sportKit(T, a.scene, "Arena east · photovoltaic canopy");
+ const anchor = [46.91, 12.84];
+ root.userData.gradeAnchor = anchor;
+ const steel = 0x5e6a75, frame = 0x93a4af, solar = 0x1e3a5f;
+ const west = x - 6.26, east = futsalX - 6.78;
+ const half = 6.46, rise = .76, valley = 6.23;
+ const angle = Math.atan2(rise, half);
+ const slopeLength = Math.hypot(half, rise);
+
+ for (let i = -2; i <= 2; i++) {
+  const station = futsalZ + i * 5.58;
+  box(west, 3.39, station, .18, 6.72, .18, steel);
+  box(west, .19, station, .32, .32, .32, frame);
+  a.block(west, station, .32, .32, 0, { minY: .03, maxY: 6.75, gradeAnchor: anchor });
+  box(east, 6.11, station, .18, 1.28, .18, steel);
+  for (const side of [-1, 1]) {
+   const column = side < 0 ? west : east;
+   beam([x, valley - .1, station], [column, 6.85, station], .15, steel);
+   beam([column, 5.87, station], [column - side * 1.75, 6.64, station], .11, steel);
+  }
+ }
+
+ // Two tilted panel banks drain into the centre channel. Cross-brace each
+ // half below the modules, keeping all four diagonals above play.
+ box(x, valley - .08, z, .23, .16, 24.6, frame);
+ for (const side of [-1, 1]) {
+  const mid = x + side * half / 2;
+  box(mid, valley + rise / 2, z, slopeLength, .1, 24.4, solar, 0, side * angle);
+  for (let i = 1; i <= 6; i++) {
+   const t = i / 6;
+   box(x + side * half * t, valley + rise * t, z, .047, .14, 24.4, frame, 0, side * angle);
+  }
+  for (let i = -6; i <= 6; i++)
+   box(mid, valley + rise / 2, z + i * 2.03, slopeLength, .14, .042, frame, 0, side * angle);
+  for (const endSign of [-1, 1])
+   beam([x, valley - .13, z], [x + side * half, valley + rise - .13, z + endSign * 12.16], .11, frame);
+ }
+ return end();
+}
