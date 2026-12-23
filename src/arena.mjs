@@ -1,3 +1,4 @@
+import { solarBay } from "./solar-bay.mjs";
 import {buildNow} from "./build-stages.mjs";
 import { makeNightMask, nightSign } from "./campus-night-signs.mjs";
 import { crown, portico } from "./arena-2026.mjs";
@@ -139,7 +140,14 @@ export function* buildArenaStages(THREE, host) {
   const z = j * 4.85; B(27.19, Y + 2.83, z, 0.19, 5.66, 0.19, 3160640), B(24.85, Y + 5.59, z, 8.8, 0.21, 0.16, 2568763, 0, -0.08), B(25.57, Y + 5.03, z, 3.52, 0.14, 0.14, 3686988, 0, -0.45);
  }
  B(24.85, Y + 5.79, 0, 8.97, 0.18, 30.4, 2305076, 0, -0.08);
- for (let i = -2; i <= 2; i++) for (let j = -6; j <= 6; j++) B(24.83 + i * 1.69, Y + 5.93 - 0.135 * i, j * 2.25, 1.62, 0.07, 2.18, 3428195, 0, -0.08);
+ // The sky field stays playable. Split the canopy array at the tall
+ // grandstand wall so no modules are buried inside the upper roof.
+ const standPanel = (z,y,x,d,h,w,tint,pitch = 0) => B(x,y,z,w,h,d,tint,0,-pitch);
+ for (const side of [-1, 1]) {
+  const lower = Y + 5.79 + .09 / Math.cos(.08) + (24.85 - 23.45) * Math.tan(.08);
+  solarBay(standPanel, side * 7.28, lower, 23.45, 13.92, 5.48, .08, api.lite, .08);
+  solarBay(standPanel, 2.05 + side * 6.77, H + 8.65, 28.45, 12.82, 2.95, .1, api.lite);
+ }
  const newKit = { root, H, B, C, material, path, panel, growth, wild, api, brick: podiumClay, quad, apron }; crown(T, newKit), portico(T, newKit);
  yield;
  const sky = buildSkyField(T, api, root, { firedClay, concrete, path }); root.userData.skyField = sky;

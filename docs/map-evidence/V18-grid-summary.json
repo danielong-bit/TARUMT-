@@ -1,0 +1,172 @@
+{
+  "official_cells": 247,
+  "threshold": 0.7,
+  "eligible_cells": 143,
+  "v17_passed": 113,
+  "v18_passed": 116,
+  "eligible_samples": 153627,
+  "v17_matched_samples": 128157,
+  "v18_matched_samples": 128409,
+  "matched_delta": 252,
+  "v17_percent": 83.42088,
+  "v18_percent": 83.58492,
+  "delta_pp": 0.16403,
+  "v17_status": {
+    "no-mapped-feature": 96,
+    "symbol/context only": 8,
+    "sampled-overlap": 113,
+    "partial-or-conflicting": 30
+  },
+  "v18_status": {
+    "no-mapped-feature": 96,
+    "symbol/context only": 8,
+    "sampled-overlap": 116,
+    "partial-or-conflicting": 27
+  },
+  "excluded_external": [
+    "F11",
+    "L11",
+    "F12",
+    "G12",
+    "G13"
+  ],
+  "excluded_boundary": [
+    "B03"
+  ],
+  "mixed_in_scope": [
+    "S03"
+  ],
+  "review_scope": {
+    "eligible_cells": 137,
+    "v17_passed": 113,
+    "v18_passed": 116,
+    "eligible_samples": 152877,
+    "v17_matched_samples": 127972,
+    "v18_matched_samples": 128224,
+    "matched_delta": 252,
+    "v17_percent": 83.70913,
+    "v18_percent": 83.87396,
+    "delta_pp": 0.16484
+  },
+  "v17_remaining_in_scope": [
+    "D03",
+    "H03",
+    "I03",
+    "O03",
+    "P03",
+    "S03",
+    "E04",
+    "F04",
+    "H04",
+    "I04",
+    "J04",
+    "A05",
+    "G05",
+    "H05",
+    "A06",
+    "D06",
+    "E06",
+    "C07",
+    "E07",
+    "D09",
+    "E09",
+    "G09",
+    "E10",
+    "F10"
+  ],
+  "remaining_cells": [
+    "H03",
+    "I03",
+    "O03",
+    "P03",
+    "S03",
+    "E04",
+    "F04",
+    "H04",
+    "I04",
+    "J04",
+    "A05",
+    "G05",
+    "H05",
+    "A06",
+    "C07",
+    "E07",
+    "D09",
+    "E09",
+    "G09",
+    "E10",
+    "F10"
+  ],
+  "remaining_internal": [
+    "H03",
+    "I03",
+    "O03",
+    "P03",
+    "E04",
+    "F04",
+    "H04",
+    "I04",
+    "J04",
+    "A05",
+    "G05",
+    "H05",
+    "A06",
+    "C07",
+    "E07",
+    "D09",
+    "E09",
+    "G09",
+    "E10",
+    "F10"
+  ],
+  "resolved": [
+    "D03",
+    "D06",
+    "E06"
+  ],
+  "newly_partial": [],
+  "changed_samples": {
+    "D03": 41,
+    "D04": 44,
+    "D05": 50,
+    "E05": 26,
+    "H05": 2,
+    "I05": -98,
+    "J05": -27,
+    "B06": 14,
+    "D06": 50,
+    "E06": 98,
+    "F06": 4,
+    "I06": -32,
+    "K06": 1,
+    "E07": 72,
+    "F07": 4,
+    "J07": 3
+  },
+  "dtar": {
+    "lite": {
+      "total": 441,
+      "paired": 436,
+      "moverComparisons": 436,
+      "anyTerrainAboveRoad": 0,
+      "maxAbsSoleTop": 0.010624605782169061
+    },
+    "full": {
+      "total": 441,
+      "paired": 436,
+      "moverComparisons": 436,
+      "anyTerrainAboveRoad": 0,
+      "maxAbsSoleTop": 0.008760884358157472
+    }
+  },
+  "meshes": 2470,
+  "source_pdf_sha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a",
+  "source_mask_sha256": "890ddd0a2102040527a40902a9de8236cff5c8e22e03d320c61d3caad0409364",
+  "pixel_readback_sha256": {
+    "raw": "0b142e62ef7583126c7c4649e423a475270e0bba6460cd43e2a10b524928ee77",
+    "mask": "fce1092458c3ec40ff6a56e452b6ac2e81a259ae06b1f3399599778c11bf0257",
+    "infra": "8a7d30be36217697e1132c7bee6dc92a7598ba1b204f51cf2d0fe8b618f5e0bc",
+    "land": "a130a32e5f2ce0a5c1aa85dda602001e53a44b0cf85fc32e93c286dcb458f3ea"
+  },
+  "method": "Desktop present-day triangle overlap. Global totals retain the full reference. Review excludes six cells in both versions. Occlusion affects projected overlap, not necessarily access or physical completeness."
+}

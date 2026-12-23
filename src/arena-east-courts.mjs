@@ -73,12 +73,12 @@ export { installArenaEastCourts };
 
 // The east truss bears on the existing futsal frames. A second column line
 // in the narrow aisle between the two acrylic plates would close the walk.
-export function installPickleballRoof(T, a, map) {
+export function installPickleballRoof(T, a, map, courts) {
  const [x, z] = map(841, 662);
  const [futsalX, futsalZ] = map(882, 664);
- const { root, box, beam, end } = sportKit(T, a.scene, "Arena east · photovoltaic canopy");
- const anchor = [46.91, 12.84];
- root.userData.gradeAnchor = anchor;
+ // Keep the roof and its shared supports under one rigid court datum.
+ const { box, beam, end } = sportKit(T, courts, "Arena east · photovoltaic canopy");
+ const anchor = courts.userData.gradeAnchor;
  const steel = 0x5e6a75, frame = 0x93a4af, solar = 0x1e3a5f;
  const west = x - 6.26, east = futsalX - 6.78;
  const half = 6.46, rise = .76, valley = 6.23;

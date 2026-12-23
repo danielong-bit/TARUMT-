@@ -1,3 +1,4 @@
+import { solarEave, teachingPanel } from "../solar-bay.mjs";
 import { TEACHING_WING_SITES, WING_ROOF, BRIDGE_SLAB } from './teaching-wing-plan.mjs';
 import { sides } from "./bay-kit.mjs";
 import { aircon, ceilingLamp, stoneTable, notices, grove, vine, fallen } from "./fixtures.mjs";
@@ -24,6 +25,8 @@ function galleries(k, t, w, letter, bim = null) {
  const { plane, box, solid, block } = k, inner = t > 0 ? "N" : "S", outer = t > 0 ? "S" : "N", depth = 9.451; for (const y of [3.469, 6.623, 9.781])
   box(0, y, t * 7.544, 2 * w + 0.36, 0.203, depth, roof, "stone"), box(0, y + 4e-3, t * 2.831, 2 * w + 0.391, 0.246, 0.148, "#e5ded0"), box(0, y - 7e-3, t * 12.268, 2 * w + 0.377, 0.249, 0.129, light);
  box(0, 10.018, t * 7.542, 2 * w + 0.61, 0.38, 9.673, lime, "stone"), box(0, 10.253, t * WING_ROOF.z, 2 * w + WING_ROOF.overhang, 0.104, WING_ROOF.depth, "#babbb4", "metal"), box(0, 10.364, t * 7.559, 2 * w - 0.217, 0.109, 9.118, "#acab9f");
+ // Outer classroom windows only, above the last gallery slab.
+ solarEave(teachingPanel(k), 2*w - .96, WING_ROOF.z + WING_ROOF.depth/2, 10.4185, t, k.lite);
  for (const x of [-(w - 0.524), -9.303, -5.616, -2.357, 2.357, 5.616, 9.303, w - 0.524])
   solid(x, 4.978, t * 3.164, 0.226, 9.691, 0.251, light, "stone"), box(x, 0.337, t * 3.164, 0.279, 0.476, 0.306, "#b9b7ae"), k.contact(x, t * 3.164, 1.302, 1.26, 0.121);
  for (const level of [0, 1]) {

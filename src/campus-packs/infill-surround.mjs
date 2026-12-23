@@ -1,3 +1,5 @@
+import { solarBay, solarEave } from "../solar-bay.mjs";
+import { northWingPlan } from "../north-wing-plan.mjs";
 import { installVtarFrontage } from "./vtar-frontage.mjs";
 import { onNorthApron, onPinnedApron } from "./north-aprons.mjs";
 import { fernGrade } from "./fern-grade.mjs";
@@ -18,9 +20,32 @@ const concrete = "#cfc8bd", white = "#e2e0d9", navy = "#334951", zinc = "#788889
  ["TASKA   /   TADIKA CECE", 1131, 843, Math.PI, 32.4, 6.28, 1, "garden"], ["", 1131, 885, 0, 32.4, 6.28, 1, "garden"], ["", 1099.2, 864.2, Math.PI / 2, 7.68, 10.61, 1, "garden"]
 ], bounds = (p, w, d) => [p[0] - w / 2, p[1] - d / 2, p[0] + w / 2, p[1] + d / 2];
 function zone(zones, id, name, p, w, d, status = "map-only") { zones.push({ id: "surround-" + id, displayName: name, status, bounds: bounds(p, w, d) }); }
+// Block V has two flat roof bars with lower links. Use the same rigid
+// hillside anchor and footprint as the shell, leaving the court open.
+function blockVSolar(kit, lite) {
+ const b = kit.local(990, 524, 0, 0, true);
+ for (const part of northWingPlan("V", 29, 15)) {
+  if (part.kind !== "wing") continue;
+  for (const side of [-1, 1])
+   solarBay(infillSolar(b), side * 6.96, 8.4 + .32,
+    part.z, 12.4, part.d - 1.38, Math.sign(part.z) * .096, lite);
+ }
+}
+
+function infillSolar(b) {
+ return (x,y,z,w,h,d,tint,pitch) => b.put(x,y,z,w,h,d,tint,0,pitch);
+}
+
 function teachingWing(b, text, w, d, layers, style, lite) {
  const finish = style === "clay" ? clay : style === "garden" ? "#dbc293" : "#c0c2b6", h = 3.31 * layers;
  b.slab(0, 0, w + 0.53, d + 0.84, "#aaa49b", 0.077), b.wall(0, h * 0.5, 0, w, h, d, finish), b.put(0, h + 0.12, 0, w + 0.87, 0.28, d + 0.89, concrete), style !== "plain" ? b.roof(0, h + 0.19, 0, w + 0.96, Math.min(d * 0.22, 1.84), d + 0.97, style === "garden" ? "#49726a" : nearRoof) : b.put(0, h + 0.32, 0, w + 0.83, 0.122, d + 0.81, zinc);
+ if (text === "BLOCK W") {
+  // Follow both hip faces, stopping short of the sloping end returns.
+  const rise = Math.min(d * .22, 1.84), pitch = Math.atan2(rise, (d + .97) / 2);
+  const deck = h + .19 + rise - 2 * Math.tan(pitch);
+  for (const side of [-1, 1])
+   solarBay(infillSolar(b), 0, deck, side * 2, w * .68, 2.8, side * pitch, lite, side * pitch);
+ }
  for (const s of [-1, 1]) {
   const face = s * d * 0.5; for (let i = 0; i < layers; i++) {
    const row = 1.77 + i * 3.31, count = Math.max(1, Math.floor(w / 3.05));
@@ -38,7 +63,7 @@ function teachingWing(b, text, w, d, layers, style, lite) {
  text && (b.put(0, 2.93, d / 2 + 0.425, Math.min(w - 1, text.length * 0.39 + 1.35), 0.704, 0.176, navy), b.word(text, 0, 2.932, d / 2 + 0.522, Math.min(w - 1, text.length * 0.39 + 1.27), 0.62, navy, ivory));
 }
 function lecture(b, name, w, d, wide) {
- b.slab(0, 0, w + 0.69, d + 0.64, "#b3ac9e", 0.084), b.wall(0, 2.01, 0, w, 4.02, d, wide ? "#d3cac3" : clay), b.put(0, 3.595, 0, w + 0.2, 0.95, d + 0.2, white), b.put(0, 4.068, 0, w + 0.91, 0.16, d + 0.84, nearRoof), b.roof(0, 4.1, 0, w + 1.02, Math.min(d * 0.187, 1.87), d + 0.96, wide ? "#665f5c" : "#884d3e");
+ b.slab(0, 0, w + 0.69, d + 0.64, "#b3ac9e", 0.084), b.wall(0, 2.01, 0, w, 4.02, d, wide ? "#d3cac3" : clay), b.put(0, 3.595, 0, w + 0.2, 0.95, d + 0.2, white), b.put(0, 4.068, 0, w + 0.91, 0.16, d + 0.84, nearRoof), b.roof(0, 4.1, 0, w + 1.02, Math.min(d * 0.187, 1.87), d + 0.96, /^DK [WXYZ]$/.test(name) ? "#b54836" : "#665f5c");
  for (const s of [-1, 1]) {
   for (let j = 1; j < 5; j++) b.put(s * (w / 2 + 0.12), 2.47, -d / 2 + d * j / 5, 0.265, 2.1, 0.32, ivory);
   b.pane(s * (w / 2 + 0.021), 2, 0, 0.094, 0.85, d - 1.08, "#374348"), b.put(0, 3.76, s * (d / 2 + 0.14), w + 0.27, 0.11, 0.36, zinc);
@@ -84,6 +109,10 @@ function fern(b, a, T) {
  fitted || (b.word("FERNHOUSE  /  WALK", 0, 2.552, 2.432, 3.34, 0.487), b.put(0, 2.55, 2.36, 3.44, 0.548, 0.142, navy));
 }
 function addSurround(kit, a, map, zones, T) {
+ blockVSolar(kit, a.lite);
+ // Block P's stepped cap leaves a flat ledge at each end of the ridge.
+ const p = kit.local(356, 329, 0, 0, true);
+ for (const side of [-1, 1]) solarEave(infillSolar(p), 15, 13.45, 10.125, side, a.lite);
  for (const row of BLOCK_LAYOUT) {
   const [label, x, z, yaw, w, d, layers, style] = row, wing = x === 1099.2 && a.highRelief && T ? onPinnedApron(T,a,kit,["CECE crosswing",...row.slice(1)]) : onNorthApron(T, a, kit, row), fernSide = style === "fern-front" || style === "fern-return";
   if (a.highRelief && label === "BLOCK Q" && (wing.inboardAC = { row: 0, bay: 0, offset: 1 }), a.highRelief && label === "BLOCK R" && (wing.inboardAC = { row: 1, bay: 7, offset: -1 }), fernSide && a.highRelief && T ? installFernExterior(T, a, wing, { width: w, depth: d, tall: style === "fern-front" }) : teachingWing(wing, label, w, d, layers, style, a.lite), label) {

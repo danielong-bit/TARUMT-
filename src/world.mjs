@@ -124,7 +124,10 @@ export function* buildWorldStages(T, a) {
  yield;
  const campusYum = buildYumYum(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
  yield;
- const gate = gateAssembly(T, a, ...map(669, 782), buildGate, buildStreet); buildMelati(T, a), installSouthCourts(T, a, map), installArenaEastCourts(T, a, map), installPickleballRoof(T, a, map), a.scene.userData.campusBusArcade = !0;
+ const gate = gateAssembly(T, a, ...map(669, 782), buildGate, buildStreet); buildMelati(T, a), installSouthCourts(T, a, map);
+ const courts = installArenaEastCourts(T, a, map);
+ installPickleballRoof(T, a, map, courts);
+ a.scene.userData.campusBusArcade = !0;
  {
   const [x, z] = map(806, 734); box(x, 2.55, z, 4.4, 0.16, 1.38, red), box(x, 0.48, z, 3, 0.13, 0.45, concrete), block(x, z, 3, 0.45); for (const side of [-1, 1])
    box(x + side * 1.06, 0.19, z, 0.2, 0.47, 0.34, concrete), box(x + side * 1.93, 1.225, z - 0.48, 0.1, 2.54, 0.11, steel), block(x + side * 1.93, z - 0.48, 0.1, 0.11);

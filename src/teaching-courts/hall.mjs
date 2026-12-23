@@ -1,3 +1,4 @@
+import { solarBay, teachingPanel } from "../solar-bay.mjs";
 import { sides } from "./bay-kit.mjs";
 import { DTAR_LIFT, DTAR_PLANTER, dtarLevels, makeDtarSteps, makeDtarSideApron, dtarPlanterContact, dtarLeafKit } from "./dtar-porch.mjs";
 import { chair, ceilingLamp, grove, vine, fallen } from "./fixtures.mjs";
@@ -151,6 +152,11 @@ function envelope(k, gradePorch = !1) {
  }
  solid(14.59, 4.35, 0, 0.43, 8.66, 25.91, clay, "brick"); for (const z of [-12.62, -6.31, 0, 6.31, 12.62]) box(14.84, 4.3, z, 0.167, 8.55, 0.32, plaster, "stone");
  box(0.23, 8.484, 0, 29.84, 0.397, 26.665, "#e3dccc", "stone"), box(0.23, 8.74, 0, 29.012, 0.143, 25.757, "#b2a998", "metal");
+ // Four paired banks leave a central service aisle on the main metal deck.
+ const panel = teachingPanel(k);
+ for (const side of sides) for (const row of [-2, -1, 1, 2])
+  solarBay(panel, .23 + side * 6.84, 8.74 + .143/2, Math.sign(row) * (Math.abs(row)*5 - 2),
+   11.78, 4.12, Math.sign(row)*.1, k.lite);
  for (const x of [-9.3, 1.88, 10.221]) { box(x, 8.2, 0, 1.017, 0.178, 25.36, "#514849"); for (let i = -9; i <= 9; i++) box(x, 8.08, i * 1.226, 0.074, 0.078, 0.074, "#fff5d4", "glow", "present"); }
  for (const x of [-11.923, -6.416, -0.337, 5.418, 9.266]) for (const z of [-9, -4.5, 0, 4.5, 9])
   ceilingLamp(k, x, 8.127, z, 1.42, 0.516);
