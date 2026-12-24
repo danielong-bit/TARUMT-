@@ -1,34 +1,45 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172420"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%231566bd%27 d=%27M2 4h20v5h-7v13H9V9H2z%27/%3E%3C/svg%3E"><title>Welcome to TAR UMT · Living Campus</title><meta name="description" content="Explore the complete TAR UMT Kuala Lumpur campus in 2026 and 2126, with ambient campus life and real-time weather."><!--campus-loading-css--></head><body>
 <dialog id="loading-view" aria-label="TAR UMT" closedby="none">
- <div class="kl-lockup">
+ <div class="kl-lockup" tabindex="-1" autofocus>
   <!--campus-logo-->
   <strong>Kuala Lumpur Campus</strong>
-  <div class="kl-loading-line" aria-hidden="true">
-   <div class="kl-shuttle">
-    <svg viewBox="0 0 48 24" width="48" height="24" fill="none">
-     <path fill="#c0d8e6" d="M10 2q0-2 2-2h13q2 0 2 2z"/>
-     <path fill="#007eae" d="M2 5q0-3 4-3h32q4 0 5 4l3 8v6H2z"/>
-     <path fill="#f3faff" d="M2 11h32l6 3h6v4H2z"/>
-     <path fill="#e92737" d="M2 12h16l6 4h22v2H22l-6-4H2z"/>
-     <path fill="#143859" d="M4 5h29v6H4zm32 0h4l3 7h-7z"/>
-     <path stroke="#93ccdf" d="M11 5v6m7-6v6m7-6v6"/>
-     <path stroke="#fff2ac" stroke-width="2" d="M43 15h3"/>
-     <g fill="#153652" stroke="#fff"><circle cx="11" cy="20" r="3.5"/><circle cx="37" cy="20" r="3.5"/></g>
-     <path stroke="#bdd2df" stroke-width="2.5" stroke-linecap="round" d="M11 20h.1m26 0h.1"/>
-    </svg>
-   </div>
-  </div>
+  <svg class="kl-loading-line" viewBox="0 0 256 54" aria-hidden="true">
+   <path id="kl-route" d="M12 32C54 37 76 4 112 24S160 42 158 24C156 5 130 6 130 23C130 44 185 41 244 13"
+    fill="none" stroke="#91b7ce" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 6"/>
+   <circle cx="10" cy="32" r="3" fill="#087eaf"/>
+   <circle cx="245" cy="13" r="3" stroke="#e7aa3f" stroke-width="2" fill="#fff"/>
+   <g class="kl-plane">
+    <path d="M-13-10 14 0-13 10-8 1Z" fill="#1699c5"/>
+    <path d="M-8 1 14 0-6 5-9 8Z" fill="#154975"/>
+    <path d="M-13-10 14 0-8 1Z" fill="#65cce5"/>
+   </g>
+  </svg>
   <div id="loading-status" role="status" aria-live="polite">Opening campus…</div>
  </div>
- <!--campus-horizon-->
+ <div class="kl-scene" aria-hidden="true">
+  <!--campus-horizon-->
+  <div class="kl-shuttle"><!--campus-shuttle--></div>
+  <!--campus-kerb-->
+ </div>
  <button hidden id="loading-cancel" type="button" aria-label="取消进入" title="取消进入">×</button>
  <button hidden id="loading-retry" type="button">Reload</button>
+ <button id="kl-pet" type="button" aria-label="和校园猫打招呼" title="和校园猫打招呼"></button>
 </dialog>
 <script>
  // Show immediately, even while the rest of the single-file game is streaming.
  (function(view){
   const retry=document.getElementById('loading-retry');
   retry.onclick=()=>location.reload();
+  // Available while the bundle streams. A ready screen always gives the
+  // click to its normal skip handler, even if the player taps the cat.
+  const cat=view.querySelector('.kl-cat'),heart=view.querySelector('.kl-heart');
+  document.getElementById('kl-pet').onclick=()=>{
+   if(view.onclick||!cat.animate||heart.getAnimations().length)return;
+   cat.animate(['none','translateY(-23px)','none'].map(transform=>({transform})),
+    {duration:510,easing:'ease-in-out'});
+   heart.animate([{opacity:0,transform:'translateY(-16px)'},{opacity:1,offset:.24},
+    {opacity:1,offset:.6},{opacity:0,transform:'translateY(-65px)'}],{duration:980});
+  };
   view.oncancel=event=>event.preventDefault();
   view.showModal();
   function failed(event){

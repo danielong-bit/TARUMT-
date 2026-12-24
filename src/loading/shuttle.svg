@@ -1,0 +1,68 @@
+<svg viewBox="0 0 180 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" overflow="visible">
+ <defs>
+  <linearGradient id="kl-coach" x2="0" y2="1">
+   <stop stop-color="#fff4cd"/><stop offset=".09" stop-color="#eef2f8"/>
+   <stop offset=".73" stop-color="#e3e8f6"/><stop offset="1" stop-color="#929cba"/>
+  </linearGradient>
+  <linearGradient id="kl-windows" x2="0" y2="1">
+   <stop stop-color="#2c395d"/><stop offset=".57" stop-color="#635978"/><stop offset="1" stop-color="#e69d82"/>
+  </linearGradient>
+  <linearGradient id="kl-headlight">
+   <stop stop-color="#fff4ae" stop-opacity=".66"/><stop offset="1" stop-color="#ffda85" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="kl-reflection" x2="0" y2="1">
+   <stop stop-color="#cbc1ee" stop-opacity=".5"/><stop offset="1" stop-color="#7899d2" stop-opacity="0"/>
+  </linearGradient>
+  <g id="kl-rider">
+   <path d="M0 0v-9q1-3 4-2l2 4q7 0 8 7" fill="#2d3051"/>
+   <path d="M6-7v-2q-2-4 1-6c4-3 7 1 7 4l-1 2h-2l1 5" fill="#222942"/>
+  </g>
+  <g id="kl-wheel">
+   <circle r="10" fill="#0e172d"/>
+   <circle r="6" fill="#93a3c4" stroke="#26324b" stroke-width="2"/>
+   <circle r="3.9" stroke="#304466" stroke-width="2" stroke-dasharray="2 2.08" fill="none"/>
+   <circle r="2.3" fill="#e0e5e6"/>
+  </g>
+ </defs>
+ <!-- The origin of each wheel stays fixed on the asphalt as the body settles. -->
+ <ellipse cx="91" cy="76" rx="94" ry="4" fill="#100f33" opacity=".79"/>
+ <path d="M4 81h169l15 23H-3z" fill="url(#kl-reflection)"/>
+ <path d="M8 81H-7m3 3h12m-17 4H1" stroke="#f4806b" stroke-width="2" opacity=".72"/>
+ <path fill="url(#kl-headlight)" d="M174 56l100 4v24l-100-23Z"/>
+ <path fill="url(#kl-headlight)" d="M174 77l78-4 12 9-90 1Z"/>
+ <g class="kl-body">
+  <path d="M32 6l3-5h54l8 5m26 0 3-3h14l4 3" fill="#a1aac4"/>
+  <path d="M35 1h54m37 2h15" stroke="#f8d8a7" stroke-width="2"/>
+  <path d="M2 65V13q0-8 9-8h144q10 0 13 9l9 27 1 23q0 4-4 4h-19q-1-12-13-12t-13 12H46q-1-12-13-12T20 68H7q-5 0-5-3" fill="url(#kl-coach)" stroke="#3a4666"/>
+  <path d="M2 16q0-7 7-7h147q8 0 10 7l9 26H2Z" fill="#192942"/>
+  <rect x="8" y="13" width="95" height="25" rx="3" fill="url(#kl-windows)"/>
+  <path d="M135 13h21q5 0 7 5l6 20h-34Z" fill="url(#kl-windows)"/>
+  <path stroke="#ffe5ae" stroke-width="2.5" d="M10 15h91m36 0h20"/>
+  <use href="#kl-rider" x="13" y="38"/><use href="#kl-rider" x="30" y="38"/>
+  <use href="#kl-rider" x="58" y="38"/><use href="#kl-rider" x="83" y="38"/>
+  <use href="#kl-rider" transform="translate(138 38) scale(1.1)"/>
+  <path stroke="#1a2c46" stroke-width="3" d="M30 12v27m25-27v27m25-27v27m78-27v27"/>
+  <path fill="#f6dce6" opacity=".14" d="M16 13h11L16 38H9zm25 0h6L36 38h-5zm42 0h15L87 38H72zm54 0h16l-11 25h-5Z"/>
+  <path d="M2 42h24c24 0 32 15 64 15h39v10H48C42 43 19 54 2 52Z" fill="#584e99"/>
+  <path d="M2 47h25c22 0 37 19 79 19H59C34 49 11 54 2 54Z" fill="#958ac4"/>
+  <path d="M2 44h23c23 0 33 12 57 12" fill="none" stroke="#fdc463" stroke-width="2"/>
+  <path d="M5 61h13m-13-3h13m34 4h49m34-16h21" stroke="#576583" stroke-width="1.6"/>
+  <rect x="106" y="11" width="26" height="55" rx="1" fill="#15223f"/>
+  <path d="M108 26h22v37h-22Z" fill="#f6bf79"/>
+  <path d="M109 47h20m-20 6h20m-20 6h20" stroke="#603e43" stroke-width="3"/>
+  <path d="M109 15h20m-20 3h13" stroke="#ffcb76" stroke-width="1.6" stroke-dasharray="2 1"/>
+  <g fill="#262d4c" stroke="#151d3a" stroke-width="1.4">
+   <g class="kl-left-door"><path d="M107 23h12v42h-12z"/><path fill="url(#kl-windows)" d="M109 26h8v26h-8z"/></g>
+   <g class="kl-right-door"><path d="M119 23h12v42h-12z"/><path fill="url(#kl-windows)" d="M121 26h8v26h-8z"/></g>
+  </g>
+  <path d="M164 18h11v9" fill="none" stroke="#101b39" stroke-width="2"/>
+  <rect x="173" y="24" width="5" height="8" rx="2" fill="#242943"/>
+  <path d="M157 62h21v4h-21Z" fill="#404c71"/>
+  <path d="M171 56h7v5h-7Z" fill="#fffac8"/>
+  <path d="M168 56h3v5h-3M6 10h4v2H6m149-4h5v2h-5Z" fill="#ffb247"/>
+  <path d="M2 46h4v10H2z" fill="#fc5a4f"/>
+  <path class="kl-brake" d="M2 46h4v10H2z" fill="#ffded0" stroke="#ff685b" stroke-width="2"/>
+ </g>
+ <g transform="translate(33 68)"><use href="#kl-wheel" class="kl-tyre"/></g>
+ <g transform="translate(142 68)"><use href="#kl-wheel" class="kl-tyre"/></g>
+</svg>

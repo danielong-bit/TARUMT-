@@ -1,0 +1,43 @@
+<svg class="kl-kerb" viewBox="-520 0 2640 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <g id="kl-leaves">
+   <path d="M0 0q-30-26-39-55 19 4 34 34-8-24 5-51 17 26 9 52 9-26 35-30Q26-15 0 0"/>
+   <path d="M-5-3q-15-24-63-22Q-49-6 2 0q52-12 54-24Q12-27 4-9Z"/>
+  </g>
+  <g id="kl-shrubs">
+   <path d="M0 0v-21q46-25 72-12 38-10 84 5 19-17 66-14 27-7 41 6 44-3 60 13 33-11 87 3V0Z"/>
+   <use href="#kl-leaves" x="65" y="-9"/><use href="#kl-leaves" transform="translate(195 -4) scale(1.2 .8)"/>
+   <use href="#kl-leaves" transform="translate(294 -8) scale(.9 1.27)"/>
+  </g>
+ </defs>
+ <path d="M-520 386H2120v34H-520Z" fill="#252741"/>
+ <path d="M-520 388H2120" stroke="#967b87" stroke-width="4"/>
+ <path d="M-520 396H2120" stroke="#425069" stroke-width="3"/>
+ <g fill="#101e36">
+  <use href="#kl-shrubs" x="-520" y="420"/><use href="#kl-shrubs" x="-141" y="420"/>
+  <use href="#kl-shrubs" transform="translate(254 420) scale(.87 .39)"/>
+  <use href="#kl-shrubs" transform="translate(1376 420) scale(-.89 .46)"/>
+  <use href="#kl-shrubs" transform="translate(1738 420) scale(-1 1)"/>
+  <use href="#kl-shrubs" x="1710" y="420"/>
+ </g>
+ <!-- The ginger campus cat watches from the near pavement. -->
+ <ellipse cx="772" cy="398" rx="33" ry="3" fill="#13192f"/>
+ <g transform="translate(768 397)">
+  <g class="kl-cat">
+   <g class="kl-tail" fill="none" stroke-linecap="round">
+    <path d="M-1-4Q-23 1-26-10t6-13" stroke="#d67740" stroke-width="6.5"/>
+    <path d="M-26-15q1-6 6-8" stroke="#fff1cc" stroke-width="6.5"/>
+   </g>
+   <path d="M-9 0q-6-13 0-19l4-9 10-1 4 8 3 16q2 5-3 5z" fill="#e78a47" stroke="#6e3c47"/>
+   <path d="M-10-11q3-4 10-1M-8-16h7" fill="none" stroke="#a15039" stroke-width="2.6"/>
+   <path d="M5-22Q3-13 7-2h6" fill="none" stroke="#ffebc4" stroke-width="4" stroke-linecap="round"/>
+   <g class="kl-cat-head">
+    <path d="M-9-28l-1-14 7 6h9l6-6v15q-1 7-11 7t-10-8" fill="#f5a252" stroke="#8d5142"/>
+    <path d="M-10-42l7 6H6l6-6" fill="none" stroke="#ffe6a4" stroke-width="1.7"/>
+    <path d="M-5-35l2 4m2-4 2 4" stroke="#b05939" stroke-width="2"/>
+   </g>
+  </g>
+  <path class="kl-heart" opacity="0" fill="#ff5161" stroke="#fff1d5" stroke-width="1.8"
+   d="M0-46l-10-10c-8-9 3-19 10-10 7-9 18 1 10 10Z"/>
+ </g>
+</svg>

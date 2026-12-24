@@ -17,7 +17,9 @@ export default defineConfig({
    const mark=inline('tar-umt.svg').replace('../assets/gate-tar-umt.webp','data:image/webp;base64,'+logo.toString('base64'));
    return html.replace('<!--campus-loading-css-->',()=>'<style>'+inline('loading.css')+'</style>')
     .replace('<!--campus-logo-->',()=>mark)
-    .replace('<!--campus-horizon-->',()=>inline('skyline.svg'));
+    .replace('<!--campus-horizon-->',()=>inline('skyline.svg'))
+    .replace('<!--campus-shuttle-->',()=>inline('shuttle.svg'))
+    .replace('<!--campus-kerb-->',()=>inline('kerb.svg'));
   }
  }],
  base:'./',assetsInclude:['**/*.glb'],
