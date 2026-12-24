@@ -67,7 +67,7 @@ function addReliefLayer(svg, paths, shade=null, project=(x,z)=>[x,z]) {
  const ns = "http://www.w3.org/2000/svg", g = svg.ownerDocument.createElementNS(ns, "g");
  g.setAttribute("class", "guide-relief"), g.setAttribute("aria-hidden", "true"), g.setAttribute("pointer-events", "none");
  if(shade&&svg.ownerDocument.createElement){
-  const canvas=svg.ownerDocument.createElement("canvas");canvas.width=shade.width;canvas.height=shade.height;const ctx=canvas.getContext("2d");
+  const canvas=svg.ownerDocument.createElement("canvas");canvas.width=shade.width;canvas.height=shade.height;const ctx=canvas.getContext("2d",{willReadFrequently:true});
   if(ctx){const pixels=ctx.createImageData(shade.width,shade.height);pixels.data.set(shade.rgba);ctx.putImageData(pixels,0,0);
    const image=svg.ownerDocument.createElementNS(ns,"image"),[x,z]=project(shade.bounds[0],shade.bounds[1]),[r,s]=project(shade.bounds[2],shade.bounds[3]);
    for(const [k,v] of Object.entries({x,y:z,width:r-x,height:s-z,href:canvas.toDataURL("image/png"),class:"guide-relief-shade",opacity:".96",preserveAspectRatio:"none"}))image.setAttribute(k,String(v));g.append(image);}

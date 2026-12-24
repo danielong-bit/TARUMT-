@@ -265,6 +265,22 @@ function init(){
    if(remaining()>seconds*2+6000){await step('returnToOverview',()=>key('b'),mapReady);await overviewMotion();await additionalSmoke();}
    return;
   }
+  if(process.env.PROFILE_GUIDE_REVIEW==='1'){
+   await step('openGuideRelief',()=>key('g'),()=>window.__perfProbe.getState().guide);
+   await page.waitForFunction(()=>document.querySelector('#guide-svg .guide-relief-shade')?.getAttribute('href')?.startsWith('data:image/png'),null,{timeout:remaining()});
+   // Outside the timed transition: decode the actual generated image and
+   // record its bytes without introducing GPU readback into loading.
+   const guide=await page.evaluate(async()=>{
+    const node=document.querySelector('#guide-svg .guide-relief-shade'),href=node.getAttribute('href');
+    const image=new Image();image.src=href;await image.decode();
+    return {href,width:image.naturalWidth,height:image.naturalHeight,
+     paths:document.querySelectorAll('#guide-svg .guide-relief path').length};
+   });
+   report.guideRelief={width:guide.width,height:guide.height,paths:guide.paths,
+    pngSha256:crypto.createHash('sha256').update(Buffer.from(guide.href.split(',')[1],'base64')).digest('hex')};
+   await snap('guide-relief');save();
+   await step('resumeFromGuideRelief',()=>key('g'),walkReady,500);
+  }
   if(process.env.PROFILE_READINESS_REVIEW==='1'){
    await step('walkWASD',async()=>{await page.keyboard.down('w');await pause(1600);await page.keyboard.up('w');},walkReady,500);
    await step('returnToOverview',()=>key('b'),()=>{const s=window.__perfProbe.getState();return s.overview&&!s.loading&&!s.wait&&!s.curtain;});

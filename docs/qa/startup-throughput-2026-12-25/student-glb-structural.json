@@ -1,0 +1,74 @@
+{
+  "source": {
+    "bytes": 9500764,
+    "sha256": "9a1de9c36a7022215c5b466fa17d84ed9f8ffe28b2f097377c24fec8e2b92fba",
+    "binBytes": 9249692
+  },
+  "candidate": {
+    "bytes": 7275156,
+    "sha256": "75f0f6d4ad2da341de8170d23042d9b889c70f22a2ae710e44bb41762f504fde",
+    "binBytes": 7024752
+  },
+  "bytesSaved": 2225608,
+  "ratioSaved": 0.23425568722683776,
+  "rawDuplicatePngBytes": 2224932,
+  "counts": {
+    "accessors": 814,
+    "bufferViewsBefore": 837,
+    "bufferViewsAfter": 832,
+    "images": 23,
+    "uniquePngPayloads": 18,
+    "textures": 23,
+    "uniqueTextureCacheKeys": 23,
+    "samplersBefore": 1,
+    "samplersAfter": 2,
+    "nodes": 269,
+    "meshes": 10,
+    "skins": 1,
+    "animations": 1,
+    "materials": 10,
+    "animationChannels": 774
+  },
+  "duplicates": [
+    {
+      "canonicalImage": 8,
+      "duplicateImage": 11,
+      "oldView": 48,
+      "canonicalView": 39,
+      "sha256": "1dc626a253613e5638ff4aa8444a14eb61974ad78c0ccb9507a90e73586583d6",
+      "bytes": 84531
+    },
+    {
+      "canonicalImage": 9,
+      "duplicateImage": 12,
+      "oldView": 49,
+      "canonicalView": 40,
+      "sha256": "481a65f10f0ba5319b0db166052cf55b633bc536e8d7ac48b0baf132420ef344",
+      "bytes": 248408
+    },
+    {
+      "canonicalImage": 10,
+      "duplicateImage": 13,
+      "oldView": 50,
+      "canonicalView": 41,
+      "sha256": "ccf1f0a32f28d33dab5bd6817e6c3e47db52dbc1c6f821ee859f2a471444f6b4",
+      "bytes": 1120618
+    },
+    {
+      "canonicalImage": 19,
+      "duplicateImage": 21,
+      "oldView": 82,
+      "canonicalView": 74,
+      "sha256": "8d7076bff5c1a106f9e0b257cd4099a92affb108a2669897be0ec5d6ac1c9e28",
+      "bytes": 184637
+    },
+    {
+      "canonicalImage": 20,
+      "duplicateImage": 22,
+      "oldView": 83,
+      "canonicalView": 75,
+      "sha256": "961805a13e067bbe715bf0c0ee74f5920f9b4a06db1d4cb42778b74329167b4b",
+      "bytes": 586738
+    }
+  ]
+}

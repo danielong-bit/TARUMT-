@@ -1,0 +1,646 @@
+{
+  "pass": true,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "width": 768,
+  "height": 768,
+  "notes": [
+    "Actual prepareStudentModel and authored Walk retarget; reference pose is Walk t=0 because source contains no standalone idle clip.",
+    "Both input assets rendered in one locked camera/lighting and exact clip times. Raw readPixels compared before PNG encoding.",
+    "Load durations are descriptive local HTTP+decoder timings only; order/cache/CPU noise prevent a performance claim. No campus scene/FPS proof."
+  ],
+  "loadMs": {
+    "original": 1327,
+    "compact": 837.6999999880791
+  },
+  "comparisons": [
+    {
+      "id": "front-reference",
+      "time": 0,
+      "close": true,
+      "camera": {
+        "position": [
+          0,
+          1.2098859750793578,
+          1.6727282608479714
+        ],
+        "quaternion": [
+          -0.012133242270647332,
+          0,
+          0,
+          0.9999263895067486
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          1.1692857745733392,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "3d27067d1b27591a7838c7b870182866d2a062c4dd6f152c9ee75c8ddf9f1d34",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "3d27067d1b27591a7838c7b870182866d2a062c4dd6f152c9ee75c8ddf9f1d34",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "front-walk-quarter",
+      "time": 0.25833332538604736,
+      "close": false,
+      "camera": {
+        "position": [
+          0,
+          0.9419246517396345,
+          3.16681563946946
+        ],
+        "quaternion": [
+          -0.017940051716492312,
+          0,
+          0,
+          0.9998390643220586
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "f73438df50803a7109788032caf61afbb03e2bc0c1b01122882a3beb31be4165",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "f73438df50803a7109788032caf61afbb03e2bc0c1b01122882a3beb31be4165",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "front-walk-half",
+      "time": 0.5166666507720947,
+      "close": false,
+      "camera": {
+        "position": [
+          0,
+          0.9419246517396345,
+          3.16681563946946
+        ],
+        "quaternion": [
+          -0.017940051716492312,
+          0,
+          0,
+          0.9998390643220586
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "e7166505572527c7d988b397fd829e86752d561859b9f9c00eadae54bc337418",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "e7166505572527c7d988b397fd829e86752d561859b9f9c00eadae54bc337418",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "front-walk-three-quarter",
+      "time": 0.7749999761581421,
+      "close": false,
+      "camera": {
+        "position": [
+          0,
+          0.9419246517396345,
+          3.16681563946946
+        ],
+        "quaternion": [
+          -0.017940051716492312,
+          0,
+          0,
+          0.9998390643220586
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "955795700f2372fd18b169e4193ad903e87c1ebdea34406937895aa22fcae352",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "955795700f2372fd18b169e4193ad903e87c1ebdea34406937895aa22fcae352",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "right-reference",
+      "time": 0,
+      "close": true,
+      "camera": {
+        "position": [
+          1.6727282608479714,
+          1.2098859750793578,
+          1.0242506552453936e-16
+        ],
+        "quaternion": [
+          -0.00857949788735399,
+          0.7070547307076027,
+          0.00857949788735399,
+          0.707054730707603
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          1.1692857745733392,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "7e486af9dc813d8f00f507b2e661a33de8e89b04800f06f9b44ee5dccd254305",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "7e486af9dc813d8f00f507b2e661a33de8e89b04800f06f9b44ee5dccd254305",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "right-walk-quarter",
+      "time": 0.25833332538604736,
+      "close": false,
+      "camera": {
+        "position": [
+          3.16681563946946,
+          0.9419246517396345,
+          1.9391153181830264e-16
+        ],
+        "quaternion": [
+          -0.012685532223569076,
+          0.7069929824773402,
+          0.012685532223569072,
+          0.7069929824773403
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "a6abe68a686812a0b6455029990b765ebc9b581582b9f36b2c8077bd8015baa6",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "a6abe68a686812a0b6455029990b765ebc9b581582b9f36b2c8077bd8015baa6",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "right-walk-half",
+      "time": 0.5166666507720947,
+      "close": false,
+      "camera": {
+        "position": [
+          3.16681563946946,
+          0.9419246517396345,
+          1.9391153181830264e-16
+        ],
+        "quaternion": [
+          -0.012685532223569076,
+          0.7069929824773402,
+          0.012685532223569072,
+          0.7069929824773403
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "90431b2e45fb4cbd15e5218a77e0490dddc72261fa7e47e1f1bd49d24b72941a",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "90431b2e45fb4cbd15e5218a77e0490dddc72261fa7e47e1f1bd49d24b72941a",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "right-walk-three-quarter",
+      "time": 0.7749999761581421,
+      "close": false,
+      "camera": {
+        "position": [
+          3.16681563946946,
+          0.9419246517396345,
+          1.9391153181830264e-16
+        ],
+        "quaternion": [
+          -0.012685532223569076,
+          0.7069929824773402,
+          0.012685532223569072,
+          0.7069929824773403
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "15b6cc9dad2f4ab75a2a23eb82171db7a589c8f04521c3dd8a51da9470c9a7e6",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "15b6cc9dad2f4ab75a2a23eb82171db7a589c8f04521c3dd8a51da9470c9a7e6",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "back-reference",
+      "time": 0,
+      "close": true,
+      "camera": {
+        "position": [
+          2.0485013104907872e-16,
+          1.2098859750793578,
+          -1.6727282608479714
+        ],
+        "quaternion": [
+          -7.42946815501381e-19,
+          0.9999263895067485,
+          0.012133242270647333,
+          6.122783261462045e-17
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          1.1692857745733392,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "9b8d741dd1df4af0f010b04381e7ca691d0bae054b6e2bf56254fac44b7052f0",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "9b8d741dd1df4af0f010b04381e7ca691d0bae054b6e2bf56254fac44b7052f0",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "back-walk-quarter",
+      "time": 0.25833332538604736,
+      "close": false,
+      "camera": {
+        "position": [
+          3.878230636366053e-16,
+          0.9419246517396345,
+          -3.16681563946946
+        ],
+        "quaternion": [
+          -1.0985113455570143e-18,
+          0.9998390643220586,
+          0.017940051716492312,
+          6.122248548922466e-17
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "7265a0ddc6c042d747b6f09658f0af795e130e9ed9dd4d3d09b47fa1387a74b4",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "7265a0ddc6c042d747b6f09658f0af795e130e9ed9dd4d3d09b47fa1387a74b4",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "back-walk-half",
+      "time": 0.5166666507720947,
+      "close": false,
+      "camera": {
+        "position": [
+          3.878230636366053e-16,
+          0.9419246517396345,
+          -3.16681563946946
+        ],
+        "quaternion": [
+          -1.0985113455570143e-18,
+          0.9998390643220586,
+          0.017940051716492312,
+          6.122248548922466e-17
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "719f626ff3fd8109e47da95995334f4b1b2e02f25e9723d88266e909e1b3d3f7",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "719f626ff3fd8109e47da95995334f4b1b2e02f25e9723d88266e909e1b3d3f7",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "back-walk-three-quarter",
+      "time": 0.7749999761581421,
+      "close": false,
+      "camera": {
+        "position": [
+          3.878230636366053e-16,
+          0.9419246517396345,
+          -3.16681563946946
+        ],
+        "quaternion": [
+          -1.0985113455570143e-18,
+          0.9998390643220586,
+          0.017940051716492312,
+          6.122248548922466e-17
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "4f30c5f91eb4399eabd3248803423d82e43efaa67be81c033bb2b46e35cececf",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "4f30c5f91eb4399eabd3248803423d82e43efaa67be81c033bb2b46e35cececf",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "left-reference",
+      "time": 0,
+      "close": true,
+      "camera": {
+        "position": [
+          -1.6727282608479714,
+          1.2098859750793578,
+          1.0242506552453936e-16
+        ],
+        "quaternion": [
+          -0.00857949788735399,
+          -0.7070547307076027,
+          -0.00857949788735399,
+          0.707054730707603
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          1.1692857745733392,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "0341c1b160dc76a45a9c8b574cab80796f7f44fc2b0c5fbc77bdb69af78af4c5",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "0341c1b160dc76a45a9c8b574cab80796f7f44fc2b0c5fbc77bdb69af78af4c5",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "left-walk-quarter",
+      "time": 0.25833332538604736,
+      "close": false,
+      "camera": {
+        "position": [
+          -3.16681563946946,
+          0.9419246517396345,
+          1.9391153181830264e-16
+        ],
+        "quaternion": [
+          -0.012685532223569076,
+          -0.7069929824773402,
+          -0.012685532223569072,
+          0.7069929824773403
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "e6b39ded74d185ec159209bb91e93d7cde61e74763baf62bb7ddb4397c2ba120",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "e6b39ded74d185ec159209bb91e93d7cde61e74763baf62bb7ddb4397c2ba120",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "left-walk-half",
+      "time": 0.5166666507720947,
+      "close": false,
+      "camera": {
+        "position": [
+          -3.16681563946946,
+          0.9419246517396345,
+          1.9391153181830264e-16
+        ],
+        "quaternion": [
+          -0.012685532223569076,
+          -0.7069929824773402,
+          -0.012685532223569072,
+          0.7069929824773403
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "ca8be5dc97736aa1604ad0a06852a705bcd4c43e397cb21669276733ec023256",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "ca8be5dc97736aa1604ad0a06852a705bcd4c43e397cb21669276733ec023256",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    },
+    {
+      "id": "left-walk-three-quarter",
+      "time": 0.7749999761581421,
+      "close": false,
+      "camera": {
+        "position": [
+          -3.16681563946946,
+          0.9419246517396345,
+          1.9391153181830264e-16
+        ],
+        "quaternion": [
+          -0.012685532223569076,
+          -0.7069929824773402,
+          -0.012685532223569072,
+          0.7069929824773403
+        ],
+        "fov": 35,
+        "target": [
+          0,
+          0.828244090322782,
+          0
+        ]
+      },
+      "cameraIdentical": true,
+      "original": {
+        "sha256": "f81fd3d6bba9c45774205d9624b1c3eefeb12639e218dbd771173e43ad1c8f4e",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "compact": {
+        "sha256": "f81fd3d6bba9c45774205d9624b1c3eefeb12639e218dbd771173e43ad1c8f4e",
+        "draws": 14,
+        "triangles": 37388
+      },
+      "changedPixels": 0,
+      "changedChannels": 0,
+      "maxDelta": 0,
+      "meanAbsoluteDelta": 0
+    }
+  ],
+  "errors": [],
+  "metadataSummary": {
+    "originalAndCompactEqual": true,
+    "detail": "Full raw metadata and rendered PNGs retained in proof package."
+  }
+}

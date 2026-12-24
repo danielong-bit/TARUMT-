@@ -1,0 +1,864 @@
+{
+  "sha256": "a9ee4d391aa6f63c8388b6d1ca155589e8938e8caad9aa804aeeca21b5b2c17c",
+  "done": {
+    "startupFinished": true,
+    "firstOverviewFrame": true,
+    "loadingClosed": true,
+    "loadError": false
+  },
+  "errors": [],
+  "paints": [
+    {
+      "name": "first-paint",
+      "start": 2072,
+      "duration": 0
+    },
+    {
+      "name": "first-contentful-paint",
+      "start": 2072,
+      "duration": 0
+    }
+  ],
+  "worstGap": 12116.200000000004,
+  "timing": [
+    {
+      "name": "campus-startup:main-module-enter",
+      "entryType": "mark",
+      "start": 8611.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:initial-loading-paint-proxy",
+      "entryType": "mark",
+      "start": 8685.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:renderer-setup#1:begin",
+      "entryType": "mark",
+      "start": 8689.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:renderer-setup#1:end",
+      "entryType": "mark",
+      "start": 13234.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-boot#2:begin",
+      "entryType": "mark",
+      "start": 13235.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-terrain-worker-await#3:begin",
+      "entryType": "mark",
+      "start": 13765.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-landscape-worker-ready",
+      "entryType": "mark",
+      "start": 26470.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-terrain-worker-await#3:end",
+      "entryType": "mark",
+      "start": 26470.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-model#4:begin",
+      "entryType": "mark",
+      "start": 26473.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-prepared-terrain",
+      "entryType": "mark",
+      "start": 26598.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-boundary",
+      "entryType": "mark",
+      "start": 27381.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-buildings",
+      "entryType": "mark",
+      "start": 27871.39999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-amenities",
+      "entryType": "mark",
+      "start": 39494,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-entrances",
+      "entryType": "mark",
+      "start": 39637.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-arena",
+      "entryType": "mark",
+      "start": 39743.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-geometry",
+      "entryType": "mark",
+      "start": 39760,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-exterior",
+      "entryType": "mark",
+      "start": 39788.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-batch-blocks",
+      "entryType": "mark",
+      "start": 39947.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-batch-plants",
+      "entryType": "mark",
+      "start": 39968.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-avenues",
+      "entryType": "mark",
+      "start": 39988.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-actors",
+      "entryType": "mark",
+      "start": 40273.39999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-model#4:end",
+      "entryType": "mark",
+      "start": 40483.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-shader-warm#5:begin",
+      "entryType": "mark",
+      "start": 40683.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-visible-compile#6:begin",
+      "entryType": "mark",
+      "start": 40786,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-visible-compile#6:end",
+      "entryType": "mark",
+      "start": 41776,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-settle-programs#7:begin",
+      "entryType": "mark",
+      "start": 41776,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-submit#8:begin",
+      "entryType": "mark",
+      "start": 41778.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-submit#8:end",
+      "entryType": "mark",
+      "start": 41779,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-flush-and-poll#9:begin",
+      "entryType": "mark",
+      "start": 41779.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-flush-and-poll#9:end",
+      "entryType": "mark",
+      "start": 48438.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-settle-programs#7:end",
+      "entryType": "mark",
+      "start": 48802.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-upload-textures#10:begin",
+      "entryType": "mark",
+      "start": 48802.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-upload-textures#10:end",
+      "entryType": "mark",
+      "start": 49524.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-submit#11:begin",
+      "entryType": "mark",
+      "start": 49525,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-submit#11:end",
+      "entryType": "mark",
+      "start": 49525,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-flush-and-poll#12:begin",
+      "entryType": "mark",
+      "start": 49525.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:gpu-fence-flush-and-poll#12:end",
+      "entryType": "mark",
+      "start": 52009.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-shader-warm#5:end",
+      "entryType": "mark",
+      "start": 52009.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-boot#2:end",
+      "entryType": "mark",
+      "start": 52010,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:film-prepare#13:begin",
+      "entryType": "mark",
+      "start": 52166.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:film-prepare#13:end",
+      "entryType": "mark",
+      "start": 52169.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:await-assets-ready#14:begin",
+      "entryType": "mark",
+      "start": 52176.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:await-assets-ready#14:end",
+      "entryType": "mark",
+      "start": 52772.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world#15:begin",
+      "entryType": "mark",
+      "start": 52791.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world#15:end",
+      "entryType": "mark",
+      "start": 60192.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-arena#16:begin",
+      "entryType": "mark",
+      "start": 60302.39999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-arena#16:end",
+      "entryType": "mark",
+      "start": 64640.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-campus-packs#17:begin",
+      "entryType": "mark",
+      "start": 65879.39999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-campus-packs#17:end",
+      "entryType": "mark",
+      "start": 74536.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-west-grade#18:begin",
+      "entryType": "mark",
+      "start": 74536.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-west-grade#18:end",
+      "entryType": "mark",
+      "start": 74874.39999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-ecology#19:begin",
+      "entryType": "mark",
+      "start": 74894.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-ecology#19:end",
+      "entryType": "mark",
+      "start": 75109.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-ground-worker-await#20:begin",
+      "entryType": "mark",
+      "start": 75145.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-ground-worker-await#20:end",
+      "entryType": "mark",
+      "start": 75147.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-grade-scene#21:begin",
+      "entryType": "mark",
+      "start": 75148.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-grade-scene#21:end",
+      "entryType": "mark",
+      "start": 82817.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-regrade-supports#22:begin",
+      "entryType": "mark",
+      "start": 82838.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-regrade-supports#22:end",
+      "entryType": "mark",
+      "start": 82844.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-malinja-citc#23:begin",
+      "entryType": "mark",
+      "start": 82845.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-malinja-citc#23:end",
+      "entryType": "mark",
+      "start": 84150.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-west-visit#24:begin",
+      "entryType": "mark",
+      "start": 84187.39999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-west-visit#24:end",
+      "entryType": "mark",
+      "start": 84243.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-rimba-links#25:begin",
+      "entryType": "mark",
+      "start": 84264.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-rimba-links#25:end",
+      "entryType": "mark",
+      "start": 84462.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-rimba-district#26:begin",
+      "entryType": "mark",
+      "start": 84462.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-rimba-district#26:end",
+      "entryType": "mark",
+      "start": 84477.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-parking-kit#27:begin",
+      "entryType": "mark",
+      "start": 84494.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-parking-kit#27:end",
+      "entryType": "mark",
+      "start": 85522.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-batch-common#28:begin",
+      "entryType": "mark",
+      "start": 85556.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-batch-common#28:end",
+      "entryType": "mark",
+      "start": 85970.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-batch-after#29:begin",
+      "entryType": "mark",
+      "start": 85970.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-batch-after#29:end",
+      "entryType": "mark",
+      "start": 85993.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-batch-present#30:begin",
+      "entryType": "mark",
+      "start": 85993.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-batch-present#30:end",
+      "entryType": "mark",
+      "start": 85997.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-rainwood#31:begin",
+      "entryType": "mark",
+      "start": 85997.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-rainwood#31:end",
+      "entryType": "mark",
+      "start": 86123.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-render-cells#32:begin",
+      "entryType": "mark",
+      "start": 86136.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-render-cells#32:end",
+      "entryType": "mark",
+      "start": 86299.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-terrain-tiles#33:begin",
+      "entryType": "mark",
+      "start": 86318,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-terrain-tiles#33:end",
+      "entryType": "mark",
+      "start": 86599.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-vegetation#34:begin",
+      "entryType": "mark",
+      "start": 86617.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-vegetation#34:end",
+      "entryType": "mark",
+      "start": 86928.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-visibility-setapak#35:begin",
+      "entryType": "mark",
+      "start": 87429.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-visibility-setapak#35:end",
+      "entryType": "mark",
+      "start": 87514.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-materials-and-freeze#36:begin",
+      "entryType": "mark",
+      "start": 87530.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-materials-and-freeze#36:end",
+      "entryType": "mark",
+      "start": 87679.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-support-field-and-effects#37:begin",
+      "entryType": "mark",
+      "start": 87701,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-support-field-and-effects#37:end",
+      "entryType": "mark",
+      "start": 88003.89999999106,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-actor-routes#38:begin",
+      "entryType": "mark",
+      "start": 88007.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-actor-routes#38:end",
+      "entryType": "mark",
+      "start": 88172.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-actor-install#39:begin",
+      "entryType": "mark",
+      "start": 88172.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-actor-install#39:end",
+      "entryType": "mark",
+      "start": 89358.69999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-bus-cats-install#40:begin",
+      "entryType": "mark",
+      "start": 90260.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-bus-cats-install#40:end",
+      "entryType": "mark",
+      "start": 90335.19999998808,
+      "duration": 0
+    },
+    {
+      "name": "campus-walking-geometry-ready",
+      "entryType": "mark",
+      "start": 93347.59999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walking-shader-warm#41:begin",
+      "entryType": "mark",
+      "start": 94080.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-prepare-state#42:begin",
+      "entryType": "mark",
+      "start": 94118.09999999404,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-prepare-state#42:end",
+      "entryType": "mark",
+      "start": 94316.79999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:software-visible-compile#43:begin",
+      "entryType": "mark",
+      "start": 94329.79999999702,
+      "duration": 0
+    }
+  ],
+  "longTaskCount": 151,
+  "longTasksMsTotal": 46472,
+  "largestLongTasks": [
+    {
+      "name": "self",
+      "start": 8685.39999999106,
+      "duration": 4036
+    },
+    {
+      "name": "self",
+      "start": 57091.5,
+      "duration": 2949
+    },
+    {
+      "name": "self",
+      "start": 61993.39999999106,
+      "duration": 1795
+    },
+    {
+      "name": "self",
+      "start": 90623.89999999106,
+      "duration": 1553
+    },
+    {
+      "name": "self",
+      "start": 133703.79999999702,
+      "duration": 1367
+    },
+    {
+      "name": "self",
+      "start": 94103.29999999702,
+      "duration": 1353
+    },
+    {
+      "name": "self",
+      "start": 82845.29999999702,
+      "duration": 1306
+    },
+    {
+      "name": "self",
+      "start": 7196.0999999940395,
+      "duration": 1277
+    },
+    {
+      "name": "self",
+      "start": 88166.5,
+      "duration": 1192
+    },
+    {
+      "name": "self",
+      "start": 53864.39999999106,
+      "duration": 1060
+    },
+    {
+      "name": "self",
+      "start": 84492,
+      "duration": 1030
+    },
+    {
+      "name": "self",
+      "start": 128809.79999999702,
+      "duration": 964
+    },
+    {
+      "name": "self",
+      "start": 56149.89999999106,
+      "duration": 864
+    },
+    {
+      "name": "self",
+      "start": 55075.09999999404,
+      "duration": 836
+    },
+    {
+      "name": "self",
+      "start": 93221.09999999404,
+      "duration": 815
+    }
+  ],
+  "slowCanvasCount": 27,
+  "slowCanvasGuide": [],
+  "largestCanvasCalls": [
+    {
+      "method": "putImageData",
+      "start": 26599.09999999404,
+      "duration": 445.70000000298023,
+      "canvas": {
+        "width": 3975,
+        "height": 2640,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": null,
+      "readHeight": null
+    },
+    {
+      "method": "getImageData",
+      "start": 63042.09999999404,
+      "duration": 363,
+      "canvas": {
+        "width": 1536,
+        "height": 2416,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 1536,
+      "readHeight": 2416
+    },
+    {
+      "method": "getImageData",
+      "start": 58362.39999999106,
+      "duration": 290.40000000596046,
+      "canvas": {
+        "width": 1536,
+        "height": 1024,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 1536,
+      "readHeight": 1024
+    },
+    {
+      "method": "getImageData",
+      "start": 54565.5,
+      "duration": 128.29999999701977,
+      "canvas": {
+        "width": 1152,
+        "height": 1584,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 1152,
+      "readHeight": 1584
+    },
+    {
+      "method": "getImageData",
+      "start": 74779.19999998808,
+      "duration": 29,
+      "canvas": {
+        "width": 256,
+        "height": 256,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 256,
+      "readHeight": 256
+    },
+    {
+      "method": "getImageData",
+      "start": 58803.89999999106,
+      "duration": 27.299999997019768,
+      "canvas": {
+        "width": 256,
+        "height": 256,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 256,
+      "readHeight": 256
+    },
+    {
+      "method": "getImageData",
+      "start": 57768.29999999702,
+      "duration": 19.799999997019768,
+      "canvas": {
+        "width": 716,
+        "height": 209,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 716,
+      "readHeight": 209
+    },
+    {
+      "method": "getImageData",
+      "start": 57368.29999999702,
+      "duration": 19.700000002980232,
+      "canvas": {
+        "width": 256,
+        "height": 256,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 256,
+      "readHeight": 256
+    },
+    {
+      "method": "getImageData",
+      "start": 59623.5,
+      "duration": 19.599999994039536,
+      "canvas": {
+        "width": 256,
+        "height": 256,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 256,
+      "readHeight": 256
+    },
+    {
+      "method": "getImageData",
+      "start": 40588.69999998808,
+      "duration": 18.400000005960464,
+      "canvas": {
+        "width": 716,
+        "height": 209,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 716,
+      "readHeight": 209
+    },
+    {
+      "method": "getImageData",
+      "start": 57322.69999998808,
+      "duration": 18.100000008940697,
+      "canvas": {
+        "width": 256,
+        "height": 256,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 256,
+      "readHeight": 256
+    },
+    {
+      "method": "getImageData",
+      "start": 57978.39999999106,
+      "duration": 18,
+      "canvas": {
+        "width": 256,
+        "height": 256,
+        "type": "HTMLCanvasElement"
+      },
+      "source": null,
+      "readWidth": 256,
+      "readHeight": 256
+    }
+  ]
+}
