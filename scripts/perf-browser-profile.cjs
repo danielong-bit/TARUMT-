@@ -153,10 +153,12 @@ function init(){
   await step('openWeatherPanel',()=>click('#oa-tool-weather'),()=>window.__perfProbe.getState().panel==='weather',300);
   await step('overviewSunset',()=>click('#oa-t2'),null,600);
   await step('overviewRain',()=>click('#oa-wx-rain'),()=>document.getElementById('oa-wx-rain')?.getAttribute('aria-pressed')==='true',700);
+  await step('closeWeatherPanel',()=>click('#oa-close'),()=>!window.__perfProbe.getState().panel,100);
   await step('resumeInRain',()=>click('#oa-start'),walkReady,1000);
   await step('overviewBeforeAlbum',()=>key('b'),mapReady);
   await click('#oa-tour');
   await step('openAlbum',()=>click('#oa-tool-album'),()=>window.__perfProbe.getState().panel==='album',300);
+  await step('closeAlbum',()=>click('#oa-close'),()=>!window.__perfProbe.getState().panel,100);
   await step('resumeAfterAlbum',()=>click('#oa-start'),walkReady,300);
   await step('overviewBeforeFlight',()=>key('b'),mapReady);
   await click('#oa-tour');

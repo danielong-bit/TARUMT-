@@ -1,0 +1,6 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tar-umt@1.0.0 pack
+> node scripts/pack.mjs
+
+Offline HTML: 21996822 bytes; 7603dd09567ec7bf5987fb1fbe1c2c2e538f182f44cf6e5d160e1097a51f3209

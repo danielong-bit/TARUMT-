@@ -1,0 +1,3861 @@
+{
+  "sha256": "7603dd09567ec7bf5987fb1fbe1c2c2e538f182f44cf6e5d160e1097a51f3209",
+  "bytes": 21996822,
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "mobileEmulation": false,
+  "query": "",
+  "requestedSoftware": true,
+  "startedAt": "2026-12-24T17:52:59.432Z",
+  "steps": {
+    "startup": {
+      "firstLoadingOpenRAFMs": 131.7,
+      "firstLoadingOpenObservedMs": 404.29999999701977,
+      "firstGLDrawRAFMs": 44496.6,
+      "firstOverviewDrawUncoveredRAFMs": 44996.6,
+      "firstOverviewUncoveredRAFMs": 44963.3,
+      "firstOverviewUncoveredObservedMs": 44974.20000000298,
+      "paints": [
+        {
+          "name": "first-paint",
+          "start": 1684,
+          "duration": 0
+        },
+        {
+          "name": "first-contentful-paint",
+          "start": 1684,
+          "duration": 0
+        }
+      ],
+      "stats": {
+        "windowMs": 45031,
+        "rAFFrames": 275,
+        "drawFrames": 2,
+        "glDrawCalls": 326,
+        "medianGLCallsPerDrawSample": 163,
+        "rAFfps": 6.11,
+        "drawFps": 0.04,
+        "rAFp50ms": 33.39999999999782,
+        "rAFp95ms": 466.6000000000022,
+        "rAFMaxMs": 6266.4,
+        "drawp50ms": 500,
+        "drawp95ms": 500,
+        "drawMaxMs": 500,
+        "longTaskCount": 43,
+        "longestTaskMs": 6090,
+        "longTaskTotalMs": 18075,
+        "slowGL": [
+          {
+            "method": "getProgramParameter",
+            "start": 44429,
+            "duration": 55.400000005960464,
+            "parameter": 35718
+          }
+        ],
+        "glProgramsAdded": 24,
+        "programCount": 24
+      },
+      "webgl": {
+        "draws": 326,
+        "programs": 24,
+        "compiles": 48,
+        "maxGetProgramParameterMs": 55.400000005960464
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": false,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "☀ 晴朗 · 白天 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "cdp": {
+        "Timestamp": 115797.527182,
+        "AudioHandlers": 0,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 271,
+        "LayoutObjects": 1881,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 3622,
+        "Resources": 2,
+        "ContextLifecycleStateObservers": 8,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 750,
+        "LayoutCount": 277,
+        "RecalcStyleCount": 286,
+        "LayoutDuration": 0.744304,
+        "RecalcStyleDuration": 0.604508,
+        "DevToolsCommandDuration": 0.087059,
+        "ScriptDuration": 0.573546,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 29.489132,
+        "TaskOtherDuration": 27.479308,
+        "ThreadTime": 14.36767,
+        "ProcessTime": 29.36,
+        "JSHeapUsedSize": 38921584,
+        "JSHeapTotalSize": 43425792,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "firstPersonEntry": {
+      "name": "firstPersonEntry",
+      "event": {
+        "inputMs": 45378.70000000298,
+        "dispatchMs": 45381.70000000298,
+        "target": "oa-start",
+        "inputType": "click"
+      },
+      "elapsedMs": 102222.40000000596,
+      "domFeedbackMs": 1.199999997021223,
+      "domObservedFeedbackMs": 170.90000000596046,
+      "firstGLDrawSampleMs": 50765.899999997026,
+      "firstWalkDrawSampleMs": 100063.89999999703,
+      "firstWalkDrawObservedMs": 100074.29999999702,
+      "fullyUncoveredWalkSampleMs": 101330.39999999703,
+      "fullyUncoveredWalkObservedMs": 101367,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 102222.40000000596,
+        "rAFFrames": 704,
+        "drawFrames": 2,
+        "glDrawCalls": 1691,
+        "medianGLCallsPerDrawSample": 17,
+        "rAFfps": 6.89,
+        "drawFps": 0.02,
+        "rAFp50ms": 33.30000000000291,
+        "rAFp95ms": 366.6999999999971,
+        "rAFMaxMs": 12249.5,
+        "drawp50ms": 49298,
+        "drawp95ms": 49298,
+        "drawMaxMs": 49298,
+        "longTaskCount": 88,
+        "longestTaskMs": 16163,
+        "longTaskTotalMs": 46944,
+        "slowGL": [
+          {
+            "method": "texSubImage2D",
+            "start": 141251.10000000894,
+            "duration": 1087.5,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "Uint8Array",
+            "sourceWidth": 1024,
+            "sourceHeight": 640
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 130744.60000000894,
+            "duration": 994.6999999880791,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 2416
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 96194.79999999702,
+            "duration": 797.1000000089407,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 128501.10000000894,
+            "duration": 777.7999999970198,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 2048,
+            "sourceHeight": 2048
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 132631.60000000894,
+            "duration": 672.2999999970198,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 384
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 140618.5,
+            "duration": 598.2999999970198,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLImageElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 1024
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 144348.60000000894,
+            "duration": 567.8999999910593,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 142688.60000000894,
+            "duration": 365.59999999403954,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 143065.40000000596,
+            "duration": 364.3999999910593,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 143978.20000000298,
+            "duration": 228.79999999701977,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 129979.29999999702,
+            "duration": 214.40000000596046,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "Uint8Array",
+            "sourceWidth": 512,
+            "sourceHeight": 512
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 96996.5,
+            "duration": 214.29999999701977,
+            "parameter": 35718
+          }
+        ],
+        "glProgramsAdded": 154,
+        "programCount": 178
+      },
+      "glProgramsAdded": 154,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115900.109844,
+        "AudioHandlers": 170,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 685,
+        "LayoutObjects": 1174,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5096,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 986,
+        "RecalcStyleCount": 1006,
+        "LayoutDuration": 1.61489,
+        "RecalcStyleDuration": 1.444839,
+        "DevToolsCommandDuration": 0.190206,
+        "ScriptDuration": 6.646669,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 93.068743,
+        "TaskOtherDuration": 83.171732,
+        "ThreadTime": 46.248724,
+        "ProcessTime": 96.62,
+        "JSHeapUsedSize": 95051132,
+        "JSHeapTotalSize": 108343296,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "walkWASD": {
+      "name": "walkWASD",
+      "event": {
+        "inputMs": 147666,
+        "dispatchMs": 147669.20000000298,
+        "target": "KeyW",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 4581.70000000298,
+      "domFeedbackMs": null,
+      "domObservedFeedbackMs": null,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 326.3999999999942,
+      "fullyUncoveredWalkObservedMs": 344.6000000089407,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 4581.70000000298,
+        "rAFFrames": 251,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 54.78,
+        "drawFps": 0,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.79999999998836,
+        "rAFMaxMs": 66.70000000001164,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115904.729519,
+        "AudioHandlers": 240,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1187,
+        "LayoutObjects": 1174,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5096,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 986,
+        "RecalcStyleCount": 1007,
+        "LayoutDuration": 1.61489,
+        "RecalcStyleDuration": 1.444938,
+        "DevToolsCommandDuration": 0.19547,
+        "ScriptDuration": 6.764873,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 93.354412,
+        "TaskOtherDuration": 83.333834,
+        "ThreadTime": 46.55342,
+        "ProcessTime": 98.21,
+        "JSHeapUsedSize": 95992196,
+        "JSHeapTotalSize": 108343296,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "era2126": {
+      "name": "era2126",
+      "event": {
+        "inputMs": 152265.79999999702,
+        "dispatchMs": 152266.20000000298,
+        "target": "KeyT",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 4553.600000008941,
+      "domFeedbackMs": 9.900000002991874,
+      "domObservedFeedbackMs": 13.5,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 9.900000002991874,
+      "fullyUncoveredWalkObservedMs": 13.5,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 4553.600000008941,
+        "rAFFrames": 5,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 1.1,
+        "drawFps": 0,
+        "rAFp50ms": 16.60000000000582,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 4483.100000000006,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115909.295449,
+        "AudioHandlers": 380,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1196,
+        "LayoutObjects": 1175,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5097,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 987,
+        "RecalcStyleCount": 1012,
+        "LayoutDuration": 1.618761,
+        "RecalcStyleDuration": 1.446179,
+        "DevToolsCommandDuration": 0.198371,
+        "ScriptDuration": 6.798424,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 93.416209,
+        "TaskOtherDuration": 83.354067,
+        "ThreadTime": 46.65743,
+        "ProcessTime": 99.35,
+        "JSHeapUsedSize": 96065640,
+        "JSHeapTotalSize": 108343296,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "era2026": {
+      "name": "era2026",
+      "event": {
+        "inputMs": 156838.79999999702,
+        "dispatchMs": 156840.90000000596,
+        "target": "KeyT",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 4065.5,
+      "domFeedbackMs": 553.300000002986,
+      "domObservedFeedbackMs": 560.2000000029802,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 553.300000002986,
+      "fullyUncoveredWalkObservedMs": 560.2000000029802,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 4065.5,
+        "rAFFrames": 4,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 0.98,
+        "drawFps": 0,
+        "rAFp50ms": 66.60000000000582,
+        "rAFp95ms": 66.60000000000582,
+        "rAFMaxMs": 3399.8000000000175,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115913.387568,
+        "AudioHandlers": 450,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1205,
+        "LayoutObjects": 1176,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5098,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 988,
+        "RecalcStyleCount": 1015,
+        "LayoutDuration": 1.620873,
+        "RecalcStyleDuration": 1.447903,
+        "DevToolsCommandDuration": 0.205197,
+        "ScriptDuration": 6.816613,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 93.490014,
+        "TaskOtherDuration": 83.399021,
+        "ThreadTime": 46.732617,
+        "ProcessTime": 100.5,
+        "JSHeapUsedSize": 96132516,
+        "JSHeapTotalSize": 108343296,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "walkLight1": {
+      "name": "walkLight1",
+      "event": {
+        "inputMs": 160927.5,
+        "dispatchMs": 160929.70000000298,
+        "target": "KeyL",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 1159.7000000029802,
+      "domFeedbackMs": 97.70000000001164,
+      "domObservedFeedbackMs": 102.40000000596046,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 97.70000000001164,
+      "fullyUncoveredWalkObservedMs": 102.40000000596046,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 1159.7000000029802,
+        "rAFFrames": 39,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 33.63,
+        "drawFps": 0,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 100,
+        "rAFMaxMs": 200,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "☀  晴朗 · 白天 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "true",
+        "night": "false",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115914.582382,
+        "AudioHandlers": 152,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 687,
+        "LayoutObjects": 57,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5094,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 989,
+        "RecalcStyleCount": 1032,
+        "LayoutDuration": 1.621033,
+        "RecalcStyleDuration": 1.456442,
+        "DevToolsCommandDuration": 0.208461,
+        "ScriptDuration": 6.839544,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 93.877005,
+        "TaskOtherDuration": 83.751118,
+        "ThreadTime": 47.004238,
+        "ProcessTime": 101.76,
+        "JSHeapUsedSize": 87917524,
+        "JSHeapTotalSize": 91041792,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "walkLight2": {
+      "name": "walkLight2",
+      "event": {
+        "inputMs": 162133.29999999702,
+        "dispatchMs": 162133.70000000298,
+        "target": "KeyL",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 942.8000000119209,
+      "domFeedbackMs": 8.600000002974411,
+      "domObservedFeedbackMs": 9.400000005960464,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 8.600000002974411,
+      "fullyUncoveredWalkObservedMs": 9.400000005960464,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 942.8000000119209,
+        "rAFFrames": 56,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 59.4,
+        "drawFps": 0,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.79999999998836,
+        "rAFMaxMs": 16.800000000017462,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 黄昏 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "true",
+        "night": "false",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115915.564233,
+        "AudioHandlers": 152,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 805,
+        "LayoutObjects": 59,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5099,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 990,
+        "RecalcStyleCount": 1033,
+        "LayoutDuration": 1.621157,
+        "RecalcStyleDuration": 1.457586,
+        "DevToolsCommandDuration": 0.216941,
+        "ScriptDuration": 6.859119,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 93.922763,
+        "TaskOtherDuration": 83.767553,
+        "ThreadTime": 47.055414,
+        "ProcessTime": 102,
+        "JSHeapUsedSize": 88028612,
+        "JSHeapTotalSize": 91041792,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "walkLight3": {
+      "name": "walkLight3",
+      "event": {
+        "inputMs": 163103.79999999702,
+        "dispatchMs": 163104.10000000894,
+        "target": "KeyL",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 1080.4000000059605,
+      "domFeedbackMs": 4.700000002980232,
+      "domObservedFeedbackMs": 7.800000011920929,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 4.700000002980232,
+      "fullyUncoveredWalkObservedMs": 7.800000011920929,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 1080.4000000059605,
+        "rAFFrames": 60,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 55.53,
+        "drawFps": 0,
+        "rAFp50ms": 16.70000000001164,
+        "rAFp95ms": 16.79999999998836,
+        "rAFMaxMs": 83.30000000001746,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 1,
+        "longestTaskMs": 83,
+        "longTaskTotalMs": 83,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115916.674694,
+        "AudioHandlers": 222,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 929,
+        "LayoutObjects": 61,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5104,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 991,
+        "RecalcStyleCount": 1034,
+        "LayoutDuration": 1.621317,
+        "RecalcStyleDuration": 1.459752,
+        "DevToolsCommandDuration": 0.228207,
+        "ScriptDuration": 6.936445,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 94.121963,
+        "TaskOtherDuration": 83.875835,
+        "ThreadTime": 47.237354,
+        "ProcessTime": 102.56,
+        "JSHeapUsedSize": 88156956,
+        "JSHeapTotalSize": 91041792,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "pauseMenu": {
+      "name": "pauseMenu",
+      "event": {
+        "inputMs": 164217.90000000596,
+        "dispatchMs": 164219.5,
+        "target": "KeyP",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 910.5,
+      "domFeedbackMs": 7.199999994045356,
+      "domObservedFeedbackMs": 44.70000000298023,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 910.5,
+        "rAFFrames": 47,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 51.62,
+        "drawFps": 0,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 33.39999999999418,
+        "rAFMaxMs": 66.60000000000582,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115917.605213,
+        "AudioHandlers": 222,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1023,
+        "LayoutObjects": 109,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5107,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 992,
+        "RecalcStyleCount": 1043,
+        "LayoutDuration": 1.648254,
+        "RecalcStyleDuration": 1.4707,
+        "DevToolsCommandDuration": 0.239572,
+        "ScriptDuration": 6.975224,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 94.27359,
+        "TaskOtherDuration": 83.939433,
+        "ThreadTime": 47.369735,
+        "ProcessTime": 102.79,
+        "JSHeapUsedSize": 88265228,
+        "JSHeapTotalSize": 91041792,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "resumeWalking": {
+      "name": "resumeWalking",
+      "event": {
+        "inputMs": 165228.40000000596,
+        "dispatchMs": 165233.79999999702,
+        "target": "enter",
+        "inputType": "click"
+      },
+      "elapsedMs": 14748.39999999106,
+      "domFeedbackMs": 13.399999994027894,
+      "domObservedFeedbackMs": 18.599999994039536,
+      "firstGLDrawSampleMs": 11112.899999994028,
+      "firstWalkDrawSampleMs": 11112.899999994028,
+      "firstWalkDrawObservedMs": 11394.5,
+      "fullyUncoveredWalkSampleMs": 13.399999994027894,
+      "fullyUncoveredWalkObservedMs": 18.599999994039536,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 14748.39999999106,
+        "rAFFrames": 203,
+        "drawFrames": 1,
+        "glDrawCalls": 1674,
+        "medianGLCallsPerDrawSample": 1674,
+        "rAFfps": 13.76,
+        "drawFps": 0.07,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 6433.100000000006,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 5,
+        "longestTaskMs": 4029,
+        "longTaskTotalMs": 6342,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115932.469684,
+        "AudioHandlers": 298,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1067,
+        "LayoutObjects": 57,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5096,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 995,
+        "RecalcStyleCount": 1054,
+        "LayoutDuration": 1.652343,
+        "RecalcStyleDuration": 1.483629,
+        "DevToolsCommandDuration": 0.267794,
+        "ScriptDuration": 7.358069,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 101.076521,
+        "TaskOtherDuration": 90.314279,
+        "ThreadTime": 53.169424,
+        "ProcessTime": 120.49,
+        "JSHeapUsedSize": 89057952,
+        "JSHeapTotalSize": 92090368,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "openMap": {
+      "name": "openMap",
+      "event": {
+        "inputMs": 180016.90000000596,
+        "dispatchMs": 180065,
+        "target": "KeyG",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 1749.5,
+      "domFeedbackMs": 24.299999994051177,
+      "domObservedFeedbackMs": 344,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 7.5999999940395355,
+      "fullyUncoveredWalkObservedMs": 38.20000000298023,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 1749.5,
+        "rAFFrames": 8,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 4.57,
+        "drawFps": 0,
+        "rAFp50ms": 66.69999999998254,
+        "rAFp95ms": 333.29999999998836,
+        "rAFMaxMs": 1183.3000000000175,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 3,
+        "longestTaskMs": 279,
+        "longTaskTotalMs": 414,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": false,
+        "guide": true,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115934.246439,
+        "AudioHandlers": 302,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1083,
+        "LayoutObjects": 678,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5102,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1002,
+        "RecalcStyleCount": 1064,
+        "LayoutDuration": 1.860898,
+        "RecalcStyleDuration": 1.548969,
+        "DevToolsCommandDuration": 0.280578,
+        "ScriptDuration": 7.382323,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 101.570698,
+        "TaskOtherDuration": 90.497523,
+        "ThreadTime": 53.401416,
+        "ProcessTime": 121.02,
+        "JSHeapUsedSize": 88650836,
+        "JSHeapTotalSize": 91303936,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "mapLibraryCard": {
+      "name": "mapLibraryCard",
+      "event": {
+        "inputMs": 181861,
+        "dispatchMs": 181861.5,
+        "target": "Enter",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 1653.5,
+      "domFeedbackMs": 1596.7999999999884,
+      "domObservedFeedbackMs": 1609.6000000089407,
+      "firstGLDrawSampleMs": 1630,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 1653.5,
+        "rAFFrames": 2,
+        "drawFrames": 1,
+        "glDrawCalls": 578,
+        "medianGLCallsPerDrawSample": 578,
+        "rAFfps": 1.21,
+        "drawFps": 0.6,
+        "rAFp50ms": 33.20000000001164,
+        "rAFp95ms": 33.20000000001164,
+        "rAFMaxMs": 33.20000000001164,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": false,
+        "guide": true,
+        "panel": null,
+        "card": true,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115936.008303,
+        "AudioHandlers": 302,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1098,
+        "LayoutObjects": 696,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5117,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1006,
+        "RecalcStyleCount": 1069,
+        "LayoutDuration": 1.872766,
+        "RecalcStyleDuration": 1.554208,
+        "DevToolsCommandDuration": 0.304599,
+        "ScriptDuration": 7.415984,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 101.689608,
+        "TaskOtherDuration": 90.541644,
+        "ThreadTime": 53.50806,
+        "ProcessTime": 121.29,
+        "JSHeapUsedSize": 89318584,
+        "JSHeapTotalSize": 93401088,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "teleportLibrary": {
+      "name": "teleportLibrary",
+      "event": {
+        "inputMs": 184489,
+        "dispatchMs": 184505.90000000596,
+        "target": null,
+        "inputType": "click"
+      },
+      "elapsedMs": 5348.9000000059605,
+      "domFeedbackMs": 668.7000000000116,
+      "domObservedFeedbackMs": 885.1000000089407,
+      "firstGLDrawSampleMs": null,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 668.7000000000116,
+      "fullyUncoveredWalkObservedMs": 885.1000000089407,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 5348.9000000059605,
+        "rAFFrames": 3,
+        "drawFrames": 0,
+        "glDrawCalls": 0,
+        "medianGLCallsPerDrawSample": null,
+        "rAFfps": 0.56,
+        "drawFps": 0,
+        "rAFp50ms": 1233.3000000000175,
+        "rAFp95ms": 1233.3000000000175,
+        "rAFMaxMs": 1266.5999999999767,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 4,
+        "longestTaskMs": 2163,
+        "longTaskTotalMs": 4686,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115942.750359,
+        "AudioHandlers": 256,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 690,
+        "LayoutObjects": 697,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5121,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1008,
+        "RecalcStyleCount": 1080,
+        "LayoutDuration": 1.880064,
+        "RecalcStyleDuration": 1.603683,
+        "DevToolsCommandDuration": 0.351683,
+        "ScriptDuration": 7.428455,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 107.081535,
+        "TaskOtherDuration": 95.817243,
+        "ThreadTime": 55.196835,
+        "ProcessTime": 130.81,
+        "JSHeapUsedSize": 88714216,
+        "JSHeapTotalSize": 93401088,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "returnToOverview": {
+      "name": "returnToOverview",
+      "event": {
+        "inputMs": 195604.10000000894,
+        "dispatchMs": 195642,
+        "target": "KeyB",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 495,
+      "domFeedbackMs": 53.099999991070945,
+      "domObservedFeedbackMs": 217.09999999403954,
+      "firstGLDrawSampleMs": 419.7999999910535,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": 3.099999991070945,
+      "fullyUncoveredWalkObservedMs": 33.79999999701977,
+      "firstOverviewDrawSampleMs": 419.7999999910535,
+      "stats": {
+        "windowMs": 495,
+        "rAFFrames": 5,
+        "drawFrames": 1,
+        "glDrawCalls": 60,
+        "medianGLCallsPerDrawSample": 60,
+        "rAFfps": 10.1,
+        "drawFps": 2.02,
+        "rAFp50ms": 50,
+        "rAFp95ms": 150,
+        "rAFMaxMs": 216.69999999998254,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 2,
+        "longestTaskMs": 169,
+        "longTaskTotalMs": 239,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115948.592057,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 746,
+        "LayoutObjects": 226,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5138,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1011,
+        "RecalcStyleCount": 1088,
+        "LayoutDuration": 1.979789,
+        "RecalcStyleDuration": 1.670097,
+        "DevToolsCommandDuration": 0.366121,
+        "ScriptDuration": 7.557311,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 112.398062,
+        "TaskOtherDuration": 100.824337,
+        "ThreadTime": 57.073974,
+        "ProcessTime": 139.43,
+        "JSHeapUsedSize": 88837792,
+        "JSHeapTotalSize": 91303936,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "overviewDay": {
+      "name": "overviewDay",
+      "event": {
+        "inputMs": 198781,
+        "dispatchMs": 198798,
+        "target": "oa-day",
+        "inputType": "click"
+      },
+      "elapsedMs": 769.6000000089407,
+      "domFeedbackMs": 9.5,
+      "domObservedFeedbackMs": 38.79999999701977,
+      "firstGLDrawSampleMs": 59.5,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 59.5,
+      "stats": {
+        "windowMs": 769.6000000089407,
+        "rAFFrames": 42,
+        "drawFrames": 3,
+        "glDrawCalls": 174,
+        "medianGLCallsPerDrawSample": 58,
+        "rAFfps": 54.57,
+        "drawFps": 3.9,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.79999999998836,
+        "rAFMaxMs": 50,
+        "drawp50ms": 249.89999999999418,
+        "drawp95ms": 249.89999999999418,
+        "drawMaxMs": 250,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "true",
+        "night": "false",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115952.034917,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 757,
+        "LayoutObjects": 226,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5143,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1012,
+        "RecalcStyleCount": 1094,
+        "LayoutDuration": 1.981308,
+        "RecalcStyleDuration": 1.688583,
+        "DevToolsCommandDuration": 0.393351,
+        "ScriptDuration": 7.631543,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 112.661515,
+        "TaskOtherDuration": 100.966323,
+        "ThreadTime": 57.341837,
+        "ProcessTime": 139.81,
+        "JSHeapUsedSize": 88862388,
+        "JSHeapTotalSize": 90779648,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "overviewNight": {
+      "name": "overviewNight",
+      "event": {
+        "inputMs": 199666.79999999702,
+        "dispatchMs": 199676.79999999702,
+        "target": "oa-night",
+        "inputType": "click"
+      },
+      "elapsedMs": 727.6000000089407,
+      "domFeedbackMs": 6.900000002991874,
+      "domObservedFeedbackMs": 28.100000008940697,
+      "firstGLDrawSampleMs": 40.20000000298023,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 40.20000000298023,
+      "stats": {
+        "windowMs": 727.6000000089407,
+        "rAFFrames": 43,
+        "drawFrames": 3,
+        "glDrawCalls": 180,
+        "medianGLCallsPerDrawSample": 60,
+        "rAFfps": 59.1,
+        "drawFps": 4.12,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 33.29999999998836,
+        "drawp50ms": 249.90000000002328,
+        "drawp95ms": 249.90000000002328,
+        "drawMaxMs": 266.79999999998836,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115952.890151,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 757,
+        "LayoutObjects": 226,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5148,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1013,
+        "RecalcStyleCount": 1100,
+        "LayoutDuration": 1.981753,
+        "RecalcStyleDuration": 1.705079,
+        "DevToolsCommandDuration": 0.406663,
+        "ScriptDuration": 7.662192,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 112.764998,
+        "TaskOtherDuration": 101.008904,
+        "ThreadTime": 57.437255,
+        "ProcessTime": 139.96,
+        "JSHeapUsedSize": 88908252,
+        "JSHeapTotalSize": 91828224,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "openOverviewTools": {
+      "name": "openOverviewTools",
+      "event": {
+        "inputMs": 200489.20000000298,
+        "dispatchMs": 200493.79999999702,
+        "target": "oa-tour",
+        "inputType": "click"
+      },
+      "elapsedMs": 389.40000000596046,
+      "domFeedbackMs": 1.199999997013947,
+      "domObservedFeedbackMs": 31,
+      "firstGLDrawSampleMs": 34.49999999703141,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 34.49999999703141,
+      "stats": {
+        "windowMs": 389.40000000596046,
+        "rAFFrames": 19,
+        "drawFrames": 2,
+        "glDrawCalls": 120,
+        "medianGLCallsPerDrawSample": 60,
+        "rAFfps": 48.79,
+        "drawFps": 5.14,
+        "rAFp50ms": 16.70000000001164,
+        "rAFp95ms": 33.30000000001746,
+        "rAFMaxMs": 83.29999999998836,
+        "drawp50ms": 266.69999999998254,
+        "drawp95ms": 266.69999999998254,
+        "drawMaxMs": 266.69999999998254,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": "tour",
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115953.365533,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 764,
+        "LayoutObjects": 314,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5196,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1016,
+        "RecalcStyleCount": 1107,
+        "LayoutDuration": 1.999021,
+        "RecalcStyleDuration": 1.712588,
+        "DevToolsCommandDuration": 0.419164,
+        "ScriptDuration": 7.677193,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 112.836009,
+        "TaskOtherDuration": 101.027636,
+        "ThreadTime": 57.500695,
+        "ProcessTime": 140.08,
+        "JSHeapUsedSize": 88779952,
+        "JSHeapTotalSize": 92614656,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "openWeatherPanel": {
+      "name": "openWeatherPanel",
+      "event": {
+        "inputMs": 200980.60000000894,
+        "dispatchMs": 200990.20000000298,
+        "target": "oa-tool-weather",
+        "inputType": "click"
+      },
+      "elapsedMs": 485.29999999701977,
+      "domFeedbackMs": 9.799999991053483,
+      "domObservedFeedbackMs": 69,
+      "firstGLDrawSampleMs": 76.3999999910593,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 76.3999999910593,
+      "stats": {
+        "windowMs": 485.29999999701977,
+        "rAFFrames": 19,
+        "drawFrames": 2,
+        "glDrawCalls": 120,
+        "medianGLCallsPerDrawSample": 60,
+        "rAFfps": 39.15,
+        "drawFps": 4.12,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 66.60000000000582,
+        "rAFMaxMs": 133.29999999998836,
+        "drawp50ms": 266.6000000000058,
+        "drawp95ms": 266.6000000000058,
+        "drawMaxMs": 266.6000000000058,
+        "longTaskCount": 1,
+        "longestTaskMs": 65,
+        "longTaskTotalMs": 65,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": "weather",
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115953.949964,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 776,
+        "LayoutObjects": 418,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5241,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1019,
+        "RecalcStyleCount": 1114,
+        "LayoutDuration": 2.033133,
+        "RecalcStyleDuration": 1.737531,
+        "DevToolsCommandDuration": 0.443534,
+        "ScriptDuration": 7.713292,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 112.997487,
+        "TaskOtherDuration": 101.06959,
+        "ThreadTime": 57.676747,
+        "ProcessTime": 140.34,
+        "JSHeapUsedSize": 89225016,
+        "JSHeapTotalSize": 92614656,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "overviewSunset": {
+      "name": "overviewSunset",
+      "event": {
+        "inputMs": 201656.40000000596,
+        "dispatchMs": 201715.40000000596,
+        "target": "oa-t2",
+        "inputType": "click"
+      },
+      "elapsedMs": 896,
+      "domFeedbackMs": 0.49999999403371476,
+      "domObservedFeedbackMs": 182.8999999910593,
+      "firstGLDrawSampleMs": 217.19999999404536,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 217.19999999404536,
+      "stats": {
+        "windowMs": 896,
+        "rAFFrames": 38,
+        "drawFrames": 3,
+        "glDrawCalls": 180,
+        "medianGLCallsPerDrawSample": 60,
+        "rAFfps": 42.41,
+        "drawFps": 3.35,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 216.70000000001164,
+        "drawp50ms": 250,
+        "drawp95ms": 250,
+        "drawMaxMs": 266.69999999998254,
+        "longTaskCount": 2,
+        "longestTaskMs": 152,
+        "longTaskTotalMs": 204,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": "weather",
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "true",
+        "night": "false",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115955.033951,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 776,
+        "LayoutObjects": 419,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5246,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1020,
+        "RecalcStyleCount": 1122,
+        "LayoutDuration": 2.065464,
+        "RecalcStyleDuration": 1.841093,
+        "DevToolsCommandDuration": 0.467122,
+        "ScriptDuration": 7.851504,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 113.40512,
+        "TaskOtherDuration": 101.17953,
+        "ThreadTime": 58.004038,
+        "ProcessTime": 140.75,
+        "JSHeapUsedSize": 89229788,
+        "JSHeapTotalSize": 91566080,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "overviewRain": {
+      "name": "overviewRain",
+      "event": {
+        "inputMs": 202662.20000000298,
+        "dispatchMs": 202672.90000000596,
+        "target": "oa-wx-rain",
+        "inputType": "click"
+      },
+      "elapsedMs": 821.4000000059605,
+      "domFeedbackMs": null,
+      "domObservedFeedbackMs": null,
+      "firstGLDrawSampleMs": 44.69999999701395,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 44.69999999701395,
+      "stats": {
+        "windowMs": 821.4000000059605,
+        "rAFFrames": 48,
+        "drawFrames": 4,
+        "glDrawCalls": 244,
+        "medianGLCallsPerDrawSample": 61,
+        "rAFfps": 58.44,
+        "drawFps": 4.87,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 33.29999999998836,
+        "drawp50ms": 250,
+        "drawp95ms": 250,
+        "drawMaxMs": 266.70000000001164,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [
+          {
+            "method": "getProgramParameter",
+            "start": 202684.5,
+            "duration": 22.900000005960464,
+            "parameter": 35718
+          }
+        ],
+        "glProgramsAdded": 1,
+        "programCount": 179
+      },
+      "glProgramsAdded": 1,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": "weather",
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "true",
+        "night": "false",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 115955.97248,
+        "AudioHandlers": 157,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 776,
+        "LayoutObjects": 420,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5252,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9907,
+        "LayoutCount": 1021,
+        "RecalcStyleCount": 1131,
+        "LayoutDuration": 2.065843,
+        "RecalcStyleDuration": 1.852952,
+        "DevToolsCommandDuration": 0.475682,
+        "ScriptDuration": 7.903717,
+        "V8CompileDuration": 0.000407,
+        "TaskDuration": 113.507133,
+        "TaskOtherDuration": 101.208532,
+        "ThreadTime": 58.075307,
+        "ProcessTime": 140.9,
+        "JSHeapUsedSize": 89551384,
+        "JSHeapTotalSize": 91566080,
+        "FirstMeaningfulPaint": 115754.154108,
+        "DomContentLoaded": 115760.366948,
+        "NavigationStart": 115752.471327
+      }
+    },
+    "resumeInRain": {
+      "name": "resumeInRain",
+      "event": {
+        "inputMs": null,
+        "dispatchMs": null
+      },
+      "elapsedMs": 30028.29999999702,
+      "domFeedbackMs": null,
+      "domObservedFeedbackMs": null,
+      "firstGLDrawSampleMs": 210.60000000000582,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 210.60000000000582,
+      "stats": {
+        "windowMs": 30028.29999999702,
+        "rAFFrames": 366,
+        "drawFrames": 57,
+        "glDrawCalls": 3477,
+        "medianGLCallsPerDrawSample": 61,
+        "rAFfps": 12.19,
+        "drawFps": 1.9,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 566.5999999999767,
+        "rAFMaxMs": 1299.9000000000233,
+        "drawp50ms": 533.4000000000233,
+        "drawp95ms": 800,
+        "drawMaxMs": 1333.1999999999825,
+        "longTaskCount": 2,
+        "longestTaskMs": 161,
+        "longTaskTotalMs": 213,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 179
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": "weather",
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "true",
+        "night": "false",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#oa-start')\u001b[22m\n\u001b[2m    - locator resolved to <button title=\"继续步行\" type=\"button\" id=\"oa-start\" aria-label=\"继续步行\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    39 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    }
+  },
+  "errors": [
+    {
+      "type": "harness",
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#oa-start')\u001b[22m\n\u001b[2m    - locator resolved to <button title=\"继续步行\" type=\"button\" id=\"oa-start\" aria-label=\"继续步行\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    39 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    }
+  ],
+  "budgetMs": 240000,
+  "browser": "158.0.8127.0",
+  "gpu": {
+    "vendor": "WebKit",
+    "renderer": "WebKit WebGL",
+    "unmaskedVendor": "Google Inc. (Google)",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "parallelShaderCompile": false
+  },
+  "browserEnvironment": {
+    "logicalCpus": 9,
+    "deviceMemoryGB": 8,
+    "touchPoints": 0,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  },
+  "telemetry": {
+    "webgl": {
+      "draws": 9346,
+      "programs": 179,
+      "compiles": 358,
+      "maxGetProgramParameterMs": 797.1000000089407
+    },
+    "tasks": [
+      {
+        "name": "self",
+        "start": 143.40000000596046,
+        "duration": 181
+      },
+      {
+        "name": "self",
+        "start": 326,
+        "duration": 164
+      },
+      {
+        "name": "self",
+        "start": 686.7999999970198,
+        "duration": 216
+      },
+      {
+        "name": "self",
+        "start": 906.7000000029802,
+        "duration": 51
+      },
+      {
+        "name": "self",
+        "start": 960.5,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 5564.79999999702,
+        "duration": 193
+      },
+      {
+        "name": "self",
+        "start": 5901.100000008941,
+        "duration": 350
+      },
+      {
+        "name": "self",
+        "start": 6268,
+        "duration": 121
+      },
+      {
+        "name": "self",
+        "start": 6544.4000000059605,
+        "duration": 1231
+      },
+      {
+        "name": "self",
+        "start": 7794.79999999702,
+        "duration": 127
+      },
+      {
+        "name": "self",
+        "start": 7939.29999999702,
+        "duration": 6090
+      },
+      {
+        "name": "self",
+        "start": 14036.60000000894,
+        "duration": 150
+      },
+      {
+        "name": "self",
+        "start": 14198.10000000894,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 14265.20000000298,
+        "duration": 71
+      },
+      {
+        "name": "self",
+        "start": 14369.70000000298,
+        "duration": 133
+      },
+      {
+        "name": "self",
+        "start": 14549.40000000596,
+        "duration": 73
+      },
+      {
+        "name": "self",
+        "start": 14623.5,
+        "duration": 191
+      },
+      {
+        "name": "self",
+        "start": 14945.29999999702,
+        "duration": 492
+      },
+      {
+        "name": "self",
+        "start": 15493.5,
+        "duration": 422
+      },
+      {
+        "name": "self",
+        "start": 16535.10000000894,
+        "duration": 439
+      },
+      {
+        "name": "self",
+        "start": 16987,
+        "duration": 377
+      },
+      {
+        "name": "self",
+        "start": 19274.20000000298,
+        "duration": 3827
+      },
+      {
+        "name": "self",
+        "start": 23570,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 23767.40000000596,
+        "duration": 130
+      },
+      {
+        "name": "self",
+        "start": 24547.5,
+        "duration": 173
+      },
+      {
+        "name": "self",
+        "start": 24770.5,
+        "duration": 98
+      },
+      {
+        "name": "self",
+        "start": 24997.10000000894,
+        "duration": 120
+      },
+      {
+        "name": "self",
+        "start": 25137.5,
+        "duration": 265
+      },
+      {
+        "name": "self",
+        "start": 25755.79999999702,
+        "duration": 133
+      },
+      {
+        "name": "self",
+        "start": 25910,
+        "duration": 90
+      },
+      {
+        "name": "self",
+        "start": 26081.10000000894,
+        "duration": 186
+      },
+      {
+        "name": "self",
+        "start": 26441.79999999702,
+        "duration": 124
+      },
+      {
+        "name": "self",
+        "start": 26756.79999999702,
+        "duration": 254
+      },
+      {
+        "name": "self",
+        "start": 27235.70000000298,
+        "duration": 315
+      },
+      {
+        "name": "self",
+        "start": 27579.5,
+        "duration": 72
+      },
+      {
+        "name": "self",
+        "start": 27667.60000000894,
+        "duration": 154
+      },
+      {
+        "name": "self",
+        "start": 27937.5,
+        "duration": 165
+      },
+      {
+        "name": "self",
+        "start": 28109.29999999702,
+        "duration": 165
+      },
+      {
+        "name": "self",
+        "start": 28281.90000000596,
+        "duration": 92
+      },
+      {
+        "name": "self",
+        "start": 29784.20000000298,
+        "duration": 53
+      },
+      {
+        "name": "self",
+        "start": 38508.5,
+        "duration": 155
+      },
+      {
+        "name": "self",
+        "start": 44277.79999999702,
+        "duration": 56
+      },
+      {
+        "name": "self",
+        "start": 44334,
+        "duration": 172
+      },
+      {
+        "name": "self",
+        "start": 45378.79999999702,
+        "duration": 164
+      },
+      {
+        "name": "self",
+        "start": 45563.79999999702,
+        "duration": 90
+      },
+      {
+        "name": "self",
+        "start": 46159.5,
+        "duration": 209
+      },
+      {
+        "name": "self",
+        "start": 46385.79999999702,
+        "duration": 728
+      },
+      {
+        "name": "self",
+        "start": 47184,
+        "duration": 972
+      },
+      {
+        "name": "self",
+        "start": 48251.20000000298,
+        "duration": 276
+      },
+      {
+        "name": "self",
+        "start": 48588.5,
+        "duration": 320
+      },
+      {
+        "name": "self",
+        "start": 48952.79999999702,
+        "duration": 1548
+      },
+      {
+        "name": "self",
+        "start": 50959.10000000894,
+        "duration": 523
+      },
+      {
+        "name": "self",
+        "start": 51495.29999999702,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 51675.10000000894,
+        "duration": 242
+      },
+      {
+        "name": "self",
+        "start": 51934.79999999702,
+        "duration": 878
+      },
+      {
+        "name": "self",
+        "start": 57991.60000000894,
+        "duration": 97
+      },
+      {
+        "name": "self",
+        "start": 58236.29999999702,
+        "duration": 141
+      },
+      {
+        "name": "self",
+        "start": 58384.5,
+        "duration": 256
+      },
+      {
+        "name": "self",
+        "start": 58668.79999999702,
+        "duration": 73
+      },
+      {
+        "name": "self",
+        "start": 58746.29999999702,
+        "duration": 138
+      },
+      {
+        "name": "self",
+        "start": 59549.10000000894,
+        "duration": 442
+      },
+      {
+        "name": "self",
+        "start": 60991.29999999702,
+        "duration": 1241
+      },
+      {
+        "name": "self",
+        "start": 62319.79999999702,
+        "duration": 550
+      },
+      {
+        "name": "self",
+        "start": 62881.90000000596,
+        "duration": 298
+      },
+      {
+        "name": "self",
+        "start": 63581.29999999702,
+        "duration": 123
+      },
+      {
+        "name": "self",
+        "start": 77689.20000000298,
+        "duration": 85
+      },
+      {
+        "name": "self",
+        "start": 81488.10000000894,
+        "duration": 51
+      },
+      {
+        "name": "self",
+        "start": 81638,
+        "duration": 206
+      },
+      {
+        "name": "self",
+        "start": 82014,
+        "duration": 57
+      },
+      {
+        "name": "self",
+        "start": 83407.20000000298,
+        "duration": 58
+      },
+      {
+        "name": "self",
+        "start": 84152.40000000596,
+        "duration": 59
+      },
+      {
+        "name": "self",
+        "start": 85215.10000000894,
+        "duration": 1581
+      },
+      {
+        "name": "self",
+        "start": 87111.60000000894,
+        "duration": 150
+      },
+      {
+        "name": "self",
+        "start": 87274.60000000894,
+        "duration": 895
+      },
+      {
+        "name": "self",
+        "start": 88170.29999999702,
+        "duration": 83
+      },
+      {
+        "name": "self",
+        "start": 88562.90000000596,
+        "duration": 116
+      },
+      {
+        "name": "self",
+        "start": 88695.29999999702,
+        "duration": 131
+      },
+      {
+        "name": "self",
+        "start": 88845,
+        "duration": 189
+      },
+      {
+        "name": "self",
+        "start": 89050.5,
+        "duration": 149
+      },
+      {
+        "name": "self",
+        "start": 90896.20000000298,
+        "duration": 138
+      },
+      {
+        "name": "self",
+        "start": 91052.10000000894,
+        "duration": 155
+      },
+      {
+        "name": "self",
+        "start": 91214.60000000894,
+        "duration": 98
+      },
+      {
+        "name": "self",
+        "start": 91351.60000000894,
+        "duration": 277
+      },
+      {
+        "name": "self",
+        "start": 91716.60000000894,
+        "duration": 95
+      },
+      {
+        "name": "self",
+        "start": 91812.29999999702,
+        "duration": 142
+      },
+      {
+        "name": "self",
+        "start": 91959.10000000894,
+        "duration": 71
+      },
+      {
+        "name": "self",
+        "start": 92033.79999999702,
+        "duration": 199
+      },
+      {
+        "name": "self",
+        "start": 92242.90000000596,
+        "duration": 3147
+      },
+      {
+        "name": "self",
+        "start": 95440.29999999702,
+        "duration": 616
+      },
+      {
+        "name": "self",
+        "start": 96057.70000000298,
+        "duration": 96
+      },
+      {
+        "name": "self",
+        "start": 96160.20000000298,
+        "duration": 1074
+      },
+      {
+        "name": "self",
+        "start": 97532.5,
+        "duration": 108
+      },
+      {
+        "name": "self",
+        "start": 98066.20000000298,
+        "duration": 97
+      },
+      {
+        "name": "self",
+        "start": 98621.5,
+        "duration": 72
+      },
+      {
+        "name": "self",
+        "start": 99009.20000000298,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 99220.5,
+        "duration": 65
+      },
+      {
+        "name": "self",
+        "start": 99286.20000000298,
+        "duration": 16163
+      },
+      {
+        "name": "self",
+        "start": 115609.79999999702,
+        "duration": 54
+      },
+      {
+        "name": "self",
+        "start": 115664.29999999702,
+        "duration": 582
+      },
+      {
+        "name": "self",
+        "start": 116269.60000000894,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 116582.5,
+        "duration": 73
+      },
+      {
+        "name": "self",
+        "start": 124747.5,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 124956.70000000298,
+        "duration": 67
+      },
+      {
+        "name": "self",
+        "start": 125071.20000000298,
+        "duration": 53
+      },
+      {
+        "name": "self",
+        "start": 125130.60000000894,
+        "duration": 96
+      },
+      {
+        "name": "self",
+        "start": 125338.5,
+        "duration": 66
+      },
+      {
+        "name": "self",
+        "start": 125598.20000000298,
+        "duration": 74
+      },
+      {
+        "name": "self",
+        "start": 125729.79999999702,
+        "duration": 54
+      },
+      {
+        "name": "self",
+        "start": 125838.5,
+        "duration": 63
+      },
+      {
+        "name": "self",
+        "start": 126755.90000000596,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 126966.70000000298,
+        "duration": 81
+      },
+      {
+        "name": "self",
+        "start": 127048.79999999702,
+        "duration": 67
+      },
+      {
+        "name": "self",
+        "start": 127122.29999999702,
+        "duration": 66
+      },
+      {
+        "name": "self",
+        "start": 127294.79999999702,
+        "duration": 112
+      },
+      {
+        "name": "self",
+        "start": 127411.5,
+        "duration": 72
+      },
+      {
+        "name": "self",
+        "start": 127500,
+        "duration": 55
+      },
+      {
+        "name": "self",
+        "start": 127560.60000000894,
+        "duration": 167
+      },
+      {
+        "name": "self",
+        "start": 127864.40000000596,
+        "duration": 76
+      },
+      {
+        "name": "self",
+        "start": 128002,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 128102.40000000596,
+        "duration": 60
+      },
+      {
+        "name": "self",
+        "start": 128295.10000000894,
+        "duration": 56
+      },
+      {
+        "name": "self",
+        "start": 128358.5,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 128500.79999999702,
+        "duration": 778
+      },
+      {
+        "name": "self",
+        "start": 129369.40000000596,
+        "duration": 86
+      },
+      {
+        "name": "self",
+        "start": 129464,
+        "duration": 197
+      },
+      {
+        "name": "self",
+        "start": 129803.70000000298,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 129973.79999999702,
+        "duration": 220
+      },
+      {
+        "name": "self",
+        "start": 130738.5,
+        "duration": 1003
+      },
+      {
+        "name": "self",
+        "start": 132631.20000000298,
+        "duration": 672
+      },
+      {
+        "name": "self",
+        "start": 135060.29999999702,
+        "duration": 195
+      },
+      {
+        "name": "self",
+        "start": 139564.10000000894,
+        "duration": 5562
+      },
+      {
+        "name": "self",
+        "start": 164045.20000000298,
+        "duration": 83
+      },
+      {
+        "name": "self",
+        "start": 165313.90000000596,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 165368.90000000596,
+        "duration": 67
+      },
+      {
+        "name": "self",
+        "start": 170437.10000000894,
+        "duration": 4029
+      },
+      {
+        "name": "self",
+        "start": 174467,
+        "duration": 1887
+      },
+      {
+        "name": "self",
+        "start": 176401.10000000894,
+        "duration": 309
+      },
+      {
+        "name": "self",
+        "start": 180055.40000000596,
+        "duration": 279
+      },
+      {
+        "name": "self",
+        "start": 180335.10000000894,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 180401.10000000894,
+        "duration": 71
+      },
+      {
+        "name": "self",
+        "start": 184489.79999999702,
+        "duration": 56
+      },
+      {
+        "name": "self",
+        "start": 185161,
+        "duration": 1270
+      },
+      {
+        "name": "self",
+        "start": 186463.29999999702,
+        "duration": 1197
+      },
+      {
+        "name": "self",
+        "start": 187667.90000000596,
+        "duration": 2163
+      },
+      {
+        "name": "self",
+        "start": 189854.90000000596,
+        "duration": 3140
+      },
+      {
+        "name": "self",
+        "start": 193015.79999999702,
+        "duration": 1126
+      },
+      {
+        "name": "self",
+        "start": 194160.70000000298,
+        "duration": 889
+      },
+      {
+        "name": "self",
+        "start": 195675.29999999702,
+        "duration": 169
+      },
+      {
+        "name": "self",
+        "start": 195870.5,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 200982.29999999702,
+        "duration": 65
+      },
+      {
+        "name": "self",
+        "start": 201582.40000000596,
+        "duration": 52
+      },
+      {
+        "name": "self",
+        "start": 201678.79999999702,
+        "duration": 152
+      },
+      {
+        "name": "self",
+        "start": 201836.10000000894,
+        "duration": 52
+      },
+      {
+        "name": "self",
+        "start": 206225.20000000298,
+        "duration": 161
+      },
+      {
+        "name": "self",
+        "start": 215151.70000000298,
+        "duration": 52
+      }
+    ],
+    "paints": [
+      {
+        "name": "first-paint",
+        "start": 1684,
+        "duration": 0
+      },
+      {
+        "name": "first-contentful-paint",
+        "start": 1684,
+        "duration": 0
+      }
+    ],
+    "glSlow": [
+      {
+        "method": "getProgramParameter",
+        "start": 44429,
+        "duration": 55.400000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 96194.79999999702,
+        "duration": 797.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 96996.5,
+        "duration": 214.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 123461.10000000894,
+        "duration": 21.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 123593.90000000596,
+        "duration": 26.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 123825.90000000596,
+        "duration": 24.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 124709.40000000596,
+        "duration": 27.399999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 124812.79999999702,
+        "duration": 20.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 124870.20000000298,
+        "duration": 22,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 124898.60000000894,
+        "duration": 47,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 124956.70000000298,
+        "duration": 66.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125030.40000000596,
+        "duration": 33.3999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125071.29999999702,
+        "duration": 52.400000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125130.60000000894,
+        "duration": 95,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125237.5,
+        "duration": 37.400000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125284.5,
+        "duration": 48.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125338.60000000894,
+        "duration": 65.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125412.20000000298,
+        "duration": 46.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125463.90000000596,
+        "duration": 25.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125518.79999999702,
+        "duration": 48.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125572.40000000596,
+        "duration": 20.700000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125598.20000000298,
+        "duration": 73.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125676.20000000298,
+        "duration": 46.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125729.90000000596,
+        "duration": 54,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125789,
+        "duration": 45.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125838.60000000894,
+        "duration": 63.19999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125906.5,
+        "duration": 40.6000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125954.79999999702,
+        "duration": 32,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 125991.60000000894,
+        "duration": 20.799999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126019.29999999702,
+        "duration": 47.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126073,
+        "duration": 28.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126106.90000000596,
+        "duration": 48.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126161.79999999702,
+        "duration": 32.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126229.60000000894,
+        "duration": 44,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126281.10000000894,
+        "duration": 45,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126348,
+        "duration": 23.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126402.20000000298,
+        "duration": 44.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126472.10000000894,
+        "duration": 47.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126525.60000000894,
+        "duration": 20.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126572.5,
+        "duration": 28.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126606.70000000298,
+        "duration": 35.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126646.90000000596,
+        "duration": 28.399999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126728.79999999702,
+        "duration": 22.30000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126756,
+        "duration": 63.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126861,
+        "duration": 21.600000008940697,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126888.29999999702,
+        "duration": 30.100000008940697,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127049.29999999702,
+        "duration": 66.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127122.29999999702,
+        "duration": 65.6000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127206.40000000596,
+        "duration": 45.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127256.5,
+        "duration": 21.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127294.79999999702,
+        "duration": 111.40000000596046,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127411.60000000894,
+        "duration": 71.69999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127500,
+        "duration": 54.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127560.60000000894,
+        "duration": 152.8999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127770,
+        "duration": 40.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127820.40000000596,
+        "duration": 36.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127864.5,
+        "duration": 76.40000000596046,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127946,
+        "duration": 48.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128002,
+        "duration": 62.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128069.79999999702,
+        "duration": 27.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128102.5,
+        "duration": 59.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128173.79999999702,
+        "duration": 45.80000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128228.90000000596,
+        "duration": 30.399999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128264.60000000894,
+        "duration": 21.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128295.10000000894,
+        "duration": 56.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128358.60000000894,
+        "duration": 69.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 128501.10000000894,
+        "duration": 777.7999999970198,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 2048,
+        "sourceHeight": 2048
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 129374.40000000596,
+        "duration": 81.5,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1152,
+        "sourceHeight": 1584
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 129466.79999999702,
+        "duration": 194.80000001192093,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1536
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 129708.10000000894,
+        "duration": 23.69999998807907,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 256,
+        "sourceHeight": 256
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 129806.20000000298,
+        "duration": 59.79999999701977,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 129979.29999999702,
+        "duration": 214.40000000596046,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 512,
+        "sourceHeight": 512
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 130493.70000000298,
+        "duration": 24.299999997019768,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1024,
+        "sourceHeight": 256
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 130744.60000000894,
+        "duration": 994.6999999880791,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 2416
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 132631.60000000894,
+        "duration": 672.2999999970198,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 384
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 133315.40000000596,
+        "duration": 38.70000000298023,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 192,
+        "sourceHeight": 1536
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 133559,
+        "duration": 21.5,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLImageElement",
+        "sourceWidth": 384,
+        "sourceHeight": 384
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 135060.79999999702,
+        "duration": 195,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLImageElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 140618.5,
+        "duration": 598.2999999970198,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLImageElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 141251.10000000894,
+        "duration": 1087.5,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 1024,
+        "sourceHeight": 640
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 142343.5,
+        "duration": 67.90000000596046,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 512,
+        "sourceHeight": 512
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 142603.70000000298,
+        "duration": 54.5,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 2048,
+        "sourceHeight": 3075
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 142688.60000000894,
+        "duration": 365.59999999403954,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 143065.40000000596,
+        "duration": 364.3999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 143484.29999999702,
+        "duration": 25.30000001192093,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 512,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 143534.20000000298,
+        "duration": 31.099999994039536,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 143585.20000000298,
+        "duration": 181,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 143777.79999999702,
+        "duration": 28.700000002980232,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 143806.60000000894,
+        "duration": 28.399999991059303,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 143835.20000000298,
+        "duration": 29.799999997019768,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 143879.10000000894,
+        "duration": 81.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 143978.20000000298,
+        "duration": 228.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 144213.40000000596,
+        "duration": 92.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 144307.10000000894,
+        "duration": 27.399999991059303,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 144348.60000000894,
+        "duration": 567.8999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 144921.90000000596,
+        "duration": 40,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 202684.5,
+        "duration": 22.900000005960464,
+        "parameter": 35718
+      }
+    ],
+    "frameCount": 2359
+  },
+  "finishedAt": "2026-12-24T17:56:54.942Z"
+}

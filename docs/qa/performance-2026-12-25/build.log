@@ -1,0 +1,24 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tar-umt@1.0.0 build
+> vite build
+
+vite v7.1.12 building for production...
+transforming...
+✓ 352 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                    106.56 kB │ gzip:     58.60 kB
+dist/assets/style-BM3n_wCS.css     354.68 kB │ gzip:    222.14 kB
+dist/assets/index-eneJvkJo.js   21,392.47 kB │ gzip: 13,011.40 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 19.19s
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,1555 @@
+{
+  "sha256": "f73fb7b0458858a31bb36cdd078450aa64559fe9f3e65e06daba60a43af5a440",
+  "bytes": 21989132,
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "mobileEmulation": false,
+  "query": "",
+  "requestedSoftware": true,
+  "startedAt": "2026-12-24T17:35:59.422Z",
+  "steps": {
+    "startup": {
+      "firstLoadingOpenRAFMs": 140.1,
+      "firstGLDrawRAFMs": 41955.1,
+      "firstOverviewDrawUncoveredRAFMs": 42355,
+      "firstOverviewUncoveredRAFMs": 42355,
+      "paints": [
+        {
+          "name": "first-paint",
+          "start": 1656,
+          "duration": 0
+        },
+        {
+          "name": "first-contentful-paint",
+          "start": 1656,
+          "duration": 0
+        }
+      ],
+      "stats": {
+        "windowMs": 42409.29999999702,
+        "rAFFrames": 268,
+        "drawFrames": 2,
+        "rAFfps": 6.32,
+        "drawFps": 0.05,
+        "rAFp50ms": 33.29999999999927,
+        "rAFp95ms": 633.2999999999993,
+        "rAFMaxMs": 5649.799999999999,
+        "drawp50ms": 399.90000000000146,
+        "drawp95ms": 399.90000000000146,
+        "drawMaxMs": 399.90000000000146,
+        "longTaskCount": 37,
+        "longestTaskMs": 5627,
+        "longTaskTotalMs": 16998,
+        "slowGL": [
+          {
+            "method": "getProgramParameter",
+            "start": 41802.40000000596,
+            "duration": 125.29999999701977,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 37285.79999999702,
+            "duration": 30.80000001192093,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 37563.20000000298,
+            "duration": 21.299999997019768,
+            "parameter": 35718
+          }
+        ],
+        "glProgramsAdded": 24,
+        "programCount": 24
+      },
+      "webgl": {
+        "draws": 326,
+        "programs": 24,
+        "compiles": 48,
+        "maxGetProgramParameterMs": 125.29999999701977
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": false,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "☀ 晴朗 · 白天 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "正在打开校园…"
+      },
+      "cdp": {
+        "Timestamp": 114775.033398,
+        "AudioHandlers": 0,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 187,
+        "LayoutObjects": 1881,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 3622,
+        "Resources": 2,
+        "ContextLifecycleStateObservers": 8,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 750,
+        "LayoutCount": 273,
+        "RecalcStyleCount": 281,
+        "LayoutDuration": 0.567362,
+        "RecalcStyleDuration": 0.466752,
+        "DevToolsCommandDuration": 0.046539,
+        "ScriptDuration": 0.423111,
+        "V8CompileDuration": 0.003048,
+        "TaskDuration": 26.564773,
+        "TaskOtherDuration": 25.057961,
+        "ThreadTime": 14.578085,
+        "ProcessTime": 29.95,
+        "JSHeapUsedSize": 38911180,
+        "JSHeapTotalSize": 43421696,
+        "FirstMeaningfulPaint": 114734.256664,
+        "DomContentLoaded": 114739.254428,
+        "NavigationStart": 114732.603776
+      }
+    },
+    "firstPersonEntry": {
+      "name": "firstPersonEntry",
+      "event": {
+        "inputMs": 42639.70000000298,
+        "dispatchMs": 42641.29999999702,
+        "target": "oa-start",
+        "inputType": "click"
+      },
+      "elapsedMs": 105446,
+      "domFeedbackMs": 48.69999999702122,
+      "domObservedFeedbackMs": 58.79999999701977,
+      "firstGLDrawSampleMs": 35063.99999999702,
+      "firstWalkDrawSampleMs": 87311.89999999703,
+      "fullyUncoveredWalkSampleMs": 105077.79999999702,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 105446,
+        "rAFFrames": 584,
+        "drawFrames": 2,
+        "rAFfps": 5.54,
+        "drawFps": 0.02,
+        "rAFp50ms": 33.39999999999418,
+        "rAFp95ms": 283.3000000000029,
+        "rAFMaxMs": 17749.300000000003,
+        "drawp50ms": 52247.90000000001,
+        "drawp95ms": 52247.90000000001,
+        "drawMaxMs": 52247.90000000001,
+        "longTaskCount": 82,
+        "longestTaskMs": 17805,
+        "longTaskTotalMs": 59585,
+        "slowGL": [
+          {
+            "method": "texSubImage2D",
+            "start": 130726.5,
+            "duration": 17138.20000000298,
+            "parameter": 0
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 124736.40000000596,
+            "duration": 1447,
+            "parameter": 0
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 76406,
+            "duration": 1319.7999999970198,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 114145.10000000894,
+            "duration": 922.3999999910593,
+            "parameter": 0
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 126469.79999999702,
+            "duration": 857.1000000089407,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 124183.70000000298,
+            "duration": 522.0999999940395,
+            "parameter": 0
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 128449.79999999702,
+            "duration": 463.6000000089407,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 128934,
+            "duration": 401.79999999701977,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 129359.70000000298,
+            "duration": 301.79999999701977,
+            "parameter": 35718
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 127341.10000000894,
+            "duration": 290.79999999701977,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 116019.20000000298,
+            "duration": 279.79999999701977,
+            "parameter": 0
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 127725.70000000298,
+            "duration": 248.70000000298023,
+            "parameter": 0
+          }
+        ],
+        "glProgramsAdded": 154,
+        "programCount": 178
+      },
+      "glProgramsAdded": 154,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  雨后 · 入夜 · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "正在准备画面…"
+      },
+      "heap": {
+        "usedJSHeapSize": 97400000,
+        "totalJSHeapSize": 97400000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "cdp": {
+        "Timestamp": 114880.740686,
+        "AudioHandlers": 331,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 676,
+        "LayoutObjects": 1174,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5096,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9927,
+        "LayoutCount": 860,
+        "RecalcStyleCount": 879,
+        "LayoutDuration": 1.267497,
+        "RecalcStyleDuration": 1.258123,
+        "DevToolsCommandDuration": 0.123877,
+        "ScriptDuration": 25.302582,
+        "V8CompileDuration": 0.003048,
+        "TaskDuration": 100.099871,
+        "TaskOtherDuration": 72.144744,
+        "ThreadTime": 38.309406,
+        "ProcessTime": 88.95,
+        "JSHeapUsedSize": 89218664,
+        "JSHeapTotalSize": 118714368,
+        "FirstMeaningfulPaint": 114734.256664,
+        "DomContentLoaded": 114739.254428,
+        "NavigationStart": 114732.603776
+      }
+    }
+  },
+  "errors": [],
+  "browser": "158.0.8127.0",
+  "gpu": {
+    "vendor": "WebKit",
+    "renderer": "WebKit WebGL",
+    "unmaskedVendor": "Google Inc. (Google)",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "parallelShaderCompile": false
+  },
+  "telemetry": {
+    "webgl": {
+      "draws": 2180,
+      "programs": 178,
+      "compiles": 356,
+      "maxGetProgramParameterMs": 1319.7999999970198
+    },
+    "tasks": [
+      {
+        "name": "self",
+        "start": 145.5,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 305.70000000298023,
+        "duration": 193
+      },
+      {
+        "name": "self",
+        "start": 507.6000000089407,
+        "duration": 61
+      },
+      {
+        "name": "self",
+        "start": 646.1000000089407,
+        "duration": 137
+      },
+      {
+        "name": "self",
+        "start": 785.7999999970198,
+        "duration": 78
+      },
+      {
+        "name": "self",
+        "start": 949.9000000059605,
+        "duration": 90
+      },
+      {
+        "name": "self",
+        "start": 1042.2000000029802,
+        "duration": 260
+      },
+      {
+        "name": "self",
+        "start": 5354.9000000059605,
+        "duration": 146
+      },
+      {
+        "name": "self",
+        "start": 5501.5,
+        "duration": 139
+      },
+      {
+        "name": "self",
+        "start": 5747.9000000059605,
+        "duration": 819
+      },
+      {
+        "name": "self",
+        "start": 6575.79999999702,
+        "duration": 98
+      },
+      {
+        "name": "self",
+        "start": 6684.20000000298,
+        "duration": 2261
+      },
+      {
+        "name": "self",
+        "start": 8971,
+        "duration": 120
+      },
+      {
+        "name": "self",
+        "start": 9091.5,
+        "duration": 118
+      },
+      {
+        "name": "self",
+        "start": 9210.20000000298,
+        "duration": 52
+      },
+      {
+        "name": "self",
+        "start": 9263.10000000894,
+        "duration": 187
+      },
+      {
+        "name": "self",
+        "start": 9502.79999999702,
+        "duration": 57
+      },
+      {
+        "name": "self",
+        "start": 9560,
+        "duration": 143
+      },
+      {
+        "name": "self",
+        "start": 9878.79999999702,
+        "duration": 787
+      },
+      {
+        "name": "self",
+        "start": 12146.10000000894,
+        "duration": 253
+      },
+      {
+        "name": "self",
+        "start": 12701.5,
+        "duration": 618
+      },
+      {
+        "name": "self",
+        "start": 13339.60000000894,
+        "duration": 788
+      },
+      {
+        "name": "self",
+        "start": 16436.10000000894,
+        "duration": 5627
+      },
+      {
+        "name": "self",
+        "start": 22996,
+        "duration": 487
+      },
+      {
+        "name": "self",
+        "start": 23507.10000000894,
+        "duration": 444
+      },
+      {
+        "name": "self",
+        "start": 24208.70000000298,
+        "duration": 117
+      },
+      {
+        "name": "self",
+        "start": 24560.5,
+        "duration": 169
+      },
+      {
+        "name": "self",
+        "start": 24758.70000000298,
+        "duration": 502
+      },
+      {
+        "name": "self",
+        "start": 25327.10000000894,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 25400.10000000894,
+        "duration": 144
+      },
+      {
+        "name": "self",
+        "start": 25555.29999999702,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 25706.70000000298,
+        "duration": 521
+      },
+      {
+        "name": "self",
+        "start": 26243.40000000596,
+        "duration": 809
+      },
+      {
+        "name": "self",
+        "start": 27067.60000000894,
+        "duration": 120
+      },
+      {
+        "name": "self",
+        "start": 37322.10000000894,
+        "duration": 92
+      },
+      {
+        "name": "self",
+        "start": 41566.79999999702,
+        "duration": 167
+      },
+      {
+        "name": "self",
+        "start": 41734.20000000298,
+        "duration": 218
+      },
+      {
+        "name": "self",
+        "start": 42702,
+        "duration": 60
+      },
+      {
+        "name": "self",
+        "start": 43312.5,
+        "duration": 124
+      },
+      {
+        "name": "self",
+        "start": 43449,
+        "duration": 513
+      },
+      {
+        "name": "self",
+        "start": 43991,
+        "duration": 535
+      },
+      {
+        "name": "self",
+        "start": 44567.90000000596,
+        "duration": 249
+      },
+      {
+        "name": "self",
+        "start": 44817,
+        "duration": 67
+      },
+      {
+        "name": "self",
+        "start": 44958.90000000596,
+        "duration": 390
+      },
+      {
+        "name": "self",
+        "start": 45376.10000000894,
+        "duration": 941
+      },
+      {
+        "name": "self",
+        "start": 46359.70000000298,
+        "duration": 265
+      },
+      {
+        "name": "self",
+        "start": 46751,
+        "duration": 112
+      },
+      {
+        "name": "self",
+        "start": 46870.5,
+        "duration": 470
+      },
+      {
+        "name": "self",
+        "start": 47432.40000000596,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 47618.40000000596,
+        "duration": 63
+      },
+      {
+        "name": "self",
+        "start": 47686.70000000298,
+        "duration": 219
+      },
+      {
+        "name": "self",
+        "start": 47983.90000000596,
+        "duration": 72
+      },
+      {
+        "name": "self",
+        "start": 48064.60000000894,
+        "duration": 161
+      },
+      {
+        "name": "self",
+        "start": 48250.90000000596,
+        "duration": 215
+      },
+      {
+        "name": "self",
+        "start": 48515.10000000894,
+        "duration": 489
+      },
+      {
+        "name": "self",
+        "start": 49019.5,
+        "duration": 100
+      },
+      {
+        "name": "self",
+        "start": 49129.5,
+        "duration": 72
+      },
+      {
+        "name": "self",
+        "start": 54427.5,
+        "duration": 55
+      },
+      {
+        "name": "self",
+        "start": 57092.90000000596,
+        "duration": 1697
+      },
+      {
+        "name": "self",
+        "start": 58826.20000000298,
+        "duration": 57
+      },
+      {
+        "name": "self",
+        "start": 63363.29999999702,
+        "duration": 239
+      },
+      {
+        "name": "self",
+        "start": 63623.29999999702,
+        "duration": 1032
+      },
+      {
+        "name": "self",
+        "start": 71574.10000000894,
+        "duration": 54
+      },
+      {
+        "name": "self",
+        "start": 71633.29999999702,
+        "duration": 83
+      },
+      {
+        "name": "self",
+        "start": 71724.29999999702,
+        "duration": 210
+      },
+      {
+        "name": "self",
+        "start": 71946.10000000894,
+        "duration": 105
+      },
+      {
+        "name": "self",
+        "start": 72064.60000000894,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 72567.29999999702,
+        "duration": 55
+      },
+      {
+        "name": "self",
+        "start": 72626.60000000894,
+        "duration": 668
+      },
+      {
+        "name": "self",
+        "start": 73295,
+        "duration": 111
+      },
+      {
+        "name": "self",
+        "start": 73407,
+        "duration": 102
+      },
+      {
+        "name": "self",
+        "start": 73681.90000000596,
+        "duration": 122
+      },
+      {
+        "name": "self",
+        "start": 73805.10000000894,
+        "duration": 1945
+      },
+      {
+        "name": "self",
+        "start": 75762.5,
+        "duration": 61
+      },
+      {
+        "name": "self",
+        "start": 75860.40000000596,
+        "duration": 331
+      },
+      {
+        "name": "self",
+        "start": 76193.20000000298,
+        "duration": 122
+      },
+      {
+        "name": "self",
+        "start": 76331,
+        "duration": 1468
+      },
+      {
+        "name": "self",
+        "start": 78070.20000000298,
+        "duration": 139
+      },
+      {
+        "name": "self",
+        "start": 78318.20000000298,
+        "duration": 17805
+      },
+      {
+        "name": "self",
+        "start": 96180.70000000298,
+        "duration": 111
+      },
+      {
+        "name": "self",
+        "start": 96356,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 96482.5,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 96566.90000000596,
+        "duration": 159
+      },
+      {
+        "name": "self",
+        "start": 96949.5,
+        "duration": 105
+      },
+      {
+        "name": "self",
+        "start": 97748.10000000894,
+        "duration": 72
+      },
+      {
+        "name": "self",
+        "start": 97822.10000000894,
+        "duration": 53
+      },
+      {
+        "name": "self",
+        "start": 98802.29999999702,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 99070.70000000298,
+        "duration": 75
+      },
+      {
+        "name": "self",
+        "start": 99325.60000000894,
+        "duration": 63
+      },
+      {
+        "name": "self",
+        "start": 99410.60000000894,
+        "duration": 92
+      },
+      {
+        "name": "self",
+        "start": 99925.10000000894,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 102198.79999999702,
+        "duration": 86
+      },
+      {
+        "name": "self",
+        "start": 104296.90000000596,
+        "duration": 86
+      },
+      {
+        "name": "self",
+        "start": 112136.29999999702,
+        "duration": 51
+      },
+      {
+        "name": "self",
+        "start": 112244.20000000298,
+        "duration": 71
+      },
+      {
+        "name": "self",
+        "start": 112368.60000000894,
+        "duration": 66
+      },
+      {
+        "name": "self",
+        "start": 112439.70000000298,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 112495.29999999702,
+        "duration": 101
+      },
+      {
+        "name": "self",
+        "start": 112604.70000000298,
+        "duration": 59
+      },
+      {
+        "name": "self",
+        "start": 112713.10000000894,
+        "duration": 58
+      },
+      {
+        "name": "self",
+        "start": 112776.60000000894,
+        "duration": 54
+      },
+      {
+        "name": "self",
+        "start": 112835.29999999702,
+        "duration": 100
+      },
+      {
+        "name": "self",
+        "start": 112989.79999999702,
+        "duration": 83
+      },
+      {
+        "name": "self",
+        "start": 113250.29999999702,
+        "duration": 57
+      },
+      {
+        "name": "self",
+        "start": 113429.79999999702,
+        "duration": 63
+      },
+      {
+        "name": "self",
+        "start": 113520,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 113715.90000000596,
+        "duration": 52
+      },
+      {
+        "name": "self",
+        "start": 113778.70000000298,
+        "duration": 84
+      },
+      {
+        "name": "self",
+        "start": 113981.79999999702,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 114144.60000000894,
+        "duration": 923
+      },
+      {
+        "name": "self",
+        "start": 115239.40000000596,
+        "duration": 190
+      },
+      {
+        "name": "self",
+        "start": 115468.10000000894,
+        "duration": 129
+      },
+      {
+        "name": "self",
+        "start": 115703.40000000596,
+        "duration": 114
+      },
+      {
+        "name": "self",
+        "start": 115842.70000000298,
+        "duration": 171
+      },
+      {
+        "name": "self",
+        "start": 116018.60000000894,
+        "duration": 280
+      },
+      {
+        "name": "self",
+        "start": 116329.90000000596,
+        "duration": 110
+      },
+      {
+        "name": "self",
+        "start": 123390.10000000894,
+        "duration": 6499
+      },
+      {
+        "name": "self",
+        "start": 130725,
+        "duration": 17141
+      },
+      {
+        "name": "self",
+        "start": 147866.10000000894,
+        "duration": 107
+      }
+    ],
+    "paints": [
+      {
+        "name": "first-paint",
+        "start": 1656,
+        "duration": 0
+      },
+      {
+        "name": "first-contentful-paint",
+        "start": 1656,
+        "duration": 0
+      }
+    ],
+    "glSlow": [
+      {
+        "method": "getProgramParameter",
+        "start": 37285.79999999702,
+        "duration": 30.80000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 37563.20000000298,
+        "duration": 21.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 41802.40000000596,
+        "duration": 125.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 76406,
+        "duration": 1319.7999999970198,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 77728,
+        "duration": 39,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 108811.20000000298,
+        "duration": 21.700000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 108977.79999999702,
+        "duration": 36.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109031.40000000596,
+        "duration": 30.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109103.79999999702,
+        "duration": 22.100000008940697,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109130.20000000298,
+        "duration": 20.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109235.70000000298,
+        "duration": 23.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109265.10000000894,
+        "duration": 24.899999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109314.5,
+        "duration": 22.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109409.20000000298,
+        "duration": 21.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109439.40000000596,
+        "duration": 25.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109596.90000000596,
+        "duration": 30.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109663.10000000894,
+        "duration": 30.19999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109831.90000000596,
+        "duration": 21.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109865.70000000298,
+        "duration": 23.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 109954.5,
+        "duration": 25.400000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110136.70000000298,
+        "duration": 21.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110223.40000000596,
+        "duration": 23.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110262.79999999702,
+        "duration": 21.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110357.29999999702,
+        "duration": 20.100000008940697,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110456.10000000894,
+        "duration": 27.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110494.70000000298,
+        "duration": 27.700000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110559.5,
+        "duration": 20.799999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110601.90000000596,
+        "duration": 28.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110645.40000000596,
+        "duration": 25.700000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110870.10000000894,
+        "duration": 20.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 110902.70000000298,
+        "duration": 22.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111032,
+        "duration": 24.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111126.79999999702,
+        "duration": 35.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111175.40000000596,
+        "duration": 27.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111238.90000000596,
+        "duration": 39.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111328.70000000298,
+        "duration": 46.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111434.60000000894,
+        "duration": 31,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111515.40000000596,
+        "duration": 38.3999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111572.10000000894,
+        "duration": 27.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111616.60000000894,
+        "duration": 45.3999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111672.5,
+        "duration": 44,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111771.79999999702,
+        "duration": 37.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111835.79999999702,
+        "duration": 46.30000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111903.5,
+        "duration": 22.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 111995,
+        "duration": 42.400000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112042.10000000894,
+        "duration": 39.19999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112085.29999999702,
+        "duration": 47.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112136.40000000596,
+        "duration": 51.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112192.20000000298,
+        "duration": 47.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112244.20000000298,
+        "duration": 70.40000000596046,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112320.90000000596,
+        "duration": 42,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112368.60000000894,
+        "duration": 65.59999999403954,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112439.70000000298,
+        "duration": 50.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112495.29999999702,
+        "duration": 100.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112604.79999999702,
+        "duration": 58.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112671,
+        "duration": 38.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112713.10000000894,
+        "duration": 57.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112776.60000000894,
+        "duration": 54.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112835.29999999702,
+        "duration": 99.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112943.79999999702,
+        "duration": 39.80000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 112989.79999999702,
+        "duration": 82.80000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113077.79999999702,
+        "duration": 48,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113130.5,
+        "duration": 40.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113175.79999999702,
+        "duration": 46.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113250.29999999702,
+        "duration": 56.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113312.40000000596,
+        "duration": 37.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113355.20000000298,
+        "duration": 42.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113403.5,
+        "duration": 21.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113429.79999999702,
+        "duration": 63,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113520.10000000894,
+        "duration": 50.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113578.40000000596,
+        "duration": 49.3999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113633.20000000298,
+        "duration": 43.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113682.29999999702,
+        "duration": 29.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113716,
+        "duration": 52.400000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113778.70000000298,
+        "duration": 84.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113882.60000000894,
+        "duration": 36.19999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113932.79999999702,
+        "duration": 33.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 113981.79999999702,
+        "duration": 69.30000001192093,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 114145.10000000894,
+        "duration": 922.3999999910593,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 115157.60000000894,
+        "duration": 42.19999998807907,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 115243.5,
+        "duration": 184.1000000089407,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 115469.40000000596,
+        "duration": 127.59999999403954,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 115705.40000000596,
+        "duration": 112.59999999403954,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 115843.5,
+        "duration": 170.29999999701977,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 116019.20000000298,
+        "duration": 279.79999999701977,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 116332.5,
+        "duration": 108,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 124183.70000000298,
+        "duration": 522.0999999940395,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 124736.40000000596,
+        "duration": 1447,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 126353.5,
+        "duration": 87.6000000089407,
+        "parameter": 0
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 126469.79999999702,
+        "duration": 857.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 127341.10000000894,
+        "duration": 290.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 127663,
+        "duration": 38.6000000089407,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 127725.70000000298,
+        "duration": 248.70000000298023,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 127978.40000000596,
+        "duration": 108,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 128104.79999999702,
+        "duration": 79.30000001192093,
+        "parameter": 0
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128248.79999999702,
+        "duration": 179.90000000596046,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128449.79999999702,
+        "duration": 463.6000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 128934,
+        "duration": 401.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 129359.70000000298,
+        "duration": 301.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 129662.90000000596,
+        "duration": 41.8999999910593,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 130511,
+        "duration": 22,
+        "parameter": 0
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 130726.5,
+        "duration": 17138.20000000298,
+        "parameter": 0
+      }
+    ],
+    "frameCount": 870
+  },
+  "finishedAt": "2026-12-24T17:38:29.447Z"
+}

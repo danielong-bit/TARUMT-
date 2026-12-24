@@ -1,0 +1,182 @@
+[
+  {
+    "path": "src/gate.mjs",
+    "baseline": "682d2433674e5b44beeae9fb91ab8b1fe7e91e118f554d64fbdd0370b5f3a4b3",
+    "after": "682d2433674e5b44beeae9fb91ab8b1fe7e91e118f554d64fbdd0370b5f3a4b3",
+    "unchanged": true
+  },
+  {
+    "path": "src/pintu-two.mjs",
+    "baseline": "11e6e68aee333e296754108251bd7f1ea844d16c4bf01d3788f257c5a49bf97d",
+    "after": "11e6e68aee333e296754108251bd7f1ea844d16c4bf01d3788f257c5a49bf97d",
+    "unchanged": true
+  },
+  {
+    "path": "src/south-courts.mjs",
+    "baseline": "5b4796df73a95c68d0bf1186824b4c5c362b2f5def2a1ee73bd4489de8574307",
+    "after": "5b4796df73a95c68d0bf1186824b4c5c362b2f5def2a1ee73bd4489de8574307",
+    "unchanged": true
+  },
+  {
+    "path": "src/bayu-walk.mjs",
+    "baseline": "8a2a4544c39fa6bf0a227152022da34aab024241b3a77bd9c56c37f66f143529",
+    "after": "8a2a4544c39fa6bf0a227152022da34aab024241b3a77bd9c56c37f66f143529",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/arrival-ttss.mjs",
+    "baseline": "9c742c4c8d64ff7954af29ff4dc6b5cf3d1a4140680ad2d31421acd92561c43c",
+    "after": "9c742c4c8d64ff7954af29ff4dc6b5cf3d1a4140680ad2d31421acd92561c43c",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/arrival-citc.mjs",
+    "baseline": "6d8890039ff712fa4f921e5131873c8891ea6484d80bdafffc2252140deec0ae",
+    "after": "6d8890039ff712fa4f921e5131873c8891ea6484d80bdafffc2252140deec0ae",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/arrival-kkb.mjs",
+    "baseline": "50b60ae75d1c7cbd2a9d582217fcba7e8db5829c582d49e4f39f567033fe5370",
+    "after": "50b60ae75d1c7cbd2a9d582217fcba7e8db5829c582d49e4f39f567033fe5370",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/rimba.mjs",
+    "baseline": "5eed5bd14beb0c82b452b48508a38673729ef83345580c5e32d8c3a35c52dfe5",
+    "after": "5eed5bd14beb0c82b452b48508a38673729ef83345580c5e32d8c3a35c52dfe5",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/pool-canopy.mjs",
+    "baseline": "6bc5aa573cb334a1c72e8e4d8476fb2fba4a7ba100039e8327859630ded64ff0",
+    "after": "6bc5aa573cb334a1c72e8e4d8476fb2fba4a7ba100039e8327859630ded64ff0",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/fern-guesthouse.mjs",
+    "baseline": "45476b4b2cd8dd23ce7aeb6b936f9029d7428f07368f3f4191eef67773039814",
+    "after": "45476b4b2cd8dd23ce7aeb6b936f9029d7428f07368f3f4191eef67773039814",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/heritage-kitchen.mjs",
+    "baseline": "e3d7a9ce342d14129b335070fa4ca0819a632c2289b071617715f1bbbf1436db",
+    "after": "e3d7a9ce342d14129b335070fa4ca0819a632c2289b071617715f1bbbf1436db",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/hostel.mjs",
+    "baseline": "d0d1a9f87aca21c79ccbc49219e7ede0297dc0477d2b47cac7230b51bade5a6b",
+    "after": "d0d1a9f87aca21c79ccbc49219e7ede0297dc0477d2b47cac7230b51bade5a6b",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/infill-east.mjs",
+    "baseline": "f81282b5265291c55fc38684d57793d61ede61eeb620f626c7af44513999da6c",
+    "after": "f81282b5265291c55fc38684d57793d61ede61eeb620f626c7af44513999da6c",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/infill-links.mjs",
+    "baseline": "42ff871c773f8b105ad59487938d2e683317f01f5a8109fd0f11a76ada205f5e",
+    "after": "42ff871c773f8b105ad59487938d2e683317f01f5a8109fd0f11a76ada205f5e",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-packs/infill-faculty.mjs",
+    "baseline": "343592d48c77aca0329f6f71d6f75342722864a41bb4fec7cf8e244ff888738c",
+    "after": "343592d48c77aca0329f6f71d6f75342722864a41bb4fec7cf8e244ff888738c",
+    "unchanged": true
+  },
+  {
+    "path": "src/afterglow.mjs",
+    "baseline": "17b53933ff307fa2d586bd828da32dec1ea81edb4545d9f3cedbcba97ff8a9b5",
+    "after": "17b53933ff307fa2d586bd828da32dec1ea81edb4545d9f3cedbcba97ff8a9b5",
+    "unchanged": true
+  },
+  {
+    "path": "src/last-light.mjs",
+    "baseline": "7e89bf429ac5bd479b7f9fb14432a9654247e2301c332f25b46af19299cfcc83",
+    "after": "7e89bf429ac5bd479b7f9fb14432a9654247e2301c332f25b46af19299cfcc83",
+    "unchanged": true
+  },
+  {
+    "path": "src/film.mjs",
+    "baseline": "dc16cf26de1173cf3f4faf88c900d0ea6cf313d3d822d09644649e9807cf3ecc",
+    "after": "dc16cf26de1173cf3f4faf88c900d0ea6cf313d3d822d09644649e9807cf3ecc",
+    "unchanged": true
+  },
+  {
+    "path": "src/age.mjs",
+    "baseline": "d83c6a8264cce7f0939a0ce4a6b08b04f0794676f0fcb2ecb19c1f0747af8e57",
+    "after": "d83c6a8264cce7f0939a0ce4a6b08b04f0794676f0fcb2ecb19c1f0747af8e57",
+    "unchanged": true
+  },
+  {
+    "path": "src/vertical-motion.mjs",
+    "baseline": "1eef2c551d76fb83feaff1402c7c00223ee588e0ec2c960dd3d9601cb5280245",
+    "after": "1eef2c551d76fb83feaff1402c7c00223ee588e0ec2c960dd3d9601cb5280245",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-dem.mjs",
+    "baseline": "62d75dee279b285992d9562c92d9c5829e02b55aa96706db71cde3cf386c1bd9",
+    "after": "62d75dee279b285992d9562c92d9c5829e02b55aa96706db71cde3cf386c1bd9",
+    "unchanged": true
+  },
+  {
+    "path": "src/campus-height.mjs",
+    "baseline": "6d17c856b5139dc973fb9650bb922f06000e82197e1f1edc6ad22598311a0ecb",
+    "after": "6d17c856b5139dc973fb9650bb922f06000e82197e1f1edc6ad22598311a0ecb",
+    "unchanged": true
+  },
+  {
+    "path": "src/render-cells.mjs",
+    "baseline": "f8548abc5521df2062ad6f52f476268dd63839423fe4ae561a9167602f5ea9dc",
+    "after": "f8548abc5521df2062ad6f52f476268dd63839423fe4ae561a9167602f5ea9dc",
+    "unchanged": true
+  },
+  {
+    "path": "index.html",
+    "baseline": "69012f176882c024ad851d31754d0be73173609097a972ecac726f6b91e56d86",
+    "after": "69012f176882c024ad851d31754d0be73173609097a972ecac726f6b91e56d86",
+    "unchanged": true
+  },
+  {
+    "path": "src/loading/loading.css",
+    "baseline": "2a9ded1c0eb4ec05ceff63d01ded32c5660199966a5465e888bcb534901e61cd",
+    "after": "2a9ded1c0eb4ec05ceff63d01ded32c5660199966a5465e888bcb534901e61cd",
+    "unchanged": true
+  },
+  {
+    "path": "scripts/perf-audit.mjs",
+    "baseline": "c968ad600ac3ce0869630b2bb29246a01d901c20ae36999be02dd5c9596fee86",
+    "after": "c968ad600ac3ce0869630b2bb29246a01d901c20ae36999be02dd5c9596fee86",
+    "unchanged": true
+  },
+  {
+    "path": "src/loading/kerb.svg",
+    "baseline": "d7d03e5250afed16914863e57cd361fdf9ad3818117805902e323207f2425bfb",
+    "after": "d7d03e5250afed16914863e57cd361fdf9ad3818117805902e323207f2425bfb",
+    "unchanged": true
+  },
+  {
+    "path": "src/loading/shuttle.svg",
+    "baseline": "88e933fbac9b297a85e3fbd410c5b861c5324d971076f1e3a4ed08a716b9d841",
+    "after": "88e933fbac9b297a85e3fbd410c5b861c5324d971076f1e3a4ed08a716b9d841",
+    "unchanged": true
+  },
+  {
+    "path": "src/loading/skyline.svg",
+    "baseline": "032d8f6c8157c441da1d3a6e63690cbe890fab5b5820d4fa68038255b1808d0d",
+    "after": "032d8f6c8157c441da1d3a6e63690cbe890fab5b5820d4fa68038255b1808d0d",
+    "unchanged": true
+  },
+  {
+    "path": "src/loading/tar-umt.svg",
+    "baseline": "8c3bb2f6e67fa83e05f1fe1001b8b1e41f735e96302f18a837bbd4da8a768017",
+    "after": "8c3bb2f6e67fa83e05f1fe1001b8b1e41f735e96302f18a837bbd4da8a768017",
+    "unchanged": true
+  }
+]
