@@ -1,9 +1,11 @@
+import {installEvening} from '../campus-evening.mjs';
+import {registerNightSigns} from '../campus-night-signs.mjs';
 import {districtMaterial} from './pavement.mjs';
 import {traffic} from '../traffic.mjs';
 import {walkers} from './walkers.mjs';
 import {junctionSignals} from './junction.mjs';
 import {gateStreet,apron} from './frontage.mjs';
-import {crownGeometry} from './grove.mjs';
+import {crownGeometry,foliageDetail} from './grove.mjs';
 import {ttssFacade,libraryEntrance} from './landmarks.mjs';
 import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
@@ -238,8 +240,8 @@ export function createModel(T,plan,lite,assets={}){
  }
  const box=(...args)=>blocks.push(args);
  const streets=districtRoads();
- const exterior=[],outerFace=(...args)=>exterior.push(args);
- const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets,outerFace);
+ const exterior=[],cityGlow={value:0},outerFace=(...args)=>exterior.push(args);
+ const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets,outerFace,cityGlow);
  const boundary=boundaryMesh(T,terrain,plan,streets);
  scene.add(terrain,boundary.mesh,apron(T,plan.gates[0],lite));
  // Keep roof colours independent from the plants rejected by the grass mask.
@@ -261,10 +263,11 @@ export function createModel(T,plan,lite,assets={}){
  outside.setAttribute('position',new T.Float32BufferAttribute(verts,3));
  outside.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  outside.computeVertexNormals();
- scene.add(new T.Mesh(outside,districtMaterial(T)));
+ scene.add(new T.Mesh(outside,districtMaterial(T,cityGlow)));
  function batch(list,geo,foliage=false){
   // Small shared-geometry batches let Three reject whole off-screen blocks.
   const cells=new Map(),material=new T.MeshLambertMaterial({toneMapped:false,vertexColors:foliage});
+  if(foliage)foliageDetail(material);
   for(const row of list){
    const key=Math.floor(row[0]/72)*64+Math.floor(row[2]/72);
    if(!cells.has(key))cells.set(key,[]);
@@ -292,17 +295,20 @@ export function createModel(T,plan,lite,assets={}){
  fallback.scale.set(10.1,1,3.65);fallback.position.y=6.31;entry.add(fallback);
  const booth=new T.Mesh(new T.BoxGeometry(3.4,6,4.1),new T.MeshLambertMaterial({color:0x285a62}));
  booth.position.y=3;entry.add(booth);
+ const level=terrainLevel(terrain);
+ const avenues=installEvening(T,scene,plan,level,{map:true,lite,streets});
+ let updateGate,gatePower=0;
+ function gateLighting(power){cityGlow.value=gatePower=power;updateGate?.(power);}
  function upgrade({entrance}){
   if(entrance){
    const gate=entrance();
    for(const mesh of [fallback,booth]){entry.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
-   entry.add(gate);
+   entry.add(gate);avenues.connect(gate);updateGate=registerNightSigns(gate);updateGate(gatePower);
   }
  }
  upgrade(assets);
- const level=terrainLevel(terrain);
  const cars=traffic(T,scene,plan.roads,level,true,lite);
  const students=walkers(T,scene,level,assets,lite);
- function life(time,camera){cars(time);students.update(time,camera,this.hour);}
- return {scene,terrain,upgrade,boundary,life,release:students.release,haze:0,light:atmosphere(T,scene,sky,sun,plan,lite)};
+ function life(time,camera){cars(time,null,true,cityGlow.value);students.update(time,camera,this.hour);}
+ return {scene,terrain,upgrade,boundary,life,release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues)};
 }

@@ -11,7 +11,7 @@ import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parki
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
 const extent=[-500,-352,1060,704];
-export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace){
+export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow){
  const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
  const c=document.createElement('canvas');
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
@@ -322,7 +322,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace){
  const p=geo.attributes.position;
  for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));
  geo.computeVertexNormals();
- const terrain=new T.Mesh(geo,terrainMaterial(T,tex));
+ const terrain=new T.Mesh(geo,terrainMaterial(T,tex,cityGlow));
  curbs(roads,terrainLevel(terrain),face);
  return terrain;
 }

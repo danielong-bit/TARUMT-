@@ -1,4 +1,6 @@
-import {campusProfile as ground} from '../campus-height.mjs';
+import {evening} from '../campus-evening.mjs';
+import {windowLight} from './windows.mjs';
+import {citySky} from '../evening-sky.mjs';
 import {TOUR_WEATHER} from '../tour-weather.mjs';
 import {klHour} from '../student-flow.mjs';
 import {button} from './tools.mjs';
@@ -25,37 +27,15 @@ export function weatherPanel({el,panel,env,light,camera}){
   light();
  }
  input.oninput=()=>{sync.checked=false;env.hour=input.value/4;update();};
- [7,14,18.75,21].forEach((h,i)=>el('t'+i).onclick=()=>{sync.checked=false;env.hour=h;update();});
+ [7,14,18.75,evening.hour].forEach((h,i)=>el('t'+i).onclick=()=>{sync.checked=false;env.hour=h;update();});
  for(const k of keys)el('wx-'+k).onclick=()=>{env.weather=k;update();};
  sync.onchange=()=>{if(sync.checked)syncTime();else env.sync=false;};
  const timer=setInterval(()=>{if(sync.checked)syncTime();},30000);
  update(false);return ()=>clearInterval(timer);
 }
-export function atmosphere(T,scene,sky,sun,plan,lite){
- // One batched set of warm windows and walkway lights. No per-lamp shadows.
- const bulbs=[];
- for(const w of plan.wings){
-  const c=Math.cos(w.yaw),s=Math.sin(w.yaw);
-  for(let i=-w.w/2+1.6;i<w.w/2;i+=4.1){
-   for(const side of [-1,1]){
-    const k=side*(w.d/2+.38);
-    bulbs.push(w.x+c*i+s*k,ground(w.x,w.z)+w.h*.59,w.z-s*i+c*k);
-   }
-  }
- }
- for(const [kind,pts] of plan.roads)if(kind==='road'){
-  for(let i=1;i<pts.length;i++){
-   const [x,z]=pts[i];
-   if(i%4===0)bulbs.push(x,ground(x,z)+1,z);
-  }
- }
- const geometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(bulbs,3));
- const lamps=new T.Points(geometry,new T.ShaderMaterial({
-  uniforms:{gain:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(1800./max(1.,-p.z),4.,12.);}',
-  fragmentShader:'uniform float gain;void main(){float d=length(gl_PointCoord-.5);float f=exp(-d*d*23.)*.6+exp(-d*d*109.);gl_FragColor=vec4(1.,.79,.48,gain*f);}'
- }));
- scene.add(lamps);
+export function atmosphere(T,scene,sky,sun,plan,lite,avenues){
+ const windows=windowLight(T,scene,plan);
+ const twilight=citySky(T,scene);
  const n=lite?160:410,streaks=[];
  for(let i=0;i<n;i++){
   const x=Math.sin(i*71.41)*1.12,y=(i*.618%1)*2;
@@ -72,7 +52,11 @@ export function atmosphere(T,scene,sky,sun,plan,lite){
  return function light({hour,weather}){
   const {cloud,mist,rain:wet}=TOUR_WEATHER[weather];
   const night=periodAt(hour)==='night',dusk=periodAt(hour)==='dusk';
-  rain.visible=!!wet;lamps.visible=night||dusk;lamps.material.uniforms.gain.value=night?.98:.52;
+  rain.visible=!!wet;
+  const gain=night?1:dusk?.46:0;
+  twilight(night,cloud);windows(gain);avenues.update(gain,TOUR_WEATHER[weather].wet);
+  this.gateLighting(gain);
+  this.boundary.mesh.material.color.setScalar(night?.19:1);
   const phase=Math.PI*(hour-6)/14;
   sun.position.set(Math.cos(phase),Math.max(.18,Math.sin(phase)),-.29);
   sun.intensity=(night?.51:dusk?1.75:2.05)*(1-cloud*.61);
@@ -80,7 +64,7 @@ export function atmosphere(T,scene,sky,sun,plan,lite){
   sky.intensity=(night?.65:dusk?1.39:1.66)*(1-.19*cloud);
   sky.color.set(night?'#a1c3fc':dusk?'#ffdfce':'#fffefa').lerp(new T.Color('#c4d7f0'),cloud*.4);
   sky.groundColor.set(night?'#8baff0':'#cfdfef');
-  scene.fog.color.set(night?'#233956':dusk?'#fad3ad':'#f3f6f4').lerp(new T.Color(night?'#334564':'#bac6d0'),cloud*.85);
-  this.hour=hour;this.haze=mist;this.raining=rain.visible;
+  scene.fog.color.set(night?evening.fog:dusk?'#fad3ad':'#f3f6f4').lerp(new T.Color(night?'#394863':'#bac6d0'),cloud*.85);
+  this.night=night;this.hour=hour;this.haze=mist;this.raining=rain.visible;
  };
 }

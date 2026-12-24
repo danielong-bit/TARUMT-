@@ -1,7 +1,10 @@
+import { campusProfile } from "./campus-height.mjs";
 import { scatter, zones } from "./debris-layout.mjs";
 // Ground has a -32 mm skin offset. Indexed pavement already includes its
 // finished height. Ignore unrelated upper storeys above the outdoor surface.
 function contact(field, x, z) {
+ // Standalone scenes without the walking index still follow the campus terrain.
+ if (!field) return campusProfile(x, z) - .032;
  const surfaces = field.at(x, z);
  const base = surfaces.find(s => s.id === "ground");
  if (!base) return null;

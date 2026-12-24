@@ -6,10 +6,10 @@ export function crownGeometry(T,lite){
  const tones=[];
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-  const r=1+.055*Math.sin(4*x+3*y+z)*Math.cos(3*z-2*y)+.037*Math.sin(5*z-3*x+4*y);
+  const r=1+.135*Math.sin(4*x+3*y+z)*Math.cos(3*z-2*y)+.098*Math.sin(5*z-3*x+4*y);
   const taper=1-.11*y*y-.035*y;
   p.setXYZ(i,x*r*taper,y*r,z*r*taper);
-  const light=.83+.28*y+.052*Math.sin(9*x+7*z+y);
+  const light=.88+.32*y+.145*Math.sin(9*x+7*z+y);
   tones.push(light*(1+y*.08),light,light*.95);
  }
  geo.computeVertexNormals();
@@ -21,4 +21,23 @@ export function crownGeometry(T,lite){
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(tones,3));
  return geo;
+}
+
+// Break up the large single-colour crowns without alpha cards, new texture
+// lookups or extra draws. Fade subpixel clusters before they can shimmer.
+export function foliageDetail(material){
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 leafPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nleafPos=position;');
+  shader.fragmentShader='varying vec3 leafPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec3 cluster=leafPos*8.;
+   float leafScale=1.-smoothstep(.45,2.,length(fwidth(cluster)));
+   vec3 g=fract(floor(cluster)*vec3(.1031,.103,.0973));
+   g+=dot(g,g.yzx+33.33);
+   float tint=fract((g.x+g.y)*g.z);
+   diffuseColor.rgb*=1.+(tint-.5)*leafScale*.84;
+   diffuseColor.rg+=vec2(.032,.042)*max(0.,tint-.45)*leafScale;
+  `);
+ };
 }

@@ -39,12 +39,13 @@ export function curbs(roads,level,face){
 
 // Keep fine aggregate in world space. Fade before it aliases at map scale.
 // Terrain alpha carries the exterior haze mask, independently of distance fog.
-export function terrainMaterial(T,map){
+export function terrainMaterial(T,map,cityGlow={value:0}){
  const mat=new T.MeshLambertMaterial({map,toneMapped:false});
  mat.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec2 streetUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nstreetUV=position.xz;');
-  shader.fragmentShader='varying vec2 streetUV;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.uniforms.cityGlow=cityGlow;
+  shader.fragmentShader='uniform float cityGlow;varying vec2 streetUV;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    float exterior=1.-diffuseColor.a;
    vec2 px=streetUV*19.;
@@ -58,20 +59,32 @@ export function terrainMaterial(T,map){
   `).replace('#include <fog_fragment>',`
    #include <fog_fragment>
    #ifdef USE_FOG
-    gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,exterior);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,exterior*(1.-cityGlow*.68));
    #endif
   `);
  };
  return mat;
 }
 
-export function districtMaterial(T){
+export function districtMaterial(T,cityGlow={value:0}){
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});
  mat.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`
+  shader.uniforms.cityGlow=cityGlow;
+  shader.fragmentShader='uniform float cityGlow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 Ncity=normal*mat3(viewMatrix);
+   if(cityGlow>0. && abs(Ncity.y)<.2){
+    vec3 worldPos=cameraPosition-vViewPosition*mat3(viewMatrix);
+    vec2 grid=vec2(dot(worldPos.xz,vec2(Ncity.z,-Ncity.x))*.42,worldPos.y*.59);
+    vec2 aperture=abs(fract(grid)-.5);
+    float index=fract(52.982*fract(dot(floor(grid),vec2(.06711,.00584))));
+    float light=step(.71,index)*(1.-smoothstep(.16,.34,max(aperture.x,aperture.y)));
+    outgoingLight+=cityGlow*light*mix(vec3(.37,.216,.093),vec3(.16,.26,.38),step(.935,index));
+   }
+   #include <opaque_fragment>
+  `).replace('#include <fog_fragment>',`
    #include <fog_fragment>
    #ifdef USE_FOG
-    gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.76);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.76-.56*cityGlow);
    #endif
   `);
  };

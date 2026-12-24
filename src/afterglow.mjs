@@ -33,7 +33,13 @@ if(evening>0.5){
  c=mix(c,high,.38*(1.-smoothstep(-.09,.02,d.y)));
 }
 `;
-function floweringGate(T, scene, crowns, grade, lite, reduce, arena, preloadedBranch = null) {
+// Native quality animates two of every three petals. Adaptive and lite
+// keep the same 60% at rest as the reduced-density scene.
+function restingPetal(i, dense) {
+ if (i % 3 === 0) return true;
+ return !dense && i % 5 < 2;
+}
+function floweringGate(T, scene, crowns, grade, lite, reduce, arena, preloadedBranch = null, dense = !lite) {
  let seed = 41432; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, map = preloadedBranch ? (() => { const tx = new T.Texture(preloadedBranch); tx.needsUpdate = !0; return tx; })() : new T.TextureLoader().load(branch); map.colorSpace = T.SRGBColorSpace;
  const sprig = new T.PlaneGeometry(1, 1).translate(0.48, 0.48, 0), flowers = new T.MeshLambertMaterial({ map, side: T.DoubleSide, alphaTest: 0.39, emissiveMap: map, emissive: 10050163 }), tips = crowns.filter((a) => !a[0]), copies = lite ? 3 : 7, canopy = new T.InstancedMesh(sprig, flowers, tips.length * copies), o = new T.Object3D(), color = new T.Color();
  let j = 0; for (const [, x, y, z, k] of tips) for (let i = 0; i < copies; i++) {
@@ -42,18 +48,18 @@ function floweringGate(T, scene, crowns, grade, lite, reduce, arena, preloadedBr
  }
  canopy.receiveShadow = canopy.castShadow = !0, scene.add(canopy); const petal = new T.CircleGeometry(1, 8), pos = petal.attributes.position;
  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setXYZ(i, x * (0.58 + 0.23 * y), y, 0.37 * x * x + 0.19 * y * y); }
- const count = lite ? 195 : 690, swarmMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), swarm = new T.InstancedMesh(petal, swarmMat, count), moving = [];
+ const count = lite ? 195 : dense ? 1250 : 690, swarmMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), swarm = new T.InstancedMesh(petal, swarmMat, count), moving = [];
  for (let i = 0; i < count; i++) {
   const [x, z] = gatePoint(-36 + 34 * rnd(), 56 + 19 * rnd());
   swarm.setColorAt(i, color.set(["#ff95a7", "#ffd4be", "#d64f72", "#963959", "#ffb2ae"][i % 5]));
   const h = grade(x, z) + 0.055, a = rnd() * 6.28, b = rnd(), size = 0.021 + 0.045 * rnd(), speed = 0.047 + 0.051 * rnd();
-  if (i % 5 < 3) {
+  if (restingPetal(i, dense)) {
    o.position.set(x, h, z), o.rotation.set(-1.56, a, 0, "YXZ"), o.scale.setScalar(size), o.updateMatrix(), swarm.setMatrixAt(i, o.matrix);
   } else {
    moving.push({ idx: i, x, z, h, a, ca: Math.cos(a), sa: Math.sin(a), b, size, speed });
   }
  }
- swarm.instanceMatrix.needsUpdate = !0, scene.add(swarm), swarm.frustumCulled = !1; const roofTick = reclaimStand(T, arena, sprig, flowers, petal, lite, reduce); let frozen = !1, lastEm = -1, lastTr = -1, lastTg = -1, lastTb = -1; return (on, t, p, era, mood = null) => {
+ swarm.instanceMatrix.needsUpdate = !0, scene.add(swarm), swarm.frustumCulled = !1; const roofTick = reclaimStand(T, arena, sprig, flowers, petal, lite, reduce, dense); let frozen = !1, lastEm = -1, lastTr = -1, lastTg = -1, lastTb = -1; return (on, t, p, era, mood = null) => {
   const night = mood?.night ?? 0, dusk = mood?.dusk ?? 1, rain = mood?.rain ?? 0;
   const dayMix = Math.max(0, 1 - dusk - night);
   const em = (0.84 * dusk + 0.44 * dayMix + 0.22 * night) + (0.62 * (1 - 0.65 * night)) * era;

@@ -26,3 +26,11 @@ export function campusFrame(w,h){
  }
  return {x:u*c+v*s,z:v*c-u*s,d,a,t,height:5};
 }
+
+// A lower, oblique view for entering the game. The full perimeter fit remains
+// available at every aspect ratio via the map button or X.
+export function entranceFrame(w,h){
+ const portrait=w<h*.84;
+ return portrait?{x:-12,z:3,a:-.46,t:.41,d:315,height:10}:
+  {x:-23,z:0,a:-.62,t:.224,d:Math.max(232,Math.min(302,393*h/w)),height:10};
+}

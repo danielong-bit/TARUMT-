@@ -2,9 +2,9 @@
 
 [下载单文件游戏](play/index.html) · [游玩、纠错与资料来源](docs/CAMPUS-OVERVIEW.md)
 
-从三维鸟瞰搜索校园地点，点击图钉或底部场景进入步行。B 返回鸟瞰，G 打开原地图，F 截图纠错。桌面端可在「漫游导览」选择飞行，或从原版菜单切换年代。
+从雨后的吉隆坡主校区出发。选「从正门步行」直接进校，或搜索地点、点击图钉选择入口。WASD 移动，拖动转向，L 切换白天、黄昏与夜晚。按 B 返回当前位置的鸟瞰，按 X 看全校，点「继续步行」回到原地。
 
-「漫游导览」提供步行、导航、天气、航拍、模型编辑与相册。「校园数据」可下载楼名核对图。编辑先存为本机鸟瞰草稿，核对后再更新第一人称模型。
+「导览」里有路线、天气、航拍、模型编辑和相册。「更多选项」里有校园数据、地图纠错与帮助。编辑草稿只保存在本机鸟瞰视图。
 
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 

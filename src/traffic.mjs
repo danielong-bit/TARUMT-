@@ -4,12 +4,14 @@ import {roundBends} from './overview/approaches.mjs';
 
 function geometry(T,variant,paint){
  // Reuse the same tyre contact points, glass, trim and bodywork as parked cars.
- const vertices=[],colors=[],tint=new T.Color();
+ const vertices=[],colors=[],lamps=[],tint=new T.Color();
  function face(points,color,mode,shade=1){
   tint.set(color);
   for(let j=2;j<points.length;j++)for(const k of [0,j-1,j]){
    const value=Array.isArray(shade)?shade[k]:shade;
    colors.push(tint.r*value,tint.g*value,tint.b*value);
+   // The chrome trim also uses the headlamp paint, but sits amidships.
+   lamps.push(color===12505298&&points[k][2]>1.5?1:color===9118752||color===15099977?-1:0);
    vertices.push(...points[k]);
   }
  }
@@ -17,6 +19,7 @@ function geometry(T,variant,paint){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.setAttribute('lamp',new T.Int8BufferAttribute(lamps,1));
  geo.computeVertexNormals();
  return geo;
 }
@@ -74,6 +77,16 @@ export function traffic(T,scene,roads,level,overview,lite){
   for(let i=0;i<n;i++)vehicles.push({...route,start:route.line.length*(i+.26+.15*Math.sin(i*7))/n});
  }
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:!overview});
+ const power={value:0};
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.headlights=power;
+  shader.vertexShader='attribute float lamp;varying float signal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nsignal=lamp;');
+  shader.fragmentShader='uniform float headlights;varying float signal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   outgoingLight+=headlights*(vec3(2.6,2.52,2.16)*max(0.,signal)+vec3(1.55,.034,.009)*max(0.,-signal));
+   #include <opaque_fragment>
+  `);
+ };
  const batches=[3,7,0,1,4,8].map((paint,i)=>{
   const mesh=new T.InstancedMesh(geometry(T,i%4,paint),material,Math.ceil(vehicles.length/6));
   mesh.name='Jalan Malinja · moving traffic';mesh.frustumCulled=false;
@@ -82,7 +95,8 @@ export function traffic(T,scene,roads,level,overview,lite){
  });
  const transform=new T.Object3D();
  let previous;
- return function update(time,player=null,enabled=true){
+ return function update(time,player=null,enabled=true,night=0){
+  power.value=night;
   for(const mesh of batches){mesh.visible=enabled;mesh.count=0;}
   if(!enabled)return;
   const dt=previous===undefined?0:Math.min(.12,Math.max(0,time-previous));

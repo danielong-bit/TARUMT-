@@ -1,4 +1,4 @@
-import {campusFrame} from './framing.mjs';
+import {campusFrame,entranceFrame} from './framing.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 
 import {fadeLabel} from './proof.mjs';
@@ -9,7 +9,10 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
  const home=()=>campusFrame(innerWidth,innerHeight);
- let spot=null,atHome=true,pose=home(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
+ const opening=()=>entranceFrame(innerWidth,innerHeight);
+ let approaching=null;
+ const primary=new Set(['gate-1','library','arena-roof','dtar','rimba','sa','hostel','gate-2','gate-3','gate-7']);
+ let spot=null,atHome='opening',pose=opening(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const pointer=new T.Vector2(),pointerMap=new Map();
  const excluded=new Set();
@@ -26,8 +29,8 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const priority=[...plan.places].sort((a,b)=>Number(/^gate-[123]$/.test(b.arrival))-Number(/^gate-[123]$/.test(a.arrival)));
  function arrange(){
   const w=innerWidth,h=innerHeight,narrow=w<680,head=root.querySelector('header').offsetHeight;
-  const boxes=[[0,0,narrow?w-75:352,head+84],[w-86,0,w,head+96],[w-75,h-(narrow?315:302),w,h],
-   [Math.max(0,w/2-430),h-(h<=520?78:narrow?97:122),w/2+430,h]];
+  const boxes=[[0,0,narrow?w-75:332,head+60],[w-86,0,w,head+92],[w-75,h-(narrow?264:245),w,h],
+   [w/2-202,h-108,w/2+202,h]];
   const panel=find('panel');
   if(!panel.hidden){
    const rect=panel.getBoundingClientRect();
@@ -50,6 +53,12 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   const pad=pose.d<155?6:narrow?6:16;
   for(const p of ordered){
    const pin=pins.get(p);
+   const landing=atHome==='opening';
+   const hide=landing?!['gate-1','arena-roof','library','dtar','rimba'].includes(p.arrival):
+    pose.d>195&&!primary.has(p.arrival);
+   if((hide||selected&&pose.d<160)&&p!==selected||selected===p&&panel.dataset.section==='place'&&!panel.hidden){
+    pin.hidden=true;continue;
+   }
    const alpha=opacity(p);
    if((pose.t<.36&&selected?.arrival==='gate-1'&&p!==selected&&!flat)||alpha<.23||excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
    v.set(p.x,ground(p.x,p.z)+p.h,p.z).project(camera);
@@ -81,6 +90,11 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   const clear=1-model.haze;
   model.scene.fog.near=d*(.52+.49*clear);
   model.scene.fog.far=Math.max(d*(1.31+.54*clear),d+78);
+  if(model.night&&!flat&&model.haze<.9){
+   model.scene.fog.near=Math.max(32,d*.85);
+   model.scene.fog.far=Math.max(model.scene.fog.far,d+450-270*model.haze);
+  }
+  model.boundary.mesh.visible=flat||pose.d>365;
   model.boundary?.resize(d,innerHeight);
   model.life?.(reduce?0:performance.now()/1000,camera);
   renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
@@ -88,7 +102,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   if(!lifeOnly||overlay||transition){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
   clearTimeout(refresh);
-  if(!reduce&&!document.hidden&&!frame){
+  if(!reduce&&!document.hidden&&!frame&&!approaching){
    refresh=setTimeout(()=>{if(!frame&&!document.hidden){schedule();lifeOnly=true;}},software?240:21);
   }
  }
@@ -102,6 +116,9 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    if(u===1)transition=null;else schedule();
   }
   draw();
+  if(approaching?.done&&!transition){
+   const ready=approaching.done;approaching.done=null;ready();
+  }
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  function schedule(){lifeOnly=false;if(!frame&&active)frame=requestAnimationFrame(tick);}
@@ -117,7 +134,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   if(p.arrival==='gate-1'){
    const a=plan.gates[0].bearing-(mobile?0:.079),offset=mobile?0:-4;
    flatten(false);
-   fly({x:p.x+offset*Math.cos(a),z:p.z-offset*Math.sin(a),a,t:mobile?.35:.31,d:mobile?46:36,height:mobile?1.55:3.55},860);
+   fly({x:p.x+offset*Math.cos(a),z:p.z-offset*Math.sin(a),a,t:mobile?.22:.155,d:mobile?51:37,height:mobile?1.85:2.95},760);
    return;
   }
   if(!flat&&(p.arrival==='gate-2'||p.arrival==='gate-3')){
@@ -125,7 +142,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    fly({x:p.x+u*Math.cos(a)+v*Math.sin(a),z:p.z-u*Math.sin(a)+v*Math.cos(a),a,t:.57,d:mobile?73:55,height:2.5});
    return;
   }
-  fly({t:Math.max(.68,pose.t),height:5,x:p.x+dx*Math.cos(pose.a)+dz*Math.sin(pose.a),z:p.z-dx*Math.sin(pose.a)+dz*Math.cos(pose.a),d:p.arrival==='arena-roof'?183:133});
+  fly({t:p.arrival==='arena-roof'?.435:.55,height:p.arrival==='arena-roof'?13:5,x:p.x+dx*Math.cos(pose.a)+dz*Math.sin(pose.a),z:p.z-dx*Math.sin(pose.a)+dz*Math.cos(pose.a),d:p.arrival==='arena-roof'?183:133});
  }
  function pan(dx,dy){
   const scale=pose.d*half*2/innerHeight;
@@ -153,7 +170,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const dist=()=>{const [a,b]=pointerMap.values();return Math.hypot(a.x-b.x,a.y-b.y);};
  stage.oncontextmenu=e=>e.preventDefault();
  stage.onpointerdown=e=>{
-  if(e.target.closest('button')||overlay?.locked)return;
+  if(e.target.closest('button')||overlay?.locked||approaching)return;
   atHome=false;transition=null;stage.setPointerCapture(e.pointerId);
   pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
   if(pointerMap.size===2){spread=dist();moved=true;return;}
@@ -202,7 +219,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  find('plus').onclick=()=>zoom(.79);find('minus').onclick=()=>zoom(1.26);
  function resize(){
   if(!active)return;
-  if(atHome){pose=home();transition=null;}
+  if(atHome){pose=atHome==='opening'?opening():home();transition=null;}
   renderer.setPixelRatio(Math.min(1.75,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight);
   schedule();
@@ -210,10 +227,28 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  addEventListener('resize',resize);
  renderer.domElement.addEventListener('webglcontextrestored',schedule);
  return {
-  show(position){spot=position;active=true;resize();},hide(){clearTimeout(refresh);active=false;transition=null;pointerMap.clear();},
+  show(position){spot=position;active=true;resize();},hide(){clearTimeout(refresh);active=false;transition=approaching=null;pointerMap.clear();},
+  opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
+  approach(point,done){
+   const {arrival,x,z}=point;
+   approaching={done,pose:{...pose},flat,atHome};
+   atHome=false;flatten(false);
+   const a=arrival==='gate-1'?plan.gates[0].bearing:pose.a;
+   const target=arrival==='gate-1'?{x,z,a,t:.106,d:24,height:2.95}:
+    arrival==='arena-roof'?{x,z,a,t:.29,d:88,height:19}:
+    {x,z,a,t:.48,d:Math.max(54,point.h*4.1),height:point.h*.55};
+   target.a=pose.a+Math.atan2(Math.sin(a-pose.a),Math.cos(a-pose.a));
+   fly(target,pose.d>160?880:540);
+  },
+  cancelApproach(){
+   if(approaching){
+    ({pose,atHome}=approaching);flatten(approaching.flat);
+    transition=approaching=null;schedule();
+   }
+  },
   clear(){if(selected?.arrival==='gate-1'&&pose.t<.5)fly({d:106,t:.73,height:5});selected=null;schedule();},focus,excluded,schedule,draw,
-  locate(x,z){atHome=false;fly({x,z,d:155,height:5,t:Math.max(.68,pose.t)});},
+  locate(x,z){atHome=false;flatten(false);fly({x,z,d:166,height:5,t:.75});},
   snapshot(){draw();return {mode:flat?'2D':'3D',...pose};},
   overlay(tool){overlay=tool;schedule();},
   animation(fn){animate=fn;transition=null;atHome=false;schedule();},

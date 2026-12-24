@@ -85,18 +85,20 @@ export function terrainRange(scene){
 }
 
 // The water surface itself still animates every frame. When the camera and
-// lighting hold still, reuse its last planar view for at most 90 ms.
+// lighting hold still, normally reuse the last planar view for 90 ms. A concurrent
+// shadow pass may postpone a stationary view, bounded to avoid starvation.
 export function cacheReflection(T,mirror,readState,hooks){
  const draw=mirror.onBeforeRender;
  let stamp=-Infinity,lastBlend,lastLight,lastGeometry;
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
  mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
-  const {time,blend,light,force}=readState();
+  const {time,blend,light,force,defer=false,minInterval=0}=readState();
   const sameContext=stamp>-Infinity&&lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position);
   if(!force&&sameContext&&time>=stamp){
    // A stale texture also has a stale projective matrix. Never hold it
    // across a change of view, even on a shadow update or an era fade.
-   if(time-stamp<.09&&lastBlend===blend&&eye.equals(camera.position)&&
+   const interval=Math.min(.14,Math.max(.09,minInterval,defer?.125:0));
+   if(time-stamp<interval&&lastBlend===blend&&eye.equals(camera.position)&&
      rot.equals(camera.quaternion)&&projection.equals(camera.projectionMatrix))return;
   }
   hooks?.beforeDraw?.();

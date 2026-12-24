@@ -1,3 +1,5 @@
+import {handoff} from './handoff.mjs';
+import {evening} from '../campus-evening.mjs';
 import {openArrivalLane} from './frontage.mjs';
 import {gatePlacement,loadCampusGate} from '../gate-model.mjs';
 import gateFile from '../assets/gate1-blender.glb?inline';
@@ -21,27 +23,21 @@ import './tools.css';
 export function portalUI({T,renderer,previews,lite,touch,reduce,software,corrections,student,initial}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
- let camera,plan,model,current=null,section='',game=null,waiting=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
- const env={hour:15,weather:'clear',manual:false,sync:false};
+ let camera,plan,model,current=null,section='',game=null,curtain=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
+ const env={hour:evening.hour,weather:evening.weather,manual:false,sync:false};
  const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
  const pins=new Map();
- function tab(id='home'){
-  for(const k of ['home','tour','stats'])el(k).setAttribute('aria-pressed',k===id);
- }
- function highlight(p){
-  for(const btn of root.querySelectorAll('[data-stop]'))btn.setAttribute('aria-pressed',p?!!p.arrival&&btn.dataset.stop===p.arrival:!btn.dataset.stop);
- }
  function endTool(){
   cleanup?.();cleanup=null;
   camera.overlay(null);
   if(previous){const {flat,...pose}=previous;camera.view(pose,flat);previous=null;}
-  el('dock').hidden=true;root.querySelector('.oa-strip').hidden=false;
+  el('dock').hidden=true;
   root.classList.remove('oa-tooling');
  }
  function dock(id){
-  el('dock').hidden=false;root.querySelector('.oa-strip').hidden=true;
-  root.classList.add('oa-tooling');tab('tour');
+  el('dock').hidden=false;
+  root.classList.add('oa-tooling');
   for(const b of el('dock').children)b.setAttribute('aria-pressed',b.dataset.tool===id);
  }
  function tool(id,target){
@@ -53,19 +49,19 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
  function dismiss(){
   endTool();
   section='';current=null;el('panel').hidden=true;el('query').value='';el('query').blur();
-  root.classList.remove('oa-searching');el('panel').replaceChildren();tab();highlight();camera.clear();
+  root.classList.remove('oa-searching');el('panel').replaceChildren();camera.clear();
  }
  function home(){
-  if(waiting)el('cancel').click();
+  if(transfer.busy)transfer.cancel();
   dismiss();camera.home();el('stage').focus({preventScroll:true});
  }
  function panel(id,title,content){
   section=id;
   const p=el('panel');
-  tab(id==='tour'||id==='stats'?id:'home');
+  camera.schedule();
   p.hidden=false;p.dataset.section=id;
   p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','关闭')+'</div>':'')+content;
-  if(title)el('close').onclick=home;
+  if(title)el('close').onclick=dismiss;
   p.scrollTop=0;
   return p;
  }
@@ -73,29 +69,67 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   const view=camera.snapshot();
   corrections.open({source:renderer.domElement,view,place:current?.label,point:camera.point});
  }
- function start(action){
-  waiting=action;
-  if(!game){
-   el('wait').hidden=false;el('wait').firstChild.textContent='正在载入漫游场景…';
-   bootStart();return;
+ const transfer=handoff({
+  prepare(action,done){
+   // A tool may have been displaying the route in plan view. Its 2D
+   // projection and line overlay must not carry into the approach.
+   const key=typeof action==='object'?action.start:action;
+   const point=plan.places.find(p=>p.arrival===key);
+   if(point){
+    if(cleanup)dismiss();
+    camera.approach(point,done);
+   }else done();
+   bootStart();
+  },
+  enter(action){
+   if(!game.enter(action,env))return false;
+   // Capture once before the shared canvas is resized. Release this still
+   // only when the first walking frame has actually reached the renderer.
+   if(!reduce){
+    const source=renderer.domElement;
+    const cover=document.createElement('canvas');
+    cover.className='oa-curtain';
+    cover.width=Math.min(1280,source.width);cover.height=Math.round(cover.width*source.height/source.width);
+    camera.draw();
+    cover.getContext('2d')?.drawImage(source,0,0,cover.width,cover.height);
+    curtain=cover;document.body.append(cover);
+   }
+   endTool();camera.hide();root.hidden=true;
+   document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
+   game.fit();return true;
+  },
+  change(state){
+   const waiting=state==='loading',failed=state==='unavailable';
+   const box=el('wait');
+   box.hidden=!(waiting||failed);
+   root.classList.toggle('oa-waiting',!box.hidden);
+   for(const child of root.children)if(child!==box)child.inert=!box.hidden;
+   if(!box.hidden){
+    box.firstChild.textContent=failed?'请换一个入口':'正在进入校园…';
+    el('cancel').focus({preventScroll:true});
+   }else if(state==='idle'){
+    camera.cancelApproach();el('stage').focus({preventScroll:true});
+   }
   }
-  if(!game.enter(action,env)){
-   el('wait').hidden=false;el('wait').firstChild.textContent='此处暂时无法进入，请换一个入口';
-   return;
-  }
-  waiting=null;el('wait').hidden=true;endTool();camera.hide();root.hidden=true;
-  document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
-  game.fit();
+ });
+ const start=transfer.start;
+ function reveal(){
+  if(!curtain)return;
+  const captured=curtain;
+  curtain=null;
+  if(!captured.animate)return captured.remove();
+  const fade=captured.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});
+  fade.onfinish=fade.oncancel=()=>captured.remove();
  }
  function choose(p){
-  dismiss();current=p;highlight(p);camera.focus(p);
+  dismiss();current=p;camera.focus(p);
   const img=previews[p.preview];
   const walkable=!!p.arrival;
-  const nearest=walkable?p:plan.places.filter(q=>q.arrival).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
+  const nearest=walkable?p:plan.places.filter(q=>q.arrival&&q.arrival!=='arena-roof').sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
   panel('place',chip(p)+p.title,
    (img?'<img class="oa-view" alt="游戏内场景">':'')+
    '<p>'+p.label+' · '+categories[p.kind]+'</p>'+
-   control('walk','walk','进入漫游',walkable?'从这里步行':'从附近的'+nearest.title+'进入')+
+   control('walk','walk','进入漫游',walkable?p.arrival==='arena-roof'?'进入屋顶球场':'从这里步行':'从附近的'+nearest.title+'进入')+
    (walkable?button('nav-to','path','规划到这里的路线'):'')+
    control('mark','edit','反馈地图问题','地图纠错'));
   if(img)el('panel').querySelector('.oa-view').src=img;
@@ -104,7 +138,9 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
  }
  function search(){
   endTool();
-  const q=el('query').value.trim(),results=filterPlaces(plan.places,q);
+  const q=el('query').value.trim();
+  const favorites=['gate-1','arena-roof','library','rimba','yum-yum','swimming-pool'];
+  const results=q?filterPlaces(plan.places,q):favorites.map(id=>plan.places.find(p=>p.arrival===id)).filter(Boolean);
   root.classList.toggle('oa-searching',!!q);
   const list=panel('search','',!results.length?'<p>未找到相关地点</p>':'');
   for(const p of results){
@@ -125,6 +161,20 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   panel('tour','漫游导览',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
   dock('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
+ }
+ function more(){
+  if(section==='more')return dismiss();
+  dismiss();
+  panel('more','更多选项',button('stats','stats','校园数据')+button('fix','edit','地图纠错')+
+   button('help','help','操作帮助')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'退出全屏':'全屏'):''));
+  el('stats').onclick=stats;el('fix').onclick=report;
+  if(el('full'))el('full').onclick=()=>{
+   const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+   op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
+  };
+  el('help').onclick=()=>{
+   dismiss();panel('help','操作帮助','<p>拖动平移，右键旋转，滚轮或双指缩放。X 查看全校。</p><p>点击地点进入步行。WASD 或摇杆移动，拖动转向。G 地图，B 返回，L 切换光线。</p>');
+  };
  }
  function stats(){
   if(section==='stats')return dismiss();
@@ -158,14 +208,14 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   update();
  }
  function lighting(value){
-  if(value!==undefined){env.sync=false;env.manual=true;env.hour=value?21:15;}
+  if(value!==undefined){env.sync=false;env.manual=true;env.hour=value?evening.hour:14;env.weather=value?evening.weather:'clear';}
   const night=periodAt(env.hour)==='night';
   root.classList.toggle('oa-dark',night);model.light(env);
   el('day').setAttribute('aria-pressed',!night);el('night').setAttribute('aria-pressed',night);
   camera.schedule();
  }
  function init(){
-  setupUI(root,previews);
+  setupUI(root);
   plan=campusPlan();
   const base=campusPlan(),draft=prepareDraft(base,plan);
   const badge=()=>el('draft').hidden=!draft.changed();
@@ -196,31 +246,26 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   }
   ctx={T,el,panel,plan,base,camera,renderer,root,env,start,previews,light:lighting,rebuild,checkMap,...draft};
   for(const b of el('dock').children)b.onclick=()=>tool(b.dataset.tool);
-  el('brand').onclick=el('home').onclick=home;
+  el('home').onclick=home;
+  el('brand').onclick=()=>{dismiss();camera.opening();};
+  el('start').onclick=()=>start(lastSpot?'resume':'gate-1');
   el('query').onfocus=el('query').oninput=search;
   el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)el('panel').querySelector('button')?.click();};
   el('clear').onclick=()=>{dismiss();el('query').focus();};
-  el('layers').onclick=layers;el('tour').onclick=tour;el('stats').onclick=stats;
+  el('layers').onclick=layers;el('tour').onclick=tour;el('more').onclick=more;
   for(const id of ['night','day'])el(id).onclick=()=>{
    lighting(id==='night');
    if(section==='weather')el(id==='night'?'t3':'t1').click();
   };
-  el('fix').onclick=report;
   el('locate').onclick=()=>{dismiss();lastSpot?camera.locate(lastSpot.x,lastSpot.z):camera.home();};
-  el('full').hidden=!document.fullscreenEnabled;
-  el('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{el('full').hidden=true;});};
-  el('help').onclick=()=>{
-   if(section==='help')return dismiss();
-   dismiss();panel('help','操作帮助','<p>按 X 回到全校视角。拖动平移，滚轮或双指缩放。按住右键拖动可旋转视角。</p><p>点击标注进入步行。WASD 或摇杆可接管自动步行，N 关闭导航。G 地图，B 鸟瞰，F 纠错。</p><p>从「漫游导览」选择航拍或编辑。保存草稿仅更新本机总览，路线和碰撞沿用游戏地图。</p>');
-  };
-  for(const btn of root.querySelectorAll('[data-stop]')){
-   const p=plan.places.find(p=>p.arrival===btn.dataset.stop&&p.arrival);
-   btn.onclick=p?()=>choose(p):el('home').onclick;
-  }
-  el('cancel').onclick=()=>{waiting=null;el('wait').hidden=true;};
+  el('cancel').onclick=transfer.cancel;
   document.addEventListener('keydown',e=>{
    if(root.hidden||corrections.active||document.querySelector('.oa-popup[open]')||e.altKey||e.metaKey||e.ctrlKey)return;
-   if(e.key==='Escape'){if(waiting)el('cancel').click();else dismiss();}
+   if(!el('wait').hidden){
+    if(e.key==='Escape')transfer.cancel();
+    return;
+   }
+   if(e.key==='Escape'){dismiss();return;}
    if(e.target.closest?.('input,select,textarea'))return;
    if(e.code==='KeyX'&&!e.repeat&&!root.classList.contains('oa-recording')){e.preventDefault();home();}
    if(e.key==='/'){e.preventDefault();el('query').focus();}
@@ -235,20 +280,30 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   if(root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
   env.hour=klHour();lighting();
  },30000);
- function show(spot){
+ function show(spot,all=false){
+  if(curtain){curtain.remove();curtain=null;}
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
   if(!camera)init();
   if(env.sync){env.hour=klHour();lighting();}
+  el('locate').hidden=!spot;
+  const label=spot?'继续步行':'从正门步行';
+  el('start').querySelector('span').textContent=label;
+  el('start').title=label;el('start').setAttribute('aria-label',label);
   dismiss();camera.show(spot);
-  camera.home();
+  if(all)camera.home();else if(spot)camera.locate(spot.x,spot.z);else camera.opening();
   el('stage').focus({preventScroll:true});
  }
  root.hidden=!initial;
  if(initial)show(null);else bootStart();
- return {show,boot,get active(){return !root.hidden;},
-  progress(message){
-   if(waiting)el('wait').firstChild.textContent=({'Loading buildings…':'正在载入建筑…','Loading streets…':'正在载入道路…','Preparing terrain…':'正在整理地形…','Loading Jalan Malinja…':'正在载入周边环境…','Preparing campus views…':'正在准备步行视角…'})[message]||message;
+ return {show,boot,reveal,
+  setLight(hour,weather){
+   Object.assign(env,{hour,weather,manual:true,sync:false});
+   if(model)lighting();
   },
-  ready(api){game=api;if(waiting)start(waiting);}
+  get active(){return !root.hidden;},
+  progress(message){
+   if(transfer.busy)el('wait').firstChild.textContent=({'Loading buildings…':'正在载入建筑…','Loading streets…':'正在载入道路…','Preparing terrain…':'正在整理地形…','Loading Jalan Malinja…':'正在载入周边环境…','Preparing campus views…':'正在准备步行视角…'})[message]||message;
+  },
+  ready(api){game=api;transfer.ready();}
  };
 }

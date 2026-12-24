@@ -1,3 +1,5 @@
+import {addEveningSky} from './evening-sky.mjs';
+import {evening,installEvening} from './campus-evening.mjs';
 import {installCampusLife} from './campus-life.mjs';
 import {installStudentDialogue} from './life-student-dialogue.mjs';
 import './life-student-dialogue.css';
@@ -120,7 +122,7 @@ import {klHour} from './student-flow.mjs';
 import {periodAt} from './overview/weather.mjs';
 import {takePhoto} from './overview/album.mjs';
 import {portalUI} from './overview/portal.mjs';
-import {control as overviewControl} from './overview/ui.mjs';
+import {control as overviewControl,icon as overviewIcon} from './overview/ui.mjs';
 import {createCorrections} from './overview/corrections.mjs';
 
 const $=x=>document.getElementById(x), query=new URLSearchParams(location.search);
@@ -500,7 +502,7 @@ mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform v
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
-const reflState={time:0,blend:0,light:0,force:false};let reflForceOnce=false;
+const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0};let reflForceOnce=false;
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
  const forceNow=trailer||graphics.lost()||reflForceOnce;reflForceOnce=false;
  reflState.time=time;reflState.blend=blend;
@@ -518,7 +520,9 @@ const roadSurface=(x,z)=>{
  const y=campusProfile(x,z);
  return pavement?.at(x,z,y)?.y??y+.068;
 };
-const passingCars=traffic(T,scene,campusPlan({walking:true}).roads,roadSurface,false,lite);
+const pedestrianPlan=campusPlan({walking:true});
+const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
+const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce});
 const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.env.VITE_CAMPUS_CAT_URL});
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
@@ -594,10 +598,10 @@ let footShown=p.y;
 let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
 const story=makeCampusStory(),storyHud=$('campus-story-hud'),storySwitch=$('campus-story'),storyLang=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';
-let appliedStoryRevision=-1;
+let appliedStoryRevision=-1,metStudent=false;
 function syncStory(){
  if(appliedStoryRevision===story.revision())return;
- appliedStoryRevision=story.revision();const state=story.snapshot();campusLife.setStoryState(state);storySwitch.checked=state.enabled;
+ appliedStoryRevision=story.revision();const state=story.snapshot();metStudent=state.met;campusLife.setStoryState(state);storySwitch.checked=state.enabled;
  $('campus-story-title').textContent=(storyLang==='zh'?'校园故事 · ':'Campus story · ')+story.stage()[storyLang];
  $('campus-story-objective').textContent=story.objective(storyLang);
 }
@@ -637,7 +641,7 @@ sky.material.fragmentShader=sky.material.fragmentShader
 skyU.roofLight={value:0};
 const roofMist=new T.Color('#647c9c');
 const tourCloud=new T.Color('#6c8498'),tourCloudHorizon=new T.Color('#c2cfd8'),tourDuskSky=new T.Color('#475c92'),
- tourDuskHorizon=new T.Color('#ffb56e'),tourNightSky=new T.Color('#0c142a'),tourNightHorizon=new T.Color('#233650'),
+ tourDuskHorizon=new T.Color('#ffb56e'),tourNightSky=new T.Color(evening.high),tourNightHorizon=new T.Color(evening.horizon),nightFog=new T.Color(evening.fog),
  tourDuskSun=new T.Color('#ffb668'),tourDuskCloudSun=new T.Color('#ff9a68'),tourDuskFill=new T.Color('#8eaee8'),
  tourClearDaySky=new T.Color('#448fe0'),tourClearDayHorizon=new T.Color('#cbe4f6'),tourClearDaySun=new T.Color('#fff1d4'),
  tourNightAmbient=new T.Color('#6d8fc0'),tourMistColor=new T.Color('#b8cad6'),
@@ -654,6 +658,21 @@ const [triX,triZ]=gatePoint(-13.55,53.30);
 tourTriLamp.position.set(triX,5.05,triZ);scene.add(tourTriLamp);
 const glowSwitch=$('evening');
 glowSwitch.checked=query.get("look")!=='original';
+function setWalkLight(hour,weather,sync=false){
+ walkHour=hour;localClock=sync;portalWeather=true;
+ const period=periodAt(hour);
+ glowSwitch.checked=period==='dusk'&&weather==='wet';
+ tourWeather.select('weather',weather);tourWeather.select('period',period);
+ tourWeather.step(1/60,true);syncTourEnv();
+}
+function changeWalkLight(){
+ if(paused||flight?.mode==='tour'){glowSwitch.click();return;}
+ const period=portalWeather?tourWeather.target.period:glowSwitch.checked?'dusk':'day';
+ const hour=period==='night'?14:period==='day'?18.75:evening.hour;
+ const weather=hour===14?'clear':'wet';
+ setWalkLight(hour,weather);portal.setLight(hour,weather);
+ resetShadow();film?.reset();reflForceOnce=true;forceFrame=true;
+}
 function matchFlightLight(){
  matchEntryLight(tourWeather,glowSwitch.checked);
  syncTourEnv();
@@ -661,15 +680,17 @@ function matchFlightLight(){
 glowSwitch.onchange=()=>{
  localClock=false;portalWeather=false;
  if(flight?.mode==='tour')matchFlightLight();
+ portal.setLight(glowSwitch.checked?18.75:14,glowSwitch.checked?'wet':'clear');
+ updateWalkButton();
  resetShadow();film?.reset();forceFrame=true;};
 addEventListener('keydown',e=>{
  if(studentDialogue.isOpen()||e.target?.closest?.('input,textarea,[contenteditable]'))return;
  if(portal.active||corrections.active)return;
  if(e.code==='KeyN'&&!paused&&!reel&&!flight&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){route.toggle();autoWalk=null;}
- if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel)glowSwitch.click();
+ if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!$('guide-dialog').open)changeWalkLight();
 });
 await yieldStartup();
-const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce,arena,decodedBranch);
+const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce,arena,decodedBranch,native&&!lite&&!isSoftwareGl);
 skyU.detailed={value:0};skyU.evening={value:1};skyU.clock={value:0};
 
 const afterglowSkyBlend=blendTourAfterglowShader(eveningSky);
@@ -678,6 +699,7 @@ const afterglowFog=new T.Color(),afterglowFogBase=new T.Color('#939ccc'),
  afterglowHemi=new T.Color('#a2baf4'),afterglowGround=new T.Color('#745c72'),afterglowSun=new T.Color('#ffca88'),
  afterglowDirection=new T.Vector3();
 sky.material.fragmentShader='uniform float evening,clock,detailed; '+sky.material.fragmentShader.replace('gl_FragColor=',afterglowSkyBlend+'gl_FragColor=');
+addEveningSky(sky.material);
 const updateHorizon=terrainAvailable?installCampusHorizon(T,sky.material):()=>{};
 installTourSky(sky.material);
 sky.material.needsUpdate=true;
@@ -723,7 +745,16 @@ function shift(){
  if(flight?.mode==='tour'){setTourEra(1-target);return;}
  if(flight?.phase==='air')return;clearFlight();target=1-target;captions.era(target);
 }
+function updateWalkButton(){
+ const button=$('oa-time');
+ if(!button)return;
+ const period=portalWeather?tourWeather.target.period:glowSwitch.checked?'dusk':'day';
+ const next=period==='night'?'day':period==='day'?'dusk':'night';
+ button.innerHTML=overviewIcon(({night:'moon',dusk:'sunset',day:'sun'})[next]);
+ button.title='切换至'+TOUR_TIME[next]+' · L';button.setAttribute('aria-label',button.title);
+}
 function syncTourEnv(){
+ updateWalkButton();
  const v=tourWeather.target;
  envLabel.textContent=`${({clear:'☀',cloudy:'☁',wet:'◒',rain:'☂',mist:'≋'})[v.weather]}  ${TOUR_WEATHER[v.weather].label} · ${TOUR_TIME[v.period]} · ${target?2126:2026}`;
  for(const b of envChoices){const k=b.dataset.env;const pressed=k==='era'?Number(b.value)===target:k==='speed'?Number(b.value)===v.speed:b.value===v[k];b.setAttribute('aria-pressed',String(pressed));}
@@ -731,7 +762,14 @@ function syncTourEnv(){
 for(const b of envChoices)b.onclick=()=>{
  if(flight?.mode!=='tour')return;
  if(b.dataset.env==='era')setTourEra(Number(b.value));
- else if(tourWeather.select(b.dataset.env,b.value)){syncTourEnv();forceFrame=true;}
+ else if(tourWeather.select(b.dataset.env,b.value)){
+  if(b.dataset.env!=='speed'){
+   const {period,weather}=tourWeather.target;
+   localClock=false;portalWeather=true;walkHour=({day:14,dusk:18.75,night:evening.hour})[period];
+   portal.setLight(walkHour,weather);glowSwitch.checked=period==='dusk'&&weather==='wet';
+  }
+  syncTourEnv();forceFrame=true;
+ }
 };
 $('tour-env-map').onclick=()=>openGuide();
 tourHelp.onclick=()=>showTourHelp(tourHelpPanel.hidden);
@@ -776,7 +814,7 @@ function setPause(v){
  $('campus-guide').hidden=v;$('help').hidden=v||flight?.phase==='air';sound.mute(v||mute);
 }
 function resumeWalking(pose=null){coverState.closePanels();syncCoverUi();wasStarted=true;setPause(false);sound.start();if(!touch&&pose?.captureLook!==false&&!(flight?.mode==='tour'&&flight.phase==='air')){showLookMode(false);try{renderer.domElement.requestPointerLock?.()?.catch?.(()=>showLookMode(false));}catch{showLookMode(false);}}
- if(pose)captions.arrive(p,pose.label);
+ if(pose?.label)captions.arrive(p,pose.label);
  else captions.era(target,2200);
 }
 $('enter').onclick=()=>resumeWalking();
@@ -825,7 +863,7 @@ touchAction('shift',shift);touchAction('low',toggleCrouch);
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
-  if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk();}
+  if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
  if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
@@ -995,7 +1033,7 @@ function cycle(t,prepare=false){
   skyU.high.value.lerp(tourClearDaySky,dayClear*.65).lerp(tourCloud,wx.cloud*.68).lerp(tourRainSky,wx.rain*.55).lerp(tourDuskSky,wx.dusk*.88).lerp(tourNightSky,wx.night*.98);
   skyU.horizon.value.lerp(tourClearDayHorizon,dayClear*.65).lerp(tourCloudHorizon,wx.cloud*.65).lerp(tourRainHorizon,wx.rain*.48).lerp(tourDuskHorizon,wx.dusk*(.94-wx.cloud*.28)).lerp(tourNightHorizon,wx.night*.96);
   tourMistBlend.copy(tourMistColor).lerp(tourMistDusk,wx.dusk*.86).lerp(tourMistNight,wx.night*.92);
-  fog.color.lerp(tourMistBlend,wx.mist*.68+wx.cloud*.10).lerp(tourNightHorizon,wx.night*.88);
+  fog.color.lerp(tourMistBlend,wx.mist*.68+wx.cloud*.10).lerp(nightFog,wx.night*.97);
   fog.density+=wx.mist*.0072+wx.rain*.0022+wx.dusk*.0024*(1-wx.night);
   skyU.dusk.value=Math.max(trialDusk,wx.dusk*(.92-wx.cloud*.26),wx.night*.64);
   sun.color.lerp(tourClearDaySun,dayClear*.55).lerp(tourDuskSun,wx.dusk*(1-wx.cloud*.45)).lerp(tourDuskCloudSun,wx.dusk*wx.cloud*.65);
@@ -1003,7 +1041,9 @@ function cycle(t,prepare=false){
   const dayBoost=1+dayClear*.24;
   sun.intensity*=Math.max(.05,dayBoost*duskBoost*(1-wx.cloud*.40)*(1-wx.rain*.18)*(1-wx.night*.95));
   hemi.color.lerp(tourDuskFill,wx.dusk*.62*(1-wx.night)).lerp(tourNightAmbient,wx.night*.84);
-  hemi.intensity*=1-wx.night*.64-wx.dusk*.10;
+  hemi.intensity*=1-wx.night*.41-wx.dusk*.10;
+  sun.color.lerp(tourNightAmbient,wx.night);
+  hemi.groundColor.lerp(nightFog,wx.night*.74);
  }
  if(tourAfterglow>0){
   // Reuse V11's warm key / cool fill, but preserve more of the real tree/road
@@ -1022,6 +1062,7 @@ function cycle(t,prepare=false){
  const lamps=Math.max(wx?Math.max(wx.night,wx.dusk*.34):0,glow?.34:0);
  activeNightSignLevel=nightSignLevel({night:wx?.night,dusk:wx?.dusk,afterglow:glow,era:blend});
  updateNightSigns(activeNightSignLevel);
+ avenues.update((wx?.night??0)*(1-blend)**2,wx?.wet??0);
  const gateLightsOn=lamps>.018&&blend<.998;
  const gateLampScale=gateLightsOn?lamps*(1-blend):0;
  tourGateLamp.intensity=3.4*gateLampScale;
@@ -1084,7 +1125,8 @@ function cycle(t,prepare=false){
  if(!paused&&!trailer&&!airborne&&frame%18===0&&campusZones.length)captions.sample(p,sports);
  const socialAllowed=canChat();
  story.tick(p,socialAllowed,studentDialogue.isOpen());syncStory();
- const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen();if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
+ const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen()&&
+  (!portalWeather||metStudent||Math.hypot(p.x+32,p.z+81)<18);if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
  const campusHour=flight?.mode==='tour'?({day:14,dusk:18.75,night:21})[tourWeather.target.period]
   :portalWeather?walkHour:glowSwitch.checked?18.75:15;
  campusLife.tick(time,dt,p,camera,blend,{hour:campusHour,interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
@@ -1092,7 +1134,7 @@ function cycle(t,prepare=false){
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed});
  const reaction=campusLife.takeReaction();if(reaction&&!studentDialogue.isOpen()&&socialAllowed)studentDialogue.bump({id:reaction.id,role:reaction.role,model:reaction.model,location:reaction.location,storyId:reaction.storyId,storyAge:reaction.storyAge});
 
- passingCars(time,p,lifeSwitch.checked&&blend<.45);
+ passingCars(time,p,lifeSwitch.checked&&blend<.45,activeNightSignLevel);
  campusBus.tick(time,dt,p,camera,blend);campusCats.tick(time,dt,p,camera,blend);
  world.tick(time);arena.userData.updateLighting(blend,time,p);
  if((lastShadowX-p.x)**2+(lastShadowZ-p.z)**2>49||eraVisChanged||(!glow&&time-lastShadowTime>.16&&(Math.abs(blend-lastSunBlend)>.48||Math.abs(trialShadow-trialDusk)>.48||Math.abs(lastLibraryLight-libraryLight)>.08))||blend!==lastSunBlend&&(blend===0||blend===1)){
@@ -1111,9 +1153,13 @@ function cycle(t,prepare=false){
  if(prepare)return prepareStartupView(T,renderer,scene,camera,!!film);
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
- const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked,glow,wx,tourAfterglow});
+ // Snapshot before Three clears shadow.needsUpdate in its shadow pass.
+ reflState.defer=sun.shadow.needsUpdate;
+ reflState.minInterval=budget.scale<.85?.11:0;
+ const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
  if(frame===0)worldEl.classList.remove('preparing');
+ portal.reveal();
  frame++;
 }
 let qaFrozen=false,reel=null;
@@ -1266,7 +1312,9 @@ function openGuide(){
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
 $('oa-walk-tools').innerHTML=overviewControl('guide','map','地点 · G','地点')+
- overviewControl('back','layers','鸟瞰 · B','鸟瞰')+overviewControl('shoot-walk','photo','存入校园相册','拍照')+overviewControl('report','edit','纠错 · F','纠错');
+ overviewControl('back','layers','鸟瞰 · B','鸟瞰')+overviewControl('time','moon','切换光线 · L')+
+ overviewControl('shoot-walk','photo','存入校园相册')+overviewControl('report','edit','纠错 · F');
+$('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
 $('oa-report').onclick=correctWalk;
@@ -1283,9 +1331,9 @@ document.body.append(mapActions);
 $('oa-overview').onclick=overviewFromWalk;
 $('oa-issue').onclick=correctWalk;
 $('oa-issue').hidden=!wasStarted;
-function overviewFromWalk(){
+function overviewFromWalk(all=false){
  if(!paused)setPause(true);
- portal.show(wasStarted?{x:p.x,y:p.y,z:p.z}:null);
+ portal.show(wasStarted?{x:p.x,y:p.y,z:p.z}:null,all===true);
 }
 function correctWalk(){
  const resume=!paused;
@@ -1391,6 +1439,7 @@ function teardownScene(){
  sound.dispose();
  studentDialogue.dispose();campusLife.dispose();campusBus.dispose();campusCats.dispose();
  film?.dispose();
+ avenues.dispose();
  cinematic?.dispose();
  baked?.dispose?.();
  mirror?.dispose?.();
@@ -1400,23 +1449,10 @@ addEventListener('pagehide',teardownScene);
 addEventListener('beforeunload',teardownScene);
 portal.ready({
  enter(action,environment){
-  const applyLight=()=>{
-   // The overview's daylight is for reading the map. Only explicit weather
-   // selections carry into a walk. Preserve in-game choices on resume.
-   if(!environment.manual){
-    if(action!=='resume'){
-     localClock=false;portalWeather=false;glowSwitch.checked=query.get("look")!=='original';matchFlightLight();
-    }
-    return;
-   }
-   const {hour,weather}=environment,period=periodAt(hour);
-   walkHour=hour;localClock=environment.sync;portalWeather=true;glowSwitch.checked=period==='dusk'&&weather==='wet';
-   tourWeather.select('weather',weather);tourWeather.select('period',period);
-   tourWeather.step(1/60,true);syncTourEnv();
-  };
+  const applyLight=()=>setWalkLight(environment.hour,environment.weather,environment.sync);
   if(graphics.lost()||disposed)return false;
-  if(action==='classic'){portalWeather=false;setPause(true);return true;}
-  if(action==='resume'){applyLight();resumeWalking();return true;}
+  if(action==='classic'){portalWeather=false;glowSwitch.checked=query.get('look')!=='original';updateWalkButton();setPause(true);return true;}
+  if(action==='resume'){applyLight();resumeWalking({captureLook:false});return true;}
   if(action==='flight-start'||action==='manual-flight'){
    startArenaFlight(action==='flight-start');if(flight)applyLight();return !!flight;
   }
@@ -1429,7 +1465,7 @@ portal.ready({
    onArrive({...pose,yaw:Math.atan2(p.x-x,p.z-z),pitch:-.06,captureLook:false});
    route.guide(walkMap(walk));
    if(walk.auto)autoWalk=follow(walk,mover);
-  }else onArrive(pose);
+  }else onArrive({...pose,captureLook:false});
   return true;
  },
  fit(){
