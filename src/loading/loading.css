@@ -12,22 +12,27 @@
 }
 #loading-view .kl-mark{display:block;width:min(498px,86vw,89vh);height:auto}
 #loading-view strong {
- display:flex;align-items:center;gap:14px;margin-top:clamp(14px,3vh,32px);
- color:#36556a;font:650 clamp(10px,1.45vh,13px)/1.45 system-ui,sans-serif;
- letter-spacing:.26em;white-space:nowrap;animation:kl-caption .58s ease-out 1.59s both;
+ display:flex;align-items:center;gap:13px;margin-top:clamp(12px,2.8vh,26px);
+ color:#173c60;font:650 clamp(16px,2.35vh,21px)/1.35 system-ui,sans-serif;
+ letter-spacing:.015em;white-space:nowrap;animation:kl-caption .58s ease-out 1.44s both;
 }
 #loading-view strong::before,#loading-view strong::after{
- content:"";height:1px;width:clamp(14px,3.3vh,30px);background:#dcb360;
+ content:"";width:min(10vw,46px);height:7px;
+ background:linear-gradient(90deg,transparent,#d9a545) left center / calc(100% - 6px) 1px no-repeat,
+ radial-gradient(closest-side,#d9a545 80%,transparent) right center / 6px 6px no-repeat;
 }
-#loading-view strong::after{margin-left:-.26em}
+#loading-view strong::after{transform:scaleX(-1)}
 #loading-view .kl-loading-line{
- position:relative;margin-top:clamp(20px,4vh,40px);width:clamp(136px,23vh,192px);height:3px;
- overflow:hidden;border-radius:3px;background:#e9f1f5;
+ position:relative;width:min(72vw,286px);margin-top:clamp(12px,2.4vh,24px);height:26px;
+ background:linear-gradient(90deg,transparent,#bcd8e7 16% 84%,transparent) bottom / 100% 2px no-repeat;
 }
-#loading-view .kl-loading-line::after{
- content:"";position:absolute;inset:0;
- background:linear-gradient(90deg,transparent,#4aafcf 24%,#007fae 57%,#007fae 78%,transparent);
- transform-origin:center;animation:kl-flow 1.95s cubic-bezier(.54,.17,.4,.83) infinite;
+.kl-shuttle{
+ position:absolute;inset:0 22px;display:grid;justify-items:center;
+ animation:kl-drive 3.6s ease-in-out infinite;
+}
+.kl-shuttle::before{
+ content:"";position:absolute;right:50%;bottom:0;width:47%;height:2px;
+ background:linear-gradient(90deg,transparent,#0186b9);border-radius:2px;
 }
 #loading-view .kl-skyline{
  position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block;
@@ -35,8 +40,8 @@
  opacity:.76;animation:kl-sunrise 1.85s ease-out both;
 }
 #loading-status {
- position:absolute;top:calc(100% + 1.9vh);color:#587083;font-size:13px;
- width:min(88vw,420px);letter-spacing:.015em;animation:kl-notice .35s ease-out 2.65s both;
+ position:absolute;top:calc(100% + 12px);color:#416280;font-size:14px;
+ width:min(88vw,420px);letter-spacing:.015em;animation:kl-notice .35s ease-out 1.85s both;
 }
 #loading-view button{
  cursor:pointer;border:0;border-radius:24px;position:fixed;font:600 14px system-ui;z-index:2;
@@ -60,16 +65,22 @@
  background:white;border:4px solid white;border-radius:4px;vertical-align:middle;
  animation:kl-notice .18s .18s both;
 }
-@keyframes kl-flow{from{transform:translateX(-79%) scaleX(.44)}50%{transform:scaleX(.68)}to{transform:translateX(79%) scaleX(.44)}}
+@keyframes kl-drive{
+ 0%{transform:translateX(-50%);opacity:0}
+ 12%,88%{opacity:1}
+ 100%{transform:translateX(50%);opacity:0}
+}
 @keyframes kl-sunrise{from{opacity:0;transform:translate(-50%,6%)}to{opacity:.76;transform:translate(-50%,0)}}
 @keyframes kl-caption{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes kl-notice{from{opacity:0}to{opacity:1}}
 @media(max-height:420px){
- #loading-view .kl-mark{width:min(75vh,64vw)}
+ #loading-view .kl-mark{width:min(65vh,64vw)}
+ #loading-view .kl-loading-line{margin-top:6px}
+ #loading-view #loading-status{top:calc(100% + 6px)}
  #loading-view[data-error] .kl-mark{width:49vh}
  #loading-view #loading-retry{bottom:2vh}
  #loading-view .kl-skyline{opacity:.4;animation:none}
 }
 @media(prefers-reduced-motion:reduce){
- #loading-view .kl-skyline,#loading-view .kl-loading-line::after,#loading-view strong,#loading-view #loading-status,.kl-local{animation:none}
+ #loading-view .kl-skyline,#loading-view .kl-shuttle,#loading-view strong,#loading-view #loading-status,.kl-local{animation:none}
 }
