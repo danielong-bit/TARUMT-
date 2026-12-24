@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-24",
+  "change": "User-approved minimal white TAR UMT logo on launch, portal entry, first-frame curtain and classic welcome/pause; 7 real scene milestones, not a time estimate.",
+  "logo": "src/assets/gate-tar-umt.webp (existing project logo, unchanged)",
+  "production_package": {
+    "sha256": "ae3466271ab3c20802d824f4156d9e0d7d6dabb9374490219307a1f1dcc90f8b",
+    "bytes": 22336820
+  },
+  "node_tests": {
+    "pass": 774,
+    "fail": 0
+  },
+  "perf_audit": {
+    "pass": 22,
+    "fail": 0
+  },
+  "browser": {
+    "desktop": "1440×900 Chromium, startup, portal wait, cancel/retry, first walking frame and title screen passed",
+    "mobile": "390×844 Chromium, touch and reduced motion, startup/portal wait, logo within viewport passed",
+    "offline": "file:// play/index.html?lite&classic, context offline, branded classic cover and live render passed",
+    "page_errors": [],
+    "notes": "Startup was photographed with the real bundle delivery delayed briefly; handoff with the first scheduler yields delayed to capture the actual visible loading state. No changes to production DOM or screenshots."
+  },
+  "screenshots": [
+    {
+      "name": "01-startup.png",
+      "sha256": "a67f4da82973db0dc98f23ec4d7bc6341dccc6d9baa6a3a117af0573544423d3"
+    },
+    {
+      "name": "02-enter-campus.png",
+      "sha256": "9d79b46015045a755f13517abc4ef3c1f4942eef7082db59f7c8faac1187b686"
+    },
+    {
+      "name": "03-game-arrival.png",
+      "sha256": "59ef578aa70b3a4e024ecfc4712537e55872984d076825647d3210b805e08665"
+    },
+    {
+      "name": "04-mobile-startup.png",
+      "sha256": "1b87056579f34520c6e06a4cf134b7920d1c5119d8e513169a70f8b33a7a00be"
+    },
+    {
+      "name": "05-mobile-enter.png",
+      "sha256": "a543bd5a4e46d991dbc6fafdef0af51fac30844e8980318d6c34e54256131aad"
+    },
+    {
+      "name": "06-welcome-pause.png",
+      "sha256": "5954a8e49c60050886bb212d30482ae57cc932742ad6a6ccfa866ed0605c44f4"
+    }
+  ]
+}
