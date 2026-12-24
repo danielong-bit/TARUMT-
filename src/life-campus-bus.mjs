@@ -2,6 +2,7 @@
 import {CatmullRomCurve3,Vector3} from 'three';
 import {campusProfile} from './campus-height.mjs';
 import {vehiclePavement} from './vehicle-pavement.mjs';
+import {buildCoachCabin,coachRider} from './coach-cabin.mjs';
 
 const W=2.34,L=7.72,R=.415,AXLE=2.02;
 const stops=[[ -82.44,69.8 ]];
@@ -124,22 +125,7 @@ function makeBus(T,root,lite,badgeUrl){
  // Passenger-only interior. Windows are actual gaps so the campus remains
  // visible; retain the existing exterior coach for pedestrians.
  const interior=new T.Group();interior.name='Shuttle / passenger cabin';root.add(interior);interior.visible=false;interior.rotation.order='ZXY';
- batch(interior,'Shuttle / cabin floor, window frames and seats',(b)=>{
-  b(0,.55,0,2.18,.12,7.30,0x494b50);b(0,2.57,-.04,2.19,.12,7.16,0xe2dfd7);
-  b(0,.92,3.46,2.16,.72,.11,0x444950);b(0,2.47,3.46,2.16,.16,.10,0xe3ded5);
-  b(0,1.48,-3.54,2.18,1.84,.11,0xe0ddd5);
-  for(const side of [-1,1]){
-   b(side*1.08,.91,0,.085,.65,7.12,0xc1beb7);
-   b(side*1.08,2.47,0,.085,.17,7.12,0xe0ddd5);
-   for(const z of [-3.5,-2.36,-1.18,0,1.18,2.36,3.48])b(side*1.08,1.85,z,.082,1.24,.09,0xb5b4ae);
-   for(const z of [-2.65,-1.47,-.29,.89]){
-    b(side*.73,.92,z,.59,.18,.57,0x69617e);b(side*.73,1.24,z-.26,.60,.64,.11,0x6b6480,-.08);
-    b(side*.73,.73,z,.11,.37,.11,0x888988);
-   }
-   b(side*.46,2.25,-.06,.045,.045,6.6,0xb6b7bb);
-  }
-  b(0,.99,3.20,1.96,.20,.48,0x3b4147);b(-.61,1.14,2.96,.33,.10,.19,0x242a30);
- });
+ buildCoachCabin(T,interior,batch,resources,lite);
  // Nearside (left looking along +Z) opening to the covered bus bays; fixed
  // recess behind the leaves avoids showing sky through the other side.
  batch(shell,'Shuttle / entrance',b=>{b(1.167,1.49,2.35,.022,1.90,1.02,ink);for(let j=0;j<3;j++)b(1.181,.65+j*.14,2.35,.022,.05,.88,0xa6a397);});
@@ -264,7 +250,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
  }
  function setPassenger(on){passenger=!!on;kit.shell.visible=!passenger;kit.interior.visible=passenger;}
  function riderPose(){
-  kit.interior.updateWorldMatrix(true,false);local.set(-.72,1.86,1.51).applyMatrix4(kit.interior.matrixWorld);
+  kit.interior.updateWorldMatrix(true,false);local.set(coachRider.x,coachRider.y,coachRider.z).applyMatrix4(kit.interior.matrixWorld);
   return {x:local.x,y:local.y,z:local.z,yaw:pose.yaw+Math.PI};
  }
  return {tick,canBoard,setPassenger,riderPose,canExit:()=>passenger&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on)status='hidden';},

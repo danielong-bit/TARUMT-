@@ -1,0 +1,37 @@
+name: Rebuild hardening checkpoint
+on:
+  push:
+    branches: ['dot/campus-hardening-20261224']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tarumt-hardening-pack
+  cancel-in-progress: true
+jobs:
+  pack:
+    if: github.ref == 'refs/heads/dot/campus-hardening-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build && npm run pack
+      - name: Commit verified production pack to this review branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp release/TAR-UMT-The-Campus-After.html play/index.html
+          if git diff --quiet -- play/index.html; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- play/index.html
+          git commit -m 'Rebuild verified offline campus package'
+          git push origin HEAD:refs/heads/dot/campus-hardening-20261224

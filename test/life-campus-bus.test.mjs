@@ -67,3 +67,21 @@ test('a passenger boards only at the open kerb door, follows the existing circui
  assert(departed&&bus.canExit());assert(max<.25);
  bus.setPassenger(false);assert(!cabin.visible&&shell.parent.visible);bus.dispose();
 });
+
+test('touring coach passenger cabin has five 2+2 rows and clear aisle, window and seated sightlines in both tiers',()=>{
+ for(const lite of [false,true]){
+  const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0,lite});bus.setPassenger(true);
+  const cabin=scene.getObjectByName('Shuttle / passenger cabin');assert(cabin.visible);
+  for(const name of ['Shuttle / reclining seats','Shuttle / cabin trim and racks','Shuttle / cabin lighting','Shuttle / cockpit'])assert(cabin.getObjectByName(name),name);
+  assert.equal(cabin.userData.seatCount,20);assert(cabin.userData.aisleWidth>=.40);
+  scene.updateMatrixWorld(true);const caster=new T.Raycaster();
+  const ray=(x,y,z,dx,dy,dz)=>{const o=cabin.localToWorld(new T.Vector3(x,y,z)),v=new T.Vector3(dx,dy,dz).transformDirection(cabin.matrixWorld);caster.set(o,v);return caster.intersectObject(cabin,true);};
+  // The aisle must not be blocked by any seat/armrests across five rows.
+  assert((ray(0,1.35,-3.1,0,0,1)[0]?.distance??Infinity)>5.5);
+  // The default rider is in a rear row with real cabin ahead, not outside or inside a seat.
+  const eye=cabin.worldToLocal(new T.Vector3(...Object.values(bus.riderPose()).slice(0,3)));assert(eye.z<-2&&eye.y>1.8&&eye.y<2.1&&Math.abs(eye.x)<1.06);
+  assert((ray(eye.x,eye.y,eye.z,0,0,1)[0]?.distance??Infinity)>.16);
+  assert(ray(eye.x,eye.y,eye.z,-1,0,0)[0]?.distance===undefined||ray(eye.x,eye.y,eye.z,-1,0,0)[0].distance>.18);
+  bus.dispose();
+ }
+});
