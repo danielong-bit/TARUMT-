@@ -1,3 +1,4 @@
+import {addCoachDetails} from './coach-details.mjs';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Touring-coach motifs fitted to the existing 7.72m shuttle envelope.
 const rows=[-2.67,-1.70,-.73,.24,1.21];
@@ -151,7 +152,7 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   sb(-.67,.95,2.51,.49,.24,.56,black);sb(-.67,1.36,2.23,.48,.74,.18,navy,-.10);sb(-.67,1.76,2.18,.33,.22,.17,navy);
   sb(0,.93,3.34,2.07,.41,.43,black,-.05);sb(-.68,1.19,3.19,.67,.18,.35,0x46535b,-.20);
-  sb(-.67,1.245,3.04,.50,.105,.034,0x1d262a,-.25);for(const x of [-.84,-.65,-.46])solid(a,cylinder,0x93b1bb,x,1.255,3.014,.096,.018,.096,Math.PI/2);
+  sb(-.67,1.245,3.04,.50,.105,.034,0x1d262a,-.25);
   
   sb(.05,1.13,3.14,.34,.17,.31,0x444c53,-.15);
   for(const x of [-.10,.10]){b(x,1.17,2.983,.14,.072,.035,0x1b2429);for(let j=0;j<4;j++)b(x,1.146+j*.016,2.961,.12,.008,.010,0x65747b);}for(let j=0;j<4;j++)b(.05-.105+j*.07,1.228,3.11,.044,.02,.041,j===1?0xae5433:0x8b979b);
@@ -172,5 +173,6 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
   b(0,0,0,.28,.040,.037,0x33393f);b(0,-.071,0,.044,.17,.042,0x373d42);
   solid(a,padded,0x22292e,0,0,-.012,.137,.102,.054);b(0,0,-.041,.049,.015,.012,silver);
  },true);steeringMesh.castShadow=true;steeringMesh.receiveShadow=true;
- soft.dispose();padded.dispose();cylinder.dispose();wheel.dispose();return {steeringWheel};
+ const details=addCoachDetails(T,cabin,batch,resources,{rows,trimMat:cabinMat,seatMat,lite});
+ soft.dispose();padded.dispose();cylinder.dispose();wheel.dispose();return {steeringWheel,details};
 }
