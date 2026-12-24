@@ -4,7 +4,9 @@ import {campusProfile} from './campus-height.mjs';
 import {vehiclePavement} from './vehicle-pavement.mjs';
 import {buildCoachCabin,coachRider,coachFrontRider} from './coach-cabin.mjs';
 import {makeCoachPath,coachPlayerPath,createCoachBoarders} from './coach-boarding.mjs';
-import {addCoachExterior} from './coach-exterior.mjs';
+import {addCoachExterior,frontCoachSurface,rearCoachSurface} from './coach-exterior.mjs';
+import {coachExteriorGlass} from './coach-glazing.mjs';
+import {coachDoorZ,coachDoorHalfWidth} from './coach-layout.mjs';
 import {coachRimGeometry} from './coach-rim-cad.mjs';
 import {createCoachPassengers} from './coach-passengers.mjs';
 
@@ -58,49 +60,51 @@ function makeBus(T,root,lite,badgeUrl){
   b(0,2.77,-.95,1.5,.16,2.29,lip);for(let j=0;j<7;j++)b(0,2.858,-1.82+j*.26,1.12,.01,.067,0x888a87);
   for(const side of [-1,1]){
    const x=side*xs;
-   for(const z of [-3.16,-2.05,-.94,.17,1.28,2.39]){
-    if(side===1&&z>1.4)continue;
-    b(side*1.147,2.105,z,.027,.82,1.045,ink);
-    // Single depth-separated tinted pane with continuous painted pleat gradients.
-    // No nearly-coplanar boxes competing with the glass surface.
-    const xg=side*1.168,steps=lite?16:32;
-    for(let j=0;j<steps;j++){
-     const u0=j/steps,u1=(j+1)/steps,z0=z-.50+u0,z1=z-.50+u1;
-     const shade=(u,top)=>{const a=.5+.5*Math.cos(u*8*Math.PI*2);return new T.Color().lerpColors(new T.Color(top?0x244b62:0x152e43),new T.Color(top?0x4a738d:0x246185),a*.72).getHex();};
-     const q=[[xg,1.71,z0],[xg,2.485,z0],[xg,2.485,z1],[xg,1.71,z1]],c=[shade(u0,false),shade(u0,true),shade(u1,true),shade(u1,false)];
-     f(side>0?q:q.reverse(),side>0?c:c.reverse());
-    }
-    const level=2.21+.072*Math.sin(z*.63),stripe=[[xg+side*.003,level-.014,z-.495],[xg+side*.003,level+.010,z-.495],[xg+side*.003,level+.050,z+.495],[xg+side*.003,level+.034,z+.495]];
-    f(side>0?stripe:stripe.reverse(),0x476b82);
-    b(side*1.172,2.48,z,.014,.032,1.035,ink);
+   // Real side pillars and window frames; no opaque pane behind the glazing.
+   const ranges=side===1?[[-3.49,-2.45],[-2.40,-1.34],[-1.29,-.23],[-.18,.88],[.93,1.99],[2.04,coachDoorZ-coachDoorHalfWidth-.035]]:[[-3.49,-2.45],[-2.40,-1.34],[-1.29,-.23],[-.18,.88],[.93,1.99],[2.04,3.43]];
+   for(const [a,c] of ranges){
+    const mid=(a+c)*.5;
+    b(side*1.148,1.668,mid,.034,.055,c-a,ink);b(side*1.143,2.485,mid,.035,.040,c-a,ink);
+    for(const z of [a,c])b(side*1.143,2.075,z,.040,.81,.044,ink);
    }
+
    for(const z of [-3.32,-2.22,-1.12,-.02,1.08])b(x,2.42,z,.012,.024,.74,0x71818a);
-   b(side*.96,1.16,zr+.042,.16,.38,.03,0x793f45);b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
+b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
   }
-  // Photo-supported rear: tall black light housings, recessed grille and
-  // reflective hazard panels. Preserve the proven 7.72 m travel envelope.
+  // Rear body uses the reference tail light housings; no hazard stickers.
   for(const side of [-1,1]){
-   const x=side*.955;
-   b(x,.62,zr-.083,.48,.19,.024,0xc63b31);
-   for(let j=0;j<3;j++)b(x-.15+j*.155,.62,zr-.098,.10,.19,.015,0xe7bc57,0,-.52);
+
    for(let j=0;j<9;j++)b(side*1.166,.88,-2.93+j*.053,.009,.37,.022,0x424746);
 
   }
 
  });
  exteriorTrim.receiveShadow=false;
- // Passenger-only interior. Windows are actual gaps so the campus remains
- // visible; retain the existing exterior coach for pedestrians.
- const interior=new T.Group();interior.name='Shuttle / passenger cabin';root.add(interior);interior.visible=false;interior.rotation.order='ZXY';
+ const exteriorSideMat=coachExteriorGlass(T);resources.push(exteriorSideMat);
+ const sideGlass=batch(shell,'Shuttle / clear exterior side glazing',(_b,f)=>{
+  for(const side of [-1,1]){
+   const ranges=side===1?[[-3.49,-2.45],[-2.40,-1.34],[-1.29,-.23],[-.18,.88],[.93,1.99],[2.04,coachDoorZ-coachDoorHalfWidth-.035]]:[[-3.49,-2.45],[-2.40,-1.34],[-1.29,-.23],[-.18,.88],[.93,1.99],[2.04,3.43]];
+   for(const [a,c] of ranges){const q=[[side*1.155,1.69,a],[side*1.155,2.466,a],[side*1.155,2.466,c],[side*1.155,1.69,c]];f(side>0?q:q.reverse(),0xffffff);}
+  }
+ });sideGlass.material=exteriorSideMat;sideGlass.renderOrder=4;sideGlass.receiveShadow=false;
+ // Same furnished cabin visible through real outside glass whenever the observer is near.
+ const interior=new T.Group();interior.name='Shuttle / passenger cabin';root.add(interior);interior.visible=true;interior.rotation.order='ZXY';
  const cabinKit=buildCoachCabin(T,interior,batch,resources,lite);
- // Nearside (left looking along +Z) opening to the covered bus bays; fixed
- // recess behind the leaves avoids showing sky through the other side.
- batch(shell,'Shuttle / entrance',b=>{b(1.167,1.49,2.35,.022,1.90,1.02,ink);for(let j=0;j<3;j++)b(1.181,.65+j*.14,2.35,.022,.05,.88,0xa6a397);});
+ const interiorOnly=['Shuttle / panoramic cabin glass','Shuttle / subtle glazing reflections','Shuttle / cabin door leaves','Shuttle / windshield seals and wipers'].map(n=>interior.getObjectByName(n)).filter(Boolean);
+ // Nearside entry has a real glazed door, dark frame and steps (not a black painted slab).
+ batch(shell,'Shuttle / entrance',b=>{for(const z of [coachDoorZ-coachDoorHalfWidth,coachDoorZ+coachDoorHalfWidth])b(1.167,1.54,z,.028,1.87,.045,ink);b(1.167,2.46,coachDoorZ,.028,.05,.98,ink);for(let j=0;j<3;j++)b(1.181,.65+j*.14,coachDoorZ,.022,.05,.88,0xa6a397);});
  const doors=[];
  for(const sign of [-1,1]){
-  const node=new T.Group();node.position.set(1.19,1.55,2.35+sign*.253);shell.add(node);
-  batch(node,'Shuttle / door leaf',b=>{b(0,0,0,.035,1.77,.495,pearl);b(.02,.16,0,.018,1.29,.425,glass);b(.031,.16,sign*.196,.012,1.35,.019,ink);});doors.push(node);
+  const node=new T.Group();node.position.set(1.19,1.55,coachDoorZ+sign*.237);shell.add(node);
+  batch(node,'Shuttle / door leaf',b=>{b(0,-.625,0,.035,.82,.463,pearl);b(0,.84,0,.042,.075,.463,ink);for(const z of [-.214,.214])b(0,.27,z,.042,1.20,.037,ink);b(0,-.22,0,.04,.07,.463,ink);b(.031,.03,sign*.196,.019,.24,.030,ink);});
+  const pane=batch(node,'Shuttle / exterior door glass',(_b,f)=>f([[.022,-.17,-.198],[.022,.80,-.198],[.022,.80,.198],[.022,-.17,.198]],0xffffff));pane.material=exteriorSideMat;pane.renderOrder=4;pane.receiveShadow=false;doors.push(node);
  }
+ function visualMode(inside,near){
+  shell.visible=!inside;interior.visible=inside||near;
+  for(const object of interiorOnly)object.visible=inside;
+  exteriorSideMat.opacity=near?.43:.88;exteriorKit.setNear(near);
+ }
+ visualMode(false,true);
  const wheelShape=new T.LatheGeometry(tyreProfile.map(([r,x])=>new T.Vector2(r,x)),tyreSegments(lite));wheelShape.rotateZ(Math.PI/2);
  const rimPos=coachRimGeometry(T,lite);rimPos.rotateY(Math.PI/2);rimPos.translate(.089,0,0);
  const rimNeg=coachRimGeometry(T,lite);rimNeg.rotateY(-Math.PI/2);rimNeg.translate(-.089,0,0);
@@ -134,26 +138,37 @@ function makeBus(T,root,lite,badgeUrl){
    ctx.fillStyle='#c52329';ctx.fillText('TAR',160,48);ctx.fillStyle='#007fa5';ctx.fillText('UMT',347,48);
    const tex=badgeUrl?new T.TextureLoader().load(badgeUrl):new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
    const labelMat=new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,depthWrite:false,roughness:.58,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-   const front=new T.PlaneGeometry(.70,.206),p=new T.Mesh(front,labelMat);p.name="Shuttle / front livery";p.position.set(0,1.264,3.884);shell.add(p);
-   const sideGeo=new T.PlaneGeometry(1.88,.55),rearGeo=new T.PlaneGeometry(1.22,.357);
+   const front=new T.PlaneGeometry(.70,.206,12,6),p=new T.Mesh(front,labelMat);
+  {const a=front.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,frontCoachSurface(a.getX(i),1.264+a.getY(i))+.009-3.88);front.computeVertexNormals();}
+  p.name="Shuttle / front livery";p.position.set(0,1.264,3.88);shell.add(p);
+   const sideGeo=new T.PlaneGeometry(1.88,.55),rearGeo=new T.PlaneGeometry(1.22,.357,12,6);
    for(const side of [-1,1]){const q=new T.Mesh(sideGeo,labelMat);q.rotation.y=side*Math.PI/2;q.name="Shuttle / side livery";q.position.set(side*1.182,1.36,.16);shell.add(q);}
-   const rear=new T.Mesh(rearGeo,labelMat);rear.name="Shuttle / rear livery";rear.position.set(0,1.84,-3.939);rear.rotation.y=Math.PI;shell.add(rear);
+   {const a=rearGeo.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,-(rearCoachSurface(-a.getX(i),1.84+a.getY(i))-.012+3.90));rearGeo.computeVertexNormals();}
+  const rear=new T.Mesh(rearGeo,labelMat);rear.name="Shuttle / rear livery";rear.position.set(0,1.84,-3.90);rear.rotation.y=Math.PI;shell.add(rear);
    const slogan=document.createElement('canvas');slogan.width=512;slogan.height=96;const c=slogan.getContext('2d');
    c.font='bold 43px Arial, sans-serif';c.textAlign='left';c.textBaseline='middle';const left=(512-c.measureText('BEYOND EDUCATION').width)/2;c.fillStyle='#34393a';c.fillText('BEYOND',left,48);const next=left+c.measureText('BEYOND ').width;c.fillStyle='#b9272d';c.fillText('EDUCATION',next,48);
    const st=new T.CanvasTexture(slogan);st.colorSpace=T.SRGBColorSpace;
    const sm=new T.MeshStandardMaterial({map:st,transparent:true,alphaTest:.05,depthWrite:false,roughness:.58,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),sg=new T.PlaneGeometry(1.58,.296);
    for(const side of [-1,1]){const q=new T.Mesh(sg,sm);q.rotation.y=side*Math.PI/2;q.name="Shuttle / slogan livery";q.position.set(side*1.182,1.38,-2.12);shell.add(q);}
+   const plateCanvas=document.createElement('canvas');plateCanvas.width=256;plateCanvas.height=64;const pc=plateCanvas.getContext('2d');pc.fillStyle='#171d22';pc.fillRect(0,0,256,64);pc.font='bold 44px Arial';pc.textAlign='center';pc.textBaseline='middle';pc.fillStyle='#e7ebed';pc.fillText('UMT 2026',128,32);
+   const plateTex=new T.CanvasTexture(plateCanvas);plateTex.colorSpace=T.SRGBColorSpace;const plateMat=new T.MeshStandardMaterial({map:plateTex,roughness:.47}),plateGeo=new T.PlaneGeometry(.44,.11);
+   const fp=new T.Mesh(plateGeo,plateMat);fp.name='Shuttle / simulated front number plate';fp.position.set(0,.556,frontCoachSurface(0,.556)+.025);shell.add(fp);
+   const rp=new T.Mesh(plateGeo,plateMat);rp.name='Shuttle / simulated rear number plate';rp.position.set(0,.785,rearCoachSurface(0,.785)-.040);rp.rotation.y=Math.PI;shell.add(rp);
+   resources.push(plateTex,plateMat,plateGeo);
    resources.push(tex,labelMat,front,sideGeo,rearGeo,st,sm,sg);
   }
  }
  rect.dispose();wheelShape.dispose();rimPos.dispose();rimNeg.dispose();sidewall.dispose();rimLip.dispose();hub.dispose();holes.dispose();nut.dispose();groove.dispose();
- return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,dispose:()=>resources.forEach(a=>a.dispose())};
+ return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,visualMode,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
 export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent}={}){
  const root=new T.Group();root.name='TAR UMT / living shuttle';scene.add(root);
  const kit=makeBus(T,root,lite,badgeUrl),pose={},look={},samples=[0,0,0,0];
  const riders=createCoachPassengers(T,kit.interior,{loadStudent,lite,reduce});
+ let visuallyInside=false,nearCabin=true,nearPeople=true;
+ function showCabin(inside,near=true,people=near){if(inside===visuallyInside&&near===nearCabin&&people===nearPeople)return;visuallyInside=inside;nearCabin=near;nearPeople=people;kit.visualMode(inside,near);riders.setVisible(inside||people);}
+ riders.setVisible(true);
  // Query only the existing circuit's rendered carriageway. If no road mesh is
  // provided (standalone preview), retain its grade-based suspension fallback.
  const pavement=vehiclePavement(T,scene,{west:-131,east:-75,north:52,south:126});
@@ -220,7 +235,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   if(s!==lastS){updatePose();lastS=s;}
   for(let i=0;i<2;i++){
    const sign=i===0?-1:1,leaf=kit.doors[i];
-   leaf.position.x=1.19-.085*door;leaf.position.z=2.35+sign*(.253+.22*door);
+   leaf.position.x=1.19-.085*door;leaf.position.z=coachDoorZ+sign*(.237+.22*door);
    leaf.rotation.y=-sign*door*(reduce?.72:1.17);
   }
   if(playerBoard){
@@ -231,9 +246,10 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    goal+=Math.atan2(Math.sin(pose.yaw+Math.PI+.24-goal),Math.cos(pose.yaw+Math.PI+.24-goal))*end;
    const turn=Math.atan2(Math.sin(goal-playerBoard.smoothYaw),Math.cos(goal-playerBoard.smoothYaw));playerBoard.smoothYaw+=clamp(turn,-3.0*elapsed,3.0*elapsed);
    const inside=q.x<1.08||progress===1;
-   if(kit.interior.visible!==inside){kit.interior.visible=inside;kit.shell.visible=!inside;riders.setVisible(inside);}
+   showCabin(inside,true);
    if(progress===1&&Math.abs(turn)<.035)playerBoard=null;
   }
+  if(!playerBoard){const d=p?Math.hypot(p.x-pose.x,p.z-pose.z):0,near=d<(lite?25:40),people=d<(lite?16:25);showCabin(passenger,near||passenger,people||passenger);}
   boarders.update(elapsed,stopsSeen,door,passenger,root.visible,p);
   steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;kit.cabinDetails.update(speed,door,reduce);kit.exteriorDetails.update(speed,door);riders.tick(_t,steering);return speed;
  }
@@ -242,7 +258,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
  function canBoard(p){
   if(passenger||!root.visible||status!=='boarding'||door<.8||speed!==0||!p)return false;
   const side=(p.x-pose.x)*pose.dz-(p.z-pose.z)*pose.dx;
-  root.updateWorldMatrix(true,false);local.set(1.28,.7,2.35).applyMatrix4(root.matrixWorld);
+  root.updateWorldMatrix(true,false);local.set(1.28,.7,coachDoorZ).applyMatrix4(root.matrixWorld);
   return side>W*.5+.12&&Math.hypot(p.x-local.x,p.z-local.z)<3.3&&Math.abs(p.y-root.position.y)<1.4;
  }
  function setPassenger(on,start=null){
@@ -253,7 +269,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    playerBoard={path:makeCoachPath(coachPlayerPath(from)),elapsed:0,delay,duration,startYaw:start.yaw??pose.yaw+Math.PI,smoothYaw:start.yaw??pose.yaw+Math.PI};
    const hold=delay+duration+1.25;if(hold>dwell){dwell=hold;dwellSpan=Math.max(dwellSpan,dwell+.8);}
   }
-  const inside=passenger&&!playerBoard;kit.shell.visible=!inside;kit.interior.visible=inside;riders.setVisible(inside);
+  const inside=passenger&&!playerBoard;showCabin(inside,true);
  }
  function riderPose(seat=0){
   if(playerBoard){
@@ -265,7 +281,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   return {x:local.x,y:local.y,z:local.z,yaw:pose.yaw+Math.PI};
  }
  return {tick,canBoard,setPassenger,riderPose,boarding:()=>!!playerBoard,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on)status='hidden';},
-  stats(){return {passenger,occupants:riders.stats(),boarding:!!playerBoard,boardingProgress:playerBoard?clamp((playerBoard.elapsed-playerBoard.delay)/playerBoard.duration,0,1):passenger?1:0,boarders:boarders.stats(),steering,enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
+  stats(){return {passenger,visual:{cabin:kit.interior.visible,exterior:kit.shell.visible,people:nearPeople||visuallyInside,doorZ:coachDoorZ},occupants:riders.stats(),boarding:!!playerBoard,boardingProgress:playerBoard?clamp((playerBoard.elapsed-playerBoard.delay)/playerBoard.duration,0,1):passenger?1:0,boarders:boarders.stats(),steering,enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
   dispose(){if(disposed)return;disposed=true;root.visible=false;status='hidden';scene.remove(root);boarders.dispose();riders.dispose();kit.dispose();}
  };
 }

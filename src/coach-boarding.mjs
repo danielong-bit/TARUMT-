@@ -2,6 +2,7 @@
 // nearside doorway and narrow central aisle. Coordinates are coach-local metres.
 import {makeActivityRig} from './life-student-activities.mjs';
 import {coachRider} from './coach-cabin.mjs';
+import {coachDoorZ} from './coach-layout.mjs';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=v=>(v=clamp(v))*v*(3-2*v);
 export const coachBoardingSeats=Object.freeze([Object.freeze({x:-.43,z:.24}),Object.freeze({x:.43,z:-.73})]);
@@ -10,12 +11,12 @@ export const coachBoardingSeats=Object.freeze([Object.freeze({x:-.43,z:.24}),Obj
 // then turn back toward the door. Do not walk through the barrier.
 export function coachNpcPath(i){
  const seat=coachBoardingSeats[i%2];
- return [[3.72,.085,i===0?4.17:4.91],[3.58,.085,4.38],[2.53,.085,4.39],[1.83,.027,4.39],[1.70,.027,2.58],[1.23,.31,2.35],[.83,.55,2.35],[.43,.64,2.35],[0,.681,2.11],[0,.681,seat.z+.19],[seat.x,.681,seat.z]];
+ return [[3.72,.085,i===0?4.17:4.91],[3.58,.085,4.38],[2.53,.085,4.39],[1.83,.027,4.39],[1.70,.027,coachDoorZ+.23],[1.23,.31,coachDoorZ],[.83,.55,coachDoorZ],[.43,.64,coachDoorZ-.13],[0,.681,coachDoorZ-.40],[0,.681,seat.z+.19],[seat.x,.681,seat.z]];
 }
 export function coachPlayerPath(start){
  const route=[[start.x,start.y,start.z]];
  if(start.x>2.26)route.push([3.46,1.77,4.23],[2.53,1.77,4.39],[1.83,1.71,4.39]);
- route.push([1.70,1.74,2.58],[1.24,1.98,2.35],[.82,2.13,2.35],[.40,2.21,2.33],[0,2.23,2.09],[0,2.23,-2.42],[coachRider.x,coachRider.y,coachRider.z]);
+ route.push([1.70,1.74,coachDoorZ+.23],[1.24,1.98,coachDoorZ],[.82,2.13,coachDoorZ],[.40,2.21,coachDoorZ-.13],[0,2.23,coachDoorZ-.40],[0,2.23,-2.42],[coachRider.x,coachRider.y,coachRider.z]);
  return route;
 }
 export function makeCoachPath(points){
@@ -54,7 +55,8 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
   for(const a of actors){
    const t=clock===null?-1:clock-a.delay,waiting=t<0,walking=t>=0&&t<a.duration,sitting=t>=a.duration&&t<a.duration+.72;
    const progress=waiting?0:clamp(t/a.duration),local=a.path.sample(progress),actorPhase=waiting?'waiting':walking?'walking':sitting?'sitting':'seated';
-   const near=!p||Math.hypot(p.x-stop.x,p.z-stop.z)<45||passenger;
+   const pos=waiting?stop:root.position;
+   const near=!p||Math.hypot(p.x-pos.x,p.z-pos.z)<45||passenger;
    position(a,local,waiting?stopMatrix:root.matrixWorld,(waiting?stop.yaw:root.rotation.y)+(waiting?-Math.PI/2:walking?local.heading:0),dt);
    if(a.avatar){
     const av=a.avatar,inside=local.x<1.08;av.wrapper.visible=visible&&near&&(!inside||cabin.visible);

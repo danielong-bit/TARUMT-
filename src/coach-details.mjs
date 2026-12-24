@@ -1,3 +1,4 @@
+import {coachDoorZ,coachDoorHalfWidth} from './coach-layout.mjs';
 // Fine in-cabin details all stay in the existing coach envelope. Transparent
 // glazing never casts an opaque shadow and remains visible from either side.
 export function addCoachDetails(T,cabin,batch,resources,{rows,trimMat,seatMat,lite}){
@@ -11,7 +12,7 @@ export function addCoachDetails(T,cabin,batch,resources,{rows,trimMat,seatMat,li
  }
  const panels=[[[-1.025,1.30,3.495],[1.025,1.30,3.495],[1.025,2.385,3.37],[-1.025,2.385,3.37]]],streaks=[];
  for(const side of [-1,1]){
-  const ranges=side===1?[[-3.46,-2.41],[-2.34,-1.23],[-1.16,-.03],[.035,1.15],[1.22,1.81],[2.89,3.43]]:[[-3.46,-2.41],[-2.34,-1.23],[-1.16,-.03],[.035,1.15],[1.22,2.33],[2.40,3.43]];
+  const ranges=side===1?[[-3.46,-2.41],[-2.34,-1.23],[-1.16,-.03],[.035,1.15],[1.22,2.33],[2.40,coachDoorZ-coachDoorHalfWidth]]:[[-3.46,-2.41],[-2.34,-1.23],[-1.16,-.03],[.035,1.15],[1.22,2.33],[2.40,3.43]];
   for(const [a,b] of ranges){const x=side*1.085;panels.push([[x,1.306,a],[x,1.306,b],[x,2.385,b],[x,2.385,a]]);
    if(!lite&&b-a>.7){const u=side*1.081;streaks.push([[u,1.33,a+.14],[u,1.33,a+.19],[u,2.36,b-.15],[u,2.36,b-.20]]);}
   }
@@ -37,7 +38,7 @@ export function addCoachDetails(T,cabin,batch,resources,{rows,trimMat,seatMat,li
  const doorRoot=new T.Group();doorRoot.name='Shuttle / cabin door leaves';cabin.add(doorRoot);
  const doors=[];
  for(const sign of [-1,1]){
-  const d=new T.Group();d.name='Cabin glass door '+(sign<0?'rear':'front');d.position.set(1.08,1.55,2.35+sign*.253);doorRoot.add(d);doors.push(d);
+  const d=new T.Group();d.name='Cabin glass door '+(sign<0?'rear':'front');d.position.set(1.08,1.55,coachDoorZ+sign*.237);doorRoot.add(d);doors.push(d);
   detail(d,'Shuttle / glazed door frame',(b)=>{
    b(0,-.845,0,.052,.065,.51,black);b(0,.845,0,.055,.060,.51,black);
    for(const z of [-.239,.239])b(0,0,z,.055,1.72,.037,black);
@@ -70,7 +71,7 @@ export function addCoachDetails(T,cabin,batch,resources,{rows,trimMat,seatMat,li
   shape(a,gaugeCylinder,0x242d32,.26,1.016,3.17,.11,.022,.11);
   b(-.85,.695,3.12,.075,.022,.113,0x71818a);b(-.67,.695,3.12,.064,.022,.102,0x71818a);
   for(let j=0;j<4;j++){b(-.85,.708,3.08+j*.023,.064,.006,.009,black);b(-.67,.708,3.08+j*.023,.054,.006,.009,black);}
-  b(.59,.646,2.38,.031,.023,.86,0xdac16b);
+  b(.59,.646,coachDoorZ,.031,.023,.86,0xdac16b);
   // Driver's adjustable mirror mount and sun visor.
   b(0,2.397,3.26,.039,.151,.039,black);b(0,2.316,3.224,.31,.12,.047,0x242f37);b(0,2.315,3.196,.27,.086,.012,0x869aa7);
  });
@@ -107,7 +108,7 @@ export function addCoachDetails(T,cabin,batch,resources,{rows,trimMat,seatMat,li
  }
  function update(speed,open,reduce=false){
   needle.rotation.z=2.22-Math.min(1,Math.max(0,speed*3.6/40))*4.44;
-  for(let i=0;i<doors.length;i++){const sign=i===0?-1:1,d=doors[i];d.position.x=1.08-.085*open;d.position.z=2.35+sign*(.253+.22*open);d.rotation.y=-sign*open*(reduce?.72:1.17);}
+  for(let i=0;i<doors.length;i++){const sign=i===0?-1:1,d=doors[i];d.position.x=1.08-.085*open;d.position.z=coachDoorZ+sign*(.237+.22*open);d.rotation.y=-sign*open*(reduce?.72:1.17);}
   const value=Math.round(Math.max(0,speed)*3.6);if(screen&&value!==lastDisplay){lastDisplay=value;const {g,c,tx}=screen;g.fillStyle='#14292d';g.fillRect(0,0,c.width,c.height);g.fillStyle='#8fd2ba';g.font='bold 49px monospace';g.fillText(String(value).padStart(2,'0'),22,58);g.font='20px Arial';g.fillText('km/h',111,57);g.font='bold 20px Arial';g.fillText('D',222,27);tx.needsUpdate=true;}
  }
  gaugeCylinder.dispose();gaugeRing.dispose();update(0,0);return {update};
