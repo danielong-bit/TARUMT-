@@ -94,3 +94,9 @@ test('coach texture and cabin light shaders are local, distinct and use built-in
  assert.notEqual(trim.customProgramCacheKey(),seat.customProgramCacheKey());assert.equal(cabin.userData.passengerSeats.length,6);assert(!cabin.userData.passengerSeats.some(s=>s.x===-.43&&s.z===-2.67));
  bus.dispose();
 });
+test('coach cabin roof and furnishings cast shadows and local material shades covered surfaces',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0});
+ const cabin=scene.getObjectByName('Shuttle / passenger cabin');
+ for(const name of ['Shuttle / cabin trim and racks','Shuttle / reclining seats','Shuttle / cockpit']){const object=cabin.getObjectByName(name);assert(object.castShadow&&object.receiveShadow);const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};object.material.onBeforeCompile(sh);assert(sh.fragmentShader.includes('coachOcclusion'));assert(sh.fragmentShader.includes('reflectedLight.directDiffuse *='));}
+ bus.dispose();
+});

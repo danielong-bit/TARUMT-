@@ -1,0 +1,117 @@
+{
+  "tier": "lite",
+  "qaPackedSHA256": "299544c1d134d11e7214075154f864fd96eddb875f95096be645fb9e23cf946b",
+  "initial": {
+    "x": -78.8,
+    "z": 72.2,
+    "support": "ground"
+  },
+  "before": {
+    "passenger": false,
+    "occupants": {
+      "seated": 0,
+      "status": "loading"
+    },
+    "enabled": true,
+    "visible": true,
+    "status": "boarding",
+    "x": -82.44,
+    "y": -2.5861010532556366,
+    "z": 69.8,
+    "yaw": 0.04851859922436127,
+    "speed": 0,
+    "distance": 0,
+    "totalDistance": 8.800000000000026,
+    "door": 0.8205128205128213,
+    "wheelAngle": 2.355263355569733,
+    "stops": 1,
+    "routeLength": 173.43948988799497
+  },
+  "boarded": {
+    "riding": true,
+    "support": "campus-bus-passenger",
+    "x": -83.1471179142491,
+    "y": -2.333304091358218,
+    "z": 67.32622148133102,
+    "bus": {
+      "passenger": true,
+      "occupants": {
+        "seated": 3,
+        "status": "ready"
+      },
+      "enabled": true,
+      "visible": true,
+      "status": "boarding",
+      "x": -82.44,
+      "y": -2.5861010532556366,
+      "z": 69.8,
+      "yaw": 0.04851859922436127,
+      "speed": 0,
+      "distance": 0,
+      "totalDistance": 8.800000000000026,
+      "door": 0.8615384615384623,
+      "wheelAngle": 2.355263355569733,
+      "stops": 1,
+      "routeLength": 173.43948988799497
+    }
+  },
+  "journey": {
+    "x": -82.94593020168205,
+    "z": 69.46953061261712,
+    "bus": {
+      "passenger": true,
+      "occupants": {
+        "seated": 3,
+        "status": "ready"
+      },
+      "enabled": true,
+      "visible": true,
+      "status": "running",
+      "x": -82.38032919657358,
+      "y": -2.577988387824815,
+      "z": 71.96597449915038,
+      "yaw": -0.012017650099474222,
+      "speed": 2.0292000000000012,
+      "distance": 2.167185600000001,
+      "totalDistance": 10.967185600000027,
+      "door": 0,
+      "wheelAngle": 1.294212024293762,
+      "stops": 1,
+      "routeLength": 173.43948988799497
+    },
+    "riding": true,
+    "era": 0
+  },
+  "disembarked": {
+    "steps": 1116,
+    "maxGap": 2.7962671286632337,
+    "x": -78.8,
+    "z": 72.2,
+    "y": -2.505000114440918,
+    "support": "ground",
+    "bus": {
+      "passenger": false,
+      "occupants": {
+        "seated": 3,
+        "status": "ready"
+      },
+      "enabled": true,
+      "visible": true,
+      "status": "boarding",
+      "x": -82.44,
+      "y": -2.5861010532556366,
+      "z": 69.8,
+      "yaw": 0.04851859922436127,
+      "speed": 0,
+      "distance": 0,
+      "totalDistance": 182.23948988799563,
+      "door": 0.8205128205128213,
+      "wheelAngle": 5.5915147395371685,
+      "stops": 2,
+      "routeLength": 173.43948988799497
+    },
+    "riding": false
+  },
+  "errors": [],
+  "requests": []
+}

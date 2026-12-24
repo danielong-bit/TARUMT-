@@ -112,7 +112,30 @@ export function makeActivityRig(T,avatar){
  const chain=s=>[get('arm '+s+' shoulder 2'),get('arm '+s+' elbow'),get('arm '+s+' wrist')];
  const arms=[chain('left'),chain('right')],legs=['left','right'].map(s=>['thigh','knee','ankle','toe'].map(n=>get('leg '+s+' '+n)));
  const fingers=[1,2,3,4,5].map(i=>['a','b','c'].map(j=>get('arm right finger '+i+' '+j)));
- const armRest=[...arms.flat(),...fingers.flatMap(c=>c.slice(0,2))].filter(Boolean).map(b=>[b,b.quaternion.clone()]);
+ const lapFingers=['left','right'].map(side=>[1,2,3,4,5].map(i=>{const a=get('arm '+side+' finger '+i+' a'),b=a?.children.find(n=>n.isBone),c=b?.children.find(n=>n.isBone);return [a,b,c];}));
+ const armRest=[...new Set([...arms.flat(),...fingers.flatMap(c=>c.slice(0,2)),...lapFingers.flatMap(h=>h.flatMap(c=>c.slice(0,2)))].filter(Boolean))].map(b=>[b,b.quaternion.clone()]);
+ const handFrom=new T.Matrix4(),handTo=new T.Matrix4(),handQ=new T.Quaternion(),handGoalQ=new T.Quaternion(),handParentQ=new T.Quaternion();
+ const handCentre=V(),handForward=V(),handAcross=V(),handUp=V(),handTargetForward=V(),handTargetAcross=V(),handTargetUp=V(),handWrist=V(),handPink=V(),lap=V();
+ function lapHand(i){
+  const sign=i===0?1:-1,arm=arms[i],f=lapFingers[i];
+  pos(legs[i][0],lap);pos(legs[i][1],handCentre);lap.lerp(handCentre,.53);lap.x+=sign*.016;lap.y+=.092;
+  solveArm(arm,lap,sign*.52,-.85,.03);
+  if(!f.flat().every(Boolean))return;
+  // Turn the palm, not just the forearm: source basis uses real metacarpal
+  // roots; thumb side points toward the torso and the fingers toward the knee.
+  arm[2].getWorldPosition(handWrist);f[2][0].getWorldPosition(handCentre);
+  handForward.copy(handCentre).sub(handWrist).normalize();
+  f[1][0].getWorldPosition(handAcross);f[4][0].getWorldPosition(handPink);handAcross.sub(handPink).addScaledVector(handForward,-handAcross.dot(handForward)).normalize();
+  handUp.crossVectors(handForward,handAcross).normalize();handAcross.crossVectors(handUp,handForward).normalize();
+  handTargetForward.set(0,-.10,1).normalize().applyQuaternion(wr);
+  handTargetAcross.set(-sign,0,0).applyQuaternion(wr);handTargetUp.crossVectors(handTargetForward,handTargetAcross).normalize();
+  handFrom.makeBasis(handAcross,handUp,handForward);handTo.makeBasis(handTargetAcross,handTargetUp,handTargetForward);
+  handQ.setFromRotationMatrix(handFrom);handGoalQ.setFromRotationMatrix(handTo).multiply(handQ.invert());
+  arm[2].parent.getWorldQuaternion(handParentQ);handGoalQ.premultiply(handQ.copy(handParentQ).invert()).multiply(handParentQ);arm[2].quaternion.premultiply(handGoalQ);
+  // Use hierarchy instead of suffix order (the native left middle finger is a-c-b).
+  for(let j=1;j<5;j++){const [a,b,c]=f[j],spread=(j-2)*.022*sign;aim(a,b,spread,-.14-j*.015,1);aim(b,c,spread*.7,-.28-j*.017,1);}
+  const [a,b,c]=f[0];aim(a,b,-sign*.48,-.14,.88);aim(b,c,-sign*.22,-.24,.94);
+ }
  const head=get('head neck lower'),spine=get('spine lower'),headRest=head?.quaternion.clone(),spineRest=spine?.quaternion.clone();
  const skirt=Array.from(bone.values()).filter(o=>/^dressfront(left|right)[abcd]3$/.test(key(o.name)));
  let kind=null;
@@ -142,8 +165,7 @@ export function makeActivityRig(T,avatar){
    pos(get('head neck upper'),mouth);mouth.x-=.045;mouth.y+=.012;mouth.z+=.164;
    plate.lerp(mouth,v);solveArm(r,plate,-1,-.45,.05);
   }else if(k==='ride'){
-   aim(l[0],l[1],.12,-1,.18);aim(l[1],l[2],-.28,-.34,1);
-   aim(r[0],r[1],-.12,-1,.18);aim(r[1],r[2],.32,-.31,1);
+   lapHand(0);lapHand(1);
   }else if(k==='read'){
    aim(l[0],l[1],.22,-1,.14);aim(l[1],l[2],-.28,.72,1);
    aim(r[0],r[1],-.21,-1,.12);aim(r[1],r[2],.41+.34*v,.65+.18*v,1);

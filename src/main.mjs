@@ -550,7 +550,7 @@ const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent});
 const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.hidden=true;document.body.append(busAction);
-function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);document.body.classList.remove('bus-riding');forceFrame=true;}
+function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);resetShadow();document.body.classList.remove('bus-riding');forceFrame=true;}
 function requestBusRide(){
  if(paused||trailer||reel||flight?.phase==='air'||target!==0||blend>.45)return;
  if(busRide){busRide.exitRequested=!busRide.exitRequested;forceFrame=true;return;}
@@ -558,7 +558,7 @@ function requestBusRide(){
  const saved={x:p.x,y:p.y,z:p.z,supportId:p.supportId,bodyHeight:p.bodyHeight,yaw,pitch};
  const probe={};if(!mover.place(probe,{x:saved.x,z:saved.z,y:saved.y,id:saved.supportId,bodyHeight:saved.bodyHeight}))return;
  if(studentDialogue.isOpen())studentDialogue.close('bus');
- busRide={saved,exitRequested:false,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true);document.body.classList.add('bus-riding');
+ busRide={saved,exitRequested:false,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true);resetShadow();document.body.classList.add('bus-riding');
  autoWalk=null;route.show(false);clearWalkInput();velX=velZ=0;crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');distance=eyeStep=0;
  const q=campusBus.riderPose();yaw=vyaw=q.yaw;pitch=vpitch=0;forceFrame=true;
 }
