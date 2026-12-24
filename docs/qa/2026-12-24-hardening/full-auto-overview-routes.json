@@ -1,0 +1,11 @@
+{
+  "packedSHA256": "ddc8644ec8dc04e9e032abdc2fbb6e8ba8284d1f94db7318f02917acd30cd260",
+  "tier": "full",
+  "mode": "live-follow-controller",
+  "routes": 992,
+  "complete": 992,
+  "steps": 2688994,
+  "maxRise": 0.1916111111111114,
+  "failures": [],
+  "errors": []
+}

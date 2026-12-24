@@ -26,3 +26,17 @@ test('local story typed prompts and view describe adult fictional character',()=
  const st=makeCampusStory(disk());const v=st.view(adult,'hello','zh');assert.match(v.caption,/21 岁/);assert.equal(v.name,'林雨晴');
  assert.equal(st.view({model:'Mayu'},'hello','en'),null);
 });
+
+test('typed lunch dialogue distinguishes planning a next meeting from ending one',()=>{
+ assert.equal(storyIntent('What should we do next time?','lunch'),'story:future');
+ assert.equal(storyIntent('聊聊下一次见面','lunch'),'story:future');
+ assert.equal(storyIntent('See you next time','lunch'),'story:finish');
+ assert.equal(storyIntent('下次再一起','lunch'),'story:finish');
+ assert.equal(storyIntent('bye','lunch'),'story:bye');
+});
+test('malformed local story progress cannot skip the required conversation topics',async()=>{
+ const {STORY_KEY}=await import('../src/campus-story.mjs');const store=disk();
+ store.setItem(STORY_KEY,JSON.stringify({version:1,enabled:true,phase:'complete',met:true,topics:['study'],dateTopics:['lunch','future']}));
+ const st=makeCampusStory(store);assert.equal(st.snapshot().phase,'library');assert.deepEqual(st.snapshot().topics,['study']);assert.deepEqual(st.snapshot().dateTopics,[]);
+ const freshStory=makeCampusStory(disk());freshStory.reply(adult,'story:study');assert.equal(freshStory.score(),0);
+});

@@ -12,7 +12,9 @@
     "dev": "vite --host 127.0.0.1",
     "serve": "node scripts/serve-campus.mjs",
     "build": "vite build",
-    "pack": "node scripts/pack.mjs"
+    "pack": "node scripts/pack.mjs",
+    "check:pack": "node scripts/check-package.mjs",
+    "verify": "npm test && npm run build && npm run pack && npm run check:pack"
   },
   "keywords": [],
   "author": "",

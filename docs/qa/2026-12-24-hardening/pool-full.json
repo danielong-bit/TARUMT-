@@ -1,0 +1,138 @@
+{
+  "results": [
+    {
+      "era": 0,
+      "routeErrors": [
+        {
+          "id": "pool-lap",
+          "max": 1.834246495521092e-12
+        },
+        {
+          "id": "pool-shade",
+          "max": 1.0834786574569587e-12
+        },
+        {
+          "id": "pool-west",
+          "max": 2.0197419421992744e-13
+        },
+        {
+          "id": "ua-counter-to-pool",
+          "max": 1.3970795274908426e-12
+        },
+        {
+          "id": "ua-south-return",
+          "max": 8.020010147630763e-13
+        },
+        {
+          "id": "parking-around-north-wall",
+          "max": 5.970250509108156e-13
+        }
+      ],
+      "sides": [
+        {
+          "placed": true,
+          "started": 51.2,
+          "ended": 51.67999999999999
+        },
+        {
+          "placed": true,
+          "started": 53.2,
+          "ended": 52.72000000000001
+        }
+      ],
+      "wetMain": false,
+      "wetLearner": false
+    },
+    {
+      "era": 1,
+      "routeErrors": [
+        {
+          "id": "pool-lap",
+          "max": 1.834246495521092e-12
+        },
+        {
+          "id": "pool-shade",
+          "max": 1.0834786574569587e-12
+        },
+        {
+          "id": "pool-west",
+          "max": 2.0197419421992744e-13
+        },
+        {
+          "id": "ua-counter-to-pool",
+          "max": 1.3970795274908426e-12
+        },
+        {
+          "id": "ua-south-return",
+          "max": 8.020010147630763e-13
+        },
+        {
+          "id": "parking-around-north-wall",
+          "max": 5.970250509108156e-13
+        }
+      ],
+      "sides": [
+        {
+          "placed": true,
+          "started": 51.2,
+          "ended": 51.67999999999999
+        },
+        {
+          "placed": true,
+          "started": 53.2,
+          "ended": 52.72000000000001
+        }
+      ],
+      "wetMain": false,
+      "wetLearner": false
+    }
+  ],
+  "render": [
+    {
+      "id": "main",
+      "x": 77.42,
+      "z": -81.77,
+      "y": 4.491237428464038,
+      "calls": 256,
+      "triangles": 356383,
+      "era": "present"
+    },
+    {
+      "id": "main-ripple",
+      "x": 77.42,
+      "z": -81.77,
+      "y": 4.491237428464038,
+      "calls": 315,
+      "triangles": 505941,
+      "era": "present"
+    },
+    {
+      "id": "learner",
+      "x": 55.75,
+      "z": -82.4,
+      "y": 4.491237428464038,
+      "calls": 353,
+      "triangles": 593777,
+      "era": "present"
+    },
+    {
+      "id": "parking",
+      "x": 46.8,
+      "z": -91,
+      "y": 4.141714601597329,
+      "calls": 411,
+      "triangles": 618643,
+      "era": "present"
+    },
+    {
+      "id": "after",
+      "x": 77.42,
+      "z": -81.77,
+      "y": 4.491237428464038,
+      "calls": 251,
+      "triangles": 334789,
+      "era": "after"
+    }
+  ],
+  "errors": []
+}

@@ -82,4 +82,6 @@ npm run pack
 cp release/TAR-UMT-The-Campus-After.html play/index.html
 ```
 
+When reviewing a change after updating `play/index.html`, run `npm run verify` to reproduce the production bundle and reject stale packaged files. GitHub checks the source tests and this exact-byte release comparison on review and main updates.
+
 The saved game embeds the geometry, map, procedural finishes, textures and existing lighting data. The baked charts cover Gate 1 and Bayu Walk. The street and gate additions use the game's real-time sun, shadows and ambient lighting. This repository includes the existing lighting cache and report. It does not contain the original offline baking tools.

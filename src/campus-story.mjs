@@ -25,7 +25,12 @@ const texts={
 const keep=(items,set)=>[...new Set(Array.isArray(items)?items.filter(n=>set.has(n)):[])];
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
- return {version:1,enabled:raw.enabled!==false,phase:validPhases.has(raw.phase)?raw.phase:'library',met:!!raw.met,topics:keep(raw.topics,topicSet),dateTopics:keep(raw.dateTopics,dateSet)};
+ const topics=keep(raw.topics,topicSet),met=!!raw.met||topics.length>0;
+ let phase=validPhases.has(raw.phase)?raw.phase:'library';
+ if(phase!=='library'&&topics.length<2)phase='library';
+ const dateTopics=phase==='lunch'||phase==='complete'?keep(raw.dateTopics,dateSet):[];
+ if(phase==='complete'&&dateTopics.length<2)phase='lunch';
+ return {version:1,enabled:raw.enabled!==false,phase,met,topics,dateTopics};
 }
 const getLanguage=l=>l==='zh'?'zh':'en';
 export function storyName(l='en'){return l==='zh'?'林雨晴':'Yuqing Lin';}
@@ -33,10 +38,15 @@ export function isStoryActor(actor){return actor?.storyId===STORY_ID;}
 export function storyIntent(text,phase='library'){
  const s=String(text??'').normalize('NFKC').toLowerCase().trim();
  if(!s)return 'story:hello';
- if(/再见|拜拜|\bbye\b|see you/.test(s))return 'story:bye';
- if(phase==='lunch'||phase==='complete'){
+ const atLunch=phase==='lunch'||phase==='complete';
+ if(atLunch){
+  // Planning a future outing is a distinct topic from a parting promise.
+  if(/下次再一起|下次见|再见面|see you next time|let[’']?s .*again|do this again/.test(s))return 'story:finish';
+  if(/聊聊.*(?:下次|下一次)|以后|散步|rimba|future|walk|what.*next time|talk.*next time|next time[?？]/.test(s))return 'story:future';
   if(/下次|再一起|next time|again/.test(s))return 'story:finish';
-  if(/以后|散步|rimba|future|walk/.test(s))return 'story:future';
+ }
+ if(/再见|拜拜|\bbye\b|see you/.test(s))return 'story:bye';
+ if(atLunch){
   if(/吃|饭|午餐|makan|food|lunch/.test(s))return 'story:lunch';
  }else{
   if(/约|一起.*吃|吃饭|午餐|yum yum|lunch|coffee|date/.test(s))return 'story:invite';
@@ -56,7 +66,7 @@ export function makeCampusStory(storage){
  const stage=()=>state.phase==='complete'?pair('First date complete','初次约会完成'):state.phase==='lunch'?pair('Lunch together','一起午餐'):state.phase==='pending'?pair('An invitation','午餐约定'):state.topics.length===2?pair('Getting close','渐渐熟悉'):pair('First encounter','初识');
  function start(actor){if(!state.enabled||!isStoryActor(actor))return false;if(!state.met){state.met=true;save();}return true;}
  function reply(actor,chosen){
-  if(!state.enabled||!isStoryActor(actor))return;
+  if(!state.enabled||!state.met||!isStoryActor(actor))return;
   const intent=chosen.replace(/^story:/,'');
   if(state.phase==='library'&&topicSet.has(intent)&&!state.topics.includes(intent)){state.topics.push(intent);save();}
   if(state.phase==='library'&&intent==='invite'&&state.topics.length===2){state.phase='pending';save();}

@@ -1,0 +1,39 @@
+{
+  "start": {
+    "weather": {
+      "weather": "mist",
+      "period": "night",
+      "speed": 1
+    },
+    "era": 0,
+    "mode": "tour"
+  },
+  "changed": {
+    "weather": {
+      "weather": "clear",
+      "period": "day",
+      "speed": 0.75
+    },
+    "era": 1,
+    "mode": "tour"
+  },
+  "reset": {
+    "weather": {
+      "weather": "mist",
+      "period": "night",
+      "speed": 1
+    },
+    "era": 0,
+    "mode": "tour"
+  },
+  "replay": {
+    "weather": {
+      "weather": "mist",
+      "period": "night",
+      "speed": 1
+    },
+    "era": 0,
+    "mode": "tour"
+  },
+  "errors": []
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "name": "desktop",
+    "checks": [
+      "overview loaded",
+      "home and day lighting",
+      "search and location card",
+      "route navigation and swap",
+      "weather presets",
+      "draft edit, undo, persistence and reset",
+      "stock campus album",
+      "campus data",
+      "offline correction save and delete",
+      "walk from main gate"
+    ],
+    "errors": [],
+    "requests": []
+  },
+  {
+    "name": "mobile",
+    "checks": [
+      "overview loaded",
+      "home and day lighting",
+      "search and location card",
+      "route navigation and swap",
+      "weather presets",
+      "draft edit, undo, persistence and reset",
+      "stock campus album",
+      "campus data",
+      "offline correction save and delete",
+      "walk from main gate"
+    ],
+    "errors": [],
+    "requests": []
+  }
+]

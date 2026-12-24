@@ -56,3 +56,12 @@ export function flightLighting(evening,mix){
  if(weight===0&&!mix.cloud&&!mix.night&&!mix.dusk&&!mix.wet&&!mix.rain&&!mix.mist)return {glow:false,wx:null,tourAfterglow:0};
  return {glow:false,wx:mix,tourAfterglow:weight};
 }
+
+// The live controls change the walking preset while touring. Take an
+// independent snapshot before launch so Default restores the entry, not
+// whichever preset the last weather button happened to select.
+export function captureFlightEntry(environment,evening){
+ const fallback={hour:evening?18.75:14,weather:evening?'wet':'clear',sync:false};
+ if(!environment||!Number.isFinite(environment.hour)||environment.hour<0||environment.hour>=24||!Object.hasOwn(TOUR_WEATHER,environment.weather))return Object.freeze(fallback);
+ return Object.freeze({hour:environment.hour,weather:environment.weather,sync:!!environment.sync});
+}

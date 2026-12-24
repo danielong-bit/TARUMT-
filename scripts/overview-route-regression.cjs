@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const sha=buffer=>require('node:crypto').createHash('sha256').update(buffer).digest('hex');
 (async()=>{
  const file=path.resolve(process.argv[2]||'release/TAR-UMT-The-Campus-After.html'),out=path.resolve(process.env.PROOF_DIR||'proof/overview-routes');
- const tier=process.env.LITE==='1'?'lite':'full';
+ const tier=process.env.LITE==='1'?'lite':'full',auto=process.env.AUTO==='1';
  const {destinations,planWalk}=await import('../src/overview/navigate.mjs');
  const routes=destinations.flatMap(a=>destinations.filter(b=>b!==a).map(b=>({start:a,end:b,points:planWalk(a,b,b)?.points??null})));
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -16,9 +16,10 @@ const sha=buffer=>require('node:crypto').createHash('sha256').update(buffer).dig
   await page.context().setOffline(true);page.setDefaultTimeout(180000);
   await page.goto(pathToFileURL(file).href+'?qa=1&stills=1&fast=1'+(tier==='lite'?'&lite=1':''));
   await page.waitForFunction(()=>!!window.__audit?.mover&&!!window.__campus?.arrivals,null,{timeout:180000});
-  const result=await page.evaluate(({routes})=>{
+  const result=await page.evaluate(({routes,auto})=>{
    window.__campus.freeze(true);
-   const {mover}=window.__audit,arrivals=new Map(window.__campus.arrivals().map(n=>[n.key,n]));
+   const {mover,follow}=window.__audit; if(auto&&typeof follow!=='function')throw Error('QA pack does not expose the live route follower');
+   const arrivals=new Map(window.__campus.arrivals().map(n=>[n.key,n]));
    const failures=[];let steps=0,complete=0,maxRise=0;
    for(const {start,end,points} of routes){
     const a=arrivals.get(start),b=arrivals.get(end),p={},target={};
@@ -29,7 +30,16 @@ const sha=buffer=>require('node:crypto').createHash('sha256').update(buffer).dig
      failures.push({start,end,reason:'stale route endpoint',startDistance:Math.hypot(a.x-points[0][0],a.z-points[0][1]),endDistance:Math.hypot(b.x-points.at(-1)[0],b.z-points.at(-1)[1])});continue;
     }
     let blocked=false;
-    for(let i=1;i<points.length&&!blocked;i++){
+    if(auto){
+     const walk=follow({points},mover),length=points.slice(1).reduce((d,p,i)=>d+Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0);
+     let yaw=0,frames=0;const maxFrames=Math.ceil(length/(3.12*.016))+points.length+20;
+     while(yaw!==null&&frames<maxFrames){
+      const old=p.y,dt=[.016,.033,.055,.04][frames%4];yaw=walk(p,dt,yaw);steps++;frames++;
+      maxRise=Math.max(maxRise,Math.abs(p.y-old));
+      if(yaw!==null&&!Number.isFinite(yaw)){blocked=true;break;}
+     }
+     if(blocked||yaw!==null||Math.hypot(p.x-target.x,p.z-target.z)>.005){failures.push({start,end,reason:'auto walk stopped before arrival',actual:[p.x,p.z,p.y],expected:[target.x,target.z,target.y],support:p.supportId,frames});continue;}
+    }else for(let i=1;i<points.length&&!blocked;i++){
      const [x,z]=points[i],from=[p.x,p.z],n=Math.max(1,Math.ceil(Math.hypot(x-p.x,z-p.z)/.1248));
      const dx=(x-p.x)/n,dz=(z-p.z)/n;
      for(let k=1;k<=n;k++){
@@ -44,9 +54,9 @@ const sha=buffer=>require('node:crypto').createHash('sha256').update(buffer).dig
     complete++;
    }
    return {routes:routes.length,complete,steps,maxRise,failures};
-  },{routes});
+  },{routes,auto});
   fs.mkdirSync(out,{recursive:true});
-  fs.writeFileSync(path.join(out,tier+'-overview-routes.json'),JSON.stringify({packedSHA256:sha(fs.readFileSync(file)),tier,...result,errors},null,2)+'\n');
+  fs.writeFileSync(path.join(out,tier+(auto?'-auto':'')+'-overview-routes.json'),JSON.stringify({packedSHA256:sha(fs.readFileSync(file)),tier,mode:auto?'live-follow-controller':'fixed-step-mover',...result,errors},null,2)+'\n');
   console.log(JSON.stringify({...result,failures:result.failures.length,errors}));
   if(result.failures.length||errors.length)process.exitCode=1;
  }finally{await browser.close();}

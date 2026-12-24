@@ -12,3 +12,12 @@ test("weather, time and speed independently converge without input jumps", () =>
   w.select("weather", weather), w.step(0.05, !0), assert.equal(w.mix.afterglow, 0);
  w.select("weather", "wet"), w.select("period", "night"), w.step(0.05, !0), assert.equal(w.mix.afterglow, 0);
 });
+
+test('a tour keeps its independent entry look even after changing the live weather',async()=>{
+ const {captureFlightEntry}=await import('../src/tour-weather.mjs');
+ const source={hour:21,weather:'mist',sync:true};const saved=captureFlightEntry(source,true);
+ source.weather='rain';source.hour=14;source.sync=false;
+ assert.deepEqual(saved,{hour:21,weather:'mist',sync:true});assert(Object.isFrozen(saved));
+ assert.deepEqual(captureFlightEntry(null,true),{hour:18.75,weather:'wet',sync:false});
+ assert.deepEqual(captureFlightEntry(null,false),{hour:14,weather:'clear',sync:false});
+});

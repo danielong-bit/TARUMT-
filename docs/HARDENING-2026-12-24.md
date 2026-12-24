@@ -2,6 +2,10 @@
 
 This review starts from `75e9a94` (terrain preparation and road elevation reuse). It preserves the intended campus scale, architecture, existing controls, two eras and original map registration. All measurements below concern the game, not surveyed reality.
 
+- Dedicated QA checks: Malinja to Yum Yum and back, 7,018 movement increments; both flights, lighting and reset. Pool Full and Lite walks in both eras, boundary collision and water-basin refusal passed. [Proof data](qa/2026-12-24-hardening/).
+
+- **Release guard:** `npm run verify` combines unit tests, production build, offline pack and exact byte comparison. The release-check test fails even when one byte is stale. A read-only GitHub workflow verifies the production package on PR and main updates; its process cannot modify the repository.
+
 ## Reproduced and repaired
 
 - **Arena apron:** after the Gate 1 shoulder was regraded, long mesh triangles interpolated the slope into the flat inner slab (maximum observed error 0.727 mm). Split conformingly at the x = −15 grade breakline, retaining striped inlays, triangulation winding and the original grade. Full/Lite apron probes pass unchanged tolerance; 25,529 open body samples are clear.
@@ -13,12 +17,19 @@ This review starts from `75e9a94` (terrain preparation and road elevation reuse)
 - **Pool / UA west parking:** the official parcel #174 contained a separately visible, unobstructed and very gently graded strip (diagram bounds 745–767, 331–407; 193.283 model m²). Surface only this verified portion, preserve old curb and vehicle entries, no invented parking bays. Matched full-scene scans find 380/380 strictly interior samples are actual exposed soil before, 380/380 actual registered asphalt after, no previous solid or transport. The same parcel moves from 42.6% to 51.3% identified surface evidence; H04 crosses the existing criterion. The 17%-slope north bank remains unmodified.
 - **Startup / local storage:** texture upload residency now belongs to each GPU renderer and texture version, invalidates on context loss and retries a failed upload. A rejected/blocked IndexedDB open no longer poisons correction or photo storage until reload; a version change closes its old connection.
 
+- **Flight environment:** actual Malinja/flight playback showed Default reverted wet dusk to clear day because weather controls changed the same mutable Afterglow switch used as the default. Capture independent launch lighting and apply it to both free flight and guided flight, including non-default overview selections; reset/replay return to original look and reset restores 1× speed and 2026. Both wet-dusk and foggy-night entry scenarios now pass real browser UI tests.
+- **First Lunch story:** distinguish a typed question about next time from a parting promise; preserve valid local progress and repair inconsistent saves without allowing the player to skip required conversation topics.
+
 ## Full-scene verification
 
-- Browser QA after the terrain/exit and supplemental parking repairs: 110 fixtures forward and reverse, both eras, Full and Lite: **880/880 journeys**, **192/192 arrivals**, 868,280 mover increments and no JS errors. The same QA pack passed the additional all-pairs overview route sweep: 992/992 directed journeys in each quality tier (1,984 total), 4,929,370 increments. These tests use the actual emitted world mover, not a substitute path model. [Summary data](qa/2026-12-24-hardening/)
+- Browser QA after the terrain/exit and supplemental parking repairs: 110 fixtures forward and reverse, both eras, Full and Lite: **880/880 journeys**, **192/192 arrivals**, 868,280 mover increments and no JS errors. The same QA pack passed the additional all-pairs overview route sweep: 992/992 directed journeys in each quality tier (1,984 total), 4,929,370 increments. These tests use the actual emitted world mover, not a substitute path model. A second all-pairs test calls the game’s actual `follow()` controller with alternating frame intervals (16/33/55/40 ms): 1,984/1,984 routes reach their destination, 5,377,988 controller ticks and zero exceptions. [Summary data](qa/2026-12-24-hardening/)
 - Road-surface audit: all raw residuals retained (147 Lite, 176 Full); every separately measured visible upper surface is within 30 mm of the mover, worst 27.35 mm. These figures do not certify every unmarked square metre.
-- Desktop (1440×900) and mobile (393×852) Playwright smoke exercises search, location selection, navigation swap, weather presets, draft edit/undo, stock album, campus data, initial entry and production QA exclusion. Explicitly offline; no network requests or JS errors. See the test scripts for reproduction.
+- Desktop (1440×900) and mobile (393×852) Playwright smoke exercises search, location selection, navigation swap, weather presets, draft edit/undo/save/reload/reset, offline correction save/delete, stock album, campus data, initial entry and production QA exclusion. Explicitly offline; no network requests or JS errors. See the test scripts for reproduction.
 - Map audit (latest physical parking tags): 247 grid cells, 143 eligible; 117 at or above the existing 70% matching criterion, 26 partial/conflicting; 96 unlabelled and 8 symbol/context only. 12/14 parking groups have dedicated exposed surface evidence above the existing 2% threshold (previously 11). All 106 feature groups, four geometry pass invalid-ID counts (zero), source hashes, and remaining gap ledger are retained in `docs/qa/2026-12-24-hardening/`.
+
+- Dedicated QA checks: Malinja to Yum Yum and back, 7,018 movement increments; both flights, lighting and reset. Pool Full and Lite walks in both eras, boundary collision and water-basin refusal passed. [Proof data](qa/2026-12-24-hardening/).
+
+- **Release guard:** `npm run verify` combines unit tests, production build, offline pack and exact byte comparison. The release-check test fails even when one byte is stale. A read-only GitHub workflow verifies the production package on PR and main updates; its process cannot modify the repository.
 
 ## Reproduce
 

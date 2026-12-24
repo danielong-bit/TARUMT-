@@ -1,0 +1,47 @@
+{
+  "result": {
+    "blocked": [],
+    "steps": 7018,
+    "ends": [
+      "yum-south",
+      "ground"
+    ],
+    "highestStep": 0.1129406754087594,
+    "nav": true,
+    "route": true
+  },
+  "flight": {
+    "manual": {
+      "flightMode": "manual",
+      "tourWeather": {
+        "weather": "wet",
+        "period": "dusk",
+        "speed": 1
+      },
+      "tourAfterglow": 1,
+      "trackReflection": true
+    },
+    "tour": {
+      "flightMode": "tour",
+      "tourWeather": {
+        "weather": "wet",
+        "period": "dusk",
+        "speed": 1
+      },
+      "tourAfterglow": 1,
+      "trackReflection": true
+    },
+    "custom": {
+      "weather": "rain",
+      "period": "night",
+      "speed": 1
+    },
+    "reset": {
+      "weather": "wet",
+      "period": "dusk",
+      "speed": 1
+    },
+    "film": true
+  },
+  "errors": []
+}
