@@ -44,9 +44,9 @@ function buildArena(T,scene,box,face){
   if(stroke){g.strokeStyle=stroke;g.stroke();}
  }
  oval(30.6,'#d7d6c5');oval(29.5,'#ced0be');oval(27.55,'#acc28a');
- oval(25.4,'#e8dfca');oval(24.65,'#c65c40');
+ oval(25.4,'#e8dfca');
  const track=SKY.inner+SKY.lanes*SKY.laneWidth;
- oval(track+1.2,'#bd523b');oval(SKY.inner,'#589b53');
+ oval(track+.42,'#bd523b');oval(SKY.inner,'#589b53');
  for(let l=0;l<=SKY.lanes;l++)oval(SKY.inner+l*SKY.laneWidth,null,'#ffd7b5');
  const u=SKY.pitchW/2,v=SKY.pitchD/2;
  for(let i=0;i<10;i++){
@@ -64,11 +64,27 @@ function buildArena(T,scene,box,face){
  for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)*12/c.width,.5+p.getY(i)*12/c.height);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  scene.add(new T.Mesh(cap.rotateX(-Math.PI/2).translate(0,H,0),new T.MeshLambertMaterial({map:tex,toneMapped:false})));
- // Two stepped photovoltaic grandstand roofs along the east straight.
- for(const [x,h,b] of [[23.5,4.65,5.4],[28.45,8.6,3]]){
-  for(const z of [-13,-6,0,6,13])box(x,H+h/2,z,.25,h,.25,white);
-  box(x,H+h,0,b+.25,.43,28,white);
-  for(let j=-6;j<=6;j++)box(x,H+h+.26,2.1*j,b-.2,.14,1.94,j%2?'#375873':'#446783');
+ // Match the east stand in arena.mjs and arena-2026.mjs. The rear
+ // service block carries the upper array, leaving the track side open.
+ box(28.45,H+4.26,2.05,3.46,8.52,27.9,'#e7e9e7');
+ box(24.56,H+1.87,17.28,7.64,3.74,5,'#bc7957');
+ for(let j=0;j<3;j++)box(22.18+j*2.41,H+.96,19.81,2.14,1.84,.08,'#344651');
+ for(let i=0;i<7;i++){
+  const x=20.65+i*.9,h=1.18+i*.291;
+  box(x,H+h/2,0,.9,h,27.89,'#879399');
+  for(const z of [-10.5,-3.5,3.5,10.5])
+   box(x+.12,H+h+.09,z,.48,.18,6.05,'#356281');
+ }
+ box(20.23,H+1.5,0,.06,.07,27.9,trim);
+ for(let j=-6;j<=6;j++)box(20.23,H+1.32,j*2.3,.06,.36,.06,trim);
+ for(let j=-3;j<=3;j++){
+  const z=j*4.5;
+  box(26.62,H+4.35,z,.18,2.68,.2,'#455765');
+  box(23.55,H+5.57,z,6.32,.24,.16,'#455765');
+ }
+ for(const [x,h,z,w,d] of [[23.52,5.79,0,6.32,28.6],[28.45,8.46,2.05,3.77,28.24]]){
+  box(x,H+h,z,w,.38,d,white);
+  for(let j=-6;j<=6;j++)box(x,H+h+.26,z+2.1*j,w-.64,.14,1.98,j%2?'#375873':'#446783');
  }
 }
 
