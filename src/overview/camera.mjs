@@ -77,8 +77,10 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   }
   camera.far=Math.max(3000,d+1000);camera.near=Math.max(.4,d/340);
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld();
-  model.scene.fog.near=d*(.94-.42*model.haze);
-  model.scene.fog.far=Math.max(d*(1.73-.42*model.haze),d+78);
+  // Push ambient haze behind the focal point. Keep the explicit mist preset intact.
+  const clear=1-model.haze;
+  model.scene.fog.near=d*(.52+.49*clear);
+  model.scene.fog.far=Math.max(d*(1.31+.54*clear),d+78);
   model.boundary?.resize(d,innerHeight);
   model.life?.(reduce?0:performance.now()/1000,camera);
   renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
