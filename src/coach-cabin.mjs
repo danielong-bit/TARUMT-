@@ -1,4 +1,5 @@
 import {addCoachDetails} from './coach-details.mjs';
+import {coachDoorZ,coachDoorHalfWidth} from './coach-layout.mjs';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Touring-coach motifs fitted to the existing 7.72m shuttle envelope.
 const rows=[-2.67,-1.70,-.73,.24,1.21];
@@ -65,13 +66,16 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
  function part(name,fn,mat=cabinMat){const o=batch(cabin,name,fn,true);o.material=mat;o.castShadow=mat!==glowMat;o.receiveShadow=mat!==glowMat;return o;}
  part('Shuttle / cabin trim and racks',(b,f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
-  b(0,.55,0,2.18,.12,7.30,0x454a50);b(0,.621,-.15,.54,.014,6.83,0x505b63);
+  b(0,.55,-.04,2.06,.12,7.08,0x454a50);b(0,.621,-.15,.54,.014,6.83,0x505b63);
   for(const side of [-1,1])b(side*.236,.632,-.16,.013,.006,6.79,0xa8b4be);
   for(let i=0;i<26;i++)b(0,.631,-3.33+i*.245,.515,.003,.011,0x414b53);
   for(const side of [-1,1]){
    b(side*.66,.641,-.71,.82,.08,5.62,0x64696d);b(side*.255,.686,-.71,.022,.025,5.62,silver);
-   b(side*1.083,.94,-.06,.086,.64,7.08,0xc1c5c1);b(side*1.034,1.26,-.06,.13,.09,7.08,navy);
-   b(side*1.08,2.43,-.06,.09,.20,7.10,cream);b(side*1.057,2.34,-.08,.06,.039,7.04,0x676e70);
+   // Wheel humps leave a real clearance behind the visible outer tyre shoulders.
+   for(const [a,c] of [[-3.60,-2.49],[-1.55,1.55],...(side>0?[[2.49,coachDoorZ-coachDoorHalfWidth],[coachDoorZ+coachDoorHalfWidth,3.48]]:[[2.49,3.48]])])if(c-a>.01)b(side*1.083,.94,(a+c)/2,.086,.64,c-a,0xc1c5c1);
+   for(const axle of [-2.02,2.02]){b(side*1.083,1.085,axle,.086,.35,.94,0xc1c5c1);b(side*.89,.85,axle,.28,.20,.87,0x41484f);}
+   b(side*1.034,1.26,-.06,.13,.09,7.08,navy);
+   b(side*1.08,2.43,-.18,.09,.20,6.78,cream);b(side*1.057,2.34,-.18,.06,.039,6.78,0x676e70);
    // Open luggage shelf, sculpted front edge, passenger service modules.
    sb(side*.78,2.263,-.32,.55,.088,6.38,cream,0,side*.035);
    sb(side*.496,2.313,-.32,.11,.24,6.38,0xbfc6c4,0,side*.18);
@@ -86,20 +90,20 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
    }
    // Window gaps show the moving world. Gathered pleated blue curtains sit behind pillars.
    for(const z of [-3.48,-2.38,-1.20,0,1.18,2.36,3.48]){
+    if(z===3.48){sb(side*1.005,1.83,3.30,.075,1.12,.064,navy);continue;}
     sb(side*1.065,1.83,z,.104,1.16,.086,cream);
-    if(z===3.48)continue;
     for(let j=0;j<(lite?5:9);j++){const n=lite?5:9,zz=z+.06+j*(.18/(n-1));const xx=side*(1.01+.018*Math.cos(j*Math.PI));
      sb(xx,1.84,zz,.048,.98-.07*Math.sin(j/n*Math.PI),.040,j%2?0x2f648f:0x17446d);}
     sb(side*.98,1.72,z+.15,.075,.077,.215,0xaeb9bd);
    }
    b(side*1.028,1.251,-.05,.07,.034,6.96,silver);
   }
-  b(0,2.566,-.06,1.06,.11,7.12,cream);
-  for(const side of [-1,1]){sb(side*.713,2.514,-.06,.58,.13,7.04,0xc9ccc7,0,-side*.13);b(side*.395,2.494,-.06,.04,.025,6.96,0x8d999d);}
+  b(0,2.566,-.18,1.06,.11,6.88,cream);
+  for(const side of [-1,1]){sb(side*.713,2.514,-.18,.58,.13,6.80,0xc9ccc7,0,-side*.13);b(side*.395,2.494,-.18,.04,.025,6.80,0x8d999d);}
   for(let j=0;j<6;j++){const z=-2.89+j*1.14;b(0,2.503,z,.265,.027,.43,0xa5aeae);for(let k=0;k<6;k++)b(0,2.481,z-.16+k*.067,.205,.014,.014,0x606e73);}
   b(0,1.52,-3.57,2.16,1.95,.11,cream);sb(0,1.91,-3.495,1.52,.66,.035,0x56717d);b(0,1.91,-3.468,1.43,.56,.025,0x2e4656);
   sb(0,1.54,-3.443,.35,.08,.035,0xc84236);b(0,.78,-3.46,2.08,.12,.12,navy);
-  b(0,2.47,3.46,2.14,.16,.12,cream);
+  b(0,2.47,3.36,2.14,.16,.10,cream);
  });
  part('Shuttle / reclining seats',(b,_f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
@@ -157,9 +161,9 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
   sb(.05,1.13,3.14,.34,.17,.31,0x444c53,-.15);
   for(const x of [-.10,.10]){b(x,1.17,2.983,.14,.072,.035,0x1b2429);for(let j=0;j<4;j++)b(x,1.146+j*.016,2.961,.12,.008,.010,0x65747b);}for(let j=0;j<4;j++)b(.05-.105+j*.07,1.228,3.11,.044,.02,.041,j===1?0xae5433:0x8b979b);
   sb(0,2.31,3.25,.29,.125,.055,black);b(0,2.31,3.218,.244,.087,.016,0x8099a5);
-  b(.83,.46,2.36,.49,.21,.85,0x3c454b);b(.78,.58,2.36,.36,.075,.85,0x747b7c);b(.64,.632,2.36,.035,.031,.87,0xdac16b);
-  b(.43,1.16,2.69,.045,1.04,.045,silver);b(.43,1.67,2.48,.055,.047,.44,silver);b(.46,1.13,1.87,.10,.80,.13,0xb8bfbd);
-  for(const side of [-1,1])sb(side*1.03,1.85,3.42,.11,1.15,.13,cream,0,side*.02);
+  b(.83,.46,coachDoorZ,.49,.21,.85,0x3c454b);b(.78,.58,coachDoorZ,.36,.075,.85,0x747b7c);b(.64,.632,coachDoorZ,.035,.031,.87,0xdac16b);
+  b(.43,1.16,coachDoorZ+.34,.045,1.04,.045,silver);b(.43,1.67,coachDoorZ+.14,.055,.047,.40,silver);b(.46,1.13,coachDoorZ-.58,.10,.80,.13,0xb8bfbd);
+  for(const side of [-1,1])sb(side*.985,1.85,3.37,.09,1.15,.10,navy,0,side*.02);
  });
  part('Shuttle / cabin lighting',(b)=>{
   for(const side of [-1,1]){b(side*.378,2.484,-.13,.028,.022,6.76,0xfff1cf);b(side*.515,2.191,-.32,.026,.012,6.28,0xc2e2ff);b(side*.26,.692,-.71,.012,.012,5.57,0x81bbd2);

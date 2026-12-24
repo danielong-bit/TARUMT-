@@ -65,7 +65,7 @@ test('a passenger boards only at the open kerb door, follows the existing circui
   if(departed&&st.stops===2&&bus.canExit())break;
  }
  assert(departed&&bus.canExit());assert(max<.25);
- bus.setPassenger(false);assert(!cabin.visible&&shell.parent.visible);bus.dispose();
+ bus.setPassenger(false);assert(cabin.visible&&shell.parent.visible);bus.dispose();
 });
 
 test('touring coach passenger cabin has five 2+2 rows and clear aisle, window and seated sightlines in both tiers',()=>{
@@ -166,9 +166,63 @@ test('wheel arches are genuine openings in the body, not painted-on eyebrows',as
    assert.equal(hit(.65,axle),0,'tyre centre line must be open');
    assert.equal(hit(.79,axle),0,'upper tyre remains visible');
    assert(hit(.94,axle)>0,'body above arch is closed');
-   assert(hit(.65,axle+.65)>0,'body beyond wheel is closed');
+   assert(hit(.65,axle+(dir>0&&axle>0?-.65:.65))>0,'body beyond wheel is closed');
   }
   assert(scene.getObjectByName('Shuttle / real wheel well liners'));
   skin.material.dispose();bus.dispose();
+ }
+});
+
+
+test('exterior windows are real openings with visible nearby furnished cabin, tinted transparent panes, and hollow exhausts',()=>{
+ for(const lite of [true,false]){
+  const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0,lite});
+  const shell=scene.getObjectByName('Shuttle / coachwork').parent,cabin=scene.getObjectByName('Shuttle / passenger cabin');
+  const front=scene.getObjectByName('Shuttle / curved panorama glazing'),side=scene.getObjectByName('Shuttle / clear exterior side glazing');
+  assert(shell.visible&&cabin.visible);
+  for(const pane of [front,side])assert(pane.material.transparent&&pane.material.opacity<.50&&!pane.material.depthWrite&&!pane.castShadow);
+  const body=scene.getObjectByName('Shuttle / rounded coach shell'),skin=new T.Mesh(body.geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));skin.updateMatrixWorld(true);
+  const sideRay=new T.Raycaster(new T.Vector3(2,2.1,-.7),new T.Vector3(-1,0,0),0,1.1);
+  const frontRay=new T.Raycaster(new T.Vector3(0,2.1,4.5),new T.Vector3(0,0,-1),0,1.2);
+  assert.equal(sideRay.intersectObject(skin).length,0);
+  assert.equal(frontRay.intersectObject(skin).length,0);
+  assert(scene.getObjectByName('Shuttle / hollow exhaust outlets'));
+  assert(scene.getObjectByName('Shuttle / rear lamp chrome bezels'));
+  const status=bus.stats();step(bus,1,{x:status.x+60,z:status.z+60,y:status.y});
+  assert(!cabin.visible&&front.material.opacity>.8);
+  step(bus,1,{x:status.x+7,z:status.z,y:status.y});assert(cabin.visible&&front.material.opacity<.50);
+  bus.setPassenger(true);assert(cabin.visible&&!shell.visible&&cabin.getObjectByName('Shuttle / panoramic cabin glass').visible);
+  bus.setPassenger(false);assert(shell.visible&&cabin.visible&&!cabin.getObjectByName('Shuttle / panoramic cabin glass').visible);
+  skin.material.dispose();bus.dispose();
+ }
+});
+
+test('rear bumper has real holes around the two exhaust bore openings and no hazard sticker geometry',()=>{
+ for(const lite of [false,true]){
+  const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0,lite});
+  const bumper=scene.getObjectByName('Shuttle / sculpted rear bumper apertures');
+  assert(bumper&&scene.getObjectByName('Shuttle / hollow exhaust outlets'));
+  const mesh=new T.Mesh(bumper.geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));mesh.updateMatrixWorld(true);
+  const hits=(x,y)=>new T.Raycaster(new T.Vector3(x,y,-4.30),new T.Vector3(0,0,1),0,1).intersectObject(mesh).length;
+  assert.equal(hits(-.84,.535),0);assert.equal(hits(.84,.535),0);assert(hits(0,.535)>0);assert(hits(.84,.67)>0);
+  const coachwork=scene.getObjectByName('Shuttle / coachwork'),c=coachwork.geometry.attributes.color;
+  for(const color of [0xc63b31,0xe7bc57]){const rgb=new T.Color(color);for(let i=0;i<c.count;i++)assert(Math.abs(c.getX(i)-rgb.r)+Math.abs(c.getY(i)-rgb.g)+Math.abs(c.getZ(i)-rgb.b)>.005);}
+  const front=scene.getObjectByName('Shuttle / curved panorama glazing'),shader={fragmentShader:T.ShaderLib.physical.fragmentShader};
+  front.material.onBeforeCompile(shader);assert(shader.fragmentShader.includes('coachGlassFresnel'));
+  assert(scene.getObjectByName('Shuttle / curved swept headlamp pods'));assert(scene.getObjectByName('Shuttle / continuous pressed rear body'));
+  mesh.material.dispose();bus.dispose();
+ }
+});
+
+test('nearside glazed passenger door is a true body opening ahead of the front axle and aligned with boarding steps',async()=>{
+ const {coachDoorZ,coachDoorHalfWidth}=await import('../src/coach-layout.mjs'),{coachNpcPath,coachPlayerPath}=await import('../src/coach-boarding.mjs');
+ assert(coachDoorZ-coachDoorHalfWidth>2.02+.457);
+ for(const lite of [true,false]){
+  const scene=new T.Scene(),bus=installCampusBus(T,scene,{lite,grade:()=>0}),body=scene.getObjectByName('Shuttle / rounded coach shell');
+  const mesh=new T.Mesh(body.geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));mesh.updateMatrixWorld(true);
+  const cast=(y,z)=>new T.Raycaster(new T.Vector3(1.7,y,z),new T.Vector3(-1,0,0),0,.85).intersectObject(mesh).length;
+  assert.equal(cast(.86,coachDoorZ),0);assert.equal(cast(1.25,coachDoorZ),0);assert(cast(.53,coachDoorZ)>0);
+  for(const route of [coachNpcPath(0),coachPlayerPath({x:3.5,y:1.77,z:2.4})])assert(route.some(([x,y,z])=>x>1.1&&x<1.4&&Math.abs(z-coachDoorZ)<.05));
+  mesh.material.dispose();bus.dispose();
  }
 });

@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'),path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict'),fs=require('fs');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});let errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text())});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});await page.context().setOffline(true);
+ await page.goto(pathToFileURL(path.resolve(process.argv[2]||'release/TAR-UMT-The-Campus-After.html')).href+'?qa=1&stills=1&fast=1&look=original');await page.waitForFunction(()=>window.__campus?.busStep,null,{timeout:120000});await page.evaluate(()=>{const q=window.__campus;document.getElementById('enter').click();const stop=q.arrivals().find(a=>a.key==='bus-bay-2');q.teleport(stop.x,stop.z,stop.supportId);for(let i=0;i<1500;i++){q.busStep(1);const b=q.state().campusBus;if(b.door>.8&&b.speed===0)break;}q.step(16);});
+ await page.waitForFunction(()=>window.__campus.state().campusBus.occupants.driver,{timeout:120000});
+ await page.evaluate(()=>{const q=window.__campus;for(let i=0;i<3&&q.state().tourWeather.period!=='day';i++)document.getElementById('oa-time').click();q.step(16);});
+ const shots=[],out=process.env.PROOF_DIR||'/tmp/tarumt-coach-reference';fs.mkdirSync(out,{recursive:true});
+ async function shot(name,x,z,lens,pitch=.025,delta=0){
+  const result=await page.evaluate(([x,z,lens,pitch,delta])=>{const q=window.__campus,b=q.state().campusBus;if(!q.teleport(x,z,'ground'))return null;q.view(Math.atan2(x-b.x,z-b.z-delta),pitch);q.lens(lens);q.resized(1440,1000);q.step(16);return {x,z,bus:b,period:q.state().tourWeather.period};},[x,z,lens,pitch,delta]);
+  if(!result)return false;shots.push({name,...result});await page.screenshot({path:path.join(out,name+'.png')});return true;
+ }
+ for(const [name,x,z,lens,pitch,delta] of [['front',-86.65,77.3,55,.025,0],['front-head-on',-82.44,78.6,48,.012,0],['rear',-86.6,63.0,55,.025,0],['rear-head-on',-82.4,61.7,44,.035,0],['side',-89.1,69.8,60,.025,0],['tyre',-86.7,71.8,42,-.26,2.02],['near-front',-84.75,75.9,48,.01,1.30],['exhaust',-85.3,64.0,41,-.20,-2.5]])await shot(name,x,z,lens,pitch,delta);
+ // Get an unobstructed opposite-side view after the actual bus leaves the stop.
+ await page.evaluate(()=>{const q=window.__campus;q.teleport(-89,61,'ground');for(let i=0;i<1800;i++){q.busStep(1);const b=q.state().campusBus;if(b.distance>17&&b.distance<21&&b.speed>1)break;}q.step(16);});
+ const pose=await page.evaluate(()=>window.__campus.state().campusBus);
+ for(const [name,dx,dz,lens,pitch] of [['road-front-right',5.0,7.5,56,.02],['road-front-left',-5.0,7.5,56,.02],['road-side-right',6.2,0,62,.02],['road-side-left',-6.2,0,62,.02],['road-rear-right',5,-7,55,.02]])await shot(name,pose.x+dx,pose.z+dz,lens,pitch);
+ assert(shots.filter(s=>['front','rear','side'].includes(s.name)).every(s=>s.bus.occupants.driver&&s.bus.visual.cabin&&s.bus.visual.people));assert(shots.some(s=>s.name==='front')&&shots.some(s=>s.name==='rear')&&shots.some(s=>s.name==='side'));assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);fs.writeFileSync(path.join(out,'views.json'),JSON.stringify({shots,errors,requests},null,2));console.log(JSON.stringify({shots:shots.map(s=>s.name),errors,requests}));
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
