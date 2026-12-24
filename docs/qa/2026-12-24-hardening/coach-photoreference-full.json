@@ -1,0 +1,140 @@
+{
+  "qaPackedSHA256": "f804cd3b77e69c4366ea2792123d1df48ba333e37345e1b00ead9cb7535950cd",
+  "productionPackedSHA256": "e6c63e63df175e43e789b00d42f26bcb4c0f74f0c9b41acb33025aef9bda90be",
+  "tier": "full",
+  "exteriorProofCount": 6,
+  "observer": {
+    "x": -80.32,
+    "z": 75.3
+  },
+  "begin": {
+    "count": 2,
+    "ready": 2,
+    "waiting": 1,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 3.7194163170630494,
+        "y": 0.085,
+        "z": 4.170875524405426,
+        "pace": 0.026306234472372274,
+        "visible": true
+      },
+      {
+        "id": 1,
+        "phase": "waiting",
+        "x": 3.72,
+        "y": 0.085,
+        "z": 4.91,
+        "pace": 0,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "approach": {
+    "count": 2,
+    "ready": 2,
+    "waiting": 0,
+    "walking": 2,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 1.7967605800617945,
+        "y": 0.027,
+        "z": 4.088288342099364,
+        "pace": 1.1837805512566886,
+        "visible": true
+      },
+      {
+        "id": 1,
+        "phase": "walking",
+        "x": 2.911718462889103,
+        "y": 0.085,
+        "z": 4.386364586067723,
+        "pace": 1.2658591539261128,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "steps": {
+    "count": 2,
+    "ready": 2,
+    "waiting": 0,
+    "walking": 2,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 0.7276287175588718,
+        "y": 0.5730335385492539,
+        "z": 2.9467293332066333,
+        "pace": 1.1575753037581302,
+        "visible": true
+      },
+      {
+        "id": 1,
+        "phase": "walking",
+        "x": 1.7080753096053678,
+        "y": 0.027,
+        "z": 3.283298964110262,
+        "pace": 1.2658591539261257,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "sampleCount": 214,
+  "maxStep": 0.1633620323557043,
+  "maxYaw": 0.16800000000000018,
+  "maxNpcStep": 0.0708881126198639,
+  "sit": true,
+  "result": {
+    "x": -78.8,
+    "z": 72.2,
+    "support": "ground",
+    "boarders": {
+      "count": 2,
+      "ready": 2,
+      "waiting": 0,
+      "walking": 0,
+      "sitting": 0,
+      "seated": 2,
+      "actors": [
+        {
+          "id": 0,
+          "phase": "seated",
+          "x": -0.43,
+          "y": 0.681,
+          "z": 0.24,
+          "pace": 0,
+          "visible": true
+        },
+        {
+          "id": 1,
+          "phase": "seated",
+          "x": 0.43,
+          "y": 0.681,
+          "z": -0.73,
+          "pace": 0,
+          "visible": true
+        }
+      ],
+      "error": null
+    },
+    "driver": true,
+    "maxSteer": 0.4799999967794842
+  },
+  "errors": [],
+  "requests": []
+}

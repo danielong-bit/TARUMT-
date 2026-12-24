@@ -1,0 +1,104 @@
+{
+  "qaPackedSHA256": "f804cd3b77e69c4366ea2792123d1df48ba333e37345e1b00ead9cb7535950cd",
+  "productionPackedSHA256": "e6c63e63df175e43e789b00d42f26bcb4c0f74f0c9b41acb33025aef9bda90be",
+  "tier": "lite",
+  "exteriorProofCount": 0,
+  "observer": {
+    "x": -80.32,
+    "z": 75.3
+  },
+  "begin": {
+    "count": 1,
+    "ready": 1,
+    "waiting": 0,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 3.7194163170630494,
+        "y": 0.085,
+        "z": 4.170875524405426,
+        "pace": 0.026306234472372274,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "approach": {
+    "count": 1,
+    "ready": 1,
+    "waiting": 0,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 1.8133534991904576,
+        "y": 0.027,
+        "z": 4.238900992651845,
+        "pace": 1.1837805512566903,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "steps": {
+    "count": 1,
+    "ready": 1,
+    "waiting": 0,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 0.8655388173431283,
+        "y": 0.528676709594123,
+        "z": 2.98,
+        "pace": 1.0150834482987383,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "sampleCount": 216,
+  "maxStep": 0.1633620323557043,
+  "maxYaw": 0.16800000000000018,
+  "maxNpcStep": 0.06629171087037466,
+  "sit": true,
+  "result": {
+    "x": -78.8,
+    "z": 72.2,
+    "support": "ground",
+    "boarders": {
+      "count": 1,
+      "ready": 1,
+      "waiting": 0,
+      "walking": 0,
+      "sitting": 0,
+      "seated": 1,
+      "actors": [
+        {
+          "id": 0,
+          "phase": "seated",
+          "x": -0.43,
+          "y": 0.681,
+          "z": 0.24,
+          "pace": 0,
+          "visible": true
+        }
+      ],
+      "error": null
+    },
+    "driver": true,
+    "maxSteer": 0.4799999967794842
+  },
+  "errors": [],
+  "requests": []
+}
