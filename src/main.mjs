@@ -16,7 +16,7 @@ import studentModel from './assets/student-yuri.glb?inline';
 import {startGround} from './startup-ground.mjs';
 import {buildInFrames} from './build-stages.mjs';
 import {registerNightSigns,nightSignLevel} from './campus-night-signs.mjs';
-import {BOOM_PIVOT,LEFT_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
+import {BOOM_PIVOT,LEFT_PIVOT,wantsGateBoomOpen,gateBoomAngle,gateBoomSnapshot} from './gate1-boom.mjs';
 import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
@@ -1422,7 +1422,7 @@ if(qa)window.__campus={
  dtarGrid:()=>auditDtarGrid(scene,mover),
  gradeSeamInputs:()=>({supports:walkSupports.map(s=>({...s})),cuts:terrainCuts.map(c=>({...c})),colliders:colliders.map(b=>({...b}))}),
  tick:(dt=.04)=>{if(query.has('stills')&&!trailer)cycle(last+1000*dt);},
- state:()=>({flight:flight?.phase??null,flightMode:flight?.mode??null,tourSeconds:flight?.elapsed??null,tourAfterglow:activeTourAfterglow,nightSignLevel:activeNightSignLevel,trackReflection:mirror?.visible&&mirror.material.uniforms.onDeck.value===true,tourWeather:{...tourWeather.target},weatherMix:{...tourWeather.mix},campusLife:campusLife.stats(),campusBus:campusBus.stats(),campusCats:campusCats.stats(),studentDialogue:{open:studentDialogue.isOpen(),current:studentDialogue.current()},campusStory:{...story.snapshot(),score:story.score()},phaseUpdates,phaseMaterials:presentMats.size+afterMats.size,campusZones,gradeStats,gateBlenderMounted:!!scene.getObjectByName('Gate 1 / Blender model'),gateBoomAngle:entranceBoom?.rotation.z??null,gateBoomOpen:entranceBoomOpen,soundSpace,renderCells,film:!!film,x:p.x,y:p.y,z:p.z,supportId:p.supportId,yaw,pitch,crouched:crouch,height:p.bodyHeight,eyeY:camera.position.y,timeline:target?'after':'present',target,blend,started:wasStarted,paused,colliders,frame,meanMs:frameSum/Math.max(1,frame-46),framePeak,landmarks,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
+ state:()=>({flight:flight?.phase??null,flightMode:flight?.mode??null,tourSeconds:flight?.elapsed??null,tourAfterglow:activeTourAfterglow,nightSignLevel:activeNightSignLevel,trackReflection:mirror?.visible&&mirror.material.uniforms.onDeck.value===true,tourWeather:{...tourWeather.target},weatherMix:{...tourWeather.mix},campusLife:campusLife.stats(),campusBus:campusBus.stats(),campusCats:campusCats.stats(),studentDialogue:{open:studentDialogue.isOpen(),current:studentDialogue.current()},campusStory:{...story.snapshot(),score:story.score()},phaseUpdates,phaseMaterials:presentMats.size+afterMats.size,campusZones,gradeStats,gateBlenderMounted:!!scene.getObjectByName('Gate 1 / Blender model'),...gateBoomSnapshot(entranceArms),soundSpace,renderCells,film:!!film,x:p.x,y:p.y,z:p.z,supportId:p.supportId,yaw,pitch,crouched:crouch,height:p.bodyHeight,eyeY:camera.position.y,timeline:target?'after':'present',target,blend,started:wasStarted,paused,colliders,frame,meanMs:frameSum/Math.max(1,frame-46),framePeak,landmarks,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
  flightStep:(frames=1)=>{if(query.has('stills')&&!paused&&flight?.phase==='air'){for(let i=0;i<Math.min(180,frames)&&flight.phase==='air';i++)flight.mode==='tour'?updateTour(.04):updateFlight(.04);}},
  teleport,view:(y,k)=>{yaw=vyaw=y;pitch=vpitch=k;},move:(x,z)=>mover.move(p,x,z),switchTimeline:shift,
  step:(ms=1000/60)=>{if(query.has("stills")&&Number.isFinite(ms)&&ms>0&&ms<=55){trailer=false;cycle(last+ms);}},

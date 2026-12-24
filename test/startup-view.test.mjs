@@ -98,3 +98,21 @@ test('pool normal and reflection maps warm once; idle compilation keeps differen
  assert.deepEqual(programs,[meshes[3],meshes[0],meshes[1],meshes[2]]);
  assert.equal(meshes[3].visible,false);
 });
+
+test('GPU warm-up cache is renderer-local, version-aware and clears after context loss',async()=>{
+ const shared=new T.Texture({width:1,height:1});
+ function setup(){const f=fixture();const mesh=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map:shared}));mesh.position.z=-4;f.scene.add(mesh);f.renderer.compileAsync=async()=>{};f.uploads=[];f.renderer.initTexture=t=>f.uploads.push(t);return f;}
+ const a=setup(),b=setup();const warm=f=>prepareStartupView(T,f.renderer,f.scene,f.camera,false);
+ await warm(a);await warm(a);assert.equal(a.uploads.length,1);
+ await warm(b);assert.equal(b.uploads.length,1,'distinct GPU must upload the same texture');
+ shared.needsUpdate=true;await warm(a);assert.equal(a.uploads.length,2,'updated texture must be warmed');
+ a.gl.canvas.dispatchEvent(new Event('webglcontextlost'));await warm(a);assert.equal(a.uploads.length,3,'restored GPU must reupload');
+ await warm(a);assert.equal(a.uploads.length,3);
+});
+
+test('a failed texture upload remains eligible for the next warm-up',async()=>{
+ const f=fixture(),texture=new T.Texture({width:1,height:1});const mesh=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map:texture}));mesh.position.z=-4;f.scene.add(mesh);
+ f.renderer.compileAsync=async()=>{};f.renderer.initTexture=()=>{throw Error('upload failed')};
+ await assert.rejects(prepareStartupView(T,f.renderer,f.scene,f.camera,false),/upload failed/);
+ let uploads=0;f.renderer.initTexture=()=>uploads++;await prepareStartupView(T,f.renderer,f.scene,f.camera,false);assert.equal(uploads,1);
+});

@@ -31,7 +31,7 @@ function makeLibraryKit(T, a, anchor, lift = 0) {
   g.setAttribute("color", new T.Float32BufferAttribute(c, 3));
  }
  const r = libraryPaint(T, lite), { sheet, tiles } = signageAtlas(T, lite), standard = (name, options = {}) => new T.MeshStandardMaterial({ name: "Library \xB7 " + name, roughness: 0.82, vertexColors: !0, ...options }), materials = {
-  plaster: standard("fine plaster", { map: r.plaster }), matte: standard("paint and upholstery", { side: T.DoubleSide }), oak: standard("honey ash", { map: r.oak, roughness: 0.55 }),
+  plaster: standard("fine plaster", { map: r.plaster }), matte: standard("paint and upholstery", { side: T.DoubleSide }), parking: standard("east parking asphalt", {side:T.DoubleSide}), parkingPaint: standard("parking bay paint", {side:T.DoubleSide}), oak: standard("honey ash", { map: r.oak, roughness: 0.55 }),
   silver: standard("brushed aluminium", { metalness: 0.32, roughness: 0.44 }),
   glass: standard("upper blue glass", { map: r.glass, roughness: 0.25, metalness: 0.12, emissive: "#283a47", emissiveIntensity: 0.33 }),
   clear: standard("clear panels", { transparent: !0, depthWrite: !1, opacity: 0.21, roughness: 0.18, metalness: 0.12 }),

@@ -100,9 +100,9 @@ test('Red Bricks atlas uses real hall roof and connected west wing instead of th
 });
 
 test('atlas parking exactly matches physical registered polygons, excludes unresolved footprints',async()=>{
- const {OFFICIAL_PARKING}=await import('../src/campus-packs/official-parking.mjs');
+ const {OFFICIAL_PARKING,parkingRings}=await import('../src/campus-packs/official-parking.mjs');
  const rows=[];drawFootprints((tag,p)=>rows.push({tag,...p}),[],(x,z)=>[x,z]);
  const physical=OFFICIAL_PARKING.filter(l=>l.handling==='registered');
  assert.equal(rows.filter(p=>p['data-map-parking']).length,physical.length);
- for(const lot of physical)assert.equal(rows.find(p=>p['data-map-parking']===lot.sourceSeq).d,[lot.polygon,...lot.holes].map(ring=>'M'+ring.map(p=>p.join(',')).join('L')+'Z').join(' '));
+ for(const lot of physical)assert.equal(rows.find(p=>p['data-map-parking']===lot.sourceSeq).d,[...parkingRings(lot),...lot.holes].map(ring=>'M'+ring.map(p=>p.join(',')).join('L')+'Z').join(' '));
 });

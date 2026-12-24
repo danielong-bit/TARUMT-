@@ -26,6 +26,10 @@ async function main(){
   await page.context().setOffline(true);page.setDefaultTimeout(180000);
   await page.goto(pathToFileURL(file).href+'?qa=1&stills=1&fast=1'+(tier==='lite'?'&lite=1':''));
   await page.waitForFunction(()=>window.__campus?.arrivals,null,{timeout:180000});
+  // Exercise the published QA state at the beginning, including both independently
+  // animated Gate 1 arms. A missing/renamed runtime variable must fail the sweep.
+  const gateArms=await page.evaluate(()=>window.__campus.state().gateArms);
+  if(!Array.isArray(gateArms)||gateArms.length!==2||![1,-1].every(side=>gateArms.some(a=>a.side===side&&Number.isFinite(a.angle)&&typeof a.open==='boolean')))throw Error('Gate 1 QA must expose both boom arms');
   if(process.env.GRADE_INPUTS==='1')fs.writeFileSync(path.join(out,tier+'-grade-inputs.json'),JSON.stringify(await page.evaluate(()=>window.__campus.gradeSeamInputs())));
   if(process.env.ROAD_PROOF==='1'){
     const data=await page.evaluate(()=>{const q=window.__campus,report=q.roadFootAudit();return {report,residual:q.roadContactProof(report.details),dtar:q.dtarGrid()}});

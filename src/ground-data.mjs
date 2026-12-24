@@ -21,9 +21,12 @@ export function groundData(profile, { bounds = [-750, -750, 750, 750], near = [-
  let refinedIdx = adaptiveGround ? refineGround({ pos, idx, uv, rgb, profile, datum, cutRects, lite: step >= 4.5, stats: groundStats }) : idx;
  // Reserve a small independent budget at the head of the DTAR east approach.
  // Use the same profile and conforming splitter; don't insert city-wide axes.
+ // The Gate 1 shoulder changed the global subdivision budget: Lite now
+ // needs 531 vertices here to finish without truncating the last round.
+ // Reserve 640 locally, preserving the original footprint and tolerance.
  if(adaptiveGround) {
   groundStats.dtarRoadEdge={};
-  refinedIdx=refineGround({pos,idx:refinedIdx,uv,rgb,profile,datum,cutRects,lite:step>=4.5,area:[20,-38,29,-28],tolerance:.014,minSpan:.075,vertexLimit:pos.length/3+512,stats:groundStats.dtarRoadEdge});
+  refinedIdx=refineGround({pos,idx:refinedIdx,uv,rgb,profile,datum,cutRects,lite:step>=4.5,area:[20,-38,29,-28],tolerance:.014,minSpan:.075,vertexLimit:pos.length/3+640,stats:groundStats.dtarRoadEdge});
  }
  return {
   position:new Float32Array(pos),uv:new Float32Array(uv),color:new Float32Array(rgb),

@@ -34,10 +34,17 @@ const clearCore={
   171:interior(397,831,419,907),
   174:interior(773,293,845,387)
 };
+// A separate conservative west strip in the same Pool/UA parcel. The full
+// rendered 24 Dec census found unoccupied exposed soil here, west of the
+// existing curb; the official plan supplies the parking use. No bay or new
+// vehicle entry is inferred. Keep the original sourcePolygon unchanged.
+const supplemental={174:[interior(745,331,767,407)]};
 export const OFFICIAL_PARKING = parcels.map(([sourceSeq,kind,name,handling,uv])=>({
   sourceSeq,kind,name,handling,sourcePolygon:uv.map(p=>mapRoad(...p)),
-  polygon:(clearCore[sourceSeq]??uv).map(p=>mapRoad(...p)),holes:sourceSeq===185?[lampPad]:[]
+  polygon:(clearCore[sourceSeq]??uv).map(p=>mapRoad(...p)),extraPolygons:(supplemental[sourceSeq]??[]).map(ring=>ring.map(p=>mapRoad(...p))),holes:sourceSeq===185?[lampPad]:[]
 }));
+
+export const parkingRings=lot=>[lot.polygon,...(lot.extraPolygons??[])];
 
 export function parkingContains(poly,x,z) {
   let inside=false;

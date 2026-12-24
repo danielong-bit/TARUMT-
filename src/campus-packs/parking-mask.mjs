@@ -1,20 +1,20 @@
 // Bake once per JS process. One byte per texel, shared between both eras:
 // 0 = original terrain, 128 = asphalt, 255 = bay paint (filtered at edges).
-import { OFFICIAL_PARKING, parkingContains, parkingStrokes } from './official-parking.mjs';
+import { OFFICIAL_PARKING, parkingContains, parkingStrokes, parkingRings } from './official-parking.mjs';
 import { parkingThroat } from './official-parking-layout.mjs';
 let cache;
 export function parkingMask(){
  if(cache)return cache;
  const scale=14,width=2048,pad=2,rows=parkingStrokes();
  const tiles=OFFICIAL_PARKING.filter(p=>p.handling==='registered').map(p=>{
-  const throat=parkingThroat(p),outline=[...p.polygon,...throat];const x=outline.map(p=>p[0]),z=outline.map(p=>p[1]),x0=Math.min(...x),z0=Math.min(...z),x1=Math.max(...x),z1=Math.max(...z);
+  const throat=parkingThroat(p),outline=[...parkingRings(p).flat(),...throat];const x=outline.map(p=>p[0]),z=outline.map(p=>p[1]),x0=Math.min(...x),z0=Math.min(...z),x1=Math.max(...x),z1=Math.max(...z);
   return {...p,throat,x0,z0,x1,z1,w:Math.ceil((x1-x0)*scale)+2*pad,h:Math.ceil((z1-z0)*scale)+2*pad};
  }).sort((a,b)=>b.h-a.h);
  let u=0,v=0,row=0;for(const t of tiles){if(u+t.w>width){u=0;v+=row;row=0;}t.u=u+pad;t.v=v+pad;u+=t.w;row=Math.max(row,t.h);}
  const height=v+row,bytes=new Uint8Array(width*height);
  for(const t of tiles){
    const xmax=t.w-pad*2,zmax=t.h-pad*2;
-   for(let j=0;j<zmax;j++){const z=t.z0+(j+.5)/scale;for(let i=0;i<xmax;i++){const x=t.x0+(i+.5)/scale;if((parkingContains(t.polygon,x,z)||parkingContains(t.throat,x,z))&&!t.holes.some(h=>parkingContains(h,x,z)))bytes[(t.v+j)*width+t.u+i]=128;}}
+   for(let j=0;j<zmax;j++){const z=t.z0+(j+.5)/scale;for(let i=0;i<xmax;i++){const x=t.x0+(i+.5)/scale;if((parkingContains(t.polygon,x,z)||t.extraPolygons.some(r=>parkingContains(r,x,z))||parkingContains(t.throat,x,z))&&!t.holes.some(h=>parkingContains(h,x,z)))bytes[(t.v+j)*width+t.u+i]=128;}}
    for(const [a,b] of rows[t.sourceSeq]??[]){
      const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz;
      const x0=Math.max(0,Math.floor((Math.min(a[0],b[0])-.18-t.x0)*scale)),z0=Math.max(0,Math.floor((Math.min(a[1],b[1])-.18-t.z0)*scale));

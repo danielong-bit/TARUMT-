@@ -19,3 +19,10 @@ test("the left arm opens independently for the Yum Yum approach",()=>{
  assert(wantsGateBoomOpen(...world(-4.5,-2),false,-1));
  assert(!wantsGateBoomOpen(...world(4.5,-2),false,-1));
 });
+
+test('QA reports both arms independently and retains the original Arena-side fields',async()=>{
+ const {gateBoomSnapshot}=await import('../src/gate1-boom.mjs');
+ const arms=[{side:-1,open:true,hinge:{rotation:{z:.9}}},{side:1,open:false,hinge:{rotation:{z:.12}}}];
+ assert.deepEqual(gateBoomSnapshot(arms),{gateBoomAngle:.12,gateBoomOpen:false,gateArms:[{side:-1,angle:.9,open:true},{side:1,angle:.12,open:false}]});
+ assert.deepEqual(gateBoomSnapshot([]),{gateBoomAngle:null,gateBoomOpen:false,gateArms:[]});
+});

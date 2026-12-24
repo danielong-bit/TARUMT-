@@ -18,13 +18,26 @@ export function markFor(a,b,width,height){
 
 const databases=new Map();
 function db(name){
- if(!databases.has(name))databases.set(name,new Promise((resolve,reject)=>{
+ if(databases.has(name))return databases.get(name);
+ // A blocked/failed open must not permanently poison this session's
+ // correction/photo database. Release an outdated connection when another
+ // tab upgrades it, so the next local save can open a current connection.
+ let obsolete=false;
+ const pending=new Promise((resolve,reject)=>{
   const req=indexedDB.open('tarumt-campus-'+name,1);
   req.onupgradeneeded=()=>req.result.createObjectStore(name,{keyPath:'id'});
-  req.onsuccess=()=>resolve(req.result);
+  req.onsuccess=()=>{
+   const store=req.result;
+   if(obsolete){store.close();return;}
+   store.onversionchange=()=>{store.close();if(databases.get(name)===pending)databases.delete(name);};
+   resolve(store);
+  };
   req.onerror=()=>reject(req.error);
- }));
- return databases.get(name);
+  req.onblocked=()=>{obsolete=true;reject(Error('Local storage upgrade blocked'));};
+ });
+ databases.set(name,pending);
+ pending.catch(()=>{if(databases.get(name)===pending)databases.delete(name);});
+ return pending;
 }
 export async function archive(method,value,name='reports'){
  const store=await db(name);

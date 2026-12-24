@@ -8,6 +8,8 @@
 
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 
+[最新完整性检查与修复记录 · 2026-12-24](docs/HARDENING-2026-12-24.md)
+
 ## Previous releases
 
 ### TAR UMT · Living Campus — V17

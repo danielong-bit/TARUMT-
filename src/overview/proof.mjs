@@ -1,6 +1,8 @@
 // Derived from the game itself so corrections can be checked without a 3D camera.
 import {roundBends} from './approaches.mjs';
 import {perimeter} from './perimeter.mjs';
+import {libraryParkingBands} from '../library-parking.mjs';
+import {LIBRARY_ANCHOR} from '../campus-library.mjs';
 import {skyPath} from '../sports-plan.mjs';
 const palette={sport:'#087e7c',study:'#2860a2',gate:'#117e50',food:'#b2541e',book:'#754aab',hall:'#754aab',office:'#465785',home:'#835544',park:'#377331',bus:'#0a697a'};
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -12,6 +14,7 @@ export function checkMap(plan,draft=false){
  '<text x="2100" y="62" text-anchor="end" font-size="26">'+(draft?'本机草稿':'游戏模型')+'    ·    俯视核对图    /    '+plan.places.length+' 个地点</text>',
  '<rect x="36" y="100" width="2088" height="1014" rx="14" fill="#e9f0df"/><clipPath id="bounds"><rect x="36" y="100" width="2088" height="1014" rx="14"/></clipPath><g clip-path="url(#bounds)">'];
  const poly=arr=>arr.map(([u,v])=>x(u)+','+y(v)).join(' ');
+ for(const {side,polygon} of libraryParkingBands(LIBRARY_ANCHOR))parts.push('<polygon points="'+poly(polygon)+'" fill="#a9aca5" data-library-parking="'+side+'"/>');
  for(const [kind,pts,width] of plan.roads){
   parts.push('<polyline points="'+poly(kind==='road'?roundBends(pts,6):pts)+'" stroke="'+(kind==='road'?'#b9c4c5':'#fff')+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(width*3)+'" fill="none"/>');
  }

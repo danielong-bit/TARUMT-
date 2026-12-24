@@ -98,14 +98,14 @@ check(
 check(
   'batching',
   'Static mesh instanced batching',
-  mainSrc.includes('function batchStaticMeshes(') && mainSrc.includes('batchStaticMeshes(common)'),
-  'merges identical unnamed static meshes into InstancedMesh',
+  mainSrc.includes('function* batchStaticMeshes(') && mainSrc.includes('for(const root of [common,after,present])await buildInFrames(batchStaticMeshes(root),yieldStartup)') && mainSrc.includes('new T.InstancedMesh(first.geometry,first.material,a.length)'),
+  'merges identical unnamed static meshes in time-sliced generator stages',
 );
 check(
   'reflect',
   'Gate 1 boom shadow throttle & shaft hook',
-  mainSrc.includes('Math.abs(angle-boomShadowAngle)>.35') && mainSrc.includes('cinematic.setShafts(false)'),
-  'throttles boom shadows and bypasses shafts in puddle reflection',
+  mainSrc.includes('for(const arm of entranceArms)') && mainSrc.includes('Math.abs(angle-arm.shadow)>.35') && mainSrc.includes('arm.shadow=angle;sun.shadow.needsUpdate=true') && mainSrc.includes('cinematic.setShafts(false)'),
+  'throttles each independently animated boom shadow and bypasses shafts in reflection',
 );
 check(
   'era',

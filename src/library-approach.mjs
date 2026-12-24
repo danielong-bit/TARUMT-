@@ -1,8 +1,9 @@
+import {LIBRARY_PARKING,libraryBayCenters,libraryBayLines} from './library-parking.mjs';
 import { campusProfile } from "./campus-height.mjs";
 import { LIBRARY_FORECOURT, LIBRARY_LIFT } from "./library-entry-grade.mjs";
 
 const ivory="#f5efdc", tyre="#202329", chrome="#b4bbbd", glass="#273a48";
-const lots=[26.7,29.35,32,34.65,38.9,41.55,44.2,46.85];
+const lots=libraryBayCenters;
 const pavement=.007, asphalt=.041;
 
 // Use the library's rotated axes. u is right looking uphill, v is downhill.
@@ -37,10 +38,10 @@ export function libraryApproach(k,a,anchor){
   band(2.13,2.31,start,end,.024,ivory);
   band(2.31,3.23,25,end,.026,"#80924e","green");
   band(3.23,3.39,25,end,.055,ivory);
-  band(3.39,7.55,25,end,asphalt,"#42464a");
-  for(const v of [...lots.map(p=>p-1.325),35.975,48.175])
-   band(3.49,7.5,v-.04,v+.04,asphalt+.022,"#f1b736");
-  band(3.48,3.57,25.375,48.175,asphalt+.023,"#e5af33");
+  band(LIBRARY_PARKING.inner,LIBRARY_PARKING.outer,LIBRARY_PARKING.near,LIBRARY_PARKING.far,asphalt,"#42464a","parking");
+  for(const v of libraryBayLines)
+   band(LIBRARY_PARKING.paintInner,LIBRARY_PARKING.paintOuter,v-.04,v+.04,asphalt+.022,"#f1b736","parkingPaint");
+  band(3.48,3.57,25.375,48.175,asphalt+.023,"#e5af33","parkingPaint");
   for(const v of [26.8,33.6,40.3,47.8])palm(k,s*2.76,v,ground(s*2.76,v)+.026);
   // Leave the through lane between the lecture theatres free.
   for(const [i,v] of lots.entries()){

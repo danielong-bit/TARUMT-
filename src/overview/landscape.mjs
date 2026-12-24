@@ -6,7 +6,9 @@ import {streetPaint} from './frontage.mjs';
 import {district} from './district.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
-import {OFFICIAL_PARKING} from '../campus-packs/official-parking.mjs';
+import {LIBRARY_ANCHOR} from '../campus-library.mjs';
+import {libraryParkingBands} from '../library-parking.mjs';
+import {OFFICIAL_PARKING,parkingRings} from '../campus-packs/official-parking.mjs';
 import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parking-layout.mjs';
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
@@ -49,10 +51,14 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
  }).map(([kind,pts,width,id])=>[kind,kind==='road'?roundBends(pts,6):pts,width,id]);
  for(const lot of OFFICIAL_PARKING.filter(l=>l.handling==='registered')){
   path(lot.polygon);g.closePath();
-  for(const ring of lot.holes){g.moveTo(...ring[0]);for(const p of ring)g.lineTo(...p);g.closePath();}
+  for(const ring of [...parkingRings(lot).slice(1),...lot.holes]){g.moveTo(...ring[0]);for(const p of ring)g.lineTo(...p);g.closePath();}
   g.fillStyle='#989c96';g.fill('evenodd');
   const throat=parkingThroat(lot);if(throat.length){path(throat);g.fill();}
  }
+ // Match the two physically authored library parking strips. Do not paint
+ // the remaining unverified staff parcel or the central pedestrian aisle.
+ const libraryLots=libraryParkingBands(LIBRARY_ANCHOR);
+ for(const {polygon} of libraryLots){path(polygon);g.closePath();g.fillStyle='#989c96';g.fill();}
  // Parking areas share the carriageway edge at their entrances.
  rect(44.5,34.86,20.2,7.3,'#989c96',-.042);
  rect(53.7,31.95,11.4,9.65,'#989c96');
@@ -146,6 +152,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
  for(const {road,t} of index.crossings){
   for(let v=-road.half+.65;v<road.half-.25;v+=.83)line([road.at(t-1.32,v),road.at(t+1.32,v)],.4,'#fff9e8');
  }
+ for(const {markings} of libraryLots)for(const mark of markings)line(mark,.12,'#ead070');
  for(const {bays} of LOT_PLANS)for(const bay of bays){
   const {x,z,w,d,yaw}=bay;
   if(x>80&&x<140&&z>40&&z<56&&distanceToLine(x,z,aisle)<aisleWidth*.5+d*.45)continue;

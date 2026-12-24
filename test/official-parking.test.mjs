@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import { OFFICIAL_PARKING, parkingContains } from '../src/campus-packs/official-parking.mjs';
+import { OFFICIAL_PARKING, parkingContains,parkingRings } from '../src/campus-packs/official-parking.mjs';
 import { parkingMask,sampleParkingMask } from '../src/campus-packs/parking-mask.mjs';
 import { mapRoad } from '../src/campus-packs/campus-road-plan.mjs';
 import { tileTerrain,terrainRange } from '../src/frame-budget.mjs';
@@ -44,9 +44,9 @@ for(const lite of [true,false])test('registered parking uses the shipped physica
  function surfaceAt(x,z){for(const [xs,zs,ys] of cells.get(cell(x,z))??[]){const [a,b,c]=xs,[d,e,f]=zs,den=(e-f)*(a-c)+(c-b)*(d-f);if(Math.abs(den)<1e-12)continue;
    const u=((e-f)*(x-c)+(c-b)*(z-f))/den,v=((f-d)*(x-c)+(a-c)*(z-f))/den;if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)return u*ys[0]+v*ys[1]+(1-u-v)*ys[2];}return NaN;}
  let total=0,peak=0,under=0,above=0,painted=0;let worst;const byLot={};
- for(const lot of registered){const xs=lot.polygon.map(v=>v[0]),zs=lot.polygon.map(v=>v[1]);let count=0;
+ for(const lot of registered){const rings=parkingRings(lot),xs=rings.flat().map(v=>v[0]),zs=rings.flat().map(v=>v[1]);let count=0;
   for(let x=Math.min(...xs)+.59;x<Math.min(Math.max(...xs),worldV7.right-.31);x+=.84)for(let z=Math.min(...zs)+.53;z<Math.max(...zs);z+=.81){
-   const maskVal=sampleParkingMask(mask,x,z);if(!maskVal||!parkingContains(lot.polygon,x,z))continue;const foot=campusGroundHeight(x,z);if(!Number.isFinite(foot))continue;
+   const maskVal=sampleParkingMask(mask,x,z);if(!maskVal||!rings.some(r=>parkingContains(r,x,z)))continue;const foot=campusGroundHeight(x,z);if(!Number.isFinite(foot))continue;
    const y=surfaceAt(x,z);assert(Number.isFinite(y),'missing triangle '+[lot.sourceSeq,x,z]);
    const d=y-foot;above=Math.max(above,d);under=Math.min(under,d);if(Math.abs(d)>peak){peak=Math.abs(d);worst=[lot.sourceSeq,x,z,d]}
    painted+=maskVal>145?1:0;count++;total++;
@@ -63,4 +63,13 @@ for(const lite of [true,false])test('registered parking uses the shipped physica
  assert(pieces.every(o=>o.material===patch.material&&o.userData.parkingMask.texture===declared.texture));
  terrainRange(site)(-196,-80,.013);
  assert(pieces.some(o=>o.visible),'Block K parking vanished in actual terrain culling');
+});
+
+test('pool-west supplemental asphalt stays inside independently verified bare ground and does not add bays',async()=>{
+ const {parkingRings}=await import('../src/campus-packs/official-parking.mjs');
+ const lot=registered.find(q=>q.sourceSeq===174),rings=parkingRings(lot);
+ assert.equal(rings.length,2);assert.ok(rings[1].every(pt=>parkingContains(lot.sourcePolygon,...pt)));
+ for(let u=745.5;u<767;u+=1)for(let v=331.5;v<407;v+=1)assert.equal(sampleParkingMask(parkingMask(),...mapRoad(u,v)),128);
+ assert.equal(sampleParkingMask(parkingMask(),...mapRoad(741,360)),0);
+ assert.equal(sampleParkingMask(parkingMask(),...mapRoad(769,400)),0);
 });

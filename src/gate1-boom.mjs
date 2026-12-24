@@ -21,3 +21,10 @@ function buildGateBoom(T, side = 1) {
  for (const x of [0.3, 1.17, 2.04, 2.91, 3.73]) add(hinge, stripe, [0.32, 0.09, 0.114], x, 0, 0); return add(hinge, steel, [0.14, 0.12, 0.132], 0.04, 0, 0), group.add(hinge), group;
 }
 export { BOOM_ANCHOR, BOOM_PIVOT, buildGateBoom, gateBoomAngle, wantsGateBoomOpen };
+
+// QA keeps the original right-hand readout while exposing the second arm.
+export function gateBoomSnapshot(arms) {
+ const gateArms=arms.map(({side,open,hinge})=>({side,open,angle:hinge.rotation.z}));
+ const right=gateArms.find(a=>a.side===1);
+ return {gateBoomAngle:right?.angle??null,gateBoomOpen:right?.open??false,gateArms};
+}

@@ -1,0 +1,31 @@
+{
+  "packedSHA256": "48f477ba64a3686ede30a1cb0e55239e56e0bc4965db83c864cb0ce55ec78147",
+  "tier": "full",
+  "journeys": 440,
+  "journeysPassed": 440,
+  "moverIncrements": 434140,
+  "maxHeightStep": 0.15,
+  "arrivals": 96,
+  "arrivalsPassed": 96,
+  "errors": [],
+  "roadRawResiduals": 176,
+  "roadExposedOver3cm": 0,
+  "maxExposedDifferenceMetres": 0.02735,
+  "dtar": {
+    "total": 441,
+    "paired": 436,
+    "moverComparisons": 436,
+    "anyTerrainAboveRoad": 0,
+    "maxAbsSoleTop": 0.008760884358157472
+  },
+  "overviewRouteProof": {
+    "packedSHA256": "48f477ba64a3686ede30a1cb0e55239e56e0bc4965db83c864cb0ce55ec78147",
+    "tier": "full",
+    "routes": 992,
+    "complete": 992,
+    "steps": 2464685,
+    "maxRise": 0.1916111111111114,
+    "failures": [],
+    "errors": []
+  }
+}

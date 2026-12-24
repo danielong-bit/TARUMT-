@@ -9,7 +9,7 @@ import {teachingWingFootprints} from './teaching-courts/teaching-wing-plan.mjs';
 import {SB_OUTLINE} from './campus-packs/east-sb-shell.mjs';
 import { EAST_LAYOUT,eastLocation } from './campus-packs/infill-east.mjs';
 import { mapRoad, ROAD_GATES } from './campus-packs/campus-road-plan.mjs';
-import { OFFICIAL_PARKING } from './campus-packs/official-parking.mjs';
+import { OFFICIAL_PARKING,parkingRings } from './campus-packs/official-parking.mjs';
 import { BLOCK_LAYOUT,DK_LAYOUT,HOUSING } from './campus-packs/infill-surround.mjs';
 import {southCourtFootprints} from './south-courts.mjs';
 import {northWingPlan} from './north-wing-plan.mjs';
@@ -17,6 +17,7 @@ import {redBricksFootprints} from './teaching-courts/red-bricks-plan.mjs';
 import {lectureFootprints} from './teaching-courts/lecture-layout.mjs';
 import {arenaEastCourtFootprints} from './arena-east-courts.mjs';
 import { SKY,skyPath,uaRoofFootprints } from './sports-plan.mjs';
+import {libraryParkingBands} from './library-parking.mjs';
 import { LIBRARY_ANCHOR } from './campus-library.mjs';
 import { poolCuts, BASINS } from "./campus-packs/pool-layout.mjs";
 const icons = {
@@ -94,10 +95,11 @@ export function drawFootprints(add,zones,project,highRelief=true){
 
  // Same registered polygons used by the physical parking surface builder.
  for(const lot of OFFICIAL_PARKING.filter(l=>l.handling==='registered')){
-  const d=[lot.polygon,...lot.holes].map(ring=>'M'+ring.map(p=>project(...p).join(',')).join('L')+'Z').join(' ');
+  const d=[...parkingRings(lot),...lot.holes].map(ring=>'M'+ring.map(p=>project(...p).join(',')).join('L')+'Z').join(' ');
   add('path',{d,'fill-rule':'evenodd',class:'atlas-parking '+lot.kind,'data-map-parking':lot.sourceSeq,'aria-hidden':true});
   const throat=parkingThroat(lot);if(throat.length)add('polygon',{points:drawRing(throat),class:'atlas-parking '+lot.kind,'data-map-parking-throat':lot.sourceSeq,'aria-hidden':true});
  }
+ for(const {side,polygon} of libraryParkingBands(LIBRARY_ANCHOR))add('polygon',{points:drawRing(polygon),class:'atlas-parking staff','data-map-library-parking':side,'aria-hidden':true});
  const annotate=(code,x,z)=>{if(!code)return;const [tx,ty]=project(x,z);annotations.push([String(code).replace('BLOCK ','Block '),tx,ty]);};
  for(const {id,bounds} of zones||[]){
   if(id==='teaching-c'||id==='teaching-d'||!zoneFilter.test(id)||seen.has(id)||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))continue;

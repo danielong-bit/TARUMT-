@@ -1,0 +1,19 @@
+{
+  "sourcePdfSha256": "d4f6e2b31e245b97e5217b707bdc03bf9e4a9056f3de5c05348c02a3949c6c4a",
+  "sourceMaskSha256": "890ddd0a2102040527a40902a9de8236cff5c8e22e03d320c61d3caad0409364",
+  "sourcePath": 174,
+  "diagramBounds": [
+    745,
+    331,
+    767,
+    407
+  ],
+  "gameMetres2": 193.283,
+  "strictInteriorSamples": 380,
+  "beforeExposedSoil": 380,
+  "beforeOtherSolid": 0,
+  "beforeTransport": 0,
+  "afterExposedParking": 380,
+  "allVisible": true,
+  "scope": "Unmarked supplemental physical asphalt, not surveyed actual bays or new road entry."
+}

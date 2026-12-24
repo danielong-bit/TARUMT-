@@ -30,6 +30,8 @@ for(const lite of [true,false])test("Library graded carpark and striped pedestri
    assert(hit && Math.abs(hit.point.y-y)<=.01,"foot residual "+[u,v,hit?.point.y-y]);
   }
  }
+ const parking=outer.children.find(o=>o.material?.name==="Library · east parking asphalt"&&!o.isInstancedMesh);
+ assert(parking,"dedicated parking surface missing");
  const wheels=outer.children.find(o=>o.name.endsWith("outer / matte / disc"));
  const mx=new T.Matrix4(),pt=new T.Vector3(),pos=wheels.geometry.attributes.position;
  let tyres=0;
@@ -47,7 +49,7 @@ for(const lite of [true,false])test("Library graded carpark and striped pedestri
   }
   pt.setFromMatrixPosition(mx);
   ray.ray.origin.set(pt.x,low+.1,pt.z);
-  const road=ray.intersectObject(path,false)[0];
+  const road=ray.intersectObject(parking,false)[0];
   assert(road && Math.abs(low-road.point.y)<.006,"tyre contact "+[pt.x,pt.z,low-road?.point.y]);
   tyres++;
  }

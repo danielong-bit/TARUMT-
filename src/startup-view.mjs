@@ -2,7 +2,23 @@
 // culled interiors. Restrict the warm-up to what the first camera can see.
 const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
 
-const uploadedMaps=new WeakSet();
+// Texture objects can be shared by renderers. GPU residency cannot: a new
+// WebGL context (or a restored one) needs its own upload, and a revised
+// image version must be warmed again. Record only successful uploads.
+const uploadedByRenderer=new WeakMap();
+function textureCache(renderer,gl){
+ let entry=uploadedByRenderer.get(renderer);
+ if(!entry||entry.gl!==gl){
+  entry={gl,versions:new WeakMap()};uploadedByRenderer.set(renderer,entry);
+  gl.canvas?.addEventListener('webglcontextlost',()=>{entry.versions=new WeakMap();});
+ }
+ return entry;
+}
+const uploaded=(cache,map)=>cache.versions.has(map)&&cache.versions.get(map)===map.version;
+function upload(renderer,cache,map){
+ renderer.initTexture(map);
+ if(!cache.gl.isContextLost())cache.versions.set(map,map.version);
+}
 // Include the actual surface slots used by the campus. In particular, the
 // pool water and metalwork otherwise upload their normal/sky maps at arrival.
 const MAP_KEYS=['map','alphaMap','bumpMap','roughnessMap','emissiveMap','normalMap','envMap'];
@@ -14,17 +30,16 @@ const waitIdle=(delay)=>typeof globalThis.requestIdleCallback==='function'
 // interactive draw also has to transfer all the canvas and raster images.
 async function uploadMaps(renderer,view,gl){
  if(!renderer.initTexture)return;
- const seen=new Set();
+ const seen=new Set(),cache=textureCache(renderer,gl);
  let start=performance.now();
  for(const object of view.children){
   for(const material of (Array.isArray(object.material)?object.material:[object.material])){
    for(const key of MAP_KEYS){
     const map=material?.[key];
-    if(!map?.image || map.isRenderTargetTexture || seen.has(map) || uploadedMaps.has(map))continue;
+    if(!map?.image || map.isRenderTargetTexture || seen.has(map) || uploaded(cache,map))continue;
     if(gl.isContextLost())return;
     seen.add(map);
-    uploadedMaps.add(map);
-    renderer.initTexture(map);
+    upload(renderer,cache,map);
     if(performance.now()-start>10){
      await yieldToBrowser();
      start=performance.now();
@@ -101,7 +116,7 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
  const gl = renderer.getContext();
  if (isStopped() || gl.isContextLost()) return;
  const wait = (ms) => software ? new Promise(resolve => setTimeout(resolve, ms)) : waitIdle(ms);
- const pendingMaps = [], mapSeen = new Set();
+ const pendingMaps = [], mapSeen = new Set(),cache=textureCache(renderer,gl);
  const pendingMeshes = [], shaderSeen = new Set();
  const collect = o => {
   if (!(o.isMesh || o.isLine || o.isPoints) || !o.material) return;
@@ -113,7 +128,7 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
    for (let j = 0; j < MAP_KEYS.length; j++) {
     const map = m[MAP_KEYS[j]];
     if (map) slots |= 1 << j;
-    if (map?.image && !map.isRenderTargetTexture && !uploadedMaps.has(map) && !mapSeen.has(map)) {
+    if (map?.image && !map.isRenderTargetTexture && !uploaded(cache,map) && !mapSeen.has(map)) {
      mapSeen.add(map);
      pendingMaps.push(map);
     }
@@ -136,9 +151,8 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
    const sliceStart = performance.now();
    while (idx < pendingMaps.length) {
     const map = pendingMaps[idx++];
-    if (!uploadedMaps.has(map)) {
-     uploadedMaps.add(map);
-     renderer.initTexture(map);
+    if (!uploaded(cache,map)) {
+     upload(renderer,cache,map);
     }
     if (performance.now() - sliceStart > 4) break;
    }

@@ -1,0 +1,248 @@
+cell,gridDiagramX,gridDiagramY,sampleCount,officialSamples,unlabelledSamples,eligibleSamples,evidenceSamples,status,features
+A01,0,0.0,2500,0,2500,0,0,no-mapped-feature,
+B01,100,0.0,2500,0,2500,0,0,no-mapped-feature,
+C01,200,0.0,2500,57,2443,0,0,symbol/context only,LRT corridor line off campus
+D01,300,0.0,2500,119,2381,0,0,symbol/context only,LRT corridor line off campus
+E01,400,0.0,2500,0,2500,0,0,no-mapped-feature,
+F01,500,0.0,2500,0,2500,0,0,no-mapped-feature,
+G01,600,0.0,2500,0,2500,0,0,no-mapped-feature,
+H01,700,0.0,2500,0,2500,0,0,no-mapped-feature,
+I01,800,0.0,2500,0,2500,0,0,no-mapped-feature,
+J01,900,0.0,2500,0,2500,0,0,no-mapped-feature,
+K01,1000,0.0,2500,0,2500,0,0,no-mapped-feature,
+L01,1100,0.0,2500,0,2500,0,0,no-mapped-feature,
+M01,1200,0.0,2500,0,2500,0,0,no-mapped-feature,
+N01,1300,0.0,2500,0,2500,0,0,no-mapped-feature,
+O01,1400,0.0,2500,0,2500,0,0,no-mapped-feature,
+P01,1500,0.0,2500,0,2500,0,0,no-mapped-feature,
+Q01,1600,0.0,2500,0,2500,0,0,no-mapped-feature,
+R01,1700,0.0,2500,0,2500,0,0,no-mapped-feature,
+S01,1800,0.0,2500,0,2500,0,0,no-mapped-feature,
+A02,0,99.92,2500,0,2500,0,0,no-mapped-feature,
+B02,100,99.92,2500,57,2443,0,0,symbol/context only,LRT corridor line off campus
+C02,200,99.92,2500,135,2365,0,0,symbol/context only,LRT corridor line off campus
+D02,300,99.92,2500,7,2493,0,0,symbol/context only,LRT corridor line off campus
+E02,400,99.92,2500,0,2500,0,0,no-mapped-feature,
+F02,500,99.92,2500,0,2500,0,0,no-mapped-feature,
+G02,600,99.92,2500,0,2500,0,0,no-mapped-feature,
+H02,700,99.92,2500,0,2500,0,0,no-mapped-feature,
+I02,800,99.92,2500,0,2500,0,0,no-mapped-feature,
+J02,900,99.92,2500,0,2500,0,0,no-mapped-feature,
+K02,1000,99.92,2500,13,2487,13,13,sampled-overlap,Dotted mapped link network (not surveyed walkway widths)
+L02,1100,99.92,2500,15,2485,15,15,sampled-overlap,Dotted mapped link network (not surveyed walkway widths)
+M02,1200,99.92,2500,0,2500,0,0,no-mapped-feature,
+N02,1300,99.92,2500,0,2500,0,0,no-mapped-feature,
+O02,1400,99.92,2500,0,2500,0,0,no-mapped-feature,
+P02,1500,99.92,2500,0,2500,0,0,no-mapped-feature,
+Q02,1600,99.92,2500,0,2500,0,0,no-mapped-feature,
+R02,1700,99.92,2500,0,2500,0,0,no-mapped-feature,
+S02,1800,99.92,2500,0,2500,0,0,no-mapped-feature,
+A03,0,199.85,2500,57,2443,0,0,symbol/context only,LRT corridor line off campus
+B03,100,199.85,2500,134,2366,1,0,partial-or-conflicting,Northwest / Block K lot; LRT corridor line off campus
+C03,200,199.85,2500,9,2491,0,0,symbol/context only,LRT corridor line off campus
+D03,300,199.85,2500,248,2252,248,214,sampled-overlap,"White road and path network (mixed, not road-type evidence); Block P"
+E03,400,199.85,2500,815,1685,815,780,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Block Q"
+F03,500,199.85,2500,793,1707,793,718,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); Block R; Block Q
+G03,600,199.85,2500,873,1627,873,711,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); DK C and DK D; Block R
+H03,700,199.85,2500,892,1608,892,547,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Pool / UA west lot; DK C and DK D"
+I03,800,199.85,2500,1419,1081,1419,568,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Pool / UA west lot; Sports Complex UA"
+J03,900,199.85,2500,1787,713,1787,1637,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Sports Complex UA"
+K03,1000,199.85,2500,1686,814,1686,1625,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Central green tract; Fern House / Z main and return"
+L03,1100,199.85,2500,2250,250,2250,2212,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Central green tract; Fern House / Z main and return"
+M03,1200,199.85,2500,1828,672,1756,1748,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Central green tract; Gate 5 (text area)"
+N03,1300,199.85,2500,754,1746,690,549,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); Central Hostel; Gate 5 (text area); Hostel wing 1; Hostel wing 3; Hostel wing 4
+O03,1400,199.85,2500,1366,1134,1366,626,partial-or-conflicting,Central Hostel; Hostel wing 4
+P03,1500,199.85,2500,1022,1478,1022,475,partial-or-conflicting,Central Hostel; Hostel wing 2; Hostel wing 5; Hostel wing 6
+Q03,1600,199.85,2500,480,2020,480,473,sampled-overlap,Hostel wing 2; Hostel wing 6
+R03,1700,199.85,2500,21,2479,21,21,sampled-overlap,East outer lot
+S03,1800,199.85,2500,347,2153,347,180,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); East outer lot"
+A04,0,299.77,2500,123,2377,0,0,symbol/context only,LRT corridor line off campus
+B04,100,299.77,2500,1138,1362,1127,1114,sampled-overlap,Northwest / Block K lot; LRT corridor line off campus
+C04,200,299.77,2500,1144,1356,1144,1084,sampled-overlap,Northwest / Block K lot; PA
+D04,300,299.77,2500,1819,681,1819,1755,sampled-overlap,"White road and path network (mixed, not road-type evidence); Block P; PA"
+E04,400,299.77,2500,1978,522,1978,1339,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Northern staff parking; Block N; Block Q"
+F04,500,299.77,2500,2037,463,2037,1059,partial-or-conflicting,Dotted mapped link network (not surveyed walkway widths); Northern staff parking; Block N; Block R; Block Q; Library
+G04,600,299.77,2500,1352,1148,1352,1096,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); Northern staff parking; Library east / staff lot; DK Y; DK X; DK W; DK Z; Block R; Library
+H04,700,299.77,2500,2201,299,2201,1606,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Pool / UA west lot; Library east / staff lot; DK Y; DK X"
+I04,800,299.77,2500,2276,224,2276,1564,partial-or-conflicting,Pool / UA west lot; Learner pool; Club House west arm; Block S
+J04,900,299.77,2500,1588,912,1588,544,partial-or-conflicting,Sports Complex UA; Main swimming pool; Learner pool; Heritage Kitchen / east clubhouse arm; Club House west arm
+K04,1000,299.77,2500,1543,957,1543,1338,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; Fern House / Z main and return; Block Y; Block X"
+L04,1100,299.77,2500,2426,74,2426,2417,sampled-overlap,Central green tract; Fern House / Z main and return
+M04,1200,299.77,2500,2463,37,2463,2450,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; East inner-west lot"
+N04,1300,299.77,2500,691,1809,691,647,sampled-overlap,"White road and path network (mixed, not road-type evidence); East inner-west lot; Hostel wing 3; Hostel wing 4; Hostel wing 7; Hostel wing 8"
+O04,1400,299.77,2500,336,2164,336,336,sampled-overlap,Hostel wing 4; Hostel wing 8
+P04,1500,299.77,2500,448,2052,448,448,sampled-overlap,Hostel wing 5; Hostel wing 6; Hostel wing 9; Hostel wing 10
+Q04,1600,299.77,2500,336,2164,336,336,sampled-overlap,Hostel wing 6; Hostel wing 10
+R04,1700,299.77,2500,992,1508,992,784,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot"
+S04,1800,299.77,2500,542,1958,542,397,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot"
+A05,0,399.69,2500,577,1923,576,361,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Northwest / Block K lot; Block K; LRT corridor line off campus"
+B05,100,399.69,2500,1151,1349,1151,1104,sampled-overlap,"White road and path network (mixed, not road-type evidence); Northwest / Block K lot; DK B; Block K"
+C05,200,399.69,2500,664,1836,664,601,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); DK B; DK 6; DK 7; DK 5; DK 8"
+D05,300,399.69,2500,1418,1082,1418,1280,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); D / PA staff lot; DK 7; DK 8; Block D"
+E05,400,399.69,2500,1487,1013,1487,1281,sampled-overlap,"White road and path network (mixed, not road-type evidence); D / PA staff lot; DK A; Block N; Block D"
+F05,500,399.69,2500,1357,1143,1357,1316,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); DK A; Block M; Block N; Library
+G05,600,399.69,2500,1511,989,1511,598,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Library east / staff lot; Block M; Library; Arena illustrated track and pitch"
+H05,700,399.69,2500,2026,474,2026,1324,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Pool / UA west lot; UA south lot; Library east / staff lot; Arena illustrated track and pitch"
+I05,800,399.69,2500,2162,338,2162,1747,sampled-overlap,Pool / UA west lot; UA south lot; Club House west arm; Block S
+J05,900,399.69,2500,1761,739,1761,1462,sampled-overlap,UA south lot; Heritage Kitchen / east clubhouse arm; Club House west arm; DK E; Block W; Block V
+K05,1000,399.69,2500,2263,237,2263,2052,sampled-overlap,Central green tract; Block X; DK E; Block V
+L05,1100,399.69,2500,2500,0,2500,2490,sampled-overlap,Central green tract
+M05,1200,399.69,2500,2406,94,2406,2357,sampled-overlap,Central green tract; East inner-west lot
+N05,1300,399.69,2500,1734,766,1734,1395,sampled-overlap,"White road and path network (mixed, not road-type evidence); East inner-west lot; East inner-east lot"
+O05,1400,399.69,2500,375,2125,375,372,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+P05,1500,399.69,2500,1092,1408,1092,1092,sampled-overlap,"White road and path network (mixed, not road-type evidence); SC / Casuarina"
+Q05,1600,399.69,2500,1146,1354,1146,1127,sampled-overlap,"White road and path network (mixed, not road-type evidence); SC / Casuarina; SD; SE"
+R05,1700,399.69,2500,1522,978,1522,1310,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot; SD; SE"
+S05,1800,399.69,2500,584,1916,584,461,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot"
+A06,0,499.62,2500,422,2078,374,239,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Block K; Gate 3 (text area)"
+B06,100,499.62,2500,1120,1380,1112,1029,sampled-overlap,"White road and path network (mixed, not road-type evidence); DK B; Block K; Block G / Red Bricks; Gate 3 (text area)"
+C06,200,499.62,2500,598,1902,598,522,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); DK B; DK 2; DK 1; DK 4; DK 3; Block G / Red Bricks
+D06,300,499.62,2500,893,1607,893,647,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); DK 4; DK 3; Block D
+E06,400,499.62,2500,1434,1066,1434,1100,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); D east pocket; DK A; Block D; Block C"
+F06,500,499.62,2500,1444,1056,1444,1069,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); DK A; Block M; Block L / Yum Yum; Block C"
+G06,600,499.62,2500,1917,583,1917,1484,sampled-overlap,"White road and path network (mixed, not road-type evidence); Block M; Arena illustrated track and pitch"
+H06,700,499.62,2500,2298,202,2298,2252,sampled-overlap,"White road and path network (mixed, not road-type evidence); Arena illustrated track and pitch"
+I06,800,499.62,2500,1895,605,1895,1728,sampled-overlap,"White road and path network (mixed, not road-type evidence); DTAR / Block T; Arena illustrated track and pitch"
+J06,900,499.62,2500,1995,505,1995,1641,sampled-overlap,Central green tract; Block V; DTAR / Block T
+K06,1000,499.62,2500,2340,160,2340,2127,sampled-overlap,Central green tract; Block V
+L06,1100,499.62,2500,2500,0,2500,2495,sampled-overlap,Central green tract
+M06,1200,499.62,2500,2347,153,2347,2298,sampled-overlap,Central green tract; East inner-west lot; DK ABE / ABF
+N06,1300,499.62,2500,1814,686,1814,1477,sampled-overlap,"White road and path network (mixed, not road-type evidence); East inner-west lot; East inner-east lot; DK ABE / ABF"
+O06,1400,499.62,2500,331,2169,331,330,sampled-overlap,"White road and path network (mixed, not road-type evidence); SB"
+P06,1500,499.62,2500,935,1565,935,919,sampled-overlap,SA; SB
+Q06,1600,499.62,2500,517,1983,517,463,sampled-overlap,SA; SE; SG
+R06,1700,499.62,2500,1286,1214,1286,1235,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot; SE; SF; SG"
+S06,1800,499.62,2500,988,1512,988,762,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot"
+A07,0,599.54,2500,6,2494,6,6,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+B07,100,599.54,2500,1041,1459,1041,894,sampled-overlap,"White road and path network (mixed, not road-type evidence); Block G / Red Bricks"
+C07,200,599.54,2500,248,2252,248,154,partial-or-conflicting,Dotted mapped link network (not surveyed walkway widths); Block G / Red Bricks; Block H / CPUS
+D07,300,599.54,2500,446,2054,116,116,sampled-overlap,Dotted mapped link network (not surveyed walkway widths); Block B; Block H / CPUS; Rimba named square
+E07,400,599.54,2500,1771,729,1617,897,partial-or-conflicting,Dotted mapped link network (not surveyed walkway widths); Block C / B lot; C east pocket; Block B; Block C; Rimba named square
+F07,500,599.54,2500,1316,1184,1316,1004,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Block C / B lot; C east pocket; Block L / Yum Yum; Block C"
+G07,600,599.54,2500,1668,832,1668,1581,sampled-overlap,"White road and path network (mixed, not road-type evidence); Arena illustrated track and pitch"
+H07,700,599.54,2500,2040,460,2040,2040,sampled-overlap,Arena illustrated track and pitch
+I07,800,599.54,2500,1975,525,1975,1829,sampled-overlap,"White road and path network (mixed, not road-type evidence); North pickleball; Centre pickleball; South pickleball; Futsal / netball; Arena illustrated track and pitch"
+J07,900,599.54,2500,2190,310,2190,2189,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; Futsal / netball"
+K07,1000,599.54,2500,2500,0,2500,2489,sampled-overlap,Central green tract
+L07,1100,599.54,2500,2487,13,2487,2468,sampled-overlap,Central green tract; DK ABC / ABD
+M07,1200,599.54,2500,1641,859,1641,1476,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; DK ABC / ABD; DK ABE / ABF"
+N07,1300,599.54,2500,358,2142,358,330,sampled-overlap,"White road and path network (mixed, not road-type evidence); East inner-east lot; DK ABE / ABF"
+O07,1400,599.54,2500,431,2069,431,431,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+P07,1500,599.54,2500,683,1817,683,683,sampled-overlap,"White road and path network (mixed, not road-type evidence); SA; SB"
+Q07,1600,599.54,2500,889,1611,889,878,sampled-overlap,"White road and path network (mixed, not road-type evidence); SA; SG"
+R07,1700,599.54,2500,696,1804,696,653,sampled-overlap,"White road and path network (mixed, not road-type evidence); East outer lot; SG"
+S07,1800,599.54,2500,133,2367,133,130,sampled-overlap,East outer lot
+A08,0,699.46,2500,0,2500,0,0,no-mapped-feature,
+B08,100,699.46,2500,313,2187,313,281,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+C08,200,699.46,2500,1043,1457,1043,862,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Block H / CPUS"
+D08,300,699.46,2500,1391,1109,1391,1198,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Block A / KKB; Block B; Block H / CPUS"
+E08,400,699.46,2500,1109,1391,1109,882,sampled-overlap,"White road and path network (mixed, not road-type evidence); Dotted mapped link network (not surveyed walkway widths); Block C / B lot; Block A / KKB; Block B"
+F08,500,699.46,2500,1028,1472,1028,935,sampled-overlap,"White road and path network (mixed, not road-type evidence); Block C / B lot; West full basketball; North volleyball"
+G08,600,699.46,2500,1454,1046,1238,912,sampled-overlap,"White road and path network (mixed, not road-type evidence); Gate 1 east basketball; Gate 1 (text area); Arena illustrated track and pitch"
+H08,700,699.46,2500,2033,467,1905,1574,sampled-overlap,"White road and path network (mixed, not road-type evidence); Gate 1 (text area); Arena illustrated track and pitch"
+I08,800,699.46,2500,824,1676,775,626,sampled-overlap,"White road and path network (mixed, not road-type evidence); KL LRT bus stop symbol east of Arena; Arena illustrated track and pitch"
+J08,900,699.46,2500,1493,1007,1493,1440,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; Southeast motorcycle lot"
+K08,1000,699.46,2500,2355,145,2355,2250,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; Southeast motorcycle lot"
+L08,1100,699.46,2500,1614,886,1614,1403,sampled-overlap,"White road and path network (mixed, not road-type evidence); Central green tract; Southeast motorcycle lot; DK ABC / ABD; DK ABA / ABB"
+M08,1200,699.46,2500,816,1684,816,745,sampled-overlap,"White road and path network (mixed, not road-type evidence); DK ABC / ABD; VTAR Institute"
+N08,1300,699.46,2500,474,2026,474,455,sampled-overlap,"White road and path network (mixed, not road-type evidence); VTAR Institute"
+O08,1400,699.46,2500,414,2086,414,414,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+P08,1500,699.46,2500,327,2173,327,327,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+Q08,1600,699.46,2500,232,2268,232,232,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+R08,1700,699.46,2500,141,2359,141,126,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+S08,1800,699.46,2500,0,2500,0,0,no-mapped-feature,
+A09,0,799.39,2500,0,2500,0,0,no-mapped-feature,
+B09,100,799.39,2500,162,2338,162,162,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+C09,200,799.39,2500,876,1624,876,692,sampled-overlap,"White road and path network (mixed, not road-type evidence); TTSS / west tower"
+D09,300,799.39,2500,1396,1104,1396,935,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Gate 1 west / TTSS lot; TTSS / west tower"
+E09,400,799.39,2500,2233,267,2088,692,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Gate 1 west / TTSS lot; South bus stops 1-5 symbols"
+F09,500,799.39,2500,1492,1008,1434,1145,sampled-overlap,"White road and path network (mixed, not road-type evidence); West full basketball; North volleyball; South volleyball; West 3x3; South bus stops 1-5 symbols"
+G09,600,799.39,2500,651,1849,570,288,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Gate 1 east basketball; Gate 1 (text area)"
+H09,700,799.39,2500,88,2412,40,40,sampled-overlap,"White road and path network (mixed, not road-type evidence); Gate 1 (text area)"
+I09,800,799.39,2500,0,2500,0,0,no-mapped-feature,
+J09,900,799.39,2500,377,2123,319,319,sampled-overlap,"White road and path network (mixed, not road-type evidence); Gate 4 (text area); Gate 6 (text area)"
+K09,1000,799.39,2500,826,1674,786,746,sampled-overlap,"White road and path network (mixed, not road-type evidence); CECE / Taska and Tadika; Gate 4 (text area)"
+L09,1100,799.39,2500,1020,1480,1020,963,sampled-overlap,"White road and path network (mixed, not road-type evidence); CECE / Taska and Tadika"
+M09,1200,799.39,2500,162,2338,162,145,sampled-overlap,"White road and path network (mixed, not road-type evidence); VTAR Institute"
+N09,1300,799.39,2500,486,2014,444,428,sampled-overlap,"White road and path network (mixed, not road-type evidence); VTAR Institute; Gate 7 (text area)"
+O09,1400,799.39,2500,82,2418,82,82,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+P09,1500,799.39,2500,0,2500,0,0,no-mapped-feature,
+Q09,1600,799.39,2500,0,2500,0,0,no-mapped-feature,
+R09,1700,799.39,2500,0,2500,0,0,no-mapped-feature,
+S09,1800,799.39,2500,0,2500,0,0,no-mapped-feature,
+A10,0,899.31,2500,0,2500,0,0,no-mapped-feature,
+B10,100,899.31,2500,0,2500,0,0,no-mapped-feature,
+C10,200,899.31,2500,396,2104,396,396,sampled-overlap,"White road and path network (mixed, not road-type evidence); CITC and FM Cafe"
+D10,300,899.31,2500,1970,530,1970,1702,sampled-overlap,"White road and path network (mixed, not road-type evidence); Gate 1 west / TTSS lot; CITC and FM Cafe"
+E10,400,899.31,2500,1881,619,1846,1136,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); Gate 1 west / TTSS lot; CITC and FM Cafe; South bus stops 1-5 symbols"
+F10,500,899.31,2500,337,2163,323,91,partial-or-conflicting,"White road and path network (mixed, not road-type evidence); South bus stops 1-5 symbols"
+G10,600,899.31,2500,0,2500,0,0,no-mapped-feature,
+H10,700,899.31,2500,0,2500,0,0,no-mapped-feature,
+I10,800,899.31,2500,0,2500,0,0,no-mapped-feature,
+J10,900,899.31,2500,0,2500,0,0,no-mapped-feature,
+K10,1000,899.31,2500,232,2268,232,232,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+L10,1100,899.31,2500,325,2175,325,325,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+M10,1200,899.31,2500,408,2092,408,408,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+N10,1300,899.31,2500,1,2499,1,1,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+O10,1400,899.31,2500,0,2500,0,0,no-mapped-feature,
+P10,1500,899.31,2500,0,2500,0,0,no-mapped-feature,
+Q10,1600,899.31,2500,0,2500,0,0,no-mapped-feature,
+R10,1700,899.31,2500,0,2500,0,0,no-mapped-feature,
+S10,1800,899.31,2500,0,2500,0,0,no-mapped-feature,
+A11,0,999.23,2500,0,2500,0,0,no-mapped-feature,
+B11,100,999.23,2500,0,2500,0,0,no-mapped-feature,
+C11,200,999.23,2500,365,2135,365,302,sampled-overlap,"White road and path network (mixed, not road-type evidence); CITC and FM Cafe"
+D11,300,999.23,2500,1283,1217,1283,1028,sampled-overlap,"White road and path network (mixed, not road-type evidence); CITC and FM Cafe"
+E11,400,999.23,2500,878,1622,836,661,sampled-overlap,"White road and path network (mixed, not road-type evidence); CITC and FM Cafe; Gate 2 (text area)"
+F11,500,999.23,2500,125,2375,125,62,partial-or-conflicting,"White road and path network (mixed, not road-type evidence)"
+G11,600,999.23,2500,0,2500,0,0,no-mapped-feature,
+H11,700,999.23,2500,0,2500,0,0,no-mapped-feature,
+I11,800,999.23,2500,0,2500,0,0,no-mapped-feature,
+J11,900,999.23,2500,0,2500,0,0,no-mapped-feature,
+K11,1000,999.23,2500,0,2500,0,0,no-mapped-feature,
+L11,1100,999.23,2500,122,2378,122,77,partial-or-conflicting,"White road and path network (mixed, not road-type evidence)"
+M11,1200,999.23,2500,8,2492,8,8,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+N11,1300,999.23,2500,0,2500,0,0,no-mapped-feature,
+O11,1400,999.23,2500,0,2500,0,0,no-mapped-feature,
+P11,1500,999.23,2500,0,2500,0,0,no-mapped-feature,
+Q11,1600,999.23,2500,0,2500,0,0,no-mapped-feature,
+R11,1700,999.23,2500,0,2500,0,0,no-mapped-feature,
+S11,1800,999.23,2500,0,2500,0,0,no-mapped-feature,
+A12,0,1099.16,2500,0,2500,0,0,no-mapped-feature,
+B12,100,1099.16,2500,0,2500,0,0,no-mapped-feature,
+C12,200,1099.16,2500,163,2337,163,162,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+D12,300,1099.16,2500,114,2386,114,114,sampled-overlap,"White road and path network (mixed, not road-type evidence)"
+E12,400,1099.16,2500,0,2500,0,0,no-mapped-feature,
+F12,500,1099.16,2500,286,2214,286,46,partial-or-conflicting,"White road and path network (mixed, not road-type evidence)"
+G12,600,1099.16,2500,152,2348,152,0,partial-or-conflicting,"White road and path network (mixed, not road-type evidence)"
+H12,700,1099.16,2500,0,2500,0,0,no-mapped-feature,
+I12,800,1099.16,2500,0,2500,0,0,no-mapped-feature,
+J12,900,1099.16,2500,0,2500,0,0,no-mapped-feature,
+K12,1000,1099.16,2500,0,2500,0,0,no-mapped-feature,
+L12,1100,1099.16,2500,0,2500,0,0,no-mapped-feature,
+M12,1200,1099.16,2500,0,2500,0,0,no-mapped-feature,
+N12,1300,1099.16,2500,0,2500,0,0,no-mapped-feature,
+O12,1400,1099.16,2500,0,2500,0,0,no-mapped-feature,
+P12,1500,1099.16,2500,0,2500,0,0,no-mapped-feature,
+Q12,1600,1099.16,2500,0,2500,0,0,no-mapped-feature,
+R12,1700,1099.16,2500,0,2500,0,0,no-mapped-feature,
+S12,1800,1099.16,2500,0,2500,0,0,no-mapped-feature,
+A13,0,1199.08,600,0,600,0,0,no-mapped-feature,
+B13,100,1199.08,600,0,600,0,0,no-mapped-feature,
+C13,200,1199.08,600,0,600,0,0,no-mapped-feature,
+D13,300,1199.08,600,0,600,0,0,no-mapped-feature,
+E13,400,1199.08,600,0,600,0,0,no-mapped-feature,
+F13,500,1199.08,600,0,600,0,0,no-mapped-feature,
+G13,600,1199.08,600,64,536,64,0,partial-or-conflicting,"White road and path network (mixed, not road-type evidence)"
+H13,700,1199.08,600,0,600,0,0,no-mapped-feature,
+I13,800,1199.08,600,0,600,0,0,no-mapped-feature,
+J13,900,1199.08,600,0,600,0,0,no-mapped-feature,
+K13,1000,1199.08,600,0,600,0,0,no-mapped-feature,
+L13,1100,1199.08,600,0,600,0,0,no-mapped-feature,
+M13,1200,1199.08,600,0,600,0,0,no-mapped-feature,
+N13,1300,1199.08,600,0,600,0,0,no-mapped-feature,
+O13,1400,1199.08,600,0,600,0,0,no-mapped-feature,
+P13,1500,1199.08,600,0,600,0,0,no-mapped-feature,
+Q13,1600,1199.08,600,0,600,0,0,no-mapped-feature,
+R13,1700,1199.08,600,0,600,0,0,no-mapped-feature,
+S13,1800,1199.08,600,0,600,0,0,no-mapped-feature,

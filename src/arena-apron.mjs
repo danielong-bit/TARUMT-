@@ -17,18 +17,33 @@ function apronGeometry(delta, lite = !1) {
   let split = Math.abs(delta((x + X) * 0.5, (z + Z) * 0.5) - (y + Y) * 0.5) > eps;
   return !split && d > 0.42 && (split = Math.abs(delta((3 * x + X) / 4, (3 * z + Z) / 4) - (3 * y + Y) / 4) > eps || Math.abs(delta((x + 3 * X) / 4, (z + 3 * Z) / 4) - (y + 3 * Y) / 4) > eps), check.set(k, split), split;
  }
- const clipped = /* @__PURE__ */ new Map();
- function edge32(i, j) {
-  const k = key(i, j); if (clipped.has(k)) return clipped.get(k); const a = xyz[i], b = xyz[j], t = (32 - a[2]) / (b[2] - a[2]), id = vertex(a[0] + (b[0] - a[0]) * t, 32);
-  return clipped.set(k, id), id;
- }
- let active = [], rounds = 0; for (const face of triangles) {
-  const [a, b, c, m] = face, ids = [a, b, c], zs = ids.map((i) => xyz[i][2] - 32); if (Math.min(...zs) >= 0 || Math.max(...zs) <= 0) { active.push(face); continue; }
-  const north = [], south = []; for (let i = 0; i < 3; i++) {
-   const j = (i + 1) % 3; if (zs[i] <= 0 && north.push(ids[i]), zs[i] >= 0 && south.push(ids[i]), zs[i] * zs[j] < 0) { const v = edge32(ids[i], ids[j]); north.push(v), south.push(v); }
+ // Split at the grade breaklines before adaptive refinement. The Gate 1
+ // shoulder is west of x=-15; a long triangle spanning that line can otherwise
+ // interpolate the ramp's height into the independently level inner slab.
+ function splitAt(faces, axis, value) {
+  const clipped = new Map(), out = [];
+  function intersection(i, j) {
+   const k = key(i, j); if (clipped.has(k)) return clipped.get(k);
+   const a = xyz[i], b = xyz[j], t = (value - a[axis]) / (b[axis] - a[axis]);
+   const x = axis === 0 ? value : a[0] + (b[0] - a[0]) * t;
+   const z = axis === 2 ? value : a[2] + (b[2] - a[2]) * t;
+   const id = vertex(x, z); clipped.set(k, id); return id;
   }
-  for (const q of [north, south]) for (let i = 1; i + 1 < q.length; i++) active.push([q[0], q[i], q[i + 1], m]);
+  for (const face of faces) {
+   const ids = face.slice(0, 3), m = face[3], offsets = ids.map(i => xyz[i][axis] - value);
+   if (Math.min(...offsets) >= 0 || Math.max(...offsets) <= 0) { out.push(face); continue; }
+   const lower = [], upper = [];
+   for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3;
+    if (offsets[i] <= 0) lower.push(ids[i]);
+    if (offsets[i] >= 0) upper.push(ids[i]);
+    if (offsets[i] * offsets[j] < 0) { const v = intersection(ids[i], ids[j]); lower.push(v); upper.push(v); }
+   }
+   for (const q of [lower, upper]) for (let i = 1; i + 1 < q.length; i++) out.push([q[0], q[i], q[i + 1], m]);
+  }
+  return out;
  }
+ let active = splitAt(splitAt(triangles, 2, 32), 0, -15), rounds = 0;
  for (; rounds < 13; rounds++) {
   const cuts = /* @__PURE__ */ new Set(); for (const [a, b, c] of active) {
    const A = bent(a, b), B = bent(b, c), C = bent(c, a);

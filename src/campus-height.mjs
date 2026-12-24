@@ -88,6 +88,17 @@ function dtarDriveGrade(x, z, y) {
  const bank = Math.min(Math.max(0, y - grade), .42 * Math.max(0, x - 74));
  return y + (grade + bank * hillside - y) * weight;
 }
+// Keep the existing DTAR side steps and join their south foot to the actual
+// graded campus path. The later drive fit lowers the bank in this pocket;
+// without a small landing, the last 12.5 cm tread becomes a 35.5 cm drop.
+// Fit only the exterior doorway's apron and feather into the road park grade.
+function dtarSouthLanding(x,z,y){
+ const side=Math.abs(x-59.97)-1.55;
+ if(side>=1.5||z<=-11.2||z>=-6.9)return y;
+ const level=field.padLevel('dtar');
+ const inside=1-smooth(side/1.5),north=smooth((z+11.2)/1.0),south=1-smooth((z+9.3)/2.4);
+ return y+(level-y)*inside*north*south;
+}
 function combinedGrade(x, z, y) {
  terrainAvailable && (y = yumApproachGrade(x, z, y, field.profile)), terrainAvailable && (y = blockLFrontageGrade(x, z, blockLRoadDatum(x, z, rimbaLink(x, z, y)), yumArenaLevel)), terrainAvailable && (y = blockAWalkGrade(x, z, y, field.profile)), terrainAvailable && (y = cpusBGrade(x, z, y, field.profile));
  // Blend the Arena shoulder into the level Gate 1 box junction along
@@ -99,7 +110,7 @@ function combinedGrade(x, z, y) {
   const ramp=shoulder*smooth((approach-17)/13);
   y+=(ramp-y)*weight;
  }
- const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,dtarDriveGrade(x,z,h)), malinjaBase) : h;
+ const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,dtarSouthLanding(x,z,dtarDriveGrade(x,z,h))), malinjaBase) : h;
 }
 const campusProfile = (x, z) => combinedGrade(x, z, field.profile(x, z)), campusGroundHeight = (x, z) => {
  const y = field.footing(x, z); if (y === null) return null; const g = combinedGrade(x, z, y);
