@@ -27,6 +27,8 @@ export const busDimensions=Object.freeze({width:W,length:L,wheelRadius:R,axle:AX
 
 const ROAD_SKIN=.066, HALF_WHEEL_TRACK=1.015, STOP_DWELL=14.5, NORMAL_DWELL=5.5;
 const pick=(a,b,w)=>a+(b-a)*w,clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const tyreProfile=[[.24,-.105],[.29,-.123],[.345,-.132],[.388,-.126],[.409,-.105],[R,-.073],[R,.073],[.409,.105],[.388,.126],[.345,.132],[.29,.123],[.24,.105],[.24,-.105]];
+const tyreSegments=lite=>lite?20:40;
 // A single colored geometry for the shell, separate small moving subassemblies.
 // White coach, dark continuous glazing and purple sweeps: international guide p.23.
 function makeBus(T,root,lite,badgeUrl){
@@ -73,22 +75,14 @@ function makeBus(T,root,lite,badgeUrl){
     b(side*1.172,2.48,z,.014,.032,1.035,ink);
    }
    for(const z of [-3.32,-2.22,-1.12,-.02,1.08])b(x,2.42,z,.012,.024,.74,0x71818a);
-   for(const axle of [-AXLE,AXLE]){
-    // Segmented rolled fender around the tyre, not a circular decal.
-    for(let i=0,n=lite?12:20;i<n;i++){const a=i*Math.PI/n,h=(i+1)*Math.PI/n;
-     const edge=(t,r)=>[side*1.171,R+Math.sin(t)*r,axle+Math.cos(t)*r];
-     const q=[edge(a,.448),edge(a,.515),edge(h,.515),edge(h,.448)];
-     f(side>0?q.reverse():q,i>1&&i<n-2?0xb9bcb6:0x878c88);
-    }
-   }
    b(side*.96,1.16,zr+.042,.16,.38,.03,0x793f45);b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
   }
   // Photo-supported rear: tall black light housings, recessed grille and
   // reflective hazard panels. Preserve the proven 7.72 m travel envelope.
   for(const side of [-1,1]){
    const x=side*.955;
-   b(x,.62,zr-.04,.48,.19,.024,0xc63b31);
-   for(let j=0;j<3;j++)b(x-.15+j*.155,.62,zr-.055,.10,.19,.015,0xe7bc57,0,-.52);
+   b(x,.62,zr-.083,.48,.19,.024,0xc63b31);
+   for(let j=0;j<3;j++)b(x-.15+j*.155,.62,zr-.098,.10,.19,.015,0xe7bc57,0,-.52);
    for(let j=0;j<9;j++)b(side*1.166,.88,-2.93+j*.053,.009,.37,.022,0x424746);
 
   }
@@ -107,16 +101,24 @@ function makeBus(T,root,lite,badgeUrl){
   const node=new T.Group();node.position.set(1.19,1.55,2.35+sign*.253);shell.add(node);
   batch(node,'Shuttle / door leaf',b=>{b(0,0,0,.035,1.77,.495,pearl);b(.02,.16,0,.018,1.29,.425,glass);b(.031,.16,sign*.196,.012,1.35,.019,ink);});doors.push(node);
  }
- const wheelShape=new T.CylinderGeometry(R,R,.24,lite?16:28);wheelShape.rotateZ(Math.PI/2);
- const rimPos=coachRimGeometry(T,lite);rimPos.rotateY(Math.PI/2);rimPos.translate(.087,0,0);
- const rimNeg=coachRimGeometry(T,lite);rimNeg.rotateY(-Math.PI/2);rimNeg.translate(-.087,0,0);
- const sidewall=new T.TorusGeometry(.346,.024,lite?6:9,lite?16:28);sidewall.rotateY(Math.PI/2);
+ const wheelShape=new T.LatheGeometry(tyreProfile.map(([r,x])=>new T.Vector2(r,x)),tyreSegments(lite));wheelShape.rotateZ(Math.PI/2);
+ const rimPos=coachRimGeometry(T,lite);rimPos.rotateY(Math.PI/2);rimPos.translate(.089,0,0);
+ const rimNeg=coachRimGeometry(T,lite);rimNeg.rotateY(-Math.PI/2);rimNeg.translate(-.089,0,0);
+ const sidewall=new T.TorusGeometry(.352,.010,lite?6:10,lite?24:40);sidewall.rotateY(Math.PI/2);
+ const rimLip=new T.TorusGeometry(.236,.012,lite?6:10,lite?24:40);rimLip.rotateY(Math.PI/2);
+ const hub=new T.CylinderGeometry(.102,.102,.037,lite?12:24);hub.rotateZ(Math.PI/2);
+ const holes=new T.CylinderGeometry(.026,.026,.008,lite?8:14);holes.rotateZ(Math.PI/2);
+ const nut=new T.CylinderGeometry(.013,.013,.012,6);nut.rotateZ(Math.PI/2);
+ const groove=new T.TorusGeometry(.414,.0018,4,lite?20:40);groove.rotateY(Math.PI/2);
  const wheelMesh=batch(root,'Shuttle / tyre', (b,_f,a)=>{
   a(wheelShape,0x262627,xf.identity());a(rimPos,0xb8bec2,xf.identity());a(rimNeg,0xb8bec2,xf.identity());
   for(const side of [-1,1]){
-   a(sidewall,0x3d4246,xf.makeTranslation(side*.107,0,0));
-   for(let j=0;j<6;j++){const k=j*Math.PI*2/6;b(side*.139,.074*Math.cos(k),.074*Math.sin(k),.015,.026,.026,0x59656d);}
+   a(sidewall,0x414448,xf.makeTranslation(side*.128,0,0));
+   a(rimLip,0xc6cbce,xf.makeTranslation(side*.138,0,0));
+   a(hub,0x81878a,xf.makeTranslation(side*.131,0,0));
+   for(let j=0;j<8;j++){const k=j*Math.PI/4;a(holes,0x2b3033,xf.makeTranslation(side*.14,.177*Math.cos(k),.177*Math.sin(k)));a(nut,0xa9b0b3,xf.makeTranslation(side*.157,.077*Math.cos(k),.077*Math.sin(k)));}
   }
+  for(const x of [-.048,0,.048])a(groove,0x191b1b,xf.makeTranslation(x,0,0));
  },true);
  const wheels=[];
  for(const side of [-1,1])for(const front of [-1,1]){
@@ -144,7 +146,7 @@ function makeBus(T,root,lite,badgeUrl){
    resources.push(tex,labelMat,front,sideGeo,rearGeo,st,sm,sg);
   }
  }
- rect.dispose();wheelShape.dispose();rimPos.dispose();rimNeg.dispose();sidewall.dispose();
+ rect.dispose();wheelShape.dispose();rimPos.dispose();rimNeg.dispose();sidewall.dispose();rimLip.dispose();hub.dispose();holes.dispose();nut.dispose();groove.dispose();
  return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
@@ -155,8 +157,11 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
  // Query only the existing circuit's rendered carriageway. If no road mesh is
  // provided (standalone preview), retain its grade-based suspension fallback.
  const pavement=vehiclePavement(T,scene,{west:-131,east:-75,north:52,south:126});
- const radial=[],segments=lite?16:28;
- for(let i=0;i<segments;i++){const a=i*Math.PI*2/segments;radial.push([R*Math.sin(a),R*Math.cos(a)]);}
+ const radial=[],segments=tyreSegments(lite);
+ // Exactly the emitted lathe profile, including the rounded tyre shoulders.
+ for(const [r,axial] of tyreProfile)if(r>=R-.12)for(let i=0;i<segments;i++){
+  const a=i*Math.PI*2/segments;radial.push([r*Math.sin(a),r*Math.cos(a),-axial]);
+ }
  let s=busCircuitLength-8.8,speed=1.8,door=0,angle=0,dwell=0,dwellSpan=NORMAL_DWELL,stopsSeen=0,total=0,enabled=true,disposed=false,lastS=-1,status='running',passenger=false,steering=0,playerBoard=null;
  function height(x,z){const h=grade(x,z),ref=Number.isFinite(h)?h:0;return pavement(x,z,ref)??ref+ROAD_SKIN;}
  const stopPose=campusBusPose(0),stopY=[-1,1].flatMap(side=>[-1,1].map(front=>height(stopPose.x+stopPose.dz*side*HALF_WHEEL_TRACK+stopPose.dx*front*AXLE,stopPose.z-stopPose.dx*side*HALF_WHEEL_TRACK+stopPose.dz*front*AXLE))).reduce((a,b)=>a+b,0)*.25;
@@ -174,13 +179,11 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   for(let i=0;i<4;i++){
    const wheel=kit.wheels[i],cx=x+dz*wheel.position.x+dx*wheel.position.z,cz=z-dx*wheel.position.x+dz*wheel.position.z;
    let contact=-Infinity;
-   for(const [rawY,rawZ] of radial){
+   for(const [rawY,rawZ,du] of radial){
     const h=rawY*cs-rawZ*sn;if(h>-R+.12)continue;
     const dv=rawY*sn+rawZ*cs;
-    for(const du of [-.12,.12]){
-     const X=cx+dz*du+dx*dv,Z=cz-dx*du+dz*dv,top=pavement(X,Z,samples[i]);
-     if(top!==null)contact=Math.max(contact,top-h);
-    }
+    const X=cx+dz*du+dx*dv,Z=cz-dx*du+dz*dv,top=pavement(X,Z,samples[i]);
+    if(top!==null)contact=Math.max(contact,top-h);
    }
    wheel.position.y=(Number.isFinite(contact)?contact:samples[i]+R)-y;wheel.rotation.x=angle;
   }

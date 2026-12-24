@@ -153,3 +153,22 @@ test('refined exterior uses genuinely curved coachwork and solid Sculta CAD rims
   assert(root.getObjectByName('Shuttle / sculpted lamps and mirrors'));assert(root.getObjectByName('Shuttle / illuminated exterior lenses'));bus.dispose();
  }
 });
+
+test('wheel arches are genuine openings in the body, not painted-on eyebrows',async()=>{
+ const {coachWheelArchRadius}=await import('../src/coach-exterior.mjs');
+ assert(coachWheelArchRadius>.415);
+ for(const lite of [false,true]){
+  const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0,lite});
+  const body=scene.getObjectByName('Shuttle / rounded coach shell'),skin=new T.Mesh(body.geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));
+  skin.updateMatrixWorld(true);
+  for(const dir of [-1,1])for(const axle of [-2.02,2.02]){
+   const hit=(y,z)=>new T.Raycaster(new T.Vector3(dir*1.6,y,z),new T.Vector3(-dir,0,0),0,.65).intersectObject(skin).length;
+   assert.equal(hit(.65,axle),0,'tyre centre line must be open');
+   assert.equal(hit(.79,axle),0,'upper tyre remains visible');
+   assert(hit(.94,axle)>0,'body above arch is closed');
+   assert(hit(.65,axle+.65)>0,'body beyond wheel is closed');
+  }
+  assert(scene.getObjectByName('Shuttle / real wheel well liners'));
+  skin.material.dispose();bus.dispose();
+ }
+});
