@@ -152,13 +152,21 @@ export function addCoachExterior(T,shell,batch,resources,lite){
      to=v=>[side*(1.157-.013*v),1.69+.80*v,3.43];
     const q=[from(v0),to(v0),to(v1),from(v1)];f(side>0?q:q.reverse(),0x18232d);
    }
-   // The ceramic corner mask closes the small triangular junction between
-   // white shoulder, the windshield lip and the nearside door/window frame.
-   const f0=panePoint(side*1.09,1.43);f0[2]+=.013;
-   const low=[[side*1.085,1.408,frontCoachSurface(side*1.085,1.408)+.015],[side*1.155,1.605,3.43],[side*1.157,1.69,3.43],f0];
+   // Continue the ceramic cowl into the side shoulder, with no open corner.
+   const f0=panePoint(side*1.09,1.43);f0[2]+=.020;
+   const stemY=1.405+.105;
+   const bot=[side*1.09,stemY,frontCoachSurface(side*1.09,stemY)+.025];
+   const low=[bot,[side*1.152,1.62,3.43],[side*1.157,1.69,3.43],f0];
    f(side>0?low:low.reverse(),0x121a21);
   }
  });cabWrap.material=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.32,metalness:.05,clearcoat:.28,envMap:skyReflection(T),envMapIntensity:.21});resources.push(cabWrap.material);cabWrap.receiveShadow=false;
+ // Full-width actual cowl closes the depth between the white nose and sloped
+ // glazing. It follows both surfaces instead of leaving the cab floor exposed.
+ const cowl=batch(shell,'Shuttle / full-width windshield lower cowl',(_b,f)=>{
+  const n=lite?20:44,bot=x=>{const y=1.402+.108*Math.pow(Math.abs(x)/1.09,4);return [x,y,frontCoachSurface(x,y)+.026];},
+   top=x=>{const p=panePoint(x,1.49);p[2]+=.019;return p;};
+  for(let i=0;i<n;i++){const a=-1.09+2.18*i/n,b=-1.09+2.18*(i+1)/n;f([bot(a),bot(b),top(b),top(a)],0x141c22);}
+ });cowl.material=cabWrap.material;cowl.renderOrder=1;cowl.receiveShadow=false;
  const reflection=batch(shell,'Shuttle / windshield sky glints',(_b,f)=>{
    for(let i=0;i<12;i++){const a=-1.02+2.04*i/12,b=-1.02+2.04*(i+1)/12,y=x=>2.31+.035*Math.cos(x*2.1),pt=(x,y)=>{const p=panePoint(x,y);p[2]+=.003;return p;};
     f([pt(a,y(a)),pt(b,y(b)),pt(b,y(b)+.11),pt(a,y(a)+.11)],[0x8db1c7,0x9fbfce,0xc2dae7,0xb5d0df]);
