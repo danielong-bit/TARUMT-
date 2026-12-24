@@ -3,6 +3,14 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const dir = new URL("../dist/", import.meta.url), out = new URL("../release/", import.meta.url); let html = await readFile(new URL("index.html", dir), "utf8");
 html=html.replace("</head>","<!-- mp4-muxer\n"+await readFile(new URL("../MP4-MUXER-LICENSE.txt",import.meta.url),"utf8")+"-->\n</head>");
+// Vite hoists both tags into <head>. In the one-file build this would put
+// megabytes of inline JS ahead of the first visible pixel, even on draft exports.
+const moduleTag=html.match(/<script type="module"[^>]+src="[^"]+"><\/script>/)[0];
+const themeTag=html.match(/<link rel="stylesheet"[^>]+href="[^"]+">/)[0];
+html=html.replace(moduleTag,'').replace(themeTag,'')
+ .replace('<section id="campus-portal"',themeTag+'\n<section id="campus-portal"')
+ .replace('</body>',moduleTag+'</body>');
+assert(html.indexOf('<dialog id="loading-view"')>0 && html.indexOf('</dialog>')<html.indexOf(themeTag));
 // Keep the unmodified shell, without live UI state or browser photos, for local draft export.
 const template=html.replace(/<script type="module"[^>]+src="[^"]+"><\/script>/,'<!--game-->')
  .replace(/<link rel="stylesheet"[^>]+href="[^"]+">/,'<!--theme-->');

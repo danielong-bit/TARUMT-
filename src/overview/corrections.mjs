@@ -1,3 +1,4 @@
+import {localLoading} from '../loading/loading.mjs';
 import {icon,control} from './ui.mjs';
 import {validReport,archive,markFor} from './reports.mjs';
 import './corrections.css';
@@ -43,6 +44,7 @@ export function createCorrections(){
  async function list(){
   const id=show('我的纠错','<div class="oa-history"><p>正在读取…</p></div>');
   const rows=dialog.querySelector('.oa-history');
+  localLoading(rows.firstChild,'正在读取…');
   const picker=document.createElement('input'),load=document.createElement('button');
   picker.type='file';picker.accept='.json,application/json';picker.hidden=true;
   load.textContent='打开纠错包';load.onclick=()=>picker.click();
@@ -50,6 +52,7 @@ export function createCorrections(){
    const file=picker.files[0];if(!file)return;
    try{
     if(file.size>7500000)throw Error();
+    localLoading(rows.firstChild,'读取纠错包…');
     const data=JSON.parse(await file.text());
     if(!validReport(data))throw Error();
     if(session===id)await compose(data,null,true);
@@ -153,10 +156,12 @@ export function createCorrections(){
   file.onchange=async()=>{
    const chosen=file.files?.[0];if(!chosen||loading)return;
    loading=true;find('attach').disabled=true;
+   const notice=status.textContent;
+   localLoading(status,'读取照片…');
    try{
     if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>12*1024*1024)throw Error();
     const image=await createImageBitmap(chosen);
-    if(session===id){item.photo=jpeg(image,1280);updatePhoto();}
+    if(session===id){status.textContent=notice;item.photo=jpeg(image,1280);updatePhoto();}
     image.close();
    }catch{if(session===id)status.textContent='请选择 12 MB 以内的 JPG、PNG 或 WebP 照片';}
    finally{loading=false;if(session===id)find('attach').disabled=false;}
@@ -167,8 +172,8 @@ export function createCorrections(){
    if(!item.note){note.setCustomValidity('请填写问题说明');note.reportValidity();return;}
    if(!validReport(item)){status.textContent='无法保存，请缩小附件后重试';return;}
    saving=true;form.inert=true;
+   localLoading(status,remote?'正在提交…':'正在保存…');
    if(remote){
-    status.textContent='正在提交…';
     try{
      const res=await fetch('/api/corrections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item),signal:AbortSignal.timeout(20000)});
      if(!res.ok||!(await res.json()).received)throw Error();
@@ -187,10 +192,13 @@ export function createCorrections(){
   }
   form.onsubmit=e=>{e.preventDefault();save(inbox);};
   local.onclick=()=>save(false);
+  const busy=document.createElement('div');
+  localLoading(busy,'读取截图…');canvas.before(busy);canvas.hidden=true;
   try{await scene.decode();}catch{
    if(id===session){form.inert=true;status.textContent='截图无法读取，请关闭后重试。';}
    return;
   }
+  finally{busy.remove();canvas.hidden=false;}
   if(id!==session)return;
   canvas.width=scene.width;canvas.height=scene.height;draw();
  }

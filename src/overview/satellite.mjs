@@ -1,3 +1,4 @@
+import {localLoading} from '../loading/loading.mjs';
 import {button} from './tools.mjs';
 import {perimeter} from './perimeter.mjs';
 import {imagery,screenMatrix,visibleTiles} from './registration.mjs';
@@ -33,12 +34,16 @@ export function satelliteLayer({el,camera}){
   if(status.textContent!==message)status.textContent=message;
   retry.hidden=!failed;
  }
+ function waiting(){
+  if(!status.querySelector('.kl-local'))localLoading(status,'正在载入 Esri 影像…');
+  retry.hidden=true;
+ }
  function updateStatus(){
   if(!enabled||local||closed||!camera.pose().flat)return;
   const loaded=[...tiles.values()].filter(i=>i.complete);
   if(!tiles.size)feedback('超出影像范围 · 点「全校」返回');
   else if(loaded.some(i=>!i.naturalWidth))feedback('影像未完整载入 · 可导入截图',true);
-  else if(loaded.length<tiles.size)feedback('正在载入 Esri 影像…');
+  else if(loaded.length<tiles.size)waiting();
   else feedback(fields.some(([key])=>fit[key]!==imagery[key])?'Esri · 手动校准':'Esri · 以 Arena 为基准，位置近似');
  }
  function clear(){
@@ -118,7 +123,7 @@ export function satelliteLayer({el,camera}){
  el('sat-esri').onclick=()=>{
   cancel();clear();discard();initial=imagery;reset();
   hint.textContent='只移动影像 · 建筑和道路不变';
-  feedback('正在载入 Esri 影像…');
+  waiting();
  };
  el('sat-local').onclick=()=>file.click();
  file.onchange=async()=>{
@@ -128,6 +133,7 @@ export function satelliteLayer({el,camera}){
    hint.textContent='请选择 16 MB 以内的 JPG、PNG 或 WebP';return;
   }
   const image=new Image();image.alt='';
+  localLoading(hint,'读取影像…');
   image.src=pending=URL.createObjectURL(source);
   try{
    await image.decode();

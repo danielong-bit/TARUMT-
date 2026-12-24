@@ -56,6 +56,12 @@ The game draws the campus in Three.js r185. The sky, sun and shadows change with
 
 On busy frames the game lowers the internal pixel count in steps. It restores detail after sustained recovery. Append `?native=1` to request fixed resolution at up to 2× pixel ratio or `?lite=1` for the lighter path. The optional 3840×2160 film setting is independent of adaptive resolution.
 
+## Loading screen
+
+The [animated campus emblem](src/loading/tar-umt.svg) uses vector lettering, hibiscus flowers and the KL skyline. Vite embeds the artwork and [screen styles](src/loading/loading.css) in the HTML. The offline pack places them ahead of the game bundle, including in exported map drafts.
+
+The first campus view opens when the first frame is ready and the emblem has bloomed. Tap to skip the remaining animation once the campus is ready. Use × or Escape to cancel a pending walk. Reduced motion shows a static emblem. Photo, satellite and report panels keep their own small loading indicators.
+
 ## Build and test
 
 Use Node 22.12 or later with the lockfile.

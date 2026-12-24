@@ -1,3 +1,4 @@
+import {localLoading} from '../loading/loading.mjs';
 import {button,lineLayer,selectOptions,saveFile,inspect} from './tools.mjs';
 import {emptyDraft,readDraft,editGroups,applyDraft,validPosition} from './draft.mjs';
 import {satelliteControls,satelliteLayer} from './satellite.mjs';
@@ -163,9 +164,10 @@ export function editorPanel(ctx,compare=false){
  file.onchange=async()=>{
   try{
    const source=file.files[0];if(!source||source.size>500000)throw Error();
+   localLoading(status,'读取方案…');
    const data=readDraft(JSON.parse(await source.text()),base,groups);
    if(!data)throw Error();
-   if(!closed){applyChange(data);refresh(true);}
+   if(!closed){applyChange(data);refresh(true);feedback();}
   }catch{if(!closed)feedback('无法导入，请选择本版本的校园方案');}
   finally{file.value='';}
  };

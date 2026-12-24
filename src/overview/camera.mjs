@@ -7,7 +7,7 @@ import {campusProfile as ground} from '../campus-height.mjs';
 import {fadeLabel} from './proof.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const half=Math.tan(17*Math.PI/180);
-export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss}){
+export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered}){
  const find=id=>root.querySelector('#oa-'+id);
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
@@ -108,6 +108,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   compass.style.transform='rotate('+a+'rad)';
   if(!lifeOnly||overlay||transition){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
+  rendered();
   clearTimeout(refresh);
   if(!reduce&&!document.hidden&&!frame&&!approaching){
    refresh=setTimeout(()=>{if(!frame&&!document.hidden){schedule();lifeOnly=true;}},software?240:21);

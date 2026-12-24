@@ -1,3 +1,4 @@
+import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
 import {evening} from '../campus-evening.mjs';
 import {openArrivalLane} from './frontage.mjs';
@@ -20,7 +21,7 @@ import {button,sources,inspect} from './tools.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,previews,lite,touch,reduce,software,corrections,student,initial}){
+export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
@@ -69,6 +70,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   const view=camera.snapshot();
   corrections.open({source:renderer.domElement,view,place:current?.label,point:camera.point});
  }
+ let phase='正在进入校园…';
  const transfer=handoff({
   prepare(action,done){
    // A tool may have been displaying the route in plan view. Its 2D
@@ -76,17 +78,24 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    const key=typeof action==='object'?action.start:action;
    const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===key);
    const heading=game?.arrivals.find(p=>p.key===key)?.yaw;
+   // Keep the live descent visible. Only cover the map if there is
+   // still actual work to do once we reach the destination.
+   const arrived=()=>{
+    done();
+    if(transfer.busy)loading.begin('world',phase,{onCancel:transfer.cancel});
+   };
    if(point){
     if(cleanup)dismiss();
-    camera.approach(point,done,heading);
-   }else done();
+    camera.approach(point,arrived,heading);
+   }else arrived();
    bootStart();
   },
   enter(action){
    if(!game.enter(action,env))return false;
    // Capture once before the shared canvas is resized. Release this still
    // only when the first walking frame has actually reached the renderer.
-   if(!reduce){
+   loading.begin('world','正在准备画面…',{delay:320});
+   if(!reduce&&!loading.visible){
     const source=renderer.domElement;
     const cover=document.createElement('canvas');
     cover.width=Math.min(1280,source.width);cover.height=Math.round(cover.width*source.height/source.width);
@@ -103,12 +112,14 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   },
   change(state){
    const waiting=state==='loading',failed=state==='unavailable';
+   if(failed||state==='idle')loading.cancel();
    const box=el('wait');
    box.hidden=!(waiting||failed);
    root.classList.toggle('oa-waiting',!box.hidden);
    for(const child of root.children)if(child!==box)child.inert=!box.hidden;
    if(!box.hidden){
-    box.firstChild.textContent=failed?'请换一个入口':'正在进入校园…';
+    box.firstChild.textContent=failed?'请换一个入口':'';
+    box.firstChild.hidden=!failed;
     el('cancel').focus({preventScroll:true});
    }else if(state==='idle'){
     camera.cancelApproach();el('stage').focus({preventScroll:true});
@@ -117,6 +128,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
  });
  const start=transfer.start;
  function reveal(){
+  loading.rendered('world');
   if(!curtain)return;
   const captured=curtain;
   curtain=null;
@@ -136,7 +148,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    control('walk','walk','进入漫游',walkable?p.arrival==='arena-roof'?'进入屋顶球场':'从这里步行':'从附近的'+nearest.title+'进入')+
    (walkable?button('nav-to','path','规划到这里的路线'):'')+
    control('mark','edit','反馈地图问题','地图纠错'));
-  if(img)el('panel').querySelector('.oa-view').src=img;
+  if(img)campusImage(el('panel').querySelector('.oa-view'),img);
   if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
   el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
  }
@@ -242,7 +254,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    }
    if(assets.entrance){model.upgrade(assets);camera.schedule();}
   });
-  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss});
+  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered:()=>loading.rendered('map')});
   function rebuild(){
    const next=createModel(T,plan,lite,assets);
    disposeModel(model);Object.assign(model,next);
@@ -284,10 +296,14 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   if(root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
   env.hour=klHour();lighting();
  },30000);
- function show(spot,all=false){
+ async function show(spot,all=false){
   if(curtain){curtain.remove();curtain=null;}
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
-  if(!camera)init();
+  loading.begin('map','正在打开校园…',{delay:camera?320:0});
+  if(!camera){
+   if(!initial)await paintLoading();
+   init();
+  }
   if(env.sync){env.hour=klHour();lighting();}
   el('locate').hidden=!spot;
   const label=spot?'继续步行':'从正门步行';
@@ -306,7 +322,8 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   },
   get active(){return !root.hidden;},
   progress(message){
-   if(transfer.busy)el('wait').firstChild.textContent=({'Loading buildings…':'正在载入建筑…','Loading streets…':'正在载入道路…','Preparing terrain…':'正在整理地形…','Loading Jalan Malinja…':'正在载入周边环境…','Preparing campus views…':'正在准备步行视角…'})[message]||message;
+   phase=({'Loading buildings…':'正在载入建筑…','Loading streets…':'正在载入道路…','Preparing terrain…':'正在整理地形…','Loading Jalan Malinja…':'正在载入周边环境…','Preparing campus views…':'正在准备步行视角…','Preparing graphics…':'正在准备画面…'})[message]||message;
+   loading.progress(transfer.busy?phase:message);
   },
   ready(api){game=api;transfer.ready();}
  };

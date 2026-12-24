@@ -1,4 +1,33 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172420"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%231566bd%27 d=%27M2 4h20v5h-7v13H9V9H2z%27/%3E%3C/svg%3E"><title>Welcome to TAR UMT · Living Campus</title><meta name="description" content="Explore the complete TAR UMT Kuala Lumpur campus in 2026 and 2126, with ambient campus life and real-time weather."></head><body>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172420"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%231566bd%27 d=%27M2 4h20v5h-7v13H9V9H2z%27/%3E%3C/svg%3E"><title>Welcome to TAR UMT · Living Campus</title><meta name="description" content="Explore the complete TAR UMT Kuala Lumpur campus in 2026 and 2126, with ambient campus life and real-time weather."><!--campus-loading-css--></head><body>
+<dialog id="loading-view" aria-label="TAR UMT" closedby="none">
+ <div class="kl-lockup">
+  <!--campus-logo-->
+  <strong>KUALA LUMPUR</strong>
+  <div class="kl-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="loading-status" role="status" aria-live="polite">Opening campus…</div>
+ </div>
+ <button hidden id="loading-cancel" type="button" aria-label="取消进入" title="取消进入">×</button>
+ <button hidden id="loading-retry" type="button">Reload</button>
+</dialog>
+<script>
+ // Show immediately, even while the rest of the single-file game is streaming.
+ (function(view){
+  const retry=document.getElementById('loading-retry');
+  retry.onclick=()=>location.reload();
+  view.oncancel=event=>event.preventDefault();
+  view.showModal();
+  function failed(event){
+   if(!view.open||view.hasAttribute('data-error'))return;
+   if(event.type==='error'&&event.target!==window&&event.target.tagName!=='SCRIPT')return;
+   view.setAttribute('data-error','');
+   document.getElementById('loading-cancel').hidden=true;
+   document.getElementById('loading-status').textContent='Campus could not load. Check your connection and try again.';
+   retry.hidden=false;
+  }
+  window.addEventListener('error',failed,true);
+  window.addEventListener('unhandledrejection',failed);
+ })(document.getElementById('loading-view'));
+</script>
 <section id="campus-portal" lang="zh-Hans" aria-label="TAR UMT 校园总览"></section>
 <nav id="oa-walk-tools" lang="zh-Hans" aria-label="漫游工具" hidden></nav>
 <div id="world" class="preparing"></div><button hidden id="malinja-hint" type="button" title="N · 显示或隐藏步行指引"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="campus-story-hud" hidden role="status"><b id="campus-story-title"></b><span id="campus-story-objective"></span></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · 落点</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
@@ -25,7 +54,7 @@
   <header class="cover-mark">
     <h1 class="welcome-title"><span class="welcome-top">WELCOME TO</span> <span class="welcome-name"><span class="welcome-tar">TAR</span> <span class="welcome-umt">UMT</span></span></h1>
   </header>
-  <p id="entry-help" role="status">Loading campus…</p>
+  <p id="entry-help" role="status" hidden></p>
   <div class="spatial-dock-wrap entry-routes" aria-busy="true">
     <div id="places-popover" class="glass-popover" role="region" aria-label="Places" hidden>
       <div class="popover-grid">
@@ -75,7 +104,6 @@
 </section>
 <button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Shift</button><button id="low" aria-pressed="false">Crouch</button></div></section>
 <button id="campus-guide" type="button" aria-label="Open campus map" hidden>Map <span aria-hidden="true">▦</span></button>
-<div id="loading-view" role="status">Opening campus…</div>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
   <header><div><p class="guide-kicker">TAR UMT · SETAPAK</p><h2 id="guide-title">Campus guide</h2></div><form method="dialog"><button>Resume</button></form></header>
   <div class="guide-regions"><button data-guide-region="west" type="button" hidden>West Campus</button><button data-guide-region="east" type="button" hidden>East Campus</button></div>

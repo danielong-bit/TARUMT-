@@ -124,6 +124,7 @@ import {periodAt} from './overview/weather.mjs';
 import {takePhoto} from './overview/album.mjs';
 import {roofStart} from './overview/handoff.mjs';
 import {portalUI} from './overview/portal.mjs';
+import {campusLoading,paintLoading} from './loading/loading.mjs';
 import {control as overviewControl,icon as overviewIcon} from './overview/ui.mjs';
 import {createCorrections} from './overview/corrections.mjs';
 
@@ -132,6 +133,8 @@ const touch=matchMedia('(pointer:coarse)').matches, reduce=matchMedia('(prefers-
 const lite=touch||query.has('lite')||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
 const qa=__QA__ && query.has('qa');
 const fastCapture=qa&&query.has('fast');
+const loading=campusLoading({reduce,qa});
+if(!qa)await paintLoading();
 const entryEl=$('entry'),worldEl=$('world');
 const routeMenu=document.querySelector('.entry-routes'),gateDirection=$('gate-direction');
 const mapPreviewUrls=Object.fromEntries([...__CAMPUS_PREVIEWS__,...(import.meta.env.VITE_CAMPUS_MAP_PREVIEWS??'').split(';')].filter(s=>s.includes('|')).map(s=>{const i=s.indexOf('|');return [s.slice(0,i),s.slice(i+1)];}));
@@ -185,7 +188,8 @@ const isSoftwareGl=(()=>{
 })();
 let renderer;
 try { renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa}); }
-catch { $('campus-portal').hidden=true;msg('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
+catch { $('campus-portal').hidden=true;loading.fail('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
+loading.monitor(renderer.domElement);
 renderer.debug.checkShaderErrors=!!qa;
 const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
 function fitBuffer(){
@@ -210,7 +214,8 @@ function student(schedule){
  if(!studentAsset)loadStudent().then(schedule).catch(()=>{});
  return studentReady;
 }
-const portal=portalUI({T,renderer,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
+if(!initialOverview)loading.begin('world','Opening campus…');
+const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.
 let takeGround;
@@ -254,7 +259,7 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 sky.renderOrder=10; scene.add(sky);
 function yieldStartup(message){
  if(qa)return Promise.resolve();
- if(message){showEntryNotice(message);portal.progress(message);}
+ if(message)portal.progress(message);
  return globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0));
 }
 camera.position.set(gateEntranceSpawn[0],1.68,gateEntranceSpawn[1]);
@@ -612,7 +617,7 @@ const initial={x:gateEntranceSpawn[0],z:gateEntranceSpawn[1],yaw:gateEntranceYaw
 
 const p={x:initial.x,y:0,z:initial.z,supportId:'ground',bodyHeight:1.76},eye=1.68,keys=new Set(),joystick={x:0,y:0};
 if(!mover.place(p,{x:p.x,z:p.z,id:'ground'})){
- msg('The entry route could not load. Reopen this HTML file to try again.');
+ loading.fail('The entry route could not load. Reopen this HTML file to try again.');
  throw Error('Initial walk is not available');
 }
 const entranceArms=[BOOM_PIVOT,LEFT_PIVOT].map((name,i)=>({
@@ -1435,7 +1440,7 @@ if(qa)window.__campus={
 
 // Only allow entry once geometry, collision, controls and map are available.
 lockEntry(false);syncCoverUi();
-showEntryNotice(qa?'':'Preparing graphics…');
+portal.progress('Preparing graphics…');
 if(query.get('autostart')==='1')resumeWalking();
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.
@@ -1528,9 +1533,9 @@ if(!qa&&!portal.active){
    await cycle(last,true);
    if(!disposed&&!graphics.lost()&&!reel&&(p.x!==x||p.z!==z))await cycle(last,true);
   }catch(error){console.warn('Shader warm-up skipped',error);}
-  if($('entry-help').textContent==='Preparing graphics…')showEntryNotice('');
   warmCampusIdle(T,renderer,scene,camera,!!film,{software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],isStopped:()=>disposed||graphics.lost(),isBusy:()=>portal.active||!paused&&(keys.size>0||drag!==null||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')}).catch(()=>{});
   last=performance.now();
  }
 }
 if(!disposed&&(!qa||!query.has('stills')))renderer.setAnimationLoop(renderTick);
+else if(qa&&!portal.active)loading.rendered('world');

@@ -13,7 +13,6 @@
 #campus-portal:empty{background:#cfdbc0 url('../assets/overview.webp') center/cover no-repeat}
 body.oa-open>:not(#world,#campus-portal,dialog,script){display:none!important}
 body.oa-open #world>canvas{opacity:1}
-body.oa-open #world.preparing::after{display:none}
 :where(#campus-portal,.oa-dialog,#oa-walk-tools) button{
  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;border:none;
  margin:0;padding:0;background:none;color:inherit;line-height:1.3;letter-spacing:0;
@@ -113,8 +112,6 @@ body.oa-open #world.preparing::after{display:none}
 .oa-counts div{padding:10px;background:var(--paper-soft);border-radius:9px;text-align:center}
 .oa-counts b{display:block;font:700 24px/1.4 system-ui;color:var(--blue)}
 #oa-wait{display:flex;gap:16px;align-items:center;left:50%;top:76%;transform:translate(-50%,-50%);padding:16px 18px;z-index:9;width:max-content;max-width:90vw}
-#oa-wait::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:oa-spin 1s linear infinite}
-@keyframes oa-spin{to{transform:rotate(360deg)}}
 #oa-walk-tools{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:9;display:flex;gap:2px;align-items:center;padding:5px;background:#112835cc;backdrop-filter:blur(12px);color:white;border:1px solid #ffffff36;border-radius:14px;box-shadow:0 4px 14px #172f4b35}
 #oa-walk-tools button{padding:10px 14px;border-radius:10px;white-space:nowrap;font:500 14px system-ui}
 #oa-walk-tools button:hover{background:#ffffff26}
@@ -131,7 +128,8 @@ body:has(#oa-walk-tools:not([hidden])) #campus-guide,body.in-film #oa-walk-tools
 #oa-pins .oa-pin:hover{color:var(--ink);outline:1px solid var(--blue)}
 .oa-pin::before{background:linear-gradient(var(--paper),#fff8)}
 #campus-portal.oa-waiting>:not(#oa-wait){visibility:hidden}
-#oa-cancel{height:32px;width:32px}
+#oa-wait:has(span[hidden]){left:auto;top:var(--pad);right:var(--pad);transform:none;border-radius:50%;padding:0}
+#oa-cancel{height:42px;width:42px}
 .oa-curtain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:140}
 @media(max-width:840px){
  #campus-portal{--pad:14px;--bar:74px}
@@ -184,15 +182,8 @@ body:has(#entry[hidden]) #oa-paused{display:none}
 @media(max-width:368px){#oa-walk-tools #oa-shoot-walk{display:none}}
 
 .oa-curtain canvas{width:100%;height:100%}
-.oa-curtain:not(.oa-arrived)::after{
- content:'';position:absolute;bottom:12%;left:calc(50% - 12px);width:21px;height:21px;border-radius:50%;
- border:3px solid #ffffff54;border-top-color:#ffe2a8;filter:drop-shadow(0 1px 5px #060f1a);
- opacity:0;animation:oa-appear .16s .55s forwards,oa-spin .9s linear infinite
-}
-@keyframes oa-appear{to{opacity:1}}
 @keyframes oa-hints{0%,86%{opacity:1}100%{opacity:0}}
 body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation:oa-hints 7s linear both}
 @media(prefers-reduced-motion:reduce){
  body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation-timing-function:steps(1,end)}
- #oa-wait::before{animation:none}
 }

@@ -1,4 +1,5 @@
 // Native controls and SVG interaction, no external map services or runtime assets required.
+import {campusImage} from './loading/loading.mjs';
 import {cardPreviews,clampView,layoutLabels,zoomAt} from './guide-atlas.mjs';
 export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disclaimer,credits,playerNote,notice,dom,create,frames,groups,arrive,previews={},previewBase='',referenceUrl='',onBrowse,onOpen}){
  const button=(name,title,cls='')=>{const b=dom('button',cls,name);b.type='button';b.setAttribute('aria-label',title);b.setAttribute('title',title);return b;};
@@ -20,7 +21,7 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  const refTitle=dom('div','atlas-reference-title');refTitle.append(dom('span','atlas-card-kicker','TAR UMT · OFFICIAL REFERENCE'),dom('h3',null,'Original campus map'));
  const refFit=button('Fit','Fit official map'),refPlus=button('+','Zoom official map in'),refMinus=button('−','Zoom official map out'),refClose=button('Close','Close official map'),refButtons=dom('div','atlas-reference-buttons');
  refButtons.append(refMinus,refPlus,refFit,refClose);refHead.append(refTitle,refButtons);refScroll.append(refImage);reference.append(refHead,refScroll,dom('p','atlas-reference-note','Official schematic supplied by the player · July 2026. Use the game atlas to teleport.'));
- if(referenceUrl){refButton.setAttribute('aria-expanded','false');refImage.src=referenceUrl;body.append(reference);}
+ if(referenceUrl){refButton.setAttribute('aria-expanded','false');campusImage(refImage,referenceUrl);body.append(reference);}
  function setRefZoom(k){refZoom=Math.min(3,Math.max(1,k));refImage.style.width=(refZoom*100)+'%';refImage.classList.toggle('fit',refZoom===1);refPlus.disabled=refZoom>=3;refMinus.disabled=refZoom<=1;}
  function showReference(show){reference.hidden=!show;refButton.setAttribute('aria-expanded',String(show));if(show){hideCard();toggle(index,drawer,false);toggle(help,about,false);setRefZoom(1);refScroll.scrollTop=refScroll.scrollLeft=0;refClose.focus();}else refButton.focus();}
  refButton.addEventListener('click',()=>showReference(reference.hidden));refClose.addEventListener('click',()=>showReference(false));refFit.addEventListener('click',()=>setRefZoom(1));refPlus.addEventListener('click',()=>setRefZoom(refZoom*1.4));refMinus.addEventListener('click',()=>setRefZoom(refZoom/1.4));
@@ -80,7 +81,7 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  function drawThumb(g,node){
   const token=++thumbId;thumb.replaceChildren();const urls=cardPreviews(g.stop,node,previews,previewBase);
   function load(i){if(thumbId!==token)return;thumb.replaceChildren();if(!urls[i])return localThumb(g);
-   const img=dom('img');img.alt=(urls[i].exact?'In-game arrival view · '+node.label:'Area view · '+g.stop.label);img.decoding='async';img.addEventListener('error',()=>load(i+1),{once:true});img.src=urls[i].url;
+   const img=dom('img');img.alt=(urls[i].exact?'In-game arrival view · '+node.label:'Area view · '+g.stop.label);img.decoding='async';img.addEventListener('error',()=>load(i+1),{once:true});campusImage(img,urls[i].url);
    thumb.append(img,dom('span','atlas-preview-tag',urls[i].exact?'IN-GAME VIEW':'AREA VIEW'));}
   load(0);
  }

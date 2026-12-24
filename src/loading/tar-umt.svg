@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 392" role="img" aria-labelledby="kl-title">
+ <title id="kl-title">TAR UMT · Kuala Lumpur</title>
+ <style>
+  .kl-trace {stroke-dasharray:1 1.08;animation:kl-draw .91s cubic-bezier(.4,.38,.25,1) both}
+  .kl-orbit {animation-delay:.46s;animation-duration:1.02s}
+  .kl-sprout,.kl-glyph,.kl-bloom,.kl-sky,.kl-shine,.kl-twinkle {transform-box:fill-box;transform-origin:center}
+  .kl-sprout {animation:kl-unfold .56s cubic-bezier(.2,.82,.31,1.25) var(--at) both}
+  .kl-sky {transform-origin:50% 100%;animation:kl-rise .68s cubic-bezier(.19,.79,.32,1.16) var(--at) both}
+  .kl-glyph {transform-origin:50% 80%;animation:kl-pop .51s var(--at) both}
+  .kl-bloom {animation:kl-bloom .61s var(--at) both}
+  .kl-shine {animation:kl-shine .45s var(--at) both}
+  .kl-twinkle {animation:kl-twinkle 3.6s ease-in-out var(--phase,2s) infinite}
+  @keyframes kl-draw {from{stroke-dashoffset:1.04}to{stroke-dashoffset:0}}
+  @keyframes kl-unfold {from{transform:rotate(-38deg) scale(.01);opacity:0}20%{opacity:1}to{transform:none}}
+  @keyframes kl-rise {from{transform:scale(.6,.03);opacity:0}25%{opacity:1}to{transform:none}}
+  @keyframes kl-pop {
+    0%{transform:translateY(12px) rotate(9deg) scale(.03);opacity:0}
+    20%{opacity:1}
+    56%{transform:translateY(-5px) rotate(-3deg) scale(1.04,1.08)}
+    78%{transform:translateY(1px) rotate(1.5deg) scale(1.03,.94)}
+    100%{transform:none}
+  }
+  @keyframes kl-bloom {0%{transform:rotate(-56deg) scale(.01);opacity:0}25%{opacity:1}66%{transform:rotate(7deg) scale(1.14)}100%{transform:none}}
+  @keyframes kl-shine {0%{opacity:0;transform:rotate(-60deg) scale(.1)}68%{opacity:1;transform:rotate(12deg) scale(1.2)}100%{transform:none}}
+  @keyframes kl-twinkle {0%,48%,100%{transform:none}62%{transform:scale(.45) rotate(-9deg)}76%{transform:scale(1.14) rotate(6deg)}}
+  @media(prefers-reduced-motion:reduce){
+   .kl-trace,.kl-sprout,.kl-glyph,.kl-bloom,.kl-sky,.kl-shine,.kl-twinkle {animation:none}
+  }
+ </style>
+ <defs>
+  <!-- The letterforms are paths so a cold, offline page needs no fonts. -->
+  <path id="kl-T" d="M-42 -39 Q-4 -41 42 -38 L40 -14 15 -15 16 40 -15 40 -14 -15 -42 -14Z"/>
+  <path id="kl-A" fill-rule="evenodd" d="M-46 40 -20 -39 18 -39 46 40 15 40 11 28 -13 28 -16 40Z M-11 10 9 10 -1 -18Z"/>
+  <path id="kl-R" fill-rule="evenodd" d="M-40 -39 Q-8 -41 12 -39 C45 -37 48 -3 27 9 L45 38 12 41 -4 15 -10 15 -10 40 -40 40Z M-12 -21 -12 -1 -1 -1 Q12 -1 12 -11 Q12 -21 -1 -21Z"/>
+  <path id="kl-U" d="M-45 -41 -13 -41 -13 6 C-13 23 13 23 13 6 L13 -41 44 -41 44 7 Q44 44 0 44 Q-44 44 -44 8Z"/>
+  <path id="kl-M" d="M-55 41 -50 -40 -17 -41 0 -10 17 -41 50 -40 55 41 24 41 22 3 5 31 -5 31 -22 3 -24 41Z"/>
+  <g id="kl-leaf">
+   <path fill="currentColor" d="M0 0Q-27 -22 2 -51Q26 -21 0 0Z"/>
+   <path fill="#fff" opacity=".28" stroke="none" d="M-2 -7Q-18 -24 1 -46Q-3 -27 -2 -7"/>
+   <path fill="none" stroke-width="2.3" d="M0 0Q-2 -12 1 -35 M0 -18 -6 -25 M0 -13 6 -20"/>
+  </g>
+  <g id="kl-fern" fill="currentColor">
+   <path d="M0 1Q-24 -5 -18 -21Q-5 -19 0 1 M-1 -14Q-20 -25 -12 -37Q-2 -33 -1 -14 M0 -26Q-10 -48 6 -56Q15 -43 0 -26 M0 -13Q3 -37 18 -34Q21 -17 0 -13 M0 0Q7 -18 21 -12Q17 2 0 0"/>
+   <path stroke-width="2.7" fill="none" d="M2 9Q-3 -12 2 -34"/>
+  </g>
+  <g id="kl-frond">
+   <path fill="currentColor" d="M0 0C-13 2 -20 -7 -21 -18L-11 -13Q-24 -21 -18 -33L-9 -27Q-20 -38 -5 -51Q-2 -57 1 -60Q20 -44 12 -34L19 -38Q25 -26 12 -19L22 -21C23 -9 14 1 0 0Z"/>
+   <path stroke="none" fill="#fff" opacity=".23" d="M0 -4Q-15 -9 -16 -13L-6 -11L-16 -26L-6 -22L-12 -38L0 -55Z"/>
+   <path fill="none" stroke-width="2.6" d="M0 5Q-3 -24 2 -45 M-1 -8 10 -17 M0 -19 7 -29 M-1 -15 -8 -21 M0 -29 -6 -36"/>
+  </g>
+  <g id="kl-gold">
+   <path fill="#ffc630" d="M0 -7C-9 -25 -23 -7 -9 -1C-26 4 -14 21 -4 10C-4 28 14 21 8 8C26 12 24 -8 9 -5C20 -20 1 -23 0 -7Z"/>
+   <circle r="4.6" fill="#ff7843" stroke-width="2"/>
+  </g>
+  <g id="kl-hibiscus">
+   <path fill="#ff4946" d="M-3 -20 C-9 -34 3 -44 11 -38C22 -41 30 -30 24 -20C37 -24 44 -14 40 -6C44 5 35 11 26 11C37 19 30 32 21 32C13 41 4 37 -2 28C-6 41 -19 41 -23 34C-37 33 -39 18 -30 10C-41 11 -49 -1 -42 -10C-43 -21 -30 -29 -20 -22 Q-10 -39 -3 -20Z"/>
+   <path stroke="none" fill="#e92043" d="M0 0 -17 -22Q-6 -18 -3 -6L8 -27 8 -8 24 -20 12 -2 34 -1 12 6 26 11Q15 11 8 8L15 26 2 14 -2 28 -6 12 -19 27 -11 8 -30 10 -16 2 -34 -8 -13 -5 -22 -16Z"/>
+   <path stroke="#ab2141" stroke-width="2.7" fill="none" d="M-3 -20L0 -8 M24 -20 11 -9 M26 11 12 7 M-2 28 -3 13 M-30 10 -12 4"/>
+   <path stroke="#ff9b79" stroke-width="4" fill="none" d="M0 -29Q2 -35 10 -32M-35 -11Q-34 -18 -26 -18M30 -13Q35 -13 34 -9"/>
+   <circle fill="#9e1434" cx="0" cy="1" r="9" stroke="none"/>
+   <path d="M1 1Q-7 -5 -15 -22" fill="none" stroke="#ffd132" stroke-width="4.8"/>
+   <g fill="#ffdb34" stroke-width="2.6">
+    <circle cx="-22" cy="-19" r="4.4"/><circle cx="-12" cy="-25" r="4.6"/><circle cx="-23" cy="-30" r="5"/>
+   </g>
+  </g>
+  <path id="kl-star" fill="currentColor" d="M0 -20Q2 -4 15 0Q2 3 0 20Q-3 3 -15 0Q-2 -4 0 -20Z"/>
+  <g id="kl-spire" fill="#f7faff">
+   <path fill="none" d="M0 -81V-62"/>
+   <path d="M-13 2V-31H-10V-43H-7V-56H-4V-66H4V-56H7V-43H10V-31H13V2Z"/>
+   <path fill="#90d5f4" stroke="none" d="M0 1V-63H2V-53H5V-40H8V-29H11V1Z"/>
+   <path fill="none" stroke-width="2.8" d="M-14 -31H14M-14 -24H14M-14 -17H14M-14 -10H14M-9 -50H9 M-11 -43H11M-11 -37H11"/>
+  </g>
+  <path id="kl-top" pathLength="1" d="M345 167C329 42 110 9 54 162"/>
+  <path id="kl-bottom" pathLength="1" d="M55 236C74 364 299 384 349 227"/>
+  <path id="kl-tail" pathLength="1" d="M133 248C63 291 9 349 36 341Q69 334 158 293M274 143C333 108 375 48 352 54Q328 60 250 91"/>
+ </defs>
+ <g stroke="#102d42" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <!-- The stems draw from opposite sides. -->
+  <g stroke-width="11">
+   <use class="kl-trace" href="#kl-top"/><use class="kl-trace" href="#kl-bottom"/>
+   <g stroke="#6bb95b" stroke-width="4.5"><use class="kl-trace" href="#kl-top"/><use class="kl-trace" href="#kl-bottom"/></g>
+  </g>
+  <use class="kl-trace kl-orbit" href="#kl-tail" stroke-width="10"/>
+  <use class="kl-trace kl-orbit" href="#kl-tail" stroke="#ffbb31" stroke-width="4.3"/>
+  <!-- Morning skyline above Setapak -->
+  <g class="kl-sky" style="--at:.58s">
+   <path fill="#ffca36" d="M154 111C139 22 264 16 260 105Z"/>
+   <path stroke="#ffed99" stroke-width="5" d="M163 77Q167 66 180 60"/>
+   <g fill="#fffdf3" stroke-width="3.4">
+    <path d="M126 108Q128 94 144 95Q151 78 167 85Q182 85 182 106Z"/>
+    <path d="M236 102Q234 83 253 84Q262 73 273 85Q289 83 292 99Z"/>
+   </g>
+  </g>
+  <g class="kl-sky" style="--at:.76s">
+   <g transform="translate(202 106)" stroke-width="3.5">
+    <path fill="#9ad1e9" d="M-14 -24H14V-18H-14Z"/>
+    <path d="M-11 -8L0 -18 11 -8"/>
+    <use href="#kl-spire" x="-23"/><use href="#kl-spire" x="23"/>
+   </g>
+  </g>
+  <!-- Tropical leaves and buds -->
+  <g color="#62c65e">
+   <g class="kl-sprout" style="--at:.19s"><use href="#kl-leaf" transform="translate(336 142) rotate(43) scale(.93)"/></g>
+   <g class="kl-sprout" style="--at:.24s"><use href="#kl-fern" transform="translate(70 270) rotate(-134) scale(.86)"/></g>
+   <g class="kl-sprout" style="--at:.34s"><use href="#kl-frond" color="#1fa67e" transform="translate(298 100) rotate(-14) scale(.9)"/></g>
+   <g class="kl-sprout" style="--at:.38s"><use href="#kl-leaf" color="#008f7e" transform="translate(113 309) rotate(210) scale(1.1)"/></g>
+   <g class="kl-sprout" style="--at:.45s"><use href="#kl-fern" transform="translate(252 90) rotate(20) scale(.76)"/></g>
+   <g class="kl-sprout" style="--at:.48s"><use href="#kl-fern" transform="translate(179 329) rotate(-142) scale(.9)"/></g>
+   <g class="kl-sprout" style="--at:.60s"><use href="#kl-fern" transform="translate(145 83) rotate(-12) scale(.94)"/></g>
+   <g class="kl-sprout" style="--at:.63s"><use href="#kl-leaf" transform="translate(218 335) rotate(151) scale(.9)"/></g>
+   <g class="kl-sprout" style="--at:.7s"><use href="#kl-leaf" color="#13a895" transform="translate(79 108) rotate(-54) scale(.98)"/></g>
+   <g class="kl-sprout" style="--at:.7s"><use href="#kl-frond" color="#0fa785" transform="translate(306 304) rotate(131) scale(.91)"/></g>
+   <g class="kl-sprout" style="--at:.79s"><use href="#kl-fern" transform="translate(64 145) rotate(-60) scale(.87)"/></g>
+   <g class="kl-sprout" style="--at:.79s"><use href="#kl-fern" transform="translate(337 274) rotate(71) scale(.84)"/></g>
+   <g class="kl-sprout" style="--at:.88s"><use href="#kl-frond" color="#23b578" transform="translate(152 114) rotate(-63) scale(.82)"/></g>
+   <g class="kl-sprout" style="--at:.91s"><use href="#kl-leaf" transform="translate(310 96) rotate(48) scale(.78)"/></g>
+   <g class="kl-sprout" style="--at:.94s"><use href="#kl-leaf" transform="translate(106 277) rotate(-134) scale(.92)"/></g>
+   <g class="kl-sprout" style="--at:.97s"><use href="#kl-frond" color="#1eae7e" transform="translate(165 293) rotate(-166) scale(1.02)"/></g>
+   <g class="kl-sprout" style="--at:1s"><use href="#kl-fern" transform="translate(212 336) rotate(-19) scale(.83)"/></g>
+   <g class="kl-sprout" style="--at:1.03s"><use href="#kl-leaf" color="#0faa81" transform="translate(257 301) rotate(-146) scale(.82)"/></g>
+  </g>
+  <!-- A small irregular baseline keeps the hand-cut letters lively. -->
+  <g transform="rotate(-4 200 200)" stroke-width="6.8" fill="#ff4546">
+   <g class="kl-glyph" style="--at:.9s">
+    <g transform="translate(110 153) rotate(-2) scale(.97 1)">
+     <use href="#kl-T" fill="#102d42" y="6"/><use href="#kl-T"/>
+     <path stroke="#ff9681" stroke-width="4" d="M-32 -30L-8 -31"/>
+    </g>
+   </g>
+   <g class="kl-glyph" style="--at:.98s">
+    <g transform="translate(196 148) rotate(1) scale(.94 1.04)">
+     <use href="#kl-A" fill="#102d42" y="6"/><use href="#kl-A"/><path fill="#fff" stroke="none" d="M-6.5 6H4.5L-1 -9Z"/>
+     <path stroke="#ff9681" stroke-width="4" d="M-18 -17L-13 -31H-4"/>
+    </g>
+   </g>
+   <g class="kl-glyph" style="--at:1.06s">
+    <g transform="translate(290 151) rotate(2) scale(.98 1)">
+     <use href="#kl-R" fill="#102d42" y="6"/><use href="#kl-R"/><path fill="#fff" stroke="none" d="M-8 -17V-5H0Q8 -5 8 -11Q8 -17 0 -17Z"/>
+     <path stroke="#ff9681" stroke-width="4" d="M-30 -30H-13"/>
+    </g>
+   </g>
+   <g fill="#149fec">
+    <g class="kl-glyph" style="--at:1.15s">
+     <g transform="translate(95 249) rotate(-3) scale(.96 .97)">
+      <use href="#kl-U" fill="#102d42" y="6"/><use href="#kl-U"/>
+      <path stroke="#77dbfa" stroke-width="4" d="M-35 -30V-10"/>
+     </g>
+    </g>
+    <g class="kl-glyph" style="--at:1.23s">
+     <g transform="translate(200 247) rotate(1) scale(.95 1.02)">
+      <use href="#kl-M" fill="#102d42" y="6"/><use href="#kl-M"/>
+      <path stroke="#77dbfa" stroke-width="4" d="M-41 -20L-40 -31H-27"/>
+     </g>
+    </g>
+    <g class="kl-glyph" style="--at:1.31s">
+     <g transform="translate(308 249) rotate(3) scale(1.03 1.05)">
+      <use href="#kl-T" fill="#102d42" y="6"/><use href="#kl-T"/>
+      <path stroke="#77dbfa" stroke-width="4" d="M-32 -30L-12 -31"/>
+     </g>
+    </g>
+   </g>
+  </g>
+  <g class="kl-bloom" style="--at:1.52s"><use href="#kl-gold" transform="translate(291 87) rotate(27) scale(.87)"/></g>
+  <g class="kl-bloom" style="--at:1.57s"><use href="#kl-gold" transform="translate(113 320) rotate(-15) scale(1.04)"/></g>
+  <g class="kl-bloom" style="--at:1.63s"><use href="#kl-hibiscus" transform="translate(101 84) rotate(13) scale(.92)"/></g>
+  <g class="kl-bloom" style="--at:1.72s"><use href="#kl-hibiscus" transform="translate(282 322) rotate(94)"/></g>
+  <g class="kl-bloom" style="--at:1.82s"><use href="#kl-gold" transform="translate(182 342) rotate(10) scale(.73)"/></g>
+  <g color="#ffcb2d" stroke-width="3.3">
+   <g class="kl-shine" style="--at:1.22s"><g class="kl-twinkle"><use href="#kl-star" transform="translate(353 53) rotate(12) scale(1.14)"/></g></g>
+   <g class="kl-shine" style="--at:1.38s"><g class="kl-twinkle" style="--phase:3.7s"><use href="#kl-star" transform="translate(31 339) rotate(-9) scale(.87)"/></g></g>
+   <g class="kl-shine" style="--at:1.79s"><g class="kl-twinkle" style="--phase:2.7s"><use href="#kl-star" transform="translate(30 213) rotate(9) scale(.84)"/></g></g>
+   <g class="kl-shine" style="--at:1.95s"><g class="kl-twinkle" style="--phase:3.25s"><use href="#kl-star" transform="translate(371 176) rotate(6) scale(1.04)"/></g></g>
+   <g class="kl-shine" style="--at:2.04s"><g class="kl-twinkle" style="--phase:4.52s"><use href="#kl-star" transform="translate(140 30) scale(.62)"/></g></g>
+   <g class="kl-shine" style="--at:1.68s" fill="#fa5547">
+    <circle cx="23" cy="176" r="4"/><circle cx="378" cy="226" r="5"/><circle cx="246" cy="366" r="4"/>
+   </g>
+  </g>
+ </g>
+</svg>

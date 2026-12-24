@@ -1,4 +1,5 @@
 import {button,disclosure} from './tools.mjs';
+import {campusImage,localLoading} from '../loading/loading.mjs';
 import {archive} from './reports.mjs';
 const names={'arena-sign':'Arena 入口','pool-parking':'泳池停车区','round-tables':'Yum Yum 餐厅','track-bend':'屋顶跑道'};
 export async function takePhoto(source){
@@ -22,13 +23,17 @@ export function albumPanel(ctx){
  }));
  camera.overlay({hidePins:true,tap(){}});
  async function refresh(){
+  const busy=document.createElement('div');
+  busy.setAttribute('role','status');
+  localLoading(busy,'读取照片…');gallery.before(busy);
   const local=await archive('getAll',undefined,'photos').catch(()=>[]);
+  busy.remove();
   const items=[...local.reverse().map(p=>({...p,title:'我的照片',local:true})),...stock];
   gallery.replaceChildren();
   function open(i){
    const p=items[i],d=disclosure(ctx,p.title,'<img alt="校园游戏画面" class="oa-fullshot"><footer>'+
     button('previous','','上一张')+button('next','','下一张')+button('pic','download','下载')+(p.local?button('erase','','删除'):'')+'</footer>');
-   d.querySelector('img').src=p.url;
+   campusImage(d.querySelector('img'),p.url);
    const go=n=>{d.close();open((i+n+items.length)%items.length);};
    d.querySelector('#oa-previous').onclick=()=>go(-1);
    d.querySelector('#oa-next').onclick=()=>go(1);
@@ -41,7 +46,7 @@ export function albumPanel(ctx){
   items.forEach((p,i)=>{
    const b=document.createElement('button');
    b.innerHTML='<img alt=""><span></span>';
-   b.firstChild.src=p.url;b.lastChild.textContent=p.title;
+   campusImage(b.firstChild,p.url);b.lastChild.textContent=p.title;
    b.onclick=()=>open(i);gallery.append(b);
   });
  }
