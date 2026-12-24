@@ -32,7 +32,7 @@ export function addCoachExterior(T,shell,batch,resources,lite){
  ];
  const body=batch(shell,'Shuttle / rounded coach shell',(_b,_f,a)=>{for(const [g,c] of geometry)a(g,c,m.identity());},true);
  body.material=bodyMat;body.castShadow=true;for(const [g] of geometry)g.dispose();
- function panePoint(x,y){return [x,y,3.785-(y-1.60)*.285-.205*Math.pow(Math.abs(x)/1.08,3)];}
+ function panePoint(x,y){return [x,y,3.823-(y-1.60)*.274-.115*Math.pow(Math.max(0,Math.abs(x)-.78)/.30,2)];}
  const glass=batch(shell,'Shuttle / curved panorama glazing',(_b,f)=>{
   const nx=lite?10:18,ny=lite?3:6;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -44,7 +44,7 @@ export function addCoachExterior(T,shell,batch,resources,lite){
   for(let i=0;i<nx;i++){const x0=-1.04+2.08*i/nx,x1=-1.04+2.08*(i+1)/nx,y=x=>2.22+.055*Math.cos(x*2.2);
    const pp=(x,y)=>{const p=panePoint(x,y);p[2]+=.003;return p;};f([pp(x0,y(x0)),pp(x1,y(x1)),pp(x1,y(x1)+.038),pp(x0,y(x0)+.038)],0x6c91a8);
   }
- });glass.material=glassMat;
+ });glass.material=glassMat;glass.receiveShadow=false;
  // Contoured front fascia, rounded mirror shells, cargo-panel seams and rear lamp housings.
  const trim=batch(shell,'Shuttle / sculpted lamps and mirrors',(b,f,a)=>{
   const rounded=(x,y,z,w,h,d,c,rx=0,ry=0,rz=0)=>shape(a,smoothBox,c,x,y,z,w,h,d,rx,ry,rz);
@@ -57,7 +57,7 @@ export function addCoachExterior(T,shell,batch,resources,lite){
    rounded(side*.53,2.491,3.495,1.02,.052,.045,ink,-.28,side*-.09);
    rounded(side*.63,1.653,3.779,.72,.029,.023,0x202932,-.25,side*-.08,side*.13);
    // Sleek light surround wrapping around the front corner.
-   const X=x=>side*x,poly=(pts,c)=>{let p=pts.map(([x,y,z])=>[X(x),y,z]);if(side<0)p.reverse();f(p,c);};
+   const X=x=>side*x,poly=(pts,c)=>{let p=pts.map(([x,y,z])=>[X(x),y,z+.055]);if(side>0)p.reverse();f(p,c);};
    poly([[.34,1.075,3.853],[.88,1.30,3.79],[1.075,1.22,3.70],[1.02,1.04,3.74],[.58,.965,3.84]],ink);
    poly([[.42,1.10,3.858],[.88,1.269,3.796],[1.035,1.208,3.724],[.98,1.098,3.777],[.59,1.010,3.845]],chrome);
    rounded(side*.90,.859,3.778,.21,.074,.028,0x9eaaac,0,side*.17);
@@ -80,26 +80,26 @@ export function addCoachExterior(T,shell,batch,resources,lite){
   b(0,2.657,-3.796,1.30,.065,.026,0x722e35);
   rounded(0,.77,-3.84,.51,.12,.034,0x222c33);
  },true);
- trim.material=bodyMat;trim.castShadow=true;
+ trim.material=bodyMat;trim.castShadow=false;trim.receiveShadow=false;
  const lamps=batch(shell,'Shuttle / illuminated exterior lenses',(b,f,a)=>{
   for(const side of [-1,1]){
-   const X=x=>side*x,poly=(pts,c)=>{let p=pts.map(([x,y,z])=>[X(x),y,z]);if(side<0)p.reverse();f(p,c);};
+   const X=x=>side*x,poly=(pts,c)=>{let p=pts.map(([x,y,z])=>[X(x),y,z+.055]);if(side>0)p.reverse();f(p,c);};
    poly([[.45,1.112,3.860],[.86,1.24,3.801],[1.01,1.192,3.746],[.96,1.147,3.792],[.60,1.067,3.852]],0xe4edda);
    poly([[.58,1.061,3.856],[.97,1.14,3.795],[.98,1.092,3.788],[.66,1.02,3.845]],0xb5d4dd);
-   shape(a,smoothBox,0xeac16b,side*.99,1.191,3.76,.083,.069,.035,0,side*.33);
+   shape(a,smoothBox,0xeac16b,side*.99,1.191,3.815,.083,.069,.035,0,side*.33);
    // Amber marker in the side reflector and solid clear reverse lens.
    shape(a,smoothBox,0xcfa455,side*1.167,.99,2.94,.021,.061,.13);
    shape(a,smoothBox,0xd4e1db,side*.963,.965,-3.915,.150,.137,.024);
    shape(a,smoothBox,0xf5b34b,side*.963,1.58,-3.915,.150,.137,.024);
   }
- },true);lamps.material=lensMat;
+ },true);lamps.material=lensMat;lamps.receiveShadow=false;
  const rear=batch(shell,'Shuttle / red tail and brake lenses',(b,_f,a)=>{
   for(const side of [-1,1])for(const y of [1.758,1.375,1.175]){
    shape(a,smoothBox,0xc92e3b,side*.963,y,-3.913,.155,.142,.024);
    for(let k=0;k<3;k++)b(side*.963,y-.044+k*.044,-3.927,.127,.009,.009,0xee5c58);
   }
   b(0,2.659,-3.816,1.23,.037,.018,0xd33743);
- },true);rear.material=redMat;
+ },true);rear.material=redMat;rear.receiveShadow=false;
  smoothBox.dispose();
  return {update(speed,door){redMat.emissiveIntensity=speed<.2||door>.2?.75:.20;}};
 }

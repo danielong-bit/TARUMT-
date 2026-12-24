@@ -51,7 +51,7 @@ function makeBus(T,root,lite,badgeUrl){
  const pearl=0xe6e7df,lip=0xc6c7c1,ink=0x161c20,glass=0x142e3e,purple=pearl,plum=0xd9dbd5,light=0xe3e4dc;
  const xs=1.16,zf=3.85,zr=-3.85;
  const exteriorKit=addCoachExterior(T,shell,batch,resources,lite);
- batch(shell,'Shuttle / coachwork',(b,f)=>{
+ const exteriorTrim=batch(shell,'Shuttle / coachwork',(b,f)=>{
   // Roof HVAC pack and details on the retained side panels.
   b(0,2.77,-.95,1.5,.16,2.29,lip);for(let j=0;j<7;j++)b(0,2.858,-1.82+j*.26,1.12,.01,.067,0x888a87);
   for(const side of [-1,1]){
@@ -95,6 +95,7 @@ function makeBus(T,root,lite,badgeUrl){
   }
   if(!lite){for(const z of [-2.15,-.71,.73])for(const side of [-1,1])b(side*1.164,1.33,z,.012,.035,.16,lip);}
  });
+ exteriorTrim.receiveShadow=false;
  // Passenger-only interior. Windows are actual gaps so the campus remains
  // visible; retain the existing exterior coach for pedestrians.
  const interior=new T.Group();interior.name='Shuttle / passenger cabin';root.add(interior);interior.visible=false;interior.rotation.order='ZXY';
@@ -108,14 +109,14 @@ function makeBus(T,root,lite,badgeUrl){
   batch(node,'Shuttle / door leaf',b=>{b(0,0,0,.035,1.77,.495,pearl);b(.02,.16,0,.018,1.29,.425,glass);b(.031,.16,sign*.196,.012,1.35,.019,ink);});doors.push(node);
  }
  const wheelShape=new T.CylinderGeometry(R,R,.24,lite?16:28);wheelShape.rotateZ(Math.PI/2);
- const rimPos=coachRimGeometry(T,lite);rimPos.rotateY(Math.PI/2);rimPos.translate(.070,0,0);
- const rimNeg=coachRimGeometry(T,lite);rimNeg.rotateY(-Math.PI/2);rimNeg.translate(-.070,0,0);
+ const rimPos=coachRimGeometry(T,lite);rimPos.rotateY(Math.PI/2);rimPos.translate(.087,0,0);
+ const rimNeg=coachRimGeometry(T,lite);rimNeg.rotateY(-Math.PI/2);rimNeg.translate(-.087,0,0);
  const sidewall=new T.TorusGeometry(.346,.024,lite?6:9,lite?16:28);sidewall.rotateY(Math.PI/2);
  const wheelMesh=batch(root,'Shuttle / tyre', (b,_f,a)=>{
   a(wheelShape,0x262627,xf.identity());a(rimPos,0xb8bec2,xf.identity());a(rimNeg,0xb8bec2,xf.identity());
   for(const side of [-1,1]){
    a(sidewall,0x3d4246,xf.makeTranslation(side*.107,0,0));
-   for(let j=0;j<6;j++){const k=j*Math.PI*2/6;b(side*.127,.074*Math.cos(k),.074*Math.sin(k),.015,.026,.026,0x59656d);}
+   for(let j=0;j<6;j++){const k=j*Math.PI*2/6;b(side*.139,.074*Math.cos(k),.074*Math.sin(k),.015,.026,.026,0x59656d);}
   }
  },true);
  const wheels=[];
