@@ -168,7 +168,7 @@ function makeBus(T,root,lite,badgeUrl){
   }
  }
  rect.dispose();wheelShape.dispose();hubShape.dispose();
- return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,dispose:()=>resources.forEach(a=>a.dispose())};
+ return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
 export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent}={}){
@@ -240,7 +240,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    leaf.position.x=1.19-.085*door;leaf.position.z=2.35+sign*(.253+.22*door);
    leaf.rotation.y=-sign*door*(reduce?.72:1.17);
   }
-  steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;riders.tick(_t,steering);return speed;
+  steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;kit.cabinDetails.update(speed,door,reduce);riders.tick(_t,steering);return speed;
  }
  updatePose();
  const local=new Vector3();

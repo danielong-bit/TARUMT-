@@ -1,0 +1,14 @@
+{
+  "qaPackedSHA256": "a4979d2a1051989f9c19a80678d4f29e5a7274dc1141f3c50cadcca5ab504901",
+  "s": {
+    "riding": true,
+    "seat": 1,
+    "speed": 2.0596000000000014,
+    "door": 0,
+    "driver": true,
+    "seated": 6,
+    "steering": -0.14175148141636654
+  },
+  "errors": [],
+  "requests": []
+}

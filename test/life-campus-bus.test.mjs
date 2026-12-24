@@ -107,3 +107,13 @@ test('coach has smooth padded cushions, automotive-style vents, separate steerin
  scene.updateMatrixWorld(true);const a=bus.riderPose(0),b=bus.riderPose(1);assert(Math.hypot(a.x-b.x,a.z-b.z)>3);
  assert(!cabin.userData.passengerSeats.some(s=>s.x===.43&&s.z===1.21));assert.equal(bus.stats().occupants.driver,false);bus.dispose();
 });
+test('coach has see-through windshield, interior door leaves, visible dashboard gauges and speedometer tied to actual speed',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0}),cabin=scene.getObjectByName('Shuttle / passenger cabin');
+ const glass=cabin.getObjectByName('Shuttle / panoramic cabin glass');assert(glass?.material.transparent&&glass.material.opacity<.25&&!glass.material.depthWrite&&!glass.castShadow);
+ const door=cabin.getObjectByName('Shuttle / cabin door leaves');assert.equal(door.children.length,2);
+ const needle=cabin.getObjectByName('Shuttle / speedometer needle');assert(needle&&needle.children.length>0);
+ assert(cabin.getObjectByName('Shuttle / console details'));assert(cabin.getObjectByName('Shuttle / seatback convenience details'));
+ let fastest=0,change=0,opened=false;const initial=needle.rotation.z;
+ for(let i=0;i<1600;i++){step(bus,1);const s=bus.stats();fastest=Math.max(fastest,s.speed);change=Math.max(change,Math.abs(needle.rotation.z-initial));if(s.door>.8){opened=true;assert(Math.abs(door.children[0].rotation.y)>.5);}}
+ assert(fastest>3&&change>.3&&opened);bus.dispose();
+});
