@@ -1,0 +1,12 @@
+{
+  "qaPackedSHA256": "36985d8b8177fec0b2061309281c915d29ec6bc532ab2a504f2a7373e8b7a19f",
+  "controls": "Three ArrowLeft presses then three ArrowUp presses while riding; screenshot after each stage.",
+  "errors": [],
+  "state": {
+    "yaw": 3.981361252814154,
+    "pitch": 0.24725000000000003,
+    "riding": true,
+    "triangles": 715849,
+    "drawCalls": 557
+  }
+}
