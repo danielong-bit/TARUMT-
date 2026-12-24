@@ -1,24 +1,25 @@
 import {afterPaint,framePause} from './build-stages.mjs';
+import {phaseChangesTransparency,setEraTransparent,eraFeatureVersion} from './era-materials.mjs';
 
 // compileAsync normally traverses every mesh, including the hidden era and
 // culled interiors. Restrict the warm-up to what the first camera can see.
 // Drivers without KHR_parallel_shader_compile can report "ready" while the
 // compiler is still running. Never block the UI thread waiting on a fence.
-export async function drainGpu(gl){
- if(!gl.fenceSync||gl.isContextLost())return false;
+export async function drainGpu(gl,{stopped=()=>false}={}){
+ if(!gl.fenceSync||gl.isContextLost()||stopped())return false;
  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
  if(!fence)return false;
  let status;
  try{
   gl.flush();
   const start=performance.now();
-  while(!gl.isContextLost()){
+  while(!gl.isContextLost()&&!stopped()){
    status=gl.clientWaitSync(fence,0,0);
    if(status!==gl.TIMEOUT_EXPIRED||performance.now()-start>10000)break;
    await afterPaint();
   }
  }finally{gl.deleteSync(fence);}
- return !gl.isContextLost()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
+ return !gl.isContextLost()&&!stopped()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
 }
 
 // State belongs to a renderer/context, not the JS texture object: a context
@@ -27,7 +28,7 @@ const warmStates=new WeakMap();
 function warmState(renderer){
  let state=warmStates.get(renderer);
  if(!state){
-  state={uploaded:new WeakMap(),programs:new WeakSet(),depth:new Map(),compiled:new Map(),softwareBindings:new WeakMap(),softwareReady:new WeakSet()};
+  state={uploaded:new WeakMap(),programs:new WeakSet(),depth:new Map(),compiled:new Map(),softwareBindings:new WeakMap(),softwareReady:new WeakSet(),eraBindings:new WeakMap()};
   warmStates.set(renderer,state);
  }
  return state;
@@ -38,7 +39,13 @@ export function clearStartupWarmup(renderer){
  for(const material of state.depth.values())material.dispose();
  warmStates.delete(renderer);
 }
-function hasUploaded(renderer,map){return warmState(renderer).uploaded.get(map)===map.version;}
+function hasUploaded(renderer,map){
+ // Actual WebGL texture disposal removes its renderer properties without
+ // necessarily bumping texture.version. Unit fixtures intentionally lack this
+ // internal map, so the version check remains their contract.
+ return warmState(renderer).uploaded.get(map)===map.version&&
+  (!renderer.isWebGLRenderer||!renderer.properties?.has||renderer.properties.has(map));
+}
 function rememberUpload(renderer,map){warmState(renderer).uploaded.set(map,map.version);}
 // Include the actual surface slots used by the campus. In particular, the
 // pool water and metalwork otherwise upload their normal/sky maps at arrival.
@@ -69,7 +76,7 @@ function* textureCandidates(view,explicit){
   }
  }
 }
-async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,extraTextures=[]}={}){
+async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,extraTextures=[],onUpload=null,onAttempt=null}={}){
  if(!renderer.initTexture)return 0;
  const seen=new Set();
  let start=performance.now(),queued=0,uploads=0;
@@ -87,9 +94,11 @@ async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,
      queued=0;start=performance.now();
     }
     seen.add(map);
+    onAttempt?.(map);
     renderer.initTexture(map);
     uploads++;
     rememberUpload(renderer,map);
+    onUpload?.(map,map.version);
     queued+=bytes;
     if(performance.now()-start>6){
      await afterPaint();
@@ -103,10 +112,10 @@ async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,
 // A shared material can therefore own several programs. Match the feature
 // switches (not colour/intensity uniforms); don't substitute a plain box for
 // an instanced / skinned / morphed mesh.
-function programSignature(o,m){
+function programSignature(o,m,transparent=m.transparent){
  const g=o.geometry,attributes=g?.attributes??{},morph=g?.morphAttributes??{};
  const switches=[m.type,m.customProgramCacheKey?.(),JSON.stringify(m.defines??{}),m.side,m.normalMapType,m.precision,
-  m.transparent,m.blending,m.forceSinglePass,m.vertexColors,m.flatShading,m.fog,m.toneMapped,m.dithering,m.wireframe,
+  transparent,m.blending,m.forceSinglePass,m.vertexColors,m.flatShading,m.fog,m.toneMapped,m.dithering,m.wireframe,
   m.premultipliedAlpha,m.alphaHash,m.alphaToCoverage,m.alphaTest>0,m.clearcoat>0,m.iridescence>0,m.sheen>0,m.transmission>0,
   m.dispersion>0,m.anisotropy>0,m.combine,m.sizeAttenuation,m.depthPacking,m.glslVersion,m.shadowSide,
   m.clipShadows,m.clipIntersection,m.clippingPlanes?.length,m.vertexShader,m.fragmentShader,
@@ -123,13 +132,13 @@ function materialKeys(o){return (Array.isArray(o.material)?o.material:[o.materia
 // representative shader's global program. A second material using that same
 // shader still needs its own uniforms. Material disposal/context restoration
 // replaces the renderer property map and invalidates this checkpoint.
-function bindingKey(o,m){
+function bindingKey(o,m,transparent=m.transparent){
  const g=o.geometry;
  const attributes=Object.entries(g?.attributes??{}).sort(([a],[b])=>a.localeCompare(b)).map(([name,a])=>
   [name,a.itemSize,!!a.normalized,a.gpuType,!!a.isInstancedBufferAttribute,a.meshPerAttribute,!!a.isInterleavedBufferAttribute]);
  const morph=Object.entries(g?.morphAttributes??{}).sort(([a],[b])=>a.localeCompare(b)).map(([name,list])=>
   [name,list.map(a=>[a.itemSize,!!a.normalized,a.gpuType])]);
- return JSON.stringify([programSignature(o,m),m.index0AttributeName,m.extensions??null,
+ return JSON.stringify([programSignature(o,m,transparent),m.index0AttributeName,m.extensions??null,
   m.envMap?.uuid,m.envMap?.version,attributes,morph,!!g?.morphTargetsRelative,!!g?.isInstancedBufferGeometry,
   !!o.isLine,!!o.isLineSegments,!!o.isSprite,!!o.receiveShadow]);
 }
@@ -144,7 +153,7 @@ function bindingReady(renderer,o,context){
  return materials.length>0&&materials.every(m=>{
   const entry=bindings.get(m)?.get(context)?.get(bindingKey(o,m));
   const programs=actualMaterialPrograms(renderer,m);
-  return !!entry&&entry.version===m.version&&entry.programs===programs&&programs.size>=entry.programCount;
+  return !!entry&&entry.version===eraFeatureVersion(m)&&entry.programs===programs&&programs.size>=entry.programCount;
  });
 }
 function rememberBindings(renderer,o,context){
@@ -153,16 +162,17 @@ function rememberBindings(renderer,o,context){
   const programs=actualMaterialPrograms(renderer,m);if(!programs)continue;
   let scopes=bindings.get(m);if(!scopes){scopes=new Map();bindings.set(m,scopes);}
   let entries=scopes.get(context);if(!entries){entries=new Map();scopes.set(context,entries);}
-  entries.set(bindingKey(o,m),{version:m.version,programs,programCount:programs.size});
+  entries.set(bindingKey(o,m),{version:eraFeatureVersion(m),programs,programCount:programs.size});
  }
 }
 // Weather changes alter light intensities, colours, fog density and shader
 // uniforms, not the shader's light count or fog class. A new light layout,
 // environment image, render target or material feature still requires work.
-function softwareContext(renderer,scene,camera){
+function softwareContext(renderer,scene,camera,phaseLights=null){
  const lights=[];
- scene.traverseVisible(o=>{if((o.isLight||o.isLightProbeGrid)&&o.layers.test(camera.layers))
-  lights.push([o.uuid,o.type,!!o.castShadow,o.map?.uuid??null]);});
+ const collect=o=>{if((o.isLight||o.isLightProbeGrid)&&o.layers.test(camera.layers))
+  lights.push([o.uuid,o.type,!!o.castShadow,o.map?.uuid??null]);};
+ if(phaseLights)phaseLights.forEach(collect);else scene.traverseVisible(collect);
  return JSON.stringify([scene.uuid,lights.sort(),scene.fog?.constructor?.name,scene.environment?.uuid,scene.environment?.version,
   renderer.outputColorSpace,renderer.toneMapping,renderer.shadowMap.enabled,renderer.shadowMap.type,
   renderer.localClippingEnabled,renderer.clippingPlanes?.length,renderer.capabilities?.logarithmicDepthBuffer,
@@ -207,17 +217,20 @@ export function shadowProgramMaterial(T,renderer,object,source,light){
  cache.set(key,material);
  return material;
 }
-async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>false){
+async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>false,phaseLights=null){
  if(!renderer.shadowMap?.enabled)return {views:[],casters:[]};
  const lights=[];
- scene.traverseVisible(o=>{if(o.isLight&&o.castShadow&&o.shadow&&o.layers.test(camera.layers))lights.push(o);});
+ const collect=o=>{if(o.isLight&&o.castShadow&&o.shadow&&o.layers.test(camera.layers))lights.push(o);};
+ if(phaseLights)phaseLights.forEach(collect);else scene.traverseVisible(collect);
  const result=[],casters=new Set(),seen=new Set(),sources=new Set(),pause=framePause();
  let pending=0;
  for(const light of lights){
   let frustum;
   if(!all&&!light.isPointLight){
-   light.shadow.updateMatrices(light);
-   frustum=light.shadow.getFrustum();
+   // Era warm-up must not touch the live shadow camera/matrix or shadow map.
+   const shadow=phaseLights?light.shadow.clone():light.shadow;
+   shadow.updateMatrices(light);
+   frustum=shadow.getFrustum();
   }
   for(const object of meshes){
    if(stopped())return {views:result,casters:[...casters]};
@@ -245,16 +258,18 @@ async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>
 // not compileAsync's last program per material. KHR completion can be polled
 // without a synchronous link query; without it, fence first and amortize the
 // required driver queries over several frame opportunities.
-async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null){
+async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null,strict=false){
  const seen=warmState(renderer).programs;
  const programs=(renderer.info?.programs??[]).filter(p=>!seen.has(p));
  if(!programs.length)return 0;
- await drainGpu(gl);
+ if(!await drainGpu(gl,{stopped})&&strict)return -1;
+ const deadline=performance.now()+10000;
  let start=performance.now(),settled=0;
  for(const program of programs){
   if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
   while(program.isReady&&!program.isReady()){
    if(stopped()||gl.isContextLost())return settled;
+   if(strict&&performance.now()>deadline)return -1;
    await yieldFrame();
   }
   if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
@@ -346,8 +361,8 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
  return work;
 }
 
-function reflectionObjects(T,camera,mirror,near,view){
- if(!mirror?.visible||!view.includes(mirror))return [];
+function reflectionObjects(T,camera,mirror,near,view,forceVisible=false){
+ if(!mirror||(!mirror.visible&&!forceVisible)||!view.includes(mirror))return [];
  const n=new T.Vector3(0,0,1).transformDirection(mirror.matrixWorld);
  const origin=new T.Vector3().setFromMatrixPosition(mirror.matrixWorld);
  const reflected=camera.clone(),delta=camera.position.clone().sub(origin);
@@ -358,6 +373,202 @@ function reflectionObjects(T,camera,mirror,near,view){
  reflected.lookAt(reflected.position.clone().add(direction));reflected.updateMatrixWorld();
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(reflected.projectionMatrix,reflected.matrixWorldInverse));
  return near.filter(o=>o!==mirror&&(!o.frustumCulled||f.intersectsObject(o)));
+}
+
+// Read the actual phase-visible scope without toggling any live root. Only
+// explicitly listed era roots may override their current visibility. Interior
+// culling, hidden descendants and camera layers continue to apply.
+async function eraScope(T,scene,camera,phase,roots,reflection,stopped){
+ const overrides=new Map(),stack=[scene],meshes=[],lights=[],view=[],pause=framePause();
+ for(const root of roots.present)if(root)overrides.set(root,phase!==1);
+ for(const root of roots.after)if(root)overrides.set(root,phase!==0);
+ const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ let count=0;
+ while(stack.length){
+  if(stopped())return null;
+  const o=stack.pop();
+  if(++count%64===0)await pause();
+  if(stopped())return null;
+  if(!(overrides.has(o)?overrides.get(o):o.visible))continue;
+  if(o.layers.test(camera.layers)){
+   if(o.isLight||o.isLightProbeGrid)lights.push(o);
+   if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&o.material){
+    meshes.push(o);
+    if(!o.frustumCulled||frustum.intersectsObject(o))view.push(o);
+   }
+  }
+  for(let i=o.children.length-1;i>=0;i--)stack.push(o.children[i]);
+ }
+ // A dry present-era view can enable the already-placed mirror on transition.
+ // Warm its current local frustum only; never submit a hidden reflection draw.
+ const mirrorInView=reflection&&reflection.layers.test(camera.layers)&&(!reflection.frustumCulled||frustum.intersectsObject(reflection));
+ if(mirrorInView&&!view.includes(reflection)&&phase>0)view.push(reflection);
+ return {lights,meshes,view,reflected:reflectionObjects(T,camera,reflection,meshes,view,phase>0)};
+}
+function eraLightScene(T,scene,lights){
+ const target=new T.Scene();
+ target.fog=scene.fog;target.environment=scene.environment;
+ target.environmentRotation.copy(scene.environmentRotation);target.environmentIntensity=scene.environmentIntensity;
+ target.children=lights.map(o=>Object.assign(Object.create(o),{children:[]}));
+ return target;
+}
+function eraBinding(state,renderer,m,scope,key,extra){
+ const staged=extra?.get(m)?.get(scope)?.get(key);
+ const entry=staged??state.eraBindings.get(m)?.get(scope)?.get(key)??state.softwareBindings.get(m)?.get(scope)?.get(key);
+ const programs=actualMaterialPrograms(renderer,m);
+ return !!entry&&entry.version===eraFeatureVersion(m)&&entry.programs===programs&&programs.size>=(entry.count??entry.programCount);
+}
+function recordEraBinding(renderer,records,m,scope,key){
+ const programs=actualMaterialPrograms(renderer,m);if(!programs)return;
+ let scopes=records.get(m);if(!scopes){scopes=new Map();records.set(m,scopes);}
+ let keys=scopes.get(scope);if(!keys){keys=new Map();scopes.set(scope,keys);}
+ keys.set(key,{version:eraFeatureVersion(m),programs,count:programs.size});
+}
+// Compile actual material bindings once per local geometry/phase layout. A
+// temporary transparent flag exists only during a synchronous compile call;
+// its restored material version invalidates the active runtime binding, while
+// eraFeatureVersion keeps the retained equivalent program reusable across T.
+async function compileEraMeshes(T,renderer,camera,objects,lightScene,target,context,phase,depth,state,records,stopped,result,software){
+ const scope=JSON.stringify([context,!!target,target?.texture?.colorSpace,!!target?.isXRRenderTarget,depth]);
+ const pause=framePause(),seen=new Map(),pending=[];
+ let n=0;
+ for(const o of objects){
+  if(stopped())return;
+  for(const m of materialsOf(o)){
+   if(!m.visible)continue;
+   const transparent=!depth&&phaseChangesTransparency(m)?phase===.5:m.transparent;
+   const key=bindingKey(o,m,transparent);
+   let keys=seen.get(m);if(!keys)seen.set(m,keys=new Set());
+   if(keys.has(key))continue;keys.add(key);
+   if(!eraBinding(state,renderer,m,scope,key,records))
+    pending.push({o,m,transparent,key});
+  }
+  if(++n%64===0)await pause();
+ }
+ const prior=renderer.getRenderTarget();
+ let startPrograms=renderer.info.programs.length;
+ for(let i=0;i<pending.length;i+=8){
+  if(stopped())return;
+  const slice=pending.slice(i,i+8),saved=new Map(),fog=lightScene.fog;
+  try{
+   for(const {m,transparent} of slice)if(!saved.has(m)){
+    saved.set(m,{transparent:m.transparent,side:m.side});
+    if(m.transparent!==transparent)setEraTransparent(m,transparent);
+   }
+   if(depth)lightScene.fog=null;
+   renderer.setRenderTarget(target);
+   // Count attempted submissions too: a compiler exception may have queued
+   // actual GPU work before throwing, requiring the final cleanup fence.
+   result.submitted+=slice.length;
+   renderer.compile(compileView(T,slice.map(({o,m})=>Object.assign(Object.create(o),{material:m,children:[]}))),camera,lightScene);
+  }finally{
+   renderer.setRenderTarget(prior);lightScene.fog=fog;
+   for(const [m,flags] of saved){
+    if(m.transparent!==flags.transparent)setEraTransparent(m,flags.transparent);
+    if(m.side!==flags.side){m.side=flags.side;m.needsUpdate=true;}
+   }
+  }
+  for(const {m,key} of slice)recordEraBinding(renderer,records,m,scope,key);
+  // Software drivers can queue costly links without KHR. Bound the number
+  // of fresh programs pending, while still allowing shared cached variants
+  // and hardware compilers to proceed without a per-object fence.
+  if(software&&renderer.info.programs.length-startPrograms>=12){
+   const count=await settlePrograms(renderer,renderer.getContext(),stopped,afterPaint,true,null,true);
+   if(count<0){if(stopped())return;throw Error('era shader fence did not finish');}
+   result.settled+=count;startPrograms=renderer.info.programs.length;
+  }
+  await pause();
+ }
+}
+function addCasterTextures(casters,maps){
+ for(const o of casters)for(const m of materialsOf(o)){
+  if(!m.visible)continue;
+  // Actual caster maps (not just the cached representative material's maps).
+  for(const key of ['map','alphaMap','displacementMap'])if(m[key])maps.add(m[key]);
+  for(const custom of [o.customDepthMaterial,o.customDistanceMaterial]){
+   if(!custom)continue;
+   for(const key of ['map','alphaMap','displacementMap'])if(custom[key])maps.add(custom[key]);
+   if(custom.isShaderMaterial)for(const u of Object.values(custom.uniforms??{}))if(u?.value?.isTexture)maps.add(u.value);
+  }
+ }
+}
+// Exclusive loading-only helper. No extra full campus render, no geometry
+// uploads, no claim of readiness for other poses. Caller must keep the current
+// rendered frame and own the renderer until this promise (including cleanup
+// fence on cancellation/failure) resolves.
+export async function prepareEraView(T,renderer,scene,camera,offscreen,{
+ present,after,presentRoots=[],afterRoots=[],to=1,reflection=null,software=false,
+ textures=[],isStopped=()=>false
+}={}){
+ const gl=renderer.getContext(),state=warmState(renderer),prior=renderer.getRenderTarget();
+ const result={ready:false,submitted:0,uploaded:0,settled:0,drained:true,reason:'unsupported'};
+ if(!present||!after||typeof renderer.compile!=='function'||!renderer.info?.programs||!renderer.shadowMap||!gl.fenceSync)return result;
+ const stopped=()=>isStopped()||gl.isContextLost()||renderer.getContext()!==gl||warmStates.get(renderer)!==state;
+ const roots={present:[present,...presentRoots],after:[after,...afterRoots]};
+ const target=new T.WebGLRenderTarget(1,1),records=new Map(),maps=new Set(textures),uploads=[];
+ let workPending=false,uploadAttempted=false;
+ try{
+  if(stopped()){result.reason='cancelled';return result;}
+  scene.updateMatrixWorld();camera.updateMatrixWorld();
+  for(const phase of [.5,to===1?1:0]){
+   const scope=await eraScope(T,scene,camera,phase,roots,reflection,stopped);
+   if(!scope||stopped()){result.reason='cancelled';return result;}
+   const lightScene=eraLightScene(T,scene,scope.lights);
+   const context=softwareContext(renderer,scene,camera,scope.lights);
+   const main=offscreen?[...scope.view,...scope.reflected]:scope.view;
+   await compileEraMeshes(T,renderer,camera,main,lightScene,offscreen?target:null,context,phase,false,state,records,stopped,result,software);
+   if(!offscreen&&scope.reflected.length)await compileEraMeshes(T,renderer,camera,scope.reflected,lightScene,target,context,phase,false,state,records,stopped,result,software);
+   const depth=await shadowViews(T,renderer,scene,camera,scope.meshes,false,stopped,scope.lights);
+   if(stopped()){result.reason='cancelled';return result;}
+   await compileEraMeshes(T,renderer,camera,depth.views,lightScene,target,context,phase,true,state,records,stopped,result,software);
+   for(const map of textureCandidates({children:[...scope.view,...scope.reflected]},[]))maps.add(map);
+   addCasterTextures(depth.casters,maps);
+   if(stopped()){result.reason='cancelled';return result;}
+  }
+  workPending=result.submitted>0||renderer.info.programs.some(p=>!state.programs.has(p));
+  const settled=await settlePrograms(renderer,gl,stopped,afterPaint,software,null,true);
+  if(settled<0){result.reason=stopped()?'cancelled':'program-fence';return result;}
+  result.settled+=settled;
+  // settlePrograms strictly fenced all prior compilation if it found fresh
+  // programs. Only subsequent actual uploads need a second fence.
+  if(settled>0)workPending=false;
+  if(stopped()){result.reason='cancelled';return result;}
+  result.uploaded=await uploadMaps(renderer,{children:[]},gl,{serialFences:false,stopped,extraTextures:maps,onUpload:(m,v)=>uploads.push([m,v]),onAttempt:()=>{uploadAttempted=true;}});
+  workPending=workPending||uploads.length>0;
+  if(stopped()){result.reason='cancelled';return result;}
+  // No driver fence on a genuinely zero-work revisit. Otherwise all queued
+  // compilation/uniform work and uploaded textures must retire before ready.
+  if(workPending){
+   result.drained=await drainGpu(gl);
+   if(!result.drained){result.reason='final-fence';return result;}
+   workPending=false;
+  }
+  if(stopped()){result.reason='cancelled';return result;}
+  for(const [m,scopes] of records){
+   let existing=state.eraBindings.get(m);if(!existing)state.eraBindings.set(m,existing=new Map());
+   for(const [scope,keys] of scopes){
+    let current=existing.get(scope);if(!current)existing.set(scope,current=new Map());
+    for(const [key,entry] of keys)if(entry.version===eraFeatureVersion(m))current.set(key,entry);
+   }
+  }
+  result.ready=true;result.reason='ready';
+  return result;
+ }catch(error){result.reason='error';result.error=String(error?.message??error);return result;}
+ finally{
+  try{renderer.setRenderTarget(prior);}catch(error){result.ready=false;result.reason='target-restore';result.error=String(error?.message??error);}
+  if(!result.ready){
+   // A cancelled request may already have compiled or uploaded. Do not
+   // return ownership until a cancellation-independent cleanup fence retires.
+   if(result.submitted||uploadAttempted||workPending){
+    if(!gl.isContextLost()&&renderer.getContext()===gl){
+     try{result.drained=await drainGpu(gl);}catch{result.drained=false;}
+    }else result.drained=false;
+   }
+   for(const [map,version] of uploads)if(state.uploaded.get(map)===version)state.uploaded.delete(map);
+  }
+  result.uploaded=uploads.length;
+  target.dispose();
+ }
 }
 
 export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,textures:extraTextures=[]}={}) {

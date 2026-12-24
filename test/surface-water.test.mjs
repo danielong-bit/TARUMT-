@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { placeWater, WET_AREAS } from "../src/surface-water.mjs";
+import { placeWater, WET_AREAS, updateWetPatchOpacity, prepareWetPatchMaterials } from "../src/surface-water.mjs";
 import { campusProfile } from "../src/campus-height.mjs";
 test("Gate puddles stay unchanged; Bayu puddles follow the raised colonnade", () => {
  const gate = placeWater(campusProfile, WET_AREAS[0], 0.116); assert.equal(gate.y, 0.116); const bayu = placeWater(campusProfile, WET_AREAS[8], 0.116); assert.ok(bayu.y > 0.89 && bayu.y < 0.92);
@@ -11,4 +11,14 @@ test("Gate puddles stay unchanged; Bayu puddles follow the raised colonnade", ()
  assert.ok(WET_AREAS.slice(5, 8).every((area2) => placeWater(campusProfile, area2, 0.116) === null));
 }), test("The fitted east sports court does not inherit a legacy road puddle", () => {
  assert(!WET_AREAS.some(([x, z]) => x === 37 && z === 13));
+});
+
+test("Wet decals cull only zero opacity and preparation restores invisible state",async()=>{
+ const a={visible:true,material:{opacity:0,depthWrite:false}},b={visible:true,material:{opacity:0,depthWrite:false}};
+ updateWetPatchOpacity([a,b],0);assert.equal(a.visible,false);assert.equal(b.visible,false);
+ updateWetPatchOpacity([a,b],.000001);assert.equal(a.visible,true);assert.equal(a.material.opacity,.000001);
+ updateWetPatchOpacity([a],0);assert.equal(a.visible,false);
+ await prepareWetPatchMaterials([a,b],async()=>{assert.equal(a.visible,true);assert.equal(b.visible,true);});
+ assert.equal(a.visible,false);assert.equal(b.visible,true);assert.equal(a.material.opacity,0);assert.equal(a.material.depthWrite,false);
+ await assert.rejects(()=>prepareWetPatchMaterials([a,b],async()=>{throw Error("cancelled");}));assert.equal(a.visible,false);assert.equal(b.visible,true);
 });

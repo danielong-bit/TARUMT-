@@ -2,6 +2,7 @@
 // also contains the approach roads and the LRT walk, which sit outside the fence.
 import {isEastRamp} from './approaches.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
+import {makeCurve} from '../campus-packs/campus-road-math.mjs';
 import {MELATI_PATH} from '../melati.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 
@@ -118,30 +119,40 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
  return {mesh,resize};
 }
 
-// A narrow, articulated roof follows the walkway. The opening at the south
-// end is the pedestrian side of Gate 3, clear of the automotive entrance.
+// The official walkway photo and walking kit show a single fence-side support
+// row. Keep the established aerial alignment/road opening; use the walking
+// kit's cross-section without inventing a surveyed roof-top shape.
 export const coveredWalk=[[-214.81,-27.7],...MELATI_PATH.slice(1)];
-function walkway(box,face){
+export function coveredWalkGeometry(box,face){
+ const curve=makeCurve({points:coveredWalk,width:3.62,round:0});
  for(let i=1;i<coveredWalk.length;i++){
   const [x,z]=coveredWalk[i-1],[u,v]=coveredWalk[i],dx=u-x,dz=v-z;
   const len=Math.hypot(dx,dz),ang=Math.atan2(dx,dz),n=Math.ceil(len/4.1);
   const at=(t,s,h)=>[x+dx*t+dz*s/len,ground(x+dx*t,z+dz*t)+h,z+dz*t-dx*s/len];
+  // Mitre the flat simple roof at bends so adjoining panels share vertices.
+  const roofAt=(t,s,h)=>{const [X,Z]=curve.at(curve.s[i-1]+len*t,s);return [X,ground(x+dx*t,z+dz*t)+h,Z];};
+  const left=-1.71,right=1.91,top=2.815,base=2.725;
+  const support=t=>{
+   const [X,Y,Z]=at(t,-1.49,0),foot=Math.min(Y,ground(X,Z))-.46;
+   box(X,(Y+2.7+foot)/2,Z,.12,Y+2.7-foot,.13,'#657675',ang);
+   box(...at(t,.10,2.649),3.6,.113,.1,'#657675',ang);
+  };
+  const covered=k=>{const mid=x+dx*(k+.5)/n;return !(mid< -233.6&&mid> -245.5);};
   for(let k=0;k<n;k++){
    const t=k/n,r=(k+1)/n;
-   // The shelter breaks at the public road crossing. Keep the piers off the lanes.
+   // The shelter breaks at the public road crossing. Keep piers off the lanes.
+   if(!covered(k))continue;
+   face(roofAt(t,left,top),roofAt(r,left,top),roofAt(r,right,top),roofAt(t,right,top),'#a5b9b7');
+   face(roofAt(t,right,base),roofAt(r,right,base),roofAt(r,left,base),roofAt(t,left,base),'#bac8c4');
+   face(roofAt(t,left,base),roofAt(r,left,base),roofAt(r,left,top),roofAt(t,left,top),'#597678');
+   face(roofAt(t,right,top),roofAt(r,right,top),roofAt(r,right,base),roofAt(t,right,base),'#597678');
+   if((i===1&&k===0)||(k>0&&!covered(k-1)))
+    face(roofAt(t,left,top),roofAt(t,right,top),roofAt(t,right,base),roofAt(t,left,base),'#597678');
+   if((i===coveredWalk.length-1&&k===n-1)||(k<n-1&&!covered(k+1)))
+    face(roofAt(r,right,top),roofAt(r,left,top),roofAt(r,left,base),roofAt(r,right,base),'#597678');
+   support(t);
    const mid=x+dx*(t+r)/2;
-   if(mid< -233.6&&mid> -245.5)continue;
-   for(const side of [-1,1]){
-    const s=1.53*side;
-    face(at(t,0,3.1),at(r,0,3.1),at(r,s,2.84),at(t,s,2.84),side===1?'#bac8c4':'#a5b9b7');
-    face(at(t,s,2.84),at(r,s,2.84),at(r,s,2.65),at(t,s,2.65),'#597678');
-    box(...at(t,side*1.34,1.12),.12,3.16,.12,'#657675',ang);
-   }
-   if((mid>=-233.6&&mid+dx/n< -233.6)||(i===coveredWalk.length-1&&k===n-1)){
-    for(const side of [-1,1])box(...at(r,side*1.34,1.12),.12,3.16,.12,'#657675',ang);
-   }
-   box(...at(t,0,2.69),3.02,.14,.15,'#e3ebe6',ang);
-   box(...at((t+r)/2,0,3.12),.15,.1,len/n+.05,'#e9eadd',ang);
+   if((mid>=-233.6&&mid+dx/n< -233.6)||(i===coveredWalk.length-1&&k===n-1))support(r);
   }
  }
 }
@@ -174,7 +185,7 @@ function fence(points,box){
  }
 }
 export function entrances(T,scene,box,face){
- walkway(box,face);
+ coveredWalkGeometry(box,face);
  // Raised refuge around the CITC security window. Follow the sloping kerb
  // with short alternating blocks so the road remains clear either side.
  const refuge=[[-89.13,128.7],[-89.13,122.4],[-85.3,119.2],[-83.9,120.35],[-86.2,125.9],[-88.5,128.7]];

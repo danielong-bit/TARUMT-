@@ -91,16 +91,30 @@ export function traffic(T,scene,roads,level,overview,lite){
   const mesh=new T.InstancedMesh(geometry(T,i%4,paint),material,Math.ceil(vehicles.length/6));
   mesh.name='Jalan Malinja · moving traffic';mesh.frustumCulled=false;
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.receiveShadow=true;
+  if(overview)mesh.geometry.computeBoundingSphere();
   scene.add(mesh);return mesh;
  });
  const transform=new T.Object3D();
+ // Frusta live in each batch's local space. This preserves conservative
+ // car bounds even if a parent later gains a non-uniform world transform.
+ // Allocate just once, and leave the walking renderer's behavior untouched.
+ const frusta=overview?batches.map(()=>new T.Frustum()):null;
+ const view=overview?new T.Matrix4():null,clip=overview?new T.Matrix4():null,sphere=overview?new T.Sphere():null;
  let previous;
- return function update(time,player=null,enabled=true,night=0){
+ return function update(time,player=null,enabled=true,night=0,camera=null){
   power.value=night;
   for(const mesh of batches){mesh.visible=enabled;mesh.count=0;}
   if(!enabled)return;
   const dt=previous===undefined?0:Math.min(.12,Math.max(0,time-previous));
   previous=time;
+  const cull=!!(overview&&camera?.isCamera);
+  if(cull){
+   view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   for(let i=0;i<batches.length;i++){
+    const batch=batches[i];batch.updateWorldMatrix(true,false);
+    frusta[i].setFromProjectionMatrix(clip.multiplyMatrices(view,batch.matrixWorld),camera.coordinateSystem,camera.reversedDepth);
+   }
+  }
   vehicles.forEach((car,i)=>{
    const {line,speed,start}=car;
    const t=player?(car.position??start):(start+time*speed)%line.length;
@@ -130,7 +144,14 @@ export function traffic(T,scene,roads,level,overview,lite){
    transform.position.set(x,y+.02,z);
    transform.rotation.set(-Math.atan(slope(dx,dz)),Math.atan2(dx,dz),Math.atan(slope(dz,-dx)),'YXZ');
    transform.updateMatrix();
-   const batch=batches[i%batches.length];
+   const index=i%batches.length,batch=batches[index];
+   if(cull){
+    sphere.copy(batch.geometry.boundingSphere).applyMatrix4(transform.matrix);
+    // Instance matrices are stored as Float32 on the GPU. A millimetre of
+    // headroom avoids rejecting a touching car because of that rounding.
+    sphere.radius+=.001;
+    if(!frusta[index].intersectsSphere(sphere))return;
+   }
    batch.setMatrixAt(batch.count++,transform.matrix);
   });
   for(const mesh of batches)mesh.instanceMatrix.needsUpdate=true;

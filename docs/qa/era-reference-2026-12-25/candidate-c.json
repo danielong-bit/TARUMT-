@@ -1,0 +1,1102 @@
+{
+  "sha256": "9a5ab5e8ac8c34b25e69e1863531788fea6770aedcbdca6631857a4ac442d0cf",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "startedAt": "2026-12-24T20:02:30.626Z",
+  "steps": {
+    "startup": {
+      "wallMs": 149988,
+      "pageMs": 148171.20000000298,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Opening campus\u2026"
+      },
+      "cdp": {
+        "Timestamp": 123672.531581,
+        "AudioHandlers": 0,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 663,
+        "LayoutObjects": 1239,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5113,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 7,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9908,
+        "LayoutCount": 1553,
+        "RecalcStyleCount": 1566,
+        "LayoutDuration": 0.545932,
+        "RecalcStyleDuration": 1.832933,
+        "DevToolsCommandDuration": 0.429196,
+        "ScriptDuration": 10.632463,
+        "V8CompileDuration": 0.000343,
+        "TaskDuration": 93.231509,
+        "TaskOtherDuration": 79.790642,
+        "ThreadTime": 44.596524,
+        "ProcessTime": 91.43,
+        "JSHeapUsedSize": 89972476,
+        "JSHeapTotalSize": 94683136,
+        "FirstMeaningfulPaint": 123526.252247,
+        "DomContentLoaded": 123532.148721,
+        "NavigationStart": 123524.351037
+      }
+    },
+    "walkReady": {
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "cdp": {
+        "Timestamp": 123689.147311,
+        "AudioHandlers": 165,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 677,
+        "LayoutObjects": 174,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5126,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9913,
+        "LayoutCount": 1558,
+        "RecalcStyleCount": 1634,
+        "LayoutDuration": 0.572864,
+        "RecalcStyleDuration": 1.869273,
+        "DevToolsCommandDuration": 0.470641,
+        "ScriptDuration": 10.938137,
+        "V8CompileDuration": 0.000343,
+        "TaskDuration": 94.435737,
+        "TaskOtherDuration": 80.584479,
+        "ThreadTime": 45.679938,
+        "ProcessTime": 93.48,
+        "JSHeapUsedSize": 92432212,
+        "JSHeapTotalSize": 96051200,
+        "FirstMeaningfulPaint": 123526.252247,
+        "DomContentLoaded": 123532.148721,
+        "NavigationStart": 123524.351037
+      }
+    },
+    "first2126": {
+      "phase": {
+        "name": "first2126",
+        "target": 1,
+        "start": 172126.30000001192,
+        "input": {
+          "t": 172136.60000000894,
+          "observed": 172139.20000000298,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 2,
+        "before": {
+          "draws": 3528,
+          "programs": 220,
+          "shaderCompiles": 440,
+          "textureCalls": 275,
+          "bufferCalls": 3504,
+          "textureBytesKnown": 26557684,
+          "bufferBytesKnown": 50594210
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 3,
+        "t": 172364.10000000894,
+        "blend": 0.425,
+        "draws": 5492,
+        "programs": 220
+      },
+      "endpoint": {
+        "serial": 5,
+        "t": 198229,
+        "blend": 1,
+        "draws": 8599,
+        "programs": 220
+      },
+      "firstGpuFence": {
+        "t": 172364.20000000298,
+        "draws": 5492,
+        "film": {
+          "serial": 3,
+          "t": 172364.10000000894,
+          "blend": 0.425,
+          "draws": 5492,
+          "programs": 220
+        },
+        "complete": 187900.80000001192,
+        "deleted": 187900.80000001192
+      },
+      "settledGpuFence": {
+        "t": 198229.10000000894,
+        "draws": 8599,
+        "film": {
+          "serial": 5,
+          "t": 198229,
+          "blend": 1,
+          "draws": 8599,
+          "programs": 220
+        },
+        "complete": 209671.80000001192,
+        "deleted": 209671.80000001192
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 6,
+        "t": 209779.80000001192,
+        "blend": 1,
+        "draws": 9214,
+        "programs": 220
+      },
+      "elapsed": 37697.70000000298,
+      "windowMs": 37697.70000000298,
+      "inputDispatchMs": 2.5999999940395355,
+      "visibleStatusObservedMs": 12.5,
+      "firstChangedFilmSubmitMs": 224.90000000596046,
+      "firstChangedGpuFenceMs": 15761.60000000894,
+      "settledFilmSubmitMs": 26089.79999999702,
+      "settledGpuFenceMs": 37532.60000000894,
+      "programTextureBufferDelta": {
+        "draws": 5686,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 14,
+        "bufferCalls": 566,
+        "textureBytesKnown": 0,
+        "bufferBytesKnown": 4845490
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 1726,
+        "rate": 45.78528663552056,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 7849.600000000006
+      },
+      "drawSubmissionSamples": {
+        "count": 4,
+        "rate": 0.10610726914373247,
+        "medianGapMs": 11549.5
+      },
+      "longTasks": {
+        "count": 4,
+        "maxMs": 312,
+        "totalMs": 782
+      },
+      "slowGL": [],
+      "actualFilmFrames": [
+        {
+          "serial": 3,
+          "t": 172364.10000000894,
+          "blend": 0.425,
+          "draws": 5492,
+          "programs": 220
+        },
+        {
+          "serial": 4,
+          "t": 188209,
+          "blend": 0.85,
+          "draws": 6864,
+          "programs": 220
+        },
+        {
+          "serial": 5,
+          "t": 198229,
+          "blend": 1,
+          "draws": 8599,
+          "programs": 220
+        },
+        {
+          "serial": 6,
+          "t": 209779.80000001192,
+          "blend": 1,
+          "draws": 9214,
+          "programs": 220
+        }
+      ],
+      "timedOut": false,
+      "marks": [
+        {
+          "name": "campus-landscape-worker-ready",
+          "startTime": 18427.30000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-geometry-ready",
+          "startTime": 70705.5,
+          "detail": null
+        },
+        {
+          "name": "campus-actors-ready",
+          "startTime": 72328,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-shaders-ready",
+          "startTime": 114459.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-initial-era-shaders-ready",
+          "startTime": 125299.80000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-frame-submitted-and-warmup-drained",
+          "startTime": 136932.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-1",
+          "startTime": 172142,
+          "detail": null
+        }
+      ],
+      "cdp": {
+        "Timestamp": 123734.473277,
+        "AudioHandlers": 1086,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 2736,
+        "LayoutObjects": 175,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5127,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10095,
+        "LayoutCount": 1561,
+        "RecalcStyleCount": 2043,
+        "LayoutDuration": 0.579392,
+        "RecalcStyleDuration": 1.941933,
+        "DevToolsCommandDuration": 0.609878,
+        "ScriptDuration": 12.623676,
+        "V8CompileDuration": 0.000343,
+        "TaskDuration": 97.969621,
+        "TaskOtherDuration": 82.214399,
+        "ThreadTime": 49.119394,
+        "ProcessTime": 112.21,
+        "JSHeapUsedSize": 95592868,
+        "JSHeapTotalSize": 100245504,
+        "FirstMeaningfulPaint": 123526.252247,
+        "DomContentLoaded": 123532.148721,
+        "NavigationStart": 123524.351037
+      },
+      "rawResourceCallCount": 580
+    },
+    "return2026": {
+      "phase": {
+        "name": "return2026",
+        "target": 0,
+        "start": 214432.80000001192,
+        "input": {
+          "t": 214450.80000001192,
+          "observed": 214455.30000001192,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 6,
+        "before": {
+          "draws": 9214,
+          "programs": 220,
+          "shaderCompiles": 440,
+          "textureCalls": 293,
+          "bufferCalls": 4070,
+          "textureBytesKnown": 26557684,
+          "bufferBytesKnown": 55439700
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 7,
+        "t": 214548.80000001192,
+        "blend": 0.575,
+        "draws": 11168,
+        "programs": 220
+      },
+      "endpoint": {
+        "serial": 9,
+        "t": 227042.10000000894,
+        "blend": 0,
+        "draws": 14306,
+        "programs": 220
+      },
+      "firstGpuFence": {
+        "t": 214548.80000001192,
+        "draws": 11168,
+        "film": {
+          "serial": 7,
+          "t": 214548.80000001192,
+          "blend": 0.575,
+          "draws": 11168,
+          "programs": 220
+        },
+        "complete": 221091.20000000298,
+        "deleted": 221091.20000000298
+      },
+      "settledGpuFence": {
+        "t": 227042.20000000298,
+        "draws": 14306,
+        "film": {
+          "serial": 9,
+          "t": 227042.10000000894,
+          "blend": 0,
+          "draws": 14306,
+          "programs": 220
+        },
+        "complete": 231834.5,
+        "deleted": 231834.5
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 9,
+        "t": 227042.10000000894,
+        "blend": 0,
+        "draws": 14306,
+        "programs": 220
+      },
+      "elapsed": 17402,
+      "windowMs": 17402,
+      "inputDispatchMs": 4.5,
+      "visibleStatusObservedMs": 2.2999999970197678,
+      "firstChangedFilmSubmitMs": 93.5,
+      "firstChangedGpuFenceMs": 6635.899999991059,
+      "settledFilmSubmitMs": 12586.79999999702,
+      "settledGpuFenceMs": 17379.19999998808,
+      "programTextureBufferDelta": {
+        "draws": 5092,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 86,
+        "bufferCalls": 23,
+        "textureBytesKnown": 1658880,
+        "bufferBytesKnown": 66672
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 649,
+        "rate": 37.29456384323641,
+        "p95Ms": 16.70000000001164,
+        "maxMs": 6033
+      },
+      "drawSubmissionSamples": {
+        "count": 3,
+        "rate": 0.1723939777037122,
+        "medianGapMs": 5633.200000000012
+      },
+      "longTasks": {
+        "count": 3,
+        "maxMs": 325,
+        "totalMs": 491
+      },
+      "slowGL": [],
+      "actualFilmFrames": [
+        {
+          "serial": 7,
+          "t": 214548.80000001192,
+          "blend": 0.575,
+          "draws": 11168,
+          "programs": 220
+        },
+        {
+          "serial": 8,
+          "t": 221409.80000001192,
+          "blend": 0.14999999999999997,
+          "draws": 12638,
+          "programs": 220
+        },
+        {
+          "serial": 9,
+          "t": 227042.10000000894,
+          "blend": 0,
+          "draws": 14306,
+          "programs": 220
+        }
+      ],
+      "timedOut": false,
+      "marks": [
+        {
+          "name": "campus-landscape-worker-ready",
+          "startTime": 18427.30000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-geometry-ready",
+          "startTime": 70705.5,
+          "detail": null
+        },
+        {
+          "name": "campus-actors-ready",
+          "startTime": 72328,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-shaders-ready",
+          "startTime": 114459.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-initial-era-shaders-ready",
+          "startTime": 125299.80000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-frame-submitted-and-warmup-drained",
+          "startTime": 136932.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-1",
+          "startTime": 172142,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-0",
+          "startTime": 214457.20000000298,
+          "detail": null
+        }
+      ],
+      "cdp": {
+        "Timestamp": 123756.265289,
+        "AudioHandlers": 1486,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 3806,
+        "LayoutObjects": 176,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5128,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10095,
+        "LayoutCount": 1563,
+        "RecalcStyleCount": 2116,
+        "LayoutDuration": 0.579892,
+        "RecalcStyleDuration": 1.958307,
+        "DevToolsCommandDuration": 0.647722,
+        "ScriptDuration": 13.440146,
+        "V8CompileDuration": 0.000343,
+        "TaskDuration": 99.331919,
+        "TaskOtherDuration": 82.705509,
+        "ThreadTime": 50.411212,
+        "ProcessTime": 122.65,
+        "JSHeapUsedSize": 96265884,
+        "JSHeapTotalSize": 100769792,
+        "FirstMeaningfulPaint": 123526.252247,
+        "DomContentLoaded": 123532.148721,
+        "NavigationStart": 123524.351037
+      },
+      "rawResourceCallCount": 109
+    },
+    "repeat2126": {
+      "phase": {
+        "name": "repeat2126",
+        "target": 1,
+        "start": 232458.40000000596,
+        "input": {
+          "t": 232462.90000000596,
+          "observed": 232463.80000001192,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 9,
+        "before": {
+          "draws": 14306,
+          "programs": 220,
+          "shaderCompiles": 440,
+          "textureCalls": 389,
+          "bufferCalls": 4093,
+          "textureBytesKnown": 28232948,
+          "bufferBytesKnown": 55506372
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 10,
+        "t": 232530.70000000298,
+        "blend": 0.425,
+        "draws": 16270,
+        "programs": 220
+      },
+      "endpoint": {
+        "serial": 12,
+        "t": 247555.5,
+        "blend": 1,
+        "draws": 19377,
+        "programs": 220
+      },
+      "firstGpuFence": {
+        "t": 232530.70000000298,
+        "draws": 16270,
+        "film": {
+          "serial": 10,
+          "t": 232530.70000000298,
+          "blend": 0.425,
+          "draws": 16270,
+          "programs": 220
+        },
+        "complete": 239721.40000000596,
+        "deleted": 239721.40000000596
+      },
+      "settledGpuFence": {
+        "t": 247555.60000000894,
+        "draws": 19377,
+        "film": {
+          "serial": 12,
+          "t": 247555.5,
+          "blend": 1,
+          "draws": 19377,
+          "programs": 220
+        },
+        "complete": 255414.60000000894,
+        "deleted": 255414.60000000894
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 12,
+        "t": 247555.5,
+        "blend": 1,
+        "draws": 19377,
+        "programs": 220
+      },
+      "elapsed": 22967.5,
+      "windowMs": 22967.5,
+      "inputDispatchMs": 0.9000000059604645,
+      "visibleStatusObservedMs": 2.199999988079071,
+      "firstChangedFilmSubmitMs": 66.8999999910593,
+      "firstChangedGpuFenceMs": 7257.5999999940395,
+      "settledFilmSubmitMs": 15091.699999988079,
+      "settledGpuFenceMs": 22950.79999999702,
+      "programTextureBufferDelta": {
+        "draws": 5071,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 3,
+        "bufferCalls": 18,
+        "textureBytesKnown": 0,
+        "bufferBytesKnown": 75432
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 951,
+        "rate": 41.40633503864156,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 3516.5
+      },
+      "drawSubmissionSamples": {
+        "count": 3,
+        "rate": 0.1306193534342005,
+        "medianGapMs": 7383.100000000006
+      },
+      "longTasks": {
+        "count": 3,
+        "maxMs": 211,
+        "totalMs": 404
+      },
+      "slowGL": [],
+      "actualFilmFrames": [
+        {
+          "serial": 10,
+          "t": 232530.70000000298,
+          "blend": 0.425,
+          "draws": 16270,
+          "programs": 220
+        },
+        {
+          "serial": 11,
+          "t": 239924.60000000894,
+          "blend": 0.85,
+          "draws": 17642,
+          "programs": 220
+        },
+        {
+          "serial": 12,
+          "t": 247555.5,
+          "blend": 1,
+          "draws": 19377,
+          "programs": 220
+        }
+      ],
+      "timedOut": false,
+      "marks": [
+        {
+          "name": "campus-landscape-worker-ready",
+          "startTime": 18427.30000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-geometry-ready",
+          "startTime": 70705.5,
+          "detail": null
+        },
+        {
+          "name": "campus-actors-ready",
+          "startTime": 72328,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-shaders-ready",
+          "startTime": 114459.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-initial-era-shaders-ready",
+          "startTime": 125299.80000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-frame-submitted-and-warmup-drained",
+          "startTime": 136932.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-1",
+          "startTime": 172142,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-0",
+          "startTime": 214457.20000000298,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-1",
+          "startTime": 232463.90000000596,
+          "detail": null
+        }
+      ],
+      "cdp": {
+        "Timestamp": 123779.804343,
+        "AudioHandlers": 2039,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 4796,
+        "LayoutObjects": 177,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5129,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10095,
+        "LayoutCount": 1564,
+        "RecalcStyleCount": 2152,
+        "LayoutDuration": 0.580267,
+        "RecalcStyleDuration": 1.964084,
+        "DevToolsCommandDuration": 0.657043,
+        "ScriptDuration": 14.294122,
+        "V8CompileDuration": 0.000343,
+        "TaskDuration": 100.867019,
+        "TaskOtherDuration": 83.37116,
+        "ThreadTime": 52.072236,
+        "ProcessTime": 137.22,
+        "JSHeapUsedSize": 96868124,
+        "JSHeapTotalSize": 101031936,
+        "FirstMeaningfulPaint": 123526.252247,
+        "DomContentLoaded": 123532.148721,
+        "NavigationStart": 123524.351037
+      },
+      "rawResourceCallCount": 21
+    },
+    "repeat2026": {
+      "phase": {
+        "name": "repeat2026",
+        "target": 0,
+        "start": 256100.20000000298,
+        "input": {
+          "t": 256103.5,
+          "observed": 256104.5,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 12,
+        "before": {
+          "draws": 19377,
+          "programs": 220,
+          "shaderCompiles": 440,
+          "textureCalls": 396,
+          "bufferCalls": 4111,
+          "textureBytesKnown": 28232948,
+          "bufferBytesKnown": 55581804
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 13,
+        "t": 256162.20000000298,
+        "blend": 0.575,
+        "draws": 21331,
+        "programs": 220
+      },
+      "endpoint": {
+        "serial": 15,
+        "t": 269242.60000000894,
+        "blend": 0,
+        "draws": 24469,
+        "programs": 220
+      },
+      "firstGpuFence": {
+        "t": 256162.20000000298,
+        "draws": 21331,
+        "film": {
+          "serial": 13,
+          "t": 256162.20000000298,
+          "blend": 0.575,
+          "draws": 21331,
+          "programs": 220
+        },
+        "complete": 263407,
+        "deleted": 263407
+      },
+      "settledGpuFence": {
+        "t": 269242.8000000119,
+        "draws": 24469,
+        "film": {
+          "serial": 15,
+          "t": 269242.60000000894,
+          "blend": 0,
+          "draws": 24469,
+          "programs": 220
+        },
+        "complete": 273848.3000000119,
+        "deleted": 273848.3000000119
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 15,
+        "t": 269242.60000000894,
+        "blend": 0,
+        "draws": 24469,
+        "programs": 220
+      },
+      "elapsed": 17779.5,
+      "windowMs": 17779.5,
+      "inputDispatchMs": 1,
+      "visibleStatusObservedMs": 10.100000008940697,
+      "firstChangedFilmSubmitMs": 57.70000000298023,
+      "firstChangedGpuFenceMs": 7302.5,
+      "settledFilmSubmitMs": 13138.10000000894,
+      "settledGpuFenceMs": 17743.80000001192,
+      "programTextureBufferDelta": {
+        "draws": 5092,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 83,
+        "bufferCalls": 23,
+        "textureBytesKnown": 1658880,
+        "bufferBytesKnown": 66672
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 642,
+        "rate": 36.10900194043702,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 4483.099999999977
+      },
+      "drawSubmissionSamples": {
+        "count": 3,
+        "rate": 0.1687336539272758,
+        "medianGapMs": 5733.100000000035
+      },
+      "longTasks": {
+        "count": 3,
+        "maxMs": 123,
+        "totalMs": 271
+      },
+      "slowGL": [
+        {
+          "t": 269249.10000000894,
+          "duration": 28.599999994039536,
+          "name": "texSubImage2D",
+          "sourceType": "HTMLCanvasElement"
+        }
+      ],
+      "actualFilmFrames": [
+        {
+          "serial": 13,
+          "t": 256162.20000000298,
+          "blend": 0.575,
+          "draws": 21331,
+          "programs": 220
+        },
+        {
+          "serial": 14,
+          "t": 263502.5,
+          "blend": 0.14999999999999997,
+          "draws": 22801,
+          "programs": 220
+        },
+        {
+          "serial": 15,
+          "t": 269242.60000000894,
+          "blend": 0,
+          "draws": 24469,
+          "programs": 220
+        }
+      ],
+      "timedOut": false,
+      "marks": [
+        {
+          "name": "campus-landscape-worker-ready",
+          "startTime": 18427.30000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-geometry-ready",
+          "startTime": 70705.5,
+          "detail": null
+        },
+        {
+          "name": "campus-actors-ready",
+          "startTime": 72328,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-shaders-ready",
+          "startTime": 114459.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-initial-era-shaders-ready",
+          "startTime": 125299.80000001192,
+          "detail": null
+        },
+        {
+          "name": "campus-walking-frame-submitted-and-warmup-drained",
+          "startTime": 136932.40000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-1",
+          "startTime": 172142,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-0",
+          "startTime": 214457.20000000298,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-1",
+          "startTime": 232463.90000000596,
+          "detail": null
+        },
+        {
+          "name": "campus-era-cached-view-0",
+          "startTime": 256105,
+          "detail": null
+        }
+      ],
+      "cdp": {
+        "Timestamp": 123798.277077,
+        "AudioHandlers": 2418,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 5409,
+        "LayoutObjects": 178,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5130,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10095,
+        "LayoutCount": 1565,
+        "RecalcStyleCount": 2190,
+        "LayoutDuration": 0.580524,
+        "RecalcStyleDuration": 1.970733,
+        "DevToolsCommandDuration": 0.694899,
+        "ScriptDuration": 14.865648,
+        "V8CompileDuration": 0.000343,
+        "TaskDuration": 102.019521,
+        "TaskOtherDuration": 83.907374,
+        "ThreadTime": 53.186837,
+        "ProcessTime": 145.59,
+        "JSHeapUsedSize": 97578528,
+        "JSHeapTotalSize": 102080512,
+        "FirstMeaningfulPaint": 123526.252247,
+        "DomContentLoaded": 123532.148721,
+        "NavigationStart": 123524.351037
+      },
+      "rawResourceCallCount": 106
+    }
+  },
+  "errors": [],
+  "notes": [
+    "Production normal RAF, trusted T key. SwiftShader GL submission/fence evidence; not hardware/display FPS. Screenshots outside timed phase."
+  ],
+  "browser": "158.0.8127.0",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "diagnosticCounts": {
+    "frames": 6346,
+    "tasks": 134,
+    "paints": 2,
+    "slow": 111,
+    "filmDraws": 15,
+    "fences": 44,
+    "markers": 4,
+    "resourceCalls": 816
+  },
+  "finishedAt": "2026-12-24T20:07:11.379Z",
+  "rawTrace": "Full available raw resource call log and screenshots retained in native proof archive."
+}

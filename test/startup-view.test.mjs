@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {prepareStartupView,warmCampusIdle,clearStartupWarmup,shadowProgramMaterial} from '../src/startup-view.mjs';
+import {prepareStartupView,warmCampusIdle,clearStartupWarmup,shadowProgramMaterial,prepareEraView} from '../src/startup-view.mjs';
 import {roadWriter} from '../src/campus-packs/campus-road-geometry.mjs';
 
 function fixture(){
@@ -185,7 +185,7 @@ function softwareFixture(){
  renderer.compileAsync=()=>assert.fail('use real software compile path');
  renderer.compile=batch=>{
   for(const o of batch.children)for(const m of Array.isArray(o.material)?o.material:[o.material]){
-   compiled.push({m,instanced:!!o.isInstancedMesh,target:renderer.target});
+   compiled.push({m,transparent:m.transparent,instanced:!!o.isInstancedMesh,target:renderer.target});
    const props=renderer.properties.get(m);
    if(!props.programs){
     const p={isReady:()=>true,getUniforms(){},getAttributes(){}};
@@ -272,4 +272,78 @@ test('idle linker does not query program 2 when looking starts during program 1'
  };
  await warmCampusIdle(T,renderer,scene,camera,false,{software:true,isBusy:()=>busy});
  assert.equal(queried,2);
+});
+
+test('era warm prepares actual transition and settled material/depth and texture bindings without live phase mutation',async()=>{
+ const {scene,camera,renderer,compiled,uploaded,fences,old}=softwareFixture();
+ const present=new T.Group(),after=new T.Group();scene.add(present,after);after.visible=false;
+ renderer.shadowMap.enabled=true;
+ const light=new T.DirectionalLight(0xffffff,2);light.position.set(0,12,10);light.castShadow=true;scene.add(light,light.target);
+ Object.assign(light.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.1,far:60});light.shadow.camera.updateProjectionMatrix();
+ const geo=new T.BoxGeometry(),map=new T.Texture({width:1,height:1}),shadowMap=new T.Texture({width:1,height:1});
+ const phaseMaterial=()=>{const m=new T.MeshStandardMaterial({map});m.userData.phaseWasOpaque=true;return m;};
+ const a=phaseMaterial(),b=phaseMaterial();b.transparent=true;
+ const mesh=(root,m,x=0,z=-4)=>{const o=new T.Mesh(geo,m);root.add(o);o.position.set(x,0,z);return o;};
+ const first=mesh(present,a),second=mesh(after,b);
+ const caster=mesh(after,new T.MeshStandardMaterial({alphaMap:shadowMap,alphaTest:.4}),12,-4);caster.castShadow=true;
+ const hidden=mesh(after,new T.MeshStandardMaterial());hidden.visible=false;
+ const prepare=()=>prepareEraView(T,renderer,scene,camera,true,{present,after,software:true});
+ const r=await prepare();
+ assert.equal(r.ready,true);assert.equal(r.drained,true);assert.ok(r.submitted>0);
+ assert(compiled.some(o=>o.m===a&&o.transparent===true),'current opaque material needs a crossfade variant');
+ assert(compiled.some(o=>o.m===b&&o.transparent===true));
+ assert(compiled.some(o=>o.m===b&&o.transparent===false),'settled target must be opaque');
+ assert(compiled.some(o=>o.m.isMeshDepthMaterial),'off-camera actual caster must have its depth variant');
+ assert(!compiled.some(o=>o.m===hidden.material),'hidden child must stay hidden');
+ assert.deepEqual(new Set(uploaded),new Set([map,shadowMap]));
+ assert.deepEqual([present.visible,after.visible,a.transparent,b.transparent,hidden.visible],[true,false,false,true,false]);
+ assert.equal(first.parent,present);assert.equal(second.parent,after);assert.equal(renderer.target,old);
+ const previous=[compiled.length,uploaded.length,fences()];
+ const repeat=await prepare();assert.equal(repeat.ready,true);assert.equal(repeat.submitted,0);
+ assert.deepEqual([compiled.length,uploaded.length,fences()],previous,'revisit has no new commands or fence');
+ const {createEraMaterials}=await import('../src/era-materials.mjs');
+ const apply=createEraMaterials([a],[b]);apply(0);apply(.5);apply(1);
+ present.visible=false;after.visible=true;
+ const shifted=await prepare();
+ assert.equal(shifted.ready,true);assert.equal(shifted.submitted,0,'real phase boundary should not invalidate prepared variants');
+ map.needsUpdate=true;const reupload=await prepare();assert.equal(reupload.ready,true);assert.equal(reupload.uploaded,1);
+ b.needsUpdate=true;const changed=await prepare();assert.equal(changed.ready,true);assert(changed.submitted>0);
+});
+
+test('era warm cancellation drains submitted work, retains flags/target and never publishes readiness',async()=>{
+ const {scene,camera,renderer,compiled,fences,old}=softwareFixture();
+ const present=new T.Group(),after=new T.Group();after.visible=false;scene.add(present,after);
+ const m=new T.MeshStandardMaterial();m.userData.phaseWasOpaque=true;
+ const o=new T.Mesh(new T.BoxGeometry(),m);o.position.z=-4;present.add(o);
+ let cancelled=false;const original=renderer.compile;
+ renderer.compile=(...args)=>{original(...args);cancelled=true;};
+ const r=await prepareEraView(T,renderer,scene,camera,true,{present,after,isStopped:()=>cancelled});
+ assert.equal(r.ready,false);assert.equal(r.reason,'cancelled');assert.equal(r.drained,true);
+ assert(r.submitted>0&&compiled.length>0&&fences()>0);assert.equal(m.transparent,false);assert.equal(renderer.target,old);
+ renderer.compile=original;
+ const retry=await prepareEraView(T,renderer,scene,camera,true,{present,after});assert.equal(retry.ready,true);
+ assert(retry.submitted>0,'cancelled preparation must not publish ready bindings');
+});
+
+test('day startup checkpoint survives hidden-era temporary variants and unrelated edits still invalidate',async()=>{
+ const {scene,camera,renderer,compiled,uploaded,fences,old}=softwareFixture();
+ const present=new T.Group(),after=new T.Group();scene.add(present,after);after.visible=false;
+ const dayMat=new T.MeshStandardMaterial({map:new T.Texture({width:1,height:1})}),afterMat=new T.MeshStandardMaterial();
+ dayMat.userData.phaseWasOpaque=afterMat.userData.phaseWasOpaque=true;
+ afterMat.transparent=true;
+ const geo=new T.BoxGeometry();
+ for(const [root,m] of [[present,dayMat],[after,afterMat]]){
+  const o=new T.Mesh(geo,m);root.add(o);o.position.z=-4;
+ }
+ const startup=()=>prepareStartupView(T,renderer,scene,camera,true,{software:true,walking:true});
+ const counters=()=>[compiled.length,uploaded.length,fences()];
+ await startup();
+ const first=counters();assert.ok(first[0]&&first[1]&&first[2]);
+ const prepared=await prepareEraView(T,renderer,scene,camera,true,{present,after,software:true});
+ assert.equal(prepared.ready,true);assert.ok(dayMat.version>=2,'both temporary phase flips actually happened');
+ const afterWarm=counters();
+ await startup();
+ assert.deepEqual(counters(),afterWarm,'regular day entry must retain its already-prepared variant');
+ assert.equal(dayMat.transparent,false);assert.equal(afterMat.transparent,true);assert.equal(renderer.target,old);
+ dayMat.needsUpdate=true;await startup();assert(compiled.length>afterWarm[0],'external edits still invalidate day entry binding');
 });

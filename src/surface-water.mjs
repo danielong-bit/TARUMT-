@@ -11,4 +11,19 @@ function placeWater(grade, area, clearance, maxRelief = 0.045) {
  }
  return high - low <= maxRelief ? { x, z, w, d, y: high + clearance } : null;
 }
-export { WET_AREAS, placeWater };
+// Zero-alpha, non-shadow-casting decals with depthWrite disabled have no
+// rendered contribution. Exclude only the exact zero endpoint; any positive
+// authored opacity remains visible. Preparation still warms their resources.
+function updateWetPatchOpacity(meshes,opacity){
+ for(const mesh of meshes){
+  mesh.material.opacity=opacity;
+  mesh.visible=opacity!==0;
+ }
+}
+async function prepareWetPatchMaterials(meshes,prepare){
+ const hidden=meshes.filter(mesh=>!mesh.visible);
+ for(const mesh of hidden)mesh.visible=true;
+ try{return await prepare();}
+ finally{for(const mesh of hidden)mesh.visible=false;}
+}
+export { WET_AREAS, placeWater, updateWetPatchOpacity, prepareWetPatchMaterials };

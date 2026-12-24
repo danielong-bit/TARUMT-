@@ -1,6 +1,6 @@
 # TAR UMT KL · 3D Living Campus
 
-[Download the single-file game](play/index.html) · [Playing, corrections and reference sources](docs/CAMPUS-OVERVIEW.md) · [Latest verified update](docs/CAMERA-FLIGHT-SHUTTLE-2026-12-25.md) · [Loading and English interface proof](docs/LOADING-ENGLISH-2026-12-25.md) · [Repository map](REPO_MAP.md)
+[Download the single-file game](play/index.html) · [Playing, corrections and reference sources](docs/CAMPUS-OVERVIEW.md) · [Latest verified update](docs/ERA-REFERENCE-2026-12-25.md) · [Cinematic flight and shuttle](docs/CAMERA-FLIGHT-SHUTTLE-2026-12-25.md) · [Loading and English interface proof](docs/LOADING-ENGLISH-2026-12-25.md) · [Repository map](REPO_MAP.md)
 
 Explore the Kuala Lumpur main campus after rain. Choose “Walk from Gate 1” or search for a place and select its map pin. Use WASD to walk, drag or move the mouse to look, and L to switch day, dusk and night. Press B for the aerial view at your location, X for the full campus and “Resume walking” to return.
 
@@ -45,7 +45,7 @@ Both pictures are eye-height captures from the playable scene with the interface
 | L | Toggle the entry lighting, including in flight |
 | C · M · P | Crouch · mute · pause |
 | Manual flight | Rise with Space or E, fly with WASD at cruising height, descend with Q over the landing point |
-| Automatic flight | Fly from the Arena roof to Gate 1. Select time, weather, speed or era from the tour controls |
+| Automatic flight | Take the 95s Gate 1 campus circuit, or choose the original 27s Arena roof flyover. Select time, weather, speed or era from the tour controls |
 | Play 20s film · optional 4K | Run the live cinematic camera. Escape ends it early |
 
 Both flight modes start with the same lighting and era as walking. The initial tour weather follows the Afterglow setting. Choose a different weather and time during the flight, or use **Reset** to return to the entry lighting and 2026.

@@ -1,5 +1,6 @@
 import {fitApproaches} from './approaches.mjs';
 import {gateTwo,gateThreeYaw} from './perimeter.mjs';
+import {citcInset} from '../citc-setback.mjs';
 import {POOL_PARKING_WALK,poolCuts} from '../campus-packs/pool-layout.mjs';
 import {BLOCK_AB_LINK,BLOCK_B_TO_RIMBA} from '../block-b-walk.mjs';
 import {BLOCK_A_PATH} from '../block-a-walk.mjs';
@@ -86,9 +87,9 @@ export function campusPlan({walking=false}={}){
  wing('Block A',-117.4,47.9,32.6,10.2,12.6,'brown');
  for(const z of [30.5,39.1])wing('Block H',-157.4,z,29,6,8.7,'brown');
  wing('TTSS',...TTSS_ANCHOR,20,15,17.46,'glass',TTSS_ANGLE);
- wing('CITC',-124.5,118.8,40.6,21.1,11,'solar');
- wing('CITC',-122.7,105.8,24,5.1,8,'flat');
- wing('CITC',-122.7,132.1,24,5,8,'flat');
+ wing('CITC',...citcInset(-124.5,118.8),40.6,21.1,11,'solar');
+ wing('CITC',...citcInset(-122.7,105.8),24,5.1,8,'flat');
+ wing('CITC',...citcInset(-122.7,132.1),24,5,8,'flat');
  const [vx,vz]=mapRoad(...VTAR_ORIGIN);
  wing('VTAR',vx,vz,32.47,6.41,4.05,'flat');
  wing('VTAR',vx-13.41,vz+7.84,5.61,9.27,3.83,'flat');
@@ -108,7 +109,7 @@ export function campusPlan({walking=false}={}){
  place('Hostels','Student Hostels','home',256.36,-128.86,15,'hostel','hostel','Hostel 住宿');
  place('FAFB','FAFB · Block SA','study',302.26,-7.75,14,'sa','','Block SA Faculty of Accountancy Finance and Business 会计 金融');
  place('Tun Tan Siew Sin','Tun Tan Siew Sin Building','office',...TTSS_ANCHOR,17.5,'ttss','','TTSS DACE DISO');
- place('CITC','CITC · Cyber Centre','office',-124.5,118.8,11,'citc','citc','电脑中心 Centre for Information and Communications Technology Cyber Centre');
+ place('CITC','CITC · Cyber Centre','office',...citcInset(-124.5,118.8),11,'citc','citc','电脑中心 Centre for Information and Communications Technology Cyber Centre');
  place('Pickleball & Futsal','Pickleball & Futsal','sport',47.6,12.58,7,'','','五人足球');
  place('Gate 1','Gate 1 · Main Entrance','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
  const se=wings.find(w=>w.name==='SE');

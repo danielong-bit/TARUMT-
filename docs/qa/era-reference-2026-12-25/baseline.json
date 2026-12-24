@@ -1,0 +1,1068 @@
+{
+  "sha256": "6d33a1702790ddc4af6bbfa4253f5b302b7f75c418c8d80c0b020960cee6c10b",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "startedAt": "2026-12-24T19:35:22.251Z",
+  "steps": {
+    "startup": {
+      "wallMs": 165388,
+      "pageMs": 163541.09999999404,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Opening campus\u2026"
+      },
+      "cdp": {
+        "Timestamp": 122059.469497,
+        "AudioHandlers": 0,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 671,
+        "LayoutObjects": 1886,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5245,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 7,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9939,
+        "LayoutCount": 1465,
+        "RecalcStyleCount": 1478,
+        "LayoutDuration": 0.613121,
+        "RecalcStyleDuration": 2.081202,
+        "DevToolsCommandDuration": 0.399324,
+        "ScriptDuration": 2.408661,
+        "V8CompileDuration": 0.000517,
+        "TaskDuration": 93.379466,
+        "TaskOtherDuration": 87.876641,
+        "ThreadTime": 50.60318,
+        "ProcessTime": 109.62,
+        "JSHeapUsedSize": 89425224,
+        "JSHeapTotalSize": 93888512,
+        "FirstMeaningfulPaint": 121897.693428,
+        "DomContentLoaded": 121903.24241,
+        "NavigationStart": 121895.903053
+      }
+    },
+    "walkReady": {
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "cdp": {
+        "Timestamp": 122078.524948,
+        "AudioHandlers": 165,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 689,
+        "LayoutObjects": 1946,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5261,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9944,
+        "LayoutCount": 1470,
+        "RecalcStyleCount": 1549,
+        "LayoutDuration": 0.653397,
+        "RecalcStyleDuration": 2.124736,
+        "DevToolsCommandDuration": 0.454273,
+        "ScriptDuration": 2.646872,
+        "V8CompileDuration": 0.000517,
+        "TaskDuration": 94.554234,
+        "TaskOtherDuration": 88.674439,
+        "ThreadTime": 51.769667,
+        "ProcessTime": 111.12,
+        "JSHeapUsedSize": 91836148,
+        "JSHeapTotalSize": 97615872,
+        "FirstMeaningfulPaint": 121897.693428,
+        "DomContentLoaded": 121903.24241,
+        "NavigationStart": 121895.903053
+      }
+    },
+    "first2126": {
+      "phase": {
+        "name": "first2126",
+        "target": 1,
+        "start": 190743.59999999404,
+        "input": {
+          "t": 190749.79999999702,
+          "observed": 190750.70000000298,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 2,
+        "before": {
+          "draws": 3528,
+          "programs": 178,
+          "shaderCompiles": 356,
+          "textureCalls": 260,
+          "bufferCalls": 3504,
+          "textureBytesKnown": 26360052,
+          "bufferBytesKnown": 50593270
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 3,
+        "t": 194352.20000000298,
+        "blend": 0.425,
+        "draws": 5492,
+        "programs": 204
+      },
+      "endpoint": {
+        "serial": 5,
+        "t": 220067.90000000596,
+        "blend": 1,
+        "draws": 8599,
+        "programs": 208
+      },
+      "firstGpuFence": {
+        "t": 194352.29999999702,
+        "draws": 5492,
+        "film": {
+          "serial": 3,
+          "t": 194352.20000000298,
+          "blend": 0.425,
+          "draws": 5492,
+          "programs": 204
+        },
+        "complete": 207430.90000000596,
+        "deleted": 207430.90000000596
+      },
+      "settledGpuFence": {
+        "t": 220067.90000000596,
+        "draws": 8599,
+        "film": {
+          "serial": 5,
+          "t": 220067.90000000596,
+          "blend": 1,
+          "draws": 8599,
+          "programs": 208
+        },
+        "complete": 230512.5,
+        "deleted": 230512.5
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 6,
+        "t": 230595.29999999702,
+        "blend": 1,
+        "draws": 9214,
+        "programs": 208
+      },
+      "elapsed": 39851.59999999404,
+      "windowMs": 39851.70000000298,
+      "inputDispatchMs": 0.9000000059604645,
+      "visibleStatusObservedMs": 13.200000002980232,
+      "firstChangedFilmSubmitMs": 3601.5,
+      "firstChangedGpuFenceMs": 16680.20000000298,
+      "settledFilmSubmitMs": 29317.20000000298,
+      "settledGpuFenceMs": 39761.79999999702,
+      "programTextureBufferDelta": {
+        "draws": 5686,
+        "programs": 30,
+        "shaderCompiles": 60,
+        "textureCalls": 12,
+        "bufferCalls": 566,
+        "textureBytesKnown": 197632,
+        "bufferBytesKnown": 4845490
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 2091,
+        "rate": 52.4695307853829,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 3583.2000000000116
+      },
+      "drawSubmissionSamples": {
+        "count": 4,
+        "rate": 0.10037212967074681,
+        "medianGapMs": 12516.200000000012
+      },
+      "longTasks": {
+        "count": 5,
+        "maxMs": 3603,
+        "totalMs": 4398
+      },
+      "slowGL": [
+        {
+          "t": 193210.70000000298,
+          "duration": 345.3999999910593,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191848.40000000596,
+          "duration": 291.59999999403954,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 192320.40000000596,
+          "duration": 240.79999999701977,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 219847.59999999404,
+          "duration": 198.70000000298023,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 192897.59999999404,
+          "duration": 183.20000000298023,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 193684.90000000596,
+          "duration": 172.79999999701977,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 192570.09999999404,
+          "duration": 171.6000000089407,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 192150.20000000298,
+          "duration": 156,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 192744.90000000596,
+          "duration": 147,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191485.70000000298,
+          "duration": 134.09999999403954,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 193083.79999999702,
+          "duration": 120.79999999701977,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 194052.40000000596,
+          "duration": 119.59999999403954,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 219611.20000000298,
+          "duration": 118.29999999701977,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191730.20000000298,
+          "duration": 109.29999999701977,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 193563.20000000298,
+          "duration": 107.09999999403954,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 193862.90000000596,
+          "duration": 107,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191378,
+          "duration": 102.29999999701977,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 219735.09999999404,
+          "duration": 102.20000000298023,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191626.09999999404,
+          "duration": 100.1000000089407,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191172.5,
+          "duration": 95.09999999403954,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191272.90000000596,
+          "duration": 92.8999999910593,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 194176.90000000596,
+          "duration": 83.5,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 193978.20000000298,
+          "duration": 72.5,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191026.70000000298,
+          "duration": 70.09999999403954,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        },
+        {
+          "t": 191100.5,
+          "duration": 66.70000000298023,
+          "name": "getProgramParameter",
+          "sourceType": "Number"
+        }
+      ],
+      "actualFilmFrames": [
+        {
+          "serial": 3,
+          "t": 194352.20000000298,
+          "blend": 0.425,
+          "draws": 5492,
+          "programs": 204
+        },
+        {
+          "serial": 4,
+          "t": 207548.20000000298,
+          "blend": 0.85,
+          "draws": 6864,
+          "programs": 204
+        },
+        {
+          "serial": 5,
+          "t": 220067.90000000596,
+          "blend": 1,
+          "draws": 8599,
+          "programs": 208
+        },
+        {
+          "serial": 6,
+          "t": 230595.29999999702,
+          "blend": 1,
+          "draws": 9214,
+          "programs": 208
+        }
+      ],
+      "timedOut": false,
+      "cdp": {
+        "Timestamp": 122126.702211,
+        "AudioHandlers": 1089,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 2671,
+        "LayoutObjects": 1947,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5262,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10126,
+        "LayoutCount": 1473,
+        "RecalcStyleCount": 1965,
+        "LayoutDuration": 0.657473,
+        "RecalcStyleDuration": 2.210667,
+        "DevToolsCommandDuration": 0.544585,
+        "ScriptDuration": 8.03081,
+        "V8CompileDuration": 0.000517,
+        "TaskDuration": 101.796308,
+        "TaskOtherDuration": 90.352256,
+        "ThreadTime": 55.010234,
+        "ProcessTime": 134.78,
+        "JSHeapUsedSize": 96885652,
+        "JSHeapTotalSize": 101023744,
+        "FirstMeaningfulPaint": 121897.693428,
+        "DomContentLoaded": 121903.24241,
+        "NavigationStart": 121895.903053
+      },
+      "rawResourceCallCount": 578
+    },
+    "return2026": {
+      "phase": {
+        "name": "return2026",
+        "target": 0,
+        "start": 236725.79999999702,
+        "input": {
+          "t": 236741.29999999702,
+          "observed": 236741.59999999404,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 6,
+        "before": {
+          "draws": 9214,
+          "programs": 208,
+          "shaderCompiles": 416,
+          "textureCalls": 288,
+          "bufferCalls": 4070,
+          "textureBytesKnown": 26557684,
+          "bufferBytesKnown": 55438760
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 7,
+        "t": 236850.40000000596,
+        "blend": 0.575,
+        "draws": 11168,
+        "programs": 208
+      },
+      "endpoint": {
+        "serial": 9,
+        "t": 256198.79999999702,
+        "blend": 0,
+        "draws": 14306,
+        "programs": 208
+      },
+      "firstGpuFence": {
+        "t": 236850.40000000596,
+        "draws": 11168,
+        "film": {
+          "serial": 7,
+          "t": 236850.40000000596,
+          "blend": 0.575,
+          "draws": 11168,
+          "programs": 208
+        },
+        "complete": 248693.90000000596,
+        "deleted": 248694
+      },
+      "settledGpuFence": {
+        "t": 256198.79999999702,
+        "draws": 14306,
+        "film": {
+          "serial": 9,
+          "t": 256198.79999999702,
+          "blend": 0,
+          "draws": 14306,
+          "programs": 208
+        },
+        "complete": 261395.09999999404,
+        "deleted": 261395.20000000298
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 9,
+        "t": 256198.79999999702,
+        "blend": 0,
+        "draws": 14306,
+        "programs": 208
+      },
+      "elapsed": 24681.90000000596,
+      "windowMs": 24681.90000000596,
+      "inputDispatchMs": 0.29999999701976776,
+      "visibleStatusObservedMs": 3.6000000089406967,
+      "firstChangedFilmSubmitMs": 108.80000001192093,
+      "firstChangedGpuFenceMs": 11952.300000011921,
+      "settledFilmSubmitMs": 19457.20000000298,
+      "settledGpuFenceMs": 24653.5,
+      "programTextureBufferDelta": {
+        "draws": 5092,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 84,
+        "bufferCalls": 23,
+        "textureBytesKnown": 1658880,
+        "bufferBytesKnown": 66672
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 772,
+        "rate": 31.27798103062623,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 8633
+      },
+      "drawSubmissionSamples": {
+        "count": 3,
+        "rate": 0.1215465584091693,
+        "medianGapMs": 7383
+      },
+      "longTasks": {
+        "count": 3,
+        "maxMs": 138,
+        "totalMs": 367
+      },
+      "slowGL": [],
+      "actualFilmFrames": [
+        {
+          "serial": 7,
+          "t": 236850.40000000596,
+          "blend": 0.575,
+          "draws": 11168,
+          "programs": 208
+        },
+        {
+          "serial": 8,
+          "t": 248812.59999999404,
+          "blend": 0.14999999999999997,
+          "draws": 12638,
+          "programs": 208
+        },
+        {
+          "serial": 9,
+          "t": 256198.79999999702,
+          "blend": 0,
+          "draws": 14306,
+          "programs": 208
+        }
+      ],
+      "timedOut": false,
+      "cdp": {
+        "Timestamp": 122157.364293,
+        "AudioHandlers": 1701,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 3947,
+        "LayoutObjects": 1948,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5263,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10126,
+        "LayoutCount": 1475,
+        "RecalcStyleCount": 2000,
+        "LayoutDuration": 0.658181,
+        "RecalcStyleDuration": 2.216836,
+        "DevToolsCommandDuration": 0.568289,
+        "ScriptDuration": 8.955714,
+        "V8CompileDuration": 0.000517,
+        "TaskDuration": 103.765121,
+        "TaskOtherDuration": 91.365584,
+        "ThreadTime": 56.891113,
+        "ProcessTime": 152.24,
+        "JSHeapUsedSize": 97150204,
+        "JSHeapTotalSize": 99713024,
+        "FirstMeaningfulPaint": 121897.693428,
+        "DomContentLoaded": 121903.24241,
+        "NavigationStart": 121895.903053
+      },
+      "rawResourceCallCount": 107
+    },
+    "repeat2126": {
+      "phase": {
+        "name": "repeat2126",
+        "target": 1,
+        "start": 262207.09999999404,
+        "input": {
+          "t": 262209.09999999404,
+          "observed": 262210.59999999404,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 9,
+        "before": {
+          "draws": 14306,
+          "programs": 208,
+          "shaderCompiles": 416,
+          "textureCalls": 375,
+          "bufferCalls": 4093,
+          "textureBytesKnown": 28216564,
+          "bufferBytesKnown": 55505432
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 10,
+        "t": 262298.40000000596,
+        "blend": 0.425,
+        "draws": 16270,
+        "programs": 208
+      },
+      "endpoint": {
+        "serial": 12,
+        "t": 279798.5,
+        "blend": 1,
+        "draws": 19377,
+        "programs": 208
+      },
+      "firstGpuFence": {
+        "t": 262298.40000000596,
+        "draws": 16270,
+        "film": {
+          "serial": 10,
+          "t": 262298.40000000596,
+          "blend": 0.425,
+          "draws": 16270,
+          "programs": 208
+        },
+        "complete": 268679.200000003,
+        "deleted": 268679.200000003
+      },
+      "settledGpuFence": {
+        "t": 279798.59999999404,
+        "draws": 19377,
+        "film": {
+          "serial": 12,
+          "t": 279798.5,
+          "blend": 1,
+          "draws": 19377,
+          "programs": 208
+        },
+        "complete": 289322.09999999404,
+        "deleted": 289323.700000003
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 12,
+        "t": 279798.5,
+        "blend": 1,
+        "draws": 19377,
+        "programs": 208
+      },
+      "elapsed": 27166.40000000596,
+      "windowMs": 27166.40000000596,
+      "inputDispatchMs": 1.5,
+      "visibleStatusObservedMs": 0.5,
+      "firstChangedFilmSubmitMs": 87.80000001192093,
+      "firstChangedGpuFenceMs": 6468.600000008941,
+      "settledFilmSubmitMs": 17587.90000000596,
+      "settledGpuFenceMs": 27111.5,
+      "programTextureBufferDelta": {
+        "draws": 5071,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 1,
+        "bufferCalls": 18,
+        "textureBytesKnown": 0,
+        "bufferBytesKnown": 75432
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 1231,
+        "rate": 45.31332822897881,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 3616.5999999999767
+      },
+      "drawSubmissionSamples": {
+        "count": 3,
+        "rate": 0.11043053183341708,
+        "medianGapMs": 6483.200000000012
+      },
+      "longTasks": {
+        "count": 4,
+        "maxMs": 231,
+        "totalMs": 494
+      },
+      "slowGL": [],
+      "actualFilmFrames": [
+        {
+          "serial": 10,
+          "t": 262298.40000000596,
+          "blend": 0.425,
+          "draws": 16270,
+          "programs": 208
+        },
+        {
+          "serial": 11,
+          "t": 268773.40000000596,
+          "blend": 0.85,
+          "draws": 17642,
+          "programs": 208
+        },
+        {
+          "serial": 12,
+          "t": 279798.5,
+          "blend": 1,
+          "draws": 19377,
+          "programs": 208
+        }
+      ],
+      "timedOut": false,
+      "cdp": {
+        "Timestamp": 122185.355376,
+        "AudioHandlers": 573,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1816,
+        "LayoutObjects": 57,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5109,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10090,
+        "LayoutCount": 1476,
+        "RecalcStyleCount": 2036,
+        "LayoutDuration": 0.65881,
+        "RecalcStyleDuration": 2.225164,
+        "DevToolsCommandDuration": 0.618892,
+        "ScriptDuration": 9.97643,
+        "V8CompileDuration": 0.000517,
+        "TaskDuration": 106.071338,
+        "TaskOtherDuration": 92.591525,
+        "ThreadTime": 59.124981,
+        "ProcessTime": 170.15,
+        "JSHeapUsedSize": 92202972,
+        "JSHeapTotalSize": 100237312,
+        "FirstMeaningfulPaint": 121897.693428,
+        "DomContentLoaded": 121903.24241,
+        "NavigationStart": 121895.903053
+      },
+      "rawResourceCallCount": 19
+    },
+    "repeat2026": {
+      "phase": {
+        "name": "repeat2026",
+        "target": 0,
+        "start": 289938.799999997,
+        "input": {
+          "t": 289942.90000000596,
+          "observed": 289950.09999999404,
+          "trusted": true,
+          "key": "KeyT"
+        },
+        "prior": {
+          "loading": false,
+          "loadError": false,
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "waiting": false,
+          "caption": "",
+          "status": "Preparing graphics\u2026"
+        },
+        "serial": 12,
+        "before": {
+          "draws": 19377,
+          "programs": 208,
+          "shaderCompiles": 416,
+          "textureCalls": 385,
+          "bufferCalls": 4111,
+          "textureBytesKnown": 28216564,
+          "bufferBytesKnown": 55580864
+        },
+        "heapBefore": {
+          "usedJSHeapSize": 254000000,
+          "totalJSHeapSize": 269000000
+        }
+      },
+      "changed": {
+        "serial": 13,
+        "t": 290078.5,
+        "blend": 0.575,
+        "draws": 21331,
+        "programs": 208
+      },
+      "endpoint": {
+        "serial": 15,
+        "t": 305481.200000003,
+        "blend": 0,
+        "draws": 24469,
+        "programs": 208
+      },
+      "firstGpuFence": {
+        "t": 290078.59999999404,
+        "draws": 21331,
+        "film": {
+          "serial": 13,
+          "t": 290078.5,
+          "blend": 0.575,
+          "draws": 21331,
+          "programs": 208
+        },
+        "complete": 299144,
+        "deleted": 299144
+      },
+      "settledGpuFence": {
+        "t": 305481.299999997,
+        "draws": 24469,
+        "film": {
+          "serial": 15,
+          "t": 305481.200000003,
+          "blend": 0,
+          "draws": 24469,
+          "programs": 208
+        },
+        "complete": 310211.5,
+        "deleted": 310211.5
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "waiting": false,
+        "caption": "",
+        "status": "Preparing graphics\u2026"
+      },
+      "latestFilm": {
+        "serial": 15,
+        "t": 305481.200000003,
+        "blend": 0,
+        "draws": 24469,
+        "programs": 208
+      },
+      "elapsed": 20295.60000000894,
+      "windowMs": 20295.60000000894,
+      "inputDispatchMs": 7.199999988079071,
+      "visibleStatusObservedMs": 33.20000000298023,
+      "firstChangedFilmSubmitMs": 128.40000000596046,
+      "firstChangedGpuFenceMs": 9193.90000000596,
+      "settledFilmSubmitMs": 15531.10000000894,
+      "settledGpuFenceMs": 20261.40000000596,
+      "programTextureBufferDelta": {
+        "draws": 5092,
+        "programs": 0,
+        "shaderCompiles": 0,
+        "textureCalls": 86,
+        "bufferCalls": 23,
+        "textureBytesKnown": 1675264,
+        "bufferBytesKnown": 66672
+      },
+      "heapAfter": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 269000000
+      },
+      "raf": {
+        "samples": 1079,
+        "rate": 53.164232641534355,
+        "p95Ms": 16.79999999998836,
+        "maxMs": 1399.9000000000233
+      },
+      "drawSubmissionSamples": {
+        "count": 3,
+        "rate": 0.14781529001353388,
+        "medianGapMs": 5999.700000000012
+      },
+      "longTasks": {
+        "count": 3,
+        "maxMs": 335,
+        "totalMs": 658
+      },
+      "slowGL": [],
+      "actualFilmFrames": [
+        {
+          "serial": 13,
+          "t": 290078.5,
+          "blend": 0.575,
+          "draws": 21331,
+          "programs": 208
+        },
+        {
+          "serial": 14,
+          "t": 299476.299999997,
+          "blend": 0.14999999999999997,
+          "draws": 22801,
+          "programs": 208
+        },
+        {
+          "serial": 15,
+          "t": 305481.200000003,
+          "blend": 0,
+          "draws": 24469,
+          "programs": 208
+        }
+      ],
+      "timedOut": false,
+      "cdp": {
+        "Timestamp": 122206.200446,
+        "AudioHandlers": 1037,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 2421,
+        "LayoutObjects": 58,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5110,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 10090,
+        "LayoutCount": 1477,
+        "RecalcStyleCount": 2081,
+        "LayoutDuration": 0.664657,
+        "RecalcStyleDuration": 2.24881,
+        "DevToolsCommandDuration": 0.665467,
+        "ScriptDuration": 11.162828,
+        "V8CompileDuration": 0.000517,
+        "TaskDuration": 108.241173,
+        "TaskOtherDuration": 93.498894,
+        "ThreadTime": 61.252722,
+        "ProcessTime": 180.92,
+        "JSHeapUsedSize": 93751344,
+        "JSHeapTotalSize": 101023744,
+        "FirstMeaningfulPaint": 121897.693428,
+        "DomContentLoaded": 121903.24241,
+        "NavigationStart": 121895.903053
+      },
+      "rawResourceCallCount": 106
+    }
+  },
+  "errors": [],
+  "notes": [
+    "Production normal RAF, trusted T key. SwiftShader GL submission/fence evidence; not hardware/display FPS. Screenshots outside timed phase."
+  ],
+  "browser": "158.0.8127.0",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "diagnosticCounts": {
+    "frames": 7596,
+    "tasks": 147,
+    "paints": 2,
+    "slow": 126,
+    "filmDraws": 15,
+    "fences": 44,
+    "markers": 4,
+    "resourceCalls": 813
+  },
+  "finishedAt": "2026-12-24T19:40:40.658Z",
+  "rawTrace": "Full raw call log and screenshots retained in native proof archive."
+}

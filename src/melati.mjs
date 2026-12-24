@@ -1,11 +1,36 @@
 import { melatiBands, melatiSeams } from "./melati-grade.mjs";
 import { MELATI_BOARDS } from "./campus-packs/campus-road-signs.mjs";
 import { melatiStreetscape } from "./melati-streetscape.mjs";
+import { clamp01 } from "./math-util.mjs";
+// The university documents solar-powered walkway lights at night. Keep the
+// existing lens and housing geometry, and isolate emission from road paint.
+const MELATI_LENS_MAX = 1.25;
+function registerMelatiFixturePower(scene) {
+ const lenses = new Set();
+ scene.traverse(o => {
+  for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+   if (m?.userData?.melatiPoweredLens && m.emissive) lenses.add(m);
+  }
+ });
+ let last = -1;
+ return (night, era) => {
+  const value = MELATI_LENS_MAX * clamp01(night) * (1 - clamp01(era)) ** 2;
+  if (value === last) return false;
+  last = value;
+  for (const m of lenses) m.emissiveIntensity = value;
+  return true;
+ };
+}
 const MELATI_START = [-286.1, -115.3], GATE3 = [-213.18, -24.14], MELATI_PATH = [GATE3, [-222.1, -42.5], [-229.7, -53.4], [-244.2, -68.8], [-262.1, -90.9], [-277, -107], MELATI_START, [-297.2, -127.2]];
 function buildMelati(T, a) {
  const { scene, present, after, box, mat, block, sign } = a, steel = mat("walkway galvanized metal", "#555d59"), roof = mat("walkway corrugated roofing", "#566061"), brown = mat("roof rust", "#73564a"), floor = mat("walkway curb concrete", "#a3a39d");
  floor.color?.set("#d8dbe0");
  const joint = mat("expansion joint", "#646661"), black = mat("walkway drain", "#383f39"), plant = mat("campus hedge leaves", "#657443"), road = mat("gate asphalt", "#555956"), glow = mat("off-white fixture", "#bbbdb0"), cable = new T.MeshStandardMaterial({ color: "#727a74", roughness: 0.71 });
+ const lens = glow.clone();
+ lens.name = "Melati walkway luminaire lens";
+ lens.userData.melatiPoweredLens = true;
+ lens.emissive?.set("#e9f1ed");
+ lens.emissiveIntensity = 0;
  function b(x, y, z, w, h, d2, m, ang = 0) { return box(x, y, z, w, h, d2, m, ang); }
  const band = melatiBands(T, a, MELATI_PATH), beams = [-1.6, -0.42, 0.78, 1.8], seams = []; if (band) {
   band("covered walk", floor, 0, 3.11, 8e-3, 0.095, { from: 0, extension: 0.16, step: 0.75 }), band("shelter", roof, 0.1, 3.62, 2.815, 0.09, { extension: 0.105 });
@@ -22,7 +47,7 @@ function buildMelati(T, a) {
     const at = (j + 0.14) / Math.ceil(L / 4.1); band ? seams.push({ around, at, L }) : unit(at, 0.02, 0.104, 3.07, 0.011, 0.028, joint); const foot = band ? -0.065 : 0.02;
     unit(at, -1.49, (2.7 + foot) / 2, 0.12, 2.7 - foot, 0.13, steel); const [px, pz] = around(at, -1.49 * side); block(px, pz, 0.145, 0.145), unit(at, 0.1, 2.649, 3.6, 0.113, 0.1, steel);
     const bent = unit(at, -1.26, 2.43, 0.054, 0.44, 0.091, steel);
-    bent.rotation.z = -0.72, unit(at, -0.2, 2.582, 1.06, 0.04, 0.148, steel), unit(at, -0.2, 2.555, 0.98, 0.025, 0.13, glow), unit(at, -1.11, 2.59, 0.56, 0.016, 0.022, cable), unit(at, -0.82, 2.577, 0.021, 0.041, 0.022, cable);
+    bent.rotation.z = -0.72, unit(at, -0.2, 2.582, 1.06, 0.04, 0.148, steel), unit(at, -0.2, 2.555, 0.98, 0.025, 0.13, lens), unit(at, -1.11, 2.59, 0.56, 0.016, 0.022, cable), unit(at, -0.82, 2.577, 0.021, 0.041, 0.022, cable);
     const pipe = band ? foot : -3e-3; unit(at, -1.6, (2.783 + pipe) / 2, 0.041, 2.783 - pipe, 0.047, steel), j % 4 === 0 && after.add(unit(at, 0.98, 2.7, 0.79, 0.026, 0.12, brown));
    }
    for (let j = 0; j < Math.ceil(L / 1.7); j++) {
@@ -49,4 +74,4 @@ function greenGrid(T) {
  t.colorSpace = T.SRGBColorSpace, t.needsUpdate = !0, t.magFilter = T.LinearFilter, t.minFilter = T.LinearMipmapLinearFilter, t.generateMipmaps = !0;
  const m = new T.MeshStandardMaterial({ map: t, side: T.DoubleSide, alphaTest: 0.26, roughness: 0.83 }); return wire.set(T, m), m;
 }
-export { GATE3, MELATI_PATH, MELATI_START, buildMelati };
+export { GATE3, MELATI_PATH, MELATI_START, buildMelati, registerMelatiFixturePower };
