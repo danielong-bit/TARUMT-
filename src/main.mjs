@@ -115,6 +115,8 @@ import {cameraFilm} from './film.mjs';
 import {computeFilmGrade,quantizeReflectionLight} from './film-grade.mjs';
 import {framePose} from './trailer-route.mjs';
 import './theme.css';
+import './loading-screen.css';
+import {updateLoading,dismissBoot} from './loading-screen.mjs';
 import './guide-v7.css';
 import {guideArrivals,createGuideTravel} from './guide-travel.mjs';
 import {computeParallaxTarget,stepParallax,createCoverState} from './cover-stage.mjs';
@@ -134,7 +136,7 @@ const touch=matchMedia('(pointer:coarse)').matches, reduce=matchMedia('(prefers-
 const lite=touch||query.has('lite')||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
 const qa=__QA__ && query.has('qa');
 const fastCapture=qa&&query.has('fast');
-const entryEl=$('entry'),worldEl=$('world');
+const entryEl=$('entry'),worldEl=$('world'),bootLoader=$('loading-view');
 const routeMenu=document.querySelector('.entry-routes'),gateDirection=$('gate-direction');
 const mapPreviewUrls=Object.fromEntries([...__CAMPUS_PREVIEWS__,...(import.meta.env.VITE_CAMPUS_MAP_PREVIEWS??'').split(';')].filter(s=>s.includes('|')).map(s=>{const i=s.indexOf('|');return [s.slice(0,i),s.slice(i+1)];}));
 const corrections=createCorrections();
@@ -187,7 +189,7 @@ const isSoftwareGl=(()=>{
 })();
 let renderer;
 try { renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa}); }
-catch { $('campus-portal').hidden=true;msg('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
+catch { $('campus-portal').hidden=true;dismissBoot(bootLoader,true);msg('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
 renderer.debug.checkShaderErrors=!!qa;
 const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
 function fitBuffer(){
@@ -212,7 +214,7 @@ function student(schedule){
  if(!studentAsset)loadStudent().then(schedule).catch(()=>{});
  return studentReady;
 }
-const portal=portalUI({T,renderer,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
+const portal=portalUI({T,renderer,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,onFirstFrame:()=>{updateLoading(bootLoader,'Campus ready');dismissBoot(bootLoader,reduce);}});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.
 let takeGround;
@@ -256,7 +258,7 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 sky.renderOrder=10; scene.add(sky);
 function yieldStartup(message){
  if(qa)return Promise.resolve();
- if(message){showEntryNotice(message);portal.progress(message);}
+ if(message){showEntryNotice(message);updateLoading(bootLoader,message);portal.progress(message);}
  return globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0));
 }
 camera.position.set(gateEntranceSpawn[0],1.68,gateEntranceSpawn[1]);
@@ -1246,7 +1248,7 @@ function cycle(t,prepare=false){
  reflState.minInterval=budget.scale<.85?.11:0;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
- if(frame===0)worldEl.classList.remove('preparing');
+ if(frame===0){worldEl.classList.remove('preparing');updateLoading(bootLoader,'Campus ready');dismissBoot(bootLoader,reduce);}
  portal.reveal();
  frame++;
 }
@@ -1488,6 +1490,7 @@ if(qa)window.__campus={
 // Only allow entry once geometry, collision, controls and map are available.
 lockEntry(false);syncCoverUi();
 showEntryNotice(qa?'':'Preparing graphics…');
+updateLoading(bootLoader,'Preparing graphics…');portal.progress('Preparing graphics…');
 if(query.get('autostart')==='1')resumeWalking();
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.

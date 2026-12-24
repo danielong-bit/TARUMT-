@@ -1,3 +1,4 @@
+import {loadingMarkup,updateLoading} from '../loading-screen.mjs';
 import {handoff} from './handoff.mjs';
 import {evening} from '../campus-evening.mjs';
 import {openArrivalLane} from './frontage.mjs';
@@ -20,10 +21,11 @@ import {button,sources,inspect} from './tools.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,previews,lite,touch,reduce,software,corrections,student,initial}){
+export function portalUI({T,renderer,previews,lite,touch,reduce,software,corrections,student,initial,onFirstFrame}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
+ let lastLoadingMessage='Entering campus…';
  const env={hour:evening.hour,weather:evening.weather,manual:false,sync:false};
  const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
@@ -95,7 +97,10 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
     curtain=document.createElement('div');
     curtain.className='oa-curtain';
     curtain.setAttribute('role','status');curtain.setAttribute('aria-label','正在准备画面');
-    curtain.append(cover);document.body.append(curtain);
+    curtain.append(cover);
+    curtain.insertAdjacentHTML('beforeend',loadingMarkup(crestFile,{lang:'zh'}));
+    updateLoading(curtain,'Preparing graphics…',{lang:'zh'});
+    document.body.append(curtain);
    }
    endTool();camera.hide();root.hidden=true;
    document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
@@ -108,7 +113,8 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    root.classList.toggle('oa-waiting',!box.hidden);
    for(const child of root.children)if(child!==box)child.inert=!box.hidden;
    if(!box.hidden){
-    box.firstChild.textContent=failed?'请换一个入口':'正在进入校园…';
+    box.dataset.failed=String(failed);
+    updateLoading(box,failed?'请换一个入口':lastLoadingMessage,{lang:'zh',reset:!failed});
     el('cancel').focus({preventScroll:true});
    }else if(state==='idle'){
     camera.cancelApproach();el('stage').focus({preventScroll:true});
@@ -242,7 +248,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    }
    if(assets.entrance){model.upgrade(assets);camera.schedule();}
   });
-  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss});
+  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,onFirstFrame});
   function rebuild(){
    const next=createModel(T,plan,lite,assets);
    disposeModel(model);Object.assign(model,next);
@@ -306,7 +312,8 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   },
   get active(){return !root.hidden;},
   progress(message){
-   if(transfer.busy)el('wait').firstChild.textContent=({'Loading buildings…':'正在载入建筑…','Loading streets…':'正在载入道路…','Preparing terrain…':'正在整理地形…','Loading Jalan Malinja…':'正在载入周边环境…','Preparing campus views…':'正在准备步行视角…'})[message]||message;
+   lastLoadingMessage=message;
+   if(transfer.busy)updateLoading(el('wait'),message,{lang:'zh'});
   },
   ready(api){game=api;transfer.ready();}
  };

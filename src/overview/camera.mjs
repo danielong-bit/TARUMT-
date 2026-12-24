@@ -7,7 +7,7 @@ import {campusProfile as ground} from '../campus-height.mjs';
 import {fadeLabel} from './proof.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const half=Math.tan(17*Math.PI/180);
-export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss}){
+export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,onFirstFrame}){
  const find=id=>root.querySelector('#oa-'+id);
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
@@ -19,7 +19,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const pointer=new T.Vector2(),pointerMap=new Map();
  const excluded=new Set();
- let overlay=null,animate=null,refresh=0,lifeOnly=false;
+ let overlay=null,animate=null,refresh=0,lifeOnly=false,firstDraw=true;
  function project(x,z,height=.5){
   v.set(x,ground(x,z)+height,z).project(camera);
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2];
@@ -104,7 +104,9 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   model.boundary.mesh.visible=flat||pose.d>365;
   model.boundary?.resize(d,innerHeight);
   model.life?.(reduce?0:performance.now()/1000,camera);
-  renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
+  renderer.info.reset();renderer.render(model.scene,camera);
+  if(firstDraw){firstDraw=false;onFirstFrame?.();}
+  overlay?.afterDraw?.();
   compass.style.transform='rotate('+a+'rad)';
   if(!lifeOnly||overlay||transition){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;

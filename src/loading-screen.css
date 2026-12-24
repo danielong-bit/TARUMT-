@@ -1,0 +1,64 @@
+/* The real campus logo stays on white, retaining its original colors and ratio.
+   Actual campus stills are local assets, not external dependencies. */
+.campus-loading-screen,.oa-curtain{
+ position:fixed;inset:0;display:grid;place-items:center;
+ z-index:140;isolation:isolate;overflow:hidden;
+ font:500 14px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ color:#f7faff;text-align:center;
+ background:#0a192c;
+}
+#loading-view{
+ background:linear-gradient(180deg,#07182ee0,#081726f5),
+  url('./assets/arrival-preview.jpg') center/cover no-repeat;
+}
+#oa-wait.campus-loading-screen{
+ position:absolute;inset:0;z-index:12;display:grid;place-items:center;
+ width:100%;max-width:none;height:100%;padding:0;border-radius:0;transform:none;
+ background:linear-gradient(180deg,#081b30ce 0%,#081a2beb 100%);
+}
+.oa-curtain{background:#0a192c;pointer-events:none}
+.oa-curtain>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.oa-curtain::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#07182bc9,#08182de8)}
+.campus-loading-screen::after,.oa-curtain::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 44%,#338bd332 0%,transparent 62%);
+}
+.campus-loading-panel{
+ display:flex;flex-direction:column;align-items:center;gap:0;
+ width:min(488px,calc(100vw - 48px));padding:20px 4px;
+}
+.campus-loading-kicker{color:#b5d2e6;font-size:10px;letter-spacing:.26em;font-weight:650}
+.campus-loading-logo{margin:22px 0 24px;padding:19px 25px;width:min(360px,100%);border-radius:13px;background:#fff;box-shadow:0 12px 44px #0005}
+.campus-loading-logo img{display:block;width:100%;height:auto;object-fit:contain}
+.campus-loading-title{font-size:clamp(17px,3vw,24px);letter-spacing:.14em;font-weight:750;line-height:1.35}
+.campus-loading-rule{width:48px;height:3px;background:linear-gradient(90deg,#ed323d 0 48%,#34b1df 48%);margin:17px 0 34px;border-radius:2px}
+.campus-loading-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:min(340px,100%);text-align:left;font-size:13px;color:#e0edfa}
+.campus-loading-step{font:600 11px/1.2 system-ui;color:#a8c7df;font-variant-numeric:tabular-nums;white-space:nowrap}
+.campus-loading-panel progress{appearance:none;width:min(340px,100%);height:5px;border:0;background:#ffffff25;border-radius:5px;overflow:hidden;margin:11px 0 14px;color:#3faff1}
+.campus-loading-panel progress::-webkit-progress-bar{background:#ffffff25;border-radius:5px}
+.campus-loading-panel progress::-webkit-progress-value{background:linear-gradient(90deg,#287ecf,#80dcfc);border-radius:5px;transition:width .3s ease}
+.campus-loading-panel progress::-moz-progress-bar{background:#3faff1;border-radius:5px}
+.campus-loading-panel progress[value="0"]{background:linear-gradient(90deg,#ffffff25 0%,#7dc9f6 45%,#ffffff25 80%) 0 0/220% 100%;animation:campus-load-breath 1.8s ease-in-out infinite}
+.campus-loading-panel progress[value="0"]::-webkit-progress-bar{background:transparent}
+.campus-loading-note{color:#a9bed2;font-size:11px;letter-spacing:.035em}
+#campus-portal #oa-cancel{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));height:44px;padding:0 20px;color:white;background:#ffffff14;border:1px solid #ffffff38;border-radius:24px;font-size:13px;gap:8px}
+#campus-portal #oa-cancel:hover{background:#ffffff26;color:white}
+#oa-wait[data-failed="true"] .campus-loading-panel progress,#oa-wait[data-failed="true"] .campus-loading-step,#oa-wait[data-failed="true"] .campus-loading-note{visibility:hidden}
+#entry .welcome-campus-logo{display:block;width:min(330px,76vw);height:auto;padding:10px 14px;border-radius:8px;background:#fff}
+@keyframes campus-load-breath{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(max-width:520px){
+ .campus-loading-panel{width:calc(100vw - 48px)}
+ .campus-loading-logo{width:min(300px,100%);padding:14px 16px;margin:18px 0 20px}
+ .campus-loading-rule{margin:14px 0 28px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .campus-loading-panel{transform:translateY(-14px)}
+ .campus-loading-logo{width:240px;padding:9px 14px;margin:10px 0}
+ .campus-loading-rule{margin:9px 0 12px}
+ .campus-loading-panel progress{margin:7px 0}
+ #campus-portal #oa-cancel{bottom:8px;height:33px}
+ #entry .welcome-campus-logo{width:210px}
+}
+@media(prefers-reduced-motion:reduce){
+ .campus-loading-panel progress,.campus-loading-panel progress::-webkit-progress-value{animation:none!important;transition:none!important}
+}

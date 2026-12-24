@@ -1,3 +1,4 @@
+import {loadingMarkup} from '../loading-screen.mjs';
 import crest from '../assets/gate-tar-umt.webp?inline';
 import {icon,control} from './icons.mjs';
 export {icon,control,chip} from './icons.mjs';
@@ -31,7 +32,7 @@ export function setupUI(root){
   ${control('tour','path','漫游导览','导览')}
  </nav>
  <div id="oa-dock" hidden></div><div id="oa-draft" hidden>本机草稿</div>
- <div id="oa-wait" role="status" hidden><span></span>${control('cancel','close','取消进入')}</div>
+ <div id="oa-wait" class="campus-loading-screen" aria-label="校园加载" hidden>${loadingMarkup(crest,{lang:'zh'})}${control('cancel','close','取消进入','取消进入')}</div>
  `;
  const tools=[['tour','walk','步行漫游','#11997a'],['nav','path','路线导航','#176fd4'],['weather','sun','光影天气','#ea9129'],['flight','flight','虚拟航拍','#8457cb'],['editor','edit','模型编辑','#be4c72'],['album','photo','校园相册','#357495']];
  for(const [id,k,label,tone] of tools){

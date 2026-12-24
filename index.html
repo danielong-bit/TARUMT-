@@ -23,7 +23,7 @@
 </aside>
 <section id="entry" data-cover-state="loading">
   <header class="cover-mark">
-    <h1 class="welcome-title"><span class="welcome-top">WELCOME TO</span> <span class="welcome-name"><span class="welcome-tar">TAR</span> <span class="welcome-umt">UMT</span></span></h1>
+    <h1 class="welcome-title"><span class="welcome-top">WELCOME TO</span> <span class="welcome-name"><img class="welcome-campus-logo" src="/src/assets/gate-tar-umt.webp" alt="TAR UMT"></span></h1>
   </header>
   <p id="entry-help" role="status">Loading campus…</p>
   <div class="spatial-dock-wrap entry-routes" aria-busy="true">
@@ -75,7 +75,17 @@
 </section>
 <button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Shift</button><button id="low" aria-pressed="false">Crouch</button></div></section>
 <button id="campus-guide" type="button" aria-label="Open campus map" hidden>Map <span aria-hidden="true">▦</span></button>
-<div id="loading-view" role="status">Opening campus…</div>
+<div id="loading-view" class="campus-loading-screen" aria-label="Campus loading">
+  <div class="campus-loading-panel">
+    <span class="campus-loading-kicker">KUALA LUMPUR · SETAPAK</span>
+    <div class="campus-loading-logo"><img src="/src/assets/gate-tar-umt.webp" alt="TAR UMT"></div>
+    <strong class="campus-loading-title">THE LIVING CAMPUS</strong>
+    <div class="campus-loading-rule" aria-hidden="true"></div>
+    <div class="campus-loading-row"><span class="campus-loading-status" role="status">Opening campus…</span><span class="campus-loading-step" aria-hidden="true">00 / 07</span></div>
+    <progress max="7" value="0" aria-label="Campus loading stages"></progress>
+    <span class="campus-loading-note">Preparing your virtual campus · Please wait</span>
+  </div>
+</div>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
   <header><div><p class="guide-kicker">TAR UMT · SETAPAK</p><h2 id="guide-title">Campus guide</h2></div><form method="dialog"><button>Resume</button></form></header>
   <div class="guide-regions"><button data-guide-region="west" type="button" hidden>West Campus</button><button data-guide-region="east" type="button" hidden>East Campus</button></div>
