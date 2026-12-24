@@ -17,18 +17,35 @@ function apronGeometry(delta, lite = !1) {
   let split = Math.abs(delta((x + X) * 0.5, (z + Z) * 0.5) - (y + Y) * 0.5) > eps;
   return !split && d > 0.42 && (split = Math.abs(delta((3 * x + X) / 4, (3 * z + Z) / 4) - (3 * y + Y) / 4) > eps || Math.abs(delta((x + 3 * X) / 4, (z + 3 * Z) / 4) - (y + 3 * Y) / 4) > eps), check.set(k, split), split;
  }
- const clipped = /* @__PURE__ */ new Map();
- function edge32(i, j) {
-  const k = key(i, j); if (clipped.has(k)) return clipped.get(k); const a = xyz[i], b = xyz[j], t = (32 - a[2]) / (b[2] - a[2]), id = vertex(a[0] + (b[0] - a[0]) * t, 32);
-  return clipped.set(k, id), id;
- }
- let active = [], rounds = 0; for (const face of triangles) {
-  const [a, b, c, m] = face, ids = [a, b, c], zs = ids.map((i) => xyz[i][2] - 32); if (Math.min(...zs) >= 0 || Math.max(...zs) <= 0) { active.push(face); continue; }
-  const north = [], south = []; for (let i = 0; i < 3; i++) {
-   const j = (i + 1) % 3; if (zs[i] <= 0 && north.push(ids[i]), zs[i] >= 0 && south.push(ids[i]), zs[i] * zs[j] < 0) { const v = edge32(ids[i], ids[j]); north.push(v), south.push(v); }
+ // Cut every intersecting face at the fixed inner slab boundaries,
+ // with one shared edge vertex per cut. A long radial triangle can
+ // otherwise interpolate the surrounding approach's grade into the
+ // level arena even when every adaptive error probe is below eps.
+ function clipAt(mesh,axis,level) {
+  const clipped=new Map(), result=[];
+  function section(i,j) {
+   const k=key(i,j); if(clipped.has(k))return clipped.get(k);
+   const a=xyz[i],b=xyz[j],t=(level-a[axis])/(b[axis]-a[axis]);
+   const x=axis===0?level:a[0]+(b[0]-a[0])*t;
+   const z=axis===2?level:a[2]+(b[2]-a[2])*t;
+   const id=vertex(x,z);clipped.set(k,id);return id;
   }
-  for (const q of [north, south]) for (let i = 1; i + 1 < q.length; i++) active.push([q[0], q[i], q[i + 1], m]);
+  for(const face of mesh) {
+   const ids=face.slice(0,3),m=face[3],ds=ids.map(i=>xyz[i][axis]-level);
+   if(Math.min(...ds)>=0||Math.max(...ds)<=0){result.push(face);continue;}
+   const lower=[],upper=[];
+   for(let i=0;i<3;i++) {
+    const j=(i+1)%3;
+    if(ds[i]<=0)lower.push(ids[i]);
+    if(ds[i]>=0)upper.push(ids[i]);
+    if(ds[i]*ds[j]<0){const v=section(ids[i],ids[j]);lower.push(v);upper.push(v);}
+   }
+   for(const q of [lower,upper])for(let i=1;i+1<q.length;i++)result.push([q[0],q[i],q[i+1],m]);
+  }
+  return result;
  }
+ let active=triangles,rounds=0;
+ for(const [axis,level] of [[2,32],[2,-21],[0,-10],[0,10]])active=clipAt(active,axis,level);
  for (; rounds < 13; rounds++) {
   const cuts = /* @__PURE__ */ new Set(); for (const [a, b, c] of active) {
    const A = bent(a, b), B = bent(b, c), C = bent(c, a);

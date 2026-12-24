@@ -23,7 +23,7 @@ export function groundData(profile, { bounds = [-750, -750, 750, 750], near = [-
  // Use the same profile and conforming splitter; don't insert city-wide axes.
  if(adaptiveGround) {
   groundStats.dtarRoadEdge={};
-  refinedIdx=refineGround({pos,idx:refinedIdx,uv,rgb,profile,datum,cutRects,lite:step>=4.5,area:[20,-38,29,-28],tolerance:.014,minSpan:.075,vertexLimit:pos.length/3+512,stats:groundStats.dtarRoadEdge});
+  refinedIdx=refineGround({pos,idx:refinedIdx,uv,rgb,profile,datum,cutRects,lite:step>=4.5,area:[20,-38,29,-28],tolerance:.014,minSpan:.075,compact:true,vertexLimit:pos.length/3+512,stats:groundStats.dtarRoadEdge});
  }
  return {
   position:new Float32Array(pos),uv:new Float32Array(uv),color:new Float32Array(rgb),

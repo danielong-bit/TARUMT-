@@ -1,4 +1,4 @@
-function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects = [], area = [-324, -153, 383, 204], tolerance = lite ? 0.034 : 0.026, minSpan = 0.09, stats = null, vertexLimit = null }) {
+function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects = [], area = [-324, -153, 383, 204], tolerance = lite ? 0.034 : 0.026, minSpan = 0.09, stats = null, vertexLimit = null, compact = false }) {
  if (![datum, tolerance, minSpan, ...area].every(Number.isFinite) || tolerance <= 0 || minSpan <= 0 || area[0] >= area[2] || area[1] >= area[3]) throw Error("Invalid ground refinement");
  const initial = pos.length / 3, faces = idx.length / 3, limit = vertexLimit ?? (lite ? 65500 : 95e3), left = area[0], top = area[1], right = area[2], bottom = area[3], short = minSpan ** 2, inside = (i) => pos[3 * i] >= left && pos[3 * i] <= right && pos[3 * i + 2] >= top && pos[3 * i + 2] <= bottom, keep = [], near = [], exam = [], cached = /* @__PURE__ */ new Map(), midY = /* @__PURE__ */ new Map(), spatial = (i, j) => (pos[3 * i] - pos[3 * j]) ** 2 + (pos[3 * i + 2] - pos[3 * j + 2]) ** 2, radix = 1048576, key = (i, j) => i < j ? i * radix + j : j * radix + i;
  let samples = 0, rounds = 0, capped = !1; const cutEdges = cutRects.map((r) => [r.x - r.w / 2, r.x + r.w / 2, r.z - r.d / 2, r.z + r.d / 2]);
@@ -24,7 +24,14 @@ function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects =
    const x = (pos[i * 3] + pos[j * 3] + pos[k * 3]) / 3, y = (pos[i * 3 + 1] + pos[j * 3 + 1] + pos[k * 3 + 1]) / 3, z = (pos[i * 3 + 2] + pos[j * 3 + 2] + pos[k * 3 + 2]) / 3;
    if (Math.abs(sample(x, z) - y) <= tolerance) return;
   }
-  (ab || a === long) && marks.set(key(i, j), -1), (bc || b === long) && marks.set(key(j, k), -1), (ca || c === long) && marks.set(key(k, i), -1);
+  // Local bounded refinements need not split a second, already-straight
+  // edge when a bent one is comparably long. Retain longest-edge splitting
+  // for centroid-only error and triangles whose bent edges are short;
+  // this keeps the children well-shaped and avoids stalled sliver rounds.
+  // All marked edges still go through the shared conforming midpoint map.
+  const bentLength=Math.max(ab?a:0,bc?b:0,ca?c:0);
+  const longestNeeded=!compact||bentLength<long*.5;
+  (ab || longestNeeded&&a === long) && marks.set(key(i, j), -1), (bc || longestNeeded&&b === long) && marks.set(key(j, k), -1), (ca || longestNeeded&&c === long) && marks.set(key(k, i), -1);
  }
  let triangles = near, todo = exam; for (; rounds < 12; rounds++) {
   let put = function(i, j, k) {
