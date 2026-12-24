@@ -63,6 +63,11 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
  const roads=plan.roads.filter(([kind])=>kind==='road');
  // The two ramp connections cross the fence beyond the editable grid.
  for(const [id,width,pts] of streets)if(isEastRamp(id))roads.push(['road',pts,width+1.7]);
+ // A half-metre perimeter step only needs the nearby road segments.
+ const corridors=roads.map(([,pts,w])=>{
+  const x=pts.map(p=>p[0]),z=pts.map(p=>p[1]),r=w*.5+.33;
+  return {pts,r,left:Math.min(...x)-r,right:Math.max(...x)+r,top:Math.min(...z)-r,bottom:Math.max(...z)+r};
+ });
  const offsets=[],indices=[],colors=[],normals=[];
  const ink=new T.Color('#008ff0'),border=new T.Color('#f5fdff');
  function quad(x,z,X,Z,c,s,left,right,tint){
@@ -80,7 +85,8 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
   for(let k=0;k<n;k++,step++){
    const x=a+dx*k/n,z=b+dz*k/n,X=x+dx/n,Z=z+dz/n;
    const midX=(x+X)/2,midZ=(z+Z)/2;
-   if(roads.some(([,pts,w])=>distanceToLine(midX,midZ,pts)<w*.5+.33))continue;
+   if(corridors.some(c=>midX>=c.left&&midX<=c.right&&midZ>=c.top&&midZ<=c.bottom&&
+      distanceToLine(midX,midZ,c.pts)<c.r))continue;
    if(plan.gates.some(({p,span})=>Math.hypot(p[0]-midX,p[1]-midZ)<span/2+.45))continue;
    const c=dz/len,s=-dx/len;
    // Side-by-side stripes avoid depth flicker in wide aerial shots.

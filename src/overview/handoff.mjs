@@ -20,7 +20,7 @@ export function handoff({prepare,enter,change}){
    prepare(action,()=>{
     if(pending!==request)return;
     request.framed=true;finish();
-   });
+   },()=>pending===request);
   },
   ready(){ready=true;finish();},cancel
  };

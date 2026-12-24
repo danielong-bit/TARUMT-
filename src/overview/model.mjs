@@ -1,3 +1,4 @@
+import {buildNow} from '../build-stages.mjs';
 import {installEvening} from '../campus-evening.mjs';
 import {registerNightSigns} from '../campus-night-signs.mjs';
 import {districtMaterial} from './pavement.mjs';
@@ -13,7 +14,7 @@ import {SKY,skyPath} from '../sports-plan.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
 import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
 import {districtRoads} from './district.mjs';
-import {landscape} from './landscape.mjs';
+import {landscapeStages} from './landscape.mjs';
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
 function buildArena(T,scene,box,face){
@@ -88,8 +89,9 @@ function buildArena(T,scene,box,face){
  }
 }
 
-function buildings(plan,box,face,rng){
+function* buildings(plan,box,face,rng){
  for(const {x,z,w,d,yaw,roof,h,name} of plan.wings){
+  yield;
   const c=Math.cos(yaw),s=Math.sin(yaw),base=ground(x,z);
   const pos=(a,b,k)=>[x+a*c+k*s,base+b,z-a*s+k*c];
   const part=(a,b,k,l,m,n,color)=>box(...pos(a,b,k),l,m,n,color,yaw);
@@ -241,7 +243,10 @@ function amenities(plan,box,face){
  }
 }
 
-export function createModel(T,plan,lite,assets={}){
+// The editor needs the finished model synchronously. Initial entry can
+// yield between these same stages without changing the seeded layout.
+export function createModel(...args){return buildNow(modelStages(...args));}
+export function* modelStages(T,plan,lite,assets={}){
  const scene=new T.Scene(),sun=new T.DirectionalLight('#fff0d3',2.05),sky=new T.HemisphereLight('#fffefa','#cfdfef',1.66);
  sun.position.set(-.47,1,-.29);
  scene.fog=new T.Fog('#f3f6f4',200,500);
@@ -257,23 +262,30 @@ export function createModel(T,plan,lite,assets={}){
  const box=(...args)=>blocks.push(args);
  const streets=districtRoads();
  const exterior=[],cityGlow={value:0},outerFace=(...args)=>exterior.push(args);
- const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets,outerFace,cityGlow);
+ yield;
+ const terrain=yield* landscapeStages(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets,outerFace,cityGlow);
+ yield;
  const boundary=boundaryMesh(T,terrain,plan,streets);
  scene.add(terrain,boundary.mesh,apron(T,plan.gates[0],lite));
  // Keep roof colours independent from the plants rejected by the grass mask.
  seed=13887;
- buildings(plan,box,face,rng);
+ yield;
+ yield* buildings(plan,box,face,rng);
  amenities(plan,box,face);
+ yield;
  entrances(T,scene,box,face);
  rail(T,plan,streets,box,face);
  gateStreet(plan,box);
  junctionSignals(box);
+ yield;
  buildArena(T,scene,box,face);
+ yield;
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
  scene.add(new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})));
  verts.length=colors.length=0;
+ yield;
  for(const args of exterior)face(...args);
  const outside=new T.BufferGeometry();
  outside.setAttribute('position',new T.Float32BufferAttribute(verts,3));
@@ -299,7 +311,9 @@ export function createModel(T,plan,lite,assets={}){
    scene.add(mesh);
   }
  }
+ yield;
  batch(blocks,new T.BoxGeometry());
+ yield;
  const canopy=crownGeometry(T,lite);
  batch(plants,canopy,true);
  const {p:[x,z],bearing}=plan.gates[0];
@@ -312,6 +326,7 @@ export function createModel(T,plan,lite,assets={}){
  const booth=new T.Mesh(new T.BoxGeometry(3.4,6,4.1),new T.MeshLambertMaterial({color:0x285a62}));
  booth.position.y=3;entry.add(booth);
  const level=terrainLevel(terrain);
+ yield;
  const avenues=installEvening(T,scene,plan,level,{map:true,lite,streets});
  let updateGate,gatePower=0;
  function gateLighting(power){cityGlow.value=gatePower=power;updateGate?.(power);}
@@ -322,7 +337,9 @@ export function createModel(T,plan,lite,assets={}){
    entry.add(gate);avenues.connect(gate);updateGate=registerNightSigns(gate);updateGate(gatePower);
   }
  }
+ yield;
  upgrade(assets);
+ yield;
  const cars=traffic(T,scene,plan.roads,level,true,lite);
  const students=walkers(T,scene,level,assets,lite);
  function life(time,camera){cars(time,null,true,cityGlow.value);students.update(time,camera,this.hour);}

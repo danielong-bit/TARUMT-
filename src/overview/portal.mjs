@@ -6,7 +6,8 @@ import {gatePlacement,loadCampusGate} from '../gate-model.mjs';
 import gateFile from '../assets/gate1-blender.glb?inline';
 import crestFile from '../assets/gate-tar-umt.webp?inline';
 import {campusPlan,categories,filterPlaces} from './plan.mjs';
-import {createModel} from './model.mjs';
+import {createModel,modelStages} from './model.mjs';
+import {buildInFrames,framePause} from '../build-stages.mjs';
 import {makeCamera} from './camera.mjs';
 import {setupUI,icon,control,chip} from './ui.mjs';
 import {checkMap} from './proof.mjs';
@@ -72,39 +73,37 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  }
  let phase='正在进入校园…';
  const transfer=handoff({
-  prepare(action,done){
+  prepare(action,done,currentRequest){
    // A tool may have been displaying the route in plan view. Its 2D
    // projection and line overlay must not carry into the approach.
    const key=typeof action==='object'?action.start:action;
    const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===key);
    const heading=game?.arrivals.find(p=>p.key===key)?.yaw;
-   // Keep the live descent visible. Only cover the map if there is
-   // still actual work to do once we reach the destination.
-   const arrived=()=>{
+   // Give the descent its own frames. Starting the walking build in the
+   // click handler used to starve both the approach and the loading dialog.
+   async function arrived(){
+    if(!currentRequest())return;
+    camera.hold();
+    if(!game)loading.begin('world',phase,{onCancel:transfer.cancel});
+    await paintLoading();
+    if(!currentRequest())return;
     done();
-    if(transfer.busy)loading.begin('world',phase,{onCancel:transfer.cancel});
-   };
-   if(point){
-    if(cleanup)dismiss();
-    camera.approach(point,arrived,heading);
-   }else arrived();
-   bootStart();
+    bootStart();
+   }
+   if(cleanup)dismiss();
+   if(point&&!software&&!reduce)camera.approach(point,arrived,heading);
+   else arrived();
   },
   enter(action){
    if(!game.enter(action,env))return false;
-   // Capture once before the shared canvas is resized. Release this still
-   // only when the first walking frame has actually reached the renderer.
-   loading.begin('world','正在准备画面…',{delay:320});
-   if(!reduce&&!loading.visible){
-    const source=renderer.domElement;
-    const cover=document.createElement('canvas');
-    cover.width=Math.min(1280,source.width);cover.height=Math.round(cover.width*source.height/source.width);
-    camera.draw();
-    cover.getContext('2d')?.drawImage(source,0,0,cover.width,cover.height);
+   // Keep the last presented frame in the shared canvas. Copying it to a
+   // second canvas required another map render and a synchronous GPU readback.
+   loading.begin('world','正在准备画面…',{delay:200});
+   if(!loading.visible){
     curtain=document.createElement('div');
     curtain.className='oa-curtain';
     curtain.setAttribute('role','status');curtain.setAttribute('aria-label','正在准备画面');
-    curtain.append(cover);document.body.append(curtain);
+    document.body.append(curtain);
    }
    endTool();camera.hide();root.hidden=true;
    document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
@@ -112,7 +111,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   },
   change(state){
    const waiting=state==='loading',failed=state==='unavailable';
-   if(failed||state==='idle')loading.cancel();
+   if(failed||state==='idle'){loading.cancel();camera.cancelApproach();}
    const box=el('wait');
    box.hidden=!(waiting||failed);
    root.classList.toggle('oa-waiting',!box.hidden);
@@ -122,7 +121,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
     box.firstChild.hidden=!failed;
     el('cancel').focus({preventScroll:true});
    }else if(state==='idle'){
-    camera.cancelApproach();el('stage').focus({preventScroll:true});
+    el('stage').focus({preventScroll:true});
    }
   }
  });
@@ -133,8 +132,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const captured=curtain;
   curtain=null;
   captured.classList.add('oa-arrived');
-  if(!captured.animate)return captured.remove();
-  const fade=captured.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});
+  if(!captured.animate||reduce)return captured.remove();
+  const fade=captured.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
   fade.onfinish=fade.oncancel=()=>captured.remove();
  }
  function choose(p){
@@ -230,30 +229,37 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('day').setAttribute('aria-pressed',!night);el('night').setAttribute('aria-pressed',night);
   camera.schedule();
  }
- function init(){
+ async function init(){
   setupUI(root);
+  const pause=framePause();
   plan=campusPlan();
+  await pause();
   const base=campusPlan(),draft=prepareDraft(base,plan);
   const badge=()=>el('draft').hidden=!draft.changed();
   badge();
+  const group=document.createDocumentFragment();
   for(const p of plan.places){
    const pin=document.createElement('button');
    pin.className='oa-pin oa-'+p.kind;pin.title=p.label;pin.dataset.place=p.label;
    pin.innerHTML=chip(p)+'<b>'+p.title+'</b>';pin.onclick=()=>choose(p);
-   pins.set(p,pin);el('pins').append(pin);
+   pins.set(p,pin);group.append(pin);
   }
+  el('pins').append(group);
+  await pause();
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
   const assets={student:()=>student?.(camera.schedule)};
-  model=createModel(T,plan,lite,assets);
-  // Keep the map interactive while the embedded textures and GLB decode.
+  // Decode in parallel with the map. Warm the final gate in the same
+  // pass so the first interaction never has to compile its materials.
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img;};
-  Promise.allSettled([loadCampusGate(gateFile),image(crestFile)]).then(([gate,crest])=>{
-   if(gate.value){
-    const entrance=openArrivalLane(T,gate.value);
-    assets.entrance=()=>gatePlacement(entrance,0,0,lite,crest.value);
-   }
-   if(assets.entrance){model.upgrade(assets);camera.schedule();}
-  });
+  const entranceReady=Promise.allSettled([loadCampusGate(gateFile),image(crestFile)]);
+  model=await buildInFrames(modelStages(T,plan,lite,assets),pause);
+  const [gate,crest]=await entranceReady;
+  if(gate.value){
+   const entrance=openArrivalLane(T,gate.value);
+   assets.entrance=()=>gatePlacement(entrance,0,0,lite,crest.value);
+   model.upgrade(assets);
+  }
+  await pause();
   camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered:()=>loading.rendered('map')});
   function rebuild(){
    const next=createModel(T,plan,lite,assets);
@@ -299,10 +305,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  async function show(spot,all=false){
   if(curtain){curtain.remove();curtain=null;}
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
-  loading.begin('map','正在打开校园…',{delay:camera?320:0});
+  loading.begin('map','正在打开校园…',{delay:camera?200:0});
   if(!camera){
-   if(!initial)await paintLoading();
-   init();
+   await paintLoading();
+   await init();
+   await camera.prepare();
   }
   if(env.sync){env.hour=klHour();lighting();}
   el('locate').hidden=!spot;

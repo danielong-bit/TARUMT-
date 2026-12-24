@@ -2,13 +2,14 @@ import {lane} from '../lane.mjs';
 import {distanceToLine} from './perimeter.mjs';
 
 // Preserve openings where pedestrian paths, driveways and side streets meet.
-export function curbs(roads,level,face){
+export function* curbs(roads,level,face){
  const lines=roads.map(([kind,pts,w,id])=>{
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),r=w/2+.65;
   return {kind,pts,w,id,r,left:Math.min(...xs)-r,right:Math.max(...xs)+r,
    top:Math.min(...zs)-r,bottom:Math.max(...zs)+r};
  });
  for(const road of lines){
+  yield;
   const {kind,pts,w,id}=road;
   if(kind!=='road'||w<4.8||/parking|gate1-apron|dropoff|bus-loop/.test(id))continue;
   const line=lane(pts);

@@ -109,3 +109,13 @@ export function cacheReflection(T,mirror,readState,hooks){
   stamp=time;lastBlend=blend;lastLight=light;
  };
 }
+
+// WebGLRenderer.setPixelRatio also calls setSize. Resizing the drawing
+// buffer twice discards the visible frame and reallocates GPU memory.
+export function fitCanvas(renderer,width,height,ratio){
+ const canvas=renderer.domElement;
+ if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio)){
+  renderer.setDrawingBufferSize(width,height,ratio);
+ }
+ canvas.style.width='100%';canvas.style.height='100%';
+}

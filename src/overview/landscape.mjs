@@ -11,7 +11,7 @@ import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parki
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
 const extent=[-500,-352,1060,704];
-export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow){
+export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow){
  const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
  const c=document.createElement('canvas');
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
@@ -38,6 +38,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
    patch(x,z,1+rng()*13,i%2?'#53784708':'#f5dd9309');
   }
  });
+ yield;
  for(const {x,z,w,d,yaw} of plan.wings)rect(x,z,w+3.6,d+3.6,'#ded6bf',yaw);
  for(const {x,z,width,depth} of plan.courts)rect(x,z,width+2.3,depth+2.7,'#d2c5aa');
  rect(70,-91,30.1,22,'#e3decc');
@@ -175,11 +176,13 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
 
  rect(-78.2,79.56,4.4,38.3,'#b0b3a9');
  // Use the painted footprints as an exclusion mask for the tree scatter.
+ yield;
  const data=g.getImageData(0,0,c.width,c.height).data;
  function grass(x,z){
   const i=(Math.floor((z-top)*c.height/d)*c.width+Math.floor((x-left)*c.width/w))*4;
   return data[i+1]>data[i]+6&&data[i+1]>data[i+2]+32;
  }
+ yield;
  const stamp=document.createElement('canvas');stamp.width=stamp.height=64;
  const s=stamp.getContext('2d'),grad=s.createRadialGradient(32,32,0,32,32,32);
  grad.addColorStop(0,'#24372899');grad.addColorStop(.53,'#293e305a');grad.addColorStop(1,'#26352d00');
@@ -257,7 +260,9 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
    next-=len;
   }
  }
+ yield;
  for(const [kind,pts,width,id] of roads){
+  yield;
   if(kind==='road'||/gate1-arena|library-south|east-campus/.test(id)){
    avenue(pts,width,3.78,false,/gate1-to-library|red-bricks-front|library-south|a-dropoff/.test(id));
   }
@@ -269,6 +274,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
  }
  // Small groves leave open lawns between the avenues.
  for(let i=0;i<730;i++){
+  if((i&31)===0)yield;
   const x=rng()*636-237,z=rng()*302-148;
   if(!grass(x,z))continue;
   const dense=(x>104&&x<178&&z<14)||z< -125||x< -198;
@@ -277,8 +283,9 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
    plant(x+Math.cos(a)*v,z+Math.sin(a)*v,(dense?2.35:1.47)+rng()*(dense?1.85:1.07));
   }
  }
- for(const [,width,pts] of streets)if(width>=4.5)avenue(pts,width,6.3,true);
+ for(const [,width,pts] of streets)if(width>=4.5){avenue(pts,width,6.3,true);yield;}
  for(let i=0;i<670;i++){
+  if((i&31)===0)yield;
   const x=left+15+rng()*(w-30),z=top+15+rng()*(d-30);
   if(!outside(x,z))continue;
   for(let j=0;j<4;j++)plant(x+rng()*11,z+rng()*11,1.8+rng()*1.66,false,true);
@@ -294,11 +301,18 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
   tree(x,y+3.45,z,r,r*1.13,r,({green:'#377750',pink:'#f8a2af',gold:'#e1b945'})[type]);
  }
  // Finer random variation in grass, paving and asphalt, with stable mip levels.
+ yield;
  const img=g.getImageData(0,0,c.width,c.height);
- for(let i=0;i<img.data.length;i+=4){
-  const k=(rng()-.5)*8;
-  img.data[i]+=k;img.data[i+1]+=k;img.data[i+2]+=k;
+ const bytes=img.data;
+ for(let row=0;row<bytes.length;row+=524288){
+  yield;
+  const end=Math.min(bytes.length,row+524288);
+  for(let i=row;i<end;i+=4){
+   const k=(rng()-.5)*8;
+   bytes[i]+=k;bytes[i+1]+=k;bytes[i+2]+=k;
+  }
  }
+ yield;
  g.putImageData(img,0,0);
  // Store a soft exterior mask in the otherwise unused opacity channel.
  // Keep the public approach road and the signal junction legible.
@@ -317,12 +331,17 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGl
  }
  g.globalAlpha=.81;g.drawImage(outsideMask,left,top,w,d);
  g.restore();
+ yield;
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const geo=new T.PlaneGeometry(w,d,lite?248:368,lite?164:244).rotateX(-Math.PI/2).translate(left+w/2,0,top+d/2);
  const p=geo.attributes.position;
- for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));
+ for(let i=0;i<p.count;i++){
+  if((i&2047)===0)yield;
+  p.setY(i,ground(p.getX(i),p.getZ(i)));
+ }
+ yield;
  geo.computeVertexNormals();
  const terrain=new T.Mesh(geo,terrainMaterial(T,tex,cityGlow));
- curbs(roads,terrainLevel(terrain),face);
+ yield* curbs(roads,terrainLevel(terrain),face);
  return terrain;
 }

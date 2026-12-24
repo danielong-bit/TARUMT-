@@ -14,14 +14,14 @@ import {campusPlan} from './overview/plan.mjs';
 import {prepareStudentModel} from './life-student-model.mjs';
 import studentModel from './assets/student-yuri.glb?inline';
 import {startGround} from './startup-ground.mjs';
-import {buildInFrames} from './build-stages.mjs';
+import {buildInFrames,framePause} from './build-stages.mjs';
 import {registerNightSigns,nightSignLevel} from './campus-night-signs.mjs';
 import {BOOM_PIVOT,LEFT_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
 import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
-import {frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from './frame-budget.mjs';
+import {fitCanvas,frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from './frame-budget.mjs';
 import {MALINJA_YUM,routeCompass} from './malinja-route.mjs';
 import treeAtlas from './assets/rain-tree.webp?inline';
 import {viewCells} from './visibility.mjs';
@@ -176,28 +176,35 @@ const msg=s=>{
  lockEntry(true);
  showEntryNotice(s);
 };
-const isSoftwareGl=(()=>{
+// Reuse the game's context for detection when MSAA is already disabled.
+// Otherwise a probe is needed to avoid allocating MSAA on software GL.
+function softwareGL(gl){
+ if(!gl)return false;
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');
+ return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(String(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)));
+}
+let renderer,isSoftwareGl=false;
+if(!lite&&!fastCapture){
  try{
   const probe=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'});
-  if(!probe)return false;
-  const ext=probe.getExtension('WEBGL_debug_renderer_info');
-  const gpu=String(probe.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:probe.RENDERER));
-  probe.getExtension('WEBGL_lose_context')?.loseContext();
-  return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
- }catch{return false;}
-})();
-let renderer;
-try { renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa}); }
+  isSoftwareGl=softwareGL(probe);
+  probe?.getExtension('WEBGL_lose_context')?.loseContext();
+ }catch{}
+ if(!qa)await paintLoading();
+}
+try {
+ renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa});
+ if(lite||fastCapture)isSoftwareGl=softwareGL(renderer.getContext());
+}
 catch { $('campus-portal').hidden=true;loading.fail('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
 loading.monitor(renderer.domElement);
 renderer.debug.checkShaderErrors=!!qa;
 const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
 function fitBuffer(){
  const ratio=isSoftwareGl?Math.max(.55,.78*budget.scale):baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native)*budget.scale;
- renderer.setPixelRatio(ratio);
- renderer.setSize(innerWidth,innerHeight);
+ fitCanvas(renderer,innerWidth,innerHeight,ratio);
 }
-fitBuffer();
+let fitOnDraw=false;
 let autoWalk=null,portalWeather=false,walkHour=18.75,localClock=false;
 $('malinja-hint').onclick=()=>{autoWalk=null;route.show(false);};
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
@@ -214,6 +221,7 @@ function student(schedule){
  if(!studentAsset)loadStudent().then(schedule).catch(()=>{});
  return studentReady;
 }
+if(!initialOverview)fitBuffer();
 if(!initialOverview)loading.begin('world','Opening campus…');
 const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
 // Warm only the terrain worker while the visitor is browsing. Defer
@@ -222,7 +230,8 @@ let takeGround;
 function warmGround(){
  if(terrainAvailable)takeGround??=startGround(lite);
 }
-const warmup=initialOverview&&!lite?globalThis.requestIdleCallback?.(warmGround):undefined;
+const warmup=initialOverview&&(navigator.hardwareConcurrency??4)>=4
+ ?globalThis.requestIdleCallback?.(warmGround):undefined;
 await portal.boot;
 if(warmup!==undefined)globalThis.cancelIdleCallback?.(warmup);
 warmGround();
@@ -257,10 +266,11 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 #include <colorspace_fragment>
 }`}));
 sky.renderOrder=10; scene.add(sky);
+const pauseBuild=framePause();
 function yieldStartup(message){
  if(qa)return Promise.resolve();
  if(message)portal.progress(message);
- return globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0));
+ return pauseBuild(!!message);
 }
 camera.position.set(gateEntranceSpawn[0],1.68,gateEntranceSpawn[1]);
 camera.rotation.set(.058,gateEntranceYaw,0,'YXZ');
@@ -456,17 +466,27 @@ await yieldStartup();
 if(terrainAvailable)campusZones.push(...installMalinja(T,api,{baseY:malinjaBase,grade:campusProfile}).zones);
 if(terrainAvailable){const vergeTexture=decodedTree?texFrom(decodedTree):new T.TextureLoader().load(treeAtlas);campusZones.unshift(installMalinjaStart(T,{...api,vergeTexture},campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,vergeTexture,pavement,streetObstacles:colliders},campusProfile);}
 await yieldStartup();
-if(terrainAvailable){installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);installRimbaEastLink(T,{...api,pavement},campusProfile);installYumRimbaApproach(T,api,campusProfile);installYumRimbaCrossing(T,{...api,pavement},campusProfile);installYumRimbaSide(T,api,campusProfile);installRimbaRoadsideReference(T,{...api,pavement},campusProfile);}
+if(terrainAvailable){
+ installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);
+ await yieldStartup();
+ installRimbaEastLink(T,{...api,pavement},campusProfile);installYumRimbaApproach(T,api,campusProfile);
+ installYumRimbaCrossing(T,{...api,pavement},campusProfile);installYumRimbaSide(T,api,campusProfile);
+ installRimbaRoadsideReference(T,{...api,pavement},campusProfile);
+}
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
+await yieldStartup();
 if(terrainAvailable)installOfficialParkingKit(T,{...api,parkingObstacles:colliders},campusProfile);
 await yieldStartup('Preparing campus views…');
 for(const root of [common,after,present])await buildInFrames(batchStaticMeshes(root),yieldStartup);
 const treeAnchors=rainwood(T,common,after,campusProfile);
+await yieldStartup();
 const renderCells=splitRenderCells(T,scene);
+await yieldStartup();
 renderCells.terrain=tileTerrain(T,scene);
 const updateTerrain=terrainRange(scene);
 await yieldStartup();
 const updateTrees=reclaim(T,scene,treeAnchors,campusProfile,lite,reduce,decodedTree);
+await yieldStartup();
 const updateVisibility=viewCells(T,[common,present,after,...updateTrees.groups],lite);
 if(terrainAvailable)installSetapakEdge(T,scene,{grade:campusProfile,lite});
 await yieldStartup();
@@ -551,6 +571,7 @@ const roadSurface=(x,z)=>{
 const pedestrianPlan=campusPlan({walking:true});
 const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
+await yieldStartup();
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce});
 const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.env.VITE_CAMPUS_CAT_URL});
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
@@ -981,6 +1002,7 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
  if(flight.phase==='air'&&time-lastFlightHint>=.085){lastFlightHint=time;const hint=flightInfo(p,flight,yaw,document.pointerLockElement===renderer.domElement);if(flightHud.textContent!==hint)flightHud.textContent=hint;}
 }
 function cycle(t,prepare=false){
+ if(fitOnDraw&&!prepare){fitOnDraw=false;fitBuffer();}
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
  if(localClock&&portalWeather&&flight?.mode!=='tour'){
   const hour=klHour();
@@ -1334,7 +1356,9 @@ function onArrive(pose){
  reflForceOnce=true;resetShadow();film?.reset();last=performance.now();
  resumeWalking(pose);
 }
+await yieldStartup();
 const guideRoads=createRoadIndex({recurve:common.userData.campusMalinjaRecurve===true});
+await yieldStartup();
 const guide=mountGuide({highRelief:terrainAvailable,roads:guideRoads,dialog:panel,travel,onArrive,zones:campusZones,landmarks,previews:mapPreviewUrls,referenceUrl:mapPreviewUrls['official-campus-map']??'',svg:$('guide-svg'),list:$('guide-stops'),reader:()=>[p.x,p.z,yaw,p.y,p.supportId],field,stops:guideLandmarks(landmarks.map(o=>o.name.startsWith('CITC')?{...o,p:citcInset(...o.p,terrainAvailable)}:o)),
  regionButtons:[...document.querySelectorAll('[data-guide-region]')],
  paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],...(hasPool?[['walk',POOL_PARKING_WALK]]:[]),['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...guideRoads.lines.flatMap(line=>guideStrokes(line,terrainAvailable)),...(terrainAvailable?[...gateFrontageStrokes(),...yumEntryStrokes(),['malinja',MALINJA_YUM]]:[])],
@@ -1520,7 +1544,7 @@ portal.ready({
  },
  fit(){
   camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();
-  budget.reset();fitBuffer();film?.reset();resetShadow();reflForceOnce=true;last=performance.now();forceFrame=true;
+  budget.reset();fitOnDraw=true;film?.reset();resetShadow();reflForceOnce=true;last=performance.now();forceFrame=true;
  }
 });
 if(!qa&&!portal.active){

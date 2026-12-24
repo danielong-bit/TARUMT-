@@ -17,3 +17,32 @@ export async function buildInFrames(stages,pause){
   }
  }
 }
+
+// A high-priority scheduler.yield() continuation can run before the next
+// paint (and before input handlers). Put the continuation *after* a frame.
+// A background tab stops receiving frames, so release the waiter on hide.
+export function afterPaint(){
+ if(typeof requestAnimationFrame!=='function'||document.hidden)return new Promise(resolve=>setTimeout(resolve,0));
+ return new Promise(resolve=>{
+  const id=requestAnimationFrame(resume);
+  function resume(){
+   cancelAnimationFrame(id);
+   document.removeEventListener('visibilitychange',resume);
+   setTimeout(resolve,0);
+  }
+  document.addEventListener('visibilitychange',resume,{once:true});
+ });
+}
+
+// Short tasks may share a frame. Longer batches must give the compositor
+// a turn even when this browser implements scheduler.yield().
+export function framePause(){
+ let start=performance.now();
+ return async function pause(force=false){
+  if(force||performance.now()-start>=9){
+   await afterPaint();
+   start=performance.now();
+  }else if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+  else await new Promise(resolve=>setTimeout(resolve,0));
+ };
+}

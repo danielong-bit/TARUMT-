@@ -51,7 +51,7 @@ export function campusLoading({reduce=false,qa=false}={}){
   begin,rendered,fail,
   get visible(){return view.open;},
   progress(message){
-   if(pending==='world'&&!view.hasAttribute('data-error'))label.textContent=message;
+   if(pending==='world'&&!view.hasAttribute('data-error')&&label.textContent!==message)label.textContent=message;
   },
   cancel(){if(pending==='world'&&!lost&&!view.hasAttribute('data-error'))close();},
   monitor(canvas){
@@ -68,11 +68,7 @@ export function campusLoading({reduce=false,qa=false}={}){
  };
 }
 
-// Let the compositor present the logo before synchronous scene construction.
-export function paintLoading(){
- if(document.hidden)return Promise.resolve();
- return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
-}
+export {afterPaint as paintLoading} from '../build-stages.mjs';
 
 // Non-blocking panels reuse the same artwork in place, without hiding the
 // rest of the map. A separate SVG image keeps path IDs local to each copy.

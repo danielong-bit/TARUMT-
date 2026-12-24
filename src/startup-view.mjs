@@ -1,6 +1,22 @@
+import {afterPaint,framePause} from './build-stages.mjs';
+
 // compileAsync normally traverses every mesh, including the hidden era and
 // culled interiors. Restrict the warm-up to what the first camera can see.
-const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+// Drivers without KHR_parallel_shader_compile can report "ready" while the
+// compiler is still running. Never block the UI thread waiting on a fence.
+export async function drainGpu(gl){
+ if(!gl.fenceSync||gl.isContextLost())return;
+ const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+ if(!fence)return;
+ try{
+  gl.flush();
+  const start=performance.now();
+  while(!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+   if(performance.now()-start>10000)break;
+   await afterPaint();
+  }
+ }finally{gl.deleteSync(fence);}
+}
 
 const uploadedMaps=new WeakSet();
 // Include the actual surface slots used by the campus. In particular, the
@@ -25,8 +41,8 @@ async function uploadMaps(renderer,view,gl){
     seen.add(map);
     uploadedMaps.add(map);
     renderer.initTexture(map);
-    if(performance.now()-start>10){
-     await yieldToBrowser();
+    if(performance.now()-start>6){
+     await afterPaint();
      start=performance.now();
     }
    }
@@ -53,6 +69,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen) 
  // submitting the other shaders to the driver for parallel compilation.
  view.children.sort((a,b) => Number(!!b.material?.envMap) - Number(!!a.material?.envMap));
  const previous = renderer.getRenderTarget();
+ const before=new Set(renderer.info?.programs);
  // Three selects different shader variants for linear offscreen rendering.
  // Match the existing film pass without allocating another full-size buffer.
  const target = offscreen ? new T.WebGLRenderTarget(1,1) : null;
@@ -70,8 +87,8 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen) 
     renderer.setRenderTarget(target);
     renderer.compile(batch,camera,scene);
     renderer.setRenderTarget(previous);
-    if(performance.now()-start>12){
-     await yieldToBrowser();
+    if(performance.now()-start>6){
+     await afterPaint();
      start=performance.now();
     }
    }
@@ -85,11 +102,29 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen) 
  }
  // A lost context invalidates the programs being polled. Let the recovery
  // handler resume rendering even if the old compile promise never resolves.
- let cancel;
- const lost = new Promise(resolve => { cancel = resolve; });
+ let cancel,aborted=false;
+ const lost = new Promise(resolve => { cancel = ()=>{aborted=true;resolve();}; });
  gl.canvas.addEventListener('webglcontextlost', cancel, {once:true});
  try {
-  if (!gl.isContextLost()) await Promise.race([Promise.all([ready,uploadMaps(renderer,view,gl)]), lost]);
+  if(gl.isContextLost())return;
+  await Promise.race([ready,lost]);
+  if(aborted||gl.isContextLost())return;
+  const fresh=renderer.info?.programs?.filter(program=>!before.has(program))??[];
+  if(fresh.length){
+   // Three defers uniform/attribute lookup until the first real draw.
+   // Resolve those new programs incrementally, before texture uploads
+   // can flush the compiler queue in the middle of a frame.
+   await drainGpu(gl);
+   const pause=framePause();
+   for(const program of fresh){
+    if(aborted||gl.isContextLost())return;
+    program.getUniforms?.();
+    await pause();
+   }
+  }
+  if(aborted||gl.isContextLost())return;
+  await uploadMaps(renderer,view,gl);
+  await drainGpu(gl);
  } finally {
   gl.canvas.removeEventListener('webglcontextlost', cancel);
  }
@@ -125,8 +160,21 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
    }
   }
  };
- for (let i = 0; i < priorityRoots.length; i++) priorityRoots[i]?.traverse?.(collect);
- scene.traverse(collect);
+ // Don't traverse the whole campus in the same task as the first walk.
+ const visited=new Set();
+ const stack=[scene,...priorityRoots.slice().reverse()].filter(Boolean);
+ while(stack.length){
+  await wait(software?60:16);
+  if(isStopped()||gl.isContextLost())return;
+  if(isBusy()){await new Promise(resolve=>setTimeout(resolve,120));continue;}
+  const start=performance.now();
+  do{
+   const object=stack.pop();
+   if(visited.has(object))continue;
+   visited.add(object);collect(object);
+   for(let k=object.children.length-1;k>=0;k--)stack.push(object.children[k]);
+  }while(stack.length&&performance.now()-start<3);
+ }
  if (renderer.initTexture && pendingMaps.length) {
   let idx = 0;
   while (idx < pendingMaps.length) {

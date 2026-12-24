@@ -4,6 +4,8 @@ import {graph} from './path-data.mjs';
 import {campusFrame,entranceFrame} from './framing.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 
+import {prepareStartupView} from '../startup-view.mjs';
+import {fitCanvas} from '../frame-budget.mjs';
 import {fadeLabel} from './proof.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const half=Math.tan(17*Math.PI/180);
@@ -13,7 +15,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
  const home=()=>campusFrame(innerWidth,innerHeight);
  const opening=()=>entranceFrame(innerWidth,innerHeight);
- let approaching=null;
+ let approaching=null,held=false;
  const primary=new Set(['gate-1','library','arena-roof','dtar','rimba','sa','hostel','gate-2','gate-3','gate-7']);
  let spot=null,atHome='opening',pose=opening(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
@@ -75,8 +77,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    boxes.push(box);
   }
  }
- function draw(){
-  if(!active)return;
+ function placeCamera(){
   const {x,z,d,a,t}=pose,aspect=innerWidth/innerHeight;
   const y=ground(x,z)+(pose.height??5);
   if(flat){
@@ -102,11 +103,16 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   if(!flat&&t<.42&&model.haze<.6&&!model.night)
    model.scene.fog.far=Math.max(model.scene.fog.far,d+335-220*model.haze);
   model.boundary.mesh.visible=flat||pose.d>365;
-  model.boundary?.resize(d,innerHeight);
+  if(model.boundary.mesh.visible)model.boundary.resize(d,innerHeight);
+ }
+ function draw(){
+  if(!active||held)return;
+  placeCamera();
+  const {a}=pose;
   model.life?.(reduce?0:performance.now()/1000,camera);
   renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
   compass.style.transform='rotate('+a+'rad)';
-  if(!lifeOnly||overlay||transition){arrange();overlay?.paint?.(project,pose);}
+  if(!approaching&&(!lifeOnly||overlay||transition)){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
   rendered();
   clearTimeout(refresh);
@@ -116,7 +122,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  }
  function tick(now){
   frame=0;
-  if(!active)return;
+  if(!active||held)return;
   if(animate?.(now,pose))schedule();
   if(transition){
    const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
@@ -129,7 +135,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   }
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
- function schedule(){lifeOnly=false;if(!frame&&active)frame=requestAnimationFrame(tick);}
+ function schedule(){lifeOnly=false;if(!frame&&active&&!held)frame=requestAnimationFrame(tick);}
  function fly(to,duration=640){
   if(reduce||software){Object.assign(pose,to);transition=null;}
   else transition={from:{...pose},to,start:performance.now(),duration};
@@ -226,16 +232,27 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  compass.onclick=()=>{atHome=false;fly({a:pose.a-Math.atan2(Math.sin(pose.a),Math.cos(pose.a))},400);};
  find('plus').onclick=()=>zoom(.79);find('minus').onclick=()=>zoom(1.26);
  function resize(){
-  if(!active)return;
+  if(!active||held)return;
   if(atHome){pose=atHome==='opening'?opening():home();transition=null;}
-  renderer.setPixelRatio(Math.min(1.75,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
-  renderer.setSize(innerWidth,innerHeight);
+  const cap=software?.78:1.75;
+  fitCanvas(renderer,innerWidth,innerHeight,Math.min(cap,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
   schedule();
  }
  addEventListener('resize',resize);
  renderer.domElement.addEventListener('webglcontextrestored',schedule);
  return {
-  show(position){spot=position;active=true;resize();},hide(){clearTimeout(refresh);active=false;transition=approaching=null;pointerMap.clear();},
+  async prepare(){
+   placeCamera();
+   try{await prepareStartupView(T,renderer,model.scene,camera,false);}
+   catch(error){console.warn('Map warm-up skipped',error);}
+  },
+  show(position){spot=position;active=true;held=false;resize();},
+  hold(){
+   held=true;clearTimeout(refresh);
+   if(frame)cancelAnimationFrame(frame);
+   frame=0;lifeOnly=false;
+  },
+  hide(){this.hold();active=false;transition=approaching=null;pointerMap.clear();},
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
   approach(point,done,heading){
@@ -254,10 +271,12 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    fly(target,pose.d>160?880:540);
   },
   cancelApproach(){
+   held=false;
    if(approaching){
     ({pose,atHome}=approaching);flatten(approaching.flat);
-    transition=approaching=null;schedule();
+    transition=approaching=null;
    }
+   resize();
   },
   clear(){if(selected?.arrival==='gate-1'&&pose.t<.5)fly({d:106,t:.73,height:5});selected=null;schedule();},focus,excluded,schedule,draw,
   locate(x,z){atHome=false;flatten(false);fly({x,z,d:166,height:5,t:.75});},

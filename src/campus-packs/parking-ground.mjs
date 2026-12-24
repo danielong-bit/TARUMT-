@@ -4,34 +4,42 @@ import { tightenLotGrade } from './parking-fine-grade.mjs';
 import { parkingMask, parkingShader, sampleParkingMask } from './parking-mask.mjs';
 const textures=new WeakMap();
 const inBox=(t,x,z,r)=>x>=t.x0-r&&x<=t.x1+r&&z>=t.z0-r&&z<=t.z1+r;
-export function surfaceParkingGround(T,base,profile){
- const mask=parkingMask(),g=base.geometry;
- if(!base.material||!g.index)return;
- const p=g.getAttribute('position').clone(),idx=g.index.array,main=[];let marked=[];g.setAttribute('position',p);
+// Numeric work only. Both the terrain worker and the synchronous fallback
+// use these exact vertices and the same shared-edge subdivision.
+export function prepareParkingGround(data,profile){
+ const mask=parkingMask(),p=data.position.slice(),idx=data.index,main=[];
+ let marked=[];
  const nearLot=(x,z)=>sampleParkingMask(mask,x,z)||[[2.6,0],[-2.6,0],[0,2.6],[0,-2.6]].some(([a,b])=>sampleParkingMask(mask,x+a,z+b));
- const near=new Uint8Array(p.count);
- for(let i=0;i<p.count;i++){
-   const x=p.getX(i),z=p.getZ(i);
+ const near=new Uint8Array(p.length/3);
+ for(let i=0;i<near.length;i++){
+   const x=p[3*i],z=p[3*i+2];
    if(!mask.tiles.some(t=>inBox(t,x,z,6)))continue;
    near[i]=1;
    // The original soil is offset 32mm below the mover as road anti-fighting.
    // Lift only actual parking and its narrow softer margin to the walking
    // grade. No change to the collision field or the neighboring road system.
    const close=nearLot(x,z);
-   if(close)p.setY(i,profile(x,z)+.001);
+   if(close)p[3*i+1]=profile(x,z)+.001;
  }
  for(let i=0;i<idx.length;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2];(near[a]||near[b]||near[c]?marked:main).push(a,b,c);}
- if(!marked.length)return;
- const refined=tightenLotGrade(T,g,marked,(x,z)=>profile(x,z)+.001,nearLot,(x,z)=>sampleParkingMask(mask,x,z)||[[.55,0],[-.55,0],[0,.55],[0,-.55]].some(([a,b])=>sampleParkingMask(mask,x+a,z+b)),.020);marked=refined.indices;
- base.userData.parkingGradeExtraFaces=refined.added;
- g.setIndex(new T.BufferAttribute(new Uint32Array([...main,...marked]),1));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ if(!marked.length)return data;
+ const refined=tightenLotGrade({...data,position:p},marked,(x,z)=>profile(x,z)+.001,nearLot,(x,z)=>sampleParkingMask(mask,x,z)||[[.55,0],[-.55,0],[0,.55],[0,-.55]].some(([a,b])=>sampleParkingMask(mask,x+a,z+b)),.020);marked=refined.indices;
+ const index=new Uint32Array(main.length+marked.length);
+ index.set(main);index.set(marked,main.length);
+ return {...data,position:refined.position,uv:refined.uv,color:refined.color,index,
+  parking:{mask,split:main.length,added:refined.added,small:idx instanceof Uint16Array}};
+}
+
+export function surfaceParkingGround(T,base,{split,mask,added,small}){
+ const g=base.geometry,indices=g.index.array;
+ base.userData.parkingGradeExtraFaces=added;
  // Share attribute buffers. Terrain is drawn exactly once:
  // either by the original soil, or by its local parking-aware material.
  const patchGeo=new T.BufferGeometry();for(const [key,attr] of Object.entries(g.attributes))patchGeo.setAttribute(key,attr);
- patchGeo.setIndex(new T.BufferAttribute(new Uint32Array(marked),1));
+ patchGeo.setIndex(new T.BufferAttribute(indices.subarray(split),1));
  // Keep a conservative shared bounds: these triangles are disjoint islands.
  patchGeo.boundingSphere=g.boundingSphere.clone();patchGeo.boundingBox=g.boundingBox.clone();
- g.setIndex(new T.BufferAttribute(new idx.constructor(main),1));
+ g.setIndex(new T.BufferAttribute(small?new Uint16Array(indices.subarray(0,split)):indices.subarray(0,split),1));
  let tex=textures.get(T);if(!tex){
    tex=new T.DataTexture(mask.bytes,mask.width,mask.height,T.RedFormat,T.UnsignedByteType);
    tex.name='Official parking · coverage and bay paint';tex.unpackAlignment=1;tex.colorSpace=T.NoColorSpace;

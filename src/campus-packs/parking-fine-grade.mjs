@@ -1,8 +1,7 @@
 // Subdivide only the few original terrain facets whose official hardstand
 // exceeds the standing-contact tolerance; adjacent facets share midpoint IDs.
-export function tightenLotGrade(T,g,indices,grade,isNear,visible,tol=.023){
- const p=g.getAttribute('position'),uv=g.getAttribute('uv'),c=g.getAttribute('color');
- const xyz=Array.from(p.array),st=Array.from(uv.array),rgb=Array.from(c.array);
+export function tightenLotGrade({position,uv,color},indices,grade,isNear,visible,tol=.023){
+ const xyz=Array.from(position),st=Array.from(uv),rgb=Array.from(color);
  let tris=indices,added=0;const value=new Map(),mid=new Map();
  const height=(x,z)=>{const key=x.toFixed(6)+':'+z.toFixed(6);if(!value.has(key))value.set(key,grade(x,z));return value.get(key);};
  const edge=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
@@ -34,7 +33,7 @@ export function tightenLotGrade(T,g,indices,grade,isNear,visible,tol=.023){
   added+=(next.length-tris.length)/3;tris=next;
  }
  if(added){
-  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(st,2));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.deleteAttribute('normal');
+  position=new Float32Array(xyz);uv=new Float32Array(st);color=new Float32Array(rgb);
  }
- return {indices:tris,added};
+ return {position,uv,color,indices:tris,added};
 }
