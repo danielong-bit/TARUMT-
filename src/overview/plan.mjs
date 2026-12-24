@@ -1,3 +1,4 @@
+import {gateTwo,gateThreeYaw} from './perimeter.mjs';
 import {POOL_PARKING_WALK,poolCuts} from '../campus-packs/pool-layout.mjs';
 import {BLOCK_AB_LINK,BLOCK_B_TO_RIMBA} from '../block-b-walk.mjs';
 import {BLOCK_A_PATH} from '../block-a-walk.mjs';
@@ -7,10 +8,10 @@ import {RIMBA_DK_PATH} from '../rimba-west-link.mjs';
 import {RIMBA_EAST_PATH} from '../rimba-east-link.mjs';
 import {TTSS_WALK,TTSS_ANCHOR,TTSS_ANGLE} from '../ttss-visit.mjs';
 import {HOME_COUNT,HOME_PITCH,HOME_START} from '../campus-packs/malinja-homes.mjs';
-import {MALINJA_WALKS,malinjaPoint,MALINJA_TURN} from '../campus-packs/malinja-profile.mjs';
+import {MALINJA_WALKS,malinjaPoint} from '../campus-packs/malinja-profile.mjs';
 // Keep the aerial model in the walking world's X/Z datum. Heights and details
 // here describe distant silhouettes. Only guide-travel can place a player.
-import {mapRoad, gateLocal, ROAD_GATES} from '../campus-packs/campus-road-plan.mjs';
+import {mapRoad, ROAD_GATES} from '../campus-packs/campus-road-plan.mjs';
 import {createRoadIndex} from '../campus-packs/campus-road-math.mjs';
 import {DK_LAYOUT,BLOCK_LAYOUT,HOUSING} from '../campus-packs/infill-surround.mjs';
 import {VTAR_ORIGIN} from '../campus-packs/vtar-frontage.mjs';
@@ -35,10 +36,13 @@ export function campusPlan(){
  const roads=[...index.lines.flatMap(q=>guideStrokes(q,true)),...yumEntryStrokes(),...gateFrontageStrokes(),
   ...[POOL_PARKING_WALK,BLOCK_AB_LINK,BLOCK_B_TO_RIMBA,BLOCK_A_PATH,YUM_TO_C_PATH,YUM_RIMBA_SIDE_PATH,
    RIMBA_DK_PATH,RIMBA_EAST_PATH,TTSS_WALK].map(points=>['walk',points,1.83]),
-  ['road',[...MALINJA_WALKS[0].points.slice(2),malinjaPoint(0,HOME_START+HOME_PITCH*HOME_COUNT)],7.5],
-  ['road',MALINJA_ROAD,8],['road',TUMBUHAN_LINK,6],['walk',MELATI_PATH,3]];
+  ['road',[...MALINJA_WALKS[0].points.slice(2),malinjaPoint(0,HOME_START+HOME_PITCH*HOME_COUNT)],7.5,'malinja-2'],
+  ['road',MALINJA_ROAD,8,'malinja-west'],['road',TUMBUHAN_LINK,6,'tumbuhan-link'],['walk',MELATI_PATH,3]];
  const portals=officialMapLandmarks([],index);
  const gates=ROAD_GATES.map(g=>({...g,p:portals.find(s=>s.label==='Gate '+g.number)?.p??g.p}));
+ // The map pins point to the checkpoint structures. Walking and navigation
+ // retain their registered arrival IDs and the original road network.
+ gates[1].p=gateTwo;gates[2].bearing=gateThreeYaw;
  const wings=[],places=[];
  function wing(name,x,z,w,d,h,roof='tile',yaw=0){wings.push({name,x,z,w,d,h,roof,yaw});}
  function place(label,title,kind,x,z,h,arrival='',preview=arrival,keywords=''){
@@ -84,17 +88,6 @@ export function campusPlan(){
  wing('VTAR',vx,vz,32.47,6.41,4.05,'flat');
  wing('VTAR',vx-13.41,vz+7.84,5.61,9.27,3.83,'flat');
  wing('Heritage Kitchen',83.5,-73,8,12.3,5,'brown');
- // The 13 stepped residential lots on the opposite frontage in street.mjs.
- for(let i=0;i<13;i++){
-  const u=-41+i*6.05;
-  wing('Malinja',...gateLocal(u,41.1-u*.04),5.88,8.9,[3.6,4.03,4.46][i%3],'tile',gates[0].bearing);
- }
- // Taman Bunga Raya terraces, matching the stepped Malinja frontage.
- for(const side of [-1,1])for(let i=0;i<HOME_COUNT;i++){
-  const tall=(side===1?[2,3,7,8,12]:[6,8,10,11]).includes(i);
-  const along=HOME_START+(i+.5)*HOME_PITCH;
-  wing('Malinja',...malinjaPoint(16.2*side,along),8.96,HOME_PITCH-.05,tall?6.43:3.44,'tile',MALINJA_TURN);
- }
  wing('Fern House',114,-105,12,7,4,'metal');
  const pools=poolCuts(),courts=[...arenaEastCourtFootprints(mapRoad),...southCourtFootprints(mapRoad)];
  place('Bayu Walk','TAR UMT Arena','sport',0,0,SKY.roof,'arena-roof','track-bend','体育馆 屋顶跑道 空中球场 Sky Field');
@@ -112,7 +105,7 @@ export function campusPlan(){
  place('Tun Tan Siew Sin','敦陈修信楼','office',...TTSS_ANCHOR,17.5,'ttss','','TTSS DACE DISO');
  place('CITC','资讯中心','office',-124.5,118.8,11,'citc','citc','电脑中心 Cyber Centre');
  place('Pickleball & Futsal','匹克球场','sport',47.6,12.58,7,'','','五人足球');
- place('Gate 1','1 号门','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
+ place('Gate 1','1 号门 · 正门','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
  const se=wings.find(w=>w.name==='SE');
  for(const [label,title,x,z,h,key] of [
   ['Block M','教学楼 M',-54,-44,12,''],['Block C','教学楼 C',-88.5,-.3,11,'block-c'],
@@ -121,7 +114,7 @@ export function campusPlan(){
   ['DK A','阶梯教室 A',-84,-39,7,''],['SE004','建筑展厅 SE',se.x,se.z,14,'se004'],
   ['VTAR','VTAR 学院',vx,vz,4.2,'vtar-front']
  ])place(label,title,'study',x,z,h,key,key,'教学楼 '+(label==='Block M'?'FOET FOBE':label==='Block H'?'CPUS':''));
- for(const {number:n,p} of gates.slice(1))place('Gate '+n,n+' 号门','gate',...p,4,'gate-'+n);
+ for(const {number:n,p} of gates.slice(1))place('Gate '+n,n+' 号门','gate',...p,n<4?4.75:4,'gate-'+n);
  place('Heritage Kitchen','Heritage Kitchen','food',83.5,-73,6,'heritage');
  place('Casuarina Café','Casuarina Café','food',284.95,-48.57,14,'sc','sc','食堂 Block SC');
  place('Club House','会所','home',62.7,-73.4,7);

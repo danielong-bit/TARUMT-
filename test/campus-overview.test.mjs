@@ -68,3 +68,81 @@ test('the private inbox accepts a valid package and never serves saved photos',a
  assert.deepEqual(JSON.parse(await readFile(join(dir,files[0]),'utf8')),report);
  assert.equal((await fetch(url+'/'+files[0])).status,404);
 });
+
+test('main entrance is discoverable by gate number or 正门 and retains the walk handoff',()=>{
+ const main=plan.gates.find(g=>g.number===1);
+ for(const q of ['Gate 1','1号门','正门','Main Entrance']){
+  const [entry]=filterPlaces(plan.places,q);
+  assert.equal(entry.arrival,'gate-1');
+  assert.deepEqual([entry.x,entry.z],main.p);
+  assert.ok(entry.title.includes('正门'));
+ }
+});
+
+test('the Malinja and Tumbuhan streets continue across the campus map boundary',async()=>{
+ const {districtRoads}=await import('../src/overview/district.mjs');
+ const {lots}=await import('../src/overview/district-map.mjs');
+ const roads=districtRoads();
+ for(const [id,way] of [['malinja-2',241417051],['tumbuhan-link',776309684]]){
+  const [x,z]=plan.roads.find(r=>r[3]===id)[1].at(-1);
+  const street=roads.find(r=>r[0]===way)[2];
+  assert.ok(street.some(([a,b])=>Math.hypot(x-a,z-b)<.05));
+ }
+ assert.ok(!plan.wings.some(w=>w.name==='Malinja'));
+ assert.ok(lots.length>1000);
+ for(const [,h,pts] of lots){
+  assert.ok(h>0&&pts.length>=3&&pts.flat().every(Number.isFinite));
+ }
+});
+
+test('tree canopies are closed shaded geometry with no cutout textures',async()=>{
+ const T=await import('three'),{crownGeometry}=await import('../src/overview/grove.mjs');
+ for(const lite of [true,false]){
+  const g=crownGeometry(T,lite),{position,normal,color}=g.attributes;
+  assert.equal(position.count,color.count);
+  assert.ok(position.count>=240&&normal.array.every(Number.isFinite));
+  const edges=new Map();
+  const key=i=>[position.getX(i),position.getY(i),position.getZ(i)].map(x=>Math.round(x*1e5)).join(',');
+  for(let i=0;i<position.count;i+=3)for(let j=0;j<3;j++){
+   const edge=[key(i+j),key(i+(j+1)%3)].sort().join('/');
+   edges.set(edge,(edges.get(edge)??0)+1);
+  }
+  assert.ok([...edges.values()].every(n=>n===2));g.dispose();
+ }
+});
+
+test('Gate 2 sits on the campus side of Malinja and Gate 3 spans its approach',async()=>{
+ const {distanceToLine,gateTwo,gateThree}=await import('../src/overview/perimeter.mjs');
+ for(const [id,point] of [[2,gateTwo],[3,gateThree]]){
+  const gate=plan.gates.find(g=>g.number===id);
+  const pin=plan.places.find(p=>p.arrival===gate.id);
+  assert.deepEqual([pin.x,pin.z],point);
+  const [,road,width]=plan.roads.find(r=>r[3]===(id===2?'gate1-to-gate2':'melati-return'));
+  assert.ok(distanceToLine(...point,road)>width/2+1.4);
+  const [,approach]=plan.roads.find(r=>r[3]===(id===2?'bus-loop':'gate3-spur'));
+  assert.ok(distanceToLine(...point,approach)<.1);
+ }
+ const g=plan.gates[2],entry=plan.roads.find(r=>r[3]==='gate3-spur')[1][0];
+ const direction=Math.atan2(entry[0]-g.p[0],entry[1]-g.p[1]);
+ assert.ok(Math.cos(direction-g.bearing)>.99);
+});
+
+test('blue boundary closes around campus, follows terrain and scales with zoom',async()=>{
+ const T=await import('three');
+ const {boundaryMesh,perimeter}=await import('../src/overview/perimeter.mjs');
+ assert.deepEqual(perimeter[0],perimeter.at(-1));
+ for(const [nx,nz] of [[248,164],[368,244]]){
+  const geometry=new T.PlaneGeometry(1060,704,nx,nz).rotateX(-Math.PI/2).translate(30,0,0);
+  const plane=geometry.attributes.position;
+  for(let i=0;i<plane.count;i++)plane.setY(i,.03*plane.getX(i)-.05*plane.getZ(i));
+  const {mesh,resize}=boundaryMesh(T,{geometry},plan),p=mesh.geometry.attributes.position;
+  const thickness=()=>Math.hypot(p.getX(0)-p.getX(1),p.getZ(0)-p.getZ(1));
+  resize(660,800);const wide=thickness();resize(55,800);
+  assert.ok(thickness()<wide/3&&p.count>5000);
+  for(let i=0;i<p.count;i++){
+   const lift=p.getY(i)-.03*p.getX(i)+.05*p.getZ(i);
+   assert.ok(lift>.03&&lift<.06);
+  }
+  geometry.dispose();mesh.geometry.dispose();mesh.material.dispose();
+ }
+});

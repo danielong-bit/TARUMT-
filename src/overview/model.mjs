@@ -1,10 +1,12 @@
-import {setapakBlocks} from '../setapak-edge.mjs';
+import {gateStreet,apron} from './frontage.mjs';
+import {crownGeometry} from './grove.mjs';
 import {ttssFacade,libraryEntrance} from './landmarks.mjs';
 import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {SKY,skyPath} from '../sports-plan.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
-import {MELATI_PATH} from '../melati.mjs';
+import {entrances,rail,boundaryMesh} from './perimeter.mjs';
+import {districtRoads} from './district.mjs';
 import {landscape} from './landscape.mjs';
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
@@ -153,6 +155,15 @@ function amenities(plan,box,face){
    const v=(i,s)=>[x+w*(i/10-.5),y+h+1.9*Math.sin(i*Math.PI/10),z+s*d/2];
    face(v(i,-1),v(i,1),v(i+1,1),v(i+1,-1),roof);
   }
+  for(const end of [-1,1]){
+   box(x+end*w/2,y+h,z,.21,.29,d,'#73888e');
+   box(x,y+h,z+end*d/2,w,.21,.19,'#627a81');
+   for(let i=0;i<10;i++){
+    const p=(k,b)=>[x+w*(k/10-.5),y+h+1.9*Math.sin(k*Math.PI/10)+b,z+end*d/2];
+    face(p(i,0),p(i+1,0),p(i+1,-.28),p(i,-.28),'#536d74');
+   }
+  }
+  for(let i=1;i<10;i++)box(x+w*(i/10-.5),y+h+1.9*Math.sin(i*Math.PI/10),z,.077,.083,d,'#91a2a5');
   for(const j of [-1,0,1])for(const s of [-1,1])box(x+s*w*.5,y+h/2,z+j*(d/2-.3),.22,h,.22,'#68848b');
  }
  for(const {x,z,w,d} of plan.pools){
@@ -172,43 +183,29 @@ function amenities(plan,box,face){
  // Continuous roof over the five numbered bus bays and the LRT link.
  for(const offset of busBayOffsets){
   const [x,z]=busBayFrame(0,offset),y=ground(x,z);
-  box(x,y+3.3,z,3.5,.22,7.4,'#728e97');
+  box(x,y+3.3,z,3.5,.22,7.4,'#647f86');
+  box(x,y-.27,z,3.54,.77,7.48,'#c4c4b7');
+  box(x+.79,y+.55,z,.52,.35,4.56,'#a59b85');
+  box(x+1.48,y+1.21,z,.13,1.12,7.34,'#829fa0');
+  box(x-1.75,y+3.17,z,.1,.32,7.32,'#264454');
+  for(let j=-3;j<=3;j++)box(x+j*.51,y+3.43,z,.067,.07,7.41,'#adbcbd');
   for(const side of [-1,1])box(x+side*1.43,y+1.55,z,.14,3.62,.14,stone);
  }
- for(let i=1;i<MELATI_PATH.length;i++){
-  const [a,b]=MELATI_PATH[i-1],[c,d]=MELATI_PATH[i];
-  const dx=c-a,dz=d-b,len=Math.hypot(dx,dz),n=Math.ceil(len/5),ang=Math.atan2(dx,dz);
-  for(let j=0;j<n;j++){
-   const x=a+dx*(j+.5)/n,z=b+dz*(j+.5)/n,y=ground(x,z);
-   box(x,y+3.36,z,3.3,.38,len/n+.06,'#4d6c83',ang);
-   box(x,y+1.3,z,.16,3.9,.16,stone);
-  }
- }
- const a=.74;
- for(let i=-112;i<113;i+=19){
-  const x=-288+Math.sin(a)*i,z=-81+Math.cos(a)*i,y=ground(-288,-81);
-  box(x,y+4.5,z,1.5,12,1.5,stone,a);
-  box(x,y+10.3,z,6.8,1.25,19.03,trim,a);
-  for(const s of [-1,1])box(x+Math.cos(a)*s*1.82,y+11,z-Math.sin(a)*s*1.82,1.8,.15,19,glass,a);
- }
- for(const {p:[x,z],bearing:a,number:n} of plan.gates){
-  const w=8,y=ground(x,z);
-  if(n===1){
-   const edge=(i,h)=>{const u=10.1*Math.cos(i*Math.PI/16),v=3.65*Math.sin(i*Math.PI/16);return [x+u*Math.cos(a)+v*Math.sin(a),y+h,z+v*Math.cos(a)-u*Math.sin(a)];};
-   for(let i=0;i<32;i++){
-    face(edge(i,6.7),edge(i+1,6.7),[x,y+6.7,z],null,white);
-    face(edge(i,5.98),edge(i+1,5.98),edge(i+1,6.7),edge(i,6.7),'#424c56');
-   }
-   for(const i of [-1,1])box(x+i*8.35*Math.cos(a),y+2.7,z-i*8.35*Math.sin(a),.35,6.8,.35,cream,a);
-   box(x,y+2.7,z,3.4,6.6,4.1,'#285a62',a);box(x,y+3,z,3.75,.32,4.25,trim,a);
-   continue;
-  }
+ for(const {p:[x,z],bearing:a,number:n,span} of plan.gates){
+  const w=Math.max(5,span)+.85,y=ground(x,z);
+  if(n<=3)continue;
   for(const i of [-1,1])box(x+i*w*.44*Math.cos(a),y+1.85,z-i*w*.44*Math.sin(a),.7,4,.7,cream,a);
+  const part=(i,j,k,b,t,l,color)=>box(x+Math.cos(a)*i+Math.sin(a)*k,y+j,z-Math.sin(a)*i+Math.cos(a)*k,b,t,l,color,a);
+  for(const s of [-1,1]){
+   part(s*w*.44,.3,0,.95,1.3,2.56,stone);
+   part(s*w*.44,2.15,0,.86,.13,.94,'#b79254');
+   part(s*w*.44,3.43,0,1.1,.29,2.89,white);
+  }
   box(x,y+3.9,z,w,.8,2.1,'#345775',a);box(x,y+4.35,z,w+.45,.18,2.6,white,a);
  }
 }
 
-export function createModel(T,plan,lite){
+export function createModel(T,plan,lite,assets={}){
  const scene=new T.Scene(),sun=new T.DirectionalLight('#fff0d3',2.05),sky=new T.HemisphereLight('#fffefa','#cfdfef',1.66);
  sun.position.set(-.47,1,-.29);
  scene.fog=new T.Fog('#f3f6f4',200,500);
@@ -222,27 +219,19 @@ export function createModel(T,plan,lite){
   for(const p of d?[a,b,c,c,d,a]:[a,b,c]){verts.push(...p);colors.push(color.r,color.g,color.b);}
  }
  const box=(...args)=>blocks.push(args);
- const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args));
- scene.add(terrain);
+ const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face);
+ const boundary=boundaryMesh(T,terrain,plan);
+ scene.add(terrain,boundary.mesh,apron(T,plan.gates[0],lite));
  // Keep roof colours independent from the plants rejected by the grass mask.
  seed=13887;
  buildings(plan,box,face,rng);
  amenities(plan,box,face);
+ entrances(T,scene,box,face);
+ rail(T,plan,districtRoads(),box,face);
+ gateStreet(plan,box);
  buildArena(T,scene,box,face);
- // Muted Setapak skyline beyond the north boundary, matching world.mjs.
- for(const [x,z,h] of [[-108,-157,53],[-135,-177,61],[-95,-174,66],[-155,-169,54]]){
-  const y=ground(x,z);
-  box(x,y+h*.5,z,19,h,15,'#eeeadd');
-  for(let i=2;i<h;i+=3)box(x,y+i,z,17,1.8,15.14,'#92a0a5');
-  box(x,y+h,z,20,.8,16,white);
- }
- // Continue the surveyed neighborhood at the edge of wide route views.
- box(0,-31,0,2400,36,2400,'#b9c7a9');
- for(const [x,z,a,w,d,h,terrace] of setapakBlocks()){
-  const y=ground(x,z);
-  box(x,y+h/2-8,z,w,h+16,d,'#d4d5c9',a);
-  box(x,y+h+.24,z,w+.38,.65,d+.41,terrace?'#aa7658':'#9ca5a6',a);
- }
+ // Keep a continuous ground plane beyond the mapped campus.
+ box(0,-31,0,3200,36,3200,'#dbe2de');
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
@@ -266,13 +255,24 @@ export function createModel(T,plan,lite){
   }
  }
  batch(blocks,new T.BoxGeometry());
- const canopy=new T.IcosahedronGeometry(1,1),p=canopy.attributes.position,tones=[];
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=1+.105*Math.sin(x*15+y*11+z*19);
-  p.setXYZ(i,x*r,y*r,z*r);
-  const ao=.79+y*.33+(r-1)*1.4;
-  tones.push(ao,ao,ao*.91);
+ const canopy=crownGeometry(T,lite);
+ batch(plants,canopy,true);
+ const {p:[x,z],bearing}=plan.gates[0];
+ const entry=new T.Group();
+ entry.name='Gate 1 · Main Entrance';
+ entry.position.set(x,ground(x,z),z);entry.rotation.y=bearing;scene.add(entry);
+ // A simple, recognisable fallback while the entrance asset loads.
+ const fallback=new T.Mesh(new T.CylinderGeometry(1,1,.66,36),new T.MeshLambertMaterial({color:0xe5e5de}));
+ fallback.scale.set(10.1,1,3.65);fallback.position.y=6.31;entry.add(fallback);
+ const booth=new T.Mesh(new T.BoxGeometry(3.4,6,4.1),new T.MeshLambertMaterial({color:0x285a62}));
+ booth.position.y=3;entry.add(booth);
+ function upgrade({entrance}){
+  if(entrance){
+   const gate=entrance();
+   for(const mesh of [fallback,booth]){entry.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
+   entry.add(gate);
+  }
  }
- canopy.setAttribute('color',new T.Float32BufferAttribute(tones,3));batch(plants,canopy,true);
- return {scene,terrain,haze:0,light:atmosphere(T,scene,sky,sun,plan,lite)};
+ upgrade(assets);
+ return {scene,terrain,upgrade,boundary,haze:0,light:atmosphere(T,scene,sky,sun,plan,lite)};
 }

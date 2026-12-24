@@ -1,4 +1,5 @@
 // Derived from the game itself so corrections can be checked without a 3D camera.
+import {perimeter} from './perimeter.mjs';
 import {skyPath} from '../sports-plan.mjs';
 const palette={sport:'#087e7c',study:'#2860a2',gate:'#117e50',food:'#b2541e',book:'#754aab',hall:'#754aab',office:'#465785',home:'#835544',park:'#377331',bus:'#0a697a'};
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -13,6 +14,7 @@ export function checkMap(plan,draft=false){
  for(const [kind,pts,width] of plan.roads){
   parts.push('<polyline points="'+poly(pts)+'" stroke="'+(kind==='road'?'#b9c4c5':'#fff')+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(width*3)+'" fill="none"/>');
  }
+ parts.push('<polyline points="'+poly(perimeter)+'" stroke="#008ff0" stroke-linejoin="round" stroke-dasharray="12 5" stroke-width="3" fill="none"/>');
  function box(p,color,w=p.w,d=p.d){
   parts.push('<rect transform="translate('+x(p.x)+' '+y(p.z)+') rotate('+(-p.yaw*180/Math.PI||0)+')" x="'+(-1.5*w)+'" y="'+(-1.5*d)+'" width="'+w*3+'" height="'+d*3+'" fill="'+color+'" stroke="#fff" stroke-width="2"/>');
  }

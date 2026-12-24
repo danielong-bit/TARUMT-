@@ -7,7 +7,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const find=id=>root.querySelector('#oa-'+id);
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
- const home=()=>({x:innerWidth<660?-23:-47,z:innerWidth<660?-19:-10,d:innerWidth<660?410:301,a:-.17,t:.91});
+ const home=()=>({x:innerWidth<660?-10:-47,z:innerWidth<660?3:6,d:innerWidth<660?410:326,a:-.17,t:.91,height:5});
  let spot=null,atHome=true,pose=home(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const pointer=new T.Vector2(),pointerMap=new Map();
@@ -22,10 +22,11 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   const distance=flat?pose.d:camera.position.distanceTo(v.set(p.x,ground(p.x,p.z)+p.h,p.z));
   return p===selected?1:fadeLabel(distance,tier);
  }
+ const priority=[...plan.places].sort((a,b)=>Number(/^gate-[123]$/.test(b.arrival))-Number(/^gate-[123]$/.test(a.arrival)));
  function arrange(){
   const w=innerWidth,h=innerHeight,narrow=w<680,head=root.querySelector('header').offsetHeight;
   const boxes=[[0,0,narrow?w-75:352,head+84],[w-86,0,w,head+96],[w-75,h-(narrow?315:302),w,h],
-   [Math.max(0,w/2-430),h-(narrow?97:122),w/2+430,h]];
+   [Math.max(0,w/2-430),h-(h<=520?78:narrow?97:122),w/2+430,h]];
   const panel=find('panel');
   if(!panel.hidden){
    const rect=panel.getBoundingClientRect();
@@ -44,12 +45,12 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   }
   if(overlay?.hidePins){find('pins').hidden=true;marker.hidden=true;return;}
   find('pins').hidden=false;
-  const ordered=selected?[selected,...plan.places.filter(p=>p!==selected)]:plan.places;
+  const ordered=selected?[selected,...priority.filter(p=>p!==selected)]:priority;
   const pad=pose.d<155?6:narrow?6:16;
   for(const p of ordered){
    const pin=pins.get(p);
    const alpha=opacity(p);
-   if(alpha<.23||excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
+   if((pose.t<.36&&selected?.arrival==='gate-1'&&p!==selected&&!flat)||alpha<.23||excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
    v.set(p.x,ground(p.x,p.z)+p.h,p.z).project(camera);
    const x=Math.round((v.x+1)*w/2),y=Math.round((1-v.y)*h/2);
    const width=p.width/2;
@@ -64,7 +65,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  function draw(){
   if(!active)return;
   const {x,z,d,a,t}=pose,aspect=innerWidth/innerHeight;
-  const y=ground(x,z)+5;
+  const y=ground(x,z)+(pose.height??5);
   if(flat){
    camera=ortho;
    Object.assign(camera,{left:-d*half*aspect,right:d*half*aspect,top:d*half,bottom:-d*half});
@@ -76,6 +77,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();
   model.scene.fog.near=d*(.858-.42*model.haze);
   model.scene.fog.far=Math.max(d*(1.73-.42*model.haze),d+78);
+  model.boundary?.resize(d,innerHeight);
   renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
   compass.style.transform='rotate('+a+'rad)';
   arrange();overlay?.paint?.(project,pose);
@@ -102,18 +104,33 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   atHome=false;selected=p;
   // Keep the chosen roof clear of the left inspector and mobile sheet.
   const mobile=innerWidth<680,dx=mobile?0:-12,dz=mobile?-3:0;
-  fly({x:p.x+dx*Math.cos(pose.a)+dz*Math.sin(pose.a),z:p.z-dx*Math.sin(pose.a)+dz*Math.cos(pose.a),d:p.arrival==='arena-roof'?183:133});
+  if(p.arrival==='gate-1'){
+   const a=plan.gates[0].bearing-(mobile?0:.079),offset=mobile?0:-4;
+   flatten(false);
+   fly({x:p.x+offset*Math.cos(a),z:p.z-offset*Math.sin(a),a,t:mobile?.135:.07,d:mobile?32:31,height:mobile?1.55:3.55},860);
+   return;
+  }
+  if(!flat&&(p.arrival==='gate-2'||p.arrival==='gate-3')){
+   const a=p.arrival==='gate-3'?-1.04:.14,u=mobile?0:-6,v=mobile?6:0;
+   fly({x:p.x+u*Math.cos(a)+v*Math.sin(a),z:p.z-u*Math.sin(a)+v*Math.cos(a),a,t:.57,d:mobile?73:55,height:2.5});
+   return;
+  }
+  fly({t:Math.max(.68,pose.t),height:5,x:p.x+dx*Math.cos(pose.a)+dz*Math.sin(pose.a),z:p.z-dx*Math.sin(pose.a)+dz*Math.cos(pose.a),d:p.arrival==='arena-roof'?183:133});
  }
  function pan(dx,dy){
   const scale=pose.d*half*2/innerHeight;
-  const u=-dx*scale,v=-dy*scale/(flat?1:Math.sin(pose.t));
+  const u=-dx*scale,v=-dy*scale/(flat?1:Math.max(.38,Math.sin(pose.t)));
   pose.x=clamp(pose.x+u*Math.cos(pose.a)+v*Math.sin(pose.a),-300,370);
   pose.z=clamp(pose.z-u*Math.sin(pose.a)+v*Math.cos(pose.a),-167,183);
  }
  function zoom(scale,px=innerWidth/2,py=innerHeight/2){
   atHome=false;transition=null;
-  const d=clamp(pose.d*scale,62,Math.max(pose.d,680/Math.max(1,innerWidth/innerHeight*.65)));
+  const d=clamp(pose.d*scale,27,Math.max(pose.d,680/Math.max(1,innerWidth/innerHeight*.65)));
   pan((px-innerWidth/2)*(d/pose.d-1),(py-innerHeight/2)*(d/pose.d-1));
+  if(pose.t<.58&&d>pose.d){
+   const rise=Math.min(1,(d-pose.d)/Math.max(1,89-pose.d));
+   pose.t+=(.63-pose.t)*rise;pose.height+=(5-pose.height)*rise;
+  }
   pose.d=d;schedule();
  }
  function at(x,y,precise=false){
@@ -141,7 +158,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    const length=dist();
    if(length>0&&spread>0)zoom(spread/length);spread=length;
   }else if(rotate){
-   pose.a-=dx*.006;pose.t=clamp(pose.t+dy*.005,.58,1.45);
+   pose.a-=dx*.006;pose.t=clamp(pose.t+dy*.005,.065,1.45);
   }else pan(dx,dy);
   schedule();
  };
@@ -185,12 +202,12 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  return {
   show(position){spot=position;active=true;resize();},hide(){active=false;transition=null;pointerMap.clear();},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
-  clear(){selected=null;schedule();},focus,excluded,schedule,draw,
-  locate(x,z){atHome=false;fly({x,z,d:155});},
+  clear(){if(selected?.arrival==='gate-1'&&pose.t<.5)fly({d:106,t:.73,height:5});selected=null;schedule();},focus,excluded,schedule,draw,
+  locate(x,z){atHome=false;fly({x,z,d:155,height:5,t:Math.max(.68,pose.t)});},
   snapshot(){draw();return {mode:flat?'2D':'3D',...pose};},
   overlay(tool){overlay=tool;schedule();},
   animation(fn){animate=fn;transition=null;atHome=false;schedule();},
-  view(changes,top=false){flatten(top);atHome=false;transition=null;Object.assign(pose,changes);schedule();},
+  view(changes,top=false){flatten(top);atHome=false;transition=null;Object.assign(pose,{height:5},changes);schedule();},
   pose:()=>({...pose,flat}),project,
   frame(points,top=true){
    const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);

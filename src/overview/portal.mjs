@@ -1,3 +1,6 @@
+import {gatePlacement,loadCampusGate} from '../gate-model.mjs';
+import gateFile from '../assets/gate1-blender.glb?inline';
+import crestFile from '../assets/gate-tar-umt.webp?inline';
 import {campusPlan,categories,filterPlaces} from './plan.mjs';
 import {createModel} from './model.mjs';
 import {makeCamera} from './camera.mjs';
@@ -167,10 +170,17 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    pins.set(p,pin);el('pins').append(pin);
   }
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
-  model=createModel(T,plan,lite);
+  const assets={};
+  model=createModel(T,plan,lite,assets);
+  // Keep the map interactive while the embedded textures and GLB decode.
+  const image=async url=>{const img=new Image();img.src=url;await img.decode();return img;};
+  Promise.allSettled([loadCampusGate(gateFile),image(crestFile)]).then(([gate,crest])=>{
+   if(gate.value)assets.entrance=()=>gatePlacement(gate.value,0,0,lite,crest.value);
+   if(assets.entrance){model.upgrade(assets);camera.schedule();}
+  });
   camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss});
   function rebuild(){
-   const next=createModel(T,plan,lite);
+   const next=createModel(T,plan,lite,assets);
    disposeModel(model);Object.assign(model,next);
    lighting();badge();
   }

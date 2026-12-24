@@ -166,3 +166,8 @@ body:has(#oa-walk-tools:not([hidden])) #campus-guide,body.in-film #oa-walk-tools
 body:has(#entry[hidden]) #oa-paused{display:none}
 .oa-strip span{white-space:nowrap}
 @media(max-width:680px),(max-height:520px){.oa-strip span{font-size:11px;left:5px}}
+.oa-strip [data-stop="gate-1"] span{left:6px;white-space:nowrap}
+@media(max-height:520px){.oa-strip [data-stop="gate-1"] span{font-size:11px;left:3px}}
+#campus-portal .oa-credit{position:absolute;z-index:2;bottom:1px;left:4px;padding:1px 5px;border-radius:3px;background:var(--paper-soft);font-size:11px;line-height:14px;color:var(--muted);text-decoration:none}
+#campus-portal .oa-credit:hover{text-decoration:underline}
+@media(max-width:680px),(max-height:520px){#campus-portal .oa-strip{bottom:calc(18px + env(safe-area-inset-bottom))}}

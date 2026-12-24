@@ -25,6 +25,7 @@ export function setupUI(root,previews){
   ${control('flat','','切换平面图','2D')}
   <div>${control('plus','plus','放大')}${control('minus','minus','缩小')}</div>
  </div>
+ <a class="oa-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
  <div class="oa-strip" aria-label="热门地点"></div>
  <div id="oa-dock" hidden></div><div id="oa-draft" hidden>本机草稿</div>
  <div id="oa-wait" role="status" hidden><span></span>${control('cancel','close','取消进入')}</div>
@@ -35,7 +36,7 @@ export function setupUI(root,previews){
   b.style.setProperty('--tone',tone);b.innerHTML='<i>'+icon(k)+'</i>'+label;
   root.querySelector('#oa-dock').append(b);
  }
- const featured=[['','校园全景',aerial],['gate-1','正门'],['arena-roof','Arena',previews['arena-sign']],['library','图书馆'],['rimba','The Rimba'],['yum-yum','Yum Yum'],['swimming-pool','游泳池']];
+ const featured=[['','校园全景',aerial],['gate-1','1 号门 · 正门'],['arena-roof','Arena',previews['arena-sign']],['library','图书馆'],['rimba','The Rimba'],['yum-yum','Yum Yum'],['swimming-pool','游泳池']];
  for(const [key,title,src=previews[key]] of featured){
   const btn=document.createElement('button');btn.dataset.stop=key;
   btn.innerHTML='<img alt=""><span>'+title+'</span><i>'+icon('check')+'</i>';

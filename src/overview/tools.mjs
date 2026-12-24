@@ -75,6 +75,7 @@ export function inspect(ctx){
 }
 export function sources(ctx){
  const refs=[
+ ['周边街道与建筑 · © OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright'],
  ['主校区平面图 · 校门与楼号','https://www.tarc.edu.my/kl/KLCampusMap.pdf'],
  ['TAR UMT 虚拟导览','https://www.tarc.edu.my/kl/virtual-tour/'],
  ['学生事务处 · 餐饮地点','https://www.tarc.edu.my/dsa/food-and-beverage/'],

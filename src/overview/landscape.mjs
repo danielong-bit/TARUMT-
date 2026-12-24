@@ -1,16 +1,19 @@
+import {entrancePaint,perimeter,coveredWalk,railPath,distanceToLine} from './perimeter.mjs';
+import {streetPaint} from './frontage.mjs';
+import {district,districtRoads} from './district.mjs';
+import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {OFFICIAL_PARKING} from '../campus-packs/official-parking.mjs';
 import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parking-layout.mjs';
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
-const extent=[-380,-258,880,516];
-export function landscape(T,plan,lite,rng,box,tree){
- const [left,top,w,d]=extent, pixels=lite?3:4;
+const extent=[-500,-352,1060,704];
+export function landscape(T,plan,lite,rng,box,tree,face){
+ const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
  const c=document.createElement('canvas');
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
  const g=c.getContext('2d',{willReadFrequently:true});
  g.scale(c.width/w,c.height/d);g.translate(-left,-top);
- g.fillStyle='#aec47f';g.fillRect(left,top,w,d);
  g.lineCap='round';g.lineJoin='round';
  function path(points){
   g.beginPath();
@@ -26,38 +29,62 @@ export function landscape(T,plan,lite,rng,box,tree){
  function patch(x,z,r,fill){
   g.fillStyle=fill;g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fill();
  }
- for(let i=0;i<11000;i++){
-  const x=left+rng()*w,z=top+rng()*d;
-  patch(x,z,1+rng()*13,i%2?'#5276520c':'#eddd930e');
- }
+ const streets=districtRoads();
+ district(T,g,face,path,()=>{
+  for(let i=0;i<4700;i++){
+   const x=rng()*660-250,z=rng()*310-155;
+   patch(x,z,1+rng()*13,i%2?'#53784708':'#f5dd9309');
+  }
+ });
  for(const {x,z,w,d,yaw} of plan.wings)rect(x,z,w+3.6,d+3.6,'#ded6bf',yaw);
  for(const {x,z,width,depth} of plan.courts)rect(x,z,width+2.3,depth+2.7,'#d2c5aa');
  rect(70,-91,30.1,22,'#e3decc');
  line([[0,-12.5],[0,12.5]],64,'#ded5bc');
- // Terrain outside the campus is intentionally quieter than its core.
- const context=[
-  [[-366,-176],[-243,-161],[-191,-148],[-96,-144],[22,-147],[169,-158],[320,-159],[409,-145]],
-  [[-362,-170],[-296,-112],[-244,-38],[-213,49],[-162,152],[-121,234]],
-  [[-311,99],[-218,92],[-150,99]],
-  [[-245,160],[-187,139],[-158,143]]
- ];
- const {roads,index}=plan;
- for(const pts of context)line(pts,7,'#b2b2a4');
+ const {index}=plan;
+ const roads=plan.roads.map(r=>{
+  if(r[3]==='malinja-bend')return [r[0],[...r[1].slice(0,-1),[332,27]],r[2],r[3]];
+  if(r[3]==='melati-return')return [r[0],[[-258.24,-66.02],[-251.5,-60.5],[-244.5,-55.48],...r[1].slice(1)],r[2],r[3]];
+  return r;
+ });
  for(const lot of OFFICIAL_PARKING.filter(l=>l.handling==='registered')){
   path(lot.polygon);g.closePath();
   for(const ring of lot.holes){g.moveTo(...ring[0]);for(const p of ring)g.lineTo(...p);g.closePath();}
   g.fillStyle='#989c96';g.fill('evenodd');
   const throat=parkingThroat(lot);if(throat.length){path(throat);g.fill();}
  }
- for(const [kind,pts,width] of roads)line(pts,width+(kind==='road'?2.7:1),'#c8c5a9');
- for(const [kind,pts,width] of roads)line(pts,width+(kind==='road'?1.9:.58),'#e6dfc9');
+ // One pass per surface across both datasets keeps kerbs out of junctions.
+ for(const [,width,pts] of streets)line(pts,width+1.7,'#f3f4f0');
+ for(const [kind,pts,width] of roads)line(pts,width+(kind==='road'?2.7:1),'#c2c8ad');
+ for(const [kind,pts,width] of roads)line(pts,width+(kind==='road'?1.9:.58),'#f3efde');
  const motor=roads.filter(([kind])=>kind==='road');
+
  for(const [,pts,width] of motor)line(pts,width+.47,'#f3edd7');
- for(const [,pts,width] of motor)line(pts,width,'#878c8b');
- g.lineCap='butt';
- for(const [,pts,width] of motor){
-  if(width>4)line(pts,.18,'#f6eed6',[2.2,2.5]);
+ // Transition from the broad schematic frontage to the divided district road.
+ function taper(extra,color){
+  g.beginPath();
+  for(const [x,z] of [[329,20.5-extra],[354.45,21.89-extra],[354.45,27.49+extra],[329,33.5+extra]])g.lineTo(x,z);
+  g.closePath();g.fillStyle=color;g.fill();
  }
+ taper(.88,'#f3f4f0');
+ const nearJunction=pts=>pts.some(([x,z])=>Math.hypot(x+247,z+54)<21);
+ for(const [,pts,width] of motor)line(pts,width,'#707b7a');
+ for(const [,width,pts] of streets)line(pts,width,nearJunction(pts)?'#8b9594':width>=4.5?'#9ca8a9':'#b0babb');
+ for(const [,pts,width] of motor)line(pts,width-.54,'#8b9594');
+ taper(0,'#8b9594');
+ g.lineCap='butt';
+ for(const [,width,pts] of streets)if(width>5){
+  // Interrupt the centreline inside the junction, including the turning arms.
+  const lane=nearJunction(pts)?pts.filter(([x,z])=>Math.hypot(x+247,z+54)>10):pts;
+  if(lane.length>1)line(lane,.17,'#f4f3e8',[2.3,2.75]);
+ }
+ for(const [,pts,width,id] of motor){
+  // Do not carry dashed markings through the two gate thresholds.
+  const route=id==='melati-return'?pts.filter(([x])=>x> -238):id==='bus-loop'?pts.filter(([,z])=>z<124):
+   id==='gate3-spur'?[[-208.6,-25.4],...pts.filter(([x])=>x> -210)]:pts;
+  if(width>4)line(route,.2,'#ebe8d6',[2.2,2.5]);
+ }
+ streetPaint(g,line);
+ entrancePaint(rect);
  for(const {road,t} of index.crossings){
   for(let v=-road.half+.65;v<road.half-.25;v+=.83)line([road.at(t-1.32,v),road.at(t+1.32,v)],.4,'#fff9e8');
  }
@@ -71,6 +98,21 @@ export function landscape(T,plan,lite,rng,box,tree){
   box(x,y+.44,z,1.77,1,Math.min(4,d-.4),color,yaw);
   box(x,y+1,z,1.59,.64,2.52,'#405663',yaw);box(x,y+1.34,z,1.5,.12,1.72,color,yaw);
  }
+ // The photographed frontage has parked rows, clear of the entrance box.
+ for(const [u,offset] of [[-74,-5.7],[-69,-5.7],[-63,-5.7],[-53,5.7],[-48,5.7],[-38,-5.7],[-33,-5.7],[-28,-5.7],[-22,5.7],[17,-5.7],[23,-5.7],[30,5.7]]){
+  const [x,z]=gateLocal(u,25-.045*u+offset),yaw=plan.gates[0].bearing+Math.atan(.045);
+  const y=ground(x,z),paint=['#e6e9e7','#97a3ae','#f2f2eb','#526779'][Math.abs(u)%4];
+  rect(x+.34,z+.27,4.29,1.93,'#24363575',yaw);
+  box(x,y+.4,z,3.83,.84,1.68,paint,yaw);
+  box(x,y+.94,z,2.42,.54,1.54,'#495c67',yaw);
+  box(x,y+1.24,z,1.76,.12,1.48,paint,yaw);
+ }
+ // Reserve the gate fence and the shelter slab.
+ const edge=(u,v)=>gateLocal(u,v-.045*u);
+ for(const [lo,hi] of [[-79,-14],[14,36]])line([edge(lo,13.3),edge(hi,13.3)],1.07,'#c6c5b9');
+
+
+ rect(-78.2,79.56,4.4,38.3,'#b0b3a9');
  // Use the painted footprints as an exclusion mask for the tree scatter.
  const data=g.getImageData(0,0,c.width,c.height).data;
  function grass(x,z){
@@ -79,7 +121,7 @@ export function landscape(T,plan,lite,rng,box,tree){
  }
  const stamp=document.createElement('canvas');stamp.width=stamp.height=64;
  const s=stamp.getContext('2d'),grad=s.createRadialGradient(32,32,0,32,32,32);
- grad.addColorStop(0,'#223626a6');grad.addColorStop(.53,'#293e307e');grad.addColorStop(1,'#26352d00');
+ grad.addColorStop(0,'#24372899');grad.addColorStop(.53,'#293e305a');grad.addColorStop(1,'#26352d00');
  s.fillStyle=grad;s.fillRect(0,0,64,64);
  function shade(x,z,rx,rz=rx){g.drawImage(stamp,x-rx,z-rz,rx*2,rz*2);}
  for(const {x,z,w,d,h,yaw} of plan.wings){
@@ -96,42 +138,90 @@ export function landscape(T,plan,lite,rng,box,tree){
   rect(x,z,w+1.8,d+1.8,'#24352e24',yaw);
  }
  g.lineCap='round';line([[7,-7],[7,19]],63,'#24344361');
- const cells=new Set(),green=['#649347','#85ad56','#458252','#609650','#99b858','#558441','#739f48','#3d794d'];
- // Use local seeds so moving a wall does not change trees across campus.
+ for(const {x,z,width,depth} of plan.courts)rect(x+2.6,z+1.65,width+1,depth+.7,'#25374353');
+ for(const {p:[x,z],bearing,number,span} of plan.gates){
+  shade(x,z,span*.73,number===1?6:3);
+  rect(x+2.2,z+1.5,span,number===1?6.3:3,'#23354045',bearing);
+ }
+ rect(-77,80.32,3.55,37.2,'#33424755');
+ const green=['#619049','#87aa53','#4f8648','#73a447','#95b74f','#59833f','#799f46','#437a45'];
+ const silver=['#c1d0c9','#c6d4ce','#bacac4','#d4ded5'];
+ const cells=new Map();
  function localRandom(seed){
   return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  }
- function plant(x,z,r,blossom=false){
-  const key=Math.floor(x/3)*512+Math.floor(z/3);
-  if(cells.has(key)||!grass(x,z)||!grass(x-r*.57,z)||!grass(x+r*.57,z)||!grass(x,z-r*.57)||!grass(x,z+r*.57))return;
-  cells.add(key);
-  const rng=localRandom(Math.imul(key,2246822519));
-  const y=ground(x,z),height=r*(1.1+rng()*.5),tint=blossom?(rng()<.5?'#f1a8b4':'#ffc3c2'):green[Math.floor(rng()*green.length)];
-  shade(x,z,r*1.28);shade(x+.89*r,z+.56*r,r*1.5,r*1.32);
-  if(r>1.25)box(x,y+height*.45,z,.26,height+1.15,.26,'#726345');
-  tree(x,y+height,z,r,r*(.82+rng()*.48),r,tint,rng()*6);
-  if(r>1.9&&!lite)tree(x-.58*r,y+height*.86,z+r*.32,r*.66,r*.73,r*.62,tint,rng()*6);
+ function outside(x,z){
+  const k=4*(Math.floor((z-top)*c.height/d)*c.width+Math.floor((x-left)*c.width/w));
+  return data[k]>206&&data[k]<231&&data[k+1]>214&&data[k+2]>207&&data[k+2]<233;
  }
- for(const [index,[,pts,width,id]] of roads.entries()){
-  const rng=localRandom(83742+index*711);
-  const flower=/gate1-to-library|red-bricks-front|library-south|gate1-arena|east-campus|a-dropoff/.test(id);
-  for(let i=1;i<pts.length;i++){
-   const [x,z]=pts[i-1],dx=pts[i][0]-x,dz=pts[i][1]-z,len=Math.hypot(dx,dz);
-   for(let j=1;j<len;j+=5.1)for(const side of [-1,1]){
-    const l=side*(width*.5+2.42);
-    plant(x+(dx*j+dz*l)/len,z+(dz*j-dx*l)/len,1.3+rng()*.95,flower&&side===1&&rng()<.7);
+ function plant(x,z,r,blossom=false,outer=false){
+  const u=(x+19.04)*.848-(z-53.38)*.53,v=(x+19.04)*.53+(z-53.38)*.848;
+  if(Math.abs(u)<11.5+r&&v> -8&&v<38)return;
+  if(Math.hypot(x+92.6,z-127.4)<r+9||Math.hypot(x+213.18,z+24.14)<r+7.3)return;
+  const fits=outer?outside:grass,clear=r*.77;
+  if(!fits(x,z)||!fits(x-clear,z)||!fits(x+clear,z)||!fits(x,z-clear)||!fits(x,z+clear))return;
+  if(distanceToLine(x,z,perimeter)<r+.66||distanceToLine(x,z,coveredWalk)<r+1.65||distanceToLine(x,z,railPath)<r+1.62)return;
+  if(plan.wings.some(w=>Math.abs(w.x-x)<w.w/2+r&&Math.abs(w.z-z)<w.d/2+r))return;
+  const ix=Math.floor(x/5),iz=Math.floor(z/5),key=ix*512+iz;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   for(const [a,b,rad] of cells.get(key+i*512+j)??[]){
+    if(Math.hypot(x-a,z-b)<(rad+r)*.76)return;
    }
   }
+  if(!cells.has(key))cells.set(key,[]);
+  cells.get(key).push([x,z,r]);
+  const random=localRandom(Math.imul(Math.round(x*73+z*2001),2246822519));
+  const palette=outer?silver:blossom?['#f59eac','#f9b2b7','#ed8997']:green;
+  const y=ground(x,z),height=r*(1.35+random()*.48),tint=palette[Math.floor(random()*palette.length)];
+  g.globalAlpha=outer?.38:.93;
+  shade(x,z,r*1.08);shade(x+.67*r,z+.49*r,r*1.41,r*1.34);
+  g.globalAlpha=1;
+  if(r>1.2)box(x,y+height*.4,z,.23,height+1,.23,outer?'#a8b3b0':'#715e43');
+  tree(x,y+height,z,r,r*(.93+random()*.31),r*(.9+random()*.15),tint,random()*6);
  }
- // Flowering trumpet trees beside the main walkways.
+ // Space plantings by distance along the entire street, including curves.
+ function avenue(pts,width,step,outer=false,flower=false){
+  let next=step*.45;
+  for(let i=1;i<pts.length;i++){
+   const [x,z]=pts[i-1],dx=pts[i][0]-x,dz=pts[i][1]-z,len=Math.hypot(dx,dz);
+   if(len<.01)continue;
+   for(;next<len;next+=step)for(const side of [-1,1]){
+    const l=side*(width*.5+(outer?2.9:3.18));
+    plant(x+(dx*next+dz*l)/len,z+(dz*next-dx*l)/len,
+     (outer?1.46:1.55)+rng()*.47,flower&&side===1,outer);
+   }
+   next-=len;
+  }
+ }
+ for(const [kind,pts,width,id] of roads){
+  if(kind==='road'||/gate1-arena|library-south|east-campus/.test(id)){
+   avenue(pts,width,3.78,false,/gate1-to-library|red-bricks-front|library-south|a-dropoff/.test(id));
+  }
+ }
  for(let j=0;j<11;j++){
-  plant(-104+j*3.7,15.9,1.65,true);
-  plant(-36.2+7.6,19-j*3.9,1.5,true);
-  plant(-73-j*3.8,-58.6,1.8,true);
+  plant(-104+j*3.7,15.9,1.66,true);
+  plant(-28.6,19-j*3.9,1.53,true);
+  plant(-73-j*3.8,-58.6,1.81,true);
  }
- for(let i=0;i<(lite?4100:5850);i++){
-  const x=rng()*655-264,z=rng()*332-164,forest=x>104&&x<178&&z>-132&&z<14;
-  plant(x,z,forest?3+rng()*3:1.1+rng()*2.18,!forest&&rng()<.049);
+ // Small groves leave open lawns between the avenues.
+ for(let i=0;i<730;i++){
+  const x=rng()*636-237,z=rng()*302-148;
+  if(!grass(x,z))continue;
+  const dense=(x>104&&x<178&&z<14)||z< -125||x< -198;
+  for(let j=0;j<(dense?20:5);j++){
+   const a=rng()*Math.PI*2,v=rng()*(dense?16:7);
+   plant(x+Math.cos(a)*v,z+Math.sin(a)*v,(dense?2.35:1.47)+rng()*(dense?1.85:1.07));
+  }
+ }
+ for(const [,width,pts] of streets)if(width>=4.5)avenue(pts,width,6.3,true);
+ for(let i=0;i<670;i++){
+  const x=left+15+rng()*(w-30),z=top+15+rng()*(d-30);
+  if(!outside(x,z))continue;
+  for(let j=0;j<4;j++)plant(x+rng()*11,z+rng()*11,1.8+rng()*1.66,false,true);
+ }
+ for(const side of [-1,1])for(let j=0;j<23;j++){
+  const [x,z]=gateLocal(side*8.7,3.4+j*.47);
+  tree(x,ground(x,z)+.65,z,.53,.43+rng()*.23,.53,j%3?'#658341':'#769451',rng()*6);
  }
  for(const {x,z,type} of plan.trees??[]){
   const y=ground(x,z),r=type==='green'?2.4:1.85;
@@ -142,12 +232,12 @@ export function landscape(T,plan,lite,rng,box,tree){
  // Finer random variation in grass, paving and asphalt, with stable mip levels.
  const img=g.getImageData(0,0,c.width,c.height);
  for(let i=0;i<img.data.length;i+=4){
-  const k=(rng()-.5)*12;
+  const k=(rng()-.5)*8;
   img.data[i]+=k;img.data[i+1]+=k;img.data[i+2]+=k;
  }
  g.putImageData(img,0,0);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- const geo=new T.PlaneGeometry(w,d,lite?164:270,lite?96:158).rotateX(-Math.PI/2).translate(left+w/2,0,top+d/2);
+ const geo=new T.PlaneGeometry(w,d,lite?248:368,lite?164:244).rotateX(-Math.PI/2).translate(left+w/2,0,top+d/2);
  const p=geo.attributes.position;
  for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));
  geo.computeVertexNormals();
