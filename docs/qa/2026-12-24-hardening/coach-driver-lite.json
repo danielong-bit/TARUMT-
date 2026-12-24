@@ -1,0 +1,34 @@
+{
+  "tier": "lite",
+  "qaPackedSHA256": "b44d2425948842a92f10d22b82de37996482b0e7ca14a21aff429f5c8db89e1f",
+  "controls": "V on desktop, actual button taps on mobile; switch both ways then disembark from front seat.",
+  "mobile": true,
+  "rear": {
+    "x": -83.1471179142491,
+    "z": 67.32622148133102,
+    "seat": 0,
+    "occupants": {
+      "seated": 3,
+      "driver": true,
+      "status": "ready"
+    }
+  },
+  "front": {
+    "x": -82.0985448376458,
+    "z": 71.18001855415639,
+    "seat": 1,
+    "riding": true,
+    "driver": true
+  },
+  "result": {
+    "steps": 1289,
+    "maxSteering": 0.4799999967794842,
+    "x": -78.8,
+    "z": 72.2,
+    "support": "ground",
+    "riding": false,
+    "driver": true
+  },
+  "errors": [],
+  "requests": []
+}
