@@ -1,0 +1,16 @@
+{
+  "qaPackedSHA256": "eeb9ba3349874734115c6ed3df9feaa786d5997f5e948481f57f7f155af51f56",
+  "controls": "Arrow keys turn across aisle; rendered screenshot shows actual seated skeleton and cloth textures.",
+  "errors": [],
+  "state": {
+    "yaw": 4.7163612528141545,
+    "pitch": -0.28150000000000003,
+    "riding": true,
+    "occupants": {
+      "seated": 6,
+      "status": "ready"
+    },
+    "triangles": 1025224,
+    "drawCalls": 668
+  }
+}

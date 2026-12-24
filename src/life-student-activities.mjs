@@ -119,7 +119,7 @@ export function makeActivityRig(T,avatar){
  const usable=!!(head&&spine&&arms.flat().every(Boolean)&&legs.flat().every(Boolean));
  function enter(station){
   clear();kind=station.kind;wrapper.getWorldQuaternion(wr);
-  if(kind==='eat'){
+  if(kind==='eat'||kind==='ride'){
    const thigh=legs[0][0],hip=pos(thigh,va);pivot.position.y+=(station.seat+.081)/wrapper.scale.y-hip.y;
    const hips=get('root hips');if(hips){const ctr=pos(hips,va);pivot.position.z+=.025/wrapper.scale.z-ctr.z;pivot.position.x-=ctr.x;}
    legs.forEach(([th,k,ank,toe],i)=>{
@@ -141,6 +141,9 @@ export function makeActivityRig(T,avatar){
    plate.set(station.tray.x-.025,station.tray.y+.12,station.tray.z);wrapper.worldToLocal(plate);plate.z-=.10;
    pos(get('head neck upper'),mouth);mouth.x-=.045;mouth.y+=.012;mouth.z+=.164;
    plate.lerp(mouth,v);solveArm(r,plate,-1,-.45,.05);
+  }else if(k==='ride'){
+   aim(l[0],l[1],.12,-1,.18);aim(l[1],l[2],-.28,-.34,1);
+   aim(r[0],r[1],-.12,-1,.18);aim(r[1],r[2],.32,-.31,1);
   }else if(k==='read'){
    aim(l[0],l[1],.22,-1,.14);aim(l[1],l[2],-.28,.72,1);
    aim(r[0],r[1],-.21,-1,.12);aim(r[1],r[2],.41+.34*v,.65+.18*v,1);

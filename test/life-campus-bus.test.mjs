@@ -85,3 +85,12 @@ test('touring coach passenger cabin has five 2+2 rows and clear aisle, window an
   bus.dispose();
  }
 });
+test('coach texture and cabin light shaders are local, distinct and use built-in standard shading',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0});const cabin=scene.getObjectByName('Shuttle / passenger cabin');
+ const trim=cabin.getObjectByName('Shuttle / cabin trim and racks').material,seat=cabin.getObjectByName('Shuttle / reclining seats').material;
+ assert.notEqual(trim,seat);
+ for(const m of [trim,seat]){const shader={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+  m.onBeforeCompile(shader);assert(shader.vertexShader.includes('vCoachLocal'));assert(shader.fragmentShader.includes('coachWeave'));assert(shader.fragmentShader.includes('coachLamp'));assert(shader.fragmentShader.includes('totalEmissiveRadiance'));}
+ assert.notEqual(trim.customProgramCacheKey(),seat.customProgramCacheKey());assert.equal(cabin.userData.passengerSeats.length,6);assert(!cabin.userData.passengerSeats.some(s=>s.x===-.43&&s.z===-2.67));
+ bus.dispose();
+});

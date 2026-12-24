@@ -2,18 +2,52 @@
 const rows=[-2.67,-1.70,-.73,.24,1.21];
 export const coachRider=Object.freeze({x:-.43,y:1.98,z:-2.50});
 export const coachCabinLayout=Object.freeze({rows:Object.freeze(rows),seatCount:20,aisleWidth:.43});
+// Seats are local to the coach, not the ground or the walking NPC routes.
+export const coachPassengerSeats=Object.freeze([
+ {x:.43,z:rows[0],look:-.56},{x:.81,z:rows[1],look:-.22},{x:-.81,z:rows[2],look:.32},
+ {x:.43,z:rows[3],look:-.36},{x:-.43,z:rows[4],look:.18},{x:.81,z:rows[4],look:-.28}
+].map(Object.freeze));
+// Procedural fabric, vinyl, rubber and local indirect illumination. Coordinates
+// stay in bus space as the vehicle moves, so weave never swims over upholstery.
+// Only these two material programs change; no expensive campus-wide new lights.
+export function coachSurfaceMaterial(T,kind){
+ const seat=kind==='seat',material=new T.MeshStandardMaterial({vertexColors:true,roughness:seat?.88:.77,metalness:.025});
+ material.name='Coach '+kind+' / woven texture + local bounce';
+ material.customProgramCacheKey=()=> 'coach-local-surface-v2-'+kind;
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 vCoachLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCoachLocal=position;');
+  shader.fragmentShader='varying vec3 vCoachLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec3 cp=vCoachLocal;
+    float cu=(cp.x+cp.z*.31), cv=(cp.y+cp.z*.47);
+    float aa=1.0-smoothstep(.008,.025,max(fwidth(cu),fwidth(cv)));
+    float coachWeave=sin(cu*490.0)*sin(cv*520.0)*aa;
+    float cool=smoothstep(.008,.065,diffuseColor.b-diffuseColor.r);
+    float pattern=sin(cu*74.0+sin(cv*35.0)*.8)*sin(cv*86.0);
+    float grain=fract(sin(dot(floor(cp.xz*145.0),vec2(12.9898,78.233)))*43758.5453)-.5;
+    ${seat?'diffuseColor.rgb*=1.0+.13*coachWeave+.16*pattern*cool;':'diffuseColor.rgb*=1.0+.10*coachWeave*cool+.09*grain*(1.0-smoothstep(.67,.80,cp.y));'}`
+   ).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    float vertical=clamp((vCoachLocal.y-.64)/1.75,0.0,1.0);
+    float coachLamp=exp(-1.8*abs(abs(vCoachLocal.x)-.48))*(.37+.63*vertical);
+    float windowFill=smoothstep(.30,1.08,abs(vCoachLocal.x))*.23;
+    float bounce=.26+.55*coachLamp;
+    totalEmissiveRadiance += diffuseColor.rgb*(vec3(1.0,.86,.68)*bounce+vec3(.54,.72,1.0)*windowFill);
+   `);
+ };
+ return material;
+}
 export function buildCoachCabin(T,cabin,batch,resources,lite){
- cabin.userData={...coachCabinLayout};
+ cabin.userData={...coachCabinLayout,passengerSeats:coachPassengerSeats};
  const cream=0xd9d8ce,blue=0x274f70,navy=0x202c3f,cloth=0x3f6384,silver=0xb9bec0,black=0x303941;
  const shape=new T.Shape();shape.moveTo(-.37,-.37);shape.lineTo(.37,-.37);shape.lineTo(.37,.37);shape.lineTo(-.37,.37);shape.closePath();
  const soft=new T.ExtrudeGeometry(shape,{depth:.74,bevelEnabled:true,bevelSize:.13,bevelThickness:.13,bevelSegments:lite?1:3,steps:1,curveSegments:1});soft.translate(0,0,-.37);soft.computeVertexNormals();
  const cylinder=new T.CylinderGeometry(.5,.5,1,lite?8:16),wheel=new T.TorusGeometry(.5,.065,lite?6:10,lite?16:28),m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),s=new T.Vector3();
  const solid=(add,g,color,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>{q.setFromEuler(new T.Euler(rx,ry,rz));m.compose(v.set(x,y,z),q,s.set(w,h,d));add(g,color,m);};
- const glowMat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),cabinMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:.03,emissive:0x8b9096,emissiveIntensity:.11});resources.push(glowMat,cabinMat);
+ const glowMat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),cabinMat=coachSurfaceMaterial(T,'trim'),seatMat=coachSurfaceMaterial(T,'seat');resources.push(glowMat,cabinMat,seatMat);
  function part(name,fn,mat=cabinMat){const o=batch(cabin,name,fn);o.material=mat;return o;}
  part('Shuttle / cabin trim and racks',(b,f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   b(0,.55,0,2.18,.12,7.30,0x454a50);b(0,.621,-.15,.54,.014,6.83,0x505b63);
+  for(const side of [-1,1])b(side*.236,.632,-.16,.013,.006,6.79,0xa8b4be);
   for(let i=0;i<26;i++)b(0,.631,-3.33+i*.245,.515,.003,.011,0x414b53);
   for(const side of [-1,1]){
    b(side*.66,.641,-.71,.82,.08,5.62,0x64696d);b(side*.255,.686,-.71,.022,.025,5.62,silver);
@@ -63,7 +97,7 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
    for(const edge of [-1,1]){const ax=x+edge*.176;sb(ax,1.208,z+.015,.066,.077,.43,black);sb(ax,1.105,z-.13,.043,.18,.055,0x69777c);}
    b(x+side*.12,1.10,z+.10,.055,.031,.071,0x40474a);b(x+side*.12,1.12,z+.10,.038,.012,.036,0xb53c38);
   }
- });
+ },seatMat);
  part('Shuttle / cockpit',(b,_f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   sb(-.67,.95,2.51,.49,.24,.56,black);sb(-.67,1.36,2.23,.48,.74,.18,navy,-.10);sb(-.67,1.76,2.18,.33,.22,.17,navy);
@@ -77,7 +111,7 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
   for(const side of [-1,1])sb(side*1.03,1.85,3.42,.11,1.15,.13,cream,0,side*.02);
  });
  part('Shuttle / cabin lighting',(b)=>{
-  for(const side of [-1,1]){b(side*.378,2.484,-.13,.028,.022,6.76,0xfff1cf);b(side*.515,2.191,-.32,.026,.012,6.28,0xd2e6ff);
+  for(const side of [-1,1]){b(side*.378,2.484,-.13,.028,.022,6.76,0xfff1cf);b(side*.515,2.191,-.32,.026,.012,6.28,0xc2e2ff);b(side*.26,.692,-.71,.012,.012,5.57,0x81bbd2);
    for(const z of rows)for(const x of [side*.64,side*.84])b(x,2.143,z+.108,.047,.009,.046,0xffebc2);
   }
   b(0,2.418,3.40,.34,.018,.066,0xa4d4b4);

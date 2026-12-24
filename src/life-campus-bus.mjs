@@ -3,6 +3,7 @@ import {CatmullRomCurve3,Vector3} from 'three';
 import {campusProfile} from './campus-height.mjs';
 import {vehiclePavement} from './vehicle-pavement.mjs';
 import {buildCoachCabin,coachRider} from './coach-cabin.mjs';
+import {createCoachPassengers} from './coach-passengers.mjs';
 
 const W=2.34,L=7.72,R=.415,AXLE=2.02;
 const stops=[[ -82.44,69.8 ]];
@@ -170,9 +171,10 @@ function makeBus(T,root,lite,badgeUrl){
  return {shell,interior,wheels,doors,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
-export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl}={}){
+export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent}={}){
  const root=new T.Group();root.name='TAR UMT / living shuttle';scene.add(root);
  const kit=makeBus(T,root,lite,badgeUrl),pose={},look={},samples=[0,0,0,0];
+ const riders=createCoachPassengers(T,kit.interior,{loadStudent,lite,reduce});
  // Query only the existing circuit's rendered carriageway. If no road mesh is
  // provided (standalone preview), retain its grade-based suspension fallback.
  const pavement=vehiclePavement(T,scene,{west:-131,east:-75,north:52,south:126});
@@ -238,7 +240,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    leaf.position.x=1.19-.085*door;leaf.position.z=2.35+sign*(.253+.22*door);
    leaf.rotation.y=-sign*door*(reduce?.72:1.17);
   }
-  return speed;
+  riders.tick(_t);return speed;
  }
  updatePose();
  const local=new Vector3();
@@ -248,13 +250,13 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   root.updateWorldMatrix(true,false);local.set(1.28,.7,2.35).applyMatrix4(root.matrixWorld);
   return side>W*.5+.12&&Math.hypot(p.x-local.x,p.z-local.z)<3.3&&Math.abs(p.y-root.position.y)<1.4;
  }
- function setPassenger(on){passenger=!!on;kit.shell.visible=!passenger;kit.interior.visible=passenger;}
+ function setPassenger(on){passenger=!!on;kit.shell.visible=!passenger;kit.interior.visible=passenger;riders.setVisible(passenger);}
  function riderPose(){
   kit.interior.updateWorldMatrix(true,false);local.set(coachRider.x,coachRider.y,coachRider.z).applyMatrix4(kit.interior.matrixWorld);
   return {x:local.x,y:local.y,z:local.z,yaw:pose.yaw+Math.PI};
  }
  return {tick,canBoard,setPassenger,riderPose,canExit:()=>passenger&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on)status='hidden';},
-  stats(){return {passenger,enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
-  dispose(){if(disposed)return;disposed=true;root.visible=false;status='hidden';scene.remove(root);kit.dispose();}
+  stats(){return {passenger,occupants:riders.stats(),enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
+  dispose(){if(disposed)return;disposed=true;root.visible=false;status='hidden';scene.remove(root);riders.dispose();kit.dispose();}
  };
 }
