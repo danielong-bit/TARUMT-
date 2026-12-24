@@ -6,12 +6,13 @@ import {gatePlacement,loadCampusGate} from '../gate-model.mjs';
 import gateFile from '../assets/gate1-blender.glb?inline';
 import crestFile from '../assets/gate-tar-umt.webp?inline';
 import {campusPlan,categories,filterPlaces} from './plan.mjs';
-import {createModel,modelStages} from './model.mjs';
+import {modelStages} from './model.mjs';
 import {buildInFrames,framePause} from '../build-stages.mjs';
 import {makeCamera} from './camera.mjs';
 import {setupUI,icon,control,chip} from './ui.mjs';
 import {checkMap} from './proof.mjs';
 import {disposeModel} from './draft.mjs';
+import {rebuildQueue} from './rebuild-queue.mjs';
 import {prepareDraft,editorPanel} from './editor.mjs';
 import {routePanel} from './route-panel.mjs';
 import {klHour} from '../student-flow.mjs';
@@ -25,7 +26,7 @@ import './tools.css';
 export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
- let camera,plan,model,current=null,section='',game=null,curtain=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
+ let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
  const env={hour:evening.hour,weather:evening.weather,manual:false,sync:false};
  const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
@@ -68,10 +69,29 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   return p;
  }
  function report(){
-  const view=camera.snapshot();
-  corrections.open({source:renderer.domElement,view,place:current?.label,point:camera.point});
+  corrections.open({capture:camera.capture,place:current?.label});
  }
  let phase='正在进入校园…';
+ function discardCurtain(){
+  curtain?.remove();curtain=null;curtainScene=null;
+ }
+ function showCurtain(scene,label){
+  discardCurtain();
+  if(loading.visible)return;
+  curtain=document.createElement('div');
+  curtain.className='oa-curtain';curtain.setAttribute('role','status');
+  curtain.setAttribute('aria-label',label);curtainScene=scene;
+  document.body.append(curtain);
+ }
+ function finishCurtain(scene){
+  if(!curtain||curtainScene!==scene)return;
+  const captured=curtain;
+  curtain=null;curtainScene=null;
+  captured.classList.add('oa-arrived');
+  if(!captured.animate||reduce)return captured.remove();
+  const fade=captured.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
+  fade.onfinish=fade.oncancel=()=>captured.remove();
+ }
  const transfer=handoff({
   prepare(action,done,currentRequest){
    // A tool may have been displaying the route in plan view. Its 2D
@@ -99,12 +119,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    // Keep the last presented frame in the shared canvas. Copying it to a
    // second canvas required another map render and a synchronous GPU readback.
    loading.begin('world','正在准备画面…',{delay:200});
-   if(!loading.visible){
-    curtain=document.createElement('div');
-    curtain.className='oa-curtain';
-    curtain.setAttribute('role','status');curtain.setAttribute('aria-label','正在准备画面');
-    document.body.append(curtain);
-   }
+   showCurtain('world','正在准备画面');
    endTool();camera.hide();root.hidden=true;
    document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
    game.fit();return true;
@@ -128,13 +143,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  const start=transfer.start;
  function reveal(){
   loading.rendered('world');
-  if(!curtain)return;
-  const captured=curtain;
-  curtain=null;
-  captured.classList.add('oa-arrived');
-  if(!captured.animate||reduce)return captured.remove();
-  const fade=captured.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
-  fade.onfinish=fade.oncancel=()=>captured.remove();
+  finishCurtain('world');
  }
  function choose(p){
   dismiss();current=p;camera.focus(p);
@@ -260,11 +269,26 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    model.upgrade(assets);
   }
   await pause();
-  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered:()=>loading.rendered('map')});
+  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered:()=>{
+   loading.rendered('map');finishCurtain('map');
+  }});
+  const requestRebuild=rebuildQueue({
+   pause:paintLoading,
+   build:snapshot=>buildInFrames(modelStages(T,snapshot,lite,assets),framePause()),
+   publish(next){
+    // Some imported geometry/texture buffers are shared with the cached
+    // entrance asset. Retain anything used by the new scene before disposal.
+    const old={...model};Object.assign(model,next);
+    disposeModel(old,next.scene);lighting();badge();
+   },
+   discard(next){disposeModel(next,model.scene);},
+   busy(value){root.setAttribute('aria-busy',value?'true':'false');},
+   failed(error){console.warn('Map draft rebuild failed',error);badge();}
+  });
   function rebuild(){
-   const next=createModel(T,plan,lite,assets);
-   disposeModel(model);Object.assign(model,next);
-   lighting();badge();
+   // applyDraft replaces the roads/wings/trees arrays, but mutates each
+   // place in place to keep its existing pin. Snapshot the latter as well.
+   return requestRebuild({...plan,places:plan.places.map(place=>({...place}))});
   }
   ctx={T,el,panel,plan,base,camera,renderer,root,env,start,previews,light:lighting,rebuild,checkMap,...draft};
   for(const b of el('dock').children)b.onclick=()=>tool(b.dataset.tool);
@@ -303,11 +327,15 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   env.hour=klHour();lighting();
  },30000);
  async function show(spot,all=false){
-  if(curtain){curtain.remove();curtain=null;}
+  discardCurtain();
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
   loading.begin('map','正在打开校园…',{delay:camera?200:0});
+  // The shared renderer may need to upload or relink on the first map
+  // frame. Paint the existing curtain before that GPU call can run.
+  // It is only removed when the actual map frame is presented.
+  showCurtain('map','正在打开校园');
+  await paintLoading();
   if(!camera){
-   await paintLoading();
    await init();
    await camera.prepare();
   }

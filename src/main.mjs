@@ -1,7 +1,7 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addEveningSky} from './evening-sky.mjs';
 import {evening,installEvening} from './campus-evening.mjs';
-import {installCampusLife} from './campus-life.mjs';
+import {installCampusLife,prepareCampusLifeRoutes} from './campus-life.mjs';
 import {installStudentDialogue} from './life-student-dialogue.mjs';
 import './life-student-dialogue.css';
 import {makeCampusStory,isStoryActor,storyIntent} from './campus-story.mjs';
@@ -14,9 +14,10 @@ import {campusPlan} from './overview/plan.mjs';
 import {prepareStudentModel} from './life-student-model.mjs';
 import studentModel from './assets/student-yuri.glb?inline';
 import {startGround} from './startup-ground.mjs';
-import {buildInFrames,framePause} from './build-stages.mjs';
+import {afterPaint,buildInFrames,framePause} from './build-stages.mjs';
 import {registerNightSigns,nightSignLevel} from './campus-night-signs.mjs';
 import {BOOM_PIVOT,LEFT_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
+import {gateBoomFinalShadow} from './gate1-boom-shadow.mjs';
 import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
@@ -50,7 +51,7 @@ import {MALINJA_START,MALINJA_ROAD,TUMBUHAN_LINK,MALINJA_WALK,installMalinjaStar
 import {seStudioSound} from './campus-packs/se-studios.mjs';
 import {MALINJA_WALKS} from './campus-packs/malinja-profile.mjs';
 import {wantsFrame} from './frame-policy.mjs';
-import {prepareStartupView,warmCampusIdle} from './startup-view.mjs';
+import {clearStartupWarmup,prepareStartupView,warmCampusIdle} from './startup-view.mjs';
 import {placeWater,WET_AREAS} from './surface-water.mjs';
 import {installMalinja} from './campus-packs/malinja.mjs';
 import {installCampusHorizon} from './horizon.mjs';
@@ -64,7 +65,7 @@ import {createRoadIndex} from './campus-packs/campus-road-math.mjs';
 import {createWalkCaptions} from './walk-captions.mjs';
 import {mountGuide,guideLandmarks,projectPoint} from './campus-guide.mjs';
 import {guideStrokes,yumEntryStrokes,gateFrontageStrokes} from './guide-paths.mjs';
-import {contourPaths,addReliefLayer,terrainShadeGrid} from './grade-contours.mjs';
+import {contourPathStages,addReliefLayer,terrainShadeGridStages} from './grade-contours.mjs';
 import {applyCampusPacksStages} from './campus-packs/index.mjs';
 import gateGLB from './assets/gate1-blender.glb?inline';
 import {loadCampusGate} from './gate-model.mjs';
@@ -108,6 +109,7 @@ import branchAtlas from './assets/tabebuia.webp';
 import {campusSwatches,decodeImage,loadGateMark} from './campus-raster.mjs';
 import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
 import {splitRenderCells} from './render-cells.mjs';
+import {stageStaticMeshBatches} from './static-batching.mjs';
 import {createCinematic} from './cinematic.mjs';
 import {cameraFilm} from './film.mjs';
 import {computeFilmGrade,quantizeReflectionLight} from './film-grade.mjs';
@@ -393,7 +395,13 @@ const assetsReady=Promise.all([
  decodeImage(treeAtlas),decodeImage(branchAtlas),
  Promise.all(Object.entries(atlas).map(async([k,src])=>[k,await decodeImage(src)]))
 ]);
-if(!qa && film && !isSoftwareGl)film.prepare();
+if(!qa&&film){
+ await yieldStartup();
+ // The software path otherwise compiles four entirely new postprocess
+ // programs during its first gameplay frame, along with the world.
+ film.prepare();
+ await yieldStartup();
+}
 const samples=fastCapture?(query.has('lean')?4:8):isSoftwareGl?4:native?16:8;
 
 const [surfaceInputs,gateMark,gateVisual,decodedTree,decodedBranch,rasterRows]=await assetsReady;
@@ -415,27 +423,8 @@ const nature=buildEcology(T,{...api,ecology:{shadows:!lite,sprays:true,palms:geo
  vines:geo([[648,790,6.25,2.7,2.95,0],[691,790,6.25,2.7,3.4,0],[667,787,5.91,2.65,2.7,0],[673,789,6.23,3.3,2.35,0],[844,591,9.36,6,7,0],[396,697,7.36,7,4.9,Math.PI],[579,682.5,3.78,3.3,2.2,0],[375,635,3.1,3,1.6,Math.PI/2]]),
  debris:geo([[682,807,2.8],[765,790,2.8],[547,748,2],[528,629,2.2],[876,718,2.1]]),
  groves:geo([[1131,523,81,115,84],[1225,331,53,64,47],[1419,715,67,42,38],[284,918,66,38,45],[310,261,55,52,36],[1690,282,100,40,43]])}});
-function* batchStaticMeshes(group){
- if(!group||group.isLOD||!group.children?.length)return;
- const by=new Map(),kids=group.children.slice();
- for(let i=0;i<kids.length;i++){
-  const o=kids[i];
-  if((i&511)===0)yield;
-  if(o.children.length&&!o.isLOD)yield* batchStaticMeshes(o);
-  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible||o.name)continue;
-  if(!o.geometry||!o.material||Array.isArray(o.material)||o.morphTargetInfluences||o.onBeforeRender!==T.Mesh.prototype.onBeforeRender)continue;
-  if(o.userData?.dynamic||o.userData?.leaveUnchanged||o.userData?.gradeSurface)continue;
-  const key=o.geometry.uuid+':'+o.material.uuid+':'+o.castShadow+':'+o.receiveShadow+':'+o.renderOrder+':'+o.layers.mask+':'+o.frustumCulled;
-  let a=by.get(key);if(!a)by.set(key,a=[]);a.push(o);
- }
- for(const a of by.values()){
-  if(a.length<2)continue;
-  const first=a[0],m=new T.InstancedMesh(first.geometry,first.material,a.length);
-  m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.renderOrder=first.renderOrder;
-  m.layers.mask=first.layers.mask;m.frustumCulled=first.frustumCulled;
-  for(let i=0;i<a.length;i++){if((i&127)===0)yield;a[i].updateMatrix();m.setMatrixAt(i,a[i].matrix);group.remove(a[i]);}
-  m.computeBoundingSphere();group.add(m);
- }
+function batchStaticMeshes(group){
+ return stageStaticMeshBatches(T,group);
 }
 for(const {x,z,r} of (nature.trunks??[]))if(r>.13)block(x,z,r*1.15,r*1.15);
 if(terrainCuts.length)configureCampusCuts(terrainCuts);
@@ -477,7 +466,9 @@ const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfil
 await yieldStartup();
 if(terrainAvailable)installOfficialParkingKit(T,{...api,parkingObstacles:colliders},campusProfile);
 await yieldStartup('Preparing campus views…');
-for(const root of [common,after,present])await buildInFrames(batchStaticMeshes(root),yieldStartup);
+await buildInFrames(batchStaticMeshes(common),yieldStartup);
+await buildInFrames(batchStaticMeshes(after),yieldStartup);
+await buildInFrames(batchStaticMeshes(present),yieldStartup);
 const treeAnchors=rainwood(T,common,after,campusProfile);
 await yieldStartup();
 const renderCells=splitRenderCells(T,scene);
@@ -563,7 +554,8 @@ const sound=createAudio(sneakers);const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
-const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent});
+const preparedRoutes=await buildInFrames(prepareCampusLifeRoutes(mover),yieldStartup);
+const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes});
 const roadSurface=(x,z)=>{
  const y=campusProfile(x,z);
  return pavement?.at(x,z,y)?.y??y+.068;
@@ -644,6 +636,7 @@ if(!mover.place(p,{x:p.x,z:p.z,id:'ground'})){
 const entranceArms=[BOOM_PIVOT,LEFT_PIVOT].map((name,i)=>({
  hinge:scene.getObjectByName(name),side:i?-1:1,open:false,shadow:0
 })).filter(a=>a.hinge);
+const arenaEntranceArm=entranceArms.find(a=>a.side===1);
 let footShown=p.y;
 let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
@@ -1002,7 +995,7 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
  if(flight.phase==='air'&&time-lastFlightHint>=.085){lastFlightHint=time;const hint=flightInfo(p,flight,yaw,document.pointerLockElement===renderer.domElement);if(flightHud.textContent!==hint)flightHud.textContent=hint;}
 }
 function cycle(t,prepare=false){
- if(fitOnDraw&&!prepare){fitOnDraw=false;fitBuffer();}
+ if(fitOnDraw){fitOnDraw=false;fitBuffer();}
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
  if(localClock&&portalWeather&&flight?.mode!=='tour'){
   const hour=klHour();
@@ -1041,8 +1034,10 @@ function cycle(t,prepare=false){
   arm.open=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,arm.open,arm.side);
   const angle=gateBoomAngle(arm.hinge.rotation.z,arm.open,dt,reduce);
   arm.hinge.rotation.z=angle;
-  const done=arm.open?angle>1.25:angle===0;
-  if(Math.abs(angle-arm.shadow)>.35||(done&&angle!==arm.shadow)){arm.shadow=angle;sun.shadow.needsUpdate=true;}
+  const boomShadowAngle=arm.shadow;
+  if(Math.abs(angle-boomShadowAngle)>.35||gateBoomFinalShadow(angle,boomShadowAngle,arm.open)){
+   arm.shadow=angle;sun.shadow.needsUpdate=true;
+  }
  }
  const trainXY=world.trainSound(trainAudioXY);
  const overTourDeck=p.y>=arena.position.y+20.48&&Math.hypot(p.x,Math.max(0,Math.abs(p.z)-12.5))<29.92;
@@ -1220,7 +1215,7 @@ function cycle(t,prepare=false){
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
  updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow);
- if(prepare)return prepareStartupView(T,renderer,scene,camera,!!film);
+ if(prepare)return prepareStartupView(T,renderer,scene,camera,!!film,{walking:true,reflection:mirror,software:isSoftwareGl});
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
  // Snapshot before Three clears shadow.needsUpdate in its shadow pass.
@@ -1286,6 +1281,7 @@ $('arena-tour-skip').onclick=()=>{if(!finishTour()){setPause(true);showEntryNoti
 document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mute(document.hidden||mute);}});
 
  let lastMenuRenderEnd=0,lastMenuRenderMs=0,lastGpuEnd=0,lastGpuMs=0,pendingSync=null,pendingStart=0,lastFencePaused=false;
+ let capturePending=false;
  function pollGpuSync(now){
   if(!pendingSync)return true;
   const gl=renderer.getContext();
@@ -1313,7 +1309,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   gl.flush();
  }
  function renderTick(t){
-  if(disposed||portal.active||corrections.active)return;
+  if(disposed||portal.active||entryWarmPending||capturePending||corrections.active)return;
   if(reel){
     if(graphics.lost()||document.hidden)return;
     if(reel.t!==null)reel.elapsed+=Math.max(0,t-reel.t)*.001;
@@ -1364,13 +1360,21 @@ const guide=mountGuide({highRelief:terrainAvailable,roads:guideRoads,dialog:pane
  paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],...(hasPool?[['walk',POOL_PARKING_WALK]]:[]),['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...guideRoads.lines.flatMap(line=>guideStrokes(line,terrainAvailable)),...(terrainAvailable?[...gateFrontageStrokes(),...yumEntryStrokes(),['malinja',MALINJA_YUM]]:[])],
  onResume:()=>{if(wasStarted)$('enter').click();},
  onClose:()=>{if(wasStarted){$('entry').hidden=false;$('enter').focus();}}});
-let reliefAdded=false;
+let reliefAdded=false,reliefPromise=null;
 function ensureGuideRelief(){
- if(!terrainAvailable||reliefAdded||disposed)return;
+ if(!terrainAvailable||reliefAdded||disposed)return reliefPromise;
+ if(reliefPromise)return reliefPromise;
  const bounds=[-320,-155,390,201];
- const paths=contourPaths({sample:campusProfile,bounds,step:7,interval:2,project:projectPoint});
- const shade=terrainShadeGrid({sample:campusProfile,bounds,step:5});
- addReliefLayer($('guide-svg'),paths,shade,projectPoint);reliefAdded=true;
+ reliefPromise=(async()=>{
+  await afterPaint();if(disposed)return;
+  const paths=await buildInFrames(contourPathStages({sample:campusProfile,bounds,step:7,interval:2,project:projectPoint}),afterPaint);
+  if(disposed)return;
+  const shade=await buildInFrames(terrainShadeGridStages({sample:campusProfile,bounds,step:5}),afterPaint);
+  if(disposed)return;
+  if(!addReliefLayer($('guide-svg'),paths,shade,projectPoint))throw Error('Guide relief layer not mounted');
+  reliefAdded=true;
+ })().catch(error=>console.error('Campus map relief:',error)).finally(()=>{reliefPromise=null;});
+ return reliefPromise;
 }
 if(terrainAvailable&&!qa){
  const schedule=window.requestIdleCallback||(fn=>setTimeout(fn,250));
@@ -1390,11 +1394,28 @@ $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
 $('oa-report').onclick=correctWalk;
+async function readyForCapture(allowed){
+ // Paint the status immediately. Do not submit another GPU frame while the
+ // previous one is outstanding on software/low-end systems.
+ await afterPaint();
+ while(allowed()&&!pollGpuSync(performance.now()))await afterPaint();
+ return allowed();
+}
 $('oa-shoot-walk').onclick=async()=>{
- if(paused||disposed)return;
- cycle(performance.now());
- const saved=await takePhoto(renderer.domElement);
- captions.arrive(p,saved?'已存入校园相册':'已下载照片');
+ const button=$('oa-shoot-walk');
+ if(button.disabled||paused||disposed||entryWarmPending||capturePending)return;
+ button.disabled=true;button.setAttribute('aria-busy','true');capturePending=true;
+ captions.arrive(p,'正在拍摄…');
+ try{
+  if(!await readyForCapture(()=>!disposed&&!paused&&!portal.active&&!graphics.lost()))return;
+  cycle(performance.now());
+  // takePhoto copies the live frame synchronously, then encodes asynchronously.
+  const saving=takePhoto(renderer.domElement);
+  capturePending=false;
+  const saved=await saving;
+  captions.arrive(p,saved?'已存入校园相册':'已下载照片');
+ }catch(error){captions.arrive(p,'拍摄失败，请重试');}
+ finally{capturePending=false;button.disabled=false;button.removeAttribute('aria-busy');forceFrame=true;}
 };
 const mapActions=document.createElement('nav');
 mapActions.id='oa-paused';mapActions.lang='zh-Hans';
@@ -1407,16 +1428,24 @@ function overviewFromWalk(all=false){
  if(!paused)setPause(true);
  portal.show(wasStarted?{x:p.x,y:p.y,z:p.z,yaw,h:p.y-campusProfile(p.x,p.z)}:null,all===true);
 }
-function correctWalk(){
+async function correctWalk(){
+ if(disposed||entryWarmPending||capturePending||corrections.active||graphics.lost())return;
  const resume=!paused;
+ capturePending=true;
  // A normal WebGL frame may already be discarded when a click arrives.
- // Freeze movement and render synchronously before taking the snapshot.
+ // Freeze movement, paint the real status, and then capture the live scene.
  if(resume)setPause(true);
- cycle(performance.now());
- corrections.open({
-  source:renderer.domElement,view:{mode:'walk',x:p.x,y:p.y,z:p.z,yaw,pitch,era:target?2126:2026,support:p.supportId},
-  onClose:()=>{if(resume)resumeWalking();}
- });
+ showEntryNotice('Preparing screenshot…');
+ try{
+  if(!await readyForCapture(()=>!disposed&&paused&&!portal.active&&!graphics.lost()))return;
+  cycle(performance.now());
+  corrections.open({
+   source:renderer.domElement,view:{mode:'walk',x:p.x,y:p.y,z:p.z,yaw,pitch,era:target?2126:2026,support:p.supportId},
+   onClose:()=>{if(resume)resumeWalking();}
+  });
+ }finally{
+  capturePending=false;showEntryNotice('');forceFrame=true;
+ }
 }
 
 function teleport(x,z,id='ground',bodyHeight){
@@ -1451,7 +1480,7 @@ if(qa)window.__campus={
  dtarGrid:()=>auditDtarGrid(scene,mover),
  gradeSeamInputs:()=>({supports:walkSupports.map(s=>({...s})),cuts:terrainCuts.map(c=>({...c})),colliders:colliders.map(b=>({...b}))}),
  tick:(dt=.04)=>{if(query.has('stills')&&!trailer)cycle(last+1000*dt);},
- state:()=>({flight:flight?.phase??null,flightMode:flight?.mode??null,tourSeconds:flight?.elapsed??null,tourAfterglow:activeTourAfterglow,nightSignLevel:activeNightSignLevel,trackReflection:mirror?.visible&&mirror.material.uniforms.onDeck.value===true,tourWeather:{...tourWeather.target},weatherMix:{...tourWeather.mix},campusLife:campusLife.stats(),campusBus:campusBus.stats(),campusCats:campusCats.stats(),studentDialogue:{open:studentDialogue.isOpen(),current:studentDialogue.current()},campusStory:{...story.snapshot(),score:story.score()},phaseUpdates,phaseMaterials:presentMats.size+afterMats.size,campusZones,gradeStats,gateBlenderMounted:!!scene.getObjectByName('Gate 1 / Blender model'),gateBoomAngle:entranceBoom?.rotation.z??null,gateBoomOpen:entranceBoomOpen,soundSpace,renderCells,film:!!film,x:p.x,y:p.y,z:p.z,supportId:p.supportId,yaw,pitch,crouched:crouch,height:p.bodyHeight,eyeY:camera.position.y,timeline:target?'after':'present',target,blend,started:wasStarted,paused,colliders,frame,meanMs:frameSum/Math.max(1,frame-46),framePeak,landmarks,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
+ state:()=>({flight:flight?.phase??null,flightMode:flight?.mode??null,tourSeconds:flight?.elapsed??null,tourAfterglow:activeTourAfterglow,nightSignLevel:activeNightSignLevel,trackReflection:mirror?.visible&&mirror.material.uniforms.onDeck.value===true,tourWeather:{...tourWeather.target},weatherMix:{...tourWeather.mix},campusLife:campusLife.stats(),campusBus:campusBus.stats(),campusCats:campusCats.stats(),studentDialogue:{open:studentDialogue.isOpen(),current:studentDialogue.current()},campusStory:{...story.snapshot(),score:story.score()},phaseUpdates,phaseMaterials:presentMats.size+afterMats.size,campusZones,gradeStats,gateBlenderMounted:!!scene.getObjectByName('Gate 1 / Blender model'),gateBoomAngle:arenaEntranceArm?.hinge.rotation.z??null,gateBoomOpen:arenaEntranceArm?.open??false,gateBoomArms:entranceArms.map(a=>({side:a.side,angle:a.hinge.rotation.z,open:a.open})),soundSpace,renderCells,film:!!film,x:p.x,y:p.y,z:p.z,supportId:p.supportId,yaw,pitch,crouched:crouch,height:p.bodyHeight,eyeY:camera.position.y,timeline:target?'after':'present',target,blend,started:wasStarted,paused,colliders,frame,meanMs:frameSum/Math.max(1,frame-46),framePeak,landmarks,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
  flightStep:(frames=1)=>{if(query.has('stills')&&!paused&&flight?.phase==='air'){for(let i=0;i<Math.min(180,frames)&&flight.phase==='air';i++)flight.mode==='tour'?updateTour(.04):updateFlight(.04);}},
  teleport,view:(y,k)=>{yaw=vyaw=y;pitch=vpitch=k;},move:(x,z)=>mover.move(p,x,z),switchTimeline:shift,
  step:(ms=1000/60)=>{if(query.has("stills")&&Number.isFinite(ms)&&ms>0&&ms<=55){trailer=false;cycle(last+ms);}},
@@ -1480,6 +1509,7 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  },
  restored(){
   if(disposed)return;
+  clearStartupWarmup(renderer);
   lockEntry(false);film?.reset();sun.shadow.needsUpdate=true;resetShadow();
   forceFrame=true;last=performance.now();
   showEntryNotice('');
@@ -1516,10 +1546,31 @@ function teardownScene(){
  baked?.dispose?.();
  entryWater?.dispose();
  mirror?.dispose?.();
+ clearStartupWarmup(renderer);
  renderer.dispose();
 }
 addEventListener('pagehide',teardownScene);
 addEventListener('beforeunload',teardownScene);
+// The transition owns the shared renderer until preparation is finished. The
+// loading dialog and CSS curtain can keep painting while shaders link. Subsequent
+// warm visits reuse the same material/program/texture caches.
+let entryWarmPending=null,walkingPrepared=false;
+function warmWalkEntry(){
+ if(qa||disposed||graphics.lost()||portal.active)return Promise.resolve();
+ if(entryWarmPending)return entryWarmPending;
+ entryWarmPending=(async()=>{
+  // Give the user's click its immediate visual result before starting GL.
+  await afterPaint();
+  if(disposed||graphics.lost()||portal.active||reel)return;
+  const x=p.x,z=p.z;
+  try{
+   await cycle(last,true);
+   if(!disposed&&!graphics.lost()&&!portal.active&&!reel&&(p.x!==x||p.z!==z))await cycle(last,true);
+  }catch(error){console.warn('Shader warm-up skipped',error);}
+  walkingPrepared=true;
+ })().finally(()=>{entryWarmPending=null;last=performance.now();forceFrame=true;});
+ return entryWarmPending;
+}
 portal.ready({
  arrivals:travel.nodes,
  enter(action,environment){
@@ -1545,19 +1596,13 @@ portal.ready({
  fit(){
   camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();
   budget.reset();fitOnDraw=true;film?.reset();resetShadow();reflForceOnce=true;last=performance.now();forceFrame=true;
+  if(walkingPrepared&&!qa)warmWalkEntry();
  }
 });
 if(!qa&&!portal.active){
- await yieldStartup();
+ await warmWalkEntry();
  if(!disposed&&!graphics.lost()&&!reel){
-  // Resolve the live camera and lights first, including a direct Places jump.
-  // Keep input responsive while the driver links the visible shader programs.
-  const x=p.x,z=p.z;
-  try{
-   await cycle(last,true);
-   if(!disposed&&!graphics.lost()&&!reel&&(p.x!==x||p.z!==z))await cycle(last,true);
-  }catch(error){console.warn('Shader warm-up skipped',error);}
-  warmCampusIdle(T,renderer,scene,camera,!!film,{software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],isStopped:()=>disposed||graphics.lost(),isBusy:()=>portal.active||!paused&&(keys.size>0||drag!==null||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')}).catch(()=>{});
+  warmCampusIdle(T,renderer,scene,camera,!!film,{software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],isStopped:()=>disposed||graphics.lost(),isBusy:()=>portal.active||!!entryWarmPending||!paused&&(keys.size>0||drag!==null||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')}).catch(()=>{});
   last=performance.now();
  }
 }

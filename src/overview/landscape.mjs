@@ -3,7 +3,7 @@ import {isEastRamp,roundBends} from './approaches.mjs';
 import {junctionPaint} from './junction.mjs';
 import {terrainLevel,entrancePaint,perimeter,coveredWalk,railPath,distanceToLine} from './perimeter.mjs';
 import {streetPaint} from './frontage.mjs';
-import {district} from './district.mjs';
+import {districtStages} from './district.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {OFFICIAL_PARKING} from '../campus-packs/official-parking.mjs';
@@ -32,8 +32,9 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  function patch(x,z,r,fill){
   g.fillStyle=fill;g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fill();
  }
- district(T,g,outerFace,path,()=>{
+ yield* districtStages(T,g,outerFace,path,function*(){
   for(let i=0;i<4700;i++){
+   if((i&127)===0)yield;
    const x=rng()*660-250,z=rng()*310-155;
    patch(x,z,1+rng()*13,i%2?'#53784708':'#f5dd9309');
   }
@@ -49,6 +50,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   return r;
  }).map(([kind,pts,width,id])=>[kind,kind==='road'?roundBends(pts,6):pts,width,id]);
  for(const lot of OFFICIAL_PARKING.filter(l=>l.handling==='registered')){
+  yield;
   path(lot.polygon);g.closePath();
   for(const ring of lot.holes){g.moveTo(...ring[0]);for(const p of ring)g.lineTo(...p);g.closePath();}
   g.fillStyle='#989c96';g.fill('evenodd');
@@ -59,7 +61,10 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  rect(53.7,31.95,11.4,9.65,'#989c96');
  const kerbed=roads.filter(r=>!['gate4-lot','court-parking'].includes(r[3]));
  // One pass per surface across both datasets keeps kerbs out of junctions.
- for(const [,width,pts] of streets)line(pts,width+1.7,'#f3f4f0');
+ for(const [i,[,width,pts]] of streets.entries()){
+  if((i&63)===0)yield;
+  line(pts,width+1.7,'#f3f4f0');
+ }
  for(const [kind,pts,width] of kerbed)line(pts,width+(kind==='road'?2.7:1),'#c2c8ad');
  for(const [kind,pts,width] of kerbed)line(pts,width+(kind==='road'?1.9:.58),'#f3efde');
  const motor=kerbed.filter(([kind])=>kind==='road');
@@ -74,7 +79,10 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  taper(.88,'#f3f4f0');
  const nearJunction=pts=>pts.some(([x,z])=>Math.hypot(x+247,z+54)<21);
  for(const [,pts,width] of motor)line(pts,width,'#707b7a');
- for(const [id,width,pts] of streets)line(pts,width,isEastRamp(id)||nearJunction(pts)?'#8b9594':width>=4.5?'#9ca8a9':'#b0babb');
+ for(const [i,[id,width,pts]] of streets.entries()){
+  if((i&63)===0)yield;
+  line(pts,width,isEastRamp(id)||nearJunction(pts)?'#8b9594':width>=4.5?'#9ca8a9':'#b0babb');
+ }
  for(const [,pts,width] of motor)line(pts,width-.54,'#8b9594');
  taper(0,'#8b9594');
  const [,aisle,aisleWidth]=roads.find(r=>r[3]==='gate4-lot');
@@ -84,12 +92,14 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  for(let j=0;j<6;j++)for(const x of [50.3,57.1])rect(x,28.6+1.35*j,2.91,.14,'#ede9da',.12);
  for(let i=0;i<12;i++)rect(36.25+i*1.26,32.9+i*.055,.14,2.23,'#ebe8db',-.18);
  g.lineCap='butt';
- for(const [,width,pts] of streets)if(width>5){
+ for(const [i,[,width,pts]] of streets.entries())if(width>5){
+  if((i&63)===0)yield;
   // Interrupt the centreline inside the junction, including the turning arms.
   const lane=nearJunction(pts)?pts.filter(([x,z])=>Math.hypot(x+247,z+54)>10):pts;
   if(lane.length>1)line(lane,.17,'#f4f3e8',[2.3,2.75]);
  }
  for(const [,pts,width,id] of motor){
+  yield;
   // Do not carry dashed markings through the two gate thresholds.
   const route=id==='melati-return'?pts.filter(([x])=>x> -238):id==='bus-loop'?pts.filter(([,z])=>z<124):
    id==='gate3-spur'?[[-208.6,-25.4],...pts.filter(([x])=>x> -210)]:pts;
@@ -148,6 +158,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   for(let v=-road.half+.65;v<road.half-.25;v+=.83)line([road.at(t-1.32,v),road.at(t+1.32,v)],.4,'#fff9e8');
  }
  for(const {bays} of LOT_PLANS)for(const bay of bays){
+  yield;
   const {x,z,w,d,yaw}=bay;
   if(x>80&&x<140&&z>40&&z<56&&distanceToLine(x,z,aisle)<aisleWidth*.5+d*.45)continue;
   if((x>320||x>80&&z>34)&&motor.some(([,pts,width])=>distanceToLine(x,z,pts)<width/2+Math.hypot(w,d)*.48))continue;
@@ -189,6 +200,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  s.fillStyle=grad;s.fillRect(0,0,64,64);
  function shade(x,z,rx,rz=rx){g.drawImage(stamp,x-rx,z-rz,rx*2,rz*2);}
  for(const {x,z,w,d,h,yaw} of plan.wings){
+  yield;
   const c=Math.cos(yaw),s=Math.sin(yaw);
   const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*c*w*.5+j*s*d*.5,z+j*c*d*.5-i*s*w*.5]);
   // Project the roof and its four sides together so overlaps stay a single tone.

@@ -243,8 +243,8 @@ function amenities(plan,box,face){
  }
 }
 
-// The editor needs the finished model synchronously. Initial entry can
-// yield between these same stages without changing the seeded layout.
+// Synchronous callers and staged browser construction share the exact
+// same seeded model; the overview and its editor use the staged path.
 export function createModel(...args){return buildNow(modelStages(...args));}
 export function* modelStages(T,plan,lite,assets={}){
  const scene=new T.Scene(),sun=new T.DirectionalLight('#fff0d3',2.05),sky=new T.HemisphereLight('#fffefa','#cfdfef',1.66);
@@ -292,30 +292,34 @@ export function* modelStages(T,plan,lite,assets={}){
  outside.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  outside.computeVertexNormals();
  scene.add(new T.Mesh(outside,districtMaterial(T,cityGlow)));
- function batch(list,geo,foliage=false){
+ function* batch(list,geo,foliage=false){
   // Small shared-geometry batches let Three reject whole off-screen blocks.
   const cells=new Map(),material=new T.MeshLambertMaterial({toneMapped:false,vertexColors:foliage});
   if(foliage)foliageDetail(material);
+  let n=0;
   for(const row of list){
+   if((n++&511)===0)yield;
    const key=Math.floor(row[0]/72)*64+Math.floor(row[2]/72);
    if(!cells.has(key))cells.set(key,[]);
    cells.get(key).push(row);
   }
   const transform=new T.Object3D();
   for(const rows of cells.values()){
+   yield;
    const mesh=new T.InstancedMesh(geo,material,rows.length);
-   rows.forEach(([x,y,z,w,h,d,tint,yaw=0],i)=>{
+   for(const [i,[x,y,z,w,h,d,tint,yaw=0]] of rows.entries()){
+    if((i&255)===0)yield;
     transform.position.set(x,y,z);transform.scale.set(w,h,d);transform.rotation.y=yaw;transform.updateMatrix();
     mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(tint));
-   });
+   }
    scene.add(mesh);
   }
  }
  yield;
- batch(blocks,new T.BoxGeometry());
+ yield* batch(blocks,new T.BoxGeometry());
  yield;
  const canopy=crownGeometry(T,lite);
- batch(plants,canopy,true);
+ yield* batch(plants,canopy,true);
  const {p:[x,z],bearing}=plan.gates[0];
  const entry=new T.Group();
  entry.name='Gate 1 · Main Entrance';

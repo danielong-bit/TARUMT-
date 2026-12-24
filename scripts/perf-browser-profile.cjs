@@ -1,0 +1,176 @@
+// Reproducible, production-build browser profiling (no QA fast renderer).
+// CHROMIUM_PATH=/tmp/chromium PROFILE_OUT=/tmp/tarumt-perf.json node scripts/perf-browser-profile.cjs play/index.html
+// The default is SwiftShader for comparable CI results. Set GPU=hardware only
+// on a real GPU machine. rAF timestamps and GL submission are presentation proxies;
+// no forced readPixels/gl.finish or screenshots in timed windows.
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),crypto=require('node:crypto');
+const {chromium}=require('playwright');
+const file=path.resolve(process.argv[2]||'play/index.html'),out=path.resolve(process.env.PROFILE_OUT||'/tmp/tarumt-perf-profile.json');
+const mobile=process.env.PROFILE_MOBILE==='1';
+const width=Number(process.env.PROFILE_WIDTH||(mobile?390:960)),height=Number(process.env.PROFILE_HEIGHT||(mobile?844:540)),software=process.env.GPU!=='hardware';
+const timeout=Number(process.env.PROFILE_TIMEOUT||360000),budgetMs=Number(process.env.PROFILE_BUDGET_MS||Infinity);
+const deadline=Date.now()+budgetMs,remaining=()=>Math.max(1000,Math.min(timeout,deadline-Date.now()));
+const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),bytes:fs.statSync(file).size,
+ viewport:{width,height},mobileEmulation:mobile,query:process.env.PROFILE_QUERY||'',requestedSoftware:software,startedAt:new Date().toISOString(),steps:{},errors:[],...(Number.isFinite(budgetMs)?{budgetMs}:{})};
+function save(){fs.mkdirSync(path.dirname(out),{recursive:true});const temp=out+'.tmp';fs.writeFileSync(temp,JSON.stringify(report,null,2)+'\n');fs.renameSync(temp,out);}
+function print(step,value){report.steps[step]=value;save();console.log(step,JSON.stringify(value));}
+function init(){
+ const frames=[],tasks=[],paints=[],glSlow=[],webgl={draws:0,programs:0,compiles:0,maxGetProgramParameterMs:0};
+ let active=null,last=performance.now(),lastDraw=0;
+ const $=id=>document.getElementById(id);
+ const visible=el=>!!el&&!el.hidden;
+ const getState=()=>({
+  loading:!!$('loading-view')?.open,loadError:!!$('loading-view')?.hasAttribute('data-error'),
+  overview:visible($('campus-portal')),wait:visible($('oa-wait')),worldReady:!!$('world')&&!$('world').classList.contains('preparing'),
+  walk:visible($('oa-walk-tools'))&&!visible($('campus-portal')),entry:visible($('entry')),guide:!!$('guide-dialog')?.open,
+  panel:visible($('oa-panel'))?$('oa-panel').dataset.section:null,card:visible(document.querySelector('.atlas-card')),
+  tour:visible($('arena-tour-ui')),flight:visible($('flight-status')),weather:$('oa-weather')?.dataset.weather||$('tour-env-label')?.textContent,
+  caption:$('world-caption')?.classList.contains('show')?$('world-caption').textContent:'',
+  curtain:!!document.querySelector('.oa-curtain'),day:$('oa-day')?.getAttribute('aria-pressed'),
+  night:$('oa-night')?.getAttribute('aria-pressed'),body:document.body?.className||'',status:$('loading-status')?.textContent
+ });
+ const observe=(type,dst)=>{try{new PerformanceObserver(list=>{for(const e of list.getEntries())dst.push({name:e.name,start:e.startTime,duration:e.duration});}).observe({type,buffered:true});}catch{}};
+ observe('longtask',tasks);observe('paint',paints);
+ const proto=globalThis.WebGL2RenderingContext?.prototype;
+ if(proto){
+  for(const method of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced']){
+   const orig=proto[method];if(typeof orig==='function')proto[method]=function(...args){webgl.draws++;return orig.apply(this,args);};
+  }
+  for(const method of ['createProgram','compileShader','getProgramParameter','getShaderParameter','linkProgram','texImage2D','texSubImage2D','getSyncParameter','clientWaitSync']){
+   const orig=proto[method];if(typeof orig!=='function')continue;
+   proto[method]=function(...args){const start=performance.now(),result=orig.apply(this,args),ms=performance.now()-start;
+    if(method==='createProgram')webgl.programs++;
+    if(method==='compileShader')webgl.compiles++;
+    if(method==='getProgramParameter')webgl.maxGetProgramParameterMs=Math.max(webgl.maxGetProgramParameterMs,ms);
+    if(ms>=20){const pixel=method==='texImage2D'||method==='texSubImage2D',source=args.at(-1);
+    glSlow.push({method,start,duration:ms,parameter:typeof args[1]==='number'?args[1]:null,...(pixel?{textureTarget:args[0],sourceType:source?.constructor?.name??null,sourceWidth:source?.width??source?.videoWidth??(typeof args[method==='texImage2D'?3:4]==='number'?args[method==='texImage2D'?3:4]:null),sourceHeight:source?.height??source?.videoHeight??(typeof args[method==='texImage2D'?4:5]==='number'?args[method==='texImage2D'?4:5]:null)}:{})});}
+    return result;
+   };
+  }
+ }
+ function sample(now){
+  const state=getState(),n=webgl.draws,draws=n-lastDraw;
+  frames.push({t:now,observed:performance.now(),interval:now-last,draws,programs:webgl.programs,state});last=now;lastDraw=n;
+  requestAnimationFrame(sample);
+ }
+ requestAnimationFrame(sample);
+ function onInput(e){
+  if(active&&active.input==null){active.input=e.timeStamp;active.dispatch=performance.now();active.inputType=e.type;active.target=e.target?.closest?.('button,[role=button]')?.id||e.target?.id||e.code||null;}
+ }
+ addEventListener('click',onInput,{capture:true});addEventListener('keydown',onInput,{capture:true});
+ function summary(start,end){
+  const list=frames.filter(f=>f.t>=start&&f.t<=end),interval=list.filter(f=>f.t-f.interval>=start).map(f=>f.interval),draw=list.filter(f=>f.draws>0),dl=draw.slice(1).map((f,i)=>f.t-draw[i].t);
+  const q=(a,v)=>a.length?a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor((a.length-1)*v))]:null;
+  const span=end-start,lt=tasks.filter(e=>e.start+e.duration>=start&&e.start<=end),slow=glSlow.filter(e=>e.start+e.duration>=start&&e.start<=end);
+  return {windowMs:span,rAFFrames:list.length,drawFrames:draw.length,glDrawCalls:draw.reduce((n,f)=>n+f.draws,0),medianGLCallsPerDrawSample:q(draw.map(f=>f.draws),.5),rAFfps:interval.length&&span>0?+(list.length*1000/span).toFixed(2):null,drawFps:span>0?+(draw.length*1000/span).toFixed(2):null,
+   rAFp50ms:q(interval,.5),rAFp95ms:q(interval,.95),rAFMaxMs:q(interval,1),drawp50ms:q(dl,.5),drawp95ms:q(dl,.95),drawMaxMs:q(dl,1),longTaskCount:lt.length,longestTaskMs:Math.max(0,...lt.map(e=>e.duration)),longTaskTotalMs:lt.reduce((n,e)=>n+e.duration,0),
+   slowGL:slow.sort((a,b)=>b.duration-a.duration).slice(0,12),glProgramsAdded:(list.at(-1)?.programs??webgl.programs)-(list[0]?.programs??webgl.programs),programCount:webgl.programs};
+ }
+ const heap=()=>performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize,jsHeapSizeLimit:performance.memory.jsHeapSizeLimit}:null;
+ const buffer=()=>{const c=document.querySelector('#world canvas');return c?{width:c.width,height:c.height}:null;};
+ const changed=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
+ function begin(name){active={name,start:performance.now(),input:null,prior:getState(),programs:webgl.programs};return active.start;}
+ function finish(name){
+  if(active?.name!==name)throw Error('incorrect active phase');
+  const end=performance.now(),click=active.input??active.start,records=frames.filter(f=>f.t>=click),dom=records.find(f=>changed(active.prior,f.state)),draw=records.find(f=>f.draws>0);
+  const postDispatch=records.filter(f=>f.observed>=Math.max(click,active.dispatch??click));
+  const observedDom=postDispatch.find(f=>changed(active.prior,f.state));
+  const walk=records.find(f=>f.draws>0&&f.state.walk&&f.state.worldReady);
+  const seen=records.find(f=>f.state.walk&&f.state.worldReady&&!f.state.loading&&!f.state.curtain);
+  const overview=records.find(f=>f.draws>0&&f.state.overview&&f.state.panel!==undefined);
+  return {name,event:{inputMs:active.input,dispatchMs:active.dispatch??null,target:active.target,inputType:active.inputType},
+   elapsedMs:end-click,domFeedbackMs:dom?dom.t-click:null,domObservedFeedbackMs:observedDom?observedDom.observed-click:null,firstGLDrawSampleMs:draw?draw.t-click:null,firstWalkDrawSampleMs:walk?walk.t-click:null,firstWalkDrawObservedMs:walk?walk.observed-click:null,fullyUncoveredWalkSampleMs:seen?seen.t-click:null,fullyUncoveredWalkObservedMs:seen?seen.observed-click:null,firstOverviewDrawSampleMs:overview?overview.t-click:null,stats:summary(click,end),
+   glProgramsAdded:webgl.programs-active.programs,state:getState(),heap:heap(),buffer:buffer()};
+ }
+ window.__perfProbe={begin,finish,getState,heap,summary,diagnostics(){return {webgl,frames:frames.map(f=>({t:f.t,observed:f.observed,interval:f.interval,draws:f.draws,programs:f.programs,loading:f.state.loading,overview:f.state.overview,walk:f.state.walk,wait:f.state.wait})),tasks,paints,glSlow};},
+  startup(){const load=frames.find(f=>f.state.loading),draw=frames.find(f=>f.draws>0),ready=frames.find(f=>f.state.overview&&f.draws>0&&!f.state.loading);
+   const ui=frames.find(f=>f.state.overview&&!f.state.loading);
+   let end=performance.now();return {firstLoadingOpenRAFMs:load?.t??null,firstLoadingOpenObservedMs:load?.observed??null,firstGLDrawRAFMs:draw?.t??null,firstOverviewDrawUncoveredRAFMs:ready?.t??null,firstOverviewUncoveredRAFMs:ui?.t??null,firstOverviewUncoveredObservedMs:ui?.observed??null,paints,stats:summary(0,end),webgl,heap:heap(),buffer:buffer(),state:getState()};}};
+}
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,
+   args:['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required',...(software?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});
+ let page;
+ try{
+  report.browser=browser.version();
+  page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile});
+  const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
+  const cdpMetrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
+  page.on('pageerror',e=>{report.errors.push({type:'pageerror',message:e.message});save()});
+  page.on('console',e=>{if(e.type()==='error')report.errors.push({type:'console',message:e.text()})});
+  page.on('request',r=>{if(/^https?:/.test(r.url()))report.errors.push({type:'network',url:r.url()})});
+  await page.context().setOffline(true);page.setDefaultTimeout(timeout);
+  await page.addInitScript(init);
+  const url=pathToFileURL(file);if(report.query)url.search=report.query;
+  await page.goto(url.href,{waitUntil:'commit',timeout:remaining()});
+  await page.waitForFunction(()=>{const s=window.__perfProbe?.getState();return s?.loadError||s?.overview&&!s.loading&&document.querySelector('#oa-start')?.offsetWidth>0},null,{timeout:remaining()});
+  await page.waitForFunction(()=>window.__perfProbe.startup().firstOverviewUncoveredRAFMs!==null||window.__perfProbe.getState().loadError,null,{timeout:remaining()});
+  print('startup',{...await page.evaluate(()=>window.__perfProbe.startup()),cdp:await cdpMetrics()});
+  if(report.steps.startup.state.loadError)throw Error('Startup loading UI reported an error');
+  const renderer=await page.evaluate(()=>{
+   const canvas=document.querySelector('#world canvas')||document.querySelector('canvas'),gl=canvas?.getContext('webgl2');
+   if(!gl)return null;const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+   return {vendor:gl.getParameter(gl.VENDOR),renderer:gl.getParameter(gl.RENDERER),unmaskedVendor:dbg?gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL):null,unmaskedRenderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):null,parallelShaderCompile:!!gl.getExtension('KHR_parallel_shader_compile')};
+  });report.gpu=renderer;report.browserEnvironment=await page.evaluate(()=>({logicalCpus:navigator.hardwareConcurrency,deviceMemoryGB:navigator.deviceMemory??null,touchPoints:navigator.maxTouchPoints,userAgent:navigator.userAgent}));save();
+  const walkReady=()=>{const s=window.__perfProbe.getState();return s.walk&&s.worldReady&&!s.loading&&!s.curtain};
+  const mapReady=()=>{const s=window.__perfProbe.getState();return s.overview&&!s.loading&&!s.wait};
+  const rAF=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  async function step(name,action,ready,hold=0){
+   if(Date.now()>=deadline-1000){const error=new Error('Profiling time budget reached');error.budget=true;throw error;}
+   console.log('starting '+name);
+   await page.evaluate(n=>window.__perfProbe.begin(n),name);
+   try{await action();if(ready)await page.waitForFunction(ready,null,{timeout:remaining()});if(hold)await pause(hold);await rAF();
+    const value=await page.evaluate(n=>window.__perfProbe.finish(n),name);print(name,{...value,cdp:await cdpMetrics()});return value;
+   }catch(e){const value=await page.evaluate(n=>window.__perfProbe.finish(n),name).catch(()=>({}));print(name,{...value,error:e.message});throw e;}
+  }
+  async function click(selector){const locator=page.locator(selector),options={timeout:Math.min(remaining(),30000)};await (mobile?locator.tap(options):locator.click(options));}
+  const key=k=>page.keyboard.press(k);
+  await step('firstPersonEntry',()=>click('#oa-start'),walkReady);
+  if(process.env.PROFILE_STARTUP_ONLY==='1'||mobile)return;
+  await step('walkWASD',async()=>{await page.keyboard.down('w');await pause(2300);await page.keyboard.up('w');await page.keyboard.down('d');await pause(1200);await page.keyboard.up('d');},walkReady,1000);
+  if(process.env.PROFILE_WALK_ONLY==='1')return;
+  await step('era2126',()=>key('t'),null,2300);
+  await step('era2026',()=>key('t'),null,2300);
+  await step('walkLight1',()=>key('l'),null,900);
+  await step('walkLight2',()=>key('l'),null,900);
+  await step('walkLight3',()=>key('l'),null,900);
+  await step('pauseMenu',()=>key('p'),()=>window.__perfProbe.getState().entry,800);
+  await step('resumeWalking',()=>click('#enter'),walkReady,800);
+  await step('openMap',()=>key('g'),()=>window.__perfProbe.getState().guide,400);
+  // The atlas exposes a native pin and a visible details card/Teleport button.
+  const pin=page.locator('#guide-svg .atlas-pin[aria-label*="Library"]').first();
+  if(await pin.count()){
+   await step('mapLibraryCard',async()=>{await pin.focus();await pin.press('Enter');},()=>window.__perfProbe.getState().card,400);
+   const dest=page.locator('.atlas-teleport:not([hidden]):not([disabled])');
+   if(await dest.count())await step('teleportLibrary',()=>dest.click(),walkReady,1000);
+  }
+  if(await page.evaluate(()=>window.__perfProbe.getState().guide))await step('resumeFromMap',()=>key('g'),walkReady,500);
+  await step('returnToOverview',()=>key('b'),mapReady);
+  await step('overviewDay',()=>click('#oa-day'),()=>window.__perfProbe.getState().day==='true',600);
+  await step('overviewNight',()=>click('#oa-night'),()=>window.__perfProbe.getState().night==='true',600);
+  await step('openOverviewTools',()=>click('#oa-tour'),()=>window.__perfProbe.getState().panel==='tour',300);
+  await step('openWeatherPanel',()=>click('#oa-tool-weather'),()=>window.__perfProbe.getState().panel==='weather',300);
+  await step('overviewSunset',()=>click('#oa-t2'),null,600);
+  await step('overviewRain',()=>click('#oa-wx-rain'),()=>document.getElementById('oa-wx-rain')?.getAttribute('aria-pressed')==='true',700);
+  await step('resumeInRain',()=>click('#oa-start'),walkReady,1000);
+  await step('overviewBeforeAlbum',()=>key('b'),mapReady);
+  await click('#oa-tour');
+  await step('openAlbum',()=>click('#oa-tool-album'),()=>window.__perfProbe.getState().panel==='album',300);
+  await step('resumeAfterAlbum',()=>click('#oa-start'),walkReady,300);
+  await step('overviewBeforeFlight',()=>key('b'),mapReady);
+  await click('#oa-tour');
+  await step('manualFlight',()=>click('#oa-go-manual-flight'),()=>{const s=window.__perfProbe.getState();return s.flight&&!s.loading&&!s.curtain&&s.walk},1200);
+  await step('manualFlightMotion',async()=>{await page.keyboard.down('Space');await pause(1000);await page.keyboard.up('Space');await page.keyboard.down('w');await pause(1000);await page.keyboard.up('w');},null,300);
+  await step('overviewAfterManualFlight',()=>key('b'),mapReady);
+  await click('#oa-tour');
+  await step('automaticFlightStart',()=>click('#oa-go-flight-start'),()=>{const s=window.__perfProbe.getState();return s.tour&&!s.loading&&!s.curtain&&s.walk},2000);
+  await step('flightPause',()=>click('#arena-tour-pause'),()=>document.getElementById('arena-tour-pause')?.getAttribute('aria-pressed')==='true',700);
+ }catch(e){if(e.budget||Date.now()>=deadline){report.partial=true;report.partialReason='Profiling time budget reached; only completed stages are verified.';}else{report.errors.push({type:'harness',message:e.message});process.exitCode=1;}console.error(e.message);}
+ finally{
+  if(page){const telemetry=await page.evaluate(()=>window.__perfProbe?.diagnostics()).catch(()=>null);
+   if(telemetry){const {frames,...rest}=telemetry;report.telemetry={...rest,frameCount:frames.length};fs.writeFileSync(out+'.frames.json',JSON.stringify(frames));}
+  }
+  report.finishedAt=new Date().toISOString();save();await browser.close();
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});

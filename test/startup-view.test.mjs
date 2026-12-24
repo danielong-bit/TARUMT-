@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {prepareStartupView,warmCampusIdle} from '../src/startup-view.mjs';
+import {prepareStartupView,warmCampusIdle,clearStartupWarmup,shadowProgramMaterial} from '../src/startup-view.mjs';
 import {roadWriter} from '../src/campus-packs/campus-road-geometry.mjs';
 
 function fixture(){
@@ -97,4 +97,77 @@ test('pool normal and reflection maps warm once; idle compilation keeps differen
  assert.deepEqual(uploads,[map,normalMap,roughnessMap,envMap]);
  assert.deepEqual(programs,[meshes[3],meshes[0],meshes[1],meshes[2]]);
  assert.equal(meshes[3].visible,false);
+});
+
+
+test('real-renderer preparation warms directional shadow-caster variants outside the walk frustum without changing scene state',async()=>{
+ const {scene,camera,old,renderer}=fixture();
+ scene.fog=new T.FogExp2(0xffffff,.01);
+ const light=new T.DirectionalLight(0xffffff,2);
+ light.position.set(0,12,10);light.castShadow=true;
+ Object.assign(light.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.1,far:60});
+ light.shadow.camera.updateProjectionMatrix();scene.add(light,light.target);
+ renderer.info={programs:[]};renderer.shadowMap={enabled:true,type:T.BasicShadowMap};
+ let uniforms=0,attributes=0;
+ const samples=[];
+ renderer.compile=(view,cam,world)=>{
+  assert.equal(cam,camera);
+  assert.equal(world.children.filter(o=>o.isLight).length,1);
+  for(const o of view.children){
+   samples.push({material:o.material,depth:o.material.isMeshDepthMaterial,instanced:!!o.isInstancedMesh,fog:world.fog,target:renderer.target});
+   renderer.info.programs.push({isReady:()=>true,getUniforms(){uniforms++;},getAttributes(){attributes++;}});
+  }
+ };
+ renderer.compileAsync=()=>assert.fail('real renderer must not eagerly recompile the full camera view');
+ const geo=new T.BoxGeometry(),map=new T.Texture({width:1,height:1}),cutout=new T.Texture({width:2,height:2});
+ const m=new T.MeshStandardMaterial({map});
+ const front=new T.Mesh(geo,m);front.position.z=-4;front.castShadow=true;scene.add(front);
+ const outside=new T.InstancedMesh(geo,new T.MeshStandardMaterial({alphaMap:cutout,alphaTest:.35,side:T.DoubleSide}),1);
+ outside.setMatrixAt(0,new T.Matrix4().makeTranslation(10,0,-4));outside.castShadow=true;scene.add(outside);
+ const hidden=new T.Mesh(geo,new T.MeshStandardMaterial({map:new T.Texture({width:3,height:3})}));
+ hidden.position.z=-4;hidden.visible=false;hidden.castShadow=true;scene.add(hidden);
+ const uploads=[];renderer.initTexture=t=>uploads.push(t);
+ const savedFog=scene.fog,parents=[front.parent,outside.parent,hidden.parent];
+ await prepareStartupView(T,renderer,scene,camera,true,{walking:true});
+ assert.equal(renderer.target,old);
+ assert.equal(scene.fog,savedFog);
+ assert.deepEqual([front.parent,outside.parent,hidden.parent],parents);
+ assert.ok(samples.some(x=>!x.depth&&x.material===m));
+ const instancedDepth=samples.find(x=>x.depth&&x.instanced);
+ assert.ok(instancedDepth,'off-camera shadow caster was not primed');
+ assert.equal(instancedDepth.material.alphaTest,.35);
+ assert.equal(instancedDepth.material.alphaMap,cutout);
+ assert.equal(instancedDepth.material.side,T.DoubleSide);
+ assert.equal(instancedDepth.fog,null);
+ assert.ok(samples.some(x=>x.depth&&x.material.side===T.BackSide));
+ assert.deepEqual(uploads,[map,cutout]);
+ assert.equal(uniforms,samples.length);
+ assert.equal(attributes,samples.length);
+ const count=samples.length;
+ await prepareStartupView(T,renderer,scene,camera,true,{walking:true});
+ assert.equal(samples.length,count,'warm re-entry must not recompile ready variants');
+ assert.deepEqual(uploads,[map,cutout]);
+ clearStartupWarmup(renderer);
+});
+
+test('shadow warm-up mirrors Three depth material switches without altering source materials',()=>{
+ const {renderer}=fixture();renderer.shadowMap={enabled:true,type:T.PCFShadowMap};
+ const light=new T.DirectionalLight();
+ const map=new T.Texture({width:1,height:1}),source=new T.MeshStandardMaterial({map,side:T.FrontSide,alphaToCoverage:true});
+ const mesh=new T.Mesh(new T.BoxGeometry(),source);
+ const first=shadowProgramMaterial(T,renderer,mesh,source,light);
+ assert.ok(first.isMeshDepthMaterial);
+ assert.equal(first.depthPacking,T.BasicDepthPacking);
+ assert.equal(first.side,T.BackSide);
+ assert.equal(first.alphaTest,.5);
+ assert.equal(first.map,map);
+ assert.equal(shadowProgramMaterial(T,renderer,mesh,source,light),first);
+ assert.equal(source.side,T.FrontSide);
+ assert.equal(source.alphaTest,0);
+ source.shadowSide=T.FrontSide;
+ const override=shadowProgramMaterial(T,renderer,mesh,source,light);
+ assert.equal(override.side,T.FrontSide);
+ assert.notEqual(override,first);
+ let disposed=false;first.addEventListener('dispose',()=>disposed=true);
+ clearStartupWarmup(renderer);assert.ok(disposed);
 });

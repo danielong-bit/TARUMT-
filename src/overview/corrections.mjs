@@ -1,4 +1,5 @@
-import {localLoading} from '../loading/loading.mjs';
+import {localLoading,paintLoading} from '../loading/loading.mjs';
+import {encodePhoto} from './album.mjs';
 import {icon,control} from './ui.mjs';
 import {validReport,archive,markFor} from './reports.mjs';
 import './corrections.css';
@@ -7,7 +8,7 @@ function jpeg(source,limit=1440){
  const canvas=document.createElement('canvas'),scale=Math.min(1,limit/Math.max(source.width,source.height));
  canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
  canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
- return canvas.toDataURL('image/jpeg',.86);
+ return encodePhoto(canvas,.86);
 }
 function download(data,name){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
@@ -102,7 +103,7 @@ export function createCorrections(){
   const local=find('local'),send=form.querySelector('button[type=submit]');
   if(editing){
    const exportImage=document.createElement('button');exportImage.type='button';exportImage.textContent='下载标注图';
-   exportImage.onclick=()=>{const link=document.createElement('a');link.download='TAR-UMT-'+item.id+'.jpg';link.href=jpeg(canvas);link.click();};
+   exportImage.onclick=async()=>{const link=document.createElement('a');link.download='TAR-UMT-'+item.id+'.jpg';link.href=await jpeg(canvas);link.click();};
    form.querySelector('.oa-instructions').firstElementChild.replaceWith(exportImage);
   }
   (send||local).classList.add('oa-primary');
@@ -161,8 +162,12 @@ export function createCorrections(){
    try{
     if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>12*1024*1024)throw Error();
     const image=await createImageBitmap(chosen);
-    if(session===id){status.textContent=notice;item.photo=jpeg(image,1280);updatePhoto();}
-    image.close();
+    try{
+     if(session===id){
+      const encoded=await jpeg(image,1280);
+      if(session===id){status.textContent=notice;item.photo=encoded;updatePhoto();}
+     }
+    }finally{image.close();}
    }catch{if(session===id)status.textContent='请选择 12 MB 以内的 JPG、PNG 或 WebP 照片';}
    finally{loading=false;if(session===id)find('attach').disabled=false;}
   };
@@ -204,11 +209,27 @@ export function createCorrections(){
  }
  return {
   get active(){return dialog.open;},list,
-  open({source,view,place,point,onClose}){
+  open({source,view,place,point,onClose,capture}){
    if(dialog.open)return;
    after=onClose;
    const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-   compose({version:1,id,view,place:place||(view.mode==='walk'?'自由漫游':'校园总览'),scene:jpeg(source),marks:[],note:'',photo:''},point);
+   const own=show('地图纠错','<div role="status" class="oa-history"></div>');
+   const notice=dialog.querySelector('[role=status]');
+   localLoading(notice,'正在拍摄…');
+   // Existing walking callers already drew a frame immediately before
+   // open(); copy it now, not after a paint that could discard the buffer.
+   // The overview caller instead captures within its next natural frame.
+   const build=({source,view,point})=>jpeg(source).then(scene=>({view,point,scene}));
+   const job=capture?(async()=>{
+    await paintLoading();
+    if(session!==own)return null;
+    return capture(build);
+   })():build({source,view,point});
+   job.then(result=>{
+    if(session!==own||!result)return;
+    const {view,point,scene}=result;
+    compose({version:1,id,view,place:place||(view.mode==='walk'?'自由漫游':'校园总览'),scene,marks:[],note:'',photo:''},point);
+   }).catch(()=>{if(session===own)notice.textContent='截图失败，请关闭后重试';});
   }
  };
 }

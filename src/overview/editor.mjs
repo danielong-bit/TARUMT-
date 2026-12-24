@@ -37,14 +37,17 @@ export function editorPanel(ctx,compare=false){
   '<small id="oa-edited" role="status"></small>'+button('proof','map','核对楼名与位置'));
  const satellite=satelliteLayer(ctx),line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
  const status=el('edited');
- let type='',building='Library',road=0,closed=false;
+ let type='',building='Library',road=0,closed=false,editGeneration=0;
  function feedback(text){status.textContent=text||('总览草稿 · '+count(read())+' 项改动 · 步行地图不变');}
  function applyChange(data,remember=true){
   const validated=readDraft(data,base,groups);
   if(!validated){feedback('位置超出校园或方案不兼容');refresh();return;}
   if(JSON.stringify(validated)===JSON.stringify(read()))return;
   if(remember){undo.push(read());if(undo.length>40)undo.shift();}
-  apply(validated);rebuild();refresh();feedback();
+  apply(validated);refresh();feedback('正在更新总览草稿…');
+  const generation=++editGeneration;
+  rebuild().then(ok=>{if(!closed&&generation===editGeneration)feedback(ok?'':'无法更新总览，请重试');})
+   .catch(()=>{if(!closed&&generation===editGeneration)feedback('无法更新总览，请重试');});
  }
  function edit(fn){
   const d=structuredClone(read());fn(d);applyChange(d);

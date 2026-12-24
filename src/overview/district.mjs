@@ -3,6 +3,7 @@ import {setapakBlocks} from '../setapak-edge.mjs';
 import {perimeter} from './perimeter.mjs';
 import {streets,lots} from './district-map.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
+import {buildNow} from '../build-stages.mjs';
 
 // Match the streets that cross from the outside map into the walking model.
 // These named approaches stay editable in the existing map editor.
@@ -26,13 +27,19 @@ export function districtRoads(){
 }
 
 export function district(T,g,face,path,noise){
+ return buildNow(districtStages(T,g,face,path,function*(){noise();}));
+}
+export function* districtStages(T,g,face,path,noise){
  g.fillStyle='#dce3df';g.fillRect(-510,-360,1080,730);
  path(perimeter);g.closePath();g.fillStyle='#a9c581';g.fill();
  g.strokeStyle='#eeeada';g.lineWidth=1.55;g.stroke();
- g.save();g.clip();noise();g.restore();
+ g.save();g.clip();
+ try{yield* noise();}finally{g.restore();}
  // Use measured lot heights where present. The walking model supplies
  // the missing northern apartment groups at the same compressed scale.
+ let n=0;
  for(const [x,z,a,w,d,h] of setapakBlocks()){
+  if((n++&31)===0)yield;
   if(h<20||z<-352||z>352)continue;
   if(lots.some(([,height,pts])=>height>9&&pts.some(([u,v])=>Math.hypot(u-x,v-z)<25)))continue;
   const base=ground(x,z),c=Math.cos(a),s=Math.sin(a);
@@ -50,7 +57,9 @@ export function district(T,g,face,path,noise){
   }
  }
  const roofs=['#dce3e5','#d6dfe1','#e1e6e7','#d5dddf'];
+ n=0;
  for(const [id,height,foot] of lots){
+  if((n++&15)===0)yield;
   // Clip the southwest corner to the Melati shelter setback in game coordinates.
   const points=id===1033054285?[foot[0],[-253.89,-84.26],[-246.34,-74.94],...foot.slice(3)]:foot;
   const footprint=points.map(([x,z])=>new T.Vector2(x,z));

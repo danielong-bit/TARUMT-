@@ -87,6 +87,9 @@ export function localLoading(element,message){
 // Wait until a large photo or guide image really needs a placeholder.
 // Do not cover a cached thumbnail or replace the image's error handler.
 export function campusImage(image,url){
+ // Let the compositor present the dialog before decoding embedded photos.
+ // The browser still displays the full-resolution original image.
+ image.decoding='async';
  image.src=url;
  if(image.complete||!image.ownerDocument)return;
  const timer=setTimeout(()=>{

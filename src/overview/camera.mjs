@@ -21,6 +21,17 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const pointer=new T.Vector2(),pointerMap=new Map();
  const excluded=new Set();
+ const captures=[];
+ // Landmark height is static until the editor moves its anchor. A moving
+ // camera previously evaluated the same terrain profile twice per pin.
+ const heights=new WeakMap();
+ function pinHeight(p){
+  let value=heights.get(p);
+  if(!value||value.x!==p.x||value.z!==p.z){
+   value={x:p.x,z:p.z,y:ground(p.x,p.z)};heights.set(p,value);
+  }
+  return value.y;
+ }
  let overlay=null,animate=null,refresh=0,lifeOnly=false;
  function project(x,z,height=.5){
   v.set(x,ground(x,z)+height,z).project(camera);
@@ -28,7 +39,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  }
  function opacity(p){
   const tier=p.kind==='gate'||['library','arena-roof','dtar','hostel','sa'].includes(p.arrival)?2:p.arrival?1:0;
-  const distance=flat?pose.d:camera.position.distanceTo(v.set(p.x,ground(p.x,p.z)+p.h,p.z));
+  const distance=flat?pose.d:camera.position.distanceTo(v.set(p.x,pinHeight(p)+p.h,p.z));
   return p===selected?1:fadeLabel(distance*Math.min(1,innerWidth/innerHeight,810/pose.d),tier);
  }
  const priority=[...plan.places].sort((a,b)=>Number(/^gate-[123]$/.test(b.arrival))-Number(/^gate-[123]$/.test(a.arrival)));
@@ -66,7 +77,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    }
    const alpha=opacity(p);
    if((pose.t<.36&&selected?.arrival==='gate-1'&&p!==selected&&!flat)||alpha<.23||excluded.has(p.kind)&&p!==selected){pin.hidden=true;continue;}
-   v.set(p.x,ground(p.x,p.z)+p.h,p.z).project(camera);
+   v.set(p.x,pinHeight(p)+p.h,p.z).project(camera);
    const x=Math.round((v.x+1)*w/2),y=Math.round((1-v.y)*h/2);
    const width=p.width/2;
    const box=[x-width-pad,y-61-pad*.6,x+width+pad,y+6];
@@ -110,7 +121,23 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   placeCamera();
   const {a}=pose;
   model.life?.(reduce?0:performance.now()/1000,camera);
-  renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
+  renderer.info.reset();renderer.render(model.scene,camera);
+  // Only copy while this real draw's WebGL back buffer is valid. Folding
+  // photos into a scheduled frame removes the old extra synchronous draw.
+  if(captures.length){
+   const savedCamera=camera.clone(),terrain=model.terrain;
+   savedCamera.updateMatrixWorld();
+   const point=(u,v)=>{
+    const pick=new T.Raycaster();pick.setFromCamera(new T.Vector2(2*u-1,1-2*v),savedCamera);
+    const p=pick.intersectObject(terrain)[0]?.point;
+    return p?{x:p.x,z:p.z}:null;
+   };
+   const context={source:renderer.domElement,view:{mode:flat?'2D':'3D',...pose},point};
+   for(const {call,resolve,reject} of captures.splice(0)){
+    try{resolve(call(context));}catch(error){reject(error);}
+   }
+  }
+  overlay?.afterDraw?.();
   compass.style.transform='rotate('+a+'rad)';
   if(!approaching&&(!lifeOnly||overlay||transition)){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
@@ -211,7 +238,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    let hit=null,closest=Infinity;
    for(const p of plan.places){
     if(excluded.has(p.kind)||opacity(p)<.38)continue;
-    v.set(p.x,ground(p.x,p.z)+p.h*.55,p.z).project(camera);
+    v.set(p.x,pinHeight(p)+p.h*.55,p.z).project(camera);
     const dist=Math.hypot((v.x-pointer.x)*innerWidth/2,(v.y-pointer.y)*innerHeight/2);
     if(dist<closest&&dist<clamp(7900/pose.d,16,72)){closest=dist;hit=p;}
    }
@@ -243,7 +270,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  return {
   async prepare(){
    placeCamera();
-   try{await prepareStartupView(T,renderer,model.scene,camera,false);}
+   try{await prepareStartupView(T,renderer,model.scene,camera,false,{software});}
    catch(error){console.warn('Map warm-up skipped',error);}
   },
   show(position){spot=position;active=true;held=false;resize();},
@@ -251,6 +278,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    held=true;clearTimeout(refresh);
    if(frame)cancelAnimationFrame(frame);
    frame=0;lifeOnly=false;
+   for(const {reject} of captures.splice(0))reject(new Error('Map view left before capture'));
   },
   hide(){this.hold();active=false;transition=approaching=null;pointerMap.clear();},
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
@@ -281,6 +309,10 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   clear(){if(selected?.arrival==='gate-1'&&pose.t<.5)fly({d:106,t:.73,height:5});selected=null;schedule();},focus,excluded,schedule,draw,
   locate(x,z){atHome=false;flatten(false);fly({x,z,d:166,height:5,t:.75});},
   snapshot(){draw();return {mode:flat?'2D':'3D',...pose};},
+  capture(call){
+   if(!active||held)return Promise.reject(new Error('Map view not active'));
+   return new Promise((resolve,reject)=>{captures.push({call,resolve,reject});schedule();});
+  },
   overlay(tool){overlay=tool;schedule();},
   animation(fn){animate=fn;transition=null;atHome=false;schedule();},
   view(changes,top=false){flatten(top);atHome=false;transition=null;Object.assign(pose,{height:5},changes);schedule();},

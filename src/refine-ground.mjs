@@ -29,8 +29,7 @@ function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects =
   // for centroid-only error and triangles whose bent edges are short;
   // this keeps the children well-shaped and avoids stalled sliver rounds.
   // All marked edges still go through the shared conforming midpoint map.
-  const bentLength=Math.max(ab?a:0,bc?b:0,ca?c:0);
-  const longestNeeded=!compact||bentLength<long*.5;
+  const longestNeeded=!compact||Math.max(ab?a:0,bc?b:0,ca?c:0)<long*.5;
   (ab || longestNeeded&&a === long) && marks.set(key(i, j), -1), (bc || longestNeeded&&b === long) && marks.set(key(j, k), -1), (ca || longestNeeded&&c === long) && marks.set(key(k, i), -1);
  }
  let triangles = near, todo = exam; for (; rounds < 12; rounds++) {

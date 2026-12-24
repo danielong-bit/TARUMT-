@@ -60,13 +60,25 @@ export function applyDraft(plan,base,groups,draft){
   if(p){p.x=x;p.z=z;p.h*=scale;}
  }
 }
-export function disposeModel(model){
+function resources(scene,visit){
+ scene?.traverse(o=>{
+  if(o.geometry)visit(o.geometry);
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m)continue;
+   visit(m);
+   // Covers map, emissiveMap (Gate 1 lettering), normal/roughness maps
+   // and other ordinary Three.js texture slots, even when reused.
+   for(const value of Object.values(m))if(value?.isTexture)visit(value);
+  }
+ });
+}
+export function disposeModel(model,keep){
  model.release?.();
- const shared=new Set();
+ const shared=new Set(),retained=new Set();
+ resources(keep,part=>retained.add(part));
  model.scene.traverse(o=>{
   if(o.isInstancedMesh)o.dispose();
-  if(o.geometry)shared.add(o.geometry);
-  if(o.material){shared.add(o.material);if(o.material.map)shared.add(o.material.map);}
  });
- for(const part of shared)part.dispose();
+ resources(model.scene,part=>shared.add(part));
+ for(const part of shared)if(!retained.has(part))part.dispose();
 }
