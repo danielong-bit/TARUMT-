@@ -1,7 +1,7 @@
 import {surfaceParkingGround} from './campus-packs/parking-ground.mjs';
 import {buildNow} from './build-stages.mjs';
 import { groundData } from "./ground-data.mjs";
-import { prepareCampusRoads } from "./refine-road.mjs";
+import { roadStages } from "./refine-road.mjs";
 const tiny = 1e-5;
 function makeCampusGround(T, profile, options={}) {
  const {material,preparedGround,groundStats}=options;
@@ -17,7 +17,7 @@ const pathMesh = (o) => /^Campus streets \/ /.test(o.name) || o.userData.gradeSu
 function gradeLegacyScene(...args){return buildNow(gradeStages(...args));}
 export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], refineRects = [], pads = [], preparedGround, roadPlayerBed, lite = !1, adaptiveGround = !0 } = {}) {
  if (!Array.isArray(roots) || typeof grade != "function") throw Error("Invalid grading scene");
- const stats = { groundMeshes: 0, layoutBatches: 0, deformedVertices: 0, rigid: 0, instances: 0 }, refined = prepareCampusRoads(T, { roots, grade, lite, stats: stats.roads = {} }), pos = new T.Vector3(), center = new T.Vector3(), origin = new T.Vector3(), step = new T.Matrix4(), inverse = new T.Matrix4(), bbox = new T.Box3();
+ const stats = { groundMeshes: 0, layoutBatches: 0, deformedVertices: 0, rigid: 0, instances: 0 }, heights = new WeakMap(), refined = yield* roadStages(T, { heights, roots, grade, lite, stats: stats.roads = {} }), pos = new T.Vector3(), center = new T.Vector3(), origin = new T.Vector3(), step = new T.Matrix4(), inverse = new T.Matrix4(), bbox = new T.Box3();
  yield;
  function selection(o) { return pads.find((p) => p.names?.some((name) => typeof name == "string" ? o.name.startsWith(name) : name.test(o.name))); }
  function rigid(o, y) { Math.abs(y) < tiny || (o.getWorldPosition(pos), pos.y += y, o.parent && o.parent.worldToLocal(pos), o.position.copy(pos), o.updateWorldMatrix(!1, !0), stats.rigid++); }
@@ -26,20 +26,25 @@ export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], 
   const sx = o.getWorldScale(new T.Vector3()), nx = Math.max(1, Math.min(140, Math.ceil(sx.x / 4))), ny = Math.max(1, Math.min(140, Math.ceil(sx.y / 4)));
   return new T.PlaneGeometry(g.parameters.width, g.parameters.height, nx, ny);
  }
- function bend(o, geometry) {
+ function* bend(o, geometry) {
+  const sampled=heights.get(o);
   geometry ??= o.geometry.clone(); const v = geometry.getAttribute("position"), orig=roadPlayerBed && /^Campus streets \/ [^:]+:[^:]+:0$/.test(o.name) ? v.clone() : null; if (!(!v || v.count < 3)) {
-   inverse.copy(o.matrixWorld).invert(); for (let i = 0; i < v.count; i++)
-    pos.fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld), pos.y += grade(pos.x, pos.z), pos.applyMatrix4(inverse), v.setXYZ(i, pos.x, pos.y, pos.z);
+   inverse.copy(o.matrixWorld).invert(); for (let i = 0; i < v.count; i++){
+    if((i&511)===0)yield;
+    pos.fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld), pos.y += sampled?.[i] ?? grade(pos.x, pos.z), pos.applyMatrix4(inverse), v.setXYZ(i, pos.x, pos.y, pos.z);
+   }
    if(orig)roadPlayerBed.collect(orig,v,geometry.index,o.matrixWorld);
    v.needsUpdate = !0, geometry.computeVertexNormals(), geometry.computeBoundingBox(), geometry.computeBoundingSphere(), o.geometry = geometry, stats.deformedVertices += v.count, stats.layoutBatches++;
   }
  }
- function visit(o) {
+ function* visit(o) {
+  if(++processed%64===0)yield;
   if (o.userData.leaveUnchanged) return; const manual = o.userData.gradeAnchor;
   if (Array.isArray(manual) && manual.length === 2 && manual.every(Number.isFinite)) { rigid(o, grade(manual[0], manual[1])); return; }
   const pin = selection(o); if (pin) { rigid(o, grade(pin.x, pin.z) + (pin.extraY ?? 0)); return; }
   if (o.isInstancedMesh && o.count) {
    inverse.copy(o.matrixWorld).invert(); for (let i = 0; i < o.count; i++) {
+    if((i&255)===0)yield;
     o.getMatrixAt(i, step), origin.setFromMatrixPosition(step).applyMatrix4(o.matrixWorld); const fit = o.userData.instanceGradePads?.[i], y = fit ? grade(fit[0], fit[1]) : grade(origin.x, origin.z);
     Math.abs(y) < tiny || (origin.y += y, origin.applyMatrix4(inverse), step.setPosition(origin), o.setMatrixAt(i, step), stats.instances++);
    }
@@ -50,17 +55,17 @@ export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], 
     const revised = makeCampusGround(T, grade, { step: lite ? 5 : 3.5, material: o.material, preparedGround, cutRects, refineRects, adaptiveGround, groundStats: stats.ground = {} }), parent = o.parent;
     parent.add(revised), parent.remove(o), stats.groundMeshes++; return;
    }
-   if (pathMesh(o) || flatRoad(o.material)) { bend(o, refined.get(o) ?? planeCopy(o)); return; }
+   if (pathMesh(o) || flatRoad(o.material)) { yield* bend(o, refined.get(o) ?? planeCopy(o)); return; }
    o.geometry.boundingBox || o.geometry.computeBoundingBox(), bbox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).getCenter(center); const y = grade(center.x, center.z);
    Number.isFinite(y) && rigid(o, y);
-  } else for (const child of o.children.slice()) visit(child);
+  } else for (const child of o.children.slice()) yield* visit(child);
  }
+ let processed=0;
  for(const root of roots){
-  root.updateWorldMatrix(true,true);
-  let processed=0;
+  root.updateWorldMatrix(true,false);
   for(const child of root.children.slice()){
-   visit(child);
-   if(++processed%128===0 || child.isGroup || child.isInstancedMesh)yield;
+   child.updateWorldMatrix(false,true);
+   yield* visit(child);
   }
  }
  return stats;

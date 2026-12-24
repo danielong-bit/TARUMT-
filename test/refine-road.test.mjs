@@ -63,3 +63,27 @@ test("adaptive road split matches a shared edge even when only one adjacent face
   const details = { lite, drawables: all.length, faces, bytes, extraBytes: roads.extraBytes, rounds: roads.rounds, samples, peak, worst, otherSamples, otherPeak, otherWorst, collapsed, inverted, invalid };
   t.diagnostic(JSON.stringify(details)), assert.equal(bytes - base.bytes, roads.extraBytes), assert.equal(faces - base.triangles, roads.addedFaces), assert.ok(bytes < 8e6 && faces < (lite ? 1e5 : 115e3)), assert.equal(invalid + inverted + collapsed, 0), assert.ok(samples > 5e4 && otherSamples > 5e4), assert.ok(peak < 0.05 && otherPeak < 0.05);
  });
+
+test("loading yields mid-refinement and reuses exact road heights",async()=>{
+ const {gradeStages}=await import("../src/grade-scene.mjs");
+ const {root,a,b,post}=cells(64);
+ root.remove(post);
+ root.position.set(3,0,-2);
+ let calls=0,pauses=0,previous=0;
+ const grade=(x,z)=>{calls++;return .125*x-.25*z;};
+ const stages=gradeStages(T,{roots:[root],grade,makeGround:false});
+ let step;
+ while(!(step=stages.next()).done){
+  if(calls>previous)pauses++;
+  previous=calls;
+ }
+ assert(pauses>2);
+ assert.equal(calls,step.value.roads.samples);
+ for(const mesh of [a,b]){
+  const p=mesh.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const y=(mesh===a?.125:0)+grade(p.getX(i)+3,p.getZ(i)-2);
+   assert.equal(p.getY(i),Math.fround(y));
+  }
+ }
+});

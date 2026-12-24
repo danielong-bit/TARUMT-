@@ -22,7 +22,9 @@ export function startGround(lite){
   if(actual.length!==cutRects.length || !cutRects.every(a=>actual.some(b=>a.x===b.x&&a.z===b.z&&a.w===b.w&&a.d===b.d))){
    stop(null);return null;
   }
-  const timer=setTimeout(()=>stop(null),2000);
+  // Slow devices may still be computing. Avoid cancelling a healthy
+  // worker and repeating the entire job on the UI thread after two seconds.
+  const timer=setTimeout(()=>stop(null),15000);
   try{return await ready;}finally{clearTimeout(timer);}
  };
 }

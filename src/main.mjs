@@ -211,7 +211,16 @@ function student(schedule){
  return studentReady;
 }
 const portal=portalUI({T,renderer,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
+// Warm only the terrain worker while the visitor is browsing. Defer
+// textures and walking objects until an actual entry request.
+let takeGround;
+function warmGround(){
+ if(terrainAvailable)takeGround??=startGround(lite);
+}
+const warmup=initialOverview&&!lite?globalThis.requestIdleCallback?.(warmGround):undefined;
 await portal.boot;
+if(warmup!==undefined)globalThis.cancelIdleCallback?.(warmup);
+warmGround();
 const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(lens(),innerWidth/innerHeight,.065,1250);
 camera.rotation.order='YXZ';
@@ -363,7 +372,7 @@ const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign
  if(name==='brick'||name==='walk tile')rasterFill(m,name==='brick'?'brick':'tile',name==='brick'?[2,1]:[3,4]);
  return m;
 },rng};
-const takeGround=terrainAvailable?startGround(lite):null;
+
 const assetsReady=Promise.all([
  campusSwatches(),loadGateMark(),loadCampusGate(gateGLB),
  decodeImage(treeAtlas),decodeImage(branchAtlas),
@@ -391,12 +400,13 @@ const nature=buildEcology(T,{...api,ecology:{shadows:!lite,sprays:true,palms:geo
  vines:geo([[648,790,6.25,2.7,2.95,0],[691,790,6.25,2.7,3.4,0],[667,787,5.91,2.65,2.7,0],[673,789,6.23,3.3,2.35,0],[844,591,9.36,6,7,0],[396,697,7.36,7,4.9,Math.PI],[579,682.5,3.78,3.3,2.2,0],[375,635,3.1,3,1.6,Math.PI/2]]),
  debris:geo([[682,807,2.8],[765,790,2.8],[547,748,2],[528,629,2.2],[876,718,2.1]]),
  groves:geo([[1131,523,81,115,84],[1225,331,53,64,47],[1419,715,67,42,38],[284,918,66,38,45],[310,261,55,52,36],[1690,282,100,40,43]])}});
-function batchStaticMeshes(group){
+function* batchStaticMeshes(group){
  if(!group||group.isLOD||!group.children?.length)return;
  const by=new Map(),kids=group.children.slice();
  for(let i=0;i<kids.length;i++){
   const o=kids[i];
-  if(o.children.length&&!o.isLOD)batchStaticMeshes(o);
+  if((i&511)===0)yield;
+  if(o.children.length&&!o.isLOD)yield* batchStaticMeshes(o);
   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible||o.name)continue;
   if(!o.geometry||!o.material||Array.isArray(o.material)||o.morphTargetInfluences||o.onBeforeRender!==T.Mesh.prototype.onBeforeRender)continue;
   if(o.userData?.dynamic||o.userData?.leaveUnchanged||o.userData?.gradeSurface)continue;
@@ -408,7 +418,7 @@ function batchStaticMeshes(group){
   const first=a[0],m=new T.InstancedMesh(first.geometry,first.material,a.length);
   m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.renderOrder=first.renderOrder;
   m.layers.mask=first.layers.mask;m.frustumCulled=first.frustumCulled;
-  for(let i=0;i<a.length;i++){a[i].updateMatrix();m.setMatrixAt(i,a[i].matrix);group.remove(a[i]);}
+  for(let i=0;i<a.length;i++){if((i&127)===0)yield;a[i].updateMatrix();m.setMatrixAt(i,a[i].matrix);group.remove(a[i]);}
   m.computeBoundingSphere();group.add(m);
  }
 }
@@ -416,6 +426,7 @@ for(const {x,z,r} of (nature.trunks??[]))if(r>.13)block(x,z,r*1.15,r*1.15);
 if(terrainCuts.length)configureCampusCuts(terrainCuts);
 await yieldStartup('Preparing terrain…');
 const preparedGround=await takeGround?.(terrainCuts);
+takeGround=null;
 const pavement=terrainAvailable?roadPlayerBed({kerbBase:gateKerbBase(campusProfile)}):null;
 const gradeStats=(terrainAvailable||terrainCuts.length)?await buildInFrames(gradeStages(T,{preparedGround,roadPlayerBed:pavement,roots:[common,present,after],grade:campusProfile,lite,cutRects:terrainCuts,refineRects:groundGradeRefinements,pads:[
  {x:0,z:0,names:['Arena · colonnade','Arena · monsoon']},
@@ -436,6 +447,7 @@ if(terrainAvailable){
   }
  }
 }
+await yieldStartup();
 if(terrainAvailable)campusZones.push(...installMalinja(T,api,{baseY:malinjaBase,grade:campusProfile}).zones);
 if(terrainAvailable){const vergeTexture=decodedTree?texFrom(decodedTree):new T.TextureLoader().load(treeAtlas);campusZones.unshift(installMalinjaStart(T,{...api,vergeTexture},campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,vergeTexture,pavement,streetObstacles:colliders},campusProfile);}
 await yieldStartup();
@@ -443,7 +455,7 @@ if(terrainAvailable){installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,a
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
 if(terrainAvailable)installOfficialParkingKit(T,{...api,parkingObstacles:colliders},campusProfile);
 await yieldStartup('Preparing campus views…');
-batchStaticMeshes(common);batchStaticMeshes(after);batchStaticMeshes(present);
+for(const root of [common,after,present])await buildInFrames(batchStaticMeshes(root),yieldStartup);
 const treeAnchors=rainwood(T,common,after,campusProfile);
 const renderCells=splitRenderCells(T,scene);
 renderCells.terrain=tileTerrain(T,scene);

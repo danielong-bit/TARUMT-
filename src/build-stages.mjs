@@ -11,7 +11,7 @@ export async function buildInFrames(stages,pause){
  for(;;){
   const step=stages.next();
   if(step.done)return step.value;
-  if(performance.now()-start>=12){
+  if(performance.now()-start>=6){
    await pause();
    start=performance.now();
   }
