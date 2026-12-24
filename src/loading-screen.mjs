@@ -18,13 +18,11 @@ const pad=n=>String(n).padStart(2,'0');
 export function loadingMarkup(logo,{lang='en'}={}){
  const zh=lang==='zh';
  return `<div class="campus-loading-panel">
-  <span class="campus-loading-kicker">KUALA LUMPUR · SETAPAK</span>
-  <div class="campus-loading-logo"><img src="${logo}" alt="TAR UMT"></div>
-  <strong class="campus-loading-title">THE LIVING CAMPUS</strong>
-  <div class="campus-loading-rule" aria-hidden="true"></div>
+    <div class="campus-loading-logo"><img src="${logo}" alt="TAR UMT"></div>
+  <strong class="campus-loading-title">The Living Campus</strong>
+  <span class="campus-loading-kicker">KUALA LUMPUR MAIN CAMPUS</span>
   <div class="campus-loading-row"><span class="campus-loading-status" role="status">${zh?'正在进入校园…':'Opening campus…'}</span><span class="campus-loading-step" aria-hidden="true">00 / 07</span></div>
   <progress max="7" value="0" aria-label="${zh?'校园加载阶段':'Campus loading stages'}"></progress>
-  <span class="campus-loading-note">${zh?'正在准备虚拟校园 · 请稍候':'Preparing your virtual campus · Please wait'}</span>
  </div>`;
 }
 export function updateLoading(box,message,{lang='en',reset=false}={}){
