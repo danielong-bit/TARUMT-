@@ -8,20 +8,31 @@ import {phaseChangesTransparency,setEraTransparent,eraFeatureVersion} from './er
 // compiler is still running. Never block the UI thread waiting on a fence.
 export async function drainGpu(gl,{stopped=()=>false,timeoutMs=10000}={}){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync||!gl.flush||gl.isContextLost()||stopped())return false;
- let fence;
- try{fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);}catch{return false;}
- if(!fence)return false;
- let status;
+ // The same JS WebGL context object survives restoration, but its old
+ // sync handles do not. A cancellation alone still permits normal deletion.
+ let invalidated=false,fence,status;
+ const lost=()=>{invalidated=true;};
+ const canvas=gl.canvas;
+ canvas?.addEventListener?.('webglcontextlost',lost,{once:true});
+ const valid=()=>!invalidated&&!gl.isContextLost();
  try{
+  if(!valid()||stopped())return false;
+  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!fence||!valid())return false;
   gl.flush();
   const start=performance.now();
-  while(!gl.isContextLost()&&!stopped()){
+  while(valid()&&!stopped()){
    status=gl.clientWaitSync(fence,0,0);
    if(status!==gl.TIMEOUT_EXPIRED||performance.now()-start>timeoutMs)break;
    await afterPaint();
   }
- }catch{return false;}finally{try{gl.deleteSync(fence);}catch{}}
- return !gl.isContextLost()&&!stopped()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
+  return valid()&&!stopped()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
+ }catch{return false;}
+ finally{
+  // Never ask a restored/lost context to delete a handle from its old epoch.
+  if(fence&&valid())try{gl.deleteSync(fence);}catch{}
+  canvas?.removeEventListener?.('webglcontextlost',lost);
+ }
 }
 
 // State belongs to a renderer/context, not the JS texture object: a context

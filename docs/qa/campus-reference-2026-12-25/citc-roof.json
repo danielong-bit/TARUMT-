@@ -1,0 +1,419 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "query": "?qa=1&stills=1&autostart=1",
+  "lite": false,
+  "fast": false,
+  "softwareRequested": true,
+  "expectedBaselineSHA256": "b47cba936c0f9e1b4ebaabe0c8aa538e614a9e058a8877b8e20bb9b3913f8a95",
+  "wing": {
+    "x": -130.1,
+    "z": 116.4,
+    "w": 40.6,
+    "d": 21.1,
+    "h": 11
+  },
+  "glass": {
+    "left": -145.84,
+    "right": -113.52,
+    "top": 113.346,
+    "bottom": 124.554
+  },
+  "method": "Actual compiled overview geometry observed via existing QA renderer.render; original local report JPEGs and exact render camera matrices. No app modifications or remote submission.",
+  "comparisons": [
+    {
+      "label": "citc-gate2-oblique",
+      "poseIdentical": true,
+      "renderCameraIdentical": true,
+      "pixelsIdentical": false
+    },
+    {
+      "label": "citc-roof-steeper",
+      "poseIdentical": true,
+      "renderCameraIdentical": true,
+      "pixelsIdentical": false
+    }
+  ],
+  "pass": true,
+  "runs": [
+    {
+      "id": "before",
+      "sha256": "b47cba936c0f9e1b4ebaabe0c8aa538e614a9e058a8877b8e20bb9b3913f8a95",
+      "errors": [],
+      "geometry": {
+        "pvCount": 120,
+        "roofTriangleCount": 0,
+        "paneTriangleCount": 0,
+        "glassBounds": null,
+        "staticBoxMeshes": 157,
+        "otherBoxCount": 10125,
+        "otherBoxSHA256": "0a8659011ba7fc269ca25bc99f32a45ec9a3c71b0f890faf18d3db36521cc763",
+        "localBoxCount": 508,
+        "localBoxSHA256": "3ab6fd42d91cb4a37cf8379e8ca3d3bccb9044afb6628186ba3f247ea57c7dcb",
+        "nonRoofFacetCount": 44330,
+        "nonRoofPositionSHA256": "0cb7c0395ff0f4a6291e591fe00c9b7bf0a08b4f94311accd338d51300f44ff3",
+        "nonRoofColorSHA256": "d264d0b4e3034e5666b0c53cb3c1f9de0a556d7afc99e88658be775332c603ed",
+        "terrain": {
+          "parameters": {
+            "width": 1060,
+            "height": 704,
+            "widthSegments": 368,
+            "heightSegments": 244
+          },
+          "positionSHA256": "466fd0dae5c3d46deef95905e6ff74e66857e5b24c846bd37e8af2acfa611e21",
+          "indexSHA256": "13a4e8e9ebff69c41fb0648d4aee16e99057a1c28b1e7d9f8ab5a36631af0513",
+          "uvSHA256": "61eb4ab669e3eed297f9fcb95e2fde1ef61f0ce4c1fc7d283d24e005435022fc",
+          "textureSHA256": "6c776b911f16d35d39b446f6c5573f9ceccc82e39b137825b973cb87fa293b24",
+          "textureType": 1009,
+          "flipY": false,
+          "width": 3975,
+          "height": 2640
+        },
+        "classification": "Actual static box dimensions/instance RGB plus actual merged-facet unique RGB and world bounds; roof pieces are batched, not individually named."
+      },
+      "teleports": [
+        {
+          "key": "gate-2",
+          "x": -92.6,
+          "y": -4.097237192394994,
+          "z": 129.44,
+          "supportId": "ground"
+        },
+        {
+          "key": "citc",
+          "x": -105.39999999999999,
+          "y": -4.425918775136127,
+          "z": 117.6,
+          "supportId": "citc-exterior"
+        }
+      ],
+      "captures": [
+        {
+          "label": "citc-gate2-oblique",
+          "view": {
+            "mode": "3D",
+            "x": -121.16850665657122,
+            "z": 116.46718699414126,
+            "a": 0.14,
+            "t": 0.595235294117647,
+            "d": 87.318,
+            "height": 3.551470588235294
+          },
+          "rendered": {
+            "position": [
+              -111.07943442854155,
+              47.98506853536472,
+              188.0605488924332
+            ],
+            "quaternion": [
+              -0.2925252684269303,
+              0.06686800665234441,
+              0.020510279862143124,
+              0.9536964744813055
+            ],
+            "projection": [
+              2.0442828865525877,
+              0,
+              0,
+              0,
+              0,
+              3.2708526184841404,
+              0,
+              0,
+              0,
+              0,
+              -1.0002667022269636,
+              -1,
+              0,
+              0,
+              -0.8001066808907855,
+              0
+            ],
+            "world": [
+              0.9902159962126372,
+              6.938893903907228e-18,
+              -0.13954311464423647,
+              0,
+              -0.07824232638060324,
+              0.8280165915034579,
+              -0.5552176713303955,
+              0,
+              0.11554401415549694,
+              0.5607035974514484,
+              0.8199152740361888,
+              0,
+              -111.07943442854155,
+              47.98506853536472,
+              188.0605488924332,
+              1
+            ],
+            "fov": 34,
+            "aspect": 1.6
+          },
+          "sha256": "e00e4cfe211c2579e4d3683d4130314b3d9c6a35c7797f05d74aec9d78411bea",
+          "bytes": 154179
+        },
+        {
+          "label": "citc-roof-steeper",
+          "view": {
+            "mode": "3D",
+            "x": -121.16850665657122,
+            "z": 116.46718699414126,
+            "a": 0.14,
+            "t": 0.945235294117647,
+            "d": 87.318,
+            "height": 3.551470588235294
+          },
+          "rendered": {
+            "position": [
+              -114.03377279691533,
+              69.80855544705175,
+              167.09618158526203
+            ],
+            "quaternion": [
+              -0.45410371212180606,
+              0.06227569412591404,
+              0.031839281003455636,
+              0.8881991987969334
+            ],
+            "projection": [
+              2.0442828865525877,
+              0,
+              0,
+              0,
+              0,
+              3.2708526184841404,
+              0,
+              0,
+              0,
+              0,
+              -1.0002667022269636,
+              -1,
+              0,
+              0,
+              -0.8001066808907855,
+              0
+            ],
+            "world": [
+              0.9902159962126371,
+              0,
+              -0.1395431146442365,
+              0,
+              -0.11311849551015887,
+              0.5855521576447578,
+              -0.8027034799046824,
+              0,
+              0.08170977186440248,
+              0.8106347332045234,
+              0.5798231131166629,
+              0,
+              -114.03377279691533,
+              69.80855544705175,
+              167.09618158526203,
+              1
+            ],
+            "fov": 34,
+            "aspect": 1.6
+          },
+          "sha256": "5a4e184f10f740738399c460800c54a5ec16ae40e2a8a03f8a01a49738044366",
+          "bytes": 162690
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "after",
+      "sha256": "26ea5d7e2ca77ec115bfa8735985023bc6a4c239f8951069cf050346eaaac8c5",
+      "errors": [],
+      "geometry": {
+        "pvCount": 58,
+        "roofTriangleCount": 614,
+        "paneTriangleCount": 264,
+        "glassBounds": {
+          "xMin": -145.83999633789062,
+          "xMax": -113.5199966430664,
+          "yMin": 6.66408109664917,
+          "yMax": 7.541081428527832,
+          "zMin": 113.34600067138672,
+          "zMax": 124.55400085449219
+        },
+        "staticBoxMeshes": 157,
+        "otherBoxCount": 10125,
+        "otherBoxSHA256": "0a8659011ba7fc269ca25bc99f32a45ec9a3c71b0f890faf18d3db36521cc763",
+        "localBoxCount": 508,
+        "localBoxSHA256": "3ab6fd42d91cb4a37cf8379e8ca3d3bccb9044afb6628186ba3f247ea57c7dcb",
+        "nonRoofFacetCount": 44330,
+        "nonRoofPositionSHA256": "0cb7c0395ff0f4a6291e591fe00c9b7bf0a08b4f94311accd338d51300f44ff3",
+        "nonRoofColorSHA256": "d264d0b4e3034e5666b0c53cb3c1f9de0a556d7afc99e88658be775332c603ed",
+        "terrain": {
+          "parameters": {
+            "width": 1060,
+            "height": 704,
+            "widthSegments": 368,
+            "heightSegments": 244
+          },
+          "positionSHA256": "466fd0dae5c3d46deef95905e6ff74e66857e5b24c846bd37e8af2acfa611e21",
+          "indexSHA256": "13a4e8e9ebff69c41fb0648d4aee16e99057a1c28b1e7d9f8ab5a36631af0513",
+          "uvSHA256": "61eb4ab669e3eed297f9fcb95e2fde1ef61f0ce4c1fc7d283d24e005435022fc",
+          "textureSHA256": "6c776b911f16d35d39b446f6c5573f9ceccc82e39b137825b973cb87fa293b24",
+          "textureType": 1009,
+          "flipY": false,
+          "width": 3975,
+          "height": 2640
+        },
+        "classification": "Actual static box dimensions/instance RGB plus actual merged-facet unique RGB and world bounds; roof pieces are batched, not individually named."
+      },
+      "teleports": [
+        {
+          "key": "gate-2",
+          "x": -92.6,
+          "y": -4.097237192394994,
+          "z": 129.44,
+          "supportId": "ground"
+        },
+        {
+          "key": "citc",
+          "x": -105.39999999999999,
+          "y": -4.425918775136127,
+          "z": 117.6,
+          "supportId": "citc-exterior"
+        }
+      ],
+      "captures": [
+        {
+          "label": "citc-gate2-oblique",
+          "view": {
+            "mode": "3D",
+            "x": -121.16850665657122,
+            "z": 116.46718699414126,
+            "a": 0.14,
+            "t": 0.595235294117647,
+            "d": 87.318,
+            "height": 3.551470588235294
+          },
+          "rendered": {
+            "position": [
+              -111.07943442854155,
+              47.98506853536472,
+              188.0605488924332
+            ],
+            "quaternion": [
+              -0.2925252684269303,
+              0.06686800665234441,
+              0.020510279862143124,
+              0.9536964744813055
+            ],
+            "projection": [
+              2.0442828865525877,
+              0,
+              0,
+              0,
+              0,
+              3.2708526184841404,
+              0,
+              0,
+              0,
+              0,
+              -1.0002667022269636,
+              -1,
+              0,
+              0,
+              -0.8001066808907855,
+              0
+            ],
+            "world": [
+              0.9902159962126372,
+              6.938893903907228e-18,
+              -0.13954311464423647,
+              0,
+              -0.07824232638060324,
+              0.8280165915034579,
+              -0.5552176713303955,
+              0,
+              0.11554401415549694,
+              0.5607035974514484,
+              0.8199152740361888,
+              0,
+              -111.07943442854155,
+              47.98506853536472,
+              188.0605488924332,
+              1
+            ],
+            "fov": 34,
+            "aspect": 1.6
+          },
+          "sha256": "d76a85fcc33c31431ff21a443a9bc460602db8f13cca2e38b65dbb2e10f7bcbc",
+          "bytes": 158866
+        },
+        {
+          "label": "citc-roof-steeper",
+          "view": {
+            "mode": "3D",
+            "x": -121.16850665657122,
+            "z": 116.46718699414126,
+            "a": 0.14,
+            "t": 0.945235294117647,
+            "d": 87.318,
+            "height": 3.551470588235294
+          },
+          "rendered": {
+            "position": [
+              -114.03377279691533,
+              69.80855544705175,
+              167.09618158526203
+            ],
+            "quaternion": [
+              -0.45410371212180606,
+              0.06227569412591404,
+              0.031839281003455636,
+              0.8881991987969334
+            ],
+            "projection": [
+              2.0442828865525877,
+              0,
+              0,
+              0,
+              0,
+              3.2708526184841404,
+              0,
+              0,
+              0,
+              0,
+              -1.0002667022269636,
+              -1,
+              0,
+              0,
+              -0.8001066808907855,
+              0
+            ],
+            "world": [
+              0.9902159962126371,
+              0,
+              -0.1395431146442365,
+              0,
+              -0.11311849551015887,
+              0.5855521576447578,
+              -0.8027034799046824,
+              0,
+              0.08170977186440248,
+              0.8106347332045234,
+              0.5798231131166629,
+              0,
+              -114.03377279691533,
+              69.80855544705175,
+              167.09618158526203,
+              1
+            ],
+            "fov": 34,
+            "aspect": 1.6
+          },
+          "sha256": "bba0ad597d50a71f5acbfeaa380358d4e0d2c1b4bde888d01305f23eb8e44a69",
+          "bytes": 168126
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

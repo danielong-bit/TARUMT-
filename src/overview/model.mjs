@@ -9,6 +9,7 @@ import {junctionSignals} from './junction.mjs';
 import {gateStreet,apron} from './frontage.mjs';
 import {crownGeometry,foliageDetail} from './grove.mjs';
 import {ttssFacade,libraryEntrance} from './landmarks.mjs';
+import {citcOverviewRoof} from './citc-roof.mjs';
 import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {SKY,skyPath} from '../sports-plan.mjs';
@@ -18,6 +19,7 @@ import {districtRoads} from './district.mjs';
 import {campusLightWeight} from './night-reach.mjs';
 import {landscapeStages} from './landscape.mjs';
 import {arenaRoofDetails,sportsOverviewDetails} from './sports-detail.mjs';
+import {arenaCurtains} from './arena-curtains.mjs';
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
 function* buildArena(T,scene,box,face){
@@ -29,7 +31,7 @@ function* buildArena(T,scene,box,face){
   band(25,y-1,25,H,'#344e56');
   for(const base of SKY.heights.slice(1,-1)){
    const h=base+y;
-   band(25,h,27.1,h,trim);band(27.1,h,27.1,h+.74,cream);band(26.7,h+.74,26.7,h+1.1,'#689050');
+   band(25,h,27.1,h,trim);band(27.1,h,27.1,h+.74,cream);
   }
   band(26.3,H-.86,30.6,H-.86,stone);band(30.6,H-.86,30.6,H,white);
   const [x,z]=skyPath(i,27.6);
@@ -72,6 +74,8 @@ function* buildArena(T,scene,box,face){
  // The rooftop structure uses the same crown, seating, solar banks and
  // facade details as the walking model, batched for distant viewing.
  yield* arenaRoofDetails(box,face,H);
+ // Maintained vine curtains use the same bay mask and coordinates as walking.
+ yield* arenaCurtains(face,y);
 }
 
 function* buildings(plan,box,face,rng){
@@ -129,7 +133,8 @@ function* buildings(plan,box,face,rng){
     part(0,h+.28,sign*b,w+.8,.42,.24,white);
     part(sign*a,h+.28,0,.24,.42,d+.8,white);
    }
-   if(roof==='solar'||roof==='skylight'){
+   if(name==='CITC'&&roof==='solar')citcOverviewRoof(w,d,h,part,pos,face);
+   else if(roof==='solar'||roof==='skylight'){
     const cols=Math.max(1,Math.floor(w/3.2)),rows=Math.max(1,Math.floor(d/2));
     for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
      part((j-(cols-1)/2)*(w-.8)/cols,h+.43,(i-(rows-1)/2)*(d-1)/rows,

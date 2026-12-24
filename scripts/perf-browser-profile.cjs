@@ -265,6 +265,20 @@ function init(){
    if(remaining()>seconds*2+6000){await step('returnToOverview',()=>key('b'),mapReady);await overviewMotion();await additionalSmoke();}
    return;
   }
+  if(process.env.PROFILE_HELD_TURN_REVIEW==='1'){
+   // Normal production UI smoke, no internal camera test hooks.
+   // The exact ground-angle/fence A/B is the separate held-turn proof.
+   const startX=width*.5,startY=height*.57,dx=Math.round(.5243/.0031);
+   const turn=async direction=>{
+    await page.mouse.move(startX,startY);await pause(400);
+    await page.mouse.down({button:'left'});
+    try{for(let i=1;i<=3;i++){await page.mouse.move(startX+direction*Math.round(dx*i/3),startY);await pause(60);}}
+    finally{await page.mouse.up({button:'left'});}
+    await pause(12000);
+   };
+   await step('heldTurnRight',()=>turn(1),walkReady);await snap('manual-held-right');
+   await step('heldTurnReverse',()=>turn(-1),walkReady);await snap('manual-held-reverse');
+  }
   if(process.env.PROFILE_GUIDE_REVIEW==='1'){
    await step('openGuideRelief',()=>key('g'),()=>window.__perfProbe.getState().guide);
    await page.waitForFunction(()=>document.querySelector('#guide-svg .guide-relief-shade')?.getAttribute('href')?.startsWith('data:image/png'),null,{timeout:remaining()});

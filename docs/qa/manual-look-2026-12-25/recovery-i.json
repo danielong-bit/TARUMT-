@@ -1,0 +1,115 @@
+{
+  "sha256": "724ec571f3b4c398df32bcde021097bb0b818bea1c1cc17f39ca3763f3b41375",
+  "mode": "startup",
+  "delay": 1000,
+  "errors": [],
+  "steps": [
+    "actual-loss-and-restore-events-confirmed",
+    "post-restore-actual-render-and-no-premature-reveal",
+    "first-person-entry-after-restoration",
+    "map-return",
+    "resume-walking"
+  ],
+  "confirmed": {
+    "walk": {
+      "t": 234394.30000001192,
+      "epoch": 1,
+      "drawSerial": 2816,
+      "lastDrawAt": 234394.10000000894,
+      "complete": 250947.80000001192,
+      "deleted": 250947.80000001192,
+      "overview": true,
+      "status": 37148
+    },
+    "map": {
+      "t": 256170.40000000596,
+      "epoch": 1,
+      "drawSerial": 2979,
+      "lastDrawAt": 256156,
+      "complete": 260674,
+      "deleted": 260674,
+      "overview": true,
+      "status": 37148
+    },
+    "drained": 250947.90000000596
+  },
+  "status": "PASS",
+  "requestedSoftware": true,
+  "console": [],
+  "driverDeleteLogs": [],
+  "events": [
+    {
+      "name": "renderer",
+      "t": 43897.80000001192,
+      "epoch": 0,
+      "drawSerial": 0,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "name": "inject",
+      "t": 157665.20000000298,
+      "epoch": 0,
+      "drawSerial": 1691,
+      "mode": "startup",
+      "lastDrawAt": 157662.30000001192,
+      "eraMark": 155406.90000000596,
+      "open": true,
+      "error": false,
+      "retryVisible": false,
+      "label": "Completing scene rendering\u2026",
+      "overview": true,
+      "walk": false,
+      "worldReady": true,
+      "curtain": false
+    },
+    {
+      "name": "lost",
+      "t": 182480.80000001192,
+      "epoch": 0,
+      "drawSerial": 1691,
+      "afterListeners": {
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Still preparing campus graphics. Retrying\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "curtain": false
+      }
+    },
+    {
+      "name": "restore-request",
+      "t": 183481.10000000894,
+      "epoch": 1,
+      "drawSerial": 1691
+    },
+    {
+      "name": "restored",
+      "t": 183528.70000000298,
+      "epoch": 1,
+      "drawSerial": 1691,
+      "afterListeners": {
+        "open": true,
+        "error": false,
+        "retryVisible": true,
+        "label": "Waiting for graphics to recover\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "curtain": false
+      }
+    }
+  ],
+  "deleteCandidates": [],
+  "state": {
+    "open": false,
+    "error": false,
+    "retryVisible": false,
+    "label": "Preparing graphics\u2026",
+    "overview": false,
+    "walk": true,
+    "worldReady": true,
+    "curtain": false
+  }
+}

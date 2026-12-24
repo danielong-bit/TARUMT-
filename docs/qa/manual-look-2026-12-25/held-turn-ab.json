@@ -1,0 +1,691 @@
+{
+  "sha256": "30b5c7751aa5aee004445fca7995f5d64e795cffeeb5e8209c4d366b5aaf5ca8",
+  "software": true,
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "turnPx": 214,
+  "requestedDegrees": 30.04017719870906,
+  "targetToleranceRadians": 0.015,
+  "errors": [],
+  "notes": [
+    "Actual completed software app fences (SIGNALED), not display FPS or fresh screenshots.",
+    "Warm naturally to same adaptive software floor, no resolution override.",
+    "Input held at one 30\u00b0 target until actual completed draw within 0.015 rad, then reverse. No sweep alias."
+  ],
+  "runs": [
+    {
+      "on": 0,
+      "errors": [],
+      "turns": [
+        {
+          "name": "held-turn",
+          "planned": -0.04529999999999995,
+          "actual": -0.04529999999999995,
+          "firstInput": 313368.39999999106,
+          "lastInput": 313537.299999997,
+          "completedFrame": 13,
+          "completedAt": 337371.299999997,
+          "latencyLastInputMs": 23834,
+          "headErrorRad": 0.009994790823091987,
+          "worldDt": 0.055,
+          "lookDt": 0.055,
+          "elapsedUsed": false,
+          "buffer": [
+            531,
+            299
+          ],
+          "frameDelta": 5,
+          "before": {
+            "enabled": false,
+            "software": true,
+            "latest": {
+              "frame": 8,
+              "at": 308107.299999997,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47900000000000004,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 8,
+              "at": 308107.299999997,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47900000000000004,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 308107.700000003,
+              "completedAt": 312354.09999999404
+            },
+            "currentTargetYaw": 0.47900000000000004,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.8245937593001414,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          },
+          "after": {
+            "enabled": false,
+            "software": true,
+            "latest": {
+              "frame": 14,
+              "at": 337442.200000003,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.04158616869849792,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1270,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 13,
+              "at": 332664.89999999106,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.035305209176907965,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1271,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 332665,
+              "completedAt": 337371.299999997
+            },
+            "currentTargetYaw": -0.04529999999999995,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.7803316100016139,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          }
+        },
+        {
+          "name": "held-reverse",
+          "planned": 0.47900000000000004,
+          "actual": 0.47900000000000004,
+          "firstInput": 338716.799999997,
+          "lastInput": 338933.200000003,
+          "completedFrame": 18,
+          "completedAt": 361907.5,
+          "latencyLastInputMs": 22974.29999999702,
+          "headErrorRad": 0.009923993632531714,
+          "worldDt": 0.055,
+          "lookDt": 0.055,
+          "elapsedUsed": false,
+          "buffer": [
+            531,
+            299
+          ],
+          "frameDelta": 5,
+          "before": {
+            "enabled": false,
+            "software": true,
+            "latest": {
+              "frame": 14,
+              "at": 337442.200000003,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.04158616869849792,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1270,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 13,
+              "at": 332664.89999999106,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.035305209176907965,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1271,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 332665,
+              "completedAt": 337371.299999997
+            },
+            "currentTargetYaw": -0.04529999999999995,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.7803316100016139,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          },
+          "after": {
+            "enabled": false,
+            "software": true,
+            "latest": {
+              "frame": 19,
+              "at": 361978.200000003,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47531247528430004,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1158,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 18,
+              "at": 358094.299999997,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.4690760063674683,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 358094.39999999106,
+              "completedAt": 361907.5
+            },
+            "currentTargetYaw": 0.47900000000000004,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.7425055833272516,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          }
+        }
+      ]
+    },
+    {
+      "on": 1,
+      "errors": [],
+      "turns": [
+        {
+          "name": "held-turn",
+          "planned": -0.04529999999999995,
+          "actual": -0.04529999999999995,
+          "firstInput": 252499.40000000596,
+          "lastInput": 252678.79999999702,
+          "completedFrame": 10,
+          "completedAt": 262148.40000000596,
+          "latencyLastInputMs": 9469.60000000894,
+          "headErrorRad": 6.470376028266944e-05,
+          "worldDt": 0.055,
+          "lookDt": 0.5,
+          "elapsedUsed": true,
+          "buffer": [
+            531,
+            299
+          ],
+          "frameDelta": 2,
+          "before": {
+            "enabled": true,
+            "software": true,
+            "latest": {
+              "frame": 8,
+              "at": 247741.60000000894,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47900000000000004,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 8,
+              "at": 247741.60000000894,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47900000000000004,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.055,
+              "lookAlpha": 0.6284233089779543,
+              "elapsedUsed": false,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 247741.90000000596,
+              "completedAt": 251548.90000000596
+            },
+            "currentTargetYaw": 0.47900000000000004,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.8243427421152207,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          },
+          "after": {
+            "enabled": true,
+            "software": true,
+            "latest": {
+              "frame": 10,
+              "at": 256635.79999999702,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.04523529623971728,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.5,
+              "lookAlpha": 0.9998765901959134,
+              "elapsedUsed": true,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1267,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 10,
+              "at": 256635.79999999702,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.04523529623971728,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.5,
+              "lookAlpha": 0.9998765901959134,
+              "elapsedUsed": true,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1267,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 256635.90000000596,
+              "completedAt": 262148.40000000596
+            },
+            "currentTargetYaw": -0.04529999999999995,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.8097322605582391,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          }
+        },
+        {
+          "name": "held-reverse",
+          "planned": 0.47900000000000004,
+          "actual": 0.47900000000000004,
+          "firstInput": 263228.299999997,
+          "lastInput": 263499.10000000894,
+          "completedFrame": 12,
+          "completedAt": 271961.5,
+          "latencyLastInputMs": 8462.39999999106,
+          "headErrorRad": 4.3239273131268074e-05,
+          "worldDt": 0.055,
+          "lookDt": 0.5,
+          "elapsedUsed": true,
+          "buffer": [
+            531,
+            299
+          ],
+          "frameDelta": 2,
+          "before": {
+            "enabled": true,
+            "software": true,
+            "latest": {
+              "frame": 10,
+              "at": 256635.79999999702,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.04523529623971728,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.5,
+              "lookAlpha": 0.9998765901959134,
+              "elapsedUsed": true,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1267,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 10,
+              "at": 256635.79999999702,
+              "targetYaw": -0.04529999999999995,
+              "targetPitch": 0.058,
+              "renderYaw": -0.04523529623971728,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.5,
+              "lookAlpha": 0.9998765901959134,
+              "elapsedUsed": true,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1267,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 256635.90000000596,
+              "completedAt": 262148.40000000596
+            },
+            "currentTargetYaw": -0.04529999999999995,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.8097322605582391,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          },
+          "after": {
+            "enabled": true,
+            "software": true,
+            "latest": {
+              "frame": 12,
+              "at": 267575.60000000894,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47895676072686877,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.5,
+              "lookAlpha": 0.9998765901959134,
+              "elapsedUsed": true,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006
+            },
+            "completed": {
+              "frame": 12,
+              "at": 267575.60000000894,
+              "targetYaw": 0.47900000000000004,
+              "targetPitch": 0.058,
+              "renderYaw": 0.47895676072686877,
+              "renderPitch": 0.058,
+              "worldDt": 0.055,
+              "lookDt": 0.5,
+              "lookAlpha": 0.9998765901959134,
+              "elapsedUsed": true,
+              "x": -11.171889314375889,
+              "z": 76.55476287340969,
+              "buffer": [
+                531,
+                299
+              ],
+              "drawCalls": 1160,
+              "mirrorVisible": true,
+              "mirrorOpacity": 0.6006,
+              "submittedAt": 267575.60000000894,
+              "completedAt": 271961.5
+            },
+            "currentTargetYaw": 0.47900000000000004,
+            "currentTargetPitch": 0.058,
+            "glow": true,
+            "weather": {
+              "weather": "wet",
+              "period": "dusk",
+              "speed": 1
+            },
+            "glLost": false,
+            "lifeSummary": {
+              "socialTargetId": null,
+              "talkingId": null,
+              "reactionCount": 0,
+              "lastReaction": null,
+              "students": 62,
+              "visible": 4,
+              "birds": 72,
+              "crowd": 0.7949734657130783,
+              "peopleVisible": true,
+              "enabled": true,
+              "model": "ready",
+              "modelError": null,
+              "animatedSlots": 10
+            },
+            "visibleActors": []
+          }
+        }
+      ]
+    }
+  ]
+}

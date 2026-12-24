@@ -107,3 +107,25 @@ test('retry gives visible progress only on a bounded second attempt; normal comp
  assert.equal(result.ready,true);assert.deepEqual(calls,['final-fence']);
  await retryStartupPreparation(()=>({ready:true,reason:'ready'}),{onRetry:()=>assert.fail('unneeded retry')});
 });
+
+test('a drained fence from a lost then immediately restored context is never polled or deleted as current',async()=>{
+ const {gl}=fixture();let polls=0,deletes=0;
+ gl.clientWaitSync=()=>{polls++;return gl.TIMEOUT_EXPIRED;};
+ gl.deleteSync=()=>deletes++;
+ const pending=drainGpu(gl,{timeoutMs:1000});
+ assert.equal(polls,1);
+ // Real WebGL keeps the same JS context instance across restore.
+ gl.lost=true;gl.canvas.dispatchEvent(new Event('webglcontextlost'));
+ gl.lost=false;gl.canvas.dispatchEvent(new Event('webglcontextrestored'));
+ assert.equal(await pending,false);assert.equal(polls,1);assert.equal(deletes,0);
+ gl.clientWaitSync=()=>gl.ALREADY_SIGNALED;
+ assert.equal(await drainGpu(gl),true);assert.equal(deletes,1);
+});
+test('a live-context cancellation deletes its own sync; a loss before its event does not',async()=>{
+ const {gl}=fixture();let stopped=false,deletes=0;
+ gl.deleteSync=()=>deletes++;
+ gl.clientWaitSync=()=>{stopped=true;return gl.TIMEOUT_EXPIRED;};
+ assert.equal(await drainGpu(gl,{stopped:()=>stopped}),false);assert.equal(deletes,1);
+ gl.clientWaitSync=()=>{gl.lost=true;return gl.WAIT_FAILED;};
+ assert.equal(await drainGpu(gl),false);assert.equal(deletes,1);
+});

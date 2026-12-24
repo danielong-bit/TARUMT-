@@ -52,6 +52,7 @@ import {MALINJA_START,MALINJA_ROAD,TUMBUHAN_LINK,MALINJA_WALK,installMalinjaStar
 import {seStudioSound} from './campus-packs/se-studios.mjs';
 import {MALINJA_WALKS} from './campus-packs/malinja-profile.mjs';
 import {wantsFrame,viewMotionActive} from './frame-policy.mjs';
+import {createManualLookTime} from './manual-look-time.mjs';
 import {freezeContainerMatrices} from './static-world.mjs';
 import {clearStartupWarmup,prepareStartupView,prepareEraView,warmCampusIdle,drainGpu} from './startup-view.mjs';
 import {retryStartupPreparation,waitForStartupContext,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
@@ -106,7 +107,7 @@ import {campusGroundHeight,campusProfile,terrainAvailable,worldV7,configureCampu
 import {gradeStages} from './grade-scene.mjs';
 import {campusPositionSound} from './campus-listener.mjs';
 import {sportsAt} from './sports-state.mjs';
-import {bindGraphicsRecovery} from './graphics-recovery.mjs';
+import {bindGraphicsRecovery,discardLostShadowTargets} from './graphics-recovery.mjs';
 import {campusCameraFov} from './camera-view.mjs';
 import {moteMap} from './mote-mask.mjs';
 import {canInstallCumulus,hasCumulus,installCumulus,removeCumulus} from './v7-cumulus.mjs';
@@ -646,6 +647,8 @@ const entranceArms=[BOOM_PIVOT,LEFT_PIVOT].map((name,i)=>({
 })).filter(a=>a.hinge);
 const arenaEntranceArm=entranceArms.find(a=>a.side===1);
 let footShown=p.y;
+// Hardware, native capture and QA stills keep the exact original camera path.
+const manualLookTime=isSoftwareGl&&!native&&!qa?createManualLookTime():null;
 let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
 const story=makeCampusStory(),storyHud=$('campus-story-hud'),storySwitch=$('campus-story'),storyLang='en';
@@ -897,6 +900,7 @@ function tryCapturePointer(element,id){
  try{element?.setPointerCapture?.(id);return true;}catch{return false;}
 }
 function clearWalkInput(){
+ manualLookTime?.reset();
  stopFlightVelocity(flight);keys.clear();joystick.x=joystick.y=0;velX=velZ=0;
  for(const [element,id] of [[$('stick'),stickID],[renderer.domElement,drag?.id]]){
   try{if(id!=null && element.hasPointerCapture?.(id))element.releasePointerCapture(id);}catch{}
@@ -990,9 +994,9 @@ function showLookMode(locked){
 }
 showLookMode(false);syncSoundButton();
 document.addEventListener('pointerlockerror',()=>showLookMode(false));
-let hadLock=false,skipLockMove=false,lastLookInput=-Infinity;document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer.domElement){hadLock=true;skipLockMove=true;showLookMode(true);}else if(hadLock&&!paused&&!studentDialogue.isOpen()){if(eraController.pending){hadLock=false;showLookMode(false);}else setPause(true);}});
+let hadLock=false,skipLockMove=false,lastLookInput=-Infinity;document.addEventListener('pointerlockchange',()=>{manualLookTime?.reset();if(document.pointerLockElement===renderer.domElement){hadLock=true;skipLockMove=true;showLookMode(true);}else if(hadLock&&!paused&&!studentDialogue.isOpen()){if(eraController.pending){hadLock=false;showLookMode(false);}else setPause(true);}});
 function lookBusy(now=performance.now()){return viewMotionActive(now,lastLookInput,yaw,vyaw,pitch,vpitch);}
-function look(dx,dy){if(studentDialogue.isOpen()||!dx&&!dy)return;if(flight?.mode==='tour'&&flight.phase==='air')return;lastLookInput=performance.now();yaw-=dx*.00245;pitch=T.MathUtils.clamp(pitch-dy*.00235,-1.43,1.43);forceFrame=true;}
+function look(dx,dy){if(studentDialogue.isOpen()||!dx&&!dy)return;if(flight?.mode==='tour'&&flight.phase==='air')return;lastLookInput=performance.now();yaw-=dx*.00245;pitch=T.MathUtils.clamp(pitch-dy*.00235,-1.43,1.43);manualLookTime?.input(yaw,pitch);forceFrame=true;}
 document.addEventListener('mousemove',e=>{if(!paused&&!studentDialogue.isOpen()&&document.pointerLockElement===renderer.domElement){if(skipLockMove){skipLockMove=false;return;}if(Math.abs(e.movementX)>155||Math.abs(e.movementY)>155)return;look(e.movementX,e.movementY);}});
 renderer.domElement.addEventListener('pointerdown',e=>{if(paused||studentDialogue.isOpen()||document.pointerLockElement)return;tryCapturePointer(renderer.domElement,e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
 renderer.domElement.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){look(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;}});
@@ -1104,7 +1108,14 @@ function cycle(t,prepare=false,preloading=false){
  const running=!crouch&&walked>dt*3.8;
  const stride=crouch?.91:running?1.63:autoWalk?1.05:1.48;
  if(walked>.001&&distance>=stride){distance%=stride;const puddle=!sports?.above&&blend>.6&&wet.some(({x,z,w,d})=>Math.abs(x-p.x)<w*.5&&Math.abs(z-p.z)<d*.5);sound.step(puddle?'puddle':soundSpace?.surface??(p.z>45?'asphalt':'tile'),running,crouch);}
- const k=1-Math.exp(-dt*18);vyaw+=(yaw-vyaw)*k;vpitch+=(pitch-vpitch)*k;ey+=((crouch?1.12:eye)-ey)*k;
+ const k=1-Math.exp(-dt*18);
+ // GPU fences can delay the next visible software frame by seconds. Catch
+ // the already-requested manual heading up by actual elapsed draw time;
+ // simulation, movement, crouch, scripted camera and hardware retain k.
+ const lookK=manualLookTime?.sample({now:performance.now(),dt,
+  allowed:!prepare&&!preloading&&!paused&&!reel&&!trailer&&!airborne&&!autoWalk&&!studentDialogue.isOpen(),
+  yaw,pitch,viewYaw:vyaw,viewPitch:vpitch}).alpha??k;
+ vyaw+=(yaw-vyaw)*lookK;vpitch+=(pitch-vpitch)*lookK;ey+=((crouch?1.12:eye)-ey)*k;
  footShown=reduce||airborne?p.y:Math.max(p.y-.09,Math.min(p.y+.09,footShown+(p.y-footShown)*(1-Math.exp(-dt*19))));
  coverParallax=stepParallax(coverParallax,coverParallaxTarget,dt,paused&&!trailer&&!reduce);
  if(paused&&!trailer&&!reduce){const px=(coverParallax.yaw*150).toFixed(2)+'px',py=(-coverParallax.pitch*150).toFixed(2)+'px';if(px!==lastPx){entryEl.style.setProperty('--px',px);lastPx=px;}if(py!==lastPy){entryEl.style.setProperty('--py',py);lastPy=py;}}
@@ -1421,6 +1432,7 @@ const hasPool=campusZones.some(z=>z.id==='club-pool');
 const travel=createGuideTravel({mover,player:p,readView:()=>({yaw,pitch,crouched:crouch}),
  nodes:guideArrivals({v9:true,gateWayfinding:terrainAvailable,hostel:campusZones.some(z=>z.id==='student-hostel')?{id:'ground',x:246,z:-116.6,yaw:-.535,pitch:-.095}:null,pool:hasPool?{id:'ground',x:77.42,z:-81.77,yaw:.64,pitch:-.14}:null,poolParking:hasPool&&terrainAvailable?{id:'ground',x:46.8,z:-91,yaw:0,pitch:-.06}:null,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:roofStart,west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citcSetback:terrainAvailable,citcExterior:field.ids.includes('citc-exterior'),citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
 function onArrive(pose){
+ manualLookTime?.reset();
  autoWalk=null;route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
  footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
@@ -1614,6 +1626,7 @@ async function correctWalk(){
 
 function teleport(x,z,id='ground',bodyHeight){
  if(!mover.place(p,{x,z,id,bodyHeight}))return false;
+ manualLookTime?.reset();
  if(studentDialogue.isOpen())studentDialogue.close('teleport');
  autoWalk=null;route.show(false);clearFlight();
  if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;
@@ -1666,6 +1679,7 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  pause(){
   if(disposed)return;
   graphicsEpoch++;eraController.cancel();
+  discardLostShadowTargets(sun.shadow);
   // A WebGLSync from the lost context cannot certify a restored frame.
   pendingSync=null;pendingStart=0;lastFencePaused=false;
   lastMenuRenderEnd=lastMenuRenderMs=lastGpuEnd=lastGpuMs=0;
