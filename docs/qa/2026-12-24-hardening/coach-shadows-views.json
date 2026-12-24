@@ -1,0 +1,16 @@
+{
+  "qaPackedSHA256": "299544c1d134d11e7214075154f864fd96eddb875f95096be645fb9e23cf946b",
+  "controls": "Arrow-key cabin viewpoint; screenshot verifies separated palm pose and roof-cast shadows.",
+  "errors": [],
+  "state": {
+    "yaw": 4.7163612528141545,
+    "pitch": -0.28150000000000003,
+    "riding": true,
+    "occupants": {
+      "seated": 6,
+      "status": "ready"
+    },
+    "triangles": 1025228,
+    "drawCalls": 670
+  }
+}
