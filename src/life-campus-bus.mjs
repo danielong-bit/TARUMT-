@@ -48,30 +48,29 @@ function makeBus(T,root,lite,badgeUrl){
   const mesh=new T.Mesh(g,mat);mesh.name=name;host.add(mesh);mesh.receiveShadow=true;resources.push(g);return mesh;
  }
  const shell=new T.Group();root.add(shell);shell.rotation.order='ZXY';
- const pearl=0xe6e7df,lip=0xc6c7c1,ink=0x161c20,glass=0x142e3e,purple=pearl,plum=0xd9dbd5,light=0xe3e4dc;
+ const pearl=0xe6e7df,lip=0xc6c7c1,ink=0x161c20,glass=0x142e3e;
  const xs=1.16,zf=3.85,zr=-3.85;
  const exteriorKit=addCoachExterior(T,shell,batch,resources,lite);
  const exteriorTrim=batch(shell,'Shuttle / coachwork',(b,f)=>{
   // Roof HVAC pack and details on the retained side panels.
   b(0,2.77,-.95,1.5,.16,2.29,lip);for(let j=0;j<7;j++)b(0,2.858,-1.82+j*.26,1.12,.01,.067,0x888a87);
   for(const side of [-1,1]){
-   const x=side*xs,sideFace=(outline,color,offset)=>{let p=outline.map(([z,y])=>[side*(xs+offset),y,z]);f(side===1?p:p.reverse(),color);};
-   // Quad points move upward then forward (+Y x +Z points to +X).
-   sideFace([[zr+.14,.88],[zr+.14,1.57],[-1.48,1.49],[.64,1.04],[2.75,.92],[2.75,.84],[-.40,.87]],purple,.004);
-   sideFace([[zr+.14,.76],[zr+.14,.89],[-1.32,.99],[.77,.89],[2.8,.84],[2.8,.78]],plum,.006);
-   sideFace([[zr+.18,1.33],[zr+.18,1.4],[-1.87,1.29],[-.52,1.08]],light,.008);
-   for(const z of [-3.16,-2.05,-.94,.17,1.28,2.39]){if(side===1&&z>1.4)continue;b(side*1.145,2.10,z,.024,.82,1.026,glass);
-    // Painted-in sky reflection shared across panes; same light/fog as the
-    // body, with a cool upper sky falling away into charcoal below.
-    const xg=side*1.158;
-    const quad=[[xg,1.715,z-.500],[xg,2.487,z-.500],[xg,2.487,z+.500],[xg,1.715,z+.500]];
-    const colors=[0x112733,0x315d75,0x244d66,0x142935];
-    f(side>0?quad:quad.reverse(),side>0?colors:colors.reverse());
-    const level=2.21+.072*Math.sin(z*.63),stripe=[[xg+side*.001,level-.018,z-.495],[xg+side*.001,level+.012,z-.495],[xg+side*.001,level+.052,z+.495],[xg+side*.001,level+.036,z+.495]];
-    f(side>0?stripe:stripe.reverse(),0x58778a);
-    // Blue pleated passenger curtains visible through the centre side glass.
-    for(let j=0;j<8;j++){const u=z-.43+j*.116;b(side*1.159,2.063,u,.008,.64,.041,j%3===0?0x17425d:j%3===1?0x245b7b:0x1b4b69);}
-    b(side*1.161,2.47,z,.014,.045,1.03,ink);
+   const x=side*xs;
+   for(const z of [-3.16,-2.05,-.94,.17,1.28,2.39]){
+    if(side===1&&z>1.4)continue;
+    b(side*1.147,2.105,z,.027,.82,1.045,ink);
+    // Single depth-separated tinted pane with continuous painted pleat gradients.
+    // No nearly-coplanar boxes competing with the glass surface.
+    const xg=side*1.168,steps=lite?16:32;
+    for(let j=0;j<steps;j++){
+     const u0=j/steps,u1=(j+1)/steps,z0=z-.50+u0,z1=z-.50+u1;
+     const shade=(u,top)=>{const a=.5+.5*Math.cos(u*8*Math.PI*2);return new T.Color().lerpColors(new T.Color(top?0x244b62:0x152e43),new T.Color(top?0x4a738d:0x246185),a*.72).getHex();};
+     const q=[[xg,1.71,z0],[xg,2.485,z0],[xg,2.485,z1],[xg,1.71,z1]],c=[shade(u0,false),shade(u0,true),shade(u1,true),shade(u1,false)];
+     f(side>0?q:q.reverse(),side>0?c:c.reverse());
+    }
+    const level=2.21+.072*Math.sin(z*.63),stripe=[[xg+side*.003,level-.014,z-.495],[xg+side*.003,level+.010,z-.495],[xg+side*.003,level+.050,z+.495],[xg+side*.003,level+.034,z+.495]];
+    f(side>0?stripe:stripe.reverse(),0x476b82);
+    b(side*1.172,2.48,z,.014,.032,1.035,ink);
    }
    for(const z of [-3.32,-2.22,-1.12,-.02,1.08])b(x,2.42,z,.012,.024,.74,0x71818a);
    for(const axle of [-AXLE,AXLE]){
@@ -91,9 +90,9 @@ function makeBus(T,root,lite,badgeUrl){
    b(x,.62,zr-.04,.48,.19,.024,0xc63b31);
    for(let j=0;j<3;j++)b(x-.15+j*.155,.62,zr-.055,.10,.19,.015,0xe7bc57,0,-.52);
    for(let j=0;j<9;j++)b(side*1.166,.88,-2.93+j*.053,.009,.37,.022,0x424746);
-   for(const z of [-2.43,-1.42,-.41,.63]){b(side*1.165,.79,z,.011,.034,.83,0xaaaead);b(side*1.165,1.04,z+.39,.011,.42,.022,0xb4b8b3);}
+
   }
-  if(!lite){for(const z of [-2.15,-.71,.73])for(const side of [-1,1])b(side*1.164,1.33,z,.012,.035,.16,lip);}
+
  });
  exteriorTrim.receiveShadow=false;
  // Passenger-only interior. Windows are actual gaps so the campus remains
@@ -132,16 +131,16 @@ function makeBus(T,root,lite,badgeUrl){
    ctx.clearRect(0,0,512,96);ctx.font='bold 65px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillStyle='#c52329';ctx.fillText('TAR',160,48);ctx.fillStyle='#007fa5';ctx.fillText('UMT',347,48);
    const tex=badgeUrl?new T.TextureLoader().load(badgeUrl):new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-   const labelMat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false});
-   const front=new T.PlaneGeometry(.79,.23),p=new T.Mesh(front,labelMat);p.position.set(0,1.39,3.848);shell.add(p);
-   const sideGeo=new T.PlaneGeometry(2.45,.715),rearGeo=new T.PlaneGeometry(1.62,.474);
-   for(const side of [-1,1]){const q=new T.Mesh(sideGeo,labelMat);q.rotation.y=side*Math.PI/2;q.position.set(side*1.179,1.39,-.05);shell.add(q);}
-   const rear=new T.Mesh(rearGeo,labelMat);rear.position.set(0,1.95,-3.901);rear.rotation.y=Math.PI;shell.add(rear);
+   const labelMat=new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,depthWrite:false,roughness:.58,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+   const front=new T.PlaneGeometry(.70,.206),p=new T.Mesh(front,labelMat);p.name="Shuttle / front livery";p.position.set(0,1.264,3.884);shell.add(p);
+   const sideGeo=new T.PlaneGeometry(1.88,.55),rearGeo=new T.PlaneGeometry(1.22,.357);
+   for(const side of [-1,1]){const q=new T.Mesh(sideGeo,labelMat);q.rotation.y=side*Math.PI/2;q.name="Shuttle / side livery";q.position.set(side*1.182,1.36,.16);shell.add(q);}
+   const rear=new T.Mesh(rearGeo,labelMat);rear.name="Shuttle / rear livery";rear.position.set(0,1.84,-3.939);rear.rotation.y=Math.PI;shell.add(rear);
    const slogan=document.createElement('canvas');slogan.width=512;slogan.height=96;const c=slogan.getContext('2d');
-   c.font='bold 52px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#34393a';c.fillText('BEYOND',118,48);c.fillStyle='#b9272d';c.fillText('EDUCATION',350,48);
+   c.font='bold 43px Arial, sans-serif';c.textAlign='left';c.textBaseline='middle';const left=(512-c.measureText('BEYOND EDUCATION').width)/2;c.fillStyle='#34393a';c.fillText('BEYOND',left,48);const next=left+c.measureText('BEYOND ').width;c.fillStyle='#b9272d';c.fillText('EDUCATION',next,48);
    const st=new T.CanvasTexture(slogan);st.colorSpace=T.SRGBColorSpace;
-   const sm=new T.MeshBasicMaterial({map:st,transparent:true,depthWrite:false,toneMapped:false}),sg=new T.PlaneGeometry(1.90,.356);
-   for(const side of [-1,1]){const q=new T.Mesh(sg,sm);q.rotation.y=side*Math.PI/2;q.position.set(side*1.179,1.30,-2.48);shell.add(q);}
+   const sm=new T.MeshStandardMaterial({map:st,transparent:true,alphaTest:.05,depthWrite:false,roughness:.58,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),sg=new T.PlaneGeometry(1.58,.296);
+   for(const side of [-1,1]){const q=new T.Mesh(sg,sm);q.rotation.y=side*Math.PI/2;q.name="Shuttle / slogan livery";q.position.set(side*1.182,1.38,-2.12);shell.add(q);}
    resources.push(tex,labelMat,front,sideGeo,rearGeo,st,sm,sg);
   }
  }
