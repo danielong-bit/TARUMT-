@@ -26,9 +26,7 @@ const mountName = "Gate 1 / weathered plate clamp";
 for (const lite of [!0, !1]) test("Aftermath Gate 1: the readable plate is bolted to the west post and clear of the former eye clip (" + (lite ? "lite" : "full") + ")", (t) => {
  const { present, after, colliders } = assemble(lite), plate = after.getObjectByName("GATE 1"), clamps = [];
  after.traverse((o) => { o.name === mountName && clamps.push(o); }), assert(present.getObjectByName("Gate 1 / Blender model"));
- const tips = present.getObjectByName("Gate 1 / stowed leaf tips"), tip = new T.Matrix4(), tipPoint = new T.Vector3();
- assert.equal(tips?.count, 24), assert.equal(after.getObjectByName("Gate 1 / stowed leaf tips"), void 0); for (let i = 0; i < 24; i++)
-  tips.getMatrixAt(i, tip), tipPoint.setFromMatrixPosition(tip), eq(Math.abs(tipPoint.x), 7.4 + 0.39 * (i % 12)), eq(tipPoint.y, 1.27), eq(tipPoint.z, 1.72);
+ for(const root of [present,after])assert.equal(root.getObjectByName("Gate 1 / stowed leaf tips"),undefined);
  assert.equal(present.getObjectByName("GATE 1"), void 0), assert(plate?.isMesh), assert.equal(clamps.length, 2); const [px, pz] = local(-8.71, 1.699), center = point(plate);
  eq(center.x, px), eq(center.z, pz), eq(center.y, 2.43), eq(point(plate, 0, -0.5).y, 2.205), eq(point(plate, 0.5, 0).distanceTo(point(plate, -0.5, 0)), 1.4); const [postX, postZ] = local(-8.71, 1.57);
  assert(colliders.some((b) => Math.hypot(b.x - postX, b.z - postZ) < 1e-6 && b.w === 0.22 && b.d === 0.22)); for (const [i, o] of clamps.entries()) {

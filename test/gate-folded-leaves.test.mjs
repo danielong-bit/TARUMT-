@@ -24,19 +24,17 @@ function reach(m, { u, from, to, height }) {
  for (let i = 1; i <= 60; i++) { const t = i / 60, mx = x + (goalX - x) * t, mz = z + (goalZ - z) * t; m.move(p, mx - p.x, mz - p.z); }
  return Math.hypot(p.x - goalX, p.z - goalZ);
 }
-for (const lite of [!0, !1]) test("Gate 1: fitted stowed leaves stop passage only over visible steel; lite=" + lite, () => {
- const { present, after, colliders } = assemble(asset, lite), fixed = create(colliders); assert(present.getObjectByName("Gate 1 / Blender model"));
- for (const side of [-1, 1]) for (const height of [1.18, 1.76]) for (const [from, to] of [[3.55, 0.37], [0.37, 3.55]]) {
-  for (const u of [12.08, 12.45, 12.9, 13.22])
-   assert(reach(fixed, { u: u * side, from, to, height }) < 1e-6, "a player should pass the visible free corner " + [u, side, height, from]);
-  for (const u of [7.52, 9.69, 11.64])
-   assert(reach(fixed, { u: u * side, from, to, height }) > 0.5, "the visible folded lattice remains solid " + [u, side, height, from]);
+for (const lite of [true,false]) for(const model of [asset,null])
+ test("Gate 1 clear approaches, lite="+lite+", Blender="+!!model,()=>{
+ const {present,after,colliders}=assemble(model,lite),fixed=create(colliders);
+ if(model){
+  assert(present.getObjectByName("Gate 1 / Yum Yum-side boom hinge"));
+  assert(present.getObjectByName("Gate 1 / Arena-side boom hinge"));
+  assert.equal(present.getObjectByName("Gate1__Traffic_cone_orange").geometry.index.count,0);
  }
- const leaves = after.children.flatMap((o) => { const a = []; return o.traverse((n) => { n.name === "Gate 1 / aligned weathered stowed leaves" && a.push(n); }), a; });
- assert(leaves.length === 1, "the abandoned silhouette must match the same envelope");
-}); test("Gate 1: the no-GLB procedural fallback retains its original stowed fence and physical reach", () => {
- const { present, after, colliders } = assemble(null, !0), m = create(colliders);
- assert(!present.getObjectByName("Gate 1 / Blender model")), assert(!after.getObjectByName("Gate 1 / aligned weathered stowed leaves"));
- for (const side of [-1, 1]) for (const [from, to] of [[3.55, 0.37], [0.37, 3.55]])
-  assert(reach(m, { u: 12.45 * side, from, to, height: 1.76 }) > 0.5, "no-asset fallback still displays the wider lattice");
+ assert(!after.getObjectByName("Gate 1 / aligned weathered stowed leaves"));
+ for(const side of [-1,1]) for(const height of [1.18,1.76])
+  for(const [from,to] of [[3.55,.37],[.37,3.55]])
+   for(const u of [7.52,9.69,11.64,12.08,12.45,12.9,13.22])
+    assert(reach(fixed,{u:u*side,from,to,height})<1e-6,"invisible barrier at "+u*side);
 });

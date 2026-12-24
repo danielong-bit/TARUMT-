@@ -155,7 +155,7 @@ export function* buildWorldStages(T, a) {
    for(const part of host.children.slice(begin[i])) if(part.geometry?.type!=="CylinderGeometry") part.receiveShadow=false;
   });
  }
- bus(-81.66, 91.4, 0, true), bus(43.23751, 43.58332, 1.5465453), a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.079174, roadPose: { pitch: 0.028676, roll: -6027e-6 } }), campusCompact(T, a, -13.67, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.67, 46.5, 0.055));
+ bus(-81.66, 91.4, 0, true), bus(43.23751, 43.58332, 1.5465453), a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.040, roadPose: { pitch: 0.0674, roll: -0.051 } }), campusCompact(T, a, -13.67, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.67, 46.5, 0.055));
  yield;
  const track = new T.Group(); track.rotation.y = 0.74, track.position.set(-288, 0, -81), scene.add(track); const tb = (x, y, z, w, h, d, m) => track.add(box(x, y, z, w, h, d, m));
  tb(0, 11, 0, 6.4, 1.44, 242, concrete); for (const s of [-1, 1]) tb(s * 2.55, 11.86, 0, 0.36, 0.78, 242, concrete); const pierProfile = new T.Shape();

@@ -90,6 +90,15 @@ function dtarDriveGrade(x, z, y) {
 }
 function combinedGrade(x, z, y) {
  terrainAvailable && (y = yumApproachGrade(x, z, y, field.profile)), terrainAvailable && (y = blockLFrontageGrade(x, z, blockLRoadDatum(x, z, rimbaLink(x, z, y)), yumArenaLevel)), terrainAvailable && (y = blockAWalkGrade(x, z, y, field.profile)), terrainAvailable && (y = cpusBGrade(x, z, y, field.profile));
+ // Blend the Arena shoulder into the level Gate 1 box junction along
+ // the approach axis, keeping the higher building pad intact.
+ if(terrainAvailable&&x>-43&&x<-15&&z>20&&z<40){
+  const approach=-(x+19.04)*Math.sin(.559)-(z-53.38)*Math.cos(.559);
+  const weight=smooth((x+43)/3)*smooth((-15-x)/5)*smooth((z-20)/6)*smooth((40-z)/2);
+  const shoulder=roadApron+(yumArenaLevel-roadApron)*smooth((x+39.55)/8.78);
+  const ramp=shoulder*smooth((approach-17)/13);
+  y+=(ramp-y)*weight;
+ }
  const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,dtarDriveGrade(x,z,h)), malinjaBase) : h;
 }
 const campusProfile = (x, z) => combinedGrade(x, z, field.profile(x, z)), campusGroundHeight = (x, z) => {

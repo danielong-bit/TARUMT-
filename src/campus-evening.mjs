@@ -113,7 +113,7 @@ export function lightAtlas(pools){
     if(energy>Math.max(data[k],data[k+1]))data[k+3]=Math.min(255,Math.max(0,Math.round((y+16)*8)));
     data[k]=Math.min(255,data[k]+energy*(1-cool));
     data[k+1]=Math.min(255,data[k+1]+energy*cool);
-    data[k+2]=Math.max(data[k+2],Math.min(255,energy*Math.max(0,1-d*7)**3));
+    data[k+2]=Math.max(data[k+2],Math.min(255,energy*Math.max(0,1-d*4)**2));
    }
   }
  }
@@ -167,7 +167,7 @@ const surfaceLight=`
    float asphalt=1.-smoothstep(.27,.48,albedo.r);
    float strip=texture2D(uAvenues,uv+(drift+1.15*ripple)/vec2(768.,480.)).b;
    float fresnel=1.-clamp(-ray.y/max(.01,length(ray)),0.,1.);
-   lit+=vec3(.82,.54,.29)*uWetNight*strip*fresnel*fresnel*(.34+.27*ripple.y)*metallic*asphalt;
+   lit+=vec3(.82,.54,.29)*uWetNight*strip*fresnel*fresnel*(.065+.022*ripple.y)*metallic*asphalt;
   }
   outgoingLight+=lit*uEvening;
  }`;

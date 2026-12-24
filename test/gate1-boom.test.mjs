@@ -14,3 +14,8 @@ const world = (u, v) => gatePoint(gateCenter[0] + u, gateCenter[1] + v); test("A
  assert.equal(angle, 1.33); for (let i = 0; i < 62; i++) { const next = gateBoomAngle(angle, !1, 0.016666666666666666); assert(next <= angle && next >= 0), angle = next; }
  assert.equal(angle, 0), assert.equal(gateBoomAngle(0, !0, 1 / 60, !0), 1.33);
 });
+
+test("the left arm opens independently for the Yum Yum approach",()=>{
+ assert(wantsGateBoomOpen(...world(-4.5,-2),false,-1));
+ assert(!wantsGateBoomOpen(...world(4.5,-2),false,-1));
+});

@@ -51,3 +51,15 @@ for (const lite of [!0, !1]) {
   }
  });
 }
+
+test("Gate 1 yellow box stays level and the Arena approach rises gradually",()=>{
+ for(const u of [-4,-2,0,2,4,6,8]){
+  let last=0;
+  for(let i=0;i<=72;i++){
+   const d=10+i/4,y=campusProfile(...gateLocal(u,-d));
+   if(d<=17)assert(Math.abs(y)<.005);
+   assert(Math.abs(y-last)<.032);
+   last=y;
+  }
+ }
+});

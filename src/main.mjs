@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addEveningSky} from './evening-sky.mjs';
 import {evening,installEvening} from './campus-evening.mjs';
 import {installCampusLife} from './campus-life.mjs';
@@ -15,7 +16,7 @@ import studentModel from './assets/student-yuri.glb?inline';
 import {startGround} from './startup-ground.mjs';
 import {buildInFrames} from './build-stages.mjs';
 import {registerNightSigns,nightSignLevel} from './campus-night-signs.mjs';
-import {BOOM_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
+import {BOOM_PIVOT,LEFT_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
 import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky,floweringGate} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
@@ -457,7 +458,7 @@ const afterMats=new Set(),presentMats=new Set();
 const fade=(g,set)=>{const clones=new Map();g.traverse(o=>{if(!o.isMesh||!o.material)return;const clone=m=>{if(!clones.has(m)){const c=m.clone();c.userData.phaseWasOpaque=!m.transparent&&(m.opacity??1)>=1&&m.depthWrite!==false&&!m.alphaMap&&!m.userData?.phaseKeepTransparent;c.transparent=true;c.forceSinglePass=true;clones.set(m,c);set.add(c);const list=stateClones.get(m)||[];list.push(c);stateClones.set(m,list);}return clones.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});};
 fade(after,afterMats);fade(present,presentMats);
 function freezeStaticMatrices(roots){
- const skip=new Set([BOOM_PIVOT,'Rimba · Sculta rotor']);
+ const skip=new Set([BOOM_PIVOT,LEFT_PIVOT,'Rimba · Sculta rotor']);
  const freezeNode=(o)=>{
   let dynamic=skip.has(o.name)||!!o.userData?.dynamic;
   const kids=o.children;
@@ -494,12 +495,21 @@ const mask=new T.CanvasTexture(spot);
 for(const {x,z,w,d,y} of wet){const m=new T.MeshStandardMaterial({color:'#687b6d',roughness:.12,metalness:.12,alphaMap:mask,transparent:true,depthWrite:false,opacity:0});
  const o=flat(x,z,w,d,m,y);o.renderOrder=4;wetPatches.push(m);
 }
-let mirror;
+let mirror,entryWater;
 if(!lite){
  const shape=new T.Shape();for(let i=0;i<26;i++){const an=i/26*Math.PI*2;const radius=.85+rng()*.16;const x=Math.cos(an)*3.35*radius,y=Math.sin(an)*1.46*radius;i?shape.lineTo(x,y):shape.moveTo(x,y);}shape.closePath();
  mirror=new Reflector(new T.ShapeGeometry(shape),{textureWidth:fastCapture||isSoftwareGl?320:448,textureHeight:fastCapture||isSoftwareGl?224:320,color:'#8c9d8f',clipBias:.003,multisample:0});mirror.rotation.x=-Math.PI*.5;mirror.position.set(-22.5,.143,61.8);mirror.visible=false;mirror.material.transparent=true;mirror.material.depthWrite=false;mirror.renderOrder=5;mirror.material.uniforms.opacity={value:0};mirror.material.uniforms.ripple={value:0};
-mirror.material.vertexShader=mirror.material.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec2 patchUv;').replace('vUv = textureMatrix', 'patchUv = position.xy; vUv = textureMatrix');
+mirror.material.vertexShader=mirror.material.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec2 patchUv; uniform bool onDeck;').replace('vUv = textureMatrix', 'patchUv = onDeck ? position.xy : uv; vUv = textureMatrix');
 mirror.material.fragmentShader=mirror.material.fragmentShader.replace('uniform vec3 color;', 'uniform vec3 color; uniform float opacity; uniform float ripple; varying vec2 patchUv;').replace('texture2DProj( tDiffuse, vUv )','texture2D( tDiffuse, vUv.xy/vUv.w + vec2(sin(patchUv.y * 14. + ripple), sin(patchUv.x * 6. - ripple)) * .0011 )').replace('blendOverlay( base.rgb, color ), 1.0','mix(base.rgb,blendOverlay(base.rgb,color),.22), opacity * (1.-smoothstep(.62,1.02,length(patchUv/vec2(3.35,1.46))))');scene.add(mirror);
+}
+// Render both flat entrance puddles in one reflection pass. ShapeGeometry
+// preserves local patch coordinates in UVs when translating the second copy.
+if(mirror&&gateMirror&&streetMirror){
+ const dx=streetMirror.x-gateMirror.x,dz=streetMirror.z-gateMirror.z;
+ const c=Math.cos(gateAngle),s=Math.sin(gateAngle);
+ const second=mirror.geometry.clone().translate(c*dx-s*dz,-(s*dx+c*dz)/1.39,streetMirror.y-gateMirror.y);
+ entryWater=mergeGeometries([mirror.geometry,second]);
+ second.dispose();
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
@@ -593,8 +603,9 @@ if(!mover.place(p,{x:p.x,z:p.z,id:'ground'})){
  msg('The entry route could not load. Reopen this HTML file to try again.');
  throw Error('Initial walk is not available');
 }
-const entranceBoom=scene.getObjectByName(BOOM_PIVOT);
-let entranceBoomOpen=false,boomShadowAngle=0;
+const entranceArms=[BOOM_PIVOT,LEFT_PIVOT].map((name,i)=>({
+ hinge:scene.getObjectByName(name),side:i?-1:1,open:false,shadow:0
+})).filter(a=>a.hinge);
 let footShown=p.y;
 let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
@@ -987,12 +998,12 @@ function cycle(t,prepare=false){
   }
  }
  const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;distance=walked>1?0:distance+walked;eyeStep+=walked;
- if(entranceBoom){
-  entranceBoomOpen=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,entranceBoomOpen);
-  const angle=gateBoomAngle(entranceBoom.rotation.z,entranceBoomOpen,dt,reduce);
-  entranceBoom.rotation.z=angle;
-  const boomDone=entranceBoomOpen?angle>1.25:angle===0;
-  if(Math.abs(angle-boomShadowAngle)>.35||(boomDone&&angle!==boomShadowAngle)){boomShadowAngle=angle;sun.shadow.needsUpdate=true;}
+ for(const arm of entranceArms){
+  arm.open=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,arm.open,arm.side);
+  const angle=gateBoomAngle(arm.hinge.rotation.z,arm.open,dt,reduce);
+  arm.hinge.rotation.z=angle;
+  const done=arm.open?angle>1.25:angle===0;
+  if(Math.abs(angle-arm.shadow)>.35||(done&&angle!==arm.shadow)){arm.shadow=angle;sun.shadow.needsUpdate=true;}
  }
  const trainXY=world.trainSound(trainAudioXY);
  const overTourDeck=p.y>=arena.position.y+20.48&&Math.hypot(p.x,Math.max(0,Math.abs(p.z)-12.5))<29.92;
@@ -1102,7 +1113,7 @@ function cycle(t,prepare=false){
  if(mirror){
   const inside=Math.abs(p.x)<9.5&&p.z<36&&p.z>-8;
   const atLibrary=libraryLight>.18&&!!libraryMirror;
-  const water=atLibrary?libraryMirror:inside?bayuMirror:(p.z>74&&streetMirror?streetMirror:gateMirror);
+  const water=atLibrary?libraryMirror:inside?bayuMirror:(gateMirror??streetMirror);
   if(water!==lastMirrorWater||inside!==lastMirrorInside||atLibrary!==lastMirrorAtLib){
    lastMirrorWater=water;lastMirrorInside=inside;lastMirrorAtLib=atLibrary;
    mirror.rotation.set(-Math.PI*.5,inside||atLibrary?0:gateAngle,0,'YXZ');
@@ -1120,6 +1131,9 @@ function cycle(t,prepare=false){
   const onOverflightDeck=onDeck&&overTourDeck;
   const tourReflect=onOverflightDeck?tourAfterglow*(1-T.MathUtils.smoothstep(Math.abs(p.z),20.4,24.4)):0;
   deckRain((glow&&onDeck)||tourReflect>.025,arena.position.y);
+  if(mirror.material.uniforms.onDeck.value){
+   lastMirrorWater=null;
+  }else if(water===gateMirror&&entryWater)mirror.geometry=entryWater;
   if(tourReflect>.025&&!glow)nextMirrorOpacity=tourReflect;
   if(nextMirrorOpacity!==lastMirrorOpacity){lastMirrorOpacity=nextMirrorOpacity;mirror.material.uniforms.opacity.value=nextMirrorOpacity;}
  }
@@ -1459,6 +1473,7 @@ function teardownScene(){
  avenues.dispose();
  cinematic?.dispose();
  baked?.dispose?.();
+ entryWater?.dispose();
  mirror?.dispose?.();
  renderer.dispose();
 }

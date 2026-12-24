@@ -47,7 +47,7 @@ function buildGate(T, a, gx, gz) {
   const t = new T.CanvasTexture(canvas);
   t.colorSpace = T.SRGBColorSpace, t.wrapS = t.wrapT = T.RepeatWrapping, t.repeat.set(...apronRepeat), t.anisotropy = a.lite ? 2 : 8, apron = asphalt.clone(), apron.map = t;
  }
- const rust = mat("gate stain rust", "#64483a"), moss = mat("oxide moss", "#4c5536"), darkGlass = gateGlass(T), broken = gateGlass(T, !0), galvanised = galvanisedRail(T), rimY = 6.2, rx = 10.1, rz = 3.65, n = 88, fittedLeaf = { start: 7.4, pitch: 0.39, tips: 12, z: 1.72 }, fittedEnd = fittedLeaf.start + fittedLeaf.pitch * (fittedLeaf.tips - 1);
+ const rust = mat("gate stain rust", "#64483a"), moss = mat("oxide moss", "#4c5536"), darkGlass = gateGlass(T), broken = gateGlass(T, !0), galvanised = galvanisedRail(T), rimY = 6.2, rx = 10.1, rz = 3.65, n = 88;
  function ellipse(x, y, z, rx2, rz2, h, m, group = scene) {
   const q = new T.Mesh(new T.CylinderGeometry(1, 1, h, 64), m); return q.scale.set(rx2, 1, rz2), q.position.set(x, y, z), q.castShadow = h > 0.1, q.receiveShadow = !0, group.add(q), q;
  }
@@ -137,22 +137,10 @@ function buildGate(T, a, gx, gz) {
  for (const y of [plateY - 0.135, plateY + 0.135]) { const clamp = box(plateX, y, plateZ + 0.046, 0.264, 0.065, 0.16, steel); clamp.name = "Gate 1 / weathered plate clamp", after.add(clamp); }
  const noticeTexture = atlas(640, 144, drawGateNotices), legacyNotice = buildGateNotices(T, noticeTexture); legacyNotice.position.set(gx, 0, gz), scene.add(legacyNotice);
  for (const dx of [-6, -3, 3, 6]) { const lit = box(gx + dx, rimY - 0.322, gz + 0.11, 0.52, 0.025, 0.17, whiteboard); lit.castShadow = !1; }
- const weatheredLeaves = a.gateVisual ? new T.Group() : scene; a.gateVisual && (weatheredLeaves.name = "Gate 1 / aligned weathered stowed leaves", scene.add(weatheredLeaves));
- for (const s of [-1, 1]) {
-  const bays = a.gateVisual ? fittedLeaf.tips - 1 : 20, start = a.gateVisual ? fittedLeaf.start : 7.55, span = a.gateVisual ? fittedLeaf.pitch : 0.32, z = gz + (a.gateVisual ? fittedLeaf.z : 2.1);
-  for (let k = 0; k < bays; k++) {
-   const x = gx + s * (start + k * span), nx = x + s * span; for (const y of [0.09, 0.48, 0.86])
-    rod([x, y, z], [nx, y + 0.35, z], 0.015, steel, weatheredLeaves), rod([x, y + 0.35, z], [nx, y, z], 0.015, steel, weatheredLeaves);
-   const upright = pole(x, 0.66, z, 0.019, 1.25, steel, weatheredLeaves); upright.rotation.z = s * 0.06;
-  }
-  a.gateVisual ? (pole(gx + s * fittedEnd, 0.66, z, 0.019, 1.25, steel, weatheredLeaves), block(gx + s * (fittedLeaf.start + fittedEnd) * 0.5, z, fittedEnd - fittedLeaf.start + 0.1, 0.1)) : block(gx + s * 10.72, z, 6.34, 0.16);
-  for (let k = 0; k < 4; k++) {
-   const x = gx + s * (2.85 + k * 1.07), z2 = gz + 2.95 + (k % 2 === 0 ? 0.42 : -0.16), base = box(x, 0.1, z2, 0.3, 0.048, 0.3, rubber); present.add(base);
-   const cone = new T.Mesh(new T.CylinderGeometry(0.045, 0.135, 0.48, 11), mat("orange cone", "#ab4c2c")); cone.position.set(x, 0.354, z2), present.add(cone);
-   const tape = new T.Mesh(new T.CylinderGeometry(0.075, 0.09, 0.1, 11), white); tape.position.set(x, 0.39, z2), present.add(tape);
-  }
-  const pivot = [gx + s * 4.6, 0.97, gz - 2.83];
-  pole(pivot[0], 0.56, pivot[2], 0.082, 0.96, steel), rod(pivot, [pivot[0] + s * 0.38, 3.22, pivot[2] - 0.79], 0.044, white, present), rod([pivot[0], 0.134, pivot[2]], [pivot[0] + s * 1.44, 0.128, pivot[2] - 0.21], 0.039, rust, after);
+ // Fallen arms belong only to the abandoned timeline.
+ for(const side of [-1,1]){
+  const x=gx+side*4.6,z=gz-2.83;
+  rod([x,.134,z],[x+side*1.44,.128,z-.21],.039,rust,after);
  }
  for (const s of [-1, 1])
   for (let j = 0; j < 6; j++) {
@@ -167,12 +155,13 @@ function buildGate(T, a, gx, gz) {
  }
  if (a.gateVisual) {
   for (const o of [...scene.children]) originalScene.has(o) || after.add(o); for (const o of [...present.children]) originalPresent.has(o) || o.removeFromParent();
-  const current = gatePlacement(a.gateVisual, gx, gz, a.lite, a.gateMark), boom = buildGateBoom(T);
-  boom.userData.gradeAnchor = gatePoint(gx + BOOM_ANCHOR.u, gz + BOOM_ANCHOR.v, gateAngle, [gx, gz]), current.add(buildGateNotices(T, noticeTexture, !0), boom);
-  const caps = new T.InstancedMesh( new T.ConeGeometry(0.036, 0.075, 4), mat("Gate 1 folded steel tips", "#727976"), 2 * fittedLeaf.tips ), tip = new T.Matrix4(); let i = 0;
-  for (const side of [-1, 1]) for (let j = 0; j < fittedLeaf.tips; j++)
-   caps.setMatrixAt(i++, tip.makeTranslation(side * (fittedLeaf.start + fittedLeaf.pitch * j), 1.27, fittedLeaf.z));
-  caps.name = "Gate 1 / stowed leaf tips", caps.receiveShadow = !0, caps.computeBoundingSphere(), current.add(caps);
+  const current = gatePlacement(a.gateVisual, gx, gz, a.lite, a.gateMark);
+  current.add(buildGateNotices(T, noticeTexture, true));
+  for(const side of [-1,1]){
+   const boom=buildGateBoom(T,side);
+   boom.userData.gradeAnchor=gatePoint(gx+side*BOOM_ANCHOR.u,gz+BOOM_ANCHOR.v,gateAngle,[gx,gz]);
+   current.add(boom);
+  }
   const points = [[4.25, 5.837, -1.19], [6.53, 5.837, -0.81], [5.69, 5.837, 1.21]], housing = new T.MeshStandardMaterial({ color: "#555450", roughness: 0.6 }), lens = new T.MeshStandardMaterial({ color: "#fff6df", emissive: "#ffe8b4", emissiveIntensity: 0, roughness: 0.4 });
   nightSign(lens, 3.2, { colour: "#ffe8b4" });
   const triHalo = new T.MeshBasicMaterial({ color: "#ffe2a6", transparent: !0, opacity: 0, depthWrite: !1, blending: T.AdditiveBlending });

@@ -82,9 +82,26 @@ function makeSignHaloTexture(T) {
  return tex;
 }
 
+// Blender batches by finish. Remove only the low triangles of the cones,
+// their feet and reflective bands, and the two folding gates.
+function clearEntry(n) {
+ if(!/Graphite|Ivory|Traffic_cone/.test(n.name))return;
+ const g=n.geometry.clone(),p=g.attributes.position,keep=[];
+ const removable=i=>{
+  const x=Math.abs(p.getX(i)+n.position.x),y=p.getY(i)+n.position.y,z=p.getZ(i)+n.position.z;
+  return (y<.8&&x>2.6&&x<6.7&&z>2.3&&z<3.6)||
+   (y<1.4&&x>7.25&&x<11.85&&z>1.65&&z<1.8);
+ };
+ for(let i=0;i<(g.index?.count??p.count);i+=3){
+  const tri=[i,i+1,i+2].map(j=>g.index?g.index.getX(j):j);
+  if(!tri.every(removable))keep.push(...tri);
+ }
+ g.setIndex(keep);
+ n.geometry=g;
+}
 function gatePlacement(gate, gx, gz, lite = !1, mark = null) {
  const root = gate.clone(!0); if (root.position.set(gx, 0, gz), root.traverse((n) => {
-  if (!n.isMesh) return; n.material = n.material.clone(); const m = n.material; n.name === "Gate1__Cast_concrete" && n.geometry.index && n.geometry.attributes.normal && stripeIsland(n);
+  if (!n.isMesh) return; clearEntry(n); n.material = n.material.clone(); const m = n.material; n.name === "Gate1__Cast_concrete" && n.geometry.index && n.geometry.attributes.normal && stripeIsland(n);
   const glass = /teal laminated/i.test(m.name);
   glass && (m.transmission = 0, m.roughness = Math.max(0.42, m.roughness), m.transparent = !0, m.opacity = lite ? 0.62 : 0.55, m.depthWrite = !1, m.userData.phaseOpacity = m.opacity, m.userData.phaseKeepTransparent = !0, n.renderOrder = 3), n.castShadow = !glass, n.receiveShadow = !0;
  }), mark && typeof document < "u") {
