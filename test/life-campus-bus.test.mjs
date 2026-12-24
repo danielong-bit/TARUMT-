@@ -143,3 +143,13 @@ test('NPC and player boarding paths go round the existing Bay 2 barrier before c
   }
  }
 });
+test('refined exterior uses genuinely curved coachwork and solid Sculta CAD rims within the proven vehicle envelope',async()=>{
+ const {coachRimGeometry}=await import('../src/coach-rim-cad.mjs');
+ for(const lite of [false,true]){
+  const g=coachRimGeometry(T,lite);g.computeBoundingBox();const box=g.boundingBox.getSize(new T.Vector3());assert(Math.abs(box.x-.5)<.00001&&Math.abs(box.y-.5)<.00001&&Math.abs(box.z-.09)<.00001);assert(g.index.count/3===(lite?384:768));g.dispose();
+  const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0,lite});
+  const root=scene.getObjectByName('TAR UMT / living shuttle'),body=root.getObjectByName('Shuttle / rounded coach shell'),glass=root.getObjectByName('Shuttle / curved panorama glazing');
+  assert(body&&glass);assert(glass.geometry.getAttribute('position').count>40);body.geometry.computeBoundingBox();const s=body.geometry.boundingBox.getSize(new T.Vector3());assert(s.x<=2.34&&s.z<=7.72&&s.y>2);
+  assert(root.getObjectByName('Shuttle / sculpted lamps and mirrors'));assert(root.getObjectByName('Shuttle / illuminated exterior lenses'));bus.dispose();
+ }
+});

@@ -1,0 +1,102 @@
+{
+  "qaPackedSHA256": "4f2f8b7820b741935c6b0436bf18c0c2c855ea7e33e3808b5f5fdb86339fcc0d",
+  "tier": "lite",
+  "observer": {
+    "x": -80.32,
+    "z": 75.3
+  },
+  "begin": {
+    "count": 1,
+    "ready": 1,
+    "waiting": 0,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 3.7194071907854673,
+        "y": 0.085,
+        "z": 4.170889213821799,
+        "pace": 0.02671755024457214,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "approach": {
+    "count": 1,
+    "ready": 1,
+    "waiting": 0,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 1.8166940498969837,
+        "y": 0.027,
+        "z": 4.204740233181079,
+        "pace": 1.2022897610053467,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "steps": {
+    "count": 1,
+    "ready": 1,
+    "waiting": 0,
+    "walking": 1,
+    "sitting": 0,
+    "seated": 0,
+    "actors": [
+      {
+        "id": 0,
+        "phase": "walking",
+        "x": 1.337951845983663,
+        "y": 0.2449992076311135,
+        "z": 2.402827499098388,
+        "pace": 1.0575291291938416,
+        "visible": true
+      }
+    ],
+    "error": null
+  },
+  "sampleCount": 217,
+  "maxStep": 0.1633620323557043,
+  "maxYaw": 0.16800000000000018,
+  "maxNpcStep": 0.06732822661630067,
+  "sit": true,
+  "result": {
+    "x": -78.8,
+    "z": 72.2,
+    "support": "ground",
+    "boarders": {
+      "count": 1,
+      "ready": 1,
+      "waiting": 0,
+      "walking": 0,
+      "sitting": 0,
+      "seated": 1,
+      "actors": [
+        {
+          "id": 0,
+          "phase": "seated",
+          "x": -0.43,
+          "y": 0.681,
+          "z": 0.24,
+          "pace": 0,
+          "visible": true
+        }
+      ],
+      "error": null
+    },
+    "driver": true,
+    "maxSteer": 0.4799999967794842
+  },
+  "errors": [],
+  "requests": []
+}

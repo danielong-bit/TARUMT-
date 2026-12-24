@@ -1,0 +1,100 @@
+{
+  "source": "ShuaixinHuang/sculta-rattle@ed00cbd2ae5e921eb0c152c94020c62ef10b4f7d",
+  "method": "sculta_revolve via local MCP, inspected by sculta_inspect",
+  "full": {
+    "parameters": {
+      "profile": [
+        [
+          0.16,
+          -0.035
+        ],
+        [
+          0.215,
+          -0.027
+        ],
+        [
+          0.25,
+          -0.013
+        ],
+        [
+          0.25,
+          0.008
+        ],
+        [
+          0.241,
+          0.02
+        ],
+        [
+          0.216,
+          0.027
+        ],
+        [
+          0.175,
+          0.039
+        ],
+        [
+          0.1,
+          0.055
+        ]
+      ],
+      "segments": 48
+    },
+    "dimensions_xyz": [
+      0.5,
+      0.5,
+      0.09
+    ],
+    "vertices": 386,
+    "faces": 432,
+    "triangles": 768,
+    "solid": true
+  },
+  "lite": {
+    "parameters": {
+      "profile": [
+        [
+          0.16,
+          -0.035
+        ],
+        [
+          0.215,
+          -0.027
+        ],
+        [
+          0.25,
+          -0.013
+        ],
+        [
+          0.25,
+          0.008
+        ],
+        [
+          0.241,
+          0.02
+        ],
+        [
+          0.216,
+          0.027
+        ],
+        [
+          0.175,
+          0.039
+        ],
+        [
+          0.1,
+          0.055
+        ]
+      ],
+      "segments": 24
+    },
+    "dimensions_xyz": [
+      0.5,
+      0.5,
+      0.09
+    ],
+    "vertices": 194,
+    "faces": 216,
+    "triangles": 384,
+    "solid": true
+  }
+}
