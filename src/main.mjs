@@ -548,7 +548,7 @@ const roadSurface=(x,z)=>{
 const pedestrianPlan=campusPlan({walking:true});
 const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
-const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl});
+const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent});
 const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.hidden=true;document.body.append(busAction);
 function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);document.body.classList.remove('bus-riding');forceFrame=true;}
 function requestBusRide(){

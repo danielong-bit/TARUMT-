@@ -79,3 +79,12 @@ test('utensil is held at the posed middle knuckle at every tested bite height',(
   assert(grip.distanceTo(prop.getWorldPosition(new T.Vector3()))<.008);
  }
 });
+test('coach passenger uses actual bent legs, hands near lap and relaxed changing head pose',()=>{
+ const avatar=actualRestRig(),rig=makeActivityRig(T,avatar);
+ const station={kind:'ride',seat:.42},beat={lift:0,breath:0,look:0};
+ rig.pose(station,beat);const p=n=>rig.getBone(n).getWorldPosition(new T.Vector3());
+ const hip=p('leg left thigh'),knee=p('leg left knee'),ank=p('leg left ankle'),wrist=p('arm right wrist');
+ assert(Math.abs(hip.y-.501)<.005);assert(knee.z-hip.z>.32&&knee.y-ank.y>.32);
+ assert(wrist.y<hip.y+.30&&wrist.y>hip.y-.10);assert(ank.y>-.10&&ank.y<.22);
+ const head=rig.getBone('head neck lower'),rest=head.quaternion.clone();rig.pose(station,{...beat,look:.35,breath:.01});assert(head.quaternion.angleTo(rest)>.2);
+});
