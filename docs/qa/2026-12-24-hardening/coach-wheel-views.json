@@ -1,0 +1,420 @@
+{
+  "qaPackedSHA256": "d5bc7956250688656c2d0a5b63fbc2f8a9b7c6a79311689fa40f5a7fe88758ec",
+  "shots": [
+    {
+      "name": "front",
+      "x": -88,
+      "z": 78.3,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.718838093939516,
+              "y": 0.085,
+              "z": 4.171742859090726,
+              "pace": 0.06412212058692202,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.0037137781511075896,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.8410256410256235,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    },
+    {
+      "name": "rear",
+      "x": -89,
+      "z": 61,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.7180792981449144,
+              "y": 0.085,
+              "z": 4.172881052782628,
+              "pace": 0.08549616078258836,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.0034760963494367037,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.861538461538444,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    },
+    {
+      "name": "side",
+      "x": -89.1,
+      "z": 69.8,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.717130803401662,
+              "y": 0.085,
+              "z": 4.174303794897507,
+              "pace": 0.10687020097827009,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.003253626183072755,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.8820512820512646,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    },
+    {
+      "name": "front-close",
+      "x": -86.65,
+      "z": 77.3,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.7159926097097595,
+              "y": 0.085,
+              "z": 4.176011085435361,
+              "pace": 0.12824424117389022,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.0030453941073560983,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.9025641025640851,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    },
+    {
+      "name": "front-right",
+      "x": -78.8,
+      "z": 76.5,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.714664717069206,
+              "y": 0.085,
+              "z": 4.178002924396191,
+              "pace": 0.14961828136957198,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.002850488884485308,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.9230769230769057,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    },
+    {
+      "name": "tyre-detail",
+      "x": -86.7,
+      "z": 71.8,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.7131471254800026,
+              "y": 0.085,
+              "z": 4.180279311779996,
+              "pace": 0.17099232156519215,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.0026680575958782484,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.9435897435897261,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    },
+    {
+      "name": "rear-close",
+      "x": -86.6,
+      "z": 63,
+      "bus": {
+        "passenger": false,
+        "occupants": {
+          "seated": 0,
+          "driver": false,
+          "status": "ready"
+        },
+        "boarding": false,
+        "boardingProgress": 0,
+        "boarders": {
+          "count": 2,
+          "ready": 2,
+          "waiting": 1,
+          "walking": 1,
+          "sitting": 0,
+          "seated": 0,
+          "actors": [
+            {
+              "id": 0,
+              "phase": "walking",
+              "x": 3.7114398349421482,
+              "y": 0.085,
+              "z": 4.182840247586777,
+              "pace": 0.19236636176087382,
+              "visible": true
+            },
+            {
+              "id": 1,
+              "phase": "waiting",
+              "x": 3.72,
+              "y": 0.085,
+              "z": 4.91,
+              "pace": 0,
+              "visible": true
+            }
+          ],
+          "error": null
+        },
+        "steering": -0.0024973019097420403,
+        "enabled": true,
+        "visible": true,
+        "status": "boarding",
+        "x": -82.44,
+        "y": -2.5861010532556366,
+        "z": 69.8,
+        "yaw": 0.04851859922436127,
+        "speed": 0,
+        "distance": 0,
+        "totalDistance": 8.800000000000026,
+        "door": 0.9641025641025467,
+        "wheelAngle": 2.355263355569733,
+        "stops": 1,
+        "routeLength": 173.43948988799497
+      }
+    }
+  ],
+  "errors": [],
+  "requests": []
+}
