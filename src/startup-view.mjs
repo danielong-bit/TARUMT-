@@ -55,12 +55,11 @@ function textureBytes(map){
  const images=Array.isArray(map.image)?map.image:[map.image];
  return images.reduce((bytes,image)=>bytes+Math.max(1,image?.width??1)*Math.max(1,image?.height??1)*4,0)*4/3;
 }
-async function uploadMaps(renderer,view,gl,{software=false,stopped=()=>false}={}){
+async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false}={}){
  if(!renderer.initTexture)return;
  const seen=new Set();
  let start=performance.now(),queued=0;
- const mib=1024*1024;
- let limit=software?4*mib:6*mib,cheap=0;
+ const limit=6*1024*1024;
  for(const object of view.children){
   for(const material of (Array.isArray(object.material)?object.material:[object.material])){
    for(const key of MAP_KEYS){
@@ -70,20 +69,14 @@ async function uploadMaps(renderer,view,gl,{software=false,stopped=()=>false}={}
     const bytes=textureBytes(map);
     // gl.texSubImage2D can synchronously wait for a saturated GPU process.
     // Drain actual preceding upload work before submitting another batch.
-    if(queued&&queued+bytes>limit){
-     const yielded=await drainGpu(gl);
-     if(!software||!yielded)await afterPaint();
+    if(serialFences&&queued&&queued+bytes>limit){
+     await drainGpu(gl);
+     await afterPaint();
      if(stopped()||gl.isContextLost())return;
      queued=0;start=performance.now();
     }
     seen.add(map);
-    const begin=performance.now();
     renderer.initTexture(map);
-    const elapsed=performance.now()-begin;
-    if(software){
-     if(elapsed>12){limit=Math.max(mib,limit/2);cheap=0;}
-     else if(++cheap>=4){limit=Math.min(8*mib,limit+2*mib);cheap=0;}
-    }
     rememberUpload(renderer,map);
     queued+=bytes;
     if(performance.now()-start>6){
@@ -322,6 +315,28 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
   textures.children=[...view.children];
   const stopped=()=>gl.isContextLost();
   try{
+   // SwiftShader can take seconds to retire each upload fence; waiting after
+   // every texture or a handful of shader links starves first entry. Use
+   // the previously exercised software path: submit real view work in
+   // cooperative slices, settle the link queue once and upload only the
+   // entry camera's surface maps, then one final GPU fence. Offscreen and
+   // hidden maps are still rendered normally and warmed by the idle path.
+   if(software){
+    await compileSlices(T,renderer,scene,camera,view.children,target,{stopped});
+    if(walking&&!stopped()){
+     const additional=representativeMeshes([...view.children,...near]);
+     await compileSlices(T,renderer,scene,camera,additional,target,{stopped});
+     if(reflection&&!offscreen)await compileSlices(T,renderer,scene,camera,additional,shadowTarget,{stopped});
+     const depth=await shadowViews(T,renderer,scene,camera,near,false,stopped);
+     await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{depth:true,stopped});
+    }
+    if(stopped())return;
+    await settlePrograms(renderer,gl,stopped);
+    if(stopped())return;
+    await uploadMaps(renderer,view,gl,{serialFences:false,stopped});
+    await drainGpu(gl);
+    return;
+   }
    const lighting=compileLighting(T,renderer,scene,camera);
    // Programs are cached by GPU feature layout, not by mesh count.
    // Do not send every one of the thousands of repeated surfaces to the
