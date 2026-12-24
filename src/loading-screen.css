@@ -1,65 +1,77 @@
-/* The real campus logo stays on white, retaining its original colors and ratio.
-   Actual campus stills are local assets, not external dependencies. */
+/* Minimal university-brand splash. The actual TAR UMT logo is unmodified:
+   no enclosing card, effects, colored background, or alternate wordmark. */
 .campus-loading-screen,.oa-curtain{
  position:fixed;inset:0;display:grid;place-items:center;
  z-index:140;isolation:isolate;overflow:hidden;
  font:500 14px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
- color:#f7faff;text-align:center;
- background:#0a192c;
-}
-#loading-view{
- background:radial-gradient(ellipse at center,#071628dc 0%,#0a1a2ca8 48%,#081626e8 100%),linear-gradient(0deg,#081626a8,transparent 65%),
-  url('./assets/arrival-preview.jpg') center/cover no-repeat;
+ color:#16252f;text-align:center;background:#fff;
 }
 #oa-wait.campus-loading-screen{
  position:absolute;inset:0;z-index:12;display:grid;place-items:center;
  width:100%;max-width:none;height:100%;padding:0;border-radius:0;transform:none;
- background:radial-gradient(ellipse at center,#071628ed 0%,#0a1a2cc4 66%,#081626e5 100%);
+ background:#fff;
 }
-.oa-curtain{background:#0a192c;pointer-events:none}
-.oa-curtain>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.oa-curtain::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#071628ed 0%,#0a1a2cc4 66%,#081626e5 100%)}
-.campus-loading-screen::after,.oa-curtain::after{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse at 50% 26%,#4ba7e51a 0%,transparent 62%);
-}
+.oa-curtain{pointer-events:none;background:#fff}
+.oa-curtain>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;visibility:hidden}
 .campus-loading-panel{
- display:flex;flex-direction:column;align-items:center;gap:0;
- width:min(520px,calc(100vw - 48px));padding:24px 4px;
+ width:min(520px,calc(100vw - 48px));display:flex;flex-direction:column;align-items:center;
+ padding:0 4px;transform:translateY(-4vh);
 }
-.campus-loading-kicker{color:#c0d0e1;font-size:10px;letter-spacing:.21em;font-weight:560;margin:8px 0 42px}
-.campus-loading-logo{margin:0 0 28px;padding:22px 26px;width:min(420px,100%);border-radius:9px;background:#fff;box-shadow:0 10px 35px #0003,0 0 0 1px #ffffff36}
+.campus-loading-logo{width:min(430px,100%);margin:0;padding:0;background:transparent}
 .campus-loading-logo img{display:block;width:100%;height:auto;object-fit:contain}
-.campus-loading-title{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;font-weight:650;line-height:1.12}
-.campus-loading-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:min(332px,100%);text-align:left;font-size:13px;color:#e0edfa}
-.campus-loading-step{font:600 11px/1.2 system-ui;color:#a8c7df;font-variant-numeric:tabular-nums;white-space:nowrap}
-.campus-loading-panel progress{appearance:none;width:min(332px,100%);height:4px;border:0;background:#ffffff25;border-radius:5px;overflow:hidden;margin:12px 0 0;color:#3faff1}
-.campus-loading-panel progress::-webkit-progress-bar{background:#ffffff25;border-radius:5px}
-.campus-loading-panel progress::-webkit-progress-value{background:linear-gradient(90deg,#ed4351 0%,#fb6f7c 16%,#2f94d1 52%,#83d7f7 100%);border-radius:5px;transition:width .3s ease}
-.campus-loading-panel progress::-moz-progress-bar{background:#3faff1;border-radius:5px}
-.campus-loading-panel progress[value="0"]{background:linear-gradient(90deg,#ffffff22 0%,#ffffff22 22%,#ed4351 42%,#7dc9f6 55%,#ffffff22 73%,#ffffff22 100%) 0 0/240% 100%;animation:campus-load-breath 1.8s ease-in-out infinite}
+.campus-loading-title{margin-top:28px;font-size:12px;letter-spacing:.26em;font-weight:600;line-height:1.4;text-transform:uppercase;color:#62707d}
+.campus-loading-kicker{display:none}
+.campus-loading-row{
+ position:absolute;top:calc(100% + clamp(64px,13vh,118px));left:50%;translate:-50% 0;
+ display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+ width:min(320px,calc(100vw - 64px));text-align:left;color:#5d6873;font-size:12px;letter-spacing:.01em;
+}
+.campus-loading-step{font:500 10px/1.2 system-ui;color:#8c99a5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.campus-loading-panel progress{
+ position:absolute;top:calc(100% + clamp(64px,13vh,118px) + 24px);left:50%;translate:-50% 0;
+ appearance:none;width:min(320px,calc(100vw - 64px));height:3px;margin:0;border:0;background:#ebedf0;border-radius:4px;overflow:hidden;color:#0783ae;
+}
+.campus-loading-panel progress::-webkit-progress-bar{background:#ebedf0;border-radius:4px}
+.campus-loading-panel progress::-webkit-progress-value{background:linear-gradient(90deg,#ed1c24,#ed1c24 18%,#0383ae 66%,#0383ae);border-radius:4px;transition:width .3s ease}
+.campus-loading-panel progress::-moz-progress-bar{background:#0383ae;border-radius:4px}
+.campus-loading-panel progress[value="0"]{background:linear-gradient(90deg,#ebedf0 0% 32%,#ed1c24 43%,#0383ae 54%,#ebedf0 65% 100%) 0 0/240% 100%;animation:campus-load-breath 1.8s ease-in-out infinite}
 .campus-loading-panel progress[value="0"]::-webkit-progress-bar{background:transparent}
-#campus-portal #oa-cancel{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));height:44px;padding:0 20px;color:white;background:#ffffff14;border:1px solid #ffffff38;border-radius:24px;font-size:13px;gap:8px}
-#campus-portal #oa-cancel:hover{background:#ffffff26;color:white}
+#campus-portal #oa-cancel{
+ position:absolute;bottom:max(26px,env(safe-area-inset-bottom));height:42px;padding:0 16px;
+ color:#546676;background:transparent;border:1px solid #dbe2e8;border-radius:24px;font-size:12px;gap:7px;
+}
+#campus-portal #oa-cancel:hover{background:#f0f5f8;color:#176996}
 #oa-wait[data-failed="true"] .campus-loading-panel progress,#oa-wait[data-failed="true"] .campus-loading-step{visibility:hidden}
-#entry .welcome-title{font:650 24px/1.15 system-ui,sans-serif;letter-spacing:-.02em;filter:drop-shadow(0 3px 10px #0007)}
-#entry .welcome-top{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.22em;color:#edf5ff;background:none;margin:0 0 9px}
+#entry{
+ background:linear-gradient(90deg,#f8fafbed 0%,#f8fafad9 22%,#f8faf988 37%,transparent 63%);
+ color:#122331;
+}
+#entry .welcome-title{font:650 24px/1.15 system-ui,sans-serif;letter-spacing:-.02em;filter:none}
+#entry .welcome-top{font:650 10px/1.4 system-ui,sans-serif;letter-spacing:.22em;color:#657481;background:none;margin:0 0 12px}
 #entry .welcome-name{margin:0}
-#entry .welcome-campus-logo{display:block;width:min(310px,76vw);height:auto;padding:12px 16px;border-radius:8px;background:#fff;box-shadow:0 5px 20px #0003}
-#entry .welcome-subtitle{display:block;font-size:24px;margin-top:13px;color:#fff}
+#entry .welcome-campus-logo{display:block;width:min(320px,76vw);height:auto;padding:0;border-radius:0;background:transparent;box-shadow:none}
+#entry .welcome-subtitle{display:block;font-size:24px;margin-top:19px;color:#142638}
+#entry .spatial-dock{background:#fffdfdce;border:1px solid #ccd7e4;box-shadow:0 8px 24px #0c1d331c;color:#132535}
+#entry .spatial-dock button:not(#enter){color:#263c52}
+#entry .spatial-dock .dock-sep{background:#c6d1dc}
+#entry .spatial-dock #enter{background:#173a56;color:white}
+#entry .spatial-dock .era-thumb{background:#dbe7ee}
 @keyframes campus-load-breath{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media(max-width:520px){
- .campus-loading-panel{width:calc(100vw - 48px)}
- .campus-loading-logo{width:min(320px,100%);padding:15px 18px;margin:0 0 23px}
- .campus-loading-kicker{margin:8px 0 36px}
+ .campus-loading-panel{width:calc(100vw - 64px);transform:translateY(-7vh)}
+ .campus-loading-logo{width:min(310px,100%)}
+ .campus-loading-title{margin-top:21px;font-size:10px;letter-spacing:.23em}
+ #entry{background:linear-gradient(0deg,#f8fafbed 0%,#f8fafad9 20%,#f8faf955 44%,transparent 66%)}
 }
 @media(max-height:460px) and (orientation:landscape){
- .campus-loading-panel{transform:translateY(-14px)}
- .campus-loading-logo{width:240px;padding:9px 14px;margin:0 0 14px}
- .campus-loading-kicker{margin:6px 0 14px}
- .campus-loading-panel progress{margin:7px 0}
+ .campus-loading-panel{transform:translateY(-8vh)}
+ .campus-loading-logo{width:265px}
+ .campus-loading-title{margin-top:11px;font-size:10px}
+ .campus-loading-row{top:calc(100% + 24px)}
+ .campus-loading-panel progress{top:calc(100% + 46px)}
  #campus-portal #oa-cancel{bottom:8px;height:33px}
- #entry .welcome-campus-logo{width:210px}
+ #entry .welcome-campus-logo{width:200px}
+ #entry .welcome-subtitle{margin-top:8px;font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){
  .campus-loading-panel progress,.campus-loading-panel progress::-webkit-progress-value{animation:none!important;transition:none!important}
