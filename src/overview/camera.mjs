@@ -74,6 +74,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    camera=perspective;camera.aspect=aspect;
    const r=d*Math.cos(t);camera.position.set(x+r*Math.sin(a),y+d*Math.sin(t),z+r*Math.cos(a));
   }
+  camera.far=Math.max(3000,d+800);
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();
   model.scene.fog.near=d*(.858-.42*model.haze);
   model.scene.fog.far=Math.max(d*(1.73-.42*model.haze),d+78);
@@ -209,14 +210,14 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   animation(fn){animate=fn;transition=null;atHome=false;schedule();},
   view(changes,top=false){flatten(top);atHome=false;transition=null;Object.assign(pose,{height:5},changes);schedule();},
   pose:()=>({...pose,flat}),project,
-  frame(points,top=true){
+  frame(points,top=true,maxDistance=1910){
    const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
    const l=Math.min(...xs),r=Math.max(...xs),u=Math.min(...zs),b=Math.max(...zs);
    const mobile=innerWidth<680;
    const left=mobile?24:Math.min(374,innerWidth*.38),right=82;
    const bottom=mobile?innerHeight*.44+67:133,head=145;
    const scale=Math.max((r-l+24)/Math.max(120,innerWidth-left-right),(b-u+28)/Math.max(88,innerHeight-bottom-head));
-   this.view({x:(l+r)/2-(left-right)*scale/2,z:(u+b)/2-(head-bottom)*scale/2,d:clamp(scale*innerHeight/(2*half),119,1910),a:0},top);
+   this.view({x:(l+r)/2-(left-right)*scale/2,z:(u+b)/2-(head-bottom)*scale/2,d:clamp(scale*innerHeight/(2*half),119,maxDistance),a:0},top);
   },
   point:(u,v)=>at(u*innerWidth,v*innerHeight,true)
  };

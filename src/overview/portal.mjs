@@ -137,8 +137,9 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
  function layers(){
   if(section==='layers')return dismiss();
   dismiss();
-  panel('layers','地图图层','<label>全部标注<input type="checkbox" id="oa-all"></label>'+
+  panel('layers','地图图层',button('compare','layers','卫星对照')+'<label>全部标注<input type="checkbox" id="oa-all"></label>'+
    Object.entries(categories).map(([kind,label])=>'<label>'+chip({kind})+label+'<input type="checkbox" value="'+kind+'"></label>').join(''));
+  el('compare').onclick=()=>tool('editor',true);
   const all=el('all'),items=[...el('panel').querySelectorAll('input:not(#oa-all)')];
   function update(){
    for(const input of items)input.checked=!camera.excluded.has(input.value);

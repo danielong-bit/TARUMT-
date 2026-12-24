@@ -112,3 +112,20 @@ body:has(#malinja-hint.planned:not([hidden])) :is(#campus-story-hud,#gate-direct
  #oa-panel[data-section=nav] .oa-distance{padding:9px}
  #oa-panel[data-section=nav] #oa-manual{min-height:32px}
 }
+
+.oa-satellite{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.oa-satellite img{position:absolute;top:0;left:0;max-width:none;max-height:none}
+#campus-portal .oa-credit.oa-imagery{left:auto;right:86px;bottom:auto;top:calc(var(--bar) + 8px);max-width:calc(100% - 440px);font-size:10px}
+@media(max-width:760px){
+ #campus-portal .oa-credit.oa-imagery{left:var(--pad);right:auto;top:calc(var(--bar) + 60px);max-width:calc(100% - 30px)}
+}
+@media(max-height:580px){
+ #campus-portal .oa-credit.oa-imagery{left:auto;top:var(--bar);right:0;max-width:calc(100% - 258px)}
+}
+#oa-panel .oa-choice #oa-satellite{flex:1.5}
+#oa-panel #oa-sat-controls{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:9px}
+#oa-panel #oa-sat-controls label{min-height:30px;padding:2px 0}
+#oa-panel #oa-sat-controls output{min-width:52px;font-variant-numeric:tabular-nums}
+#oa-panel #oa-sat-info{display:flex;align-items:center;gap:8px;min-height:21px}
+#oa-panel #oa-sat-retry,#oa-panel #oa-sat-controls summary{color:var(--blue);cursor:pointer;font-weight:600;font-size:12px;padding:6px 0}
+#oa-panel #oa-sat-hint{display:block;margin-bottom:6px}

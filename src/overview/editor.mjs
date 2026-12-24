@@ -1,5 +1,6 @@
 import {button,lineLayer,selectOptions,saveFile,inspect} from './tools.mjs';
 import {emptyDraft,readDraft,editGroups,applyDraft,validPosition} from './draft.mjs';
+import {satelliteControls,satelliteLayer} from './satellite.mjs';
 const key='tarumt-kl-model-v1';
 const count=d=>Object.keys(d.buildings).length+Object.keys(d.roads).length+d.trees.length;
 const round=v=>Math.round(v*10)/10;
@@ -19,11 +20,11 @@ export function prepareDraft(base,plan){
 }
 const extraNames=['泳池停车区','A ↔ B','B ↔ Rimba','行政楼前','Yum Yum ↔ C','Rimba 南','Rimba 西','Rimba 东','TTSS','Malinja 南','Malinja','Tumbuhan','LRT 步道'];
 const roadName=(r,i)=>String(i+1).padStart(2,'0')+' · '+(r[3]?.replaceAll('-',' ')??extraNames[i-66])+(r[0]==='walk'?' · 步道':'');
-export function editorPanel(ctx){
+export function editorPanel(ctx,compare=false){
  const {panel,el,camera,plan,base,groups,load,read,apply,rebuild}=ctx;
  const undo=[];
  const template=document.querySelector('meta[name="tarumt-template"]');
- panel('editor','模型编辑',
+ panel('editor','模型编辑',satelliteControls+
   '<div class="oa-choice">'+button('build','','建筑')+button('road','','道路')+button('tree','','植树')+'</div>'+
   '<label>选择<select id="oa-part"></select></label>'+
   '<label id="oa-range"><span></span><input type="range"><output></output></label>'+
@@ -33,7 +34,7 @@ export function editorPanel(ctx){
   '<input type="file" hidden accept=".json,application/json" id="oa-file">'+
   (template?button('copy','download','下载草稿网页'):'')+
   '<small id="oa-edited" role="status"></small>'+button('proof','map','核对楼名与位置'));
- const line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
+ const satellite=satelliteLayer(ctx),line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
  const status=el('edited');
  let type='',building='Library',road=0,closed=false;
  function feedback(text){status.textContent=text||('总览草稿 · '+count(read())+' 项改动 · 步行地图不变');}
@@ -130,7 +131,7 @@ export function editorPanel(ctx){
  let prevZoom=0;
  camera.overlay({hidePins:true,tap,paint(project,pose){
   if(type==='road'&&Math.abs(prevZoom-pose.d)>1){prevZoom=pose.d;refresh();}
-  line.paint(project);
+  satellite.paint(project);line.paint(project);
  }});
  for(const mode of ['build','road','tree'])el(mode).onclick=()=>switchTab(mode);
  part.onchange=()=>select(true);
@@ -171,5 +172,6 @@ export function editorPanel(ctx){
  el('proof').onclick=()=>inspect(ctx);
  el('reset').onclick=()=>applyChange(emptyDraft());
  switchTab('build');feedback();
- return ()=>{closed=true;line.remove();};
+ if(compare===true)satellite.open();
+ return ()=>{closed=true;satellite.remove();line.remove();};
 }
