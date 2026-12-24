@@ -1,0 +1,101 @@
+{
+  "qaPackedSHA256": "7bf8be847b7ce229ea16395252de455ce11089f93c02a400d308eae2d6c846a1",
+  "tier": "full",
+  "initial": {
+    "x": -78.8,
+    "z": 72.2,
+    "support": "ground"
+  },
+  "before": {
+    "passenger": false,
+    "enabled": true,
+    "visible": true,
+    "status": "boarding",
+    "x": -82.44,
+    "y": -2.5861010532556366,
+    "z": 69.8,
+    "yaw": 0.04851859922436127,
+    "speed": 0,
+    "distance": 0,
+    "totalDistance": 8.800000000000026,
+    "door": 0.8205128205128213,
+    "wheelAngle": 2.355263355569733,
+    "stops": 1,
+    "routeLength": 173.43948988799497
+  },
+  "boarded": {
+    "riding": true,
+    "support": "campus-bus-passenger",
+    "x": -83.23261159595977,
+    "y": -2.465652805095123,
+    "z": 71.34539734814248,
+    "bus": {
+      "passenger": true,
+      "enabled": true,
+      "visible": true,
+      "status": "boarding",
+      "x": -82.44,
+      "y": -2.5861010532556366,
+      "z": 69.8,
+      "yaw": 0.04851859922436127,
+      "speed": 0,
+      "distance": 0,
+      "totalDistance": 8.800000000000026,
+      "door": 0.8615384615384623,
+      "wheelAngle": 2.355263355569733,
+      "stops": 1,
+      "routeLength": 173.43948988799497
+    }
+  },
+  "journey": {
+    "x": -83.27123039217665,
+    "z": 73.47521799210263,
+    "bus": {
+      "passenger": true,
+      "enabled": true,
+      "visible": true,
+      "status": "running",
+      "x": -82.38032919657358,
+      "y": -2.577988387824815,
+      "z": 71.96597449915038,
+      "yaw": -0.012017650099474222,
+      "speed": 2.0292000000000012,
+      "distance": 2.167185600000001,
+      "totalDistance": 10.967185600000027,
+      "door": 0,
+      "wheelAngle": 1.294212024293762,
+      "stops": 1,
+      "routeLength": 173.43948988799497
+    },
+    "riding": true,
+    "era": 0
+  },
+  "disembarked": {
+    "steps": 1116,
+    "maxGap": 1.8353810191062492,
+    "x": -78.8,
+    "z": 72.2,
+    "y": -2.505000114440918,
+    "support": "ground",
+    "bus": {
+      "passenger": false,
+      "enabled": true,
+      "visible": true,
+      "status": "boarding",
+      "x": -82.44,
+      "y": -2.5861010532556366,
+      "z": 69.8,
+      "yaw": 0.04851859922436127,
+      "speed": 0,
+      "distance": 0,
+      "totalDistance": 182.23948988799563,
+      "door": 0.8205128205128213,
+      "wheelAngle": 5.5915147395371685,
+      "stops": 2,
+      "routeLength": 173.43948988799497
+    },
+    "riding": false
+  },
+  "errors": [],
+  "requests": []
+}

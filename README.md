@@ -2,7 +2,7 @@
 
 [下载单文件游戏](play/index.html) · [游玩、纠错与资料来源](docs/CAMPUS-OVERVIEW.md)
 
-从雨后的吉隆坡主校区出发。选「从正门步行」直接进校，或搜索地点、点击图钉选择入口。WASD 移动，拖动转向，L 切换白天、黄昏与夜晚。按 B 返回当前位置的鸟瞰，按 X 看全校，点「继续步行」回到原地。
+从雨后的吉隆坡主校区出发。选「从正门步行」直接进校，或搜索地点、点击图钉选择入口。WASD 移动，拖动转向，L 切换白天、黄昏与夜晚。在校内按 G 选择 Bus Stop 2，等校巴到站后按 U 或点击按钮乘车，下一次到站可以下车。按 B 返回当前位置的鸟瞰，按 X 看全校，点「继续步行」回到原地。
 
 「导览」里有路线、天气、航拍、模型编辑和相册。「更多选项」里有校园数据、地图纠错与帮助。编辑草稿只保存在本机鸟瞰视图。
 
@@ -41,6 +41,7 @@ Both pictures are eye-height captures from the playable scene with the interface
 | WASD or arrows · hold Shift | Walk · run |
 | Mouse or drag | Look |
 | N | Show or hide the walking directions to Yum Yum |
+| U | Board the shuttle at Bay 2 when its door is open; request exit at the stop |
 | B · F | Aerial overview · report a map issue |
 | G | Campus map, marked walking route and travel points |
 | T | Change era while walking or during a guided flight |

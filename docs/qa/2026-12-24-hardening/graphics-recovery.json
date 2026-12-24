@@ -1,0 +1,26 @@
+{
+  "qaPackedSHA256": "d269b82eacb0244c4edc53a378e2621b47ce8d2e33bf97cda65e390f91a533d6",
+  "before": {
+    "x": -11.171889314375889,
+    "y": 0,
+    "z": 76.55476287340969,
+    "frame": 1
+  },
+  "lost": {
+    "paused": true,
+    "frame": 5,
+    "lost": true
+  },
+  "restored": {
+    "x": -11.250978372974778,
+    "y": 0,
+    "z": 76.40247537947161,
+    "frame": 7,
+    "paused": false,
+    "lost": false,
+    "drawCalls": 467
+  },
+  "errors": [],
+  "warnings": [],
+  "requests": []
+}

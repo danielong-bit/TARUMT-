@@ -1,0 +1,15 @@
+{
+  "productionPackedSHA256": "a300540c78712859c7a4e87125215f959c9e1622fb7cb1b6bfc4b6fb04a2cc48",
+  "checks": [
+    "capture saved in local album",
+    "downloaded actual JPEG",
+    "local photo deletion with failed-storage recovery",
+    "marked correction with photo exported as valid JSON",
+    "reimport and edit saved",
+    "edited correction removed with no duplicate after failed-storage recovery"
+  ],
+  "jpegBytes": 155176,
+  "packageBytes": 343000,
+  "errors": [],
+  "requests": []
+}

@@ -65,6 +65,17 @@ export function lifeRouteClock(length,clock,speed,phase=0){
  if(t<2*walk+wait)return {s:length-(t-walk-wait)*speed,dir:-1,moving:true};
  return {s:0,dir:-1,moving:false};
 }
+// A trapezoidal distance clock eases starts and stops without changing route
+// coordinates, journey duration or endpoint dwell. Turn during the pause, not
+// after the first backwards step. Authored bus-bay stops keep their exact clock.
+export function naturalLifeRouteClock(length,clock,speed,phase=0){
+ const walk=length/speed,wait=1.8,total=2*(walk+wait),t=((clock+phase)%total+total)%total;
+ const dir=t<walk+wait?1:-1,local=t%(walk+wait),ramp=Math.min(.66,walk*.22),peak=length/(walk-ramp);
+ if(local>=walk)return {s:dir===1?length:0,dir,moving:false,pace:0,turn:smooth((local-walk-.28)/1.2)};
+ const d=local<ramp?peak*local*local/(2*ramp):local>walk-ramp?length-peak*(walk-local)**2/(2*ramp):peak*(local-ramp*.5);
+ const pace=peak*Math.min(1,local/ramp,(walk-local)/ramp);
+ return {s:dir===1?d:length-d,dir,moving:pace>.015,pace,turn:0};
+}
 const FLOCKS=[[-41,-40,34,25],[-17,24,39,31],[-91,0,36,28],[-178,0,44,31],[-25,-88,43,28],[83,-108,44,30],[273,-26,45,33],[-91,130,39,32]];
 function birdWing(T,side){
  const g=new T.BufferGeometry();
@@ -166,9 +177,9 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     if(studentProximity(d,sep,lite?35:48))candidates.push({a,pos,d,sep,moving:false,pace:0,heading:pos.heading,station:pos});
     continue;
    }
-   let state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,lifeRouteClock),pos=sampleLifeRoute(a.route,state.s);
+   let state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,a.stop?lifeRouteClock:naturalLifeRouteClock),pos=sampleLifeRoute(a.route,state.s);
    let d=Math.hypot(pos.x-p.x,pos.z-p.z),sep=Math.abs(pos.y-p.y);
-   let moving=state.moving,pace=a.speed,heading=directionYaw(pos.dx,pos.dz,state.dir);
+   let moving=state.moving,pace=state.pace??a.speed,heading=directionYaw(pos.dx,pos.dz,state.dir)+Math.PI*(state.turn??0);
    const routeNear=d<YIELD_NEAR&&sep<1.3;
    // Once farewells are exchanged, depart if the actual aisle ahead is free.
    // If the player still occupies that line, wait rather than walking through them.
@@ -200,8 +211,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
      if(a.yieldFeet)pos={...pos,x:next.x,y:next.y,z:next.z};
     }
    }else{
-    a.clock+=elapsed;state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,lifeRouteClock);pos=sampleLifeRoute(a.route,state.s);moving=state.moving;
-    heading=directionYaw(pos.dx,pos.dz,state.dir);
+    a.clock+=elapsed;state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,a.stop?lifeRouteClock:naturalLifeRouteClock);pos=sampleLifeRoute(a.route,state.s);moving=state.moving;
+    heading=directionYaw(pos.dx,pos.dz,state.dir)+Math.PI*(state.turn??0);pace=state.pace??a.speed;
    }
    d=Math.hypot(pos.x-p.x,pos.z-p.z);sep=Math.abs(pos.y-p.y);
    if(sep<2.5)crowd+=Math.max(0,1-d/12);
@@ -227,13 +238,17 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    slot.yaw=fresh?face:easeTurn(slot.yaw,face,elapsed);
    av.wrapper.rotation.y=slot.yaw;av.wrapper.scale.setScalar(s);av.wrapper.position.set(pos.x,pos.y+(a.place?0:.025),pos.z);
    slot.shadow.position.set(pos.x,pos.y+.029,pos.z);slot.shadow.material.opacity=.59;
-   if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(const obj of Object.values(av.tools))obj.visible=false;slot.poseAt=-Infinity;slot.standWeight=0;}
+   if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(const obj of Object.values(av.tools))obj.visible=false;slot.poseAt=-Infinity;slot.standWeight=moving?0:1;slot.beatLift=slot.beatLook=undefined;}
    if(activity&&av.rig?.usable){
     const beat=activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);action=beat.action;
-    if(engaged){beat.lift=0;beat.look=0;} // lower spoon/book or pause gesture during exchange; remain in seat
-    // Pose in measured joint space, at most 12 Hz. Walk mixer remains stopped;
+    if(engaged){beat.lift=0;beat.look=0;} // lower spoon/book gradually; remain in seat
+    const blend=1-Math.exp(-elapsed*7);
+    slot.beatLift=fresh||reduce?beat.lift:(slot.beatLift??beat.lift)+(beat.lift-(slot.beatLift??beat.lift))*blend;
+    slot.beatLook=fresh||reduce?beat.look:(slot.beatLook??beat.look)+(beat.look-(slot.beatLook??beat.look))*blend;
+    beat.lift=slot.beatLift;beat.look=slot.beatLook;
+    // Pose in measured joint space, up to 30 Hz nearby and 12 Hz at a distance. Walk mixer remains stopped;
     // static prop follows the bone and no new skeleton is allocated per actor.
-    if(fresh||t-slot.poseAt>=(reduce?0.5:1/12)){
+    if(fresh||t-slot.poseAt>=(reduce?0.5:d<8?1/30:1/12)){
      const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;
     }
    }else{
@@ -241,7 +256,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     av.action.timeScale=moving&&!reduce?pace*model.walk.duration/(model.stride*s):0;
     if(av.action.timeScale)av.mixer.update(elapsed);
     // Settle naturally at conversational distance instead of freezing one raised foot.
-    const rest=!moving&&(engaged||d<YIELD_NEAR)?1:0;
+    const rest=!moving?1:1-smooth(pace/.48);
     slot.standWeight=rest+((slot.standWeight||0)-rest)*Math.exp(-8*elapsed);
     av.standRig.apply(slot.standWeight);
    }

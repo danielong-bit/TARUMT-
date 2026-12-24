@@ -37,3 +37,6 @@
  .oa-record{flex-wrap:wrap}.oa-record div{flex-basis:60%}.oa-record img{width:72px}
  .oa-feedback-head{margin-bottom:8px}
 }
+
+/* Empty operation status must not add whitespace to gallery or history rows. */
+.oa-record [role=status]:empty,.oa-popup [role=status]:empty{display:none}

@@ -1,0 +1,51 @@
+{
+  "qaPackedSHA256": "4168abc14f4f23232a580d28a973d558bb5e2cc23011af5f4d4b9b0f42bb4604",
+  "launch": {
+    "x": 77.42,
+    "z": -88.71078671999972,
+    "y": 4.491237428464038,
+    "frame": 1,
+    "paused": false,
+    "automatic": true,
+    "support": "ground"
+  },
+  "paused": {
+    "x": 77.42,
+    "z": -88.71078671999972,
+    "y": 4.491237428464038,
+    "frame": 1,
+    "paused": true,
+    "automatic": true,
+    "support": "ground"
+  },
+  "arrived": {
+    "x": 77.42,
+    "z": -81.77,
+    "y": 4.491237428464038,
+    "frame": 42,
+    "paused": false,
+    "automatic": false,
+    "support": "ground"
+  },
+  "elapsedMs": 13838,
+  "reverseStart": {
+    "x": 77.42,
+    "z": -81.77873600000028,
+    "y": 4.491237428464038,
+    "frame": 43,
+    "paused": false,
+    "automatic": true,
+    "support": "ground"
+  },
+  "cancelled": {
+    "x": 77.42,
+    "z": -82.1219360000003,
+    "y": 4.491237428464038,
+    "frame": 45,
+    "paused": false,
+    "automatic": false,
+    "support": "ground"
+  },
+  "errors": [],
+  "requests": []
+}

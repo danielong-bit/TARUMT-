@@ -1,0 +1,72 @@
+{
+  "qaPackedSHA256": "ddc8644ec8dc04e9e032abdc2fbb6e8ba8284d1f94db7318f02917acd30cd260",
+  "tier": "full",
+  "viewport": {
+    "width": 1000,
+    "height": 640
+  },
+  "reports": [
+    {
+      "pose": {
+        "key": "dtar-south-landing",
+        "x": 59.97,
+        "z": -7.82,
+        "yaw": 0,
+        "pitch": -0.06,
+        "supportId": "ground"
+      },
+      "x": 59.97,
+      "z": -7.82,
+      "y": 4.62746210758682,
+      "eyeY": 6.30746210758682,
+      "support": "ground",
+      "drawCalls": 452,
+      "triangles": 696259,
+      "maxDrift": 1.5543122344752192e-15,
+      "maxRise": 0.05530087947646933,
+      "ok": true
+    },
+    {
+      "pose": {
+        "key": "pool-west-supplement",
+        "x": 10.54,
+        "z": -84.9,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.17,
+        "supportId": "ground"
+      },
+      "x": 10.54,
+      "z": -84.9,
+      "y": 2.208870544224276,
+      "eyeY": 3.888870544224276,
+      "support": "ground",
+      "drawCalls": 473,
+      "triangles": 787185,
+      "maxDrift": 4.996138695338929e-15,
+      "maxRise": 0.0008925071104095572,
+      "ok": true
+    },
+    {
+      "pose": {
+        "key": "library-east-bay",
+        "x": -17.5,
+        "z": -72.08,
+        "yaw": -1.5707963267948966,
+        "pitch": -0.12,
+        "supportId": "ground"
+      },
+      "x": -17.5,
+      "z": -72.08,
+      "y": 3.007654705866873,
+      "eyeY": 4.687654705866873,
+      "support": "ground",
+      "drawCalls": 521,
+      "triangles": 823510,
+      "maxDrift": 1.2767617642956733e-14,
+      "maxRise": 0.0034968035418110333,
+      "ok": true
+    }
+  ],
+  "routeProof": [],
+  "errors": []
+}

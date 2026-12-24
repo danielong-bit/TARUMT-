@@ -27,16 +27,23 @@ export function albumPanel(ctx){
   gallery.replaceChildren();
   function open(i){
    const p=items[i],d=disclosure(ctx,p.title,'<img alt="校园游戏画面" class="oa-fullshot"><footer>'+
-    button('previous','','上一张')+button('next','','下一张')+button('pic','download','下载')+(p.local?button('erase','','删除'):'')+'</footer>');
+    button('previous','','上一张')+button('next','','下一张')+button('pic','download','下载')+(p.local?button('erase','','删除'):'')+'</footer>'+(p.local?'<p role="status"></p>':''));
    d.querySelector('img').src=p.url;
    const go=n=>{d.close();open((i+n+items.length)%items.length);};
    d.querySelector('#oa-previous').onclick=()=>go(-1);
    d.querySelector('#oa-next').onclick=()=>go(1);
    d.querySelector('#oa-pic').onclick=()=>save(p.url,p.id);
-   if(p.local)d.querySelector('#oa-erase').onclick=async()=>{
-    if(!confirm('删除这张本机照片？'))return;
-    await archive('delete',p.id,'photos');d.close();refresh();
-   };
+   if(p.local){
+    const erase=d.querySelector('#oa-erase'),status=d.querySelector('[role=status]');
+    erase.onclick=async()=>{
+     if(erase.disabled||!confirm('删除这张本机照片？'))return;
+     erase.disabled=true;status.textContent='正在删除…';
+     try{await archive('delete',p.id,'photos');}
+     catch{if(d.open){status.textContent='删除失败，请重试。';erase.disabled=false;}return;}
+     if(d.open)d.close();
+     refresh();
+    };
+   }
   }
   items.forEach((p,i)=>{
    const b=document.createElement('button');

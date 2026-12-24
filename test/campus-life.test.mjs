@@ -53,3 +53,13 @@ test('an approaching player does not hide students, and yielding uses legal supp
  for(let i=0;i<120;i++){const next=rejoinYield(mover,feet,base,.04);feet=next.feet;if(next.complete){complete=true;break;}}
  assert(complete);assert(Math.hypot(feet.x,feet.z)<.025);
 });
+
+test('ordinary walkers ease into and out of stops, and prepare their turn while stationary',async()=>{
+ const {naturalLifeRouteClock}=await import('../src/campus-life.mjs');
+ const at=t=>naturalLifeRouteClock(10,t,1);
+ assert.equal(at(0).pace,0);assert(at(.15).pace>0&&at(.15).pace<at(2).pace);
+ assert(at(9.85).pace<at(2).pace);assert.equal(at(10).s,10);assert.equal(at(10).pace,0);
+ assert(at(10.9).turn>0);assert.equal(at(11.79).turn,1);
+ assert.equal(at(11.8).dir,-1);assert(at(11.8).pace<.001);assert(at(11.95).s<10);
+ for(let t=.01;t<23.6;t+=.01)assert(Math.abs(at(t).s-at(t-.01).s)<.014);
+});

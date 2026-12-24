@@ -8,3 +8,10 @@ test("loss always permits restoration, pauses only once and does not reset on du
  const canvas = new EventTarget(), trace = [], monitor = bindGraphicsRecovery(canvas, { initiallyLost: !0, pause: () => trace.push("pause"), restored: () => trace.push("restored") });
  assert.equal(monitor.lost(), !0), assert.deepEqual(trace, ["pause"]), canvas.dispatchEvent(new Event("webglcontextrestored")), assert.equal(monitor.lost(), !1), assert.deepEqual(trace, ["pause", "restored"]);
 });
+
+test('context loss retires shadow render targets while their old manager still owns them',async()=>{
+ const {resetLostShadow}=await import('../src/graphics-recovery.mjs');let disposed=0;
+ const shadow={map:{},mapPass:{},needsUpdate:false,dispose(){assert(this.map||this.mapPass);disposed++;}};
+ resetLostShadow(shadow);assert.equal(disposed,1);assert.equal(shadow.map,null);assert.equal(shadow.mapPass,null);assert.equal(shadow.needsUpdate,true);
+ resetLostShadow(shadow);assert.equal(disposed,1,'no stale or duplicate disposal');
+});

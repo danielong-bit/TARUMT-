@@ -14,3 +14,15 @@ test("Slow menu frames back off cleanly while explicit forced frames still fire"
  assert(wantsFrame({ hidden: !1, paused: !0, elapsed: 0, forced: !0, renderMs: 200 }));
  assert(wantsFrame({ hidden: !1, paused: !1, elapsed: 16, renderMs: 200 }));
 });
+
+test('slow software GPU backs off only idle walking, not an active automatic route',async()=>{
+ const {softwareWalkShouldWait}=await import('../src/frame-policy.mjs');
+ const idle={software:true,paused:false,forced:false,manual:false,automatic:false,talking:false,airborne:false,moving:false,transition:false,gpuMs:900,gpuEnd:1000,now:1500};
+ assert.equal(softwareWalkShouldWait(idle),true);
+ assert.equal(softwareWalkShouldWait({...idle,automatic:true}),false);
+ assert.equal(softwareWalkShouldWait({...idle,automatic:true,talking:true}),true);
+ for(const key of ['manual','airborne','moving','transition','forced'])assert.equal(softwareWalkShouldWait({...idle,[key]:true}),false,key);
+ assert.equal(softwareWalkShouldWait({...idle,software:false}),false);
+ assert.equal(softwareWalkShouldWait({...idle,paused:true}),false);
+ assert.equal(softwareWalkShouldWait({...idle,now:2400}),false);
+});

@@ -10,6 +10,8 @@ function guideArrivals({ v9 = !1, gateWayfinding = false, gate, gateYaw, melati,
  // Named arrivals use the existing dry deck and parking approach; never the basin.
  if(pool?.id === "ground") add("swimming-pool","Swimming Pool","Dry deck · main pool",pool.x,pool.z,pool.yaw,pool.pitch,"ground","Swimming Pool · Deck");
  if(poolParking?.id === "ground") add("pool-parking","Swimming Pool","Car park · walk around by Sports Complex",poolParking.x,poolParking.z,poolParking.yaw,poolParking.pitch,"ground","Swimming Pool · Car park");
+ // Board the existing local simulation from the support-checked Bay 2 kerb.
+ if(gateWayfinding) add("bus-bay-2","Bus Stop 2","TAR UMT shuttle · wait at the boarding kerb",-78.8,72.2,0,.015,"ground","Bus Stop 2 · 校巴上车");
  if(hostel?.id === "ground") add("hostel","Hostels","Gate 5 · residence exterior",hostel.x,hostel.z,hostel.yaw,hostel.pitch,"ground","TAR UMT Hostel");
  // Verified in both directions at the current constructed gate approaches.
  if(gateWayfinding)for(const [n,x,z,yaw,pitch] of [[2,-92.60,129.44,2.078,-.09],[4,107.116755,61.2,2.114519,.085],[5,183.949942,-136.972589,-1.46044,.063],[6,75.394956,48.039979,.903312,.073]])

@@ -6,5 +6,11 @@ function menuInterval(lastRenderMs = 0) {
 function wantsFrame({ hidden, paused, elapsed, forced = !1, renderMs = 0 }) {
  return !hidden && (!paused || forced || elapsed >= menuInterval(renderMs));
 }
-export { MENU_FRAME_MS, menuInterval, wantsFrame };
+// Low-end software WebGL yields between expensive *idle* walking frames.
+// An automatic route is movement too, even with no keyboard or joystick input.
+function softwareWalkShouldWait({software,paused,forced,manual,automatic,talking,airborne,moving,transition,gpuMs,gpuEnd,now}){
+ if(!software||paused||forced||manual||(automatic&&!talking)||airborne||moving||transition)return false;
+ return gpuMs>450&&gpuEnd>0&&now-gpuEnd<Math.min(4000,gpuMs*1.5);
+}
+export { MENU_FRAME_MS, menuInterval, wantsFrame, softwareWalkShouldWait };
 

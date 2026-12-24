@@ -1,0 +1,82 @@
+{
+  "qaPackedSHA256": "ddc8644ec8dc04e9e032abdc2fbb6e8ba8284d1f94db7318f02917acd30cd260",
+  "result": {
+    "gates": [
+      {
+        "key": "gate-2",
+        "site": "Gate 2",
+        "detail": "Mapped exterior approach",
+        "label": "Gate 2",
+        "x": -92.6,
+        "z": 129.44,
+        "yaw": 2.078,
+        "pitch": -0.09,
+        "supportId": "ground",
+        "ready": true
+      },
+      {
+        "key": "gate-4",
+        "site": "Gate 4",
+        "detail": "Mapped exterior approach",
+        "label": "Gate 4",
+        "x": 107.116755,
+        "z": 61.2,
+        "yaw": 2.114519,
+        "pitch": 0.085,
+        "supportId": "ground",
+        "ready": true
+      },
+      {
+        "key": "gate-5",
+        "site": "Gate 5",
+        "detail": "Mapped exterior approach",
+        "label": "Gate 5",
+        "x": 183.949942,
+        "z": -136.972589,
+        "yaw": -1.46044,
+        "pitch": 0.063,
+        "supportId": "ground",
+        "ready": true
+      },
+      {
+        "key": "gate-6",
+        "site": "Gate 6",
+        "detail": "Mapped exterior approach",
+        "label": "Gate 6",
+        "x": 75.394956,
+        "z": 48.039979,
+        "yaw": 0.903312,
+        "pitch": 0.073,
+        "supportId": "ground",
+        "ready": true
+      }
+    ],
+    "parking": [
+      3,
+      23,
+      171,
+      174,
+      180,
+      185,
+      192,
+      193,
+      195,
+      354,
+      356,
+      891
+    ],
+    "libraryParking": [
+      -1,
+      1
+    ],
+    "poolWestRings": 2,
+    "roads": 27,
+    "walkways": 39
+  },
+  "arrival": {
+    "x": -92.6,
+    "z": 129.44,
+    "support": "ground"
+  },
+  "errors": []
+}

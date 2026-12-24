@@ -1,0 +1,57 @@
+{
+  "qaPackedSHA256": "ddc8644ec8dc04e9e032abdc2fbb6e8ba8284d1f94db7318f02917acd30cd260",
+  "tier": "lite",
+  "viewport": {
+    "width": 1000,
+    "height": 640
+  },
+  "reports": [
+    {
+      "pose": {
+        "key": "ttss-north-extension",
+        "x": -109.14,
+        "z": 68.12,
+        "yaw": 3.141592653589793,
+        "pitch": -0.35,
+        "supportId": "ground"
+      },
+      "x": -109.14,
+      "z": 68.12,
+      "y": -4.079478416906428,
+      "eyeY": -2.3994784169064287,
+      "support": "ground",
+      "drawCalls": 317,
+      "triangles": 397949,
+      "maxDrift": 2.275969061691324e-14,
+      "maxRise": 0.002295097153606207,
+      "ok": true
+    },
+    {
+      "pose": {
+        "key": "library-south-slope",
+        "x": -16.98,
+        "z": -62.56,
+        "yaw": -1.5707963267948966,
+        "pitch": -0.35,
+        "supportId": "ground"
+      },
+      "x": -16.98,
+      "z": -62.56,
+      "y": 2.5766934786071474,
+      "eyeY": 4.256693478607147,
+      "support": "ground",
+      "drawCalls": 394,
+      "triangles": 490823,
+      "maxDrift": 1.2767617642956733e-14,
+      "maxRise": 0.0019676101814032343,
+      "ok": true
+    }
+  ],
+  "routeProof": [],
+  "errors": [],
+  "decision": {
+    "ttss-north-extension": "Do not extend asphalt beyond existing continuous curb into landscaped grass in absence of evidence of actual lot extension.",
+    "library-south-slope": "Do not pave grass between existing photo-fitted bays and sidewalk; candidate grade peaks at 15.3%.",
+    "pool-north-bank": "Do not pave the 17.1%-slope bank without evidence of a separate hardstand."
+  }
+}

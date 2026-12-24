@@ -71,9 +71,14 @@ export function createCorrections(){
    const [edit,exportBtn,del]=row.querySelectorAll('button');
    edit.onclick=()=>compose(structuredClone(r),null,true);
    exportBtn.onclick=()=>download(r,r.id);
+   const deleteStatus=document.createElement('small');deleteStatus.setAttribute('role','status');row.querySelector('div').append(deleteStatus);
    del.onclick=async()=>{
+    if(del.disabled)return;
     if(del.textContent==='删除'){del.textContent='确认删除';return;}
-    await archive('delete',r.id);list();
+    del.disabled=true;deleteStatus.textContent='正在删除…';
+    try{await archive('delete',r.id);}
+    catch{if(session===id){deleteStatus.textContent='删除失败，请重试。';del.disabled=false;}return;}
+    if(session===id)list();
    };
    rows.append(row);
   }

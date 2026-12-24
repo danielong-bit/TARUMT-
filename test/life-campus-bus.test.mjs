@@ -50,3 +50,20 @@ test('rolling tyres use four independent contacts on sloped road grade, wheel ro
  const s=bus.stats();assert(Math.abs(s.wheelAngle-(s.totalDistance/dim.wheelRadius)%(Math.PI*2))<1e-8);
  bus.dispose();
 });
+test('a passenger boards only at the open kerb door, follows the existing circuit and exits only at a stop',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0}),p={x:-78.8,y:0,z:72.15};
+ assert.equal(bus.canBoard(p),false);let boarded=false,departed=false;
+ for(let i=0;i<600;i++){step(bus,1,p);if(bus.canBoard(p)){boarded=true;break;}}
+ assert(boarded);assert(!bus.canBoard({x:-86,y:0,z:72.15}),'wrong side');
+ bus.setPassenger(true);assert(bus.stats().passenger);assert.equal(bus.canBoard(p),false);
+ const shell=scene.getObjectByName('Shuttle / coachwork'),cabin=scene.getObjectByName('Shuttle / passenger cabin');
+ assert(cabin.visible&&!shell.parent.visible);let previous=bus.riderPose(),max=0;
+ for(let i=0;i<2600;i++){
+  step(bus,1,{x:previous.x,y:previous.y,z:previous.z});const st=bus.stats(),q=bus.riderPose();
+  assert([q.x,q.y,q.z,q.yaw].every(Number.isFinite));max=Math.max(max,Math.hypot(q.x-previous.x,q.z-previous.z));previous=q;
+  if(st.speed>0){departed=true;assert(!bus.canExit());assert.notEqual(st.status,'yielding');}
+  if(departed&&st.stops===2&&bus.canExit())break;
+ }
+ assert(departed&&bus.canExit());assert(max<.25);
+ bus.setPassenger(false);assert(!cabin.visible&&shell.parent.visible);bus.dispose();
+});

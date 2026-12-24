@@ -1,0 +1,48 @@
+{
+  "qaPackedSHA256": "ddc8644ec8dc04e9e032abdc2fbb6e8ba8284d1f94db7318f02917acd30cd260",
+  "first": {
+    "id": 42,
+    "age": 21,
+    "role": "read",
+    "x": -31.95,
+    "z": -81.13
+  },
+  "lunch": {
+    "id": 42,
+    "age": 21,
+    "role": "eat",
+    "x": -51.64021301269531,
+    "z": 1.8588050603866577
+  },
+  "complete": {
+    "version": 1,
+    "enabled": true,
+    "phase": "complete",
+    "met": true,
+    "topics": [
+      "study",
+      "campus"
+    ],
+    "dateTopics": [
+      "lunch",
+      "future"
+    ],
+    "score": 5
+  },
+  "reloaded": {
+    "version": 1,
+    "enabled": true,
+    "phase": "complete",
+    "met": true,
+    "topics": [
+      "study",
+      "campus"
+    ],
+    "dateTopics": [
+      "lunch",
+      "future"
+    ],
+    "score": 5
+  },
+  "errors": []
+}
