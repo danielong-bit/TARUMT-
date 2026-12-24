@@ -117,3 +117,29 @@ test('coach has see-through windshield, interior door leaves, visible dashboard 
  for(let i=0;i<1600;i++){step(bus,1);const s=bus.stats();fastest=Math.max(fastest,s.speed);change=Math.max(change,Math.abs(needle.rotation.z-initial));if(s.door>.8){opened=true;assert(Math.abs(door.children[0].rotation.y)>.5);}}
  assert(fastest>3&&change>.3&&opened);bus.dispose();
 });
+test('player boarding follows a continuous stair-to-aisle camera path while the bus remains stationary',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0}),p={x:-78.8,y:.08,z:72.2};let found=false;
+ for(let i=0;i<600;i++){step(bus,1,p);if(bus.canBoard(p)){found=true;break;}}assert(found);
+ const start={x:p.x,y:p.y+1.68,z:p.z,yaw:0};bus.setPassenger(true,start);assert(bus.boarding());
+ let prev=bus.riderPose(),n=0,maxStep=0;
+ assert(Math.hypot(prev.x-start.x,prev.z-start.z)<.001);
+ while(bus.boarding()&&n<500){step(bus,1);const q=bus.riderPose();maxStep=Math.max(maxStep,Math.hypot(q.x-prev.x,q.y-prev.y,q.z-prev.z));assert(bus.stats().speed===0);prev=q;n++;}
+ assert(n>70&&n<400&&maxStep<.15&&!bus.boarding());assert.equal(bus.stats().passenger,true);bus.dispose();
+});
+test('boarding passenger routes begin on kerb, clear the door on steps then finish in separate seats',async()=>{
+ const {makeCoachPath,coachNpcPath}=await import('../src/coach-boarding.mjs');
+ for(let i=0;i<2;i++){const p=makeCoachPath(coachNpcPath(i));let a=p.sample(0);assert(a.x>3&&a.y<.2);let maxStep=0;
+  for(let j=1;j<=160;j++){const b=p.sample(j/160);maxStep=Math.max(maxStep,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z));assert(b.y<.71&&b.y>=0);a=b;}
+  assert(maxStep<.11);assert(Math.abs(a.x)===.43&&a.y>.6);assert(a.z<.3);
+ }
+});
+
+test('NPC and player boarding paths go round the existing Bay 2 barrier before crossing its x line',async()=>{
+ const {makeCoachPath,coachNpcPath,coachPlayerPath}=await import('../src/coach-boarding.mjs'),stop=campusBusPose(0);
+ for(const pts of [coachNpcPath(0),coachNpcPath(1),coachPlayerPath({x:3.53,y:1.77,z:2.58})]){
+  const path=makeCoachPath(pts);
+  for(let i=0;i<=500;i++){const q=path.sample(i/500),x=stop.x+q.x*stop.dz+q.z*stop.dx,z=stop.z-q.x*stop.dx+q.z*stop.dz;
+   if(Math.abs(x+79.607)<.34)assert(z>73.48&&z<75.68,'barrier contact '+JSON.stringify({x,z}));
+  }
+ }
+});

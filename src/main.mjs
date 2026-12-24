@@ -551,7 +551,7 @@ const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent});
 const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.hidden=true;document.body.append(busAction);
 const busSeatAction=document.createElement('button');busSeatAction.id='campus-bus-seat';busSeatAction.type='button';busSeatAction.hidden=true;document.body.append(busSeatAction);
-function cycleBusSeat(){if(!busRide||paused)return;busRide.seat=busRide.seat===1?0:1;busRide.lookYaw=busRide.seat===1?-.70:.24;busRide.lookPitch=-.07;forceFrame=true;resetShadow();}
+function cycleBusSeat(){if(!busRide||paused||campusBus.boarding())return;busRide.seat=busRide.seat===1?0:1;busRide.lookYaw=busRide.seat===1?-.70:.24;busRide.lookPitch=-.07;forceFrame=true;resetShadow();}
 function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);resetShadow();document.body.classList.remove('bus-riding');forceFrame=true;}
 function requestBusRide(){
  if(paused||trailer||reel||flight?.phase==='air'||target!==0||blend>.45)return;
@@ -560,7 +560,7 @@ function requestBusRide(){
  const saved={x:p.x,y:p.y,z:p.z,supportId:p.supportId,bodyHeight:p.bodyHeight,yaw,pitch};
  const probe={};if(!mover.place(probe,{x:saved.x,z:saved.z,y:saved.y,id:saved.supportId,bodyHeight:saved.bodyHeight}))return;
  if(studentDialogue.isOpen())studentDialogue.close('bus');
- busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true);resetShadow();document.body.classList.add('bus-riding');
+ busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true,{x:p.x,y:p.y+eye,z:p.z,yaw});resetShadow();document.body.classList.add('bus-riding');
  autoWalk=null;route.show(false);clearWalkInput();velX=velZ=0;crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');distance=eyeStep=0;
  const q=campusBus.riderPose();yaw=vyaw=q.yaw;pitch=vpitch=0;forceFrame=true;
 }
@@ -574,14 +574,14 @@ function currentBusRide(){
   }
  }
  const q=campusBus.riderPose(busRide.seat);p.x=q.x;p.z=q.z;p.y=q.y-eye;p.supportId='campus-bus-passenger';footShown=p.y;
- const desired=q.yaw+busRide.lookYaw,d=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));yaw+=d;vyaw=yaw;pitch=vpitch=busRide.lookPitch;ey=eye;
+ const desired=q.yaw+(campusBus.boarding()?0:busRide.lookYaw),d=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));yaw+=d;vyaw=yaw;pitch=vpitch=campusBus.boarding()?-.06:busRide.lookPitch;ey=eye;
  return true;
 }
 function syncBusAction(){
  const boarding=campusBus.canBoard(p),waiting=lifeSwitch.checked&&Math.hypot(p.x+78.8,p.z-72.15)<4;
  const show=!paused&&!trailer&&!reel&&flight?.phase!=='air'&&target===0&&blend<.45&&(busRide||boarding||waiting);
- busAction.hidden=!show;busAction.disabled=!busRide&&!boarding;busSeatAction.hidden=!show||!busRide;if(show&&busRide){const label=busRide.seat===1?'回后排 · V':'换到前排 · V';if(busSeatAction.textContent!==label)busSeatAction.textContent=label;}
- if(show){const label=busRide?(busRide.exitRequested?'已请求到站下车 · U 取消':'到站下车 · U'):boarding?'上 TAR UMT 校巴 · U':'Bay 2 · 等待校巴到站';if(busAction.textContent!==label)busAction.textContent=label;}
+ busAction.hidden=!show;busAction.disabled=campusBus.boarding()||!busRide&&!boarding;busSeatAction.hidden=!show||!busRide||campusBus.boarding();if(show&&busRide){const label=busRide.seat===1?'回后排 · V':'换到前排 · V';if(busSeatAction.textContent!==label)busSeatAction.textContent=label;}
+ if(show){const label=busRide?(campusBus.boarding()?'正在上车…':busRide.exitRequested?'已请求到站下车 · U 取消':'到站下车 · U'):boarding?'上 TAR UMT 校巴 · U':'Bay 2 · 等待校巴到站';if(busAction.textContent!==label)busAction.textContent=label;}
 }
 busAction.onclick=requestBusRide;busSeatAction.onclick=cycleBusSeat;
 
