@@ -1,3 +1,6 @@
+import {districtMaterial} from './pavement.mjs';
+import {traffic} from '../traffic.mjs';
+import {walkers} from './walkers.mjs';
 import {junctionSignals} from './junction.mjs';
 import {gateStreet,apron} from './frontage.mjs';
 import {crownGeometry} from './grove.mjs';
@@ -6,7 +9,7 @@ import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {SKY,skyPath} from '../sports-plan.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
-import {entrances,rail,boundaryMesh} from './perimeter.mjs';
+import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
 import {districtRoads} from './district.mjs';
 import {landscape} from './landscape.mjs';
 
@@ -235,7 +238,8 @@ export function createModel(T,plan,lite,assets={}){
  }
  const box=(...args)=>blocks.push(args);
  const streets=districtRoads();
- const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets);
+ const exterior=[],outerFace=(...args)=>exterior.push(args);
+ const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets,outerFace);
  const boundary=boundaryMesh(T,terrain,plan,streets);
  scene.add(terrain,boundary.mesh,apron(T,plan.gates[0],lite));
  // Keep roof colours independent from the plants rejected by the grass mask.
@@ -247,12 +251,17 @@ export function createModel(T,plan,lite,assets={}){
  gateStreet(plan,box);
  junctionSignals(box);
  buildArena(T,scene,box,face);
- // Keep a continuous ground plane beyond the mapped campus.
- box(0,-31,0,3200,36,3200,'#dbe2de');
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
  scene.add(new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})));
+ verts.length=colors.length=0;
+ for(const args of exterior)face(...args);
+ const outside=new T.BufferGeometry();
+ outside.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+ outside.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ outside.computeVertexNormals();
+ scene.add(new T.Mesh(outside,districtMaterial(T)));
  function batch(list,geo,foliage=false){
   // Small shared-geometry batches let Three reject whole off-screen blocks.
   const cells=new Map(),material=new T.MeshLambertMaterial({toneMapped:false,vertexColors:foliage});
@@ -291,5 +300,9 @@ export function createModel(T,plan,lite,assets={}){
   }
  }
  upgrade(assets);
- return {scene,terrain,upgrade,boundary,haze:0,light:atmosphere(T,scene,sky,sun,plan,lite)};
+ const level=terrainLevel(terrain);
+ const cars=traffic(T,scene,plan.roads,level,true,lite);
+ const students=walkers(T,scene,level,assets,lite);
+ function life(time,camera){cars(time);students.update(time,camera,this.hour);}
+ return {scene,terrain,upgrade,boundary,life,release:students.release,haze:0,light:atmosphere(T,scene,sky,sun,plan,lite)};
 }

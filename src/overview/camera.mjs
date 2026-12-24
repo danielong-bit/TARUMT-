@@ -1,3 +1,4 @@
+import {campusFrame} from './framing.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 
 import {fadeLabel} from './proof.mjs';
@@ -7,12 +8,12 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const find=id=>root.querySelector('#oa-'+id);
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
- const home=()=>({x:innerWidth<660?-10:-47,z:innerWidth<660?3:6,d:innerWidth<660?410:326,a:-.17,t:.91,height:5});
+ const home=()=>campusFrame(innerWidth,innerHeight);
  let spot=null,atHome=true,pose=home(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
  const pointer=new T.Vector2(),pointerMap=new Map();
  const excluded=new Set();
- let overlay=null,animate=null;
+ let overlay=null,animate=null,refresh=0,lifeOnly=false;
  function project(x,z,height=.5){
   v.set(x,ground(x,z)+height,z).project(camera);
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2];
@@ -20,7 +21,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  function opacity(p){
   const tier=p.kind==='gate'||['library','arena-roof','dtar','hostel','sa'].includes(p.arrival)?2:p.arrival?1:0;
   const distance=flat?pose.d:camera.position.distanceTo(v.set(p.x,ground(p.x,p.z)+p.h,p.z));
-  return p===selected?1:fadeLabel(distance,tier);
+  return p===selected?1:fadeLabel(distance*Math.min(1,innerWidth/innerHeight,810/pose.d),tier);
  }
  const priority=[...plan.places].sort((a,b)=>Number(/^gate-[123]$/.test(b.arrival))-Number(/^gate-[123]$/.test(a.arrival)));
  function arrange(){
@@ -74,15 +75,20 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    camera=perspective;camera.aspect=aspect;
    const r=d*Math.cos(t);camera.position.set(x+r*Math.sin(a),y+d*Math.sin(t),z+r*Math.cos(a));
   }
-  camera.far=Math.max(3000,d+800);
-  camera.lookAt(x,y,z);camera.updateProjectionMatrix();
-  model.scene.fog.near=d*(.858-.42*model.haze);
+  camera.far=Math.max(3000,d+1000);camera.near=Math.max(.4,d/340);
+  camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  model.scene.fog.near=d*(.94-.42*model.haze);
   model.scene.fog.far=Math.max(d*(1.73-.42*model.haze),d+78);
   model.boundary?.resize(d,innerHeight);
+  model.life?.(reduce?0:performance.now()/1000,camera);
   renderer.info.reset();renderer.render(model.scene,camera);overlay?.afterDraw?.();
   compass.style.transform='rotate('+a+'rad)';
-  arrange();overlay?.paint?.(project,pose);
-  if(model.raining&&!reduce)schedule();
+  if(!lifeOnly||overlay||transition){arrange();overlay?.paint?.(project,pose);}
+  lifeOnly=false;
+  clearTimeout(refresh);
+  if(!reduce&&!document.hidden&&!frame){
+   refresh=setTimeout(()=>{if(!frame&&!document.hidden){schedule();lifeOnly=true;}},software?240:21);
+  }
  }
  function tick(now){
   frame=0;
@@ -95,7 +101,8 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   }
   draw();
  }
- function schedule(){if(!frame&&active)frame=requestAnimationFrame(tick);}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
+ function schedule(){lifeOnly=false;if(!frame&&active)frame=requestAnimationFrame(tick);}
  function fly(to,duration=640){
   if(reduce||software){Object.assign(pose,to);transition=null;}
   else transition={from:{...pose},to,start:performance.now(),duration};
@@ -108,7 +115,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   if(p.arrival==='gate-1'){
    const a=plan.gates[0].bearing-(mobile?0:.079),offset=mobile?0:-4;
    flatten(false);
-   fly({x:p.x+offset*Math.cos(a),z:p.z-offset*Math.sin(a),a,t:mobile?.135:.07,d:mobile?32:31,height:mobile?1.55:3.55},860);
+   fly({x:p.x+offset*Math.cos(a),z:p.z-offset*Math.sin(a),a,t:mobile?.35:.31,d:mobile?46:36,height:mobile?1.55:3.55},860);
    return;
   }
   if(!flat&&(p.arrival==='gate-2'||p.arrival==='gate-3')){
@@ -126,7 +133,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  }
  function zoom(scale,px=innerWidth/2,py=innerHeight/2){
   atHome=false;transition=null;
-  const d=clamp(pose.d*scale,27,Math.max(pose.d,680/Math.max(1,innerWidth/innerHeight*.65)));
+  const d=clamp(pose.d*scale,27,Math.max(pose.d,home().d*1.23));
   pan((px-innerWidth/2)*(d/pose.d-1),(py-innerHeight/2)*(d/pose.d-1));
   if(pose.t<.58&&d>pose.d){
    const rise=Math.min(1,(d-pose.d)/Math.max(1,89-pose.d));
@@ -194,14 +201,14 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  function resize(){
   if(!active)return;
   if(atHome){pose=home();transition=null;}
-  renderer.setPixelRatio(Math.min(1.75,Math.max(software?1.36:1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
+  renderer.setPixelRatio(Math.min(1.75,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight);
   schedule();
  }
  addEventListener('resize',resize);
  renderer.domElement.addEventListener('webglcontextrestored',schedule);
  return {
-  show(position){spot=position;active=true;resize();},hide(){active=false;transition=null;pointerMap.clear();},
+  show(position){spot=position;active=true;resize();},hide(){clearTimeout(refresh);active=false;transition=null;pointerMap.clear();},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
   clear(){if(selected?.arrival==='gate-1'&&pose.t<.5)fly({d:106,t:.73,height:5});selected=null;schedule();},focus,excluded,schedule,draw,
   locate(x,z){atHome=false;fly({x,z,d:155,height:5,t:Math.max(.68,pose.t)});},

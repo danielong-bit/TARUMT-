@@ -35,11 +35,12 @@ export function district(T,g,face,path,noise){
   const points=id===1033054285?[foot[0],[-253.89,-84.26],[-246.34,-74.94],...foot.slice(3)]:foot;
   const footprint=points.map(([x,z])=>new T.Vector2(x,z));
   const bases=points.map(([x,z])=>ground(x,z));
-  const eave=Math.max(...bases)+height;
+  const rise=Math.min(height,9);
+  const eave=Math.max(...bases)+rise;
   const top=points.map(([x,z])=>[x,eave,z]);
   const low=points.map(([x,z],i)=>[x,bases[i]-1.4,z]);
   path(points);g.closePath();g.strokeStyle='#a7b5b33d';g.lineWidth=1.6;g.stroke();
-  g.save();g.translate(height*.39,height*.27);
+  g.save();g.translate(rise*.39,rise*.27);
   path(points);g.closePath();g.fillStyle='#7c91984a';g.fill();g.restore();
   for(let j=0;j<top.length;j++){
    const k=(j+1)%top.length;

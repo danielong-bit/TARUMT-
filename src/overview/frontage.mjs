@@ -102,8 +102,12 @@ export function apron(T,gate,lite){
  const shade=g.createRadialGradient(0,.5,.8,0,.5,4.4);
  shade.addColorStop(0,'#151f29b0');shade.addColorStop(1,'#111a2000');
  g.fillStyle=shade;g.fillRect(-5,-5,10,10);
+ // Feather the change from fine aggregate into the campus road surface.
+ const blend=g.createLinearGradient(0,-6,0,16);
+ for(const [t,alpha] of [[0,0],[.25,1],[.84,1],[1,0]])blend.addColorStop(t,'rgba(0,0,0,'+alpha+')');
+ g.globalCompositeOperation='destination-in';g.fillStyle=blend;g.fillRect(-7,-6,14,22);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
- const mat=new T.MeshLambertMaterial({map:tex,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const mat=new T.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const mesh=new T.Mesh(new T.PlaneGeometry(14,22).rotateX(-Math.PI/2),mat);
  const [x,z]=gateLocal(0,5);
  mesh.position.set(x,.024,z);mesh.rotation.y=gate.bearing;mesh.name='Jalan Malinja · Gate 1 approach';

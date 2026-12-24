@@ -42,12 +42,12 @@ function floweringGate(T, scene, crowns, grade, lite, reduce, arena, preloadedBr
  }
  canopy.receiveShadow = canopy.castShadow = !0, scene.add(canopy); const petal = new T.CircleGeometry(1, 8), pos = petal.attributes.position;
  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setXYZ(i, x * (0.58 + 0.23 * y), y, 0.37 * x * x + 0.19 * y * y); }
- const count = lite ? 360 : 1250, swarmMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), swarm = new T.InstancedMesh(petal, swarmMat, count), moving = [];
+ const count = lite ? 195 : 690, swarmMat = new T.MeshBasicMaterial({ side: T.DoubleSide }), swarm = new T.InstancedMesh(petal, swarmMat, count), moving = [];
  for (let i = 0; i < count; i++) {
   const [x, z] = gatePoint(-36 + 34 * rnd(), 56 + 19 * rnd());
   swarm.setColorAt(i, color.set(["#ff95a7", "#ffd4be", "#d64f72", "#963959", "#ffb2ae"][i % 5]));
   const h = grade(x, z) + 0.055, a = rnd() * 6.28, b = rnd(), size = 0.021 + 0.045 * rnd(), speed = 0.047 + 0.051 * rnd();
-  if (i % 3 === 0) {
+  if (i % 5 < 3) {
    o.position.set(x, h, z), o.rotation.set(-1.56, a, 0, "YXZ"), o.scale.setScalar(size), o.updateMatrix(), swarm.setMatrixAt(i, o.matrix);
   } else {
    moving.push({ idx: i, x, z, h, a, ca: Math.cos(a), sa: Math.sin(a), b, size, speed });

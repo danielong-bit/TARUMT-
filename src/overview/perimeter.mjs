@@ -46,7 +46,7 @@ export function entrancePaint(rect){
 }
 // Match the two triangles of each terrain cell, including the lite grid.
 // Width changes with zoom, but dash positions stay anchored to the map.
-export function boundaryMesh(T,terrain,plan,streets=[]){
+export function terrainLevel(terrain){
  const grid=terrain.geometry,{width, height, widthSegments:nx,heightSegments:nz}=grid.parameters;
  const p=grid.attributes.position;
  function level(x,z){
@@ -56,6 +56,10 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
   return a+b<1?p.getY(k)*(1-a-b)+p.getY(k+1)*a+p.getY(k+nx+1)*b:
    p.getY(k+nx+2)*(a+b-1)+p.getY(k+1)*(1-b)+p.getY(k+nx+1)*(1-a);
  }
+ return level;
+}
+export function boundaryMesh(T,terrain,plan,streets=[]){
+ const level=terrainLevel(terrain);
  const roads=plan.roads.filter(([kind])=>kind==='road');
  // The two ramp connections cross the fence beyond the editable grid.
  for(const [id,width,pts] of streets)if(isEastRamp(id))roads.push(['road',pts,width+1.7]);

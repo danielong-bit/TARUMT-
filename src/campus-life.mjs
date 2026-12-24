@@ -1,3 +1,4 @@
+import {onCampus} from './student-flow.mjs';
 import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-student-social.mjs';
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
@@ -90,7 +91,7 @@ function makeBirds(T,root,lite){
   left.instanceMatrix.needsUpdate=right.instanceMatrix.needsUpdate=body.instanceMatrix.needsUpdate=true;
  },count,dispose(){for(const o of [left,right,body])o.geometry.dispose();mat.dispose();}};
 }
-export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=[]}){
+export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=[],loadStudent}){
  const root=new T.Group();root.name='Living campus · independent ambient scene';scene.add(root);
  const people=new T.Group();people.name='Present-era 3D students';root.add(people);
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const c=shadowCanvas.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(5,10,12,.44)');g.addColorStop(.45,'rgba(5,10,12,.22)');g.addColorStop(1,'rgba(5,10,12,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
@@ -113,7 +114,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const bin=pool.get(slot.model)||[];pool.set(slot.model,bin);
   if(bin.length<limit)bin.push(av);else av.clear();slot.avatar=null;
  }
- prepareStudentModel(T,modelUrl).then(t=>{
+ (loadStudent?loadStudent():prepareStudentModel(T,modelUrl)).then(t=>{
   if(dead){t.dispose();return;}template=t;templates.set(0,t);
   for(let i=0;i<limit;i++){
    const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,color:0x15191c,opacity:.6,polygonOffset:true,polygonOffsetFactor:-1}));
@@ -128,8 +129,10 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  let serial=0;
  for(const [name,points,count] of ROUTES){
   const route=preflightLifeRoute(points,mover);if(!route)continue;valid.push({name,length:route.length});
-  for(let j=0;j<(lite?Math.min(count,2):count);j++){
-   const idx=serial++,h=1.59+(idx%5)*.035,speed=.9+(idx%7)*.052,phase=route.length/speed*(j+.57)/(count+.15)+idx*1.29;
+  const walkers=lite?Math.min(count,2):count+(route.length>=20?1:0);
+  for(let j=0;j<walkers;j++){
+   const idx=serial++,h=1.59+(idx%5)*.035,speed=1.02+(idx%7)*.072;
+   const phase=route.length/speed*(j+.45)/walkers+(j%2?route.length/speed+1.8:0)+idx*.83;
    // One student on the actual South Court through-route pauses beside bay 3
    // before continuing past the shelter. Do not invent a path into a vehicle.
    const stop=name==='South court bus stops'&&j===0
@@ -152,6 +155,9 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const elapsed=previousAt===null?0:Math.min(.055,Math.max(0,dt));previousAt=t;
   const candidates=[];
   if(people.visible)for(const a of samples){
+   // Keep a conversation or quest available even outside class hours.
+   if(!(storyState.enabled&&a===storyActor)&&social.active()!==a.idx&&
+      !onCampus(options.hour,a.idx,a.location??a.place?.kind))continue;
    if(a.place){
     const atDate=storyState.enabled&&!!storyActor&&!!dateSeat&&['lunch','complete'].includes(storyState.phase);
     if(atDate&&a===dateSeat)continue;

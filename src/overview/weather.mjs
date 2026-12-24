@@ -1,5 +1,6 @@
 import {campusProfile as ground} from '../campus-height.mjs';
 import {TOUR_WEATHER} from '../tour-weather.mjs';
+import {klHour} from '../student-flow.mjs';
 import {button} from './tools.mjs';
 
 export const periodAt=h=>h<6||h>=20?'night':h<8||h>=17?'dusk':'day';
@@ -9,11 +10,14 @@ export function weatherPanel({el,panel,env,light,camera}){
   '<div class="oa-clock"><b></b><span>吉隆坡</span><input type="range" min="0" max="95" step="1" aria-label="小时"></div>'+
   '<div class="oa-choice">'+['清晨','午后','黄昏','夜晚'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
   '<div class="oa-choice oa-skies">'+keys.map(k=>button('wx-'+k,'',TOUR_WEATHER[k].label)).join('')+'</div>'+
-  '<label>当地时间<input type="checkbox" id="oa-sync"></label>');
+  '<label>同步当地时间与人流<input type="checkbox" id="oa-sync"></label>');
  camera.overlay({hidePins:true,tap(){}});
  const input=box.querySelector('input'),clock=box.querySelector('b'),sync=el('sync');
- const syncTime=()=>{const d=new Date(Date.now()+8*3600000);env.hour=d.getUTCHours()+Math.floor(d.getUTCMinutes()/15)/4;update();};
- function update(){
+ sync.checked=env.sync;
+ const syncTime=()=>{env.hour=klHour();update();};
+ function update(manual=true){
+  if(manual)env.manual=true;
+  env.sync=sync.checked;
   input.value=env.hour*4;
   clock.textContent=[Math.floor(env.hour),env.hour%1*60].map(v=>String(v).padStart(2,'0')).join(':');
   clock.parentElement.dataset.time=periodAt(env.hour);
@@ -23,9 +27,9 @@ export function weatherPanel({el,panel,env,light,camera}){
  input.oninput=()=>{sync.checked=false;env.hour=input.value/4;update();};
  [7,14,18.75,21].forEach((h,i)=>el('t'+i).onclick=()=>{sync.checked=false;env.hour=h;update();});
  for(const k of keys)el('wx-'+k).onclick=()=>{env.weather=k;update();};
- sync.onchange=()=>{if(sync.checked)syncTime();};
+ sync.onchange=()=>{if(sync.checked)syncTime();else env.sync=false;};
  const timer=setInterval(()=>{if(sync.checked)syncTime();},30000);
- update();return ()=>clearInterval(timer);
+ update(false);return ()=>clearInterval(timer);
 }
 export function atmosphere(T,scene,sky,sun,plan,lite){
  // One batched set of warm windows and walkway lights. No per-lamp shadows.
@@ -77,6 +81,6 @@ export function atmosphere(T,scene,sky,sun,plan,lite){
   sky.color.set(night?'#a1c3fc':dusk?'#ffdfce':'#fffefa').lerp(new T.Color('#c4d7f0'),cloud*.4);
   sky.groundColor.set(night?'#8baff0':'#cfdfef');
   scene.fog.color.set(night?'#233956':dusk?'#fad3ad':'#f3f6f4').lerp(new T.Color(night?'#334564':'#bac6d0'),cloud*.85);
-  this.haze=mist;this.raining=rain.visible;
+  this.hour=hour;this.haze=mist;this.raining=rain.visible;
  };
 }

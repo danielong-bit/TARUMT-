@@ -65,7 +65,7 @@ function standLights(T, arena) {
 }
 function reclaimStand(T, arena, sprig, flowers, petal, lite, reduce) {
  let seed = 2126;
- const rnd = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296, n = lite ? 62 : 136, N = lite ? 160 : 515, H = SKY.slab, tree = new T.InstancedMesh(sprig, flowers, n), drift = new T.InstancedMesh(petal, new T.MeshBasicMaterial({ side: T.DoubleSide }), N), o = new T.Object3D(), c = new T.Color(), stems = [];
+ const rnd = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296, n = lite ? 62 : 136, N = lite ? 90 : 285, H = SKY.slab, tree = new T.InstancedMesh(sprig, flowers, n), drift = new T.InstancedMesh(petal, new T.MeshBasicMaterial({ side: T.DoubleSide }), N), o = new T.Object3D(), c = new T.Color(), stems = [];
  for (let i = 0; i < n; i++) {
   const front = i % 4 === 0, ledge = i % 4 === 1, x = front ? 20.77 + rnd() * 6.8 : 20.41, z = front ? 20.01 : ledge ? 16 + rnd() * 3.6 : -14.8 + rnd() * 29.4, y = H + (front || ledge ? 3.83 : 6.12), w = (front || ledge ? 1.9 : 1.45) * (0.48 + 1.35 * rnd());
   o.position.set(x, y, z), o.rotation.set(rnd() * 0.98 - 0.49, front ? rnd() * 2 - 1 : -0.44 - rnd() * 2.55, (i % 5 === 0 ? 0.32 : -1.34) + rnd() * 1.5 - 0.75, "YXZ"), o.scale.set(w, w * 0.665, w), o.updateMatrix(), stems.push([o.position.clone(), o.quaternion.clone(), w]), tree.setColorAt(i, c.setScalar(0.58 + rnd() * 1.4));
@@ -74,7 +74,7 @@ function reclaimStand(T, arena, sprig, flowers, petal, lite, reduce) {
  for (let i = 0; i < N; i++) {
   drift.setColorAt(i, c.set(["#ff899b", "#ffe1b6", "#ee6486", "#aa435f", "#ffb2ae"][i % 5]));
   const phase = rnd(), angle = rnd() * 6.28, speed = 0.04 + rnd() * 0.046, r = 0.017 + rnd() * 0.041, z = 8 + rnd() * 21, ca = Math.cos(angle), sa = Math.sin(angle);
-  if (i % 3 === 0) {
+  if (i % 5 < 3) {
    settledSeeds.push({ idx: i, x: 20.26 - phase * 13.2, y: H + 0.034, z: z + phase * 3.5, ca, sa, r });
   } else {
    movingSeeds.push({ idx: i, phase, angle, ca, sa, speed, r, z });

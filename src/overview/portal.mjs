@@ -9,6 +9,7 @@ import {checkMap} from './proof.mjs';
 import {disposeModel} from './draft.mjs';
 import {prepareDraft,editorPanel} from './editor.mjs';
 import {routePanel} from './route-panel.mjs';
+import {klHour} from '../student-flow.mjs';
 import {weatherPanel,periodAt} from './weather.mjs';
 import {flightPanel} from './flight.mjs';
 import {albumPanel} from './album.mjs';
@@ -16,11 +17,11 @@ import {button,sources,inspect} from './tools.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,previews,lite,touch,reduce,software,corrections,initial}){
+export function portalUI({T,renderer,previews,lite,touch,reduce,software,corrections,student,initial}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,waiting=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
- const env={hour:15,weather:'clear'};
+ const env={hour:15,weather:'clear',manual:false,sync:false};
  const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
  const pins=new Map();
@@ -53,13 +54,17 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   section='';current=null;el('panel').hidden=true;el('query').value='';el('query').blur();
   root.classList.remove('oa-searching');el('panel').replaceChildren();tab();highlight();camera.clear();
  }
+ function home(){
+  if(waiting)el('cancel').click();
+  dismiss();camera.home();el('stage').focus({preventScroll:true});
+ }
  function panel(id,title,content){
   section=id;
   const p=el('panel');
   tab(id==='tour'||id==='stats'?id:'home');
   p.hidden=false;p.dataset.section=id;
   p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','关闭')+'</div>':'')+content;
-  if(title)el('close').onclick=dismiss;
+  if(title)el('close').onclick=home;
   p.scrollTop=0;
   return p;
  }
@@ -152,7 +157,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   update();
  }
  function lighting(value){
-  if(value!==undefined)env.hour=value?21:15;
+  if(value!==undefined){env.sync=false;env.manual=true;env.hour=value?21:15;}
   const night=periodAt(env.hour)==='night';
   root.classList.toggle('oa-dark',night);model.light(env);
   el('day').setAttribute('aria-pressed',!night);el('night').setAttribute('aria-pressed',night);
@@ -171,7 +176,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    pins.set(p,pin);el('pins').append(pin);
   }
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
-  const assets={};
+  const assets={student:()=>student?.(camera.schedule)};
   model=createModel(T,plan,lite,assets);
   // Keep the map interactive while the embedded textures and GLB decode.
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img;};
@@ -187,12 +192,12 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   }
   ctx={T,el,panel,plan,base,camera,renderer,root,env,start,previews,light:lighting,rebuild,checkMap,...draft};
   for(const b of el('dock').children)b.onclick=()=>tool(b.dataset.tool);
-  el('brand').onclick=el('home').onclick=()=>{dismiss();camera.home();};
+  el('brand').onclick=el('home').onclick=home;
   el('query').onfocus=el('query').oninput=search;
   el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)el('panel').querySelector('button')?.click();};
   el('clear').onclick=()=>{dismiss();el('query').focus();};
   el('layers').onclick=layers;el('tour').onclick=tour;el('stats').onclick=stats;
-    for(const id of ['night','day'])el(id).onclick=()=>{
+  for(const id of ['night','day'])el(id).onclick=()=>{
    lighting(id==='night');
    if(section==='weather')el(id==='night'?'t3':'t1').click();
   };
@@ -202,7 +207,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   el('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{el('full').hidden=true;});};
   el('help').onclick=()=>{
    if(section==='help')return dismiss();
-   dismiss();panel('help','操作帮助','<p>拖动平移，滚轮或双指缩放。按住右键拖动可旋转视角。</p><p>点击标注进入步行。WASD 或摇杆可接管自动步行，N 关闭导航。G 地图，B 鸟瞰，F 纠错。</p><p>从「漫游导览」选择航拍或编辑。保存草稿仅更新本机总览，路线和碰撞沿用游戏地图。</p>');
+   dismiss();panel('help','操作帮助','<p>按 X 回到全校视角。拖动平移，滚轮或双指缩放。按住右键拖动可旋转视角。</p><p>点击标注进入步行。WASD 或摇杆可接管自动步行，N 关闭导航。G 地图，B 鸟瞰，F 纠错。</p><p>从「漫游导览」选择航拍或编辑。保存草稿仅更新本机总览，路线和碰撞沿用游戏地图。</p>');
   };
   for(const btn of root.querySelectorAll('[data-stop]')){
    const p=plan.places.find(p=>p.arrival===btn.dataset.stop&&p.arrival);
@@ -213,18 +218,25 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    if(root.hidden||corrections.active||document.querySelector('.oa-popup[open]')||e.altKey||e.metaKey||e.ctrlKey)return;
    if(e.key==='Escape'){if(waiting)el('cancel').click();else dismiss();}
    if(e.target.closest?.('input,select,textarea'))return;
+   if(e.code==='KeyX'&&!e.repeat&&!root.classList.contains('oa-recording')){e.preventDefault();home();}
    if(e.key==='/'){e.preventDefault();el('query').focus();}
    if(e.code==='KeyF'&&!e.repeat&&!root.classList.contains('oa-recording'))report();
    if(e.key==='+'||e.key==='=')el('plus').click();
    if(e.key==='-')el('minus').click();
   });
-  lighting(false);
+  lighting();
  }
+ // Continue local-time sync after closing the weather sheet.
+ setInterval(()=>{
+  if(root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
+  env.hour=klHour();lighting();
+ },30000);
  function show(spot){
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
   if(!camera)init();
+  if(env.sync){env.hour=klHour();lighting();}
   dismiss();camera.show(spot);
-  if(spot)camera.locate(spot.x,spot.z);
+  camera.home();
   el('stage').focus({preventScroll:true});
  }
  root.hidden=!initial;

@@ -61,6 +61,7 @@ export function applyDraft(plan,base,groups,draft){
  }
 }
 export function disposeModel(model){
+ model.release?.();
  const shared=new Set();
  model.scene.traverse(o=>{
   if(o.isInstancedMesh)o.dispose();

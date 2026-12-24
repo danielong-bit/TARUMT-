@@ -6,6 +6,9 @@ import './campus-story.css';
 import {installCampusBus} from './life-campus-bus.mjs';
 import {installCampusCats} from './campus-cats.mjs';
 import {POOL_PARKING_WALK} from './campus-packs/pool-layout.mjs';
+import {traffic} from './traffic.mjs';
+import {campusPlan} from './overview/plan.mjs';
+import {prepareStudentModel} from './life-student-model.mjs';
 import studentModel from './assets/student-yuri.glb?inline';
 import {startGround} from './startup-ground.mjs';
 import {buildInFrames} from './build-stages.mjs';
@@ -85,6 +88,7 @@ import {sampleBlend} from './probes.mjs';
 import {createSpatialFill} from './lighting-v5.mjs';
 import {buildArenaStages} from './arena.mjs';
 import {buildEcology} from './ecology.mjs';
+import sneakers from './assets/sneakers.wav?inline';
 import {createAudio} from './audio.mjs';
 import {installDebris} from './detail.mjs';
 import {mixAt} from './motion.mjs';
@@ -112,6 +116,7 @@ import {computeParallaxTarget,stepParallax,createCoverState} from './cover-stage
 
 import {walkMap} from './overview/walk-map.mjs';
 import {follow} from './overview/navigate.mjs';
+import {klHour} from './student-flow.mjs';
 import {periodAt} from './overview/weather.mjs';
 import {takePhoto} from './overview/album.mjs';
 import {portalUI} from './overview/portal.mjs';
@@ -185,7 +190,7 @@ function fitBuffer(){
  renderer.setSize(innerWidth,innerHeight);
 }
 fitBuffer();
-let autoWalk=null,portalWeather=false;
+let autoWalk=null,portalWeather=false,walkHour=18.75,localClock=false;
 $('malinja-hint').onclick=()=>{autoWalk=null;route.show(false);};
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=isSoftwareGl?T.BasicShadowMap:T.PCFShadowMap;
@@ -193,7 +198,15 @@ $('world').append(renderer.domElement);
 // The overview and first-person renderer never draw concurrently. Only prepare
 // the heavy walking scene after a requested entry, or on a direct game URL.
 const initialOverview=(!qa||query.has('overview'))&&query.get('autostart')!=='1'&&!query.has('classic');
-const portal=portalUI({T,renderer,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
+// Load the walk rig only for a close-up or a first-person visit. Both
+// views instantiate from the same decoded GLB, including on mobile.
+let studentAsset,studentReady;
+const loadStudent=()=>studentAsset??=prepareStudentModel(T,studentModel).then(model=>{studentReady=model;return model;});
+function student(schedule){
+ if(!studentAsset)loadStudent().then(schedule).catch(()=>{});
+ return studentReady;
+}
+const portal=portalUI({T,renderer,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
 await portal.boot;
 const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(lens(),innerWidth/innerHeight,.065,1250);
@@ -496,11 +509,16 @@ if(mirror&&!native)cacheReflection(T,mirror,()=>{
  return reflState;
 },{beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
 const lightStand=standLights(T,arena);
-const sound=createAudio();const trainAudioXY=[0,0];let soundSpace=null;
+const sound=createAudio(sneakers);const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
-const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels});
+const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent});
+const roadSurface=(x,z)=>{
+ const y=campusProfile(x,z);
+ return pavement?.at(x,z,y)?.y??y+.068;
+};
+const passingCars=traffic(T,scene,campusPlan({walking:true}).roads,roadSurface,false,lite);
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce});
 const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.env.VITE_CAMPUS_CAT_URL});
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
@@ -641,7 +659,7 @@ function matchFlightLight(){
  syncTourEnv();
 }
 glowSwitch.onchange=()=>{
- portalWeather=false;
+ localClock=false;portalWeather=false;
  if(flight?.mode==='tour')matchFlightLight();
  resetShadow();film?.reset();forceFrame=true;};
 addEventListener('keydown',e=>{
@@ -807,7 +825,7 @@ touchAction('shift',shift);touchAction('low',toggleCrouch);
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
-  if(code==='KeyB'){e.preventDefault();return overviewFromWalk();}
+  if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk();}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
  if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
@@ -881,6 +899,14 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
 }
 function cycle(t,prepare=false){
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
+ if(localClock&&portalWeather&&flight?.mode!=='tour'){
+  const hour=klHour();
+  if(hour!==walkHour){
+   walkHour=hour;tourWeather.select('period',periodAt(hour));
+   glowSwitch.checked=periodAt(hour)==='dusk'&&tourWeather.target.weather==='wet';
+   syncTourEnv();
+  }
+ }
  const weather=(flight?.mode==='tour'||portalWeather)&&!trailer?tourWeather.step(dt,reduce):null;
  const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
  if(!qa&&!native&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed)){fitBuffer();film?.reset();}
@@ -905,7 +931,7 @@ function cycle(t,prepare=false){
   mover.move(p,velX*dt,velZ*dt,dt);
   }
  }
- const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;distance+=walked;eyeStep+=walked;
+ const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;distance=walked>1?0:distance+walked;eyeStep+=walked;
  if(entranceBoom){
   entranceBoomOpen=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,entranceBoomOpen);
   const angle=gateBoomAngle(entranceBoom.rotation.z,entranceBoomOpen,dt,reduce);
@@ -918,7 +944,11 @@ function cycle(t,prepare=false){
  const sports=airborne&&!overTourDeck?null:sportsAt(p);
  skyU.roofLight.value=wx?0:T.MathUtils.smoothstep(p.y,15,21)*(.92-.55*blend);
  if(!paused&&!trailer)sound.position(soundSpace=sports?.sound??citcSound(p.supportId,seStudioSound(p.supportId,campusPositionSound(p.x,p.z,vyaw,blend,trainXY[0],trainXY[1]))));
- if(distance>(crouch?.56:.68)){distance=0;const puddle=!sports?.above&&blend>.6&&wet.some(({x,z,w,d})=>Math.abs(x-p.x)<w*.5&&Math.abs(z-p.z)<d*.5);sound.step(puddle?'puddle':soundSpace?.surface??(p.z>45?'asphalt':'tile'));}
+ // Match the accelerated game speeds (3.12 / 5 units per second) to
+ // roughly two walking or three running footfalls per second.
+ const running=!crouch&&walked>dt*3.8;
+ const stride=crouch?.91:running?1.63:autoWalk?1.05:1.48;
+ if(walked>.001&&distance>=stride){distance%=stride;const puddle=!sports?.above&&blend>.6&&wet.some(({x,z,w,d})=>Math.abs(x-p.x)<w*.5&&Math.abs(z-p.z)<d*.5);sound.step(puddle?'puddle':soundSpace?.surface??(p.z>45?'asphalt':'tile'),running,crouch);}
  const k=1-Math.exp(-dt*18);vyaw+=(yaw-vyaw)*k;vpitch+=(pitch-vpitch)*k;ey+=((crouch?1.12:eye)-ey)*k;
  footShown=reduce||airborne?p.y:Math.max(p.y-.09,Math.min(p.y+.09,footShown+(p.y-footShown)*(1-Math.exp(-dt*19))));
  coverParallax=stepParallax(coverParallax,coverParallaxTarget,dt,paused&&!trailer&&!reduce);
@@ -1055,11 +1085,14 @@ function cycle(t,prepare=false){
  const socialAllowed=canChat();
  story.tick(p,socialAllowed,studentDialogue.isOpen());syncStory();
  const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen();if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
- campusLife.tick(time,dt,p,camera,blend,{interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
+ const campusHour=flight?.mode==='tour'?({day:14,dusk:18.75,night:21})[tourWeather.target.period]
+  :portalWeather?walkHour:glowSwitch.checked?18.75:15;
+ campusLife.tick(time,dt,p,camera,blend,{hour:campusHour,interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
  if(studentDialogue.isOpen()&&campusLife.talkingId&&campusLife.talkingId()===null)studentDialogue.close('range');
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed});
  const reaction=campusLife.takeReaction();if(reaction&&!studentDialogue.isOpen()&&socialAllowed)studentDialogue.bump({id:reaction.id,role:reaction.role,model:reaction.model,location:reaction.location,storyId:reaction.storyId,storyAge:reaction.storyAge});
 
+ passingCars(time,p,lifeSwitch.checked&&blend<.45);
  campusBus.tick(time,dt,p,camera,blend);campusCats.tick(time,dt,p,camera,blend);
  world.tick(time);arena.userData.updateLighting(blend,time,p);
  if((lastShadowX-p.x)**2+(lastShadowZ-p.z)**2>49||eraVisChanged||(!glow&&time-lastShadowTime>.16&&(Math.abs(blend-lastSunBlend)>.48||Math.abs(trialShadow-trialDusk)>.48||Math.abs(lastLibraryLight-libraryLight)>.08))||blend!==lastSunBlend&&(blend===0||blend===1)){
@@ -1368,8 +1401,16 @@ addEventListener('beforeunload',teardownScene);
 portal.ready({
  enter(action,environment){
   const applyLight=()=>{
+   // The overview's daylight is for reading the map. Only explicit weather
+   // selections carry into a walk. Preserve in-game choices on resume.
+   if(!environment.manual){
+    if(action!=='resume'){
+     localClock=false;portalWeather=false;glowSwitch.checked=query.get("look")!=='original';matchFlightLight();
+    }
+    return;
+   }
    const {hour,weather}=environment,period=periodAt(hour);
-   portalWeather=true;glowSwitch.checked=period==='dusk'&&weather==='wet';
+   walkHour=hour;localClock=environment.sync;portalWeather=true;glowSwitch.checked=period==='dusk'&&weather==='wet';
    tourWeather.select('weather',weather);tourWeather.select('period',period);
    tourWeather.step(1/60,true);syncTourEnv();
   };

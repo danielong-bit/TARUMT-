@@ -1,6 +1,7 @@
+import {curbs,terrainMaterial} from './pavement.mjs';
 import {isEastRamp,roundBends} from './approaches.mjs';
 import {junctionPaint} from './junction.mjs';
-import {entrancePaint,perimeter,coveredWalk,railPath,distanceToLine} from './perimeter.mjs';
+import {terrainLevel,entrancePaint,perimeter,coveredWalk,railPath,distanceToLine} from './perimeter.mjs';
 import {streetPaint} from './frontage.mjs';
 import {district} from './district.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
@@ -10,7 +11,7 @@ import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parki
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
 const extent=[-500,-352,1060,704];
-export function landscape(T,plan,lite,rng,box,tree,face,streets){
+export function landscape(T,plan,lite,rng,box,tree,face,streets,outerFace){
  const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
  const c=document.createElement('canvas');
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
@@ -31,7 +32,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets){
  function patch(x,z,r,fill){
   g.fillStyle=fill;g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fill();
  }
- district(T,g,face,path,()=>{
+ district(T,g,outerFace,path,()=>{
   for(let i=0;i<4700;i++){
    const x=rng()*660-250,z=rng()*310-155;
    patch(x,z,1+rng()*13,i%2?'#53784708':'#f5dd9309');
@@ -167,15 +168,6 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets){
   box(x,y+.44,z,1.77,1,Math.min(4,d-.4),color,yaw);
   box(x,y+1,z,1.59,.64,2.52,'#405663',yaw);box(x,y+1.34,z,1.5,.12,1.72,color,yaw);
  }
- // The photographed frontage has parked rows, clear of the entrance box.
- for(const [u,offset] of [[-74,-5.7],[-69,-5.7],[-63,-5.7],[-53,5.7],[-48,5.7],[-38,-5.7],[-33,-5.7],[-28,-5.7],[-22,5.7],[17,-5.7],[23,-5.7],[30,5.7]]){
-  const [x,z]=gateLocal(u,25-.045*u+offset),yaw=plan.gates[0].bearing+Math.atan(.045);
-  const y=ground(x,z),paint=['#e6e9e7','#97a3ae','#f2f2eb','#526779'][Math.abs(u)%4];
-  rect(x+.34,z+.27,4.29,1.93,'#24363575',yaw);
-  box(x,y+.4,z,3.83,.84,1.68,paint,yaw);
-  box(x,y+.94,z,2.42,.54,1.54,'#495c67',yaw);
-  box(x,y+1.24,z,1.76,.12,1.48,paint,yaw);
- }
  // Reserve the gate fence and the shelter slab.
  const edge=(u,v)=>gateLocal(u,v-.045*u);
  for(const [lo,hi] of [[-79,-14],[14,36]])line([edge(lo,13.3),edge(hi,13.3)],1.07,'#c6c5b9');
@@ -214,7 +206,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets){
  }
  rect(-77,80.32,3.55,37.2,'#33424755');
  const green=['#619049','#87aa53','#4f8648','#73a447','#95b74f','#59833f','#799f46','#437a45'];
- const silver=['#c1d0c9','#c6d4ce','#bacac4','#d4ded5'];
+ const silver=['#e4ece8','#e6eeeb','#dde8e4','#edf2f1'];
  const cells=new Map();
  function localRandom(seed){
   return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -242,6 +234,7 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets){
   if(!cells.has(key))cells.set(key,[]);
   cells.get(key).push([x,z,r]);
   const random=localRandom(Math.imul(Math.round(x*73+z*2001),2246822519));
+  if(outer)r*=.68;
   const palette=outer?silver:blossom?['#f59eac','#f9b2b7','#ed8997']:green;
   const y=ground(x,z),height=r*(1.35+random()*.48),tint=palette[Math.floor(random()*palette.length)];
   g.globalAlpha=outer?.38:.93;
@@ -307,10 +300,29 @@ export function landscape(T,plan,lite,rng,box,tree,face,streets){
   img.data[i]+=k;img.data[i+1]+=k;img.data[i+2]+=k;
  }
  g.putImageData(img,0,0);
+ // Store a soft exterior mask in the otherwise unused opacity channel.
+ // Keep the public approach road and the signal junction legible.
+ g.save();path(perimeter);g.closePath();g.rect(left,top,w,d);g.clip('evenodd');
+ g.globalCompositeOperation='destination-out';
+ // Use the fill shadow of the outside polygon to feather the edge.
+ const outsideMask=document.createElement('canvas');
+ outsideMask.width=w;outsideMask.height=d;
+ const m=outsideMask.getContext('2d');
+ m.fillStyle='#000';m.fillRect(0,0,w,d);
+ m.translate(-left,-top);
+ m.globalCompositeOperation='destination-out';m.lineJoin='round';
+ m.beginPath();for(const pt of perimeter)m.lineTo(...pt);m.closePath();m.fill();
+ for(const width of [76,58,44,32,20,10]){
+  m.lineWidth=width;m.globalAlpha=.23;m.stroke();
+ }
+ g.globalAlpha=.81;g.drawImage(outsideMask,left,top,w,d);
+ g.restore();
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const geo=new T.PlaneGeometry(w,d,lite?248:368,lite?164:244).rotateX(-Math.PI/2).translate(left+w/2,0,top+d/2);
  const p=geo.attributes.position;
  for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));
  geo.computeVertexNormals();
- return new T.Mesh(geo,new T.MeshLambertMaterial({map:tex,toneMapped:false}));
+ const terrain=new T.Mesh(geo,terrainMaterial(T,tex));
+ curbs(roads,terrainLevel(terrain),face);
+ return terrain;
 }

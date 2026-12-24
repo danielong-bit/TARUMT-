@@ -1,4 +1,5 @@
-function createAudio() {
+function createAudio(sneakers) {
+ let steps, previousClip=-1;
  const page = globalThis.document;
  let ctx, out, noise, day, late, keys, tone, room, keysSpace, rails, railBand, railPan, roofRain, roofFilter, location = { roof: 0, bayu: 0, train: 0, lateral: 0, surface: "asphalt" }, positionAt = -1, started = !1, muted = !1, disposed = !1, blend = 0, applied = -1, clock = null, sleep = null, nextBar = 0, nextDrop = 0, nextBird = 0, bar = 0, foot = 1, lastStep = -10;
  const rnd = (a, b) => a + Math.random() * (b - a), off = () => disposed || muted || page?.hidden, gain = (to, amount = 1) => {
@@ -27,6 +28,11 @@ function createAudio() {
  }
  function build() {
   const rate = ctx.sampleRate;
+  if(sneakers){
+   const context=ctx;
+   fetch(sneakers).then(r=>r.arrayBuffer()).then(data=>context.decodeAudioData(data))
+    .then(buffer=>{if(!disposed&&context===ctx)steps=buffer;}).catch(()=>{});
+  }
   let lcg = 0x51a7c3d1;
   const fastRnd = () => ((lcg = (Math.imul(lcg, 1664525) + 1013904223) >>> 0) * 4.656612875245797e-10 - 1);
   noise = ctx.createBuffer(1, rate * 4, rate); const samples = noise.getChannelData(0); for (let i = 0; i < samples.length; i++) samples[i] = fastRnd();
@@ -78,20 +84,30 @@ function createAudio() {
   if (!q || (location = q, !ctx || !rails || ctx.state !== "running" || off() || ctx.currentTime < positionAt + 0.07)) return; const at = positionAt = ctx.currentTime;
   rails.gain.setTargetAtTime(q.train * 0.24, at, 0.18), railPan.pan?.setTargetAtTime(q.lateral, at, 0.22), railBand.frequency.setTargetAtTime(137 + 232 * q.train, at, 0.21), roofRain.gain.setTargetAtTime(q.roof * 0.098 * (0.44 + 0.56 * blend), at, 0.22);
  }
- function step(surface = "concrete") {
-  if (!ctx || off() || ctx.state !== "running") return; const t = ctx.currentTime + 8e-3; if (t - lastStep < 0.125) return; lastStep = t;
-  const s = String(surface).toLowerCase(), soft = /grass|lawn|leaf|leaves|turf|field/.test(s), loose = /dirt|gravel|soil|sand|earth|rubble|debris|mud/.test(s), wet = /water|puddle|wet|pool|rain/.test(s), wood = /wood|board|deck/.test(s), tile = /tile|indoor|stair|hall|marble|corridor/.test(s), roofed = s === "roofed-concrete", road = /asphalt|road|tarmac/.test(s), dest = pan(out, (foot *= -1) * 0.12);
-  dest.connect(gain(room, (tile ? 0.24 + location.bayu * 0.13 : roofed ? 0.125 : 0.058) + blend * 0.12)); const pace = rnd(0.92, 1.08); if (s === "rubber-track") {
-   ring(dest, t, 98 * pace, 0.048, 0.154, 4e-3, 51 * pace, 0.061), burst(dest, t, 446 * pace, 0.69, 0.177, 0.085), burst(dest, t + 0.043, 1610 * pace, 0.69, 0.046, 0.129, 0.015); return;
-  }
-  const hard = !soft && !loose && !wet;
-  if (ring(dest, t, (wood ? 166 : 121) * pace, hard ? 0.065 : 0.043, 0.21, 6e-3, 58 * pace, 0.095), burst(dest, t, (tile ? 880 : wood ? 460 : road ? 610 : 720) * pace, 0.69, hard ? 0.27 : 0.125, 0.128), burst(dest, t + 0.061, (soft ? 2350 : road ? 1440 : 1080) * pace, 0.73, soft ? 0.118 : 0.085, 0.188, 0.012), soft || loose)
-   for (let j = 0; j < 6; j++)
-    burst(dest, t + rnd(4e-3, 0.14), rnd(1300, 4570), soft ? 0.8 : 2, soft ? 0.046 : 0.088, rnd(0.036, 0.096));
-  else if (wet) {
-   for (let j = 0; j < 4; j++) { const hz = rnd(370, 1200); ring(dest, t + rnd(0, 0.128), hz, 0.015, 0.094, 3e-3, hz * 1.62, 0.048); }
-   burst(dest, t + 0.032, 2200, 0.8, 0.16, 0.23, 0.024);
-  } else (tile || wood) && ring(dest, t + 9e-3, (wood ? 243 : 812) * pace, 0.017, 0.15, 2e-3);
+ // Ten individual shoe contacts, each 300 ms, packed into one mono file.
+ function step(surface="concrete",running=false,crouching=false) {
+  if(!ctx||off()||ctx.state!=="running")return;
+  const t=ctx.currentTime+.008;
+  if(t-lastStep<.24)return;
+  lastStep=t;
+  const soft=/grass|lawn|leaf|leaves|turf|field|rubber/i.test(surface);
+  const loose=/dirt|gravel|soil|sand|earth|rubble|debris|mud/i.test(surface);
+  const wet=/water|puddle|wet|pool|rain/i.test(surface);
+  const inside=/tile|indoor|stair|hall|marble|corridor|roofed/i.test(surface);
+  const dest=pan(out,(foot*=-1)*.09);
+  dest.connect(gain(room,inside?.16+location.bayu*.09:.038));
+  const level=(running?.29:crouching?.11:.21)*rnd(.87,1.04);
+  if(steps){
+   const index=(previousClip+1+Math.floor(Math.random()*9))%10;
+   previousClip=index;
+   const hit=ctx.createBufferSource();
+   hit.buffer=steps;
+   hit.playbackRate.value=rnd(.95,1.04)*(running?1.09:1);
+   const bed=filter(dest,'lowpass',soft?1250:loose?2450:inside?7400:4800);
+   hit.connect(gain(bed,soft?level*.72:level));
+   hit.start(t,index*.30,.30);
+  }else burst(dest,t,340,.65,level*.35,.12);
+  if(soft||wet||loose)burst(dest,t+.028,wet?2350:soft?1700:3100,.68,level*(wet?.26:.13),.18,.016);
  }
  async function sync() {
   if (!ctx || disposed) return !1; clearTimeout(sleep); const c = ctx, now = c.currentTime, level = out.gain; if (clock != null && !off() && c.state === "running") return !0;
