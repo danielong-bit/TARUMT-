@@ -6,6 +6,10 @@ import {coachPassengerSeats} from './coach-cabin.mjs';
 export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=false}={}){
  const host=new T.Group();host.name='Shuttle / seated passengers';host.visible=false;cabin.add(host);
  const seats=coachPassengerSeats.slice(0,lite?3:6),riders=[],materials=new Set();
+ const shadowPixels=new Uint8Array(32*32*4);
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=(y*32+x)*4,d=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5);shadowPixels[i]=shadowPixels[i+1]=shadowPixels[i+2]=255;shadowPixels[i+3]=Math.round(Math.max(0,1-d)**2*205);}
+ const contactTex=new T.DataTexture(shadowPixels,32,32,T.RGBAFormat);contactTex.needsUpdate=true;contactTex.magFilter=T.LinearFilter;contactTex.minFilter=T.LinearFilter;
+ const contactGeo=new T.PlaneGeometry(.38,.45),contactMat=new T.MeshBasicMaterial({map:contactTex,color:0x0b1420,transparent:true,depthWrite:false,opacity:.65,polygonOffset:true,polygonOffsetFactor:-1});
  let template=null,status=loadStudent?'loading':'unavailable',visible=false,dead=false,last=-Infinity;
  const tints=[0xabc3dd,0xd9bba3,0xc4d7bc,0xcab6db,0xe5cb99,0xaac8c6];
  function populate(){
@@ -17,13 +21,14 @@ export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=fal
    av.wrapper.scale.setScalar((1.58+(i%3)*.035)/template.originalHeight);
    av.wrapper.rotation.y=i%3===1?.035:i%3===2?-.035:0;
    const cloned=new Map();
-   av.wrapper.traverse(o=>{if(!o.isMesh)return;const cloneMat=m=>{
+   av.wrapper.traverse(o=>{if(!o.isMesh)return;o.receiveShadow=true;o.castShadow=!lite;const cloneMat=m=>{
     if(cloned.has(m))return cloned.get(m);
     const c=m.clone();if(c.color&&/dress|pants/i.test(c.name))c.color.multiply(new T.Color(tints[i]));
-    if(c.emissive){c.emissive.setRGB(.40,.36,.31);c.emissiveMap=c.map??null;c.emissiveIntensity=.24;}
+    if(c.emissive){c.emissive.setRGB(.40,.36,.31);c.emissiveMap=c.map??null;c.emissiveIntensity=.15;}
     materials.add(c);cloned.set(m,c);return c;
    };o.material=Array.isArray(o.material)?o.material.map(cloneMat):cloneMat(o.material);});
    host.add(av.wrapper);
+   const shadow=new T.Mesh(contactGeo,contactMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(seat.x,.688,seat.z+.31);host.add(shadow);
    const rig=makeActivityRig(T,av);if(!rig.usable){av.clear();av.wrapper.removeFromParent();continue;}
    riders.push({av,rig,seat,id:i});
    // The hips are anchored to the real seat cushion; knees and feet bend into the row's leg space.
@@ -40,6 +45,6 @@ export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=fal
    }
   },
   stats:()=>({seated:riders.length,status}),
-  dispose(){dead=true;for(const r of riders){r.rig.reset();r.av.clear();}host.removeFromParent();for(const m of materials)m.dispose();riders.length=0;}
+  dispose(){dead=true;for(const r of riders){r.rig.reset();r.av.clear();}host.removeFromParent();for(const m of materials)m.dispose();contactGeo.dispose();contactMat.dispose();contactTex.dispose();riders.length=0;}
  };
 }

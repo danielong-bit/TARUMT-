@@ -88,3 +88,15 @@ test('coach passenger uses actual bent legs, hands near lap and relaxed changing
  assert(wrist.y<hip.y+.30&&wrist.y>hip.y-.10);assert(ank.y>-.10&&ank.y<.22);
  const head=rig.getBone('head neck lower'),rest=head.quaternion.clone();rig.pose(station,{...beat,look:.35,breath:.01});assert(head.quaternion.angleTo(rest)>.2);
 });
+test('coach lap pose separates both hands, aligns palms over their own thighs and relaxes each real finger chain',()=>{
+ const a=actualRestRig(),rig=makeActivityRig(T,a);rig.pose({kind:'ride',seat:.42},{lift:0,breath:0,look:0});
+ const p=n=>rig.getBone(n).getWorldPosition(new T.Vector3());
+ for(const [side,sign] of [['left',1],['right',-1]]){
+  const wrist=p('arm '+side+' wrist'),mid=p('arm '+side+' finger 3 a'),idx=p('arm '+side+' finger 2 a'),pink=p('arm '+side+' finger 5 a');
+  assert(wrist.x*sign>.075);assert(mid.z-wrist.z>.05);assert(Math.abs(mid.y-wrist.y)<.04);
+  assert((idx.x-pink.x)*sign<-.035);assert(Math.abs(idx.y-pink.y)<.025);
+  // The left middle finger is named a->c->b in the actual rig; follow hierarchy.
+  for(let i=2;i<=5;i++){const root=rig.getBone('arm '+side+' finger '+i+' a'),next=root.children.find(o=>o.isBone),tip=next.children.find(o=>o.isBone);const q=root.getWorldPosition(new T.Vector3()),r=next.getWorldPosition(new T.Vector3()),s=tip.getWorldPosition(new T.Vector3());assert(r.z>q.z&&s.z>r.z&&s.y<q.y+.002);}
+ }
+ assert(p('arm left wrist').x-p('arm right wrist').x>.16);
+});

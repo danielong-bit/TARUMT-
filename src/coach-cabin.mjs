@@ -13,7 +13,7 @@ export const coachPassengerSeats=Object.freeze([
 export function coachSurfaceMaterial(T,kind){
  const seat=kind==='seat',material=new T.MeshStandardMaterial({vertexColors:true,roughness:seat?.88:.77,metalness:.025});
  material.name='Coach '+kind+' / woven texture + local bounce';
- material.customProgramCacheKey=()=> 'coach-local-surface-v2-'+kind;
+ material.customProgramCacheKey=()=> 'coach-local-surface-v3-'+kind;
  material.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec3 vCoachLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCoachLocal=position;');
   shader.fragmentShader='varying vec3 vCoachLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -24,13 +24,28 @@ export function coachSurfaceMaterial(T,kind){
     float cool=smoothstep(.008,.065,diffuseColor.b-diffuseColor.r);
     float pattern=sin(cu*74.0+sin(cv*35.0)*.8)*sin(cv*86.0);
     float grain=fract(sin(dot(floor(cp.xz*145.0),vec2(12.9898,78.233)))*43758.5453)-.5;
-    ${seat?'diffuseColor.rgb*=1.0+.13*coachWeave+.16*pattern*cool;':'diffuseColor.rgb*=1.0+.10*coachWeave*cool+.09*grain*(1.0-smoothstep(.67,.80,cp.y));'}`
+    ${seat?'diffuseColor.rgb*=1.0+.13*coachWeave+.16*pattern*cool;':'diffuseColor.rgb*=1.0+.10*coachWeave*cool+.09*grain*(1.0-smoothstep(.67,.80,cp.y));'}
+    // Roof blocks direct skylight; localized racks and seat bases occlude the
+    // interior. Window pillars cast repeating, soft bands onto the trim.
+    float rowD=abs(mod(cp.z+2.67+.485,.97)-.485);
+    float underSeat=(1.0-smoothstep(.12,.36,rowD))*smoothstep(.25,.62,abs(cp.x))*(1.0-smoothstep(.72,1.18,cp.y));
+    float rackShade=smoothstep(1.88,2.28,cp.y)*smoothstep(.42,.88,abs(cp.x));
+    float windowD=abs(mod(cp.z+2.38+.59,1.18)-.59);
+    float windowBeam=smoothstep(.14,.34,windowD)*smoothstep(.21,.89,abs(cp.x))*smoothstep(.78,1.43,cp.y)*(1.0-smoothstep(2.20,2.47,cp.y));
+    float coachOcclusion=clamp(1.0-.56*underSeat-.34*rackShade-.16*(1.0-smoothstep(.68,1.45,cp.y)),.22,1.0);
+    float coachLamp=exp(-3.2*abs(abs(cp.x)-.48))*exp(-1.8*abs(cp.y-2.36));
+    float readingPool=exp(-8.0*rowD)*exp(-4.0*abs(abs(cp.x)-.73))*exp(-1.85*abs(cp.y-1.48));
+    float coachBounce=.060+.30*coachLamp+.12*readingPool;`
    ).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    float vertical=clamp((vCoachLocal.y-.64)/1.75,0.0,1.0);
-    float coachLamp=exp(-1.8*abs(abs(vCoachLocal.x)-.48))*(.37+.63*vertical);
-    float windowFill=smoothstep(.30,1.08,abs(vCoachLocal.x))*.23;
-    float bounce=.26+.55*coachLamp;
-    totalEmissiveRadiance += diffuseColor.rgb*(vec3(1.0,.86,.68)*bounce+vec3(.54,.72,1.0)*windowFill);
+    totalEmissiveRadiance += diffuseColor.rgb*(vec3(1.0,.81,.55)*coachBounce+vec3(.43,.64,1.0)*(.07*windowBeam))*coachOcclusion;
+   `).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    // Coupled with actual cast/receive shadows from the roof and furnishings.
+    // Do not let the outdoor hemisphere light illuminate a covered cabin as
+    // if its roof was missing; retain softer window-side reflected daylight.
+    reflectedLight.directDiffuse *= (.29+.43*windowBeam)*coachOcclusion;
+    reflectedLight.indirectDiffuse *= (.54+.28*windowBeam+.15*coachLamp)*coachOcclusion;
+    reflectedLight.directSpecular *= .35+.45*windowBeam;
+    reflectedLight.indirectSpecular *= .55*coachOcclusion;
    `);
  };
  return material;
@@ -43,7 +58,7 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
  const cylinder=new T.CylinderGeometry(.5,.5,1,lite?8:16),wheel=new T.TorusGeometry(.5,.065,lite?6:10,lite?16:28),m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),s=new T.Vector3();
  const solid=(add,g,color,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>{q.setFromEuler(new T.Euler(rx,ry,rz));m.compose(v.set(x,y,z),q,s.set(w,h,d));add(g,color,m);};
  const glowMat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),cabinMat=coachSurfaceMaterial(T,'trim'),seatMat=coachSurfaceMaterial(T,'seat');resources.push(glowMat,cabinMat,seatMat);
- function part(name,fn,mat=cabinMat){const o=batch(cabin,name,fn);o.material=mat;return o;}
+ function part(name,fn,mat=cabinMat){const o=batch(cabin,name,fn);o.material=mat;o.castShadow=mat!==glowMat;o.receiveShadow=mat!==glowMat;return o;}
  part('Shuttle / cabin trim and racks',(b,f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   b(0,.55,0,2.18,.12,7.30,0x454a50);b(0,.621,-.15,.54,.014,6.83,0x505b63);
