@@ -6,7 +6,7 @@ import {campusProfile as ground} from '../campus-height.mjs';
 export function campusFrame(w,h){
  const a=w<h*.84?-1.48:-.095,t=w<h*.84?1.13:.94,c=Math.cos(a),s=Math.sin(a),ct=Math.cos(t),st=Math.sin(t);
  const half=Math.tan(Math.PI*17/180),aspect=w/h;
- const safeH=Math.max(.49,1-2*Math.min(112,h*.2)/h);
+ const safeH=Math.max(.49,1-2*Math.min(w<680?151:112,h*.22)/h);
  const safeW=1-2*Math.min(62,w*.065)/w;
  const points=perimeter.flatMap(([x,z])=>[0,13].map(y=>[x*c-z*s,x*s+z*c,ground(x,z)+y-5]));
  let u=77*c,v=77*s,d=600;

@@ -1,5 +1,6 @@
 import {campusLifeRoutes,lifeRouteClock} from '../campus-life.mjs';
 import {onCampus} from '../student-flow.mjs';
+import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {lane} from '../lane.mjs';
 
 // Share footpaths with first-person students. At street scale use the authored
@@ -7,7 +8,9 @@ import {lane} from '../lane.mjs';
 export function walkers(T,scene,level,assets,lite){
  const actors=[];
  for(const [location,points,n] of campusLifeRoutes){
-  const path=lane(points);
+  // Stop behind the crossing, away from through traffic and the booth.
+  const side=location.startsWith('Gate 1')?(location.includes('west')?-1:1):0;
+  const path=lane(side?[gateLocal(side*6.45,14),gateLocal(side*6.45,-8)]:points);
   for(let j=0;j<n+1;j++){
    const i=actors.length,speed=1.03+(i*7%11)*.042;
    const phase=(j+.42)/(n+1)*path.length/speed+(j%2?path.length/speed+1.8:0);

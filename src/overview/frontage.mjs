@@ -113,3 +113,31 @@ export function apron(T,gate,lite){
  mesh.position.set(x,.024,z);mesh.rotation.y=gate.bearing;mesh.name='Jalan Malinja · Gate 1 approach';
  return mesh;
 }
+
+// The Blender gate has a closed row of cones, with bases and bands batched
+// into other meshes. Move all three parts together on the overview copy.
+export function openArrivalLane(T,gate){
+ gate.updateMatrixWorld(true);
+ const v=new T.Vector3();
+ gate.traverse(mesh=>{
+  if(!mesh.isMesh||!/Graphite_powder|Ivory_sign|Traffic_cone/.test(mesh.name))return;
+  const geo=mesh.geometry,positions=geo.attributes.position;
+  const inverse=mesh.matrixWorld.clone().invert();
+  for(let i=0;i<positions.count;i++){
+   v.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld);
+   const x=Math.abs(v.x),side=Math.sign(v.x);
+   if(v.y>.55||v.z<2.55||v.z>3.2||x<2.8||x>6.45)continue;
+   const n=Math.round((x-3.02)/1.07);
+   if(n===0)v.x-=side*.36;
+   else{
+    v.x+=side*(5.58-(3.02+n*1.07));
+    v.z+=1.25*(n-2);
+   }
+   v.applyMatrix4(inverse);
+   positions.setXYZ(i,v.x,v.y,v.z);
+  }
+  positions.needsUpdate=true;
+  geo.computeBoundingBox();geo.computeBoundingSphere();
+ });
+ return gate;
+}

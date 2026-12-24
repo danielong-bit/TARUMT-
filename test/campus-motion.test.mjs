@@ -106,3 +106,24 @@ test('Road traffic yields in the player lane while other cars move',()=>{
  assert(Math.hypot(after[0][0]-player.x,after[0][1]-player.z)>3.5);
  assert(after.slice(1).some(([x,z],i)=>before[i+1]&&Math.hypot(x-before[i+1][0],z-before[i+1][1])>8));
 });
+
+test('Gate 1 has an open arrival lane between the cones and guard booth',async()=>{
+ const {openArrivalLane}=await import('../src/overview/frontage.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const file=await readFile(new URL('../src/assets/gate1-blender.glb',import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'');
+ openArrivalLane(T,scene);
+ const v=new T.Vector3();
+ let count=0;
+ scene.traverse(m=>{
+  if(!m.isMesh)return;
+  const p=m.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
+   if(m.name.includes('Traffic_cone'))count++;
+   if(v.y<1.8&&v.z>.5&&v.z<5)assert(Math.abs(v.x+4.04)>.96,m.name+' obstructs traffic');
+  }
+ });
+ assert(count>0);
+});
