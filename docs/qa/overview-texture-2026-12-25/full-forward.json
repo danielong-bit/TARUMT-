@@ -1,0 +1,431 @@
+{
+  "sourceSha256": "009f07abc53bfee87efe2940269ffe1cd470dad52ed89342e8099c6fbd4c362f",
+  "browser": "158.0.8127.0",
+  "lite": false,
+  "note": "Isolated software GL, texture init/fence timings before exact mip+sample readbacks, no production FPS claim.",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "w": 3975,
+  "h": 2640,
+  "bytes": 41976000,
+  "upload": [
+    {
+      "name": "canvas",
+      "glError": 0,
+      "setupMs": 64.8999999910593,
+      "submitMs": 619,
+      "fenceMs": 1122,
+      "totalMs": 1805.8999999910593,
+      "properties": {
+        "flipY": true,
+        "generateMipmaps": true,
+        "minFilter": 1008,
+        "magFilter": 1006,
+        "anisotropy": 4,
+        "premultiplyAlpha": false,
+        "unpackAlignment": 4,
+        "colorSpace": "srgb"
+      },
+      "calls": [
+        {
+          "active": "canvas",
+          "method": "texStorage2D",
+          "cost": 0,
+          "source": "Number",
+          "width": 2640
+        },
+        {
+          "active": "canvas",
+          "method": "texSubImage2D",
+          "cost": 614,
+          "source": "HTMLCanvasElement",
+          "width": 6408,
+          "height": 5121
+        },
+        {
+          "active": "canvas",
+          "method": "generateMipmap",
+          "cost": 0,
+          "source": "Number"
+        }
+      ]
+    },
+    {
+      "name": "flip-unpack",
+      "glError": 0,
+      "setupMs": 0.7000000029802322,
+      "submitMs": 109.79999999701977,
+      "fenceMs": 849.5,
+      "totalMs": 960,
+      "properties": {
+        "flipY": true,
+        "generateMipmaps": true,
+        "minFilter": 1008,
+        "magFilter": 1006,
+        "anisotropy": 4,
+        "premultiplyAlpha": false,
+        "unpackAlignment": 4,
+        "colorSpace": "srgb"
+      },
+      "calls": [
+        {
+          "active": "flip-unpack",
+          "method": "texStorage2D",
+          "cost": 0,
+          "source": "Number",
+          "width": 2640
+        },
+        {
+          "active": "flip-unpack",
+          "method": "texSubImage2D",
+          "cost": 108.5,
+          "source": "Uint8Array",
+          "width": 3975,
+          "height": 2640
+        },
+        {
+          "active": "flip-unpack",
+          "method": "generateMipmap",
+          "cost": 0,
+          "source": "Number"
+        }
+      ]
+    },
+    {
+      "name": "flipped-rows",
+      "glError": 0,
+      "setupMs": 39.6000000089407,
+      "submitMs": 123.70000000298023,
+      "fenceMs": 1202.7999999970198,
+      "totalMs": 1366.1000000089407,
+      "properties": {
+        "flipY": false,
+        "generateMipmaps": true,
+        "minFilter": 1008,
+        "magFilter": 1006,
+        "anisotropy": 4,
+        "premultiplyAlpha": false,
+        "unpackAlignment": 4,
+        "colorSpace": "srgb"
+      },
+      "calls": [
+        {
+          "active": "flipped-rows",
+          "method": "texStorage2D",
+          "cost": 0,
+          "source": "Number",
+          "width": 2640
+        },
+        {
+          "active": "flipped-rows",
+          "method": "texSubImage2D",
+          "cost": 123.5,
+          "source": "Uint8Array",
+          "width": 3975,
+          "height": 2640
+        },
+        {
+          "active": "flipped-rows",
+          "method": "generateMipmap",
+          "cost": 0,
+          "source": "Number"
+        }
+      ]
+    }
+  ],
+  "mipParity": {
+    "flip-unpack": [
+      {
+        "level": 0,
+        "width": 3975,
+        "height": 2640,
+        "bytes": 41976000,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 1,
+        "width": 1987,
+        "height": 1320,
+        "bytes": 10491360,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 2,
+        "width": 993,
+        "height": 660,
+        "bytes": 2621520,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 3,
+        "width": 496,
+        "height": 330,
+        "bytes": 654720,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 4,
+        "width": 248,
+        "height": 165,
+        "bytes": 163680,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 5,
+        "width": 124,
+        "height": 82,
+        "bytes": 40672,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 6,
+        "width": 62,
+        "height": 41,
+        "bytes": 10168,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 7,
+        "width": 31,
+        "height": 20,
+        "bytes": 2480,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 8,
+        "width": 15,
+        "height": 10,
+        "bytes": 600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 9,
+        "width": 7,
+        "height": 5,
+        "bytes": 140,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 10,
+        "width": 3,
+        "height": 2,
+        "bytes": 24,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 11,
+        "width": 1,
+        "height": 1,
+        "bytes": 4,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      }
+    ],
+    "flipped-rows": [
+      {
+        "level": 0,
+        "width": 3975,
+        "height": 2640,
+        "bytes": 41976000,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 1,
+        "width": 1987,
+        "height": 1320,
+        "bytes": 10491360,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 2,
+        "width": 993,
+        "height": 660,
+        "bytes": 2621520,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 3,
+        "width": 496,
+        "height": 330,
+        "bytes": 654720,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 4,
+        "width": 248,
+        "height": 165,
+        "bytes": 163680,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 5,
+        "width": 124,
+        "height": 82,
+        "bytes": 40672,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 6,
+        "width": 62,
+        "height": 41,
+        "bytes": 10168,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 7,
+        "width": 31,
+        "height": 20,
+        "bytes": 2480,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 8,
+        "width": 15,
+        "height": 10,
+        "bytes": 600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 9,
+        "width": 7,
+        "height": 5,
+        "bytes": 140,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 10,
+        "width": 3,
+        "height": 2,
+        "bytes": 24,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      {
+        "level": 11,
+        "width": 1,
+        "height": 1,
+        "bytes": 4,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      }
+    ]
+  },
+  "renderParity": {
+    "flip-unpack": {
+      "campus-day": {
+        "bytes": 2073600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      "oblique-night": {
+        "bytes": 2073600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      "near-entry": {
+        "bytes": 2073600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      }
+    },
+    "flipped-rows": {
+      "campus-day": {
+        "bytes": 2073600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      "oblique-night": {
+        "bytes": 2073600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      },
+      "near-entry": {
+        "bytes": 2073600,
+        "different": 0,
+        "max": 0,
+        "mean": 0,
+        "alphaDifferent": 0
+      }
+    }
+  },
+  "errors": [],
+  "glError": 0
+}

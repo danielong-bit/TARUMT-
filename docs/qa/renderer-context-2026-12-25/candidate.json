@@ -1,0 +1,452 @@
+{
+  "sha256": "2eb3a3fbe87f5764dd392396cb2e9c54527fff738c7f633b66fb11029a9add88",
+  "done": {
+    "startupFinished": true,
+    "firstOverviewFrame": true,
+    "loadingClosed": true,
+    "loadError": false
+  },
+  "errors": [],
+  "traceContext": true,
+  "contextCalls": [
+    {
+      "method": "createOrRetrieveWebGL2",
+      "canvas": 1,
+      "start": 9374.40000000596,
+      "duration": 47,
+      "returned": true,
+      "attrs": {
+        "alpha": true,
+        "depth": true,
+        "stencil": false,
+        "antialias": false,
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "powerPreference": "high-performance",
+        "failIfMajorPerformanceCaveat": false
+      }
+    },
+    {
+      "method": "renderer-query",
+      "canvas": 1,
+      "start": 9422.20000000298,
+      "duration": 7.100000008940697,
+      "software": true
+    },
+    {
+      "method": "createOrRetrieveWebGL2",
+      "canvas": 1,
+      "start": 9430.5,
+      "duration": 0.10000000894069672,
+      "returned": true,
+      "attrs": {
+        "alpha": true,
+        "depth": true,
+        "stencil": false,
+        "antialias": false,
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "powerPreference": "high-performance",
+        "failIfMajorPerformanceCaveat": false
+      }
+    }
+  ],
+  "paints": [
+    {
+      "name": "first-paint",
+      "start": 2220,
+      "duration": 0
+    },
+    {
+      "name": "first-contentful-paint",
+      "start": 2220,
+      "duration": 0
+    }
+  ],
+  "worstGap": 15632.599999999999,
+  "largestLongTasks": [
+    {
+      "name": "self",
+      "start": 65302,
+      "duration": 2850
+    },
+    {
+      "name": "self",
+      "start": 156926.90000000596,
+      "duration": 2759
+    },
+    {
+      "name": "self",
+      "start": 60576.30000001192,
+      "duration": 2538
+    },
+    {
+      "name": "self",
+      "start": 52689.5,
+      "duration": 1725
+    },
+    {
+      "name": "self",
+      "start": 58829.80000001192,
+      "duration": 1653
+    },
+    {
+      "name": "self",
+      "start": 99933.10000000894,
+      "duration": 1566
+    },
+    {
+      "name": "self",
+      "start": 6790.5,
+      "duration": 1542
+    },
+    {
+      "name": "self",
+      "start": 70115.70000000298,
+      "duration": 1301
+    },
+    {
+      "name": "self",
+      "start": 97048.70000000298,
+      "duration": 1241
+    },
+    {
+      "name": "self",
+      "start": 92188.5,
+      "duration": 1227
+    }
+  ],
+  "totalLongTaskMs": 45432,
+  "timing": [
+    {
+      "name": "campus-startup:renderer-setup#1:begin",
+      "entryType": "mark",
+      "start": 9373.90000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:renderer-setup#1:end",
+      "entryType": "mark",
+      "start": 9472.300000011921,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world#15:begin",
+      "entryType": "mark",
+      "start": 58435.30000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-1",
+      "entryType": "mark",
+      "start": 58805.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-2",
+      "entryType": "mark",
+      "start": 60483.30000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-3",
+      "entryType": "mark",
+      "start": 60553,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-4",
+      "entryType": "mark",
+      "start": 63114.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-5",
+      "entryType": "mark",
+      "start": 64194.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-6",
+      "entryType": "mark",
+      "start": 64298.80000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-7",
+      "entryType": "mark",
+      "start": 64343.70000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-8",
+      "entryType": "mark",
+      "start": 65183.70000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-assembly#16:begin",
+      "entryType": "mark",
+      "start": 65304.60000000894,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-geometry#17:begin",
+      "entryType": "mark",
+      "start": 65310.60000000894,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-geometry#17:end",
+      "entryType": "mark",
+      "start": 66189.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-street#18:begin",
+      "entryType": "mark",
+      "start": 66189.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-street#18:end",
+      "entryType": "mark",
+      "start": 67484.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-rotation#19:begin",
+      "entryType": "mark",
+      "start": 67484.60000000894,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-rotation#19:end",
+      "entryType": "mark",
+      "start": 67496.30000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-gate-assembly#16:end",
+      "entryType": "mark",
+      "start": 67496.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-melati#20:begin",
+      "entryType": "mark",
+      "start": 67496.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-melati#20:end",
+      "entryType": "mark",
+      "start": 68051.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-south-courts#21:begin",
+      "entryType": "mark",
+      "start": 68051.60000000894,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-south-courts#21:end",
+      "entryType": "mark",
+      "start": 68135.90000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-arena-east-courts#22:begin",
+      "entryType": "mark",
+      "start": 68136,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-arena-east-courts#22:end",
+      "entryType": "mark",
+      "start": 68139.80000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-pickleball-roof#23:begin",
+      "entryType": "mark",
+      "start": 68139.90000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-pickleball-roof#23:end",
+      "entryType": "mark",
+      "start": 68140.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-stop-and-vehicles#24:begin",
+      "entryType": "mark",
+      "start": 68140.40000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-stop-and-vehicles#24:end",
+      "entryType": "mark",
+      "start": 68148.30000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-before-existing-yield-9",
+      "entryType": "mark",
+      "start": 68149.30000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world-finished-existing-yields",
+      "entryType": "mark",
+      "start": 68213.60000000894,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world#15:end",
+      "entryType": "mark",
+      "start": 68213.70000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:startup-finished",
+      "entryType": "mark",
+      "start": 203056.30000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-first-render-fence-ready",
+      "entryType": "mark",
+      "start": 206545.80000001192,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:renderer-setup",
+      "entryType": "measure",
+      "start": 9373.90000000596,
+      "duration": 98.40000000596046
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 58435.30000001192,
+      "duration": 370.09999999403954
+    },
+    {
+      "name": "campus-startup:walk-world",
+      "entryType": "measure",
+      "start": 58435.30000001192,
+      "duration": 9778.39999999106
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 58829.90000000596,
+      "duration": 1653.4000000059605
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 60541.20000000298,
+      "duration": 11.799999997019768
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 60576.30000001192,
+      "duration": 2538.199999988079
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 63242.60000000894,
+      "duration": 951.8999999910593
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 64258.90000000596,
+      "duration": 40
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 64309.10000000894,
+      "duration": 34.70000000298023
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 64359.30000001192,
+      "duration": 824.5
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 65304.5,
+      "duration": 2844.800000011921
+    },
+    {
+      "name": "campus-startup:walk-world-gate-assembly",
+      "entryType": "measure",
+      "start": 65304.60000000894,
+      "duration": 2191.7999999970198
+    },
+    {
+      "name": "campus-startup:walk-world-gate-geometry",
+      "entryType": "measure",
+      "start": 65310.60000000894,
+      "duration": 878.7999999970198
+    },
+    {
+      "name": "campus-startup:walk-world-gate-street",
+      "entryType": "measure",
+      "start": 66189.40000000596,
+      "duration": 1295.0999999940395
+    },
+    {
+      "name": "campus-startup:walk-world-gate-rotation",
+      "entryType": "measure",
+      "start": 67484.60000000894,
+      "duration": 11.700000002980232
+    },
+    {
+      "name": "campus-startup:walk-world-melati",
+      "entryType": "measure",
+      "start": 67496.40000000596,
+      "duration": 555.0999999940395
+    },
+    {
+      "name": "campus-startup:walk-world-south-courts",
+      "entryType": "measure",
+      "start": 68051.60000000894,
+      "duration": 84.29999999701977
+    },
+    {
+      "name": "campus-startup:walk-world-arena-east-courts",
+      "entryType": "measure",
+      "start": 68136,
+      "duration": 3.800000011920929
+    },
+    {
+      "name": "campus-startup:walk-world-pickleball-roof",
+      "entryType": "measure",
+      "start": 68139.90000000596,
+      "duration": 0.5
+    },
+    {
+      "name": "campus-startup:walk-world-stop-and-vehicles",
+      "entryType": "measure",
+      "start": 68140.40000000596,
+      "duration": 7.9000000059604645
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 68207.60000000894,
+      "duration": 6
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "sha256": "c8336ca8e4e9373a4da69a6f5a2e8127e4aaabd14eb7d4f13df07b2182d1149c",
+  "mode": "startup",
+  "delay": 1000,
+  "errors": [],
+  "steps": [
+    "actual-loss-and-restore-events-confirmed",
+    "post-restore-actual-render-and-no-premature-reveal",
+    "first-person-entry-after-restoration",
+    "map-return",
+    "resume-walking"
+  ],
+  "confirmed": {
+    "walk": {
+      "t": 215169.59999999404,
+      "epoch": 1,
+      "drawSerial": 2816,
+      "lastDrawAt": 215169.5,
+      "complete": 230397.29999999702,
+      "deleted": 230397.29999999702,
+      "overview": true,
+      "status": 37148
+    },
+    "map": {
+      "t": 232965.59999999404,
+      "epoch": 1,
+      "drawSerial": 2979,
+      "lastDrawAt": 232956.39999999106,
+      "complete": 238428.19999998808,
+      "deleted": 238428.19999998808,
+      "overview": true,
+      "status": 37148
+    },
+    "drained": 230397.39999999106
+  },
+  "status": "PASS",
+  "requestedSoftware": true,
+  "events": [
+    {
+      "name": "renderer",
+      "t": 31502.89999999106,
+      "epoch": 0,
+      "drawSerial": 0,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "name": "inject",
+      "t": 139666.09999999404,
+      "epoch": 0,
+      "drawSerial": 1691,
+      "mode": "startup",
+      "lastDrawAt": 139645,
+      "eraMark": 135995.69999998808,
+      "open": true,
+      "error": false,
+      "retryVisible": false,
+      "label": "Completing scene rendering\u2026",
+      "overview": true,
+      "walk": false,
+      "worldReady": true,
+      "curtain": false
+    },
+    {
+      "name": "lost",
+      "t": 168903,
+      "epoch": 0,
+      "drawSerial": 1691,
+      "afterListeners": {
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Still preparing campus graphics. Retrying\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "curtain": false
+      }
+    },
+    {
+      "name": "restore-request",
+      "t": 169909.19999998808,
+      "epoch": 1,
+      "drawSerial": 1691
+    },
+    {
+      "name": "restored",
+      "t": 170070.5,
+      "epoch": 1,
+      "drawSerial": 1691,
+      "afterListeners": {
+        "open": true,
+        "error": false,
+        "retryVisible": true,
+        "label": "Waiting for graphics to recover\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "curtain": false
+      }
+    }
+  ],
+  "state": {
+    "open": false,
+    "error": false,
+    "retryVisible": false,
+    "label": "Preparing graphics\u2026",
+    "overview": false,
+    "walk": true,
+    "worldReady": true,
+    "curtain": false
+  },
+  "warnings": [
+    {
+      "text": "WebGL: INVALID_OPERATION: delete: object does not belong to this context",
+      "timestamp": 1798151428111.854
+    },
+    {
+      "text": "WebGL: INVALID_OPERATION: delete: object does not belong to this context",
+      "timestamp": 1798151428115.977
+    },
+    {
+      "text": "WebGL: INVALID_OPERATION: delete: object does not belong to this context",
+      "timestamp": 1798151428116.253
+    }
+  ],
+  "deleteCandidates": [
+    {
+      "method": "deleteSync",
+      "t": 168838.5,
+      "context": 1,
+      "epoch": 0,
+      "owner": {
+        "kind": "Sync",
+        "id": 5052,
+        "context": 1,
+        "epoch": 0,
+        "created": 168833.79999999702
+      },
+      "lost": true,
+      "reason": "context-lost"
+    },
+    {
+      "method": "deleteTexture",
+      "t": 206231.39999999106,
+      "context": 1,
+      "epoch": 1,
+      "owner": {
+        "kind": "Texture",
+        "id": 2321,
+        "context": 1,
+        "epoch": 0,
+        "created": 136777.39999999106
+      },
+      "lost": false,
+      "reason": "stale-epoch"
+    },
+    {
+      "method": "deleteFramebuffer",
+      "t": 206236.79999999702,
+      "context": 1,
+      "epoch": 1,
+      "owner": {
+        "kind": "Framebuffer",
+        "id": 2320,
+        "context": 1,
+        "epoch": 0,
+        "created": 136777.19999998808
+      },
+      "lost": false,
+      "reason": "stale-epoch"
+    },
+    {
+      "method": "deleteTexture",
+      "t": 206237.19999998808,
+      "context": 1,
+      "epoch": 1,
+      "owner": {
+        "kind": "Texture",
+        "id": 2319,
+        "context": 1,
+        "epoch": 0,
+        "created": 136777.09999999404
+      },
+      "lost": false,
+      "reason": "stale-epoch"
+    }
+  ]
+}

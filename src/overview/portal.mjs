@@ -272,7 +272,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   loading.progress('Preparing campus terrain map…','map');
   let prepared=await prepareOverviewLandscape(plan,lite,districtRoads());
   loading.progress('Building campus overview…','map');
-  model=await buildInFrames(modelStages(T,plan,lite,assets,prepared),pause);prepared=null;
+  model=await buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize),pause);prepared=null;
   const [gate,crest]=await entranceReady;
   if(gate.value){
    const entrance=openArrivalLane(T,gate.value);
@@ -285,7 +285,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   }});
   const requestRebuild=rebuildQueue({
    pause:paintLoading,
-   build:async snapshot=>buildInFrames(modelStages(T,snapshot,lite,assets,await prepareOverviewLandscape(snapshot,lite,districtRoads())),framePause()),
+   build:async snapshot=>buildInFrames(modelStages(T,snapshot,lite,assets,await prepareOverviewLandscape(snapshot,lite,districtRoads()),renderer.capabilities.maxTextureSize),framePause()),
    publish(next){
     // Some imported geometry/texture buffers are shared with the cached
     // entrance asset. Retain anything used by the new scene before disposal.

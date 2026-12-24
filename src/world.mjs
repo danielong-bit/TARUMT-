@@ -124,15 +124,26 @@ export function* buildWorldStages(T, a) {
  yield;
  const campusYum = buildYumYum(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
  yield;
- const gate = gateAssembly(T, a, ...map(669, 782), buildGate, buildStreet); buildMelati(T, a), installSouthCourts(T, a, map);
+ // Keep gateAssembly atomic: it captures and re-parents its rotation scope.
+ // At completed installer boundaries, the loader can paint without changing
+ // the scene, material/rng order, colliders or any later installer input.
+ const gate = gateAssembly(T, a, ...map(669, 782), buildGate, buildStreet);
+ yield;
+ buildMelati(T, a);
+ yield;
+ installSouthCourts(T, a, map);
+ yield;
  const courts = installArenaEastCourts(T, a, map);
+ yield;
  installPickleballRoof(T, a, map, courts);
  a.scene.userData.campusBusArcade = !0;
+ yield;
  {
   const [x, z] = map(806, 734); box(x, 2.55, z, 4.4, 0.16, 1.38, red), box(x, 0.48, z, 3, 0.13, 0.45, concrete), block(x, z, 3, 0.45); for (const side of [-1, 1])
    box(x + side * 1.06, 0.19, z, 0.2, 0.47, 0.34, concrete), box(x + side * 1.93, 1.225, z - 0.48, 0.1, 2.54, 0.11, steel), block(x + side * 1.93, z - 0.48, 0.1, 0.11);
   sign("LRT WANGSA MAJU", x, 2.32, z + 0.72, 3.8, 0.34, { background: "#41555c" });
  }
+ yield;
  function bus(x, z, yaw = 0, insetChassis = false) {
   const begin = [present.children.length, after.children.length];
   for (const host of [present, after]) {
@@ -155,7 +166,12 @@ export function* buildWorldStages(T, a) {
    for(const part of host.children.slice(begin[i])) if(part.geometry?.type!=="CylinderGeometry") part.receiveShadow=false;
   });
  }
- bus(-81.66, 91.4, 0, true), bus(43.23751, 43.58332, 1.5465453), a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.040, roadPose: { pitch: 0.0674, roll: -0.051 } }), campusCompact(T, a, -13.67, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.67, 46.5, 0.055));
+ // Each complete vehicle retains its original host-child rotation range.
+ bus(-81.66, 91.4, 0, true);
+ yield;
+ bus(43.23751, 43.58332, 1.5465453);
+ yield;
+ a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.040, roadPose: { pitch: 0.0674, roll: -0.051 } }), campusCompact(T, a, -13.67, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.67, 46.5, 0.055));
  yield;
  const track = new T.Group(); track.rotation.y = 0.74, track.position.set(-288, 0, -81), scene.add(track); const tb = (x, y, z, w, h, d, m) => track.add(box(x, y, z, w, h, d, m));
  tb(0, 11, 0, 6.4, 1.44, 242, concrete); for (const s of [-1, 1]) tb(s * 2.55, 11.86, 0, 0.36, 0.78, 242, concrete); const pierProfile = new T.Shape();

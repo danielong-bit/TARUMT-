@@ -1,0 +1,681 @@
+{
+  "sha256": "8e2a825f3f544d00f59a334cc01f9e478c2a02fbaca1bb107230c01ee971ae05",
+  "done": {
+    "startupFinished": true,
+    "firstOverviewFrame": true,
+    "loadingClosed": true,
+    "loadError": false
+  },
+  "errors": [],
+  "traceContext": true,
+  "contextCalls": [
+    {
+      "method": "createOrRetrieveWebGL2",
+      "canvas": 1,
+      "start": 8629.60000000894,
+      "duration": 50,
+      "returned": true,
+      "attrs": {
+        "alpha": true,
+        "depth": true,
+        "stencil": false,
+        "antialias": false,
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "powerPreference": "high-performance",
+        "failIfMajorPerformanceCaveat": false
+      }
+    },
+    {
+      "method": "renderer-query",
+      "canvas": 1,
+      "start": 8680.79999999702,
+      "duration": 4,
+      "software": true
+    },
+    {
+      "method": "createOrRetrieveWebGL2",
+      "canvas": 1,
+      "start": 8685.79999999702,
+      "duration": 0,
+      "returned": true,
+      "attrs": {
+        "alpha": true,
+        "depth": true,
+        "stencil": false,
+        "antialias": false,
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "powerPreference": "high-performance",
+        "failIfMajorPerformanceCaveat": false
+      }
+    }
+  ],
+  "paints": [
+    {
+      "name": "first-paint",
+      "start": 2268,
+      "duration": 0
+    },
+    {
+      "name": "first-contentful-paint",
+      "start": 2268,
+      "duration": 0
+    }
+  ],
+  "worstGap": 13716.099999999999,
+  "largestLongTasks": [
+    {
+      "name": "self",
+      "start": 82769.79999999702,
+      "duration": 2005
+    },
+    {
+      "name": "self",
+      "start": 54548.40000000596,
+      "duration": 1975
+    },
+    {
+      "name": "self",
+      "start": 49226.20000000298,
+      "duration": 1697
+    },
+    {
+      "name": "self",
+      "start": 50976.60000000894,
+      "duration": 1596
+    },
+    {
+      "name": "self",
+      "start": 154889.40000000596,
+      "duration": 1317
+    },
+    {
+      "name": "self",
+      "start": 127359.29999999702,
+      "duration": 1249
+    },
+    {
+      "name": "self",
+      "start": 65654,
+      "duration": 1183
+    },
+    {
+      "name": "self",
+      "start": 86026.40000000596,
+      "duration": 1126
+    },
+    {
+      "name": "self",
+      "start": 131246.40000000596,
+      "duration": 1031
+    },
+    {
+      "name": "self",
+      "start": 89413.5,
+      "duration": 963
+    }
+  ],
+  "totalLongTaskMs": 39834,
+  "timing": [
+    {
+      "name": "campus-startup:renderer-setup#1:begin",
+      "entryType": "mark",
+      "start": 8628.90000000596,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:renderer-setup#1:end",
+      "entryType": "mark",
+      "start": 8745.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-terrain-worker-await#3:begin",
+      "entryType": "mark",
+      "start": 9081,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-terrain-worker-await#3:end",
+      "entryType": "mark",
+      "start": 19631.70000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-model#4:begin",
+      "entryType": "mark",
+      "start": 19638.20000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-model#4:end",
+      "entryType": "mark",
+      "start": 35543.10000000894,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world#15:begin",
+      "entryType": "mark",
+      "start": 48934.70000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:walk-world#15:end",
+      "entryType": "mark",
+      "start": 57387.70000000298,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:startup-finished",
+      "entryType": "mark",
+      "start": 201701.5,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:overview-first-render-fence-ready",
+      "entryType": "mark",
+      "start": 205953.29999999702,
+      "duration": 0
+    },
+    {
+      "name": "campus-startup:renderer-setup",
+      "entryType": "measure",
+      "start": 8628.90000000596,
+      "duration": 116.3999999910593
+    },
+    {
+      "name": "campus-startup:overview-terrain-worker-await",
+      "entryType": "measure",
+      "start": 9081,
+      "duration": 10550.70000000298
+    },
+    {
+      "name": "campus-startup:overview-model",
+      "entryType": "measure",
+      "start": 19638.20000000298,
+      "duration": 15904.90000000596
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19643.90000000596,
+      "duration": 33.29999999701977
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19716.20000000298,
+      "duration": 110.29999999701977
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19853.90000000596,
+      "duration": 8.399999991059303
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19863.40000000596,
+      "duration": 9.399999991059303
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19895.5,
+      "duration": 9.400000005960464
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19930.70000000298,
+      "duration": 6.700000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19937.60000000894,
+      "duration": 22.899999991059303
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19977.29999999702,
+      "duration": 8.300000011920929
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 19985.70000000298,
+      "duration": 7.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20009.79999999702,
+      "duration": 14.100000008940697
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20041,
+      "duration": 8.700000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20049.90000000596,
+      "duration": 23.200000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20110.40000000596,
+      "duration": 7
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20117.60000000894,
+      "duration": 396.79999999701977
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20551.20000000298,
+      "duration": 6
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 20557.40000000596,
+      "duration": 7.399999991059303
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 33827.70000000298,
+      "duration": 12.599999994039536
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 33874.10000000894,
+      "duration": 14.699999988079071
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 33894.79999999702,
+      "duration": 6.100000008940697
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 33901.10000000894,
+      "duration": 9.299999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34010.60000000894,
+      "duration": 13.099999994039536
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34027.60000000894,
+      "duration": 195.79999999701977
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34231.60000000894,
+      "duration": 6.0999999940395355
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34237.79999999702,
+      "duration": 7.800000011920929
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34249.10000000894,
+      "duration": 54.599999994039536
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34312.90000000596,
+      "duration": 9.799999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34328.79999999702,
+      "duration": 8.100000008940697
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34337.10000000894,
+      "duration": 12.199999988079071
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34353,
+      "duration": 8.100000008940697
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34361.29999999702,
+      "duration": 7.4000000059604645
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34373.5,
+      "duration": 9.299999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34388.79999999702,
+      "duration": 8.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34397.5,
+      "duration": 6.200000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34409.40000000596,
+      "duration": 6.0999999940395355
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34415.5,
+      "duration": 7.9000000059604645
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34428.5,
+      "duration": 13.799999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34448.70000000298,
+      "duration": 8.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34457.40000000596,
+      "duration": 9.099999994039536
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34473,
+      "duration": 10.900000005960464
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34493.60000000894,
+      "duration": 7.299999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34512.20000000298,
+      "duration": 17.599999994039536
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34546.40000000596,
+      "duration": 9.299999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34622.60000000894,
+      "duration": 29.799999997019768
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34677.90000000596,
+      "duration": 34.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34759.90000000596,
+      "duration": 40.8999999910593
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34927.79999999702,
+      "duration": 23.900000005960464
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 34972.79999999702,
+      "duration": 45
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35055.79999999702,
+      "duration": 6.700000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35071.5,
+      "duration": 7.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35079.10000000894,
+      "duration": 8.199999988079071
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35099,
+      "duration": 6.9000000059604645
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35106,
+      "duration": 9.100000008940697
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35119.20000000298,
+      "duration": 14.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35138.70000000298,
+      "duration": 7.5999999940395355
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35146.40000000596,
+      "duration": 9.5
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35161.70000000298,
+      "duration": 6.200000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35168.10000000894,
+      "duration": 6
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35180.70000000298,
+      "duration": 6.200000002980232
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35187,
+      "duration": 6
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35198.90000000596,
+      "duration": 6.5999999940395355
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35205.5,
+      "duration": 7.9000000059604645
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35218.79999999702,
+      "duration": 6.4000000059604645
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35225.40000000596,
+      "duration": 173.70000000298023
+    },
+    {
+      "name": "campus-startup:overview-model:slice",
+      "entryType": "measure",
+      "start": 35408.90000000596,
+      "duration": 134.20000000298023
+    },
+    {
+      "name": "campus-startup:walk-world",
+      "entryType": "measure",
+      "start": 48934.70000000298,
+      "duration": 8453
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 48934.79999999702,
+      "duration": 283.30000001192093
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 49226.20000000298,
+      "duration": 1697.5
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 50976.70000000298,
+      "duration": 1596
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 52742.90000000596,
+      "duration": 637.8999999910593
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 53476.79999999702,
+      "duration": 35.5
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 53576.90000000596,
+      "duration": 12.899999991059303
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 53671.29999999702,
+      "duration": 742.7000000029802
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 54548.40000000596,
+      "duration": 1974.3999999910593
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 56627,
+      "duration": 478.5
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 57139.70000000298,
+      "duration": 125.59999999403954
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 57287.90000000596,
+      "duration": 11.599999994039536
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 57316.40000000596,
+      "duration": 6.0999999940395355
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 57328.40000000596,
+      "duration": 9.299999997019768
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 57347.29999999702,
+      "duration": 17.900000005960464
+    },
+    {
+      "name": "campus-startup:walk-world:slice",
+      "entryType": "measure",
+      "start": 57378.5,
+      "duration": 9.200000002980232
+    }
+  ],
+  "overviewCanvasWritesAboveThreshold": []
+}

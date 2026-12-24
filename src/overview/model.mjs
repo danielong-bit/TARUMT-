@@ -1,3 +1,4 @@
+import {preparedTerrainTexture} from './prepared-terrain-texture.mjs';
 import {buildNow} from '../build-stages.mjs';
 import {installEvening} from '../campus-evening.mjs';
 import {registerNightSigns} from '../campus-night-signs.mjs';
@@ -201,7 +202,7 @@ function* amenities(plan,box,face){
 // Synchronous callers and staged browser construction share the exact
 // same seeded model; the overview and its editor use the staged path.
 export function createModel(...args){return buildNow(modelStages(...args));}
-export function* modelStages(T,plan,lite,assets={},prepared=null){
+export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize){
  const scene=new T.Scene(),sun=new T.DirectionalLight('#fff0d3',2.05),sky=new T.HemisphereLight('#fffefa','#cfdfef',1.66);
  sun.position.set(-.47,1,-.29);
  scene.fog=new T.Fog('#f3f6f4',200,500);
@@ -220,10 +221,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null){
  yield;
  let terrain;
  if(prepared){
-  const canvas=document.createElement('canvas');
-  canvas.width=prepared.width;canvas.height=prepared.height;
-  canvas.getContext('2d',{willReadFrequently:true}).putImageData(new ImageData(prepared.pixels,prepared.width,prepared.height),0,0);
-  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const tex=preparedTerrainTexture(T,prepared,maxTextureSize);
   const geometry=new T.BufferGeometry();geometry.parameters=prepared.parameters;
   geometry.setAttribute('position',new T.BufferAttribute(prepared.position,3));
   geometry.setAttribute('normal',new T.BufferAttribute(prepared.normal,3));

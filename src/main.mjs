@@ -1,3 +1,4 @@
+import {probeRendererCanvas,softwareGL} from './renderer-context.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addEveningSky} from './evening-sky.mjs';
 import {evening,installEvening} from './campus-evening.mjs';
@@ -182,28 +183,21 @@ const msg=s=>{
  lockEntry(true);
  showEntryNotice(s);
 };
-// Reuse the game's context for detection when MSAA is already disabled.
-// Otherwise a probe is needed to avoid allocating MSAA on software GL.
-function softwareGL(gl){
- if(!gl)return false;
- const ext=gl.getExtension('WEBGL_debug_renderer_info');
- return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(String(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)));
-}
-let renderer,isSoftwareGl=false;
+// A software-only early canvas can be reused without changing its context
+// attributes; hardware retains the real renderer's original default MSAA.
+let renderer,isSoftwareGl=false,softwareCanvas=null;
 if(!lite&&!fastCapture){
- try{
-  const probe=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'});
-  isSoftwareGl=softwareGL(probe);
-  probe?.getExtension('WEBGL_lose_context')?.loseContext();
- }catch{}
- if(!qa)await paintLoading();
+ ({software:isSoftwareGl,canvas:softwareCanvas}=probeRendererCanvas(!!qa));
+ if(!qa&&!softwareCanvas)await paintLoading();
 }
 try {
- renderer=new T.WebGLRenderer({antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa});
+ renderer=new T.WebGLRenderer({...(softwareCanvas?{canvas:softwareCanvas}:{}),antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa});
  if(lite||fastCapture)isSoftwareGl=softwareGL(renderer.getContext());
 }
 catch { $('campus-portal').hidden=true;loading.fail('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
 loading.monitor(renderer.domElement);
+// Register Three's context events and the loading monitor before yielding.
+if(!qa&&softwareCanvas)await paintLoading();
 renderer.debug.checkShaderErrors=!!qa;
 const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
 function fitBuffer(){
