@@ -27,7 +27,7 @@ const warmStates=new WeakMap();
 function warmState(renderer){
  let state=warmStates.get(renderer);
  if(!state){
-  state={uploaded:new WeakMap(),programs:new WeakSet(),depth:new Map(),compiled:new Map()};
+  state={uploaded:new WeakMap(),programs:new WeakSet(),depth:new Map(),compiled:new Map(),softwareBindings:new WeakMap(),softwareReady:new WeakSet()};
   warmStates.set(renderer,state);
  }
  return state;
@@ -55,37 +55,48 @@ function textureBytes(map){
  const images=Array.isArray(map.image)?map.image:[map.image];
  return images.reduce((bytes,image)=>bytes+Math.max(1,image?.width??1)*Math.max(1,image?.height??1)*4,0)*4/3;
 }
-async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false}={}){
- if(!renderer.initTexture)return;
- const seen=new Set();
- let start=performance.now(),queued=0;
- const limit=6*1024*1024;
+function* textureCandidates(view,explicit){
+ yield* explicit;
  for(const object of view.children){
-  for(const material of (Array.isArray(object.material)?object.material:[object.material])){
-   for(const key of MAP_KEYS){
-    const map=material?.[key];
-    if(!map?.image || map.isRenderTargetTexture || seen.has(map) || hasUploaded(renderer,map))continue;
-    if(stopped()||gl.isContextLost())return;
+  for(const material of materialsOf(object)){
+   for(const key of MAP_KEYS)if(material[key])yield material[key];
+   // ShaderMaterial uses actual uniforms instead of standard map slots.
+   // onBeforeCompile-injected shared textures are passed explicitly by the
+   // scene owner; do not evaluate a shader just to discover its textures.
+   if(material.isShaderMaterial)for(const uniform of Object.values(material.uniforms??{})){
+    if(uniform?.value?.isTexture)yield uniform.value;
+   }
+  }
+ }
+}
+async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,extraTextures=[]}={}){
+ if(!renderer.initTexture)return 0;
+ const seen=new Set();
+ let start=performance.now(),queued=0,uploads=0;
+ const limit=6*1024*1024;
+ for(const map of textureCandidates(view,extraTextures)){
+    if(!map?.isTexture || !map.image || map.isRenderTargetTexture || seen.has(map) || hasUploaded(renderer,map))continue;
+    if(stopped()||gl.isContextLost())return uploads;
     const bytes=textureBytes(map);
     // gl.texSubImage2D can synchronously wait for a saturated GPU process.
     // Drain actual preceding upload work before submitting another batch.
     if(serialFences&&queued&&queued+bytes>limit){
      await drainGpu(gl);
      await afterPaint();
-     if(stopped()||gl.isContextLost())return;
+     if(stopped()||gl.isContextLost())return uploads;
      queued=0;start=performance.now();
     }
     seen.add(map);
     renderer.initTexture(map);
+    uploads++;
     rememberUpload(renderer,map);
     queued+=bytes;
     if(performance.now()-start>6){
      await afterPaint();
      start=performance.now();
     }
-   }
-  }
  }
+ return uploads;
 }
 
 // r185's WebGLPrograms key depends on material features AND the mesh layout.
@@ -108,6 +119,55 @@ function programSignature(o,m){
  return switches.join('|');
 }
 function materialKeys(o){return (Array.isArray(o.material)?o.material:[o.material]).filter(Boolean).map(m=>programSignature(o,m));}
+// Only cache knowledge about the actual renderer's material binding, not a
+// representative shader's global program. A second material using that same
+// shader still needs its own uniforms. Material disposal/context restoration
+// replaces the renderer property map and invalidates this checkpoint.
+function bindingKey(o,m){
+ const g=o.geometry;
+ const attributes=Object.entries(g?.attributes??{}).sort(([a],[b])=>a.localeCompare(b)).map(([name,a])=>
+  [name,a.itemSize,!!a.normalized,a.gpuType,!!a.isInstancedBufferAttribute,a.meshPerAttribute,!!a.isInterleavedBufferAttribute]);
+ const morph=Object.entries(g?.morphAttributes??{}).sort(([a],[b])=>a.localeCompare(b)).map(([name,list])=>
+  [name,list.map(a=>[a.itemSize,!!a.normalized,a.gpuType])]);
+ return JSON.stringify([programSignature(o,m),m.index0AttributeName,m.extensions??null,
+  m.envMap?.uuid,m.envMap?.version,attributes,morph,!!g?.morphTargetsRelative,!!g?.isInstancedBufferGeometry,
+  !!o.isLine,!!o.isLineSegments,!!o.isSprite,!!o.receiveShadow]);
+}
+function actualMaterialPrograms(renderer,m){
+ if(!renderer.properties?.has?.(m))return null;
+ const programs=renderer.properties.get(m).programs;
+ return programs instanceof Map&&programs.size?programs:null;
+}
+function materialsOf(o){return (Array.isArray(o.material)?o.material:[o.material]).filter(Boolean);}
+function bindingReady(renderer,o,context){
+ const bindings=warmState(renderer).softwareBindings,materials=materialsOf(o);
+ return materials.length>0&&materials.every(m=>{
+  const entry=bindings.get(m)?.get(context)?.get(bindingKey(o,m));
+  const programs=actualMaterialPrograms(renderer,m);
+  return !!entry&&entry.version===m.version&&entry.programs===programs&&programs.size>=entry.programCount;
+ });
+}
+function rememberBindings(renderer,o,context){
+ const bindings=warmState(renderer).softwareBindings;
+ for(const m of materialsOf(o)){
+  const programs=actualMaterialPrograms(renderer,m);if(!programs)continue;
+  let scopes=bindings.get(m);if(!scopes){scopes=new Map();bindings.set(m,scopes);}
+  let entries=scopes.get(context);if(!entries){entries=new Map();scopes.set(context,entries);}
+  entries.set(bindingKey(o,m),{version:m.version,programs,programCount:programs.size});
+ }
+}
+// Weather changes alter light intensities, colours, fog density and shader
+// uniforms, not the shader's light count or fog class. A new light layout,
+// environment image, render target or material feature still requires work.
+function softwareContext(renderer,scene,camera){
+ const lights=[];
+ scene.traverseVisible(o=>{if((o.isLight||o.isLightProbeGrid)&&o.layers.test(camera.layers))
+  lights.push([o.uuid,o.type,!!o.castShadow,o.map?.uuid??null]);});
+ return JSON.stringify([scene.uuid,lights.sort(),scene.fog?.constructor?.name,scene.environment?.uuid,scene.environment?.version,
+  renderer.outputColorSpace,renderer.toneMapping,renderer.shadowMap.enabled,renderer.shadowMap.type,
+  renderer.localClippingEnabled,renderer.clippingPlanes?.length,renderer.capabilities?.logarithmicDepthBuffer,
+  renderer.state?.buffers?.depth?.getReversed?.(),camera.layers.mask]);
+}
 function representativeMeshes(meshes){
  const seen=new Set(),result=[];
  for(const o of meshes){
@@ -185,24 +245,26 @@ async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>
 // not compileAsync's last program per material. KHR completion can be polled
 // without a synchronous link query; without it, fence first and amortize the
 // required driver queries over several frame opportunities.
-async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false){
+async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null){
  const seen=warmState(renderer).programs;
  const programs=(renderer.info?.programs??[]).filter(p=>!seen.has(p));
- if(!programs.length)return;
+ if(!programs.length)return 0;
  await drainGpu(gl);
- let start=performance.now();
+ let start=performance.now(),settled=0;
  for(const program of programs){
-  if(stopped()||gl.isContextLost())return;
+  if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
   while(program.isReady&&!program.isReady()){
-   if(stopped()||gl.isContextLost())return;
+   if(stopped()||gl.isContextLost())return settled;
    await yieldFrame();
   }
-  if(stopped()||gl.isContextLost())return;
+  if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
   program.getUniforms?.();
   program.getAttributes?.();
   seen.add(program);
+  settled++;
   if(!software||performance.now()-start>=6){await yieldFrame();start=performance.now();}
  }
+ return settled;
 }
 // Three's compile() gathers lights with targetScene.traverseVisible for
 // every submitted slice, even if the slice contains just one object. Prime
@@ -230,7 +292,7 @@ function compileLighting(T,renderer,scene,camera){
   renderer.localClippingEnabled,renderer.clippingPlanes?.length,camera.layers.mask]);
  return {scene:lightScene,key};
 }
-async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false,stopped=()=>false,software=false,lighting=null}={}){
+async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false,stopped=()=>false,software=false,lighting=null,bindingContext=null,skipBindings=false}={}){
  const previous=renderer.getRenderTarget(),pause=framePause();
  const lightScene=lighting?.scene??scene;
  let known;
@@ -239,10 +301,20 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
   known=cache.get(key);if(!known){known=new Set();cache.set(key,known);}
   objects=objects.filter(o=>materialKeys(o).some(k=>!known.has(k)));
  }
+ const bindingScope=bindingContext===null?null:JSON.stringify([bindingContext,!!target,target?.texture?.colorSpace,!!target?.isXRRenderTarget,depth]);
+ if(skipBindings&&bindingScope!==null){
+  const missing=[];
+  for(let i=0;i<objects.length;i++){
+   if(stopped())return 0;
+   if(!bindingReady(renderer,objects[i],bindingScope))missing.push(objects[i]);
+   if((i&63)===63)await pause();
+  }
+  objects=missing;
+ }
  let size=software?8:12,cheap=0;
- let submitted=renderer.info?.programs?.length??0;
+ let submitted=renderer.info?.programs?.length??0,work=0;
  for(let i=0;i<objects.length;){
-  if(stopped())return;
+  if(stopped())return work;
   // Shadow renderBufferDirect supplies Three's empty (no fog) scene,
   // but uses the parent render state's actual light/shadow counts.
   const fog=lightScene.fog,slice=objects.slice(i,i+size);
@@ -251,6 +323,8 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
    if(depth)lightScene.fog=null;
    renderer.setRenderTarget(target);
    renderer.compile(compileView(T,slice),camera,lightScene);
+   work+=slice.length;
+   if(bindingScope!==null)for(const object of slice)rememberBindings(renderer,object,bindingScope);
    if(known)for(const object of slice)for(const key of materialKeys(object))known.add(key);
   }finally{
    renderer.setRenderTarget(previous);
@@ -269,6 +343,7 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
   }
   await pause();
  }
+ return work;
 }
 
 function reflectionObjects(T,camera,mirror,near,view){
@@ -285,7 +360,7 @@ function reflectionObjects(T,camera,mirror,near,view){
  return near.filter(o=>o!==mirror&&(!o.frustumCulled||f.intersectsObject(o)));
 }
 
-export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false}={}) {
+export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,textures:extraTextures=[]}={}) {
  const gl = renderer.getContext();
  if (gl.isContextLost() || typeof renderer.compileAsync !== 'function') return;
  scene.updateMatrixWorld();
@@ -322,19 +397,27 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    // entry camera's surface maps, then one final GPU fence. Offscreen and
    // hidden maps are still rendered normally and warmed by the idle path.
    if(software){
-    await compileSlices(T,renderer,scene,camera,view.children,target,{stopped});
+    const state=warmState(renderer),skipBindings=state.softwareReady.has(scene),bindingContext=softwareContext(renderer,scene,camera);
+    const options={stopped,bindingContext,skipBindings};
+    let work=await compileSlices(T,renderer,scene,camera,view.children,target,options);
     if(walking&&!stopped()){
      const additional=representativeMeshes([...view.children,...near]);
-     await compileSlices(T,renderer,scene,camera,additional,target,{stopped});
-     if(reflection&&!offscreen)await compileSlices(T,renderer,scene,camera,additional,shadowTarget,{stopped});
+     work+=await compileSlices(T,renderer,scene,camera,additional,target,options);
+     if(reflection&&!offscreen)work+=await compileSlices(T,renderer,scene,camera,additional,shadowTarget,options);
      const depth=await shadowViews(T,renderer,scene,camera,near,false,stopped);
-     await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{depth:true,stopped});
+     work+=await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{...options,depth:true});
     }
     if(stopped())return;
-    await settlePrograms(renderer,gl,stopped);
+    work+=await settlePrograms(renderer,gl,stopped);
     if(stopped())return;
-    await uploadMaps(renderer,view,gl,{serialFences:false,stopped});
-    await drainGpu(gl);
+    work+=await uploadMaps(renderer,view,gl,{serialFences:false,stopped,extraTextures});
+    if(stopped())return;
+    // A completed no-work revisit needs no additional driver round-trip.
+    // Never mark a new scene ready when the previous fence timed out.
+    if(!skipBindings||work>0){
+     if(await drainGpu(gl))state.softwareReady.add(scene);
+     else state.softwareReady.delete(scene);
+    }
     return;
    }
    const lighting=compileLighting(T,renderer,scene,camera);
@@ -360,7 +443,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    if(stopped())return;
    await settlePrograms(renderer,gl,stopped,afterPaint,software);
    if(stopped())return;
-   await uploadMaps(renderer,textures,gl,{software,stopped});
+   await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
    await drainGpu(gl);
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}
   return;
@@ -419,7 +502,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    }
   }
   if(aborted||gl.isContextLost())return;
-  await uploadMaps(renderer,view,gl);
+  await uploadMaps(renderer,view,gl,{extraTextures});
   await drainGpu(gl);
  } finally {
   gl.canvas.removeEventListener('webglcontextlost', cancel);
@@ -432,6 +515,12 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
  const gl = renderer.getContext();
  if (isStopped() || gl.isContextLost()) return;
  const wait = (ms) => software ? new Promise(resolve => setTimeout(resolve, ms)) : waitIdle(ms);
+ const halted=()=>isStopped()||gl.isContextLost();
+ const quiet=async()=>{while(isBusy()&&!halted())await wait(120);return !halted();};
+ // Recheck after the delay, not before it. A user can start turning while
+ // the idle timer is pending or while the previous upload fence retires.
+ const permit=async()=>{await wait(software?90:24);return quiet();};
+
  const pendingMaps = [], mapSeen = new Set();
  const pendingMeshes = [], shaderSeen = new Set();
  const collect = o => {
@@ -515,12 +604,8 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
      batch.children = [];
     }
     if(renderer.info?.programs){
-     const permit=async()=>{
-      while(isBusy()&&!isStopped()&&!gl.isContextLost())await wait(120);
-      await wait(software?90:24);
-     };
-     await permit();
-     await settlePrograms(renderer,gl,()=>isStopped()||gl.isContextLost(),permit);
+     if(!await permit())return;
+     await settlePrograms(renderer,gl,halted,permit,software,quiet);
     }
    }
    // Re-prime the same directional shadow variants for the hidden era and
@@ -536,9 +621,8 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
       // For an idle batch only a few casts are submitted in a single task.
       if(!isBusy()){
        await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{depth:true,stopped:()=>isStopped()||gl.isContextLost()});
-       const permit=async()=>{while(isBusy()&&!isStopped()&&!gl.isContextLost())await wait(120);await wait(software?90:24);};
-       await permit();
-       await settlePrograms(renderer,gl,()=>isStopped()||gl.isContextLost(),permit);
+       if(!await permit())return;
+       await settlePrograms(renderer,gl,halted,permit,software,quiet);
       }
      }
     }finally{if(shadowTarget!==target)shadowTarget.dispose();}

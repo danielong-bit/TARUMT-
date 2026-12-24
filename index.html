@@ -92,7 +92,7 @@
 <div id="tour-help-panel" hidden><b>Tour controls</b><p>P Pause · G Map · T Switch era · H Toggle HUD</p></div>
 </nav><button id="tour-show-ui" type="button" hidden>Show HUD · H</button><div id="arena-tour-place" hidden><b>TAR UMT</b><small>Kuala Lumpur Main Campus · Setapak</small></div><aside id="arena-tour-ui" hidden aria-label="Campus flight tour">
 <div class="tour-actions"><button id="arena-tour-pause" type="button">Pause</button><button id="arena-tour-skip" type="button">Skip to Gate 1</button><button id="arena-tour-restart" type="button" aria-label="Replay tour" title="Replay tour">↶</button><button id="arena-tour-mute" type="button" aria-label="Mute" title="Audio">♪</button><button id="tour-hide-ui" type="button" aria-label="Hide tour HUD" title="Hide HUD · H">◉</button></div>
-<div class="tour-timeline"><b id="arena-tour-chapter"></b><div class="tour-timeline-row"><time id="arena-tour-time">00:00</time><span class="tour-progress-shell"><progress id="arena-tour-progress" max="27" value="0" aria-label="Tour progress"></progress><i id="arena-tour-pointer" aria-hidden="true"></i></span><time>00:27</time></div></div>
+<div class="tour-timeline"><b id="arena-tour-chapter"></b><div class="tour-timeline-row"><time id="arena-tour-time">00:00</time><span class="tour-progress-shell"><progress id="arena-tour-progress" max="27" value="0" aria-label="Tour progress"></progress><i id="arena-tour-pointer" aria-hidden="true"></i></span><time id="arena-tour-duration">01:35</time></div></div>
 <div class="tour-telemetry"><span><small title="Height above the Gate 1 landing point">Altitude</small><span class="tour-value" id="arena-tour-height">0.0</span> <em>m</em></span><span><small>Speed</small><span class="tour-value" id="arena-tour-speed">0.0</span> <em>m/s</em></span></div>
 </aside><aside id="gate-direction" hidden><b>Gate 1 Main Entrance</b> · Enter through the opening beside the glass guardhouse</aside><aside id="help" aria-label="Game controls" hidden>
   <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span><span><kbd>E</kbd> Talk</span></div>
@@ -114,7 +114,8 @@
       <div class="popover-divider" aria-hidden="true"></div>
       <div class="popover-grid popover-aerial">
         <button id="roof-start" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13.5 10 5l7 8.5H3Zm3.3-1.6h7.4L10 7.4l-3.7 4.5Z"/></svg><span>Arena L6</span></button>
-        <button id="flight-start" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.2 3.4 2.8 9.2l5.6 2.1 2.1 5.6 6.7-13.5Z"/></svg><span>Flyover</span></button>
+        <button id="flight-start" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.2 3.4 2.8 9.2l5.6 2.1 2.1 5.6 6.7-13.5Z"/></svg><span>Campus Flight</span></button>
+        <button id="legacy-flight" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.2 3.4 2.8 9.2l5.6 2.1 2.1 5.6 6.7-13.5Z"/></svg><span>Arena Flyover</span></button>
         <button id="manual-flight" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4Zm2.6 4.6-1.4 3.8-3.8 1.4 1.4-3.8 3.8-1.4Z"/></svg><span>Free Flight</span></button>
         <button id="return-gate" class="place-item place-full" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 1 1.8 4.3l1.4-1.4A4 4 0 1 0 6 10h2.4l-3.2 3.2L2 10h2Z"/></svg><span>Gate 1</span></button>
       </div>

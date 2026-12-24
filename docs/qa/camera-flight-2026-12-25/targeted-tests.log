@@ -1,0 +1,37 @@
+✔ Skyfield opening frames the actual timer pavilion and stand on opposite thirds, with red lanes in front (4.606904ms)
+✔ reverse reveal keeps a recognizable Arena subject in frame continuously until the gate handoff (28.558279ms)
+✔ Gate 1 canopy is in frame before descent and booth remains in frame at touchdown (0.216954ms)
+✔ whole tour follows the proven high corridor and stays over a known support when low (40.82796ms)
+✔ reduced motion removes banking and preserves the route; bounded endpoints never overshoot (0.395121ms)
+✔ calendar uses Kuala Lumpur time and the latest exam PDF exact-date overrides (8.75855ms)
+✔ historical timetable variants preserve weekday, dated ranges and explicit no-service rules (0.360507ms)
+✔ route filtering preserves direction, published boarding points, duplicates and anomalous times (3.608685ms)
+✔ only published dated departures produce real countdowns; no invented date or conflicted time (4.047818ms)
+✔ all published timetable choices have readable English labels and valid times (15.953272ms)
+✔ campus tour starts at Gate 1, holds the logo, ends in the original validated landing column and keeps scratch/reduced motion contracts (7.985695ms)
+✔ camera position and unwrapped orientation are continuous; speed, vertical motion, pitch, and roll stay bounded (46.791735ms)
+✔ Gate to logo to campus and return clears every swept leg against historical full and current core emitted collision data (3904.118578ms)
+✔ separated puddle triangles reject an otherwise broad overlapping bounding sphere (7.547672ms)
+✔ partially visible triangle, near-plane crossing and missing positions are never rejected (0.474961ms)
+✔ opt-in exact clip skips a hidden reflection and renders it freshly on returning view (1.308ms)
+✔ Walking, free flight and a new guided flight use the same settings at entry (3.540915ms)
+✔ Resolution budget ignores outliers, adjusts with hysteresis and keeps native capture (0.609572ms)
+✔ Render tiles share the graded vertices and preserve each terrain triangle (109.173451ms)
+✔ Planar refresh follows movement, changes to light, captures and elapsed time (4.248129ms)
+✔ software budget uses completed GPU fence duration, not suspended-tab outliers (0.29662ms)
+✔ nested reflection uses the already updated scene matrices and restores update flag on success and failure (0.973284ms)
+✔ Playback redraws every available frame, menus yield, hidden tabs draw none (1.774332ms)
+✔ Slow menu frames back off cleanly while explicit forced frames still fire (0.315161ms)
+✔ pointer-locked looking and pose settling reserve renderer work even without a drag object (0.339112ms)
+✔ software overview permits only one draw fence and waits for completion before handoff (6.146742ms)
+✔ unsupported or normal hardware synchronization stays on the original unfenced path (0.302473ms)
+✔ software camera coalesces pointer orbit, delays capture and resizes only on an available frame (12.705358ms)
+✔ fixed world containers do not force static descendants dirty but moving children follow exact world matrices (58.121888ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5788.45263

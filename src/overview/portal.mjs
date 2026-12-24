@@ -21,6 +21,7 @@ import {klHour} from '../student-flow.mjs';
 import {weatherPanel,periodAt} from './weather.mjs';
 import {flightPanel} from './flight.mjs';
 import {albumPanel} from './album.mjs';
+import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
 import './portal.css';
 import './tools.css';
@@ -30,7 +31,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
  const env={hour:evening.hour,weather:evening.weather,manual:false,sync:false};
- const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel};
+ const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel,bus:busSchedulePanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
  const pins=new Map();
  function endTool(){
@@ -99,15 +100,17 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    // A tool may have been displaying the route in plan view. Its 2D
    // projection and line overlay must not carry into the approach.
    const key=typeof action==='object'?action.start:action;
-   const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===key);
-   const heading=game?.arrivals.find(p=>p.key===key)?.yaw;
+   const approachKey=key==='flight-start'?'gate-1':(key==='legacy-flight'||key==='manual-flight')?'arena-roof':key;
+   const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===approachKey);
+   const heading=game?.arrivals.find(p=>p.key===approachKey)?.yaw;
    // Give the descent its own frames. Starting the walking build in the
    // click handler used to starve both the approach and the loading dialog.
    async function arrived(){
     if(!currentRequest())return;
-    camera.hold();
+    const drained=camera.hold();
     if(!game)loading.begin('world',phase,{onCancel:transfer.cancel});
     await paintLoading();
+    await drained;
     if(!currentRequest())return;
     done();
     bootStart();
@@ -157,9 +160,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    '<p>'+p.label+' · '+categories[p.kind]+'</p>'+
    control('walk','walk','Enter walking mode',walkable?p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here':'Walk from nearby '+nearest.title)+
    (walkable?button('nav-to','path','Plan a route here'):'')+
+   (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):'')+
    control('mark','edit','Report a map issue','Report map issue'));
   if(img)campusImage(el('panel').querySelector('.oa-view'),img);
   if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
+  if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus',p.title.includes('Wangsa Maju')?'wangsaMaju':undefined);
   el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
  }
  function search(){
@@ -181,7 +186,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const entries=[
    ...(lastSpot?[['resume','walk','Resume walking']]:[]),
    ['gate-1','walk','Walk from Main Gate'],['arena-roof','sport','Start at Sky Field'],
-   ...(!touch?[['flight-start','flight','Automatic flight tour'],['manual-flight','path','Free flight']]:[]),
+   ...(!touch?[['flight-start','flight','Cinematic campus flight · 1:35'],['legacy-flight','flight','Arena roof flyover · 0:27'],['manual-flight','path','Free flight']]:[]),
    ['classic','layers','Classic menu · 2026 / 2126']
   ];
   panel('tour','Campus tours',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
@@ -191,9 +196,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','More options',button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+
+  panel('more','More options',button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+
    button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
-  el('stats').onclick=stats;el('fix').onclick=report;
+  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;el('fix').onclick=report;
   if(el('full'))el('full').onclick=()=>{
    const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
    op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
@@ -331,7 +336,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
   env.hour=klHour();lighting();
  },30000);
- async function show(spot,all=false,holdForPreload=false){
+ async function show(spot,all=false,holdForPreload=false,beforeDraw=null){
   discardCurtain();
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
   loading.begin('map','Opening campus…',{delay:camera?200:0});
@@ -340,6 +345,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   // It is only removed when the actual map frame is presented.
   showCurtain('map','Opening campus');
   await paintLoading();
+  if(beforeDraw&&!await beforeDraw()){
+   loading.cancel();discardCurtain();root.hidden=true;document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;return;
+  }
   if(!camera){
    await init();
    loading.progress('Preparing map graphics…','map');

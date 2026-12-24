@@ -172,6 +172,82 @@ test('shadow warm-up mirrors Three depth material switches without altering sour
  clearStartupWarmup(renderer);assert.ok(disposed);
 });
 
+// Model r185's per-material renderer properties and GPU fence completion.
+// A shared global program is not itself proof that another material has a
+// binding; removing a material's properties models dispose/context restore.
+function softwareFixture(){
+ const {scene,camera,renderer,gl,old}=fixture(),bindings=new WeakMap(),compiled=[],uploaded=[];
+ let fences=0;
+ Object.assign(gl,{SYNC_GPU_COMMANDS_COMPLETE:1,ALREADY_SIGNALED:2,CONDITION_SATISFIED:3,TIMEOUT_EXPIRED:4,
+  fenceSync(){fences++;return {};},clientWaitSync:()=>2,deleteSync(){},flush(){}});
+ renderer.info={programs:[]};renderer.shadowMap={enabled:false,type:T.BasicShadowMap};
+ renderer.properties={has:m=>bindings.has(m),get(m){if(!bindings.has(m))bindings.set(m,{});return bindings.get(m);}};
+ renderer.compileAsync=()=>assert.fail('use real software compile path');
+ renderer.compile=batch=>{
+  for(const o of batch.children)for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   compiled.push({m,instanced:!!o.isInstancedMesh,target:renderer.target});
+   const props=renderer.properties.get(m);
+   if(!props.programs){
+    const p={isReady:()=>true,getUniforms(){},getAttributes(){}};
+    props.programs=new Map([['real binding',p]]);renderer.info.programs.push(p);
+   }
+  }
+ };
+ renderer.initTexture=t=>uploaded.push(t);
+ return {scene,camera,renderer,gl,old,bindings,compiled,uploaded,fences:()=>fences};
+}
+
+test('software warm reentry skips only ready material bindings; unchanged lighting uniforms need no GPU fence',async()=>{
+ const {scene,camera,renderer,gl,bindings,compiled,uploaded,fences,old}=softwareFixture();
+ const geo=new T.BoxGeometry(),map=new T.Texture({width:1,height:1}),envMap=new T.CubeTexture(Array(6).fill({width:1,height:1}));
+ const m=new T.MeshStandardMaterial({map,envMap}),front=new T.Mesh(geo,m);front.position.z=-4;scene.add(front);
+ const light=new T.DirectionalLight(0xffffff,1);scene.add(light);scene.fog=new T.FogExp2(0xffffff,.01);
+ const prepare=(offscreen=true)=>prepareStartupView(T,renderer,scene,camera,offscreen,{software:true});
+ const count=()=>({compiled:compiled.length,uploaded:uploaded.length,fences:fences()});
+ await prepare();const initial=count();assert.ok(initial.compiled&&initial.fences);assert.equal(initial.uploaded,2);
+ light.intensity=0;light.color.set('#77aaff');scene.fog.density=.012;m.color.set('#557766');m.roughness=.7;
+ await prepare();assert.deepEqual(count(),initial,'uniform-only time/weather changes must not recompile or fence');
+ // Texture bytes can change with no shader feature change. Real upload still
+ // needs a final fence, but it must not bind the unchanged material again.
+ map.needsUpdate=true;await prepare();assert.equal(compiled.length,initial.compiled);assert.equal(uploaded.length,initial.uploaded+1);assert(fences()>initial.fences);
+ let before=compiled.length;
+ m.transparent=true;await prepare();assert(compiled.length>before,'transparent variant must compile even without version change');
+ before=compiled.length;m.defines={NEW_FEATURE:1};m.needsUpdate=true;await prepare();assert(compiled.length>before,'material defines/version change must compile');
+ before=compiled.length;geo.setAttribute('uv1',new T.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));await prepare();assert(compiled.length>before,'new vertex attribute layout must compile');
+ before=compiled.length;front.receiveShadow=true;await prepare();assert(compiled.length>before,'shadow-receiver feature change must compile');
+ before=compiled.length;envMap.needsUpdate=true;await prepare();assert(compiled.length>before,'changed environment image may need PMREM work');
+ before=compiled.length;scene.add(new T.PointLight(0xffffff,0));await prepare();assert(compiled.length>before,'zero-intensity light still changes shader layout');
+ before=compiled.length;const instance=new T.InstancedMesh(geo,m,1);instance.setMatrixAt(0,new T.Matrix4().makeTranslation(0,0,-5));scene.add(instance);
+ await prepare();assert(compiled.slice(before).some(o=>o.instanced),'same material needs the distinct instanced vertex program');
+ before=compiled.length;const separate=m.clone(),second=new T.Mesh(geo,separate);second.position.z=-6;scene.add(second);
+ await prepare();assert(compiled.slice(before).some(o=>o.m===separate),'global shader match cannot stand in for a new material binding');
+ before=compiled.length;await prepare(false);assert(compiled.length>before,'display output target needs its own binding');
+ before=compiled.length;bindings.delete(separate);await prepare(false);assert(compiled.slice(before).some(o=>o.m===separate),'disposed renderer property map must not be treated as ready');
+ // Failed GPU completion cannot license a future zero-work fast return.
+ gl.WAIT_FAILED=5;gl.clientWaitSync=()=>gl.WAIT_FAILED;m.alphaHash=true;await prepare(false);
+ before=compiled.length;gl.clientWaitSync=()=>gl.ALREADY_SIGNALED;await prepare(false);assert(compiled.length>before,'failed fence demands full retry');
+ before=compiled.length;clearStartupWarmup(renderer);await prepare(false);assert(compiled.length>before,'context-restore reset invalidates warm bindings');
+ assert.equal(renderer.target,old);
+});
+
+test('software directional depth checkpoint and explicit/ShaderMaterial textures remain version-safe',async()=>{
+ const {scene,camera,renderer,compiled,uploaded,fences}=softwareFixture();
+ renderer.shadowMap.enabled=true;
+ const light=new T.DirectionalLight(0xffffff,2);light.position.set(0,12,10);light.castShadow=true;scene.add(light,light.target);
+ Object.assign(light.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.1,far:60});light.shadow.camera.updateProjectionMatrix();
+ const geo=new T.BoxGeometry(),alpha=new T.Texture({width:2,height:2}),map=new T.Texture({width:1,height:1}),shared=new T.DataTexture(new Uint8Array(4),1,1);
+ const m=new T.MeshStandardMaterial({map,alphaMap:alpha,alphaTest:.3}),mesh=new T.Mesh(geo,m);mesh.castShadow=true;mesh.position.z=-4;scene.add(mesh);
+ const uniformTex=new T.Texture({width:1,height:1}),renderTarget=new T.WebGLRenderTarget(1,1);
+ const shader=new T.Mesh(geo,new T.ShaderMaterial({uniforms:{grain:{value:uniformTex},shared:{value:shared},buffer:{value:renderTarget.texture}}}));shader.position.z=-5;scene.add(shader);
+ const hiddenTex=new T.Texture({width:1,height:1}),hidden=new T.Mesh(geo,new T.ShaderMaterial({uniforms:{hidden:{value:hiddenTex}}}));hidden.visible=false;scene.add(hidden);
+ const prepare=()=>prepareStartupView(T,renderer,scene,camera,true,{software:true,walking:true,textures:[shared,shared,map,renderTarget.texture]});
+ await prepare();assert(compiled.some(o=>o.m.isMeshDepthMaterial));assert.deepEqual(new Set(uploaded),new Set([shared,map,alpha,uniformTex]));assert.equal(uploaded.length,4);
+ const count=compiled.length,initialFences=fences();await prepare();assert.equal(compiled.length,count);assert.equal(fences(),initialFences);assert.equal(uploaded.length,4);
+ uniformTex.needsUpdate=true;shared.needsUpdate=true;await prepare();assert.equal(compiled.length,count);assert.equal(uploaded.length,6);assert(fences()>initialFences);
+ m.alphaTest=0;await prepare();assert(compiled.slice(count).some(o=>o.m===m));assert(compiled.slice(count).some(o=>o.m.isMeshDepthMaterial&&o.m.alphaTest===0));
+ clearStartupWarmup(renderer);renderTarget.dispose();
+});
+
 test('GPU drain distinguishes actual completion from failure or lost context',async()=>{
  const {drainGpu}=await import('../src/startup-view.mjs');
  const make=(status,lost=false)=>({SYNC_GPU_COMMANDS_COMPLETE:1,TIMEOUT_EXPIRED:2,ALREADY_SIGNALED:3,CONDITION_SATISFIED:4,WAIT_FAILED:5,
@@ -180,4 +256,20 @@ test('GPU drain distinguishes actual completion from failure or lost context',as
  assert.equal(await drainGpu(make(4)),true);
  assert.equal(await drainGpu(make(5)),false);
  assert.equal(await drainGpu(make(3,true)),false);
+});
+
+test('idle linker does not query program 2 when looking starts during program 1',async()=>{
+ const {scene,camera,renderer}=fixture();
+ scene.add(new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial()));
+ renderer.info={programs:[]};
+ let busy=false,queried=0;
+ renderer.compile=()=>{
+  if(renderer.info.programs.length)return;
+  renderer.info.programs.push(
+   {isReady:()=>true,getUniforms(){assert.equal(busy,false);queried++;busy=true;setTimeout(()=>{busy=false;},135);}},
+   {isReady:()=>true,getUniforms(){assert.equal(busy,false);queried++;}}
+  );
+ };
+ await warmCampusIdle(T,renderer,scene,camera,false,{software:true,isBusy:()=>busy});
+ assert.equal(queried,2);
 });

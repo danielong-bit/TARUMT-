@@ -6,5 +6,11 @@ function menuInterval(lastRenderMs = 0) {
 function wantsFrame({ hidden, paused, elapsed, forced = !1, renderMs = 0 }) {
  return !hidden && (!paused || forced || elapsed >= menuInterval(renderMs));
 }
-export { MENU_FRAME_MS, menuInterval, wantsFrame };
+// Pointer lock deliberately has no drag object. Keep the renderer active
+// until the smoothed pose settles, and keep shader/texture idle warming out
+// of the main thread while the player is moving their view.
+function viewMotionActive(now,lastInput,yaw,viewYaw,pitch,viewPitch){
+ return now-lastInput<240||Math.abs(yaw-viewYaw)>.0009||Math.abs(pitch-viewPitch)>.0009;
+}
+export { MENU_FRAME_MS, menuInterval, wantsFrame, viewMotionActive };
 

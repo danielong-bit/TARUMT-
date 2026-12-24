@@ -1,10 +1,10 @@
-# TAR UMT KL · 3D 校园
+# TAR UMT KL · 3D Living Campus
 
-[下载单文件游戏](play/index.html) · [游玩、纠错与资料来源](docs/CAMPUS-OVERVIEW.md)
+[Download the single-file game](play/index.html) · [Playing, corrections and reference sources](docs/CAMPUS-OVERVIEW.md) · [Latest verified update](docs/CAMERA-FLIGHT-SHUTTLE-2026-12-25.md) · [Loading and English interface proof](docs/LOADING-ENGLISH-2026-12-25.md) · [Repository map](REPO_MAP.md)
 
-从雨后的吉隆坡主校区出发。选「从正门步行」直接进校，或搜索地点、点击图钉选择入口。WASD 移动，拖动转向，L 切换白天、黄昏与夜晚。按 B 返回当前位置的鸟瞰，按 X 看全校，点「继续步行」回到原地。
+Explore the Kuala Lumpur main campus after rain. Choose “Walk from Gate 1” or search for a place and select its map pin. Use WASD to walk, drag or move the mouse to look, and L to switch day, dusk and night. Press B for the aerial view at your location, X for the full campus and “Resume walking” to return.
 
-「导览」里有路线、天气、航拍、模型编辑和相册。「更多选项」里有校园数据、地图纠错与帮助。编辑草稿只保存在本机鸟瞰视图。
+Tour includes routes, weather, a 95-second Gate 1–Arena–DTAR–Library–Yum Yum cinematic flight, the original 27-second Arena flyover, free flight, overview editing and the photo album. More options contains the published shuttle timetable, campus statistics, map corrections and help. The timetable displays scheduled departures in Kuala Lumpur time, not live vehicle arrivals. [Timetable sources and date limitations](docs/map-evidence/tarumt-bus-timetable-2026.md). Model drafts stay local to the overview and do not change the walking world.
 
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 
@@ -20,9 +20,9 @@ Frozen V17 release (2026-12-23). [Play offline](play/index.html) or open the hos
 
 Walk from Jalan Malinja through Gate 2 past CITC and all five campus bus bays to Yum Yum. Explore the same Setapak campus in 2026 and 2126.
 
-**[Download the offline game](play/index.html)** with GitHub’s Download raw file button. Open the saved HTML file in Chrome or Edge with WebGL 2 enabled. Choose the original menu under 漫游导览 for the classic game cover.
+**[Download the offline game](play/index.html)** with GitHub’s Download raw file button. Open the saved HTML file in Chrome or Edge with WebGL 2 enabled. Choose the original menu under Tour for the classic game cover.
 
-选择 **Gate 2 · CITC → Yum Yum**。出生点在 Jalan Malinja，向左转进 Pintu 2。经过 CITC 门廊后，沿校内车道走到斑马线，进入校巴站长廊。从 BUS 5 走到 BUS 1，沿球场旁的路转向停车区，经 Block C 过道和西侧楼梯到 Yum Yum。按 **N** 开关方向提示，按 **G** 看橙色路线。
+Choose **Gate 2 · CITC → Yum Yum**. Start on Jalan Malinja, turn left into Pintu 2, pass the CITC canopy, follow the campus road to the zebra crossing and enter the shuttle-bay walkway. Walk from BUS 5 to BUS 1, follow the road beside the courts toward parking, and continue through Block C and the western stairs to Yum Yum. Press **N** to toggle directions or **G** to see the orange route.
 
 [Reference photos, route fit and known limits](docs/CITC-STREETVIEW-WALK.md) · [Performance and checks](docs/V34-CHECKS.md)
 
@@ -48,7 +48,7 @@ Both pictures are eye-height captures from the playable scene with the interface
 | Automatic flight | Fly from the Arena roof to Gate 1. Select time, weather, speed or era from the tour controls |
 | Play 20s film · optional 4K | Run the live cinematic camera. Escape ends it early |
 
-Both flight modes start with the same lighting and era as walking. The initial tour weather follows the Afterglow setting. Choose a different weather and time during the flight, or use **恢复默认** to return to the entry lighting and 2026.
+Both flight modes start with the same lighting and era as walking. The initial tour weather follows the Afterglow setting. Choose a different weather and time during the flight, or use **Reset** to return to the entry lighting and 2026.
 
 ## Rendering
 
@@ -62,7 +62,7 @@ The [opening animation](src/loading/tar-umt.svg) reveals the original [Gate 1 lo
 
 A paper plane loops under the title as a shuttle stops at Pintu 1 and the Arena lights switch on. Tap the ginger cat by the kerb to say hello.
 
-The first campus view opens when the first frame is ready and the logo has appeared. The shuttle never delays entry. Tap to skip the remaining animation once the campus is ready. Use × or Escape to cancel a pending walk. Reduced motion shows a still campus and emblem. Photo, satellite and report panels keep their own small loading indicators.
+The loading screen prepares the walking world and its default entry graphics before displaying the first aerial view. The shuttle never delays entry. Tap to skip the remaining animation once the campus is ready. Use × or Escape to cancel a pending walk. Reduced motion shows a still campus and emblem. Photo, satellite and report panels keep their own small loading indicators.
 
 ## Build and test
 

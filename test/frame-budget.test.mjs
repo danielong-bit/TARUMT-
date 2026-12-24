@@ -67,3 +67,15 @@ test('software budget uses completed GPU fence duration, not suspended-tab outli
  assert.equal(q.sampleGpu(18),true);assert.equal(q.scale,.8);
  q.reset();assert.equal(q.sampleGpu(Infinity),false);assert.equal(q.scale,.8);
 });
+
+test('nested reflection uses the already updated scene matrices and restores update flag on success and failure',()=>{
+ const renderer={isWebGLRenderer:true},scene=new T.Scene(),water=new T.Mesh(),camera=new T.PerspectiveCamera();
+ let calls=0;
+ water.onBeforeRender=()=>{calls++;assert.equal(scene.matrixWorldAutoUpdate,false);if(calls===2)throw Error('render failure');};
+ cacheReflection(T,water,()=>({time:0,blend:0,light:0,force:true}));
+ water.onBeforeRender(renderer,scene,camera);
+ assert.equal(scene.matrixWorldAutoUpdate,true);
+ assert.throws(()=>water.onBeforeRender(renderer,scene,camera),/render failure/);
+ assert.equal(scene.matrixWorldAutoUpdate,true);
+ assert.equal(calls,2);
+});

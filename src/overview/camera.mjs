@@ -7,6 +7,7 @@ import {campusProfile as ground} from '../campus-height.mjs';
 import {prepareStartupView} from '../startup-view.mjs';
 import {fitCanvas} from '../frame-budget.mjs';
 import {fadeLabel} from './proof.mjs';
+import {overviewFence} from './gpu-fence.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const half=Math.tan(17*Math.PI/180);
 export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered}){
@@ -33,6 +34,8 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   return value.y;
  }
  let overlay=null,animate=null,refresh=0,lifeOnly=false;
+ const gpu=overviewFence(()=>renderer.getContext(),software);
+ let contextLost=false,fitPending=false,holdVersion=0;
  function project(x,z,height=.5){
   v.set(x,ground(x,z)+height,z).project(camera);
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2];
@@ -117,7 +120,9 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   if(model.boundary.mesh.visible)model.boundary.resize(d,innerHeight);
  }
  function draw(){
-  if(!active||held)return;
+  if(!active||held||contextLost)return false;
+  if(!gpu.ready()){queueFrame();return false;}
+  if(fitPending){fitPending=false;fit();}
   placeCamera();
   const {a}=pose;
   model.life?.(reduce?0:performance.now()/1000,camera);
@@ -138,6 +143,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    }
   }
   overlay?.afterDraw?.();
+  gpu.submitted();
   compass.style.transform='rotate('+a+'rad)';
   if(!approaching&&(!lifeOnly||overlay||transition)){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
@@ -146,23 +152,27 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   if(!reduce&&!document.hidden&&!frame&&!approaching){
    refresh=setTimeout(()=>{if(!frame&&!document.hidden){schedule();lifeOnly=true;}},software?240:21);
   }
+  return true;
  }
  function tick(now){
   frame=0;
-  if(!active||held)return;
+  if(!active||held||contextLost)return;
+  // Consume the latest pointer pose only when the previous actual draw has
+  // retired. A skipped frame advances neither export nor approach capture.
+  if(!gpu.ready()){queueFrame();return;}
   if(animate?.(now,pose))schedule();
   if(transition){
    const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
    for(const k of Object.keys(to))pose[k]=from[k]+(to[k]-from[k])*f;
    if(u===1)transition=null;else schedule();
   }
-  draw();
-  if(approaching?.done&&!transition){
+  if(draw()&&approaching?.done&&!transition){
    const ready=approaching.done;approaching.done=null;ready();
   }
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
- function schedule(){lifeOnly=false;if(!frame&&active&&!held)frame=requestAnimationFrame(tick);}
+ function queueFrame(){if(!frame&&active&&!held&&!contextLost)frame=requestAnimationFrame(tick);}
+ function schedule(){lifeOnly=false;queueFrame();}
  function fly(to,duration=640){
   if(reduce||software){Object.assign(pose,to);transition=null;}
   else transition={from:{...pose},to,start:performance.now(),duration};
@@ -258,27 +268,48 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  mode.onclick=()=>{atHome=false;flatten(!flat);fly({a:0},360);};
  compass.onclick=()=>{atHome=false;fly({a:pose.a-Math.atan2(Math.sin(pose.a),Math.cos(pose.a))},400);};
  find('plus').onclick=()=>zoom(.79);find('minus').onclick=()=>zoom(1.26);
+ function fit(){
+  const cap=software?.78:1.75;
+  fitCanvas(renderer,innerWidth,innerHeight,Math.min(cap,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
+ }
  function resize(){
   if(!active||held)return;
   if(atHome){pose=atHome==='opening'?opening():home();transition=null;}
-  const cap=software?.78:1.75;
-  fitCanvas(renderer,innerWidth,innerHeight,Math.min(cap,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight))));
+  // Resizing also reallocates the shared drawing buffer. On software avoid
+  // forcing that work through while a previous draw is still outstanding.
+  if(software)fitPending=true;else fit();
   schedule();
  }
  addEventListener('resize',resize);
- renderer.domElement.addEventListener('webglcontextrestored',schedule);
+ renderer.domElement.addEventListener('webglcontextlost',()=>{
+  contextLost=true;gpu.clear(true);clearTimeout(refresh);
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;lifeOnly=false;
+  for(const {reject} of captures.splice(0))reject(new Error('Graphics context lost before capture'));
+ });
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;gpu.clear(true);schedule();});
+ addEventListener('pagehide',()=>{
+  active=false;held=true;gpu.clear();clearTimeout(refresh);
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;
+  for(const {reject} of captures.splice(0))reject(new Error('Map page left before capture'));
+ });
  return {
   async prepare(){
    placeCamera();
-   try{await prepareStartupView(T,renderer,model.scene,camera,false,{software});}
+   try{await prepareStartupView(T,renderer,model.scene,camera,false,{software,textures:model.startupTextures});}
    catch(error){console.warn('Map warm-up skipped',error);}
   },
   show(position){spot=position;active=true;held=false;resize();},
   hold(){
+   const version=++holdVersion;
    held=true;clearTimeout(refresh);
    if(frame)cancelAnimationFrame(frame);
    frame=0;lifeOnly=false;
    for(const {reject} of captures.splice(0))reject(new Error('Map view left before capture'));
+   // Do not release the shared renderer to the walking scene while this
+   // overview's draw still owns its queue. The caller awaits this promise.
+   return gpu.drain(()=>held&&version===holdVersion);
   },
   hide(){this.hold();active=false;transition=approaching=null;pointerMap.clear();},
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
@@ -310,7 +341,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   locate(x,z){atHome=false;flatten(false);fly({x,z,d:166,height:5,t:.75});},
   snapshot(){draw();return {mode:flat?'2D':'3D',...pose};},
   capture(call){
-   if(!active||held)return Promise.reject(new Error('Map view not active'));
+   if(!active||held||contextLost)return Promise.reject(new Error('Map view not active'));
    return new Promise((resolve,reject)=>{captures.push({call,resolve,reject});schedule();});
   },
   overlay(tool){overlay=tool;schedule();},

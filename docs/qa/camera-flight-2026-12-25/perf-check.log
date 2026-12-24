@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tar-umt@1.0.0 perf:check
+> node scripts/perf-audit.mjs
+
+Shift-Left Perf Audit
+────────────────────────────────────────────────────────────────────────
+[PASS] shader   cinematic airMinY < 9.0 early-out        guards zero-density shadow-map taps above 9 m
+[PASS] shader   cinematic reflection volumetric bypass   skips 16-tap volumetric shafts during planar reflection pass
+[PASS] film     half-res separable bloom & shaft guard   replaces 24 full-res bloom taps with half-res separable blur
+[PASS] reflect  reflection defer & throttle hooks        prevents shadow+reflection collision on same frame
+[PASS] culling  Block L fan culled upload guard          skips 63 fan blade uploads while culled
+[PASS] culling  Bayu fan active & layer guard            skips axial fan uploads when Arena detail is hidden
+[PASS] culling  Arena blend write cache + Bayu active flag avoids redundant steady-state color/lens updates
+[PASS] render   Early-Z sky renderOrder                  keeps sky behind opaque geometry
+[PASS] warmup   Idle campus GPU warm-up                  pre-uploads textures and compiles shaders in idle slices
+[PASS] batching Static mesh instanced batching           merges identical unnamed static meshes into InstancedMesh
+[PASS] reflect  Gate 1 boom shadow throttle & shaft hook throttles boom shadows and bypasses shafts in puddle reflection
+[PASS] era      Constant NUM_POINT_LIGHTS on KeyT/KeyL   avoids PBR shader recompilation during era switches
+[PASS] era      Era switch shadow throttle               stops redundant shadow refreshes during 1.4s KeyT fade
+[PASS] warmup   2126 priority idle warm-up               pre-warms 2126 era shaders & textures first
+[PASS] contract Original drag smoother preserved         keeps look smoothing verbatim
+[PASS] contract Frame-rate tiering preserved             keeps frameBudget and wantsFrame intact
+[PASS] anim     Afterglow resting petals shifted to init writes 417 static resting petals once at startup
+[PASS] bench    weatherMap(T) parity & speed             67.4 ms (< 120 ms), sha256=7a0a67ba5bee...
+[PASS] bench    floweringGate 600 frames                 64.3 ms (< 180 ms), resting drift=0
+[PASS] bench    reclaimStand 600 frames                  77.1 ms (< 180 ms), settled drift=0
+[PASS] bench    installDebris steady-state cache         0 redundant writes over 600 frames
+[PASS] bench    installCumulus cache hit                 0.088 ms (< 2 ms)
+────────────────────────────────────────────────────────────────────────
+22/22 checks passed

@@ -1,0 +1,35 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tar-umt@1.0.0 build
+> vite build
+
+vite v7.1.12 building for production...
+transforming...
+✓ 363 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                    109.40 kB │ gzip:     59.22 kB
+dist/assets/style-1EVamgSz.css     355.25 kB │ gzip:    222.24 kB
+dist/assets/index-c6yPsNoL.js   21,808.48 kB │ gzip: 13,144.34 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 24.00s
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tar-umt@1.0.0 pack
+> node scripts/pack.mjs
+
+Offline HTML: 22418943 bytes; 6d33a1702790ddc4af6bbfa4253f5b302b7f75c418c8d80c0b020960cee6c10b
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

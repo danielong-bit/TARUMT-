@@ -1,3 +1,4 @@
+import {makeTriangleClipReject} from './clip-visibility.mjs';
 // Keep the game's light, shadow and cloud presets intact when the GPU is busy.
 // Change drawing-buffer size in infrequent steps, never the CSS size or camera.
 export function baseRatio(width,height,dpr,lite,native=false){
@@ -100,10 +101,11 @@ export function terrainRange(scene){
 // lighting hold still, normally reuse the last planar view for 90 ms. A concurrent
 // shadow pass may postpone a stationary view, bounded to avoid starvation.
 export function cacheReflection(T,mirror,readState,hooks){
- const draw=mirror.onBeforeRender;
+ const draw=mirror.onBeforeRender,clipped=hooks?.rejectInvisible?makeTriangleClipReject(T):null;
  let stamp=-Infinity,lastBlend,lastLight,lastGeometry;
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
  mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
+  if(clipped?.(geometry??mirror.geometry,camera,mirror.matrixWorld))return;
   const {time,blend,light,force,defer=false,minInterval=0}=readState();
   const sameContext=stamp>-Infinity&&lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position);
   if(!force&&sameContext&&time>=stamp){
@@ -114,8 +116,15 @@ export function cacheReflection(T,mirror,readState,hooks){
      rot.equals(camera.quaternion)&&projection.equals(camera.projectionMatrix))return;
   }
   hooks?.beforeDraw?.();
+  // The primary WebGL render has already updated the world matrices.
+  // Reflector changes only the nested camera; no scene transform is changed
+  // inside our reflection hooks. Avoid a duplicate full-scene traversal,
+  // not a duplicate reflection image. Always restore the exact previous flag.
+  const autoWorld=scene?.matrixWorldAutoUpdate;
+  const skipNestedWorld=renderer?.isWebGLRenderer===true&&typeof autoWorld==='boolean';
+  if(skipNestedWorld)scene.matrixWorldAutoUpdate=false;
   try{draw.call(this,renderer,scene,camera,geometry,material,group);}
-  finally{hooks?.afterDraw?.();}
+  finally{if(skipNestedWorld)scene.matrixWorldAutoUpdate=autoWorld;hooks?.afterDraw?.();}
   eye.copy(camera.position);rot.copy(camera.quaternion);pos.copy(mirror.position);
   projection.copy(camera.projectionMatrix);lastGeometry=mirror.geometry;
   stamp=time;lastBlend=blend;lastLight=light;

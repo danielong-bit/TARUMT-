@@ -241,7 +241,7 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
  halos.onBeforeRender=renderer=>{pixels.value=renderer.domElement.height*(lite?.77:1);};
  scene.add(halos);
  halos.material.addEventListener('dispose',()=>atlas.dispose());
- return {connect,update(value,rain){
+ return {texture:atlas,connect,update(value,rain){
   power.value=value;wet.value=rain;halos.visible=value>.01;
  },dispose(){atlas.dispose();}};
 }

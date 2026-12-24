@@ -5,6 +5,7 @@
 // no forced readPixels/gl.finish or screenshots in timed windows.
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
+const {writeSummary}=require('./perf-browser-summary.cjs');
 const file=path.resolve(process.argv[2]||'play/index.html'),out=path.resolve(process.env.PROFILE_OUT||'/tmp/tarumt-perf-profile.json');
 const mobile=process.env.PROFILE_MOBILE==='1';
 const width=Number(process.env.PROFILE_WIDTH||(mobile?390:960)),height=Number(process.env.PROFILE_HEIGHT||(mobile?844:540)),software=process.env.GPU!=='hardware';
@@ -15,7 +16,7 @@ const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).d
 function save(){fs.mkdirSync(path.dirname(out),{recursive:true});const temp=out+'.tmp';fs.writeFileSync(temp,JSON.stringify(report,null,2)+'\n');fs.renameSync(temp,out);}
 function print(step,value){report.steps[step]=value;save();console.log(step,JSON.stringify(value));}
 function init(){
- const frames=[],tasks=[],paints=[],glSlow=[],webgl={draws:0,programs:0,compiles:0,maxGetProgramParameterMs:0};
+ const frames=[],tasks=[],paints=[],glSlow=[],pointerEvents=[],webgl={draws:0,programs:0,compiles:0,maxGetProgramParameterMs:0};
  let active=null,last=performance.now(),lastDraw=0;
  const $=id=>document.getElementById(id);
  const visible=el=>!!el&&!el.hidden;
@@ -58,6 +59,8 @@ function init(){
   if(active&&active.input==null){active.input=e.timeStamp;active.dispatch=performance.now();active.inputType=e.type;active.target=e.target?.closest?.('button,[role=button]')?.id||e.target?.id||e.code||null;}
  }
  addEventListener('click',onInput,{capture:true});addEventListener('keydown',onInput,{capture:true});
+ addEventListener('pointerdown',e=>{if(active?.name.match(/yaw|orbit/i))onInput(e);},{capture:true});
+ addEventListener('pointermove',e=>{if(!active?.name.match(/yaw|orbit/i)||!e.isTrusted)return;pointerEvents.push({t:e.timeStamp,observed:performance.now(),x:e.clientX,y:e.clientY,dx:e.movementX,dy:e.movementY,buttons:e.buttons,pointerLock:!!document.pointerLockElement,target:e.target?.id||e.target?.tagName});},{capture:true});
  function summary(start,end){
   const list=frames.filter(f=>f.t>=start&&f.t<=end),interval=list.filter(f=>f.t-f.interval>=start).map(f=>f.interval),draw=list.filter(f=>f.draws>0),dl=draw.slice(1).map((f,i)=>f.t-draw[i].t);
   const q=(a,v)=>a.length?a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor((a.length-1)*v))]:null;
@@ -80,9 +83,9 @@ function init(){
   const overview=records.find(f=>f.draws>0&&f.state.overview&&f.state.panel!==undefined);
   return {name,event:{inputMs:active.input,dispatchMs:active.dispatch??null,target:active.target,inputType:active.inputType},
    elapsedMs:end-click,domFeedbackMs:dom?dom.t-click:null,domObservedFeedbackMs:observedDom?observedDom.observed-click:null,firstGLDrawSampleMs:draw?draw.t-click:null,firstWalkDrawSampleMs:walk?walk.t-click:null,firstWalkDrawObservedMs:walk?walk.observed-click:null,fullyUncoveredWalkSampleMs:seen?seen.t-click:null,fullyUncoveredWalkObservedMs:seen?seen.observed-click:null,firstOverviewDrawSampleMs:overview?overview.t-click:null,stats:summary(click,end),
-   glProgramsAdded:webgl.programs-active.programs,state:getState(),heap:heap(),buffer:buffer()};
+   pointerEvents:pointerEvents.filter(e=>e.t>=active.start&&e.t<=end),glProgramsAdded:webgl.programs-active.programs,state:getState(),heap:heap(),buffer:buffer()};
  }
- window.__perfProbe={begin,finish,getState,heap,summary,diagnostics(){return {webgl,frames:frames.map(f=>({t:f.t,observed:f.observed,interval:f.interval,draws:f.draws,programs:f.programs,loading:f.state.loading,overview:f.state.overview,walk:f.state.walk,wait:f.state.wait})),tasks,paints,glSlow};},
+ window.__perfProbe={begin,finish,getState,heap,summary,diagnostics(){return {webgl,frames:frames.map(f=>({t:f.t,observed:f.observed,interval:f.interval,draws:f.draws,programs:f.programs,loading:f.state.loading,overview:f.state.overview,walk:f.state.walk,wait:f.state.wait})),tasks,paints,glSlow,pointerEvents};},
   startup(){const load=frames.find(f=>f.state.loading),draw=frames.find(f=>f.draws>0),ready=frames.find(f=>f.state.overview&&f.draws>0&&!f.state.loading);
    const ui=frames.find(f=>f.state.overview&&!f.state.loading);
    let end=performance.now();return {firstLoadingOpenRAFMs:load?.t??null,firstLoadingOpenObservedMs:load?.observed??null,firstGLDrawRAFMs:draw?.t??null,firstOverviewDrawUncoveredRAFMs:ready?.t??null,firstOverviewUncoveredRAFMs:ui?.t??null,firstOverviewUncoveredObservedMs:ui?.observed??null,paints,stats:summary(0,end),webgl,heap:heap(),buffer:buffer(),state:getState()};}};
@@ -158,8 +161,91 @@ function init(){
   }
   async function click(selector){const locator=page.locator(selector),options={timeout:Math.min(remaining(),30000)};await (mobile?locator.tap(options):locator.click(options));}
   const key=k=>page.keyboard.press(k);
+  const yawOnly=process.env.PROFILE_YAW_ONLY==='1',overviewOnly=process.env.PROFILE_OVERVIEW_ONLY==='1',busOnly=process.env.PROFILE_BUS_UI_ONLY==='1',flightOnly=process.env.PROFILE_FLIGHT_UI_ONLY==='1';
+  const seconds=Number(process.env.PROFILE_YAW_SECONDS||15000),span=width*.27,y=height*.57,center=width*.5;
+  async function sweep(name,button='left'){
+   await page.mouse.move(center,y);await pause(600);
+   await step(name,async()=>{
+    const start=Date.now();let n=0,dir=1,x=center;
+    await page.mouse.down({button});
+    try{while(Date.now()-start<seconds&&remaining()>1500){
+     let next=x+dir*span/6;
+     if(next>center+span+1||next<center-span-1){dir=-dir;next=x+dir*span/6;}
+     await page.mouse.move(next,y);x=next;n++;await pause(42);
+    }}finally{await page.mouse.up({button});}
+    console.log(name+' sent '+n+' mousemove events');
+   },null,400);
+  }
+  async function overviewMotion(){
+   await step('overviewStationary',()=>pause(seconds),mapReady);
+   await sweep('overviewOrbit','right');await snap('overview-orbit');
+  }
+  async function busUI(){
+   const capture=async name=>{
+    (report.busChecks??={})[name]=await page.evaluate(()=>{
+     const read=n=>document.querySelector('[data-bus="'+n+'"]'),text=n=>read(n)?.textContent;
+     return {clock:text('clock'),status:text('status'),next:text('next'),countdown:text('countdown'),notice:text('notice'),route:read('route')?.value,direction:read('direction')?.value,source:read('source')?.href,rows:[...(read('rows')?.children||[])].map(x=>x.textContent)};
+    });save();
+   };
+   await step('openMore',()=>click('#oa-more'),()=>window.__perfProbe.getState().panel==='more',150);
+   await step('openShuttleTimetable',()=>click('#oa-bus'),()=>window.__perfProbe.getState().panel==='bus',150);
+   await capture('today');
+   await step('busChristmasNoService',()=>page.locator('[data-bus="schedule"]').selectOption('exam_dec25'),()=>/No service/i.test(document.querySelector('[data-bus="status"]')?.textContent||'')&&document.querySelector('[data-bus="rows"]')?.children.length===0);
+   await capture('Christmas');await snap('bus-no-service');
+   await step('busExamTimetable',()=>page.locator('[data-bus="schedule"]').selectOption('exam_dec24_28_29'),()=>document.querySelector('[data-bus="rows"]')?.children.length>0);
+   await capture('exam');await snap('bus-exam-timetable');
+   await step('busInbound',()=>page.locator('[data-bus="direction"]').selectOption('inbound'),()=>document.querySelector('[data-bus="direction"]')?.value==='inbound'&&document.querySelector('[data-bus="rows"]')?.children.length>0);
+   await capture('inbound');
+   await step('closeShuttle',()=>click('#oa-close'),()=>!window.__perfProbe.getState().panel,150);
+   await step('overviewHomeBeforeBusPin',()=>click('#oa-home'),mapReady,700);
+   const pins=await page.evaluate(()=>[...document.querySelectorAll('#oa-pins .oa-pin.oa-bus')].map(el=>{
+    const b=el.getBoundingClientRect(),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,h=document.elementFromPoint(x,y);return {label:el.dataset.place,x,y,visible:!el.hidden&&b.width>0&&b.height>0&&x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(h)};
+   }));
+   report.busPinCandidates=pins;save();
+   const pin=pins.find(p=>p.visible&&p.label.includes('Wangsa Maju'))||pins.find(p=>p.visible);
+   if(pin){
+    await step('clickBusMarker',()=>page.mouse.click(pin.x,pin.y),()=>window.__perfProbe.getState().panel==='place',150);
+    report.openedBusMarker=pin.label;save();
+   }else{
+    // Honest fallback navigation when the map's label culling hides every
+    // transport pin. Never treat this as a direct map-marker click.
+    await step('findBusPlaceBySearch',()=>page.locator('#oa-query').fill('Wangsa Maju'),()=>window.__perfProbe.getState().panel==='search',150);
+    await step('chooseBusSearchResult',()=>page.locator('#oa-panel .oa-result').first().click({timeout:Math.min(remaining(),10000)}),()=>window.__perfProbe.getState().panel==='place',150);
+    report.openedBusMarker=null;report.busSearchFallback=true;save();
+   }
+   await step('busPlaceTimetable',()=>click('#oa-bus-times'),()=>window.__perfProbe.getState().panel==='bus',150);
+   await capture('placeEntry');await snap('bus-place-timetable');
+  }
+  async function flightUI(){
+   if(await page.evaluate(()=>window.__perfProbe.getState().panel))await step('closePanelBeforeFlight',()=>click('#oa-close'),()=>!window.__perfProbe.getState().panel,150);
+   await step('openCampusTours',()=>click('#oa-tour'),()=>window.__perfProbe.getState().panel==='tour',150);
+   report.flightChecks={menu:await page.evaluate(()=>['oa-go-flight-start','oa-go-legacy-flight','oa-go-manual-flight'].map(id=>{const el=document.getElementById(id);return {id,text:el?.innerText,visible:!!el?.getClientRects().length};}))};save();
+   await snap('campus-tour-menu');
+   if(remaining()<10000){report.flightChecks.launch='not attempted: remaining time budget';save();return;}
+   const launch=await step('launchCinematicCampusFlight',()=>click('#oa-go-flight-start'),()=>{const s=window.__perfProbe.getState();return s.tour&&s.walk&&s.worldReady&&!s.loading&&!s.curtain;},1200);
+   report.flightChecks.launch={state:launch.state,firstWorldSubmissionMs:launch.firstWalkDrawSampleMs,glSubmissionFrames:launch.stats?.drawFrames??0,controlsText:await page.locator('#arena-tour-ui').innerText()};save();
+   await snap('campus-flight-first-frame');
+  }
+  async function additionalSmoke(){if(process.env.PROFILE_BUS_UI==='1')await busUI();if(process.env.PROFILE_FLIGHT_UI==='1')await flightUI();}
+  if(busOnly){await busUI();if(process.env.PROFILE_FLIGHT_UI==='1')await flightUI();return;}
+  if(flightOnly){await flightUI();return;}
+  if(overviewOnly){report.overviewContext='startup default overview, not return-from-walking camera';save();await overviewMotion();await additionalSmoke();return;}
+  if(yawOnly)await step('overviewDayBeforeEntry',()=>click('#oa-day'),()=>window.__perfProbe.getState().day==='true',600);
   await step('firstPersonEntry',()=>click('#oa-start'),walkReady);
   await snap('first-person-gate1');
+  if(yawOnly){
+   // Use real event dispatch in production, not the QA pose setter. Time all
+   // stationary and drag samples before screenshot readback; the latter is
+   // deliberately outside the measured windows.
+   await step('dryDayStationary',()=>pause(seconds),walkReady);
+   await sweep('dryDayYaw');await snap('dry-day-yaw');
+   await step('switchToWetDusk',()=>key('l'),null,1800);
+   await step('switchToWetNight',()=>key('l'),null,1800);
+   await step('wetNightStationary',()=>pause(seconds),walkReady);
+   await sweep('wetNightYaw');await snap('wet-night-yaw');
+   if(remaining()>seconds*2+6000){await step('returnToOverview',()=>key('b'),mapReady);await overviewMotion();await additionalSmoke();}
+   return;
+  }
   if(process.env.PROFILE_STARTUP_ONLY==='1'||mobile)return;
   await step('walkWASD',async()=>{await page.keyboard.down('w');await pause(2300);await page.keyboard.up('w');await page.keyboard.down('d');await pause(1200);await page.keyboard.up('d');},walkReady,1000);
   if(process.env.PROFILE_LOADING_REVIEW==='1'){
@@ -225,9 +311,12 @@ function init(){
  }catch(e){if(e.budget||Date.now()>=deadline){report.partial=true;report.partialReason='Profiling time budget reached; only completed stages are verified.';}else{report.errors.push({type:'harness',message:e.message});process.exitCode=1;}console.error(e.message);}
  finally{
   clearInterval(heartbeat);
+  let summaryFrames=[];
   if(page){const telemetry=await page.evaluate(()=>window.__perfProbe?.diagnostics()).catch(()=>null);
-   if(telemetry){const {frames,...rest}=telemetry;report.telemetry={...rest,frameCount:frames.length};fs.writeFileSync(out+'.frames.json',JSON.stringify(frames));}
+   if(telemetry){const {frames,...rest}=telemetry;summaryFrames=frames;report.telemetry={...rest,frameCount:frames.length};fs.writeFileSync(out+'.frames.json',JSON.stringify(frames));}
   }
-  report.finishedAt=new Date().toISOString();save();await browser.close();
+  report.finishedAt=new Date().toISOString();save();
+  const typed=writeSummary(out,report,summaryFrames);console.log('profile-summary',JSON.stringify(typed));
+  await browser.close();
  }
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -53,19 +53,22 @@ const assert=require('node:assert/strict');
    function launch(id){
     window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP'}));
     document.getElementById(id).click();q.step(16);
-    const {flightMode,tourWeather,tourAfterglow,trackReflection}=q.state();
-    return {flightMode,tourWeather,tourAfterglow,trackReflection};
+    const {flightMode,tourWeather,tourAfterglow,trackReflection,x,z}=q.state();
+    return {flightMode,tourWeather,tourAfterglow,trackReflection,x,z};
    }
-   const manual=launch('manual-flight'),tour=launch('flight-start');
+   const manual=launch('manual-flight'),tour=launch('legacy-flight'),campus=launch('flight-start');
    document.querySelector('[data-env=period][value=night]').click();
    document.querySelector('[data-env=weather][value=rain]').click();
    const custom=q.state().tourWeather;
    document.getElementById('tour-env-reset').click();
-   return {manual,tour,custom,reset:q.state().tourWeather,film:q.state().film};
+   return {manual,tour,campus,custom,reset:q.state().tourWeather,film:q.state().film};
   });
   console.log('Flights',flight);
   assert.equal(flight.manual.flightMode,'manual');assert.equal(flight.tour.flightMode,'tour');
   assert.equal(flight.tour.tourAfterglow,1);
+  assert.equal(flight.campus.flightMode,'tour');
+  const {CAMPUS_TOUR_START}=await import('../src/campus-tour.mjs');
+  assert(Math.hypot(flight.campus.x-CAMPUS_TOUR_START.x,flight.campus.z-CAMPUS_TOUR_START.z)<.001);
   assert.equal(flight.custom.period,'night');assert.equal(flight.custom.weather,'rain');
   assert.equal(flight.reset.period,'dusk');assert.equal(flight.reset.weather,'wet');
   if(flight.film)assert(flight.tour.trackReflection&&flight.manual.trackReflection);

@@ -325,5 +325,5 @@ export function* modelStages(T,plan,lite,assets={},prepared=null){
  const cars=traffic(T,scene,plan.roads,level,true,lite);
  const students=walkers(T,scene,level,assets,lite);
  function life(time,camera){cars(time,null,true,cityGlow.value);students.update(time,camera,this.hour);}
- return {scene,terrain,upgrade,boundary,life,release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues)};
+ return {scene,terrain,upgrade,boundary,life,startupTextures:[avenues.texture],release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues)};
 }

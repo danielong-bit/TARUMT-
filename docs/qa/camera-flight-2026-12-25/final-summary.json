@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "sha256": "6d33a1702790ddc4af6bbfa4253f5b302b7f75c418c8d80c0b020960cee6c10b",
+  "browser": "158.0.8127.0",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "mobileEmulation": false,
+  "verificationStatus": "partial-interrupted",
+  "partialReason": "All planned camera timing windows completed. Additional production bus predicate was invalid: actual Christmas no-service row correctly preserves the next verified departure on Dec 28. Browser interrupted by operator instead of waiting out the erroneous test; no application error observed. Full frame/glSlow finalizer unavailable; production flight launch and later timetable steps not verified by this run.",
+  "frameTraceAvailable": false,
+  "completedSteps": [
+    "startup",
+    "overviewDayBeforeEntry",
+    "firstPersonEntry",
+    "dryDayStationary",
+    "dryDayYaw",
+    "switchToWetDusk",
+    "switchToWetNight",
+    "wetNightStationary",
+    "wetNightYaw",
+    "returnToOverview",
+    "overviewStationary",
+    "overviewOrbit",
+    "openMore",
+    "openShuttleTimetable"
+  ],
+  "failedSteps": [],
+  "errors": [],
+  "notes": [
+    "Actual production browser telemetry. GL submissions are not completed GPU/display FPS.",
+    "Pointer timestamp→next observed probe rAF is a scheduling/input-response proxy, not end-to-end motion-to-photon latency.",
+    "Slow GL trace records only calls taking at least 20ms; atlas dimension matches not independently proven asset identities."
+  ],
+  "startup": {
+    "firstContentfulPaintMs": 1488,
+    "firstLoaderObservedRafMs": 438,
+    "overviewUncoveredMs": 192395.9,
+    "longestTaskMs": 14282,
+    "programCount": 178,
+    "customTexture1024x640Stalls": {
+      "traceMinDurationMs": 20,
+      "traceAvailable": false,
+      "count": null,
+      "totalMs": null,
+      "maxMs": null,
+      "events": []
+    }
+  },
+  "dayEntry": {
+    "inputType": "click",
+    "domObservedFeedbackMs": 13.599999994039536,
+    "firstWorldSubmissionMs": 5852.599999988073,
+    "fullyUncoveredMs": 6119.299999988085,
+    "actualProgramsCreatedDuringEntry": 0,
+    "programCountAtLastSampleBeforeInput": null,
+    "programCountAtFirstWorldSubmission": null,
+    "programCountAfterEntry": 178,
+    "longestTaskMs": 209
+  },
+  "phases": {
+    "dryDayStationary": {
+      "durationMs": 15064.40000000596,
+      "glSubmissionFrames": 3,
+      "glSubmissionsPerSecond": 0.2,
+      "glCalls": 1908,
+      "medianGLCallsPerSubmission": 636,
+      "firstGLSubmissionProxyMs": 3261.6999999940454,
+      "submissionMedianGapMs": 3499.899999999994,
+      "submissionMaxGapMs": 7499.600000000006,
+      "uiRafPerSecond": 58.28,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 150.09999999997672,
+      "longestTaskMs": 82,
+      "programsCreated": 0,
+      "programCount": 178,
+      "buffer": {
+        "width": 673,
+        "height": 379
+      },
+      "error": null,
+      "pointerEvents": 0,
+      "maxAbsPointerDeltaPx": null,
+      "inputObservedDelay": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": null
+    },
+    "dryDayYaw": {
+      "durationMs": 15540,
+      "glSubmissionFrames": 5,
+      "glSubmissionsPerSecond": 0.32,
+      "glCalls": 3180,
+      "medianGLCallsPerSubmission": 627,
+      "firstGLSubmissionProxyMs": 2131.8999999910593,
+      "submissionMedianGapMs": 2499.899999999994,
+      "submissionMaxGapMs": 3716.5,
+      "uiRafPerSecond": 57.34,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 116.69999999998254,
+      "longestTaskMs": 125,
+      "programsCreated": 0,
+      "programCount": 178,
+      "buffer": {
+        "width": 531,
+        "height": 299
+      },
+      "error": null,
+      "pointerEvents": 185,
+      "maxAbsPointerDeltaPx": 44,
+      "inputObservedDelay": {
+        "samples": 185,
+        "medianMs": 9.5,
+        "p95Ms": 17.799999997019768,
+        "maxMs": 114.20000000298023
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": null
+    },
+    "wetNightStationary": {
+      "durationMs": 15141.5,
+      "glSubmissionFrames": 3,
+      "glSubmissionsPerSecond": 0.2,
+      "glCalls": 3199,
+      "medianGLCallsPerSubmission": 1067,
+      "firstGLSubmissionProxyMs": 3870.7999999999884,
+      "submissionMedianGapMs": 4549.799999999988,
+      "submissionMaxGapMs": 5783.100000000035,
+      "uiRafPerSecond": 57.33,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 200,
+      "longestTaskMs": 210,
+      "programsCreated": 0,
+      "programCount": 178,
+      "buffer": {
+        "width": 531,
+        "height": 299
+      },
+      "error": null,
+      "pointerEvents": 0,
+      "maxAbsPointerDeltaPx": null,
+      "inputObservedDelay": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": null
+    },
+    "wetNightYaw": {
+      "durationMs": 15495.199999988079,
+      "glSubmissionFrames": 3,
+      "glSubmissionsPerSecond": 0.19,
+      "glCalls": 3190,
+      "medianGLCallsPerSubmission": 1070,
+      "firstGLSubmissionProxyMs": 3472.5999999881024,
+      "submissionMedianGapMs": 4699.900000000023,
+      "submissionMaxGapMs": 5733.099999999977,
+      "uiRafPerSecond": 54.02,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 266.5999999999767,
+      "longestTaskMs": 268,
+      "programsCreated": 0,
+      "programCount": 178,
+      "buffer": {
+        "width": 531,
+        "height": 299
+      },
+      "error": null,
+      "pointerEvents": 173,
+      "maxAbsPointerDeltaPx": 44,
+      "inputObservedDelay": {
+        "samples": 173,
+        "medianMs": 10.400000005960464,
+        "p95Ms": 18.30000001192093,
+        "maxMs": 175.30000001192093
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": null
+    },
+    "overviewStationary": {
+      "durationMs": 15076.10000000894,
+      "glSubmissionFrames": 3,
+      "glSubmissionsPerSecond": 0.2,
+      "glCalls": 243,
+      "medianGLCallsPerSubmission": 81,
+      "firstGLSubmissionProxyMs": 6488.599999997008,
+      "submissionMedianGapMs": 2016.5999999999767,
+      "submissionMaxGapMs": 5649.700000000012,
+      "uiRafPerSecond": 33.43,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 5899.700000000012,
+      "longestTaskMs": 160,
+      "programsCreated": 0,
+      "programCount": 178,
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "error": null,
+      "pointerEvents": 0,
+      "maxAbsPointerDeltaPx": null,
+      "inputObservedDelay": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": null
+    },
+    "overviewOrbit": {
+      "durationMs": 15464.59999999404,
+      "glSubmissionFrames": 21,
+      "glSubmissionsPerSecond": 1.36,
+      "glCalls": 1715,
+      "medianGLCallsPerSubmission": 82,
+      "firstGLSubmissionProxyMs": 679.6999999880791,
+      "submissionMedianGapMs": 633.2999999999884,
+      "submissionMaxGapMs": 1116.5999999999767,
+      "uiRafPerSecond": 59.56,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 66.70000000001164,
+      "longestTaskMs": 68,
+      "programsCreated": 1,
+      "programCount": 179,
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "error": null,
+      "pointerEvents": 271,
+      "maxAbsPointerDeltaPx": 44,
+      "inputObservedDelay": {
+        "samples": 271,
+        "medianMs": 5.700000002980232,
+        "p95Ms": 17.399999991059303,
+        "maxMs": 40.1000000089407
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": null
+    }
+  },
+  "busChecks": {
+    "today": {
+      "clock": "Kuala Lumpur · 2026-12-25 03:24:12 MYT (UTC+8)",
+      "status": "No service · Dec 25, 2026 (Christmas)",
+      "next": "Next scheduled departure: 2026-12-28 10:30",
+      "countdown": "Countdown · 3d 07:05:48 · Arena South Entrance Drop-off 2",
+      "notice": "No shuttle service in this timetable.",
+      "route": "wangsaMaju",
+      "direction": "outbound",
+      "source": "https://www.tarc.edu.my/admissions/new-student/academic-calendar/",
+      "rows": []
+    }
+  },
+  "openedBusMarker": null,
+  "busSearchFallback": false,
+  "flightChecks": null
+}
