@@ -108,11 +108,13 @@ export function traffic(T,scene,roads,level,overview,lite){
    const separation=player?Math.hypot(x-player.x,z-player.z):0;
    // Walking uses one circuit. Brake in the player's lane only and keep
    // a car-length gap behind the next vehicle, even outside the draw radius.
+   let centerY;
    if(player){
     const next=vehicles[(i+1)%vehicles.length];
     const gap=((next.position??next.start)-t+line.length)%line.length;
     let pace=Math.min(1,Math.max(0,(gap-5.5)/7));
-    if(separation<12&&Math.abs(player.y-level(x,z))<2.4){
+    if(separation<12)centerY=level(x,z);
+    if(separation<12&&Math.abs(player.y-centerY)<2.4){
      const forward=(player.x-x)*dx+(player.z-z)*dz;
      const lateral=(player.x-x)*dz-(player.z-z)*dx;
      if(forward>0&&Math.abs(lateral)<1.6)pace=Math.min(pace,Math.max(0,(forward-3.65)/6));
@@ -121,7 +123,10 @@ export function traffic(T,scene,roads,level,overview,lite){
     if(separation>110)return;
    }
    const slope=(u,v)=>(level(x+u,z+v)-level(x-u,z-v))/2;
-   const y=level(x,z);
+   // The braking height and the vehicle's centre height are the same
+   // sample. Keep the four independent slope probes, but don't query the
+   // graded road twice when a car is near enough to interact with a player.
+   const y=centerY??level(x,z);
    transform.position.set(x,y+.02,z);
    transform.rotation.set(-Math.atan(slope(dx,dz)),Math.atan2(dx,dz),Math.atan(slope(dz,-dx)),'YXZ');
    transform.updateMatrix();

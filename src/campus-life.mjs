@@ -4,6 +4,7 @@ import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-st
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
 import {locateActivityStations,stopOnWalk,activityBeat,makeActivityRig,makeActivityProps} from './life-student-activities.mjs';
 import {prepareStudentModel,directionYaw,easeTurn} from './life-student-model.mjs';
+import {buildNow} from './build-stages.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
 // and collision mover to preflight their entire route, never a second terrain map.
 const ROUTES=[
@@ -31,7 +32,25 @@ const ROUTES=[
 export const campusLifeRoutes=ROUTES;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=x=>{let a=clamp(x);return a*a*(3-2*a);};
-export function preflightLifeRoute(points,mover){
+// The preflight samples, not the schematic waypoints, bound every interpolated
+// actor position (including slope-adjusted collision steps). Use a conservative
+// broad phase; an actor anywhere near the visibility boundary still gets the
+// same exact position, interaction and pose evaluation as before.
+export function lifeRouteBounds(samples){
+ let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+ for(const p of samples){
+  minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);
+  minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);
+ }
+ return {minX,maxX,minZ,maxZ};
+}
+export function lifeRouteMayBeNear(bounds,p,range){
+ const dx=Math.max(bounds.minX-p.x,0,p.x-bounds.maxX);
+ const dz=Math.max(bounds.minZ-p.z,0,p.z-bounds.maxZ);
+ // Keep floating-point boundary cases in the precise narrow phase.
+ return dx*dx+dz*dz<=(range+1e-6)**2;
+}
+export function* preflightLifeRouteStages(points,mover){
  const [x,z]=points[0], field=mover.field;
  // Prefer ground if open; otherwise use the closest plausible support instead of a roof.
  const choices=field.at(x,z).slice().sort((a,b)=>(a.id==='ground'?-1:0)-(b.id==='ground'?-1:0)||a.y-b.y);
@@ -46,11 +65,25 @@ export function preflightLifeRoute(points,mover){
     mover.move(p,xx-p.x,zz-p.z,.1);
     if(Math.hypot(xx-p.x,zz-p.z)>.004||Math.abs(p.y-oldY)>.32){valid=false;break outer;}
     l+=d/n;samples.push({x:p.x,y:p.y,z:p.z,s:l});
+    // The caller's frame scheduler now has a place to give input/paint a
+    // turn within even the longest route. Synchronous fixtures drain this
+    // identical generator, so no samples or collision checks are skipped.
+    if((samples.length&15)===0)yield;
    }
   }
-  if(valid&&l>3)return {length:l,samples};
+  if(valid&&l>3)return {length:l,samples,bounds:lifeRouteBounds(samples)};
  }
  return null;
+}
+export function preflightLifeRoute(points,mover){return buildNow(preflightLifeRouteStages(points,mover));}
+export function* prepareCampusLifeRoutes(mover){
+ const prepared=[];
+ for(const [name,points,count] of ROUTES){
+  const route=yield* preflightLifeRouteStages(points,mover);
+  if(route)prepared.push({name,points,count,route});
+  yield;
+ }
+ return prepared;
 }
 export function sampleLifeRoute(route,s){
  s=clamp(s,0,route.length);const a=route.samples;
@@ -75,7 +108,12 @@ function makeBirds(T,root,lite){
  const left=new T.InstancedMesh(birdWing(T,-1),mat,count),right=new T.InstancedMesh(birdWing(T,1),mat,count),body=new T.InstancedMesh(new T.SphereGeometry(.105,5,4),mat,count);
  for(const o of [left,right,body]){o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);}
  const dummy=new T.Object3D(),q=new T.Quaternion(),axis=new T.Vector3(0,0,1);
+ let lastTime,lastReduced;
  return {update(t,era,reduce){
+  // Reduced-motion birds keep precisely the same pose and positions at t=0.
+  // Re-uploading three identical instance buffers every frame is unnecessary.
+  if(t===lastTime&&reduce===lastReduced)return;
+  lastTime=t;lastReduced=reduce;
   let i=0;for(let f=0;f<FLOCKS.length;f++){
    const [x,z,y,r]=FLOCKS[f],a=t*.038+f*2.1;
    for(let j=0;j<n;j++,i++){
@@ -91,7 +129,7 @@ function makeBirds(T,root,lite){
   left.instanceMatrix.needsUpdate=right.instanceMatrix.needsUpdate=body.instanceMatrix.needsUpdate=true;
  },count,dispose(){for(const o of [left,right,body])o.geometry.dispose();mat.dispose();}};
 }
-export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=[],loadStudent}){
+export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=[],loadStudent,preparedRoutes}){
  const root=new T.Group();root.name='Living campus · independent ambient scene';scene.add(root);
  const people=new T.Group();people.name='Present-era 3D students';root.add(people);
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const c=shadowCanvas.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(5,10,12,.44)');g.addColorStop(.45,'rgba(5,10,12,.22)');g.addColorStop(1,'rgba(5,10,12,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
@@ -127,8 +165,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   }).catch(e=>modelErrors.push({label:variants[i].label,error:String(e?.message??e)}));
  }).catch(e=>{loadState='error';loadError=String(e?.message??e);console.error('Campus student GLB:',e);});
  let serial=0;
- for(const [name,points,count] of ROUTES){
-  const route=preflightLifeRoute(points,mover);if(!route)continue;valid.push({name,length:route.length});
+ for(const {name,points,count,route} of preparedRoutes??buildNow(prepareCampusLifeRoutes(mover))){
+  valid.push({name,length:route.length});
   const walkers=lite?Math.min(count,2):count+(route.length>=20?1:0);
   for(let j=0;j<walkers;j++){
    const idx=serial++,h=1.59+(idx%5)*.035,speed=1.02+(idx%7)*.072;
@@ -147,23 +185,40 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const birds=makeBirds(T,root,lite);
  const social=makeStudentSocial(),view=new T.Vector3();
  let previousAt=null,visibleCount=0,crowd=0,enabled=true,visibleIds=[],visibleActors=[];
+ const radius=lite?35:48,candidates=[];
+ let cachedHour=Symbol('uncomputed schedule');
  function tick(t,dt,p,camera,era,options={}){
   const socialOn=enabled&&era<.45&&options.interactionAllowed!==false;
   if(!socialOn)social.reset();
   if(!enabled){visibleCount=crowd=0;visibleIds=[];visibleActors=[];return 0;}
   const fade=1-smooth((era-.05)/.5);people.visible=fade>.5;if(!people.visible)social.reset();visibleCount=0;crowd=0;
   const elapsed=previousAt===null?0:Math.min(.055,Math.max(0,dt));previousAt=t;
-  const candidates=[];
+  candidates.length=0;
+  const activeId=social.active();
+  if(people.visible&&!Object.is(options.hour,cachedHour)){
+   // Density is deterministic per actor and KL time. It only changes when the
+   // selected hour does, not when the camera or walking rig moves.
+   cachedHour=options.hour;
+   for(const a of samples)a.scheduled=onCampus(cachedHour,a.idx,a.location??a.place?.kind);
+  }
   if(people.visible)for(const a of samples){
    // Keep a conversation or quest available even outside class hours.
-   if(!(storyState.enabled&&a===storyActor)&&social.active()!==a.idx&&
-      !onCampus(options.hour,a.idx,a.location??a.place?.kind))continue;
+   if(!(storyState.enabled&&a===storyActor)&&activeId!==a.idx&&!a.scheduled)continue;
    if(a.place){
     const atDate=storyState.enabled&&!!storyActor&&!!dateSeat&&['lunch','complete'].includes(storyState.phase);
     if(atDate&&a===dateSeat)continue;
     const pos=atDate&&a===storyActor?dateSeat.place:a.place,d=Math.hypot(pos.x-p.x,pos.z-p.z),sep=Math.abs(pos.y-p.y);
     if(sep<2.5)crowd+=Math.max(0,1-d/12);
-    if(studentProximity(d,sep,lite?35:48))candidates.push({a,pos,d,sep,moving:false,pace:0,heading:pos.heading,station:pos});
+    if(studentProximity(d,sep,radius))candidates.push({a,pos,d,sep,moving:false,pace:0,heading:pos.heading,station:pos});
+    continue;
+   }
+   if(activeId!==a.idx&&!a.yieldFeet&&!lifeRouteMayBeNear(a.route.bounds,p,radius)){
+    // Such an actor cannot add to the 12m crowd or enter the render pool,
+    // yielding radius, or talk range. Advance the *same* route clock so
+    // arriving/teleporting into that district reveals the correct exact pose.
+    // A sidestep or active conversation is never culled by this shortcut.
+    if(a.departing)a.departing=false;
+    a.clock+=elapsed;
     continue;
    }
    let state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,lifeRouteClock),pos=sampleLifeRoute(a.route,state.s);
@@ -179,7 +234,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     leave=Math.min(d,Math.hypot(next.x-p.x,next.z-p.z))>.94;
    }
    const near=routeNear&&!leave;
-   if(social.active()===a.idx){
+   if(activeId===a.idx){
     // Pause the exact route clock and keep the current support-checked sidestep.
     if(a.yieldFeet)pos={...pos,x:a.yieldFeet.x,y:a.yieldFeet.y,z:a.yieldFeet.z};
     moving=false;pace=0;
@@ -205,7 +260,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    }
    d=Math.hypot(pos.x-p.x,pos.z-p.z);sep=Math.abs(pos.y-p.y);
    if(sep<2.5)crowd+=Math.max(0,1-d/12);
-   if(!studentProximity(d,sep,lite?35:48))continue;
+   if(!studentProximity(d,sep,radius))continue;
    candidates.push({a,pos,state,d,sep,moving,pace,heading:state.activity&&!moving?state.activity.heading:heading,station:!moving&&state.activity?state.activity:null});
   }
   candidates.sort((a,b)=>a.d-b.d);

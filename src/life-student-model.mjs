@@ -37,6 +37,15 @@ export function transferCompatibleWalk(T,reference,target){
  if(tracks.length<10)throw Error('Additional student has insufficient compatible motion tracks');
  return new T.AnimationClip('Transferred Walk',reference.walk.duration,tracks);
 }
+// SkeletonUtils clones skeletons but deliberately shares vertex geometry,
+// textures and materials. Each avatar's skeleton owns its bone texture after
+// a WebGL draw. Dispose these on retirement instead of retaining GPU buffers;
+// the template still owns the shared art assets.
+export function disposeStudentSkeletons(root){
+ const skeletons=new Set();
+ root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)skeletons.add(o.skeleton);});
+ for(const skeleton of skeletons)skeleton.dispose();
+}
 export async function prepareStudentModel(T,url,reference){
  const asset=await new GLTFLoader().loadAsync(url);
  const model=asset.scene;
@@ -57,9 +66,10 @@ export async function prepareStudentModel(T,url,reference){
    const wrapper=new T.Group(),base=clone(model),pivot=new T.Group();
    pivot.position.set(-center.x,-bounds.min.y,-center.z);pivot.add(base);wrapper.add(pivot);
    const mixer=new T.AnimationMixer(base),action=mixer.clipAction(walk);action.play();
-   return {wrapper,mixer,action,pivot,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);}};
+   return {wrapper,mixer,action,pivot,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);disposeStudentSkeletons(base);}};
   },
   dispose(){
+   disposeStudentSkeletons(model);
    const geometries=new Set(),materials=new Set(),textures=new Set();
    model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);});
    for(const g of geometries)g.dispose();for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);m.dispose();}for(const t of textures)t.dispose();
