@@ -1,3 +1,6 @@
+import {approachFrame,roofStart} from './handoff.mjs';
+import {gateEntranceYaw} from '../gate-alignment.mjs';
+import {graph} from './path-data.mjs';
 import {campusFrame,entranceFrame} from './framing.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 
@@ -94,6 +97,10 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    model.scene.fog.near=Math.max(32,d*.85);
    model.scene.fog.far=Math.max(model.scene.fog.far,d+450-270*model.haze);
   }
+  // When the horizon is in view, let the distant blocks fade behind
+  // campus. Orthographic and mist views retain the map's distance budget.
+  if(!flat&&t<.42&&model.haze<.6&&!model.night)
+   model.scene.fog.far=Math.max(model.scene.fog.far,d+335-220*model.haze);
   model.boundary.mesh.visible=flat||pose.d>365;
   model.boundary?.resize(d,innerHeight);
   model.life?.(reduce?0:performance.now()/1000,camera);
@@ -230,15 +237,19 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   show(position){spot=position;active=true;resize();},hide(){clearTimeout(refresh);active=false;transition=approaching=null;pointerMap.clear();},
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
-  approach(point,done){
+  approach(point,done,heading){
    const {arrival,x,z}=point;
    approaching={done,pose:{...pose},flat,atHome};
    atHome=false;flatten(false);
-   const a=arrival==='gate-1'?plan.gates[0].bearing:pose.a;
-   const target=arrival==='gate-1'?{x,z,a,t:.106,d:24,height:2.95}:
-    arrival==='arena-roof'?{x,z,a,t:.29,d:88,height:19}:
-    {x,z,a,t:.48,d:Math.max(54,point.h*4.1),height:point.h*.55};
-   target.a=pose.a+Math.atan2(Math.sin(a-pose.a),Math.cos(a-pose.a));
+   // The first visit can start before the walking world exists. The route
+   // graph already has the entrance location, in the same horizontal datum.
+   const pad=graph.rows[graph.stops[arrival]];
+   if(arrival==='resume')heading=point.yaw;
+   else if(arrival==='gate-1')heading=gateEntranceYaw;
+   else if(arrival==='arena-roof')heading=roofStart.yaw;
+   else if(heading==null&&pad&&Math.hypot(pad[0]-x,pad[1]-z)>3)
+    heading=Math.atan2(pad[0]-x,pad[1]-z);
+   const target=approachFrame(pose,point,heading??pose.a);
    fly(target,pose.d>160?880:540);
   },
   cancelApproach(){

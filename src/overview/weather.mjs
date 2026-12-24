@@ -54,7 +54,7 @@ export function atmosphere(T,scene,sky,sun,plan,lite,avenues){
   const night=periodAt(hour)==='night',dusk=periodAt(hour)==='dusk';
   rain.visible=!!wet;
   const gain=night?1:dusk?.46:0;
-  twilight(night,cloud);windows(gain);avenues.update(gain,TOUR_WEATHER[weather].wet);
+  twilight(night,cloud,dusk);windows(gain);avenues.update(gain,TOUR_WEATHER[weather].wet);
   this.gateLighting(gain);
   this.boundary.mesh.material.color.setScalar(night?.19:1);
   const phase=Math.PI*(hour-6)/14;
@@ -64,7 +64,7 @@ export function atmosphere(T,scene,sky,sun,plan,lite,avenues){
   sky.intensity=(night?.65:dusk?1.39:1.66)*(1-.19*cloud);
   sky.color.set(night?'#a1c3fc':dusk?'#ffdfce':'#fffefa').lerp(new T.Color('#c4d7f0'),cloud*.4);
   sky.groundColor.set(night?'#8baff0':'#cfdfef');
-  scene.fog.color.set(night?evening.fog:dusk?'#fad3ad':'#f3f6f4').lerp(new T.Color(night?'#394863':'#bac6d0'),cloud*.85);
+  scene.fog.color.set(night?evening.fog:dusk?'#fad3ad':'#dae7ee').lerp(new T.Color(night?'#394863':'#bac6d0'),cloud*.85);
   this.night=night;this.hour=hour;this.haze=mist;this.raining=rain.visible;
  };
 }

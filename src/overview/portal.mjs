@@ -74,10 +74,11 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    // A tool may have been displaying the route in plan view. Its 2D
    // projection and line overlay must not carry into the approach.
    const key=typeof action==='object'?action.start:action;
-   const point=plan.places.find(p=>p.arrival===key);
+   const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===key);
+   const heading=game?.arrivals.find(p=>p.key===key)?.yaw;
    if(point){
     if(cleanup)dismiss();
-    camera.approach(point,done);
+    camera.approach(point,done,heading);
    }else done();
    bootStart();
   },
@@ -88,11 +89,13 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
    if(!reduce){
     const source=renderer.domElement;
     const cover=document.createElement('canvas');
-    cover.className='oa-curtain';
     cover.width=Math.min(1280,source.width);cover.height=Math.round(cover.width*source.height/source.width);
     camera.draw();
     cover.getContext('2d')?.drawImage(source,0,0,cover.width,cover.height);
-    curtain=cover;document.body.append(cover);
+    curtain=document.createElement('div');
+    curtain.className='oa-curtain';
+    curtain.setAttribute('role','status');curtain.setAttribute('aria-label','正在准备画面');
+    curtain.append(cover);document.body.append(curtain);
    }
    endTool();camera.hide();root.hidden=true;
    document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
@@ -117,6 +120,7 @@ export function portalUI({T,renderer,previews,lite,touch,reduce,software,correct
   if(!curtain)return;
   const captured=curtain;
   curtain=null;
+  captured.classList.add('oa-arrived');
   if(!captured.animate)return captured.remove();
   const fade=captured.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});
   fade.onfinish=fade.oncancel=()=>captured.remove();

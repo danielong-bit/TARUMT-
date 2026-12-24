@@ -182,3 +182,17 @@ body:has(#entry[hidden]) #oa-paused{display:none}
  #oa-walk-tools{gap:0;left:max(7px,env(safe-area-inset-left))}
 }
 @media(max-width:368px){#oa-walk-tools #oa-shoot-walk{display:none}}
+
+.oa-curtain canvas{width:100%;height:100%}
+.oa-curtain:not(.oa-arrived)::after{
+ content:'';position:absolute;bottom:12%;left:calc(50% - 12px);width:21px;height:21px;border-radius:50%;
+ border:3px solid #ffffff54;border-top-color:#ffe2a8;filter:drop-shadow(0 1px 5px #060f1a);
+ opacity:0;animation:oa-appear .16s .55s forwards,oa-spin .9s linear infinite
+}
+@keyframes oa-appear{to{opacity:1}}
+@keyframes oa-hints{0%,86%{opacity:1}100%{opacity:0}}
+body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation:oa-hints 7s linear both}
+@media(prefers-reduced-motion:reduce){
+ body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation-timing-function:steps(1,end)}
+ #oa-wait::before{animation:none}
+}

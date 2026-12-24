@@ -53,7 +53,13 @@ export function citySky(T,scene){
   uniform float tourCloudCover,tourNight;
   void main(){
    vec3 d=normalize(direction);
-   vec3 c=high;
+   vec3 c=mix(horizon,high,1.-exp(-max(0.,d.y)*6.2));
+   if(tourNight<.5){
+    vec2 p=d.xz/(max(0.,d.y)+.12);
+    float n=.68*klNoise(p*2.3)+.32*klNoise(p*5.7);
+    float cloud=smoothstep(.52-.28*tourCloudCover,.85,n);
+    c=mix(c,horizon,cloud*.51+tourCloudCover*.18);
+   }
    gl_FragColor=vec4(c,1.);
    gl_FragColor.rgb=mix(gl_FragColor.rgb,haze,1.-smoothstep(-.094,.034,d.y));
    #include <colorspace_fragment>
@@ -63,5 +69,11 @@ export function citySky(T,scene){
  const shell=new T.Mesh(new T.SphereGeometry(1,32,16),material);
  shell.name='Setapak · evening';shell.renderOrder=40;shell.frustumCulled=false;
  scene.add(shell);
- return (night,cloud)=>{shell.visible=night;material.uniforms.tourCloudCover.value=cloud;};
+ return (night,cloud,dusk)=>{
+  const u=material.uniforms;
+  u.tourNight.value=Number(night);u.tourCloudCover.value=cloud;
+  u.high.value.set(night?evening.high:dusk?'#5267a5':'#5d9cde');
+  u.horizon.value.set(night?evening.horizon:dusk?'#f19b6d':'#d8e9f6');
+  material.userData.campusHorizon(cloud*.55);
+ };
 }

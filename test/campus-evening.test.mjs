@@ -114,3 +114,15 @@ test('shadow and interval deferrals are bounded and never smear a moving reflect
  state.blend=.001;render(.255);
  state.force=true;render(.257);assert.equal(passes,6);
 });
+
+test('approach takes the short way across north and resumes above the previous floor',async()=>{
+ const {approachFrame,roofStart}=await import('../src/overview/handoff.mjs');
+ const origin={a:Math.PI-.08};
+ const spot={x:33,z:-21,h:12,arrival:'resume'};
+ const next=approachFrame(origin,spot,-Math.PI+.06);
+ assert.ok(Math.abs(next.a-origin.a-.14)<1e-6);
+ assert.equal(next.height,13.65);
+ assert.equal(next.x,spot.x);assert.equal(next.z,spot.z);
+ const roof=approachFrame({a:.05},{arrival:'arena-roof',x:0,z:0,h:20.53},roofStart.yaw);
+ assert.ok(Math.abs(roof.a-roofStart.yaw)<1e-6&&roof.height>18);
+});
