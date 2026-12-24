@@ -5,17 +5,20 @@ import {afterPaint,framePause} from './build-stages.mjs';
 // Drivers without KHR_parallel_shader_compile can report "ready" while the
 // compiler is still running. Never block the UI thread waiting on a fence.
 export async function drainGpu(gl){
- if(!gl.fenceSync||gl.isContextLost())return;
+ if(!gl.fenceSync||gl.isContextLost())return false;
  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
- if(!fence)return;
+ if(!fence)return false;
+ let yielded=false;
  try{
   gl.flush();
   const start=performance.now();
   while(!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
    if(performance.now()-start>10000)break;
+   yielded=true;
    await afterPaint();
   }
  }finally{gl.deleteSync(fence);}
+ return yielded;
 }
 
 // State belongs to a renderer/context, not the JS texture object: a context
@@ -56,7 +59,8 @@ async function uploadMaps(renderer,view,gl,{software=false,stopped=()=>false}={}
  if(!renderer.initTexture)return;
  const seen=new Set();
  let start=performance.now(),queued=0;
- const limit=software?1024*1024:6*1024*1024;
+ const mib=1024*1024;
+ let limit=software?4*mib:6*mib,cheap=0;
  for(const object of view.children){
   for(const material of (Array.isArray(object.material)?object.material:[object.material])){
    for(const key of MAP_KEYS){
@@ -67,13 +71,19 @@ async function uploadMaps(renderer,view,gl,{software=false,stopped=()=>false}={}
     // gl.texSubImage2D can synchronously wait for a saturated GPU process.
     // Drain actual preceding upload work before submitting another batch.
     if(queued&&queued+bytes>limit){
-     await drainGpu(gl);
-     await afterPaint();
+     const yielded=await drainGpu(gl);
+     if(!software||!yielded)await afterPaint();
      if(stopped()||gl.isContextLost())return;
      queued=0;start=performance.now();
     }
     seen.add(map);
+    const begin=performance.now();
     renderer.initTexture(map);
+    const elapsed=performance.now()-begin;
+    if(software){
+     if(elapsed>12){limit=Math.max(mib,limit/2);cheap=0;}
+     else if(++cheap>=4){limit=Math.min(8*mib,limit+2*mib);cheap=0;}
+    }
     rememberUpload(renderer,map);
     queued+=bytes;
     if(performance.now()-start>6){
@@ -182,11 +192,12 @@ async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>
 // not compileAsync's last program per material. KHR completion can be polled
 // without a synchronous link query; without it, fence first and amortize the
 // required driver queries over several frame opportunities.
-async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint){
+async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false){
  const seen=warmState(renderer).programs;
  const programs=(renderer.info?.programs??[]).filter(p=>!seen.has(p));
  if(!programs.length)return;
  await drainGpu(gl);
+ let start=performance.now();
  for(const program of programs){
   if(stopped()||gl.isContextLost())return;
   while(program.isReady&&!program.isReady()){
@@ -197,7 +208,7 @@ async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPain
   program.getUniforms?.();
   program.getAttributes?.();
   seen.add(program);
-  await yieldFrame();
+  if(!software||performance.now()-start>=6){await yieldFrame();start=performance.now();}
  }
 }
 // Three's compile() gathers lights with targetScene.traverseVisible for
@@ -235,13 +246,14 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
   known=cache.get(key);if(!known){known=new Set();cache.set(key,known);}
   objects=objects.filter(o=>materialKeys(o).some(k=>!known.has(k)));
  }
- const size=software?4:12;
+ let size=software?8:12,cheap=0;
  let submitted=renderer.info?.programs?.length??0;
- for(let i=0;i<objects.length;i+=size){
+ for(let i=0;i<objects.length;){
   if(stopped())return;
   // Shadow renderBufferDirect supplies Three's empty (no fog) scene,
   // but uses the parent render state's actual light/shadow counts.
   const fog=lightScene.fog,slice=objects.slice(i,i+size);
+  const begin=performance.now();
   try{
    if(depth)lightScene.fog=null;
    renderer.setRenderTarget(target);
@@ -251,10 +263,15 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
    renderer.setRenderTarget(previous);
    if(depth)lightScene.fog=fog;
   }
-  if(software&&(renderer.info?.programs?.length??0)-submitted>=4){
+  i+=slice.length;
+  if(software){
+   if(performance.now()-begin>12){size=Math.max(4,Math.floor(size/2));cheap=0;}
+   else if(++cheap>=3){size=Math.min(12,size+2);cheap=0;}
+  }
+  if(software&&(renderer.info?.programs?.length??0)-submitted>=size){
    // Without KHR parallel compilation, large simultaneous shader queues
    // stall the first active-uniform query and every upload behind it.
-   await settlePrograms(renderer,renderer.getContext(),stopped);
+   await settlePrograms(renderer,renderer.getContext(),stopped,afterPaint,true);
    submitted=renderer.info?.programs?.length??0;
   }
   await pause();
@@ -326,7 +343,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     textures.children.push(...depth.casters);
    }
    if(stopped())return;
-   await settlePrograms(renderer,gl,stopped);
+   await settlePrograms(renderer,gl,stopped,afterPaint,software);
    if(stopped())return;
    await uploadMaps(renderer,textures,gl,{software,stopped});
    await drainGpu(gl);
