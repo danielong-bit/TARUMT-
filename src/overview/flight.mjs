@@ -37,20 +37,20 @@ function record(source,type,done){
 
 export function flightPanel(ctx){
  const {T,el,panel,camera,renderer}=ctx;
- const type=mime(),box=panel('flight','虚拟航拍',
-  '<label>航线<select id="oa-line"></select></label>'+
-  '<div class="oa-choice">'+button('sketch','edit','在地图上画航线')+button('waypoint-undo','undo','撤销')+'</div>'+
-  '<label>高度<input id="oa-height" type="range" min="64" max="310" value="155"><output></output></label>'+
-  '<label>时长<input id="oa-seconds" type="range" min="6" max="90" value="30"><output></output></label>'+
+ const type=mime(),box=panel('flight','Virtual flight',
+  '<label>Route<select id="oa-line"></select></label>'+
+  '<div class="oa-choice">'+button('sketch','edit','Draw route on map')+button('waypoint-undo','undo','Undo')+'</div>'+
+  '<label>Altitude<input id="oa-height" type="range" min="64" max="310" value="155"><output></output></label>'+
+  '<label>Duration<input id="oa-seconds" type="range" min="6" max="90" value="30"><output></output></label>'+
   '<progress id="oa-progress" value="0" max="1"></progress>'+
-  '<div class="oa-choice">'+button('hold','','暂停')+button('stop','','重置')+'</div>'+
-  button('preview','flight','开始航拍')+
-  button('capture','download','录制并下载 '+(type?.includes('mp4')?'MP4':'WebM')+' · 4∶3')+
+  '<div class="oa-choice">'+button('hold','','Pause')+button('stop','','Reset')+'</div>'+
+  button('preview','flight','Start flight')+
+  button('capture','download','Record and download '+(type?.includes('mp4')?'MP4':'WebM')+' · 4∶3')+
   '<small role="status"></small>');
  const route=el('line'),height=el('height'),length=el('seconds'),progress=el('progress'),line=lineLayer(ctx);
  const status=box.querySelector('[role=status]'),custom=[];
  let running=false,paused=false,rec=null,closed=false;
- selectOptions(route,[['orbit','环绕西校区'],['west','正门 · 图书馆 · Arena'],['east','东西校区穿梭'],['custom','自定义航线']]);
+ selectOptions(route,[['orbit','West campus loop'],['west','Main Gate · Library · Arena'],['east','East–west campus tour'],['custom','Custom route']]);
  let fixed=false;
  const captureButton=el('capture');
  // Wait for the codec check before offering the real-time fallback.
@@ -58,7 +58,7 @@ export function flightPanel(ctx){
  canEncode().then(ok=>{
   if(closed)return;
   fixed=ok;captureButton.hidden=!ok&&!type;
-  if(ok)captureButton.lastChild.textContent='导出 MP4 · 24 fps · 4∶3';
+  if(ok)captureButton.lastChild.textContent='Export MP4 · 24 fps · 4∶3';
  });
  const idle={hidePins:true,tap(){}};
  function sync(){
@@ -67,17 +67,17 @@ export function flightPanel(ctx){
   el('waypoint-undo').hidden=!sketch;el('waypoint-undo').disabled=!custom.length||running;
   for(const id of ['seconds','height','line','sketch','preview','capture'])if(el(id))el(id).disabled=running;
   el('hold').disabled=!running||!!rec;
-  el('hold').textContent=paused?'继续':'暂停';
-  el('stop').textContent=rec?'结束并保存':'重置';
+  el('hold').textContent=paused?'Resume':'Pause';
+  el('stop').textContent=rec?'Finish and save':'Reset';
   height.nextElementSibling.textContent=height.value+' m';
-  length.nextElementSibling.textContent=length.value+' 秒';
+  length.nextElementSibling.textContent=length.value+' sec';
  }
  function draw(){
   line.set(custom,i=>String(i+1),(i,p)=>{
    if(validPosition({x:p[0],z:p[1]}))custom[i]=p;
    draw();
   });
-  status.textContent=custom.length<2?'点地图添加至少两个航点':'已设 '+custom.length+' 个航点 · 拖动编号调整';
+  status.textContent=custom.length<2?'Click the map to add at least two waypoints':custom.length+' waypoints · Drag numbered points to adjust';
   sync();
  }
  function setup(){
@@ -101,14 +101,14 @@ export function flightPanel(ctx){
  }
  function launch(capture){
   const path=aerialPath(T,route.value,custom,+height.value);
-  if(!path){status.textContent='请先添加两个航点';return;}
+  if(!path){status.textContent='Add two waypoints first';return;}
   if(capture){
    try{const done=ok=>{
-    if(!closed)status.textContent=ok?'航拍已导出':'录制未完成';
-   };rec=fixed?fixedMovie(renderer.domElement,+length.value,done):record(renderer.domElement,type,done);}catch{status.textContent='当前浏览器无法录制，可以直接预览';return;}
+    if(!closed)status.textContent=ok?'Flight exported':'Recording incomplete';
+   };rec=fixed?fixedMovie(renderer.domElement,+length.value,done):record(renderer.domElement,type,done);}catch{status.textContent='Recording is unavailable in this browser. You can still preview.';return;}
   }
   ctx.root.classList.add('oa-recording');
-  running=true;paused=false;sync();status.textContent=capture?(fixed?'逐帧导出中 · 保持窗口可见':'正在录制 · 保持窗口可见'):'';
+  running=true;paused=false;sync();status.textContent=capture?(fixed?'Exporting frames · Keep this window visible':'Recording · Keep this window visible'):'';
   let elapsed=0,last=0,atEnd=false;
   camera.overlay({hidePins:true,locked:true,afterDraw(){
    rec?.draw();

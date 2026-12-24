@@ -8,17 +8,17 @@ export async function drainGpu(gl){
  if(!gl.fenceSync||gl.isContextLost())return false;
  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
  if(!fence)return false;
- let yielded=false;
+ let status;
  try{
   gl.flush();
   const start=performance.now();
-  while(!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
-   if(performance.now()-start>10000)break;
-   yielded=true;
+  while(!gl.isContextLost()){
+   status=gl.clientWaitSync(fence,0,0);
+   if(status!==gl.TIMEOUT_EXPIRED||performance.now()-start>10000)break;
    await afterPaint();
   }
  }finally{gl.deleteSync(fence);}
- return yielded;
+ return !gl.isContextLost()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
 }
 
 // State belongs to a renderer/context, not the JS texture object: a context

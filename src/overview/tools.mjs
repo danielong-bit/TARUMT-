@@ -59,8 +59,8 @@ export function lineLayer(ctx){
  return {set,paint,layer,remove:()=>layer.remove()};
 }
 export function disclosure(ctx,title,html){
- const d=document.createElement('dialog');d.className='oa-dialog oa-popup';
- d.innerHTML='<div class="oa-feedback-head"><h2>'+title+'</h2>'+control('dismiss','close','关闭')+'</div>'+html;
+ const d=document.createElement('dialog');d.className='oa-dialog oa-popup';d.lang='en';
+ d.innerHTML='<div class="oa-feedback-head"><h2>'+title+'</h2>'+control('dismiss','close','Close')+'</div>'+html;
  document.body.append(d);d.querySelector('#oa-dismiss').onclick=()=>d.close();
  d.onclose=()=>d.remove();d.showModal();
  return d;
@@ -68,21 +68,21 @@ export function disclosure(ctx,title,html){
 export function inspect(ctx){
  const {checkMap,plan,changed}=ctx;
  const svg=checkMap(plan,changed());
- const dialog=disclosure(ctx,'楼名与位置','<div class="oa-proof" id="oa-proof-map">'+svg+'</div><footer>'+button('expand','full','放大')+button('svg','download','下载核对图')+'</footer>');
+ const dialog=disclosure(ctx,'Building names and locations','<div class="oa-proof" id="oa-proof-map">'+svg+'</div><footer>'+button('expand','full','Zoom in')+button('svg','download','Download reference plan')+'</footer>');
  const zoom=dialog.querySelector('#oa-expand');
- zoom.onclick=()=>{zoom.innerHTML=icon('full')+(dialog.classList.toggle('expanded')?'适应窗口':'放大');};
+ zoom.onclick=()=>{zoom.innerHTML=icon('full')+(dialog.classList.toggle('expanded')?'Fit window':'Zoom in');};
  dialog.querySelector('#oa-svg').onclick=()=>saveFile(new Blob([svg],{type:'image/svg+xml'}),'KL-Plan.svg');
 }
 export function sources(ctx){
  const refs=[
- ['周边街道与建筑 · © OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright'],
- ['主校区平面图 · 校门与楼号','https://www.tarc.edu.my/kl/KLCampusMap.pdf'],
- ['TAR UMT 虚拟导览','https://www.tarc.edu.my/kl/virtual-tour/'],
- ['学生事务处 · 餐饮地点','https://www.tarc.edu.my/dsa/food-and-beverage/'],
- ['Taman Melati 遮雨步道','https://www.tarc.edu.my/news/highlights/highlights-news/covered-walkway-links-tar-umt-to-lrt-station/'],
- ['学生宿舍 · 外观','https://www.tarc.edu.my/files/international/6CF45115-EB99-41EE-B68E-E06734BA3631.png'],
- ['东校区 · 7 号门','https://www.vtar.edu.my/wp-content/uploads/2018/07/Gate7.jpg']
+ ['Surrounding streets and buildings · © OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright'],
+ ['Main campus plan · Gates and block numbers','https://www.tarc.edu.my/kl/KLCampusMap.pdf'],
+ ['TAR UMT virtual tour','https://www.tarc.edu.my/kl/virtual-tour/'],
+ ['Department of Student Affairs · Food and beverage','https://www.tarc.edu.my/dsa/food-and-beverage/'],
+ ['Taman Melati covered walkway','https://www.tarc.edu.my/news/highlights/highlights-news/covered-walkway-links-tar-umt-to-lrt-station/'],
+ ['Student hostels · Exterior','https://www.tarc.edu.my/files/international/6CF45115-EB99-41EE-B68E-E06734BA3631.png'],
+ ['East Campus · Gate 7','https://www.vtar.edu.my/wp-content/uploads/2018/07/Gate7.jpg']
  ];
- disclosure(ctx,'资料来源','<div class="oa-links"><p>吉隆坡主校区 · 2026 年模型</p>'+refs.map(([name,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+icon('arrow')+'</a>').join('')+
- '<p>结合 V14 校园资料中的卫星图和现场照片。楼高、外墙、植被和周边道路有估算，距离按游戏坐标计算。</p></div>');
+ disclosure(ctx,'Sources','<div class="oa-links"><p>Kuala Lumpur Main Campus · 2026 model</p>'+refs.map(([name,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+icon('arrow')+'</a>').join('')+
+ '<p>Based on satellite imagery and site photographs in the V14 campus references. Building heights, facades, vegetation and surrounding roads include estimates; distances use game coordinates.</p></div>');
 }

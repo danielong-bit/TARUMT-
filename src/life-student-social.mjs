@@ -45,7 +45,7 @@ export function playerBumped(a,p,opts={}){
  const f=clamp(along/step,0,1);
  return Math.hypot(rx-dx*f,rz-dz*f)<BUMP_RANGE;
 }
-const lines={eat:'哎，小心！差点碰到我的餐盘。',read:'啊，刚才看书没注意。你先过。',wait:'不好意思！你先走。',talk:'哎，不好意思，没挡到你吧？',walk:'哎，小心！你先过。'};
+const lines={eat:'Careful! You nearly bumped my tray.',read:'Oh, sorry, I was reading. You go first.',wait:'Sorry! Go ahead.',talk:'Ah, sorry. We’re not in your way, are we?',walk:'Whoa, careful! Go ahead.'};
 export function makeStudentSocial(){
  let target=null,active=null,last=null,pending=null,serial=0,clock=0,globalNext=0;
  const contacts=new Map();

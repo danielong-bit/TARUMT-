@@ -4,13 +4,13 @@ import {button,lineLayer,selectOptions} from './tools.mjs';
 export function routePanel(ctx,target='library'){
  const {panel,el,base,camera,start,changed}=ctx;
  const places=new Map(base.places.map(p=>[p.arrival,p.title]));
- places.set('arena-sign','Arena · 地面入口');
- const pairs=destinations.map(key=>[key,places.get(key)]).sort((a,b)=>a[1].localeCompare(b[1],'zh'));
- panel('nav','路线导航',
-  '<label>起点<select id="oa-from"></select></label><label>终点<select id="oa-to"></select></label>'+
-  button('swap','path','交换起终点')+'<div class="oa-distance"></div>'+
-  button('follow','walk','沿路线漫游')+button('manual','target','自己走 · 方向指引')+
-  (changed()?'<small>按原版步行地图导航</small>':''));
+ places.set('arena-sign','Arena · Ground entrance');
+ const pairs=destinations.map(key=>[key,places.get(key)]).sort((a,b)=>a[1].localeCompare(b[1],'en'));
+ panel('nav','Route planner',
+  '<label>From<select id="oa-from"></select></label><label>To<select id="oa-to"></select></label>'+
+  button('swap','path','Swap start and destination')+'<div class="oa-distance"></div>'+
+  button('follow','walk','Follow route automatically')+button('manual','target','Walk yourself · Directions')+
+  (changed()?'<small>Uses the original walking map</small>':''));
  const line=lineLayer(ctx);
  const from=el('from'),to=el('to'),result=el('panel').querySelector('.oa-distance');
  const destination=target==='arena-roof'?'arena-sign':target;
@@ -20,10 +20,10 @@ export function routePanel(ctx,target='library'){
  function update(){
   const walk=planWalk(from.value,to.value,places.get(to.value));
   for(const id of ['follow','manual'])el(id).disabled=!walk;
-  if(!walk){result.textContent='请选择两个不同的地点';line.set([],()=>null);return;}
-  result.innerHTML='<b>'+Math.ceil(walk.length)+' m</b> · 约 '+Math.ceil(walk.length/3.12)+' 秒 <small>游戏内</small>';
+  if(!walk){result.textContent='Choose two different places';line.set([],()=>null);return;}
+  result.innerHTML='<b>'+Math.ceil(walk.length)+' m</b> · About '+Math.ceil(walk.length/3.12)+' sec <small>in-game</small>';
   camera.frame(walk.points);
-  line.set(walk.points,i=>i===0?'起':i===walk.points.length-1?'终':'');
+  line.set(walk.points,i=>i===0?'S':i===walk.points.length-1?'E':'');
   el('follow').onclick=()=>start({...walk,auto:true});
   el('manual').onclick=()=>start({...walk,auto:false});
  }

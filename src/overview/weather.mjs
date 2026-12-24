@@ -8,11 +8,11 @@ import {button} from './tools.mjs';
 export const periodAt=h=>h<6||h>=20?'night':h<8||h>=17?'dusk':'day';
 export function weatherPanel({el,panel,env,light,camera}){
  const keys=Object.keys(TOUR_WEATHER);
- const box=panel('weather','光影天气',
-  '<div class="oa-clock"><b></b><span>吉隆坡</span><input type="range" min="0" max="95" step="1" aria-label="小时"></div>'+
-  '<div class="oa-choice">'+['清晨','午后','黄昏','夜晚'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
+ const box=panel('weather','Lighting and weather',
+  '<div class="oa-clock"><b></b><span>Kuala Lumpur</span><input type="range" min="0" max="95" step="1" aria-label="Hour"></div>'+
+  '<div class="oa-choice">'+['Morning','Afternoon','Sunset','Night'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
   '<div class="oa-choice oa-skies">'+keys.map(k=>button('wx-'+k,'',TOUR_WEATHER[k].label)).join('')+'</div>'+
-  '<label>同步当地时间与人流<input type="checkbox" id="oa-sync"></label>');
+  '<label>Sync local time and pedestrian activity<input type="checkbox" id="oa-sync"></label>');
  camera.overlay({hidePins:true,tap(){}});
  const input=box.querySelector('input'),clock=box.querySelector('b'),sync=el('sync');
  sync.checked=env.sync;

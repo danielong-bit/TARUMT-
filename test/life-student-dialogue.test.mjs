@@ -5,12 +5,16 @@ import {studentLine,studentName,studentOptions,studentIntent,studentBumpLine,ins
 test('current task changes dialogue: a diner does not claim to be waiting in a bus bay',()=>{
  const eat={role:'eat',model:'Yuri'},wait={role:'wait',model:'Yuri'},read={role:'read',model:'Yuri'};
  assert.match(studentLine(eat,'place'),/Block L/);assert.match(studentLine(wait,'place'),/bus bays/);
- assert.match(studentLine(read,'place','zh'),/图书馆/);assert.match(studentLine(wait,'follow','zh'),/不确定/);
+ assert.match(studentLine(read,'place','zh'),/Main Library/);assert.match(studentLine(wait,'follow','zh'),/don’t know the exact time/);
  const roles=['eat','wait','read','talk','walk'];for(const l of ['en','zh']){
   assert.equal(new Set(roles.map(role=>studentLine({role},'activity',l))).size,5);
   assert.equal(new Set(roles.map(role=>studentBumpLine({role},l))).size,5);
   for(const role of roles){const a={role,model:'Mayu'},opts=studentOptions(a,l);
-   assert.equal(opts.length,3);assert.equal(new Set(opts.map(o=>studentLine(a,o[0],l))).size,3);}
+   assert.equal(opts.length,3);assert.equal(new Set(opts.map(o=>studentLine(a,o[0],l))).size,3);
+   assert.deepEqual(opts,studentOptions(a,'en'));
+   assert.equal(studentLine(a,'hello',l),studentLine(a,'hello','en'));
+   assert.equal(studentBumpLine(a,l),studentBumpLine(a,'en'));
+   assert.doesNotMatch(JSON.stringify(opts),/\p{Script=Han}/u);}
  }
  const follow=studentOptions(eat,'en','follow')[1];assert.equal(follow[0],'again');assert.match(follow[1],/queue/);assert.match(studentLine(eat,follow[0]),/another stall/);
  assert.notEqual(studentLine({role:'walk',model:'Mio'}),studentLine({role:'walk',model:'Mayu'}));
@@ -19,7 +23,7 @@ test('current task changes dialogue: a diner does not claim to be waiting in a b
 
 test('local typed messages match English, Chinese and common Malay phrases with a candid fallback',()=>{
  for(const [q,intent] of [['你好','hello'],['刚才不好意思','apology'],['Where can I get lunch?','food'],['Where do we catch the bus?','bus'],['图书馆在哪里？','library'],['where are we','place'],['Terima kasih','thanks'],['你在忙什么？','activity'],['jumpa lagi','bye'],['Tell me the future','unknown'],['business meeting','unknown']])assert.equal(studentIntent(q),intent,q);
- assert.match(studentLine({role:'wait'},'unknown','zh'),/不太清楚/);
+ assert.match(studentLine({role:'wait'},'unknown','zh'),/not sure about that/);
  assert.match(studentLine({role:'wait'},'bus'),/don’t know the exact time/);
 });
 
@@ -37,18 +41,24 @@ function fakeDocument(){
 }
 test('interaction opens once, holds actor despite lost gaze, handles replies, escape and disabled modes',()=>{
  const document=fakeDocument(),events=[];
- const d=installStudentDialogue({document,language:'en',onStart:a=>events.push('start:'+a.id),onReply:(a,i)=>events.push('reply:'+a.id+':'+i),onEnd:(a,r)=>events.push('end:'+a.id+':'+r)});
+ const d=installStudentDialogue({document,language:'zh',onStart:a=>events.push('start:'+a.id),onReply:(a,i)=>events.push('reply:'+a.id+':'+i),onEnd:(a,r)=>events.push('end:'+a.id+':'+r)});
  const actor={id:0,role:'eat',model:'Yuri',location:'Yum Yum · lunch'};
  assert.equal(d.open(),false);d.update(actor);assert.equal(document.find('prompt').hidden,false);
  document.find('prompt').fire('click');assert.equal(d.isOpen(),true);assert.equal(d.current(),actor);
  assert.equal(document.find('prompt').hidden,true);assert.equal(d.open(actor),false);
  d.update(null);assert.equal(d.isOpen(),true);assert.equal(d.bump(actor),false);
  document.find('choice').fire('click');assert.match(document.find('line').textContent,/Lunch break/);
- document.find('lang').fire('click');assert.match(document.find('line').textContent,/午饭/);
- document.find('input').value='谢 谢'.replace(' ','');document.find('form').fire('submit');assert.match(document.find('line').textContent,/不客气/);
+ // Old Chinese locale and multilingual typed input cannot switch the
+ // English presentation. The dialog remains keyboard-operable without a
+ // language button and wraps its actual first/last controls.
+ assert.equal(document.find('lang'),null);assert.match(document.find('panel').attrs['aria-label'],/Campus conversation: Yuri/);
+ assert.equal(document.find('input').placeholder,'Or type a short question…');
+ document.find('exit').focus();document.find('panel').fire('keydown',{key:'Tab',shiftKey:true});assert.equal(document.activeElement,document.find('send'));
+ document.find('panel').fire('keydown',{key:'Tab'});assert.equal(document.activeElement,document.find('exit'));
+ document.find('input').value='谢 谢'.replace(' ','');document.find('form').fire('submit');assert.match(document.find('line').textContent,/No worries/);
  document.find('panel').fire('keydown',{key:'Escape'});assert.equal(d.isOpen(),false);
  assert.deepEqual(events,['start:0','reply:0:activity','reply:0:thanks','end:0:escape']);
- d.update(actor);assert.equal(d.bump(actor),true);assert.match(document.find('bump').textContent,/Yuri.*餐盘/);
+ d.update(actor);assert.equal(d.bump(actor),true);assert.match(document.find('bump').textContent,/Yuri.*tray/);
  d.open();d.update(null,{allowed:false});assert.deepEqual(events.slice(-2),['start:0','end:0:unavailable']);
  assert.equal(d.open(actor),false);assert.equal(d.bump(actor),false);assert.equal(document.find('bump').hidden,true);d.dispose();
 });

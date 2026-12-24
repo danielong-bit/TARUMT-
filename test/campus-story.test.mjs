@@ -6,10 +6,10 @@ function disk(){const items=new Map();return {setItem:(k,v)=>items.set(k,v),getI
 test('only the designated adult persona gains relationship progress; repeated replies do not farm points',()=>{
  const st=makeCampusStory(disk());assert.equal(st.start({id:0,model:'Mayu'}),false);st.reply({model:'Mio'},'story:study');assert.equal(st.score(),0);
  assert(st.start(adult));assert.equal(st.score(),1);st.reply(adult,'story:invite');assert.equal(st.snapshot().phase,'library');
- assert.match(st.view(adult,'story:invite','zh').line,/先多聊/);
+ assert.match(st.view(adult,'story:invite','zh').line,/get to know each other a little first/);
  st.reply(adult,'story:study');st.reply(adult,'story:study');assert.equal(st.score(),2);
  st.reply(adult,'story:campus');assert.equal(st.score(),3);st.reply(adult,'story:invite');assert.equal(st.snapshot().phase,'pending');
- assert.equal(st.score(),4);assert.match(st.objective('zh'),/Yum Yum/);
+ assert.equal(st.score(),4);assert.equal(st.objective('zh'),'Meet Yuqing at Yum Yum · G Map');
 });
 test('a planned rendezvous switches only after leaving visible distance, then both date topics unlock a mutual promise',()=>{
  const store=disk(),st=makeCampusStory(store);st.start(adult);st.reply(adult,'story:study');st.reply(adult,'story:campus');st.reply(adult,'story:invite');
@@ -23,6 +23,8 @@ test('a planned rendezvous switches only after leaving visible distance, then bo
 });
 test('local story typed prompts and view describe adult fictional character',()=>{
  assert.equal(storyIntent('what are you studying?'),'story:study');assert.equal(storyIntent('我们一起吃饭吧'),'story:invite');assert.equal(storyIntent('下次再一起','lunch'),'story:finish');assert.equal(storyIntent('hi'),'story:hello');
- const st=makeCampusStory(disk());const v=st.view(adult,'hello','zh');assert.match(v.caption,/21 岁/);assert.equal(v.name,'林雨晴');
+ const st=makeCampusStory(disk());const v=st.view(adult,'hello','zh');assert.match(v.caption,/21 · Finance/);assert.equal(v.name,'Yuqing Lin');
+ assert.deepEqual(v,st.view(adult,'hello','en'));
+ assert.doesNotMatch(JSON.stringify(v),/\p{Script=Han}/u);
  assert.equal(st.view({model:'Mayu'},'hello','en'),null);
 });

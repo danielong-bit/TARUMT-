@@ -13,7 +13,7 @@ test("starts at existing raised roof and cannot walk through the net below the f
 }), test("whole route is controlled and descent away from the apron stops at cruise floor", () => {
  const a = start(); inputs(a, 1.85, { up: 1 }), inputs(a, 2, { forward: 1 }), inputs(a, 2, { up: -1 }), assert.equal(a.p.y, 30.6), assert.equal(a.f.phase, "air"), assert(a.p.z > 15);
  for (let i = 0; i < 160 && Math.hypot(a.p.x - pad.x, a.p.z - pad.z) > 1; i++) inputs(a, 0.05, { forward: 1 });
- inputs(a, 0.45), assert(Math.hypot(a.p.x - pad.x, a.p.z - pad.z) < pad.radius, JSON.stringify(a.p)), inputs(a, 12, { up: -1 }), assert.equal(a.f.phase, "landed"), assert.equal(a.p.y, 0.11), assert.equal(a.p.supportId, "ground"), assert.match(flightInfo(a.p, a.f, Math.PI), /已落地/);
+ inputs(a, 0.45), assert(Math.hypot(a.p.x - pad.x, a.p.z - pad.z) < pad.radius, JSON.stringify(a.p)), inputs(a, 12, { up: -1 }), assert.equal(a.f.phase, "landed"), assert.equal(a.p.y, 0.11), assert.equal(a.p.supportId, "ground"), assert.match(flightInfo(a.p, a.f, Math.PI), /Landed/);
 }), test("bounded swept movement cannot pass a finite blocked cell, and pause drops all velocity", () => {
  const a = start();
  inputs(a, 2, { up: 1 }), inputs(a, 3, { forward: 1, open: (_x, _y, z) => z <= 12 }), assert(a.p.z <= 12 && a.p.z > 11.7), stopFlightVelocity(a.f), assert.deepEqual([a.f.vx, a.f.vy, a.f.vz], [0, 0, 0]);

@@ -5,18 +5,18 @@ import {imagery,screenMatrix,visibleTiles} from './registration.mjs';
 
 const service='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer';
 const fields=[
- ['east','东移',-500,500,.5,' m'],['north','北移',-650,650,.5,' m'],
- ['angle','旋转',-180,180,.1,'°'],['scale','比例',15,400,1,'%']
+ ['east','Shift east',-500,500,.5,' m'],['north','Shift north',-650,650,.5,' m'],
+ ['angle','Rotation',-180,180,.1,'°'],['scale','Scale',15,400,1,'%']
 ];
 const range=(id,title,min,max,step)=>'<label>'+title+'<input id="oa-sat-'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'"><output></output></label>';
-export const satelliteControls='<div class="oa-choice">'+button('satellite','layers','卫星对照')+
- button('campus-fit','','全校')+button('arena-fit','','Arena')+'</div>'+
- '<div id="oa-sat-controls" hidden>'+range('opacity','影像占比',0,100,1)+
- '<div id="oa-sat-info"><small role="status" id="oa-sat-status"></small>'+button('sat-retry','','重试')+'</div>'+
- '<details><summary>校准影像 · 导入截图</summary>'+
- '<div class="oa-choice">'+button('sat-esri','','Esri 卫星')+button('sat-local','','本机图片')+button('sat-reset','','重置校准')+'</div>'+
+export const satelliteControls='<div class="oa-choice">'+button('satellite','layers','Satellite comparison')+
+ button('campus-fit','','Full campus')+button('arena-fit','','Arena')+'</div>'+
+ '<div id="oa-sat-controls" hidden>'+range('opacity','Imagery opacity',0,100,1)+
+ '<div id="oa-sat-info"><small role="status" id="oa-sat-status"></small>'+button('sat-retry','','Retry')+'</div>'+
+ '<details><summary>Calibrate imagery · Import screenshot</summary>'+
+ '<div class="oa-choice">'+button('sat-esri','','Esri satellite')+button('sat-local','','Local image')+button('sat-reset','','Reset calibration')+'</div>'+
  '<input id="oa-sat-file" hidden type="file" accept="image/png,image/jpeg,image/webp">'+
- '<small id="oa-sat-hint" role="status">只移动影像 · 建筑和道路不变</small>'+
+ '<small id="oa-sat-hint" role="status">Only imagery moves · Buildings and roads stay unchanged</small>'+
  fields.map(f=>range(...f)).join('')+'</details></div>';
 
 export function satelliteLayer({el,camera}){
@@ -35,16 +35,16 @@ export function satelliteLayer({el,camera}){
   retry.hidden=!failed;
  }
  function waiting(){
-  if(!status.querySelector('.kl-local'))localLoading(status,'正在载入 Esri 影像…');
+  if(!status.querySelector('.kl-local'))localLoading(status,'Loading Esri imagery…');
   retry.hidden=true;
  }
  function updateStatus(){
   if(!enabled||local||closed||!camera.pose().flat)return;
   const loaded=[...tiles.values()].filter(i=>i.complete);
-  if(!tiles.size)feedback('超出影像范围 · 点「全校」返回');
-  else if(loaded.some(i=>!i.naturalWidth))feedback('影像未完整载入 · 可导入截图',true);
+  if(!tiles.size)feedback('Outside imagery bounds · Select Full campus to return');
+  else if(loaded.some(i=>!i.naturalWidth))feedback('Imagery incomplete · You can import a screenshot',true);
   else if(loaded.length<tiles.size)waiting();
-  else feedback(fields.some(([key])=>fit[key]!==imagery[key])?'Esri · 手动校准':'Esri · 以 Arena 为基准，位置近似');
+  else feedback(fields.some(([key])=>fit[key]!==imagery[key])?'Esri · Manual calibration':'Esri · Arena-aligned approximate position');
  }
  function clear(){
   clearTimeout(timer);lastView='';
@@ -71,11 +71,11 @@ export function satelliteLayer({el,camera}){
   const flat=camera.pose().flat;
   layer.hidden=!flat;credit.hidden=!flat||!!local||opacity.value==='0';
   if(!flat){
-   clearTimeout(timer);lastView='';feedback('已暂停 · 点右侧 2D 继续对照');return;
+   clearTimeout(timer);lastView='';feedback('Paused · Select 2D to resume comparison');return;
   }
   const matrix=screenMatrix(project,fit);
   layer.style.transform='matrix('+matrix.join(',')+')';
-  if(local){feedback('本机截图 · 仅本次对照可见');return;}
+  if(local){feedback('Local screenshot · Visible only in this comparison');return;}
   const view=matrix.join(',')+','+innerWidth+','+innerHeight;
   if(lastView===view)return;
   lastView=view;
@@ -122,7 +122,7 @@ export function satelliteLayer({el,camera}){
  el('sat-reset').onclick=reset;
  el('sat-esri').onclick=()=>{
   cancel();clear();discard();initial=imagery;reset();
-  hint.textContent='只移动影像 · 建筑和道路不变';
+  hint.textContent='Only imagery moves · Buildings and roads stay unchanged';
   waiting();
  };
  el('sat-local').onclick=()=>file.click();
@@ -130,10 +130,10 @@ export function satelliteLayer({el,camera}){
   const source=file.files[0];file.value='';if(!source)return;
   cancel();const token=request;
   if(!/^image\/(jpeg|png|webp)$/.test(source.type)||source.size>16*1024*1024){
-   hint.textContent='请选择 16 MB 以内的 JPG、PNG 或 WebP';return;
+   hint.textContent='Choose a JPG, PNG or WebP image under 16 MB';return;
   }
   const image=new Image();image.alt='';
-  localLoading(hint,'读取影像…');
+  localLoading(hint,'Loading imagery…');
   image.src=pending=URL.createObjectURL(source);
   try{
    await image.decode();
@@ -145,10 +145,10 @@ export function satelliteLayer({el,camera}){
     angle:Math.round(-Math.atan2(Math.sin(a),Math.cos(a))*1800/Math.PI)/10,scale:100};
    pending=null;clear();discard();local=image;layer.append(image);
    credit.hidden=true;reset();
-   hint.textContent='仅在本机显示 · 不上传或写入草稿';
+   hint.textContent='Shown locally only · Not uploaded or saved with draft';
   }catch{
    if(request!==token)return;
-   cancel();hint.textContent='图片过大或无法读取，请换一张';
+   cancel();hint.textContent='Image too large or unreadable. Choose another image.';
   }
  };
  activate(false);reset();

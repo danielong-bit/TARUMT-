@@ -51,7 +51,7 @@ import {MALINJA_START,MALINJA_ROAD,TUMBUHAN_LINK,MALINJA_WALK,installMalinjaStar
 import {seStudioSound} from './campus-packs/se-studios.mjs';
 import {MALINJA_WALKS} from './campus-packs/malinja-profile.mjs';
 import {wantsFrame} from './frame-policy.mjs';
-import {clearStartupWarmup,prepareStartupView,warmCampusIdle} from './startup-view.mjs';
+import {clearStartupWarmup,prepareStartupView,warmCampusIdle,drainGpu} from './startup-view.mjs';
 import {placeWater,WET_AREAS} from './surface-water.mjs';
 import {installMalinja} from './campus-packs/malinja.mjs';
 import {installCampusHorizon} from './horizon.mjs';
@@ -225,14 +225,15 @@ function student(schedule){
 }
 if(!initialOverview)fitBuffer();
 if(!initialOverview)loading.begin('world','Opening campus…');
-const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview});
+const preloadInitial=initialOverview&&!qa;
+const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.
 let takeGround;
 function warmGround(){
  if(terrainAvailable)takeGround??=startGround(lite);
 }
-const warmup=initialOverview&&(navigator.hardwareConcurrency??4)>=4
+const warmup=initialOverview&&!preloadInitial&&(navigator.hardwareConcurrency??4)>=4
  ?globalThis.requestIdleCallback?.(warmGround):undefined;
 await portal.boot;
 if(warmup!==undefined)globalThis.cancelIdleCallback?.(warmup);
@@ -279,6 +280,7 @@ camera.rotation.set(.058,gateEntranceYaw,0,'YXZ');
 sky.position.copy(camera.position);
 await yieldStartup();
 let forceFrame=true,disposed=false;
+let entryWarmPending=null,walkingPrepared=false,preparedEntry=null,initialPrimed=false;
 let randomState=0x327e51;
 function rng(){randomState ^= randomState<<13;randomState ^= randomState>>>17;randomState ^= randomState<<5;return (randomState>>>0)/4294967296;}
 const materialCache=new Map(), boxGeo=new T.BoxGeometry(1,1,1), planeGeo=new T.PlaneGeometry(1,1);
@@ -601,7 +603,7 @@ function renderTourProgress(t,y,speed){
 }
 function syncTourSound(){
  tourMute.textContent=mute?'♪̸':'♪';tourMute.setAttribute('aria-pressed',String(mute));
- tourMute.setAttribute('aria-label',mute?'开启声音':'静音');
+ tourMute.setAttribute('aria-label',mute?'Unmute audio':'Mute audio');
 }
 const flightPin=$('flight-pin'), flightPinPosition=new T.Vector3();
 let pinLeft=Infinity,pinTop=Infinity;
@@ -640,12 +642,12 @@ const arenaEntranceArm=entranceArms.find(a=>a.side===1);
 let footShown=p.y;
 let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
-const story=makeCampusStory(),storyHud=$('campus-story-hud'),storySwitch=$('campus-story'),storyLang=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';
+const story=makeCampusStory(),storyHud=$('campus-story-hud'),storySwitch=$('campus-story'),storyLang='en';
 let appliedStoryRevision=-1,metStudent=false;
 function syncStory(){
  if(appliedStoryRevision===story.revision())return;
  appliedStoryRevision=story.revision();const state=story.snapshot();metStudent=state.met;campusLife.setStoryState(state);storySwitch.checked=state.enabled;
- $('campus-story-title').textContent=(storyLang==='zh'?'校园故事 · ':'Campus story · ')+story.stage()[storyLang];
+ $('campus-story-title').textContent=('Campus story · ')+story.stage()[storyLang];
  $('campus-story-objective').textContent=story.objective(storyLang);
 }
 syncStory();
@@ -759,7 +761,7 @@ function locationTitle(name,number=null){
  zoneName.textContent=name;zoneTitle.classList.add('show');
  zoneTimer=setTimeout(()=>zoneTitle.classList.remove('show'),2450);
 }
-const tourLocationNames=['Arena L6 · Skyfield','Arena 屋顶','Gate 1 正门','正门外广场'];
+const tourLocationNames=['Arena L6 · Skyfield','Arena rooftop','Gate 1 Main Entrance','Main entrance forecourt'];
 const captions=createWalkCaptions(campusZones,(text,ms)=>{
  clearTimeout(captionTimer);
  if(!['THE PRESENT','THE AFTERMATH'].includes(text)){locationTitle(text);return;}
@@ -794,7 +796,7 @@ function updateWalkButton(){
  const period=portalWeather?tourWeather.target.period:glowSwitch.checked?'dusk':'day';
  const next=period==='night'?'day':period==='day'?'dusk':'night';
  button.innerHTML=overviewIcon(({night:'moon',dusk:'sunset',day:'sun'})[next]);
- button.title='切换至'+TOUR_TIME[next]+' · L';button.setAttribute('aria-label',button.title);
+ button.title='Switch to '+TOUR_TIME[next]+' · L';button.setAttribute('aria-label',button.title);
 }
 function syncTourEnv(){
  updateWalkButton();
@@ -829,10 +831,10 @@ $('tour-env-reset').onclick=()=>{
 if(!document.fullscreenEnabled)$('tour-env-fullscreen').hidden=true;
 $('tour-env-fullscreen').onclick=()=>{
  const op=document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();
- op?.catch?.(()=>{ $('tour-env-fullscreen').title='当前窗口不支持全屏'; });
+ op?.catch?.(()=>{ $('tour-env-fullscreen').title='Full screen is not available in this window'; });
 };
 document.addEventListener('fullscreenchange',()=>{
- const b=$('tour-env-fullscreen');b.title=document.fullscreenElement?'退出全屏':'进入全屏';b.setAttribute('aria-label',b.title);
+ const b=$('tour-env-fullscreen');b.title=document.fullscreenElement?'Exit full screen':'Enter full screen';b.setAttribute('aria-label',b.title);
 });
 function tryCapturePointer(element,id){
  if(id==null)return false;
@@ -865,7 +867,7 @@ $('enter-campus').onclick=()=>{
  if(!teleport(...gateInsideSpawn,'ground',1.76)){
   showEntryNotice('Inside Campus unavailable');return;
  }
- onArrive({yaw:gateInsideYaw,pitch:.046,crouched:false,label:'GATE 1 / 校内'});
+ onArrive({yaw:gateInsideYaw,pitch:.046,crouched:false,label:'GATE 1 / CAMPUS'});
 };
 function selectCoverEra(nextEra){
  coverState.setEra(nextEra);
@@ -896,8 +898,8 @@ $('return-gate').onclick=()=>{
 };
 $('pause').onclick=()=>setPause(true);
 function syncSoundButton(){
- $('mute').textContent=zh?(mute?'已静音':'声音开'):(mute?'Sound off':'Sound on');
- $('mute').setAttribute('aria-label',zh?(mute?'打开声音':'静音'):(mute?'Unmute audio':'Mute audio'));
+ $('mute').textContent=mute?'Sound off':'Sound on';
+ $('mute').setAttribute('aria-label',mute?'Unmute audio':'Mute audio');
 }
 $('mute').onclick=()=>{mute=!mute;sound.mute(mute);syncSoundButton();syncTourSound();};
 function touchAction(id,action){const b=$(id);b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){e.preventDefault();action();}});b.addEventListener('click',e=>{if(e.pointerType!=='touch')action();});}
@@ -925,17 +927,8 @@ document.addEventListener('visibilitychange',()=>{
  clearWalkInput();forceFrame=true;last=performance.now();
 });
 const hintLook=document.querySelector('#help .desktop-controls span:nth-child(2)');
-const zh=storyLang==='zh';
 function showLookMode(locked){
- if(!touch&&hintLook)hintLook.textContent=zh?(locked?'鼠标转向':'拖动转向'):(locked?'Mouse look':'Drag to look');
-}
-if(zh){
- $('help').setAttribute('aria-label','步行操作');
- const hints=$('help').querySelectorAll('.desktop-controls span');
- for(const [i,text] of [[0,'移动'],[2,'地图'],[3,'切换年代'],[4,'交谈']])hints[i].lastChild.textContent=' '+text;
- $('help').querySelector('.touch-controls').textContent='左侧摇杆移动 · 滑动转向';
- $('pause').textContent='暂停';$('pause').setAttribute('aria-label','暂停');
- $('low').textContent='蹲下';$('shift').textContent='切换年代';
+ if(!touch&&hintLook)hintLook.textContent=locked?'Mouse look':'Drag to look';
 }
 showLookMode(false);syncSoundButton();
 document.addEventListener('pointerlockerror',()=>showLookMode(false));
@@ -968,7 +961,7 @@ function finishTour(){
  yaw=vyaw=tourPose(TOUR_DURATION,flight.roofY,flight.padY).yaw;pitch=vpitch=-.02;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=eyeStep=0;
  tourHudHidden=false;syncTourHud();flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;showLookMode(false);
- $('world-caption').classList.remove('show');$('gate-direction').classList.remove('show');captions.arrive(p,'Gate 1 正门');
+ $('world-caption').classList.remove('show');$('gate-direction').classList.remove('show');captions.arrive(p,'Gate 1 Main Entrance');
  $('gate-direction').hidden=true;forceFrame=true;
  return true;
 }
@@ -994,7 +987,7 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
  if(flight.phase==='landed'){flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;p.bodyHeight=1.76;flight.landedAt=time;}
  if(flight.phase==='air'&&time-lastFlightHint>=.085){lastFlightHint=time;const hint=flightInfo(p,flight,yaw,document.pointerLockElement===renderer.domElement);if(flightHud.textContent!==hint)flightHud.textContent=hint;}
 }
-function cycle(t,prepare=false){
+function cycle(t,prepare=false,preloading=false){
  if(fitOnDraw){fitOnDraw=false;fitBuffer();}
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
  if(localClock&&portalWeather&&flight?.mode!=='tour'){
@@ -1007,7 +1000,7 @@ function cycle(t,prepare=false){
  }
  const weather=(flight?.mode==='tour'||portalWeather)&&!trailer?tourWeather.step(dt,reduce):null;
  const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
- if(!qa&&!native&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed)){fitBuffer();film?.reset();}
+ if(!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed)){fitBuffer();film?.reset();}
  if(trailer){showShot(trailerT);trailerT+=1/24;}
  const airborne=flight?.phase==='air';
  const hideGateDirection=paused||trailer||airborne||flight?.mode==='tour'||!isAtGateApproach(p.x,p.z);
@@ -1224,7 +1217,7 @@ function cycle(t,prepare=false){
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
  if(frame===0)worldEl.classList.remove('preparing');
- portal.reveal();
+ if(!preloading)portal.reveal();
  frame++;
 }
 let qaFrozen=false,reel=null;
@@ -1263,14 +1256,14 @@ function startArenaFlight(guided){
  onArrive({yaw:guided?start.yaw:FLIGHT_HEADING,pitch:guided?start.pitch:-.23,captureLook:!guided,crouched:false,label:'ARENA L6 / Skyfield'});
  flight=Object.assign(newFlight(p.y),{mode:guided?'tour':'manual',padY:ground??0,elapsed:0,hudAt:0,roll:0,chapter:0});
  lastFlightHint=-Infinity;$('play-film').disabled=true;$('help').hidden=true;
- if(guided){matchFlightLight();tourEnv.hidden=false;tourChapter.textContent=tourChapters[0][1];renderTourProgress(0,p.y,0);locationTitle(tourLocationNames[0],1);$('arena-tour-pause').textContent='暂停';$('arena-tour-pause').setAttribute('aria-pressed','false');syncTourSound();syncTourHud();}
+ if(guided){matchFlightLight();tourEnv.hidden=false;tourChapter.textContent=tourChapters[0][1];renderTourProgress(0,p.y,0);locationTitle(tourLocationNames[0],1);$('arena-tour-pause').textContent='Pause';$('arena-tour-pause').setAttribute('aria-pressed','false');syncTourSound();syncTourHud();}
  else {flightHud.textContent=flightInfo(p,flight,yaw);flightHud.hidden=false;}
 }
 $('flight-start').onclick=()=>startArenaFlight(true);
 $('manual-flight').onclick=()=>startArenaFlight(false);
 $('arena-tour-pause').onclick=()=>{
  if(flight?.mode!=='tour'||flight.phase!=='air')return;
- flight.hold=!flight.hold;$('arena-tour-pause').textContent=flight.hold?'继续':'暂停';
+ flight.hold=!flight.hold;$('arena-tour-pause').textContent=flight.hold?'Resume':'Pause';
  if(flight.hold)renderTourProgress(flight.elapsed,p.y,0);
  $('arena-tour-pause').setAttribute('aria-pressed',String(flight.hold));
 };
@@ -1292,6 +1285,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   const dur=now-pendingStart;
   lastGpuEnd=now;
   lastGpuMs=dur;
+  if(isSoftwareGl&&!qa&&!lastFencePaused&&!native&&!reel&&!trailer&&!document.hidden&&budget.sampleGpu(dur)){fitBuffer();film?.reset();forceFrame=true;}
   if(lastFencePaused){
    lastMenuRenderEnd=now;
    lastMenuRenderMs=dur;
@@ -1349,7 +1343,10 @@ function onArrive(pose){
  autoWalk=null;route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
  footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
- reflForceOnce=true;resetShadow();film?.reset();last=performance.now();
+ // A pre-rendered Gate 1 start already owns the exact shadow/reflection
+ // cache for this pose. Teleports, changed weather and revisits still reset.
+ if(!initialPrimed||preparedEntry!==entrySignature()){reflForceOnce=true;resetShadow();}
+ film?.reset();last=performance.now();
  resumeWalking(pose);
 }
 await yieldStartup();
@@ -1387,9 +1384,9 @@ function openGuide(){
 // Respond to a real touch even if the joystick just ended a drag.
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
-$('oa-walk-tools').innerHTML=overviewControl('guide','map','地点 · G','地点')+
- overviewControl('back','layers','鸟瞰 · B','鸟瞰')+overviewControl('time','moon','切换光线 · L')+
- overviewControl('shoot-walk','photo','存入校园相册')+overviewControl('report','edit','纠错 · F');
+$('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','Places')+
+ overviewControl('back','layers','Overview · B','Overview')+overviewControl('time','moon','Lighting · L')+
+ overviewControl('shoot-walk','photo','Save to campus album')+overviewControl('report','edit','Report issue · F');
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
@@ -1405,7 +1402,7 @@ $('oa-shoot-walk').onclick=async()=>{
  const button=$('oa-shoot-walk');
  if(button.disabled||paused||disposed||entryWarmPending||capturePending)return;
  button.disabled=true;button.setAttribute('aria-busy','true');capturePending=true;
- captions.arrive(p,'正在拍摄…');
+ captions.arrive(p,'Taking photo…');
  try{
   if(!await readyForCapture(()=>!disposed&&!paused&&!portal.active&&!graphics.lost()))return;
   cycle(performance.now());
@@ -1413,20 +1410,30 @@ $('oa-shoot-walk').onclick=async()=>{
   const saving=takePhoto(renderer.domElement);
   capturePending=false;
   const saved=await saving;
-  captions.arrive(p,saved?'已存入校园相册':'已下载照片');
- }catch(error){captions.arrive(p,'拍摄失败，请重试');}
+  captions.arrive(p,saved?'Saved to campus album':'Photo downloaded');
+ }catch(error){captions.arrive(p,'Photo failed. Please try again.');}
  finally{capturePending=false;button.disabled=false;button.removeAttribute('aria-busy');forceFrame=true;}
 };
 const mapActions=document.createElement('nav');
-mapActions.id='oa-paused';mapActions.lang='zh-Hans';
-mapActions.innerHTML=overviewControl('overview','layers','校园总览 · B','校园总览')+overviewControl('issue','edit','纠错 · F','纠错');
+mapActions.id='oa-paused';mapActions.lang='en';
+mapActions.innerHTML=overviewControl('overview','layers','Campus overview · B','Campus overview')+overviewControl('issue','edit','Report issue · F','Report issue');
 document.body.append(mapActions);
 $('oa-overview').onclick=overviewFromWalk;
 $('oa-issue').onclick=correctWalk;
 $('oa-issue').hidden=!wasStarted;
-function overviewFromWalk(all=false){
+let overviewPending=false;
+async function overviewFromWalk(all=false){
+ if(disposed||overviewPending||portal.active)return;
+ overviewPending=true;
  if(!paused)setPause(true);
- portal.show(wasStarted?{x:p.x,y:p.y,z:p.z,yaw,h:p.y-campusProfile(p.x,p.z)}:null,all===true);
+ try{
+  // A keyboard shortcut can arrive before the delayed entry modal appears.
+  // The shared renderer must not draw the overview until warm-up has returned.
+  if(entryWarmPending)await entryWarmPending;
+  if(disposed||portal.active||graphics.lost())return;
+  await portal.show(wasStarted?{x:p.x,y:p.y,z:p.z,yaw,h:p.y-campusProfile(p.x,p.z)}:null,all===true);
+ }catch(error){console.warn('Campus overview failed',error);showEntryNotice('Campus overview could not open. Please try again.');}
+ finally{overviewPending=false;}
 }
 async function correctWalk(){
  if(disposed||entryWarmPending||capturePending||corrections.active||graphics.lost())return;
@@ -1510,6 +1517,7 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  restored(){
   if(disposed)return;
   clearStartupWarmup(renderer);
+  initialPrimed=false;preparedEntry=null;walkingPrepared=false;
   lockEntry(false);film?.reset();sun.shadow.needsUpdate=true;resetShadow();
   forceFrame=true;last=performance.now();
   showEntryNotice('');
@@ -1554,20 +1562,24 @@ addEventListener('beforeunload',teardownScene);
 // The transition owns the shared renderer until preparation is finished. The
 // loading dialog and CSS curtain can keep painting while shaders link. Subsequent
 // warm visits reuse the same material/program/texture caches.
-let entryWarmPending=null,walkingPrepared=false;
-function warmWalkEntry(){
- if(qa||disposed||graphics.lost()||portal.active)return Promise.resolve();
+const entrySignature=()=>JSON.stringify([p.x,p.y,p.z,p.supportId,p.bodyHeight,crouch,yaw,pitch,target,walkHour,portalWeather,tourWeather.target.weather,tourWeather.target.period,glowSwitch.checked,skyU.detailed?.value??0,innerWidth,innerHeight]);
+
+function warmWalkEntry(preloading=false){
+ if(qa||disposed||graphics.lost()||portal.active&&!preloading)return Promise.resolve();
+ if(!preloading&&preparedEntry===entrySignature())return Promise.resolve();
  if(entryWarmPending)return entryWarmPending;
  entryWarmPending=(async()=>{
   // Give the user's click its immediate visual result before starting GL.
   await afterPaint();
-  if(disposed||graphics.lost()||portal.active||reel)return;
-  const x=p.x,z=p.z;
+  if(disposed||graphics.lost()||portal.active&&!preloading||reel)return;
+  let signature=entrySignature();
   try{
    await cycle(last,true);
-   if(!disposed&&!graphics.lost()&&!portal.active&&!reel&&(p.x!==x||p.z!==z))await cycle(last,true);
+   if(!disposed&&!graphics.lost()&&(!portal.active||preloading)&&!reel&&signature!==entrySignature()){
+    signature=entrySignature();await cycle(last,true);
+   }
+   if(!disposed&&!graphics.lost()&&signature===entrySignature()){walkingPrepared=true;preparedEntry=signature;}
   }catch(error){console.warn('Shader warm-up skipped',error);}
-  walkingPrepared=true;
  })().finally(()=>{entryWarmPending=null;last=performance.now();forceFrame=true;});
  return entryWarmPending;
 }
@@ -1595,12 +1607,47 @@ portal.ready({
  },
  fit(){
   camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();
-  budget.reset();fitOnDraw=true;film?.reset();resetShadow();reflForceOnce=true;last=performance.now();forceFrame=true;
+  budget.reset();fitOnDraw=true;film?.reset();
+  if(!initialPrimed||preparedEntry!==entrySignature()){resetShadow();reflForceOnce=true;}
+  initialPrimed=false;last=performance.now();forceFrame=true;
   if(walkingPrepared&&!qa)warmWalkEntry();
  }
 });
-if(!qa&&!portal.active){
- await warmWalkEntry();
+if(preloadInitial){
+ performance.mark('campus-walking-geometry-ready');
+ // Resolve actors and the actual default environment while the original
+ // cinematic loader remains open. GPU work here includes a real world draw,
+ // not just shader link submissions; the overview is the final presented view.
+ try{
+  const env=portal.initialEnvironment();
+  setWalkLight(env.hour,env.weather,env.sync);
+  fitBuffer();
+  loading.progress('Preparing walking view…');
+  await afterPaint();
+  await Promise.all([campusLife.ready??loadStudent().catch(()=>{}),campusCats.prepare()]);
+  performance.mark('campus-actors-ready');
+  await warmWalkEntry(true);
+  performance.mark('campus-walking-shaders-ready');
+  if(!disposed&&!graphics.lost()){
+   loading.progress('Completing scene rendering…');
+   await afterPaint();
+   cycle(performance.now(),false,true);
+   const ready=await drainGpu(renderer.getContext());
+   initialPrimed=ready&&!disposed&&!graphics.lost()&&preparedEntry===entrySignature();
+   performance.mark('campus-walking-frame-submitted-and-warmup-drained');
+   last=performance.now();
+  }
+  // Activate the held overview even during context loss: its restoration
+  // listener will draw the actual view and only then dismiss the loader.
+  if(!disposed)await portal.finishPreload();
+ }catch(error){
+  console.error('Initial campus preload:',error);
+  if(!disposed&&graphics.lost())await portal.finishPreload();
+  else loading.fail('Campus failed to prepare. Reopen to retry.');
+ }
+}
+if(!qa){
+ if(!portal.active)await warmWalkEntry();
  if(!disposed&&!graphics.lost()&&!reel){
   warmCampusIdle(T,renderer,scene,camera,!!film,{software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],isStopped:()=>disposed||graphics.lost(),isBusy:()=>portal.active||!!entryWarmPending||!paused&&(keys.size>0||drag!==null||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')}).catch(()=>{});
   last=performance.now();

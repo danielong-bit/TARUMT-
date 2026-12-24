@@ -112,3 +112,19 @@ test('the inline animation reveals one unmodified Gate 1 image and works offline
  assert.doesNotMatch(svg,/<script|@import/);
  assert.match(html,/class="kl-skyline"/);
 });
+
+test('overview and walking reports cannot overwrite each other during initial preload',t=>{
+ const {loading,label,view}=fixture(t);
+ loading.begin('map','Opening campus');
+ loading.progress('Preparing terrain map','map');
+ assert.equal(label.textContent,'Preparing terrain map');
+ loading.progress('Stale walking update');
+ assert.equal(label.textContent,'Preparing terrain map');
+ loading.begin('world','Preparing walk');
+ loading.progress('Stale map update','map');
+ assert.equal(label.textContent,'Preparing walk');
+ loading.rendered('map');assert.ok(view.open);
+ loading.progress('Walking geometry ready');
+ assert.equal(label.textContent,'Walking geometry ready');
+ loading.rendered('world');assert.equal(view.open,false);
+});

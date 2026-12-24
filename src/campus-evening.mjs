@@ -11,10 +11,10 @@ export const evening={hour:21,weather:'wet',high:'#253876',horizon:'#af8499',fog
 export const masts=[-23,23].flatMap(x=>[-24.9,24.9].map(z=>[x,z,Math.atan2(-x,-z)]));
 const deck=ground(0,0)+SKY.slab;
 
-export function lightPlan(plan,level=ground,streets=[]){
+export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
  const pools=[],posts=[],lights=[];
- const pool=(x,z,r,strength,cool=0)=>pools.push({x,z,y:ground(x,z),r,strength,cool});
- const lens=(x,y,z,size,cool=0)=>lights.push([x,y,z,size,cool]);
+ const pool=(x,z,r,strength,cool=0)=>{const reach=lightReach(x,z);if(reach>0)pools.push({x,z,y:ground(x,z),r,strength:strength*reach,cool});};
+ const lens=(x,y,z,size,cool=0)=>{const reach=lightReach(x,z);if(reach>0)lights.push([x,y,z,size*Math.sqrt(reach),cool]);};
  // Throw and spacing follow the surrounding OSM streets. These distant
  // pools have no fixtures or collisions in the playable scene.
  for(const [,w,pts] of streets){
@@ -172,8 +172,8 @@ const surfaceLight=`
   outgoingLight+=lit*uEvening;
  }`;
 
-export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=[]}={}){
- const {pools,posts,lights}=lightPlan(plan,level,streets);
+export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=[],lightReach}={}){
+ const {pools,posts,lights}=lightPlan(plan,level,streets,lightReach);
  const atlas=new T.DataTexture(lightAtlas(pools),width,height);
  atlas.minFilter=atlas.magFilter=T.LinearFilter;atlas.needsUpdate=true;
  const power={value:0},wet={value:0},materials=new Set();

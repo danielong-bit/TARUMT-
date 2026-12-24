@@ -152,7 +152,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const bin=pool.get(slot.model)||[];pool.set(slot.model,bin);
   if(bin.length<limit)bin.push(av);else av.clear();slot.avatar=null;
  }
- (loadStudent?loadStudent():prepareStudentModel(T,modelUrl)).then(t=>{
+ const ready=(loadStudent?loadStudent():prepareStudentModel(T,modelUrl)).then(t=>{
   if(dead){t.dispose();return;}template=t;templates.set(0,t);
   for(let i=0;i<limit;i++){
    const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,color:0x15191c,opacity:.6,polygonOffset:true,polygonOffsetFactor:-1}));
@@ -160,9 +160,9 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    slots.push({shadow,avatar:null,model:null,idx:-1,yaw:0,poseAt:-Infinity});
   }
   loadState='ready';
-  for(let i=1;i<variants.length;i++)prepareStudentModel(T,variants[i].url,t).then(ex=>{
-   if(dead)ex.dispose();else templates.set(i,ex);
-  }).catch(e=>modelErrors.push({label:variants[i].label,error:String(e?.message??e)}));
+  return Promise.all(variants.slice(1).map((variant,k)=>prepareStudentModel(T,variant.url,t).then(ex=>{
+   if(dead)ex.dispose();else templates.set(k+1,ex);
+  }).catch(e=>modelErrors.push({label:variant.label,error:String(e?.message??e)}))));
  }).catch(e=>{loadState='error';loadError=String(e?.message??e);console.error('Campus student GLB:',e);});
  let serial=0;
  for(const {name,points,count,route} of preparedRoutes??buildNow(prepareCampusLifeRoutes(mover))){
@@ -314,6 +314,6 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   }
   birds.update(reduce?0:t,era,reduce);return crowd;
  }
- return {tick,setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
+ return {ready,tick,setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
   noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

@@ -25,7 +25,7 @@ export function selectCatSpots(mover){
 export function catVisible(enabled,era,distance,dy,lite=false){return enabled&&era<.45&&distance<(lite?25:35)&&Math.abs(dy)<5;}
 export function installCampusCats(T,scene,{mover,url,lite,reduce}){
  const spots=url?selectCatSpots(mover):[],root=new T.Group();root.name='Campus cats · present only';scene.add(root);
- let enabled=true,dead=false,status=url?'waiting':'disabled',error='',asset=null;const cats=[];
+ let enabled=true,dead=false,status=url?'waiting':'disabled',error='',asset=null,pending=null;const cats=[];
  let shadowTex,shadowGeo,shadowMat;
  function mount(gltf){
   if(dead)return;
@@ -47,10 +47,11 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
   asset=gltf;status='ready';
  }
  function start(){
-  if(status!=='waiting'||!spots.length)return;status='loading';
-  new GLTFLoader().loadAsync(url).then(mount).catch(e=>{status='error';error=String(e.message||e)});
+  if(status!=='waiting'||!spots.length)return pending??Promise.resolve();status='loading';
+  pending=new GLTFLoader().loadAsync(url).then(mount).catch(e=>{status='error';error=String(e.message||e)});
+  return pending;
  }
- return {enable(on){enabled=!!on;if(!enabled)root.visible=false;},
+ return {prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
   tick(t,dt,p,camera,era){
    root.visible=enabled&&era<.45;
    if(root.visible&&status==='waiting'&&spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<58))start();

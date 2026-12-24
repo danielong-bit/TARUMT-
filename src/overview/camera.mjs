@@ -254,7 +254,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   pan(e.key==='ArrowLeft'?70:e.key==='ArrowRight'?-70:0,e.key==='ArrowUp'?70:e.key==='ArrowDown'?-70:0);
   schedule();
  };
- function flatten(value){flat=value;mode.textContent=flat?'3D':'2D';mode.title=flat?'切换三维图':'切换平面图';mode.setAttribute('aria-label',mode.title);}
+ function flatten(value){flat=value;mode.textContent=flat?'3D':'2D';mode.title=flat?'Switch to 3D map':'Switch to 2D map';mode.setAttribute('aria-label',mode.title);}
  mode.onclick=()=>{atHome=false;flatten(!flat);fly({a:0},360);};
  compass.onclick=()=>{atHome=false;fly({a:pose.a-Math.atan2(Math.sin(pose.a),Math.cos(pose.a))},400);};
  find('plus').onclick=()=>zoom(.79);find('minus').onclick=()=>zoom(1.26);

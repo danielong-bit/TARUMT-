@@ -1,7 +1,7 @@
 import {button,disclosure} from './tools.mjs';
 import {campusImage,localLoading,paintLoading} from '../loading/loading.mjs';
 import {archive} from './reports.mjs';
-const names={'arena-sign':'Arena 入口','pool-parking':'泳池停车区','round-tables':'Yum Yum 餐厅','track-bend':'屋顶跑道'};
+const names={'arena-sign':'Arena entrance','pool-parking':'Pool parking','round-tables':'Yum Yum dining hall','track-bend':'Rooftop running track'};
 // JPEG compression can take tens of milliseconds. The canvas copy must
 // occur while the WebGL frame still exists; encoding and reading can yield.
 export async function encodePhoto(canvas,quality=.91){
@@ -30,7 +30,7 @@ function save(url,name){
 }
 export function albumPanel(ctx){
  const {previews,el,plan,panel,camera,renderer}=ctx;
- const box=panel('album','校园相册',button('shoot','photo','拍摄当前画面')+'<small>游戏画面 · 保存在本机</small><div class="oa-gallery"></div>');
+ const box=panel('album','Campus album',button('shoot','photo','Capture current view')+'<small>Game screenshots · Saved locally</small><div class="oa-gallery"></div>');
  const gallery=box.querySelector('.oa-gallery'),note=box.querySelector('small');
  let closed=false,generation=0;
  const stock=Object.entries(previews).filter(([k,url])=>k!=='official-campus-map'&&url.startsWith('data:image/')).map(([id,url])=>({
@@ -41,22 +41,22 @@ export function albumPanel(ctx){
   const own=++generation;
   const busy=document.createElement('div');
   busy.setAttribute('role','status');
-  localLoading(busy,'读取照片…');gallery.before(busy);
+  localLoading(busy,'Loading photos…');gallery.before(busy);
   const local=await archive('getAll',undefined,'photos').catch(()=>[]);
   busy.remove();
   if(closed||own!==generation)return;
-  const items=[...local.reverse().map(p=>({...p,title:'我的照片',local:true})),...stock];
+  const items=[...local.reverse().map(p=>({...p,title:'My photo',local:true})),...stock];
   gallery.replaceChildren();
   function open(i){
-   const p=items[i],d=disclosure(ctx,p.title,'<img alt="校园游戏画面" class="oa-fullshot"><footer>'+
-    button('previous','','上一张')+button('next','','下一张')+button('pic','download','下载')+(p.local?button('erase','','删除'):'')+'</footer>');
+   const p=items[i],d=disclosure(ctx,p.title,'<img alt="Campus game screenshot" class="oa-fullshot"><footer>'+
+    button('previous','','Previous')+button('next','','Next')+button('pic','download','Download')+(p.local?button('erase','','Delete'):'')+'</footer>');
    campusImage(d.querySelector('img'),p.url);
    const go=n=>{d.close();open((i+n+items.length)%items.length);};
    d.querySelector('#oa-previous').onclick=()=>go(-1);
    d.querySelector('#oa-next').onclick=()=>go(1);
    d.querySelector('#oa-pic').onclick=()=>save(p.url,p.id);
    if(p.local)d.querySelector('#oa-erase').onclick=async()=>{
-    if(!confirm('删除这张本机照片？'))return;
+    if(!confirm('Delete this local photo?'))return;
     await archive('delete',p.id,'photos');d.close();refresh();
    };
   }
@@ -72,13 +72,13 @@ export function albumPanel(ctx){
  el('shoot').onclick=async()=>{
   const shoot=el('shoot');
   if(shoot.disabled)return;
-  shoot.disabled=true;note.textContent='正在拍摄…';
+  shoot.disabled=true;note.textContent='Capturing…';
   await paintLoading();
   if(closed)return;
   try{
    const stored=await camera.capture(({source})=>takePhoto(source));
-   if(!closed){note.textContent=stored?'已存入本机相册':'存储不可用，已下载照片';refresh();}
-  }catch(error){if(!closed)note.textContent='拍摄失败，请重试';}
+   if(!closed){note.textContent=stored?'Saved to local album':'Storage unavailable. Photo downloaded.';refresh();}
+  }catch(error){if(!closed)note.textContent='Capture failed. Please try again.';}
   finally{shoot.disabled=false;}
  };
  refresh();

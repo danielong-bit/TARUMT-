@@ -50,8 +50,8 @@ export function campusLoading({reduce=false,qa=false}={}){
  return {
   begin,rendered,fail,
   get visible(){return view.open;},
-  progress(message){
-   if(pending==='world'&&!view.hasAttribute('data-error')&&label.textContent!==message)label.textContent=message;
+  progress(message,scene='world'){
+   if(pending===scene&&!view.hasAttribute('data-error')&&label.textContent!==message)label.textContent=message;
   },
   cancel(){if(pending==='world'&&!lost&&!view.hasAttribute('data-error'))close();},
   monitor(canvas){

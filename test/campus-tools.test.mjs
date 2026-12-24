@@ -24,7 +24,7 @@ test('32 named ground entrances connect both ways and exclude the track above th
  const w=planWalk('gate-1','library','Library');
  assert.ok(w.length<215&&w.length>150);
  assert.ok(w.points.every(([x])=>x<5));
- assert.equal(directions(w,310,310,0).label,'返回路线');
+ assert.equal(directions(w,310,310,0).label,'Return to route');
  assert.ok(planWalk('gate-1','malinja-start').length<200);
 });
 test('auto walking respects the live mover, including immediate obstruction',()=>{
@@ -66,6 +66,7 @@ test('malformed, oversized and foreign draft values are rejected',()=>{
 });
 test('north-up proof includes N P V and all reference numbers with progressive distance fading',()=>{
  const p=campusPlan(),s=checkMap(p);
+ assert.doesNotMatch(s,/\p{Script=Han}/u);
  for(const k of ['N','P','V'])assert.equal(filterPlaces(p.places,'Block '+k)[0].label,'Block '+k);
  assert.equal((s.match(/<circle /g)??[]).length,p.places.length*2);
  assert.equal(fadeLabel(150,0),1);

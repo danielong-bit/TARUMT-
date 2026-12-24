@@ -71,7 +71,8 @@ export function districtMaterial(T,cityGlow={value:0}){
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});
  mat.onBeforeCompile=shader=>{
   shader.uniforms.cityGlow=cityGlow;
-  shader.fragmentShader='uniform float cityGlow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.vertexShader='attribute float nightNear;varying float vNightNear;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNightNear=nightNear;');
+  shader.fragmentShader='uniform float cityGlow;varying float vNightNear;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 Ncity=normal*mat3(viewMatrix);
    if(cityGlow>0. && abs(Ncity.y)<.2){
     vec3 worldPos=cameraPosition-vViewPosition*mat3(viewMatrix);
@@ -79,7 +80,7 @@ export function districtMaterial(T,cityGlow={value:0}){
     vec2 aperture=abs(fract(grid)-.5);
     float index=fract(52.982*fract(dot(floor(grid),vec2(.06711,.00584))));
     float light=step(.71,index)*(1.-smoothstep(.16,.34,max(aperture.x,aperture.y)));
-    outgoingLight+=cityGlow*light*mix(vec3(.37,.216,.093),vec3(.16,.26,.38),step(.935,index));
+    outgoingLight+=cityGlow*vNightNear*light*mix(vec3(.37,.216,.093),vec3(.16,.26,.38),step(.935,index));
    }
    #include <opaque_fragment>
   `).replace('#include <fog_fragment>',`

@@ -59,7 +59,7 @@ export function directions(path,x,z,yaw){
   }
  }
  const arrived=distance([x,z],points.at(-1))<1.2;
- return {arrived,label:arrived?title+' · 已到达':gap>4?'返回路线':title,remaining:arrived?0:Math.ceil(left+gap),angle:Math.atan2(dx,-dz)+yaw};
+ return {arrived,label:arrived?title+' · Arrived':gap>4?'Return to route':title,remaining:arrived?0:Math.ceil(left+gap),angle:Math.atan2(dx,-dz)+yaw};
 }
 
 // Always walk with the live mover. Manual input or an obstacle hands control back.

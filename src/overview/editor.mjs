@@ -19,35 +19,35 @@ export function prepareDraft(base,plan){
   apply(next){current=next;applyDraft(plan,base,groups,next);}
  };
 }
-const extraNames=['泳池停车区','A ↔ B','B ↔ Rimba','行政楼前','Yum Yum ↔ C','Rimba 南','Rimba 西','Rimba 东','TTSS','Malinja 南','Malinja','Tumbuhan','LRT 步道'];
-const roadName=(r,i)=>String(i+1).padStart(2,'0')+' · '+(r[3]?.replaceAll('-',' ')??extraNames[i-66])+(r[0]==='walk'?' · 步道':'');
+const extraNames=['Pool Parking','A ↔ B','B ↔ Rimba','Administration frontage','Yum Yum ↔ C','Rimba South','Rimba West','Rimba East','TTSS','Malinja South','Malinja','Tumbuhan','LRT Walkway'];
+const roadName=(r,i)=>String(i+1).padStart(2,'0')+' · '+(r[3]?.replaceAll('-',' ')??extraNames[i-66])+(r[0]==='walk'?' · Footpath':'');
 export function editorPanel(ctx,compare=false){
  const {panel,el,camera,plan,base,groups,load,read,apply,rebuild}=ctx;
  const undo=[];
  const template=document.querySelector('meta[name="tarumt-template"]');
- panel('editor','模型编辑',satelliteControls+
-  '<div class="oa-choice">'+button('build','','建筑')+button('road','','道路')+button('tree','','植树')+'</div>'+
-  '<label>选择<select id="oa-part"></select></label>'+
+ panel('editor','Model editor',satelliteControls+
+  '<div class="oa-choice">'+button('build','','Buildings')+button('road','','Roads')+button('tree','','Trees')+'</div>'+
+  '<label>Select<select id="oa-part"></select></label>'+
   '<label id="oa-range"><span></span><input type="range"><output></output></label>'+
-  '<div id="oa-nudge" class="oa-choice">'+['西','北','南','东'].map((s,i)=>button('n'+i,'',s+' 1 m')).join('')+'</div>'+
-  '<p id="oa-tip"></p><div class="oa-choice">'+button('undo','undo','撤销')+button('save','check','保存本机')+button('load','','读取')+'</div>'+
-  '<div class="oa-choice">'+button('export','','导出方案')+button('import','','导入方案')+button('reset','','重置')+'</div>'+
+  '<div id="oa-nudge" class="oa-choice">'+['West','North','South','East'].map((s,i)=>button('n'+i,'',s+' 1 m')).join('')+'</div>'+
+  '<p id="oa-tip"></p><div class="oa-choice">'+button('undo','undo','Undo')+button('save','check','Save locally')+button('load','','Load')+'</div>'+
+  '<div class="oa-choice">'+button('export','','Export draft')+button('import','','Import draft')+button('reset','','Reset')+'</div>'+
   '<input type="file" hidden accept=".json,application/json" id="oa-file">'+
-  (template?button('copy','download','下载草稿网页'):'')+
-  '<small id="oa-edited" role="status"></small>'+button('proof','map','核对楼名与位置'));
+  (template?button('copy','download','Download draft HTML'):'')+
+  '<small id="oa-edited" role="status"></small>'+button('proof','map','Check building names and positions'));
  const satellite=satelliteLayer(ctx),line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
  const status=el('edited');
  let type='',building='Library',road=0,closed=false,editGeneration=0;
- function feedback(text){status.textContent=text||('总览草稿 · '+count(read())+' 项改动 · 步行地图不变');}
+ function feedback(text){status.textContent=text||('Overview draft · '+count(read())+' edits · Walking map unchanged');}
  function applyChange(data,remember=true){
   const validated=readDraft(data,base,groups);
-  if(!validated){feedback('位置超出校园或方案不兼容');refresh();return;}
+  if(!validated){feedback('Location outside campus or incompatible draft');refresh();return;}
   if(JSON.stringify(validated)===JSON.stringify(read()))return;
   if(remember){undo.push(read());if(undo.length>40)undo.shift();}
-  apply(validated);refresh();feedback('正在更新总览草稿…');
+  apply(validated);refresh();feedback('Updating overview draft…');
   const generation=++editGeneration;
-  rebuild().then(ok=>{if(!closed&&generation===editGeneration)feedback(ok?'':'无法更新总览，请重试');})
-   .catch(()=>{if(!closed&&generation===editGeneration)feedback('无法更新总览，请重试');});
+  rebuild().then(ok=>{if(!closed&&generation===editGeneration)feedback(ok?'':'Unable to update overview. Please try again.');})
+   .catch(()=>{if(!closed&&generation===editGeneration)feedback('Unable to update overview. Please try again.');});
  }
  function edit(fn){
   const d=structuredClone(read());fn(d);applyChange(d);
@@ -70,18 +70,18 @@ export function editorPanel(ctx,compare=false){
   const tip=el('tip');
   if(type==='build'){
    const {x,z,scale}=state();
-   range.firstChild.textContent='楼高';
+   range.firstChild.textContent='Building height';
    Object.assign(slider,{min:50,max:200,step:1,value:Math.round(scale*100)});
    const g=groups.get(building);
    const ns=g.z-z,ew=x-g.x;
-   tip.textContent='拖动十字 · '+(ew<0?'西':'东')+' '+round(Math.abs(ew))+' m · '+(ns<0?'南':'北')+' '+round(Math.abs(ns))+' m · 高 '+round(g.h*scale)+' m';
+   tip.textContent='Drag crosshair · '+(ew<0?'West':'East')+' '+round(Math.abs(ew))+' m · '+(ns<0?'South':'North')+' '+round(Math.abs(ns))+' m · Height '+round(g.h*scale)+' m';
    if(focus)camera.frame([[x-32,z-30],[x+32,z+30]]);
    line.set([[x,z]],()=>'✥',(_,p)=>adjust(coord(p)));
   }else if(type==='road'){
    const [,points,width]=plan.roads[road];
-   range.firstChild.textContent='路宽';
+   range.firstChild.textContent='Road width';
    Object.assign(slider,{min:.5,max:24,step:.1,value:width});
-   tip.textContent='拖动编号改线 · 放大可见更多节点';
+   tip.textContent='Drag numbered points to edit the route. Zoom in for more points.';
    if(focus)camera.frame(points);
    const visible=new Set();
    const allowed=(i)=>{
@@ -92,7 +92,7 @@ export function editorPanel(ctx,compare=false){
    line.set(points,i=>{if(allowed(i)){visible.add(i);return String(i+1);}},(i,p)=>changeRoad({points:points.map((q,j)=>i===j?p.map(round):q)}));
   }else{
    const trees=read().trees;
-   tip.textContent='点地图种树 · 拖动可移位，轻点编号移除';
+   tip.textContent='Click the map to plant a tree. Drag to move, or click a number to remove it.';
    if(focus&&trees.length)camera.frame(trees.map(t=>[t.x,t.z]));
    line.set(trees.map(t=>[t.x,t.z]),i=>String(i+1),(i,p)=>{
     const q=coord(p);
@@ -107,7 +107,7 @@ export function editorPanel(ctx,compare=false){
  function tap(point){
   if(!validPosition(point))return;
   if(type==='tree'){
-   if(read().trees.length>=350){feedback('已达 350 棵上限');return;}
+   if(read().trees.length>=350){feedback('Limit of 350 trees reached');return;}
    return edit(d=>d.trees.push({...coord([point.x,point.z]),type:part.value}));
   }
   let best=Infinity,match;
@@ -122,9 +122,9 @@ export function editorPanel(ctx,compare=false){
  function switchTab(mode){
   type=mode;
   for(const name of ['build','road','tree'])el(name).setAttribute('aria-pressed',name===mode);
-  if(mode==='build')selectOptions(part,[...groups.keys()].sort().map(k=>[k,k]),building);
+  if(mode==='build')selectOptions(part,[...groups.keys()].sort().map(k=>[k,k.replace(/^宿舍 · /,'Hostel · ')]),building);
   else if(mode==='road')selectOptions(part,base.roads.map((r,i)=>[i,roadName(r,i)]),road);
-  else selectOptions(part,[['green','雨树'],['pink','粉色风铃木'],['gold','黄花风铃木']]);
+  else selectOptions(part,[['green','Rain tree'],['pink','Pink trumpet tree'],['gold','Golden trumpet tree']]);
   refresh(true);
  }
  function select(focus){
@@ -146,12 +146,12 @@ export function editorPanel(ctx,compare=false){
  });
  el('undo').onclick=()=>{if(undo.length)applyChange(undo.pop(),false);};
  el('save').onclick=()=>{
-  try{localStorage.setItem(key,JSON.stringify(read()));feedback('已保存到本机 · '+count(read())+' 项改动');}
-  catch{feedback('本机存储不可用，请导出方案');}
+  try{localStorage.setItem(key,JSON.stringify(read()));feedback('Saved locally · '+count(read())+' edits');}
+  catch{feedback('Local storage unavailable. Export the draft instead.');}
  };
  el('load').onclick=()=>{
   try{const data=load();if(!data)throw Error();applyChange(data);refresh(true);}
-  catch{feedback('未找到兼容的本机方案');}
+  catch{feedback('No compatible local draft found');}
  };
  if(template)el('copy').onclick=()=>{
   const draft=encodeURIComponent(JSON.stringify(read()));
@@ -167,11 +167,11 @@ export function editorPanel(ctx,compare=false){
  file.onchange=async()=>{
   try{
    const source=file.files[0];if(!source||source.size>500000)throw Error();
-   localLoading(status,'读取方案…');
+   localLoading(status,'Loading draft…');
    const data=readDraft(JSON.parse(await source.text()),base,groups);
    if(!data)throw Error();
    if(!closed){applyChange(data);refresh(true);feedback();}
-  }catch{if(!closed)feedback('无法导入，请选择本版本的校园方案');}
+  }catch{if(!closed)feedback('Unable to import. Select a draft for this version.');}
   finally{file.value='';}
  };
  el('proof').onclick=()=>inspect(ctx);

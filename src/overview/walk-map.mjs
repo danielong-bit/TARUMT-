@@ -24,7 +24,7 @@ export function walkMap(walk){
  let canvas=document.getElementById('oa-minimap');
  if(!canvas){
   canvas=document.createElement('canvas');canvas.id='oa-minimap';
-  canvas.width=312;canvas.height=218;canvas.setAttribute('aria-label','步行路线');document.body.append(canvas);
+  canvas.width=312;canvas.height=218;canvas.setAttribute('aria-label','Walking route');document.body.append(canvas);
  }
  const g=canvas.getContext('2d');
  return (x,z,yaw)=>{

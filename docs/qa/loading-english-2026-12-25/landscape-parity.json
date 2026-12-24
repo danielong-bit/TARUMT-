@@ -1,0 +1,54 @@
+{
+  "arrays": {
+    "blocks": {
+      "equal": true,
+      "fallback": 2476,
+      "worker": 2476
+    },
+    "plants": {
+      "equal": true,
+      "fallback": 3647,
+      "worker": 3647
+    },
+    "faces": {
+      "equal": true,
+      "fallback": 10398,
+      "worker": 10398
+    },
+    "exterior": {
+      "equal": true,
+      "fallback": 11062,
+      "worker": 11062
+    }
+  },
+  "pixels": {
+    "length": 22573760,
+    "different": 14628,
+    "max": 31,
+    "mean": 0.0030793275023744382
+  },
+  "position": {
+    "length": 123255,
+    "different": 0,
+    "max": 0,
+    "mean": 0
+  },
+  "normal": {
+    "length": 123255,
+    "different": 0,
+    "max": 0,
+    "mean": 0
+  },
+  "uv": {
+    "length": 82170,
+    "different": 0,
+    "max": 0,
+    "mean": 0
+  },
+  "index": {
+    "length": 244032,
+    "different": 0,
+    "max": 0,
+    "mean": 0
+  }
+}

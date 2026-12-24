@@ -55,3 +55,15 @@ test('Planar refresh follows movement, changes to light, captures and elapsed ti
  state.light=0;draw();assert.equal(count,3);state.time=.15;draw();assert.equal(count,4);
  state.force=true;draw();draw();assert.equal(count,6);
 });
+
+test('software budget uses completed GPU fence duration, not suspended-tab outliers',()=>{
+ const q=frameBudget();
+ assert.equal(q.sampleGpu(1800),false);assert.equal(q.scale,1);
+ assert.equal(q.sampleGpu(900),true);assert.equal(q.scale,.9);
+ for(let i=0;i<4;i++)q.sampleGpu(400);
+ assert.equal(q.scale,.71);
+ for(let i=0;i<47;i++)q.sampleGpu(18);
+ assert.equal(q.scale,.71);
+ assert.equal(q.sampleGpu(18),true);assert.equal(q.scale,.8);
+ q.reset();assert.equal(q.sampleGpu(Infinity),false);assert.equal(q.scale,.8);
+});

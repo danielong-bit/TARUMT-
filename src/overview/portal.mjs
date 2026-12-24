@@ -7,6 +7,8 @@ import gateFile from '../assets/gate1-blender.glb?inline';
 import crestFile from '../assets/gate-tar-umt.webp?inline';
 import {campusPlan,categories,filterPlaces} from './plan.mjs';
 import {modelStages} from './model.mjs';
+import {districtRoads} from './district.mjs';
+import {prepareOverviewLandscape} from './landscape-preload.mjs';
 import {buildInFrames,framePause} from '../build-stages.mjs';
 import {makeCamera} from './camera.mjs';
 import {setupUI,icon,control,chip} from './ui.mjs';
@@ -23,7 +25,7 @@ import {button,sources,inspect} from './tools.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial}){
+export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
@@ -63,7 +65,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const p=el('panel');
   camera.schedule();
   p.hidden=false;p.dataset.section=id;
-  p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','关闭')+'</div>':'')+content;
+  p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','Close')+'</div>':'')+content;
   if(title)el('close').onclick=dismiss;
   p.scrollTop=0;
   return p;
@@ -71,7 +73,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  function report(){
   corrections.open({capture:camera.capture,place:current?.label});
  }
- let phase='正在进入校园…';
+ let phase='Entering campus…';
  function discardCurtain(){
   curtain?.remove();curtain=null;curtainScene=null;
  }
@@ -118,8 +120,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    if(!game.enter(action,env))return false;
    // Keep the last presented frame in the shared canvas. Copying it to a
    // second canvas required another map render and a synchronous GPU readback.
-   loading.begin('world','正在准备画面…',{delay:200});
-   showCurtain('world','正在准备画面');
+   loading.begin('world','Preparing graphics…',{delay:200});
+   showCurtain('world','Preparing graphics');
    endTool();camera.hide();root.hidden=true;
    document.body.classList.remove('oa-open');document.getElementById('entry').inert=false;
    game.fit();return true;
@@ -132,7 +134,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    root.classList.toggle('oa-waiting',!box.hidden);
    for(const child of root.children)if(child!==box)child.inert=!box.hidden;
    if(!box.hidden){
-    box.firstChild.textContent=failed?'请换一个入口':'';
+    box.firstChild.textContent=failed?'Choose another entrance':'';
     box.firstChild.hidden=!failed;
     el('cancel').focus({preventScroll:true});
    }else if(state==='idle'){
@@ -151,11 +153,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const walkable=!!p.arrival;
   const nearest=walkable?p:plan.places.filter(q=>q.arrival&&q.arrival!=='arena-roof').sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
   panel('place',chip(p)+p.title,
-   (img?'<img class="oa-view" alt="游戏内场景">':'')+
+   (img?'<img class="oa-view" alt="In-game view">':'')+
    '<p>'+p.label+' · '+categories[p.kind]+'</p>'+
-   control('walk','walk','进入漫游',walkable?p.arrival==='arena-roof'?'进入屋顶球场':'从这里步行':'从附近的'+nearest.title+'进入')+
-   (walkable?button('nav-to','path','规划到这里的路线'):'')+
-   control('mark','edit','反馈地图问题','地图纠错'));
+   control('walk','walk','Enter walking mode',walkable?p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here':'Walk from nearby '+nearest.title)+
+   (walkable?button('nav-to','path','Plan a route here'):'')+
+   control('mark','edit','Report a map issue','Report map issue'));
   if(img)campusImage(el('panel').querySelector('.oa-view'),img);
   if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
   el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
@@ -166,7 +168,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const favorites=['gate-1','arena-roof','library','rimba','yum-yum','swimming-pool'];
   const results=q?filterPlaces(plan.places,q):favorites.map(id=>plan.places.find(p=>p.arrival===id)).filter(Boolean);
   root.classList.toggle('oa-searching',!!q);
-  const list=panel('search','',!results.length?'<p>未找到相关地点</p>':'');
+  const list=panel('search','',!results.length?'<p>No matching places found</p>':'');
   for(const p of results){
    const btn=document.createElement('button');btn.className='oa-result';
    btn.innerHTML=chip(p)+'<span>'+p.title+(p.label!==p.title?'<small>'+p.label+'</small>':'')+'</span>'+icon('arrow');
@@ -177,39 +179,39 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(section==='tour')return dismiss();
   dismiss();
   const entries=[
-   ...(lastSpot?[['resume','walk','继续漫游']]:[]),
-   ['gate-1','walk','从正门步行'],['arena-roof','sport','从空中球场出发'],
-   ...(!touch?[['flight-start','flight','自动飞行导览'],['manual-flight','path','自由飞行']]:[]),
-   ['classic','layers','原版菜单 · 2026 / 2126']
+   ...(lastSpot?[['resume','walk','Resume walking']]:[]),
+   ['gate-1','walk','Walk from Main Gate'],['arena-roof','sport','Start at Sky Field'],
+   ...(!touch?[['flight-start','flight','Automatic flight tour'],['manual-flight','path','Free flight']]:[]),
+   ['classic','layers','Classic menu · 2026 / 2126']
   ];
-  panel('tour','漫游导览',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
+  panel('tour','Campus tours',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
   dock('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','更多选项',button('stats','stats','校园数据')+button('fix','edit','地图纠错')+
-   button('help','help','操作帮助')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'退出全屏':'全屏'):''));
+  panel('more','More options',button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+
+   button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
   el('stats').onclick=stats;el('fix').onclick=report;
   if(el('full'))el('full').onclick=()=>{
    const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
    op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
   };
   el('help').onclick=()=>{
-   dismiss();panel('help','操作帮助','<p>拖动平移，右键旋转，滚轮或双指缩放。X 查看全校。</p><p>点击地点进入步行。WASD 或摇杆移动，拖动转向。G 地图，B 返回，L 切换光线。</p>');
+   dismiss();panel('help','Controls and help','<p>Drag to pan, right-click and drag to rotate, scroll or pinch to zoom. X opens the full campus view.</p><p>Choose a place to start walking. Use WASD or the joystick to move and drag to turn. G opens the map, B returns, and L changes lighting.</p>');
   };
  }
  function stats(){
   if(section==='stats')return dismiss();
   dismiss();
-  const counts=[[plan.places.length,'地图地点'],[plan.gates.length,'校门'],[plan.courts.length,'场地'],[plan.places.filter(p=>p.arrival).length,'步行起点']];
-  panel('stats','校园数据','<div class="oa-counts">'+counts.map(([v,k])=>'<div><b>'+v+'</b>'+k+'</div>').join('')+'</div>'+
-   '<p>吉隆坡主校区 · '+plan.roads.length+' 段道路与步道</p>'+
+  const counts=[[plan.places.length,'Map locations'],[plan.gates.length,'Gates'],[plan.courts.length,'Sports facilities'],[plan.places.filter(p=>p.arrival).length,'Walking entrances']];
+  panel('stats','Campus statistics','<div class="oa-counts">'+counts.map(([v,k])=>'<div><b>'+v+'</b>'+k+'</div>').join('')+'</div>'+
+   '<p>Kuala Lumpur Main Campus · '+plan.roads.length+' roads and footpaths</p>'+
    '<div class="oa-bars">'+Object.entries(categories).map(([k,label])=>{
     const n=plan.places.filter(p=>p.kind===k).length;
     return '<div class="oa-'+k+'">'+label+'<b>'+n+'</b><i style="width:'+n*100/plan.places.length+'%"></i></div>';
-   }).join('')+'</div>'+button('proof','map','楼名俯视核对图')+button('sources','book','资料来源')+control('list','edit','我的纠错','我的纠错'+icon('arrow')));
+   }).join('')+'</div>'+button('proof','map','Aerial building reference')+button('sources','book','Sources')+control('list','edit','My map reports','My map reports'+icon('arrow')));
   el('proof').onclick=()=>inspect(ctx);
   el('sources').onclick=()=>sources(ctx);
   el('list').onclick=()=>corrections.list();
@@ -217,7 +219,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  function layers(){
   if(section==='layers')return dismiss();
   dismiss();
-  panel('layers','地图图层',button('compare','layers','卫星对照')+'<label>全部标注<input type="checkbox" id="oa-all"></label>'+
+  panel('layers','Map layers',button('compare','layers','Satellite comparison')+'<label>All labels<input type="checkbox" id="oa-all"></label>'+
    Object.entries(categories).map(([kind,label])=>'<label>'+chip({kind})+label+'<input type="checkbox" value="'+kind+'"></label>').join(''));
   el('compare').onclick=()=>tool('editor',true);
   const all=el('all'),items=[...el('panel').querySelectorAll('input:not(#oa-all)')];
@@ -261,7 +263,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   // pass so the first interaction never has to compile its materials.
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img;};
   const entranceReady=Promise.allSettled([loadCampusGate(gateFile),image(crestFile)]);
-  model=await buildInFrames(modelStages(T,plan,lite,assets),pause);
+  loading.progress('Preparing campus terrain map…','map');
+  let prepared=await prepareOverviewLandscape(plan,lite,districtRoads());
+  loading.progress('Building campus overview…','map');
+  model=await buildInFrames(modelStages(T,plan,lite,assets,prepared),pause);prepared=null;
   const [gate,crest]=await entranceReady;
   if(gate.value){
    const entrance=openArrivalLane(T,gate.value);
@@ -274,7 +279,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   }});
   const requestRebuild=rebuildQueue({
    pause:paintLoading,
-   build:snapshot=>buildInFrames(modelStages(T,snapshot,lite,assets),framePause()),
+   build:async snapshot=>buildInFrames(modelStages(T,snapshot,lite,assets,await prepareOverviewLandscape(snapshot,lite,districtRoads())),framePause()),
    publish(next){
     // Some imported geometry/texture buffers are shared with the cached
     // entrance asset. Retain anything used by the new scene before disposal.
@@ -326,22 +331,30 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
   env.hour=klHour();lighting();
  },30000);
- async function show(spot,all=false){
+ async function show(spot,all=false,holdForPreload=false){
   discardCurtain();
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
-  loading.begin('map','正在打开校园…',{delay:camera?200:0});
+  loading.begin('map','Opening campus…',{delay:camera?200:0});
   // The shared renderer may need to upload or relink on the first map
   // frame. Paint the existing curtain before that GPU call can run.
   // It is only removed when the actual map frame is presented.
-  showCurtain('map','正在打开校园');
+  showCurtain('map','Opening campus');
   await paintLoading();
   if(!camera){
    await init();
+   loading.progress('Preparing map graphics…','map');
    await camera.prepare();
+  }
+  if(holdForPreload){
+   // No gameplay or map rendering competes with startup preparation.
+   // Keep the original opening dialog over the fully constructed world.
+   loading.begin('world','Loading walking scene…');
+   bootStart();
+   return;
   }
   if(env.sync){env.hour=klHour();lighting();}
   el('locate').hidden=!spot;
-  const label=spot?'继续步行':'从正门步行';
+  const label=spot?'Resume walking':'Walk from Gate 1';
   el('start').querySelector('span').textContent=label;
   el('start').title=label;el('start').setAttribute('aria-label',label);
   dismiss();camera.show(spot);
@@ -349,16 +362,20 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('stage').focus({preventScroll:true});
  }
  root.hidden=!initial;
- if(initial)show(null);else bootStart();
+ if(initial)show(null,false,preload).catch(error=>{console.error(error);loading.fail('Campus failed to load. Reopen to retry.');});else bootStart();
  return {show,boot,reveal,
+  initialEnvironment:()=>({...env}),
+  async finishPreload(){
+   await show(null);
+  },
   setLight(hour,weather){
    Object.assign(env,{hour,weather,manual:true,sync:false});
    if(model)lighting();
   },
   get active(){return !root.hidden;},
   progress(message){
-   phase=({'Loading buildings…':'正在载入建筑…','Loading streets…':'正在载入道路…','Preparing terrain…':'正在整理地形…','Loading Jalan Malinja…':'正在载入周边环境…','Preparing campus views…':'正在准备步行视角…','Preparing graphics…':'正在准备画面…'})[message]||message;
-   loading.progress(transfer.busy?phase:message);
+   phase=({'Loading Jalan Malinja…':'Loading surrounding area…','Preparing campus views…':'Preparing walking views…'})[message]||message;
+   loading.progress(transfer.busy||preload&&!game?phase:message);
   },
   ready(api){game=api;transfer.ready();}
  };

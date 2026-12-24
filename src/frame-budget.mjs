@@ -8,10 +8,22 @@ export function baseRatio(width,height,dpr,lite,native=false){
 }
 export function frameBudget(){
  const levels=[1,.90,.80,.71];
- let level=0,slow=0,fast=0,settle=36;
- function reset(){slow=fast=0;settle=36;}
+ let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
+ function reset(){slow=fast=gpuSlow=gpuFast=0;settle=36;}
  return {
   reset,get scale(){return levels[level];},
+  // Software rasterizers can spend seconds completing a real GPU fence.
+  // Normal frame-time sampling rejects long tab suspensions; use confirmed
+  // completed fence durations instead, with a separate hysteresis.
+  sampleGpu(ms){
+   if(!Number.isFinite(ms)||ms<=0)return false;
+   gpuSlow=ms>100?gpuSlow+1:Math.max(0,gpuSlow-1);
+   gpuFast=ms<27?gpuFast+1:0;
+   if(gpuSlow>=2&&level<levels.length-1)level++;
+   else if(gpuFast>=48&&level>0)level--;
+   else return false;
+   reset();return true;
+  },
   sample(ms){
    if(!(ms>0)||ms>500){reset();return false;}
    if(settle>0){settle--;return false;}

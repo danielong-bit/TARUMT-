@@ -8,9 +8,8 @@
 .student-dialogue-header { display:flex; align-items:center; gap:8px; }
 .student-dialogue-root .student-dialogue-eyebrow { position:static; inset:auto; display:block; color:#dccca7; font-size:.73rem; letter-spacing:.04em; }
 .student-dialogue-name { margin:3px 0 0; font:500 1.62rem/1.1 Georgia,serif; color:#fff7e6; }
-.student-dialogue-lang,.student-dialogue-exit,.student-dialogue-choice,.student-dialogue-send { font:inherit; background:none; color:inherit; border:1px solid #dacdad4d; border-radius:8px; cursor:pointer; }
-.student-dialogue-lang { margin-left:auto; padding:5px 9px; min-height:32px; }
-.student-dialogue-exit { font-size:24px; line-height:1; width:33px; height:33px; }
+.student-dialogue-exit,.student-dialogue-choice,.student-dialogue-send { font:inherit; background:none; color:inherit; border:1px solid #dacdad4d; border-radius:8px; cursor:pointer; }
+.student-dialogue-exit { margin-left:auto; flex-shrink:0; font-size:24px; line-height:1; width:33px; height:33px; }
 .student-dialogue-line { margin:14px 0; min-height:2.7em; font-size:1rem; line-height:1.45; color:#fffaf1; }
 .student-dialogue-choices { display:flex; gap:6px; flex-wrap:wrap; }
 .student-dialogue-choice { padding:7px 10px; font-size:.81rem; background:#ffffff09; min-height:36px; }

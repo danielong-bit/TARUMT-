@@ -74,6 +74,16 @@
  animation:kl-notice .18s .18s both;
 }
 
+/* Identical route and artwork, with the plane on a transform-only layer. */
+.kl-line-wrap{position:relative;display:block;width:min(60vw,248px);margin-top:clamp(7px,1.8vh,17px);animation:kl-notice .36s ease-out .35s both;}
+#loading-view .kl-line-wrap .kl-loading-line{width:100%;margin-top:0;animation:none}
+.kl-motion-plane{position:absolute;display:block;left:0;top:0;width:12.5%;aspect-ratio:32/24;pointer-events:none;will-change:transform,opacity}
+.kl-motion-plane svg{display:block;width:100%;height:100%;overflow:visible}
+.kl-loading-line.kl-composited .kl-plane{visibility:hidden;animation:none}
+#loading-view[data-error] .kl-line-wrap{display:none}
+@media(max-height:490px){.kl-line-wrap{width:min(46vw,50vh);margin-top:4px}}
+@media(prefers-reduced-motion:reduce){.kl-line-wrap{animation:none}.kl-motion-plane{display:none}.kl-loading-line.kl-composited .kl-plane{visibility:visible}}
+
 /* Both landscape layers share a 420-unit vertical scale. Crop the outer
    trees on narrow screens without moving the stop or stretching the coach. */
 .kl-scene{

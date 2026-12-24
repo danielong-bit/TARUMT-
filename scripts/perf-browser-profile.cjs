@@ -90,7 +90,7 @@ function init(){
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,
    args:['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required',...(software?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});
- let page;
+ let page,heartbeat;
  try{
   report.browser=browser.version();
   page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile});
@@ -103,15 +103,47 @@ function init(){
   await page.addInitScript(init);
   const url=pathToFileURL(file);if(report.query)url.search=report.query;
   await page.goto(url.href,{waitUntil:'commit',timeout:remaining()});
+  if(process.env.PROFILE_HEARTBEAT==='1')heartbeat=setInterval(async()=>{
+   try{console.log('loading heartbeat',JSON.stringify(await page.evaluate(()=>({t:performance.now(),...window.__perfProbe?.getState()}))));}catch{}
+  },10000);
+  if(process.env.PROFILE_SCREEN_DIR){
+   try{
+    await cdp.send('DOM.enable');await cdp.send('LayerTree.enable');
+    let layers=[];cdp.on('LayerTree.layerTreeDidChange',e=>{layers=e.layers??[];});
+    await page.waitForSelector('.kl-motion-plane',{timeout:12000,state:'attached'});
+    const {root}=await cdp.send('DOM.getDocument');
+    const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'.kl-motion-plane'});
+    const {node}=await cdp.send('DOM.describeNode',{nodeId});
+    const layer=layers.find(l=>l.backendNodeId===node.backendNodeId);
+    report.loaderPlane={animations:await page.evaluate(()=>[...document.querySelector('.kl-motion-plane').getAnimations()].map(a=>({playState:a.playState,duration:a.effect.getTiming().duration,frames:a.effect.getKeyframes().length}))),compositor:layer?await cdp.send('LayerTree.compositingReasons',{layerId:layer.layerId}):null};
+    await cdp.send('LayerTree.disable');
+   }catch(e){report.loaderPlane={error:e.message};}
+  }
   await page.waitForFunction(()=>{const s=window.__perfProbe?.getState();return s?.loadError||s?.overview&&!s.loading&&document.querySelector('#oa-start')?.offsetWidth>0},null,{timeout:remaining()});
   await page.waitForFunction(()=>window.__perfProbe.startup().firstOverviewUncoveredRAFMs!==null||window.__perfProbe.getState().loadError,null,{timeout:remaining()});
-  print('startup',{...await page.evaluate(()=>window.__perfProbe.startup()),cdp:await cdpMetrics()});
+  print('startup',{...await page.evaluate(()=>window.__perfProbe.startup()),marks:await page.evaluate(()=>performance.getEntriesByType('mark').filter(m=>m.name.startsWith('campus-')).map(m=>({name:m.name,startTime:m.startTime}))),cdp:await cdpMetrics()});
   if(report.steps.startup.state.loadError)throw Error('Startup loading UI reported an error');
   const renderer=await page.evaluate(()=>{
    const canvas=document.querySelector('#world canvas')||document.querySelector('canvas'),gl=canvas?.getContext('webgl2');
    if(!gl)return null;const dbg=gl.getExtension('WEBGL_debug_renderer_info');
    return {vendor:gl.getParameter(gl.VENDOR),renderer:gl.getParameter(gl.RENDERER),unmaskedVendor:dbg?gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL):null,unmaskedRenderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):null,parallelShaderCompile:!!gl.getExtension('KHR_parallel_shader_compile')};
   });report.gpu=renderer;report.browserEnvironment=await page.evaluate(()=>({logicalCpus:navigator.hardwareConcurrency,deviceMemoryGB:navigator.deviceMemory??null,touchPoints:navigator.maxTouchPoints,userAgent:navigator.userAgent}));save();
+  const auditEnglish=async name=>{
+   if(process.env.PROFILE_ENGLISH_CHECK!=='1')return;
+   const result=await page.evaluate(()=>{
+    const han=/[\u4e00-\u9fff]/;
+    const visible=[...document.querySelectorAll('button,a,input,select,label,summary,[role=button],[role=status],.oa-pin')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+    return {body:document.body.innerText.split('\n').filter(s=>han.test(s)),controls:visible.flatMap(el=>['title','aria-label','placeholder'].map(a=>el.getAttribute(a)).filter(s=>s&&han.test(s)))};
+   });
+   (report.englishChecks??={})[name]=result;save();
+  };
+  const snap=async name=>{
+   await auditEnglish(name);
+   if(!process.env.PROFILE_SCREEN_DIR)return;
+   fs.mkdirSync(process.env.PROFILE_SCREEN_DIR,{recursive:true});
+   await page.screenshot({path:path.join(process.env.PROFILE_SCREEN_DIR,name+'.png'),timeout:remaining()});
+  };
+  await snap('overview-default');
   const walkReady=()=>{const s=window.__perfProbe.getState();return s.walk&&s.worldReady&&!s.loading&&!s.curtain};
   const mapReady=()=>{const s=window.__perfProbe.getState();return s.overview&&!s.loading&&!s.wait};
   const rAF=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -127,8 +159,30 @@ function init(){
   async function click(selector){const locator=page.locator(selector),options={timeout:Math.min(remaining(),30000)};await (mobile?locator.tap(options):locator.click(options));}
   const key=k=>page.keyboard.press(k);
   await step('firstPersonEntry',()=>click('#oa-start'),walkReady);
+  await snap('first-person-gate1');
   if(process.env.PROFILE_STARTUP_ONLY==='1'||mobile)return;
   await step('walkWASD',async()=>{await page.keyboard.down('w');await pause(2300);await page.keyboard.up('w');await page.keyboard.down('d');await pause(1200);await page.keyboard.up('d');},walkReady,1000);
+  if(process.env.PROFILE_LOADING_REVIEW==='1'){
+   await step('returnToOverview',()=>key('b'),mapReady);
+   await step('overviewNight',()=>click('#oa-night'),()=>window.__perfProbe.getState().night==='true',800);
+   await snap('overview-night');
+   if(process.env.PROFILE_DETAIL_REVIEW==='1'){
+    async function focusPlace(query,file){
+     await page.locator('#oa-query').fill(query);
+     await page.locator('#oa-panel .oa-result').first().click({timeout:remaining()});
+     await page.waitForFunction(()=>window.__perfProbe.getState().panel==='place',null,{timeout:remaining()});
+     await click('#oa-close');await pause(300);
+     for(let i=0;i<3;i++){await click('#oa-plus');await pause(200);}
+     await snap(file);
+    }
+    await focusPlace('TAR UMT Arena','arena-grandstand');
+    const stage=page.locator('#oa-stage'),box=await stage.boundingBox();
+    if(box){await page.mouse.move(box.x+box.width*.53,box.y+box.height*.56);await page.mouse.down({button:'right'});await page.mouse.move(box.x+box.width*.34,box.y+box.height*.51,{steps:10});await page.mouse.up({button:'right'});await pause(450);await snap('arena-grandstand-side');}
+    await focusPlace('Pickleball','arena-east-courts');
+    await focusPlace('Swimming Pool','sports-pool');
+   }
+   return;
+  }
   if(process.env.PROFILE_WALK_ONLY==='1')return;
   await step('era2126',()=>key('t'),null,2300);
   await step('era2026',()=>key('t'),null,2300);
@@ -137,7 +191,7 @@ function init(){
   await step('walkLight3',()=>key('l'),null,900);
   await step('pauseMenu',()=>key('p'),()=>window.__perfProbe.getState().entry,800);
   await step('resumeWalking',()=>click('#enter'),walkReady,800);
-  await step('openMap',()=>key('g'),()=>window.__perfProbe.getState().guide,400);
+  await step('openMap',()=>key('g'),()=>window.__perfProbe.getState().guide,400);await auditEnglish('walking-map');
   // The atlas exposes a native pin and a visible details card/Teleport button.
   const pin=page.locator('#guide-svg .atlas-pin[aria-label*="Library"]').first();
   if(await pin.count()){
@@ -150,14 +204,14 @@ function init(){
   await step('overviewDay',()=>click('#oa-day'),()=>window.__perfProbe.getState().day==='true',600);
   await step('overviewNight',()=>click('#oa-night'),()=>window.__perfProbe.getState().night==='true',600);
   await step('openOverviewTools',()=>click('#oa-tour'),()=>window.__perfProbe.getState().panel==='tour',300);
-  await step('openWeatherPanel',()=>click('#oa-tool-weather'),()=>window.__perfProbe.getState().panel==='weather',300);
+  await step('openWeatherPanel',()=>click('#oa-tool-weather'),()=>window.__perfProbe.getState().panel==='weather',300);await auditEnglish('weather-panel');
   await step('overviewSunset',()=>click('#oa-t2'),null,600);
   await step('overviewRain',()=>click('#oa-wx-rain'),()=>document.getElementById('oa-wx-rain')?.getAttribute('aria-pressed')==='true',700);
   await step('closeWeatherPanel',()=>click('#oa-close'),()=>!window.__perfProbe.getState().panel,100);
   await step('resumeInRain',()=>click('#oa-start'),walkReady,1000);
   await step('overviewBeforeAlbum',()=>key('b'),mapReady);
   await click('#oa-tour');
-  await step('openAlbum',()=>click('#oa-tool-album'),()=>window.__perfProbe.getState().panel==='album',300);
+  await step('openAlbum',()=>click('#oa-tool-album'),()=>window.__perfProbe.getState().panel==='album',300);await auditEnglish('album');
   await step('closeAlbum',()=>click('#oa-close'),()=>!window.__perfProbe.getState().panel,100);
   await step('resumeAfterAlbum',()=>click('#oa-start'),walkReady,300);
   await step('overviewBeforeFlight',()=>key('b'),mapReady);
@@ -170,6 +224,7 @@ function init(){
   await step('flightPause',()=>click('#arena-tour-pause'),()=>document.getElementById('arena-tour-pause')?.getAttribute('aria-pressed')==='true',700);
  }catch(e){if(e.budget||Date.now()>=deadline){report.partial=true;report.partialReason='Profiling time budget reached; only completed stages are verified.';}else{report.errors.push({type:'harness',message:e.message});process.exitCode=1;}console.error(e.message);}
  finally{
+  clearInterval(heartbeat);
   if(page){const telemetry=await page.evaluate(()=>window.__perfProbe?.diagnostics()).catch(()=>null);
    if(telemetry){const {frames,...rest}=telemetry;report.telemetry={...rest,frameCount:frames.length};fs.writeFileSync(out+'.frames.json',JSON.stringify(frames));}
   }

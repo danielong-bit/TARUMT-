@@ -20,11 +20,13 @@ test('Malinja arrow follows the shortest yaw and visits the C crossing before th
  let metres=Infinity;
  for(const [x,z] of MALINJA_YUM){
   const h=routeHint(x,z,.1);
+  assert.equal(typeof h.label,'string');assert.doesNotMatch(h.label,/\p{Script=Han}/u);
   assert(h.remaining<=metres&&Number.isFinite(h.angle));metres=h.remaining;
  }
  assert.equal(metres,0);
  assert(routeHint(-56.54,8.11,0).arrived);
- assert.equal(routeHint(-76,116,0).label,'返回路线');
+ assert.equal(routeHint(-56.54,8.11,0).label,'Yum Yum · Arrived');
+ assert.equal(routeHint(-76,116,0).label,'Return to route');
 });
 
 for(const lite of [false,true])test('New exterior solids leave all three road lines, gate and residential approach open, lite='+lite,()=>{

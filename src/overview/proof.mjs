@@ -6,10 +6,10 @@ const palette={sport:'#087e7c',study:'#2860a2',gate:'#117e50',food:'#b2541e',boo
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function checkMap(plan,draft=false){
  const x=u=>Math.round((u+325)*3),y=v=>Math.round((v+155)*3)+106;
- const parts=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1770" width="2160" height="1770" font-family="Arial, Noto Sans CJK SC, sans-serif" fill="#1a364e">',
+ const parts=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1770" width="2160" height="1770" font-family="Arial, sans-serif" fill="#1a364e">',
  '<rect width="2160" height="1770" fill="#fff"/>',
  '<text x="46" y="64" font-size="38" font-weight="bold">TAR UMT  /  Kuala Lumpur</text>',
- '<text x="2100" y="62" text-anchor="end" font-size="26">'+(draft?'本机草稿':'游戏模型')+'    ·    俯视核对图    /    '+plan.places.length+' 个地点</text>',
+ '<text x="2100" y="62" text-anchor="end" font-size="26">'+(draft?'Local draft':'Game model')+'    ·    Aerial reference plan    /    '+plan.places.length+' locations</text>',
  '<rect x="36" y="100" width="2088" height="1014" rx="14" fill="#e9f0df"/><clipPath id="bounds"><rect x="36" y="100" width="2088" height="1014" rx="14"/></clipPath><g clip-path="url(#bounds)">'];
  const poly=arr=>arr.map(([u,v])=>x(u)+','+y(v)).join(' ');
  for(const [kind,pts,width] of plan.roads){
@@ -32,7 +32,7 @@ export function checkMap(plan,draft=false){
   const left=59+Math.floor(i/14)*417,top=1160+i%14*39;
   parts.push(badge(x(p.x),y(p.z)),badge(left,top),'<text x="'+(left+27)+'" y="'+(top+7)+'" font-size="19">'+escape(p.title+(p.title===p.label||p.label.length>22?'':'  /  '+p.label))+'</text>');
  });
- parts.push('<text x="45" y="1736" font-size="18" fill="#637c87">TAR UMT KL  ·  2026    /    编号从西至东排列。地形、楼高与路线经过游戏缩放，仅供模型核对。</text></svg>');
+ parts.push('<text x="45" y="1736" font-size="18" fill="#637c87">TAR UMT KL  ·  2026    /    Numbers ordered west to east. Terrain, building heights and routes are scaled for the game; for model reference only.</text></svg>');
  return parts.join('');
 }
 export function fadeLabel(distance,priority){

@@ -18,7 +18,7 @@ const position=p=>'X '+p.x.toFixed(1)+' · Z '+p.z.toFixed(1);
 const button=(key,title,ico)=>control('feedback-'+key,ico,title,title);
 export function createCorrections(){
  const dialog=document.createElement('dialog');
- dialog.lang='zh-Hans';dialog.className='oa-dialog';dialog.setAttribute('aria-labelledby','oa-feedback-title');
+ dialog.lang='en';dialog.className='oa-dialog';dialog.setAttribute('aria-labelledby','oa-feedback-title');
  document.body.append(dialog);
  const find=id=>dialog.querySelector('#oa-feedback-'+id);
  const inbox=!!document.querySelector('meta[name="campus-inbox"]')&&/^https?:$/.test(location.protocol);
@@ -29,44 +29,44 @@ export function createCorrections(){
  function show(title,html){
   session++;
   dialog.innerHTML='<div class="oa-feedback-head"><h2 id="oa-feedback-title">'+title+'</h2>'+
-   control('feedback-close','close','关闭')+'</div>'+html;
+   control('feedback-close','close','Close')+'</div>'+html;
   find('close').onclick=()=>dialog.close();
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
   return session;
  }
  function result(item,text){
-  show('地图纠错','<div class="oa-receipt">'+icon('check')+'<strong></strong><div>'+
-   button('export','导出纠错包','download')+button('done','完成')+'</div></div>');
+  show('Report map issue','<div class="oa-receipt">'+icon('check')+'<strong></strong><div>'+
+   button('export','Export report bundle','download')+button('done','Done')+'</div></div>');
   dialog.querySelector('strong').textContent=text;
   find('export').onclick=()=>download(item,item.id);
   find('done').onclick=()=>dialog.close();
  }
  async function list(){
-  const id=show('我的纠错','<div class="oa-history"><p>正在读取…</p></div>');
+  const id=show('My map reports','<div class="oa-history"><p>Loading…</p></div>');
   const rows=dialog.querySelector('.oa-history');
-  localLoading(rows.firstChild,'正在读取…');
+  localLoading(rows.firstChild,'Loading…');
   const picker=document.createElement('input'),load=document.createElement('button');
   picker.type='file';picker.accept='.json,application/json';picker.hidden=true;
-  load.textContent='打开纠错包';load.onclick=()=>picker.click();
+  load.textContent='Open report bundle';load.onclick=()=>picker.click();
   picker.onchange=async()=>{
    const file=picker.files[0];if(!file)return;
    try{
     if(file.size>7500000)throw Error();
-    localLoading(rows.firstChild,'读取纠错包…');
+    localLoading(rows.firstChild,'Loading report bundle…');
     const data=JSON.parse(await file.text());
     if(!validReport(data))throw Error();
     if(session===id)await compose(data,null,true);
-   }catch{if(session===id)rows.firstChild.textContent='无法读取，请选择有效的纠错包';}
+   }catch{if(session===id)rows.firstChild.textContent='Unable to read. Select a valid report bundle.';}
   };
   rows.append(load,picker);
   let data;
-  try{data=await archive('getAll');}catch{rows.firstChild.textContent='无法读取本机记录';return;}
+  try{data=await archive('getAll');}catch{rows.firstChild.textContent='Unable to read local records';return;}
   if(id!==session)return;
-  rows.firstChild.textContent=data.length?'保存在本机 · 删除仅影响本机副本':'这台设备还没有纠错记录';
+  rows.firstChild.textContent=data.length?'Saved locally · Deletion affects this local copy only':'No map reports on this device yet';
   for(const r of data.sort((a,b)=>b.time-a.time)){
    const row=document.createElement('div');row.className='oa-record';
-   row.innerHTML='<img alt=""><div><b></b><p></p><small></small></div>'+button('revise','编辑')+button('save','导出')+button('delete','删除');
+   row.innerHTML='<img alt=""><div><b></b><p></p><small></small></div>'+button('revise','Edit')+button('save','Export')+button('delete','Delete');
    for(const btn of row.querySelectorAll('button'))btn.removeAttribute('id');
    row.querySelector('img').src=r.scene;
    row.querySelector('b').textContent=r.place+' · '+r.view.mode;
@@ -76,40 +76,40 @@ export function createCorrections(){
    edit.onclick=()=>compose(structuredClone(r),null,true);
    exportBtn.onclick=()=>download(r,r.id);
    del.onclick=async()=>{
-    if(del.textContent==='删除'){del.textContent='确认删除';return;}
+    if(del.textContent==='Delete'){del.textContent='Confirm delete';return;}
     await archive('delete',r.id);list();
    };
    rows.append(row);
   }
  }
  async function compose(item,point,editing=false){
-  const id=show(editing?'编辑纠错':'地图纠错',`
+  const id=show(editing?'Edit map report':'Report map issue',`
    <form class="oa-compose">
-    <div><div class="oa-frame"><canvas aria-label="点击或拖动圈出问题"></canvas></div>
-     <div class="oa-instructions"><span>点击或拖动圈出问题</span>${button('undo','撤销','undo')}</div></div>
+    <div><div class="oa-frame"><canvas aria-label="Click or drag to mark the issue"></canvas></div>
+     <div class="oa-instructions"><span>Click or drag to mark the issue</span>${button('undo','Undo','undo')}</div></div>
     <div class="oa-details">
      <strong></strong><small></small>
-     <textarea aria-label="问题说明" maxlength="800" required placeholder="哪里不对，应该是什么样？一次写一处，有数字或报错可直接附上。"></textarea>
+     <textarea aria-label="Issue description" maxlength="800" required placeholder="What is wrong, and what should it look like? Describe one issue at a time and include measurements or errors if available."></textarea>
      <div class="oa-photos">
       <input hidden type="file" id="oa-feedback-file" accept="image/jpeg,image/png,image/webp">
-      ${button('attach','附实拍照片','photo')}<img alt="附带的实拍照片" hidden>${control('feedback-remove','close','移除照片')}
+      ${button('attach','Attach reference photo','photo')}<img alt="Attached reference photo" hidden>${control('feedback-remove','close','Remove photo')}
      </div>
      <p role="status"></p>
-     <div class="oa-send">${button('local','保存到本机')}${inbox?'<button type="submit">提交纠错</button>':''}</div>
+     <div class="oa-send">${button('local','Save locally')}${inbox?'<button type="submit">Submit report</button>':''}</div>
     </div>
    </form>`);
   const form=dialog.querySelector('form'),canvas=form.querySelector('canvas'),ctx=canvas.getContext('2d');
   const note=form.querySelector('textarea'),status=form.querySelector('[role=status]'),file=find('file'),photo=form.querySelector('img');
   const local=find('local'),send=form.querySelector('button[type=submit]');
   if(editing){
-   const exportImage=document.createElement('button');exportImage.type='button';exportImage.textContent='下载标注图';
+   const exportImage=document.createElement('button');exportImage.type='button';exportImage.textContent='Download annotated image';
    exportImage.onclick=async()=>{const link=document.createElement('a');link.download='TAR-UMT-'+item.id+'.jpg';link.href=await jpeg(canvas);link.click();};
    form.querySelector('.oa-instructions').firstElementChild.replaceWith(exportImage);
   }
   (send||local).classList.add('oa-primary');
-  status.textContent=inbox?'提交会把截图、位置、说明和所附照片发给本站维护者。':'记录保存在此浏览器，可导出分享。';
+  status.textContent=inbox?'Submitting sends the screenshot, location, description and attached photo to this site maintainer.':'Reports are stored in this browser and can be exported for sharing.';
   form.querySelector('strong').textContent=item.place;
-  form.querySelector('small').textContent=(item.view.mode==='walk'?item.view.era+' · 步行':item.view.mode)+' · '+position(item.view);
+  form.querySelector('small').textContent=(item.view.mode==='walk'?item.view.era+' · Walking':item.view.mode)+' · '+position(item.view);
   note.value=item.note;
   note.oninput=()=>note.setCustomValidity('');
   const scene=new Image();scene.src=item.scene;
@@ -158,7 +158,7 @@ export function createCorrections(){
    const chosen=file.files?.[0];if(!chosen||loading)return;
    loading=true;find('attach').disabled=true;
    const notice=status.textContent;
-   localLoading(status,'读取照片…');
+   localLoading(status,'Loading photo…');
    try{
     if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>12*1024*1024)throw Error();
     const image=await createImageBitmap(chosen);
@@ -168,39 +168,39 @@ export function createCorrections(){
       if(session===id){status.textContent=notice;item.photo=encoded;updatePhoto();}
      }
     }finally{image.close();}
-   }catch{if(session===id)status.textContent='请选择 12 MB 以内的 JPG、PNG 或 WebP 照片';}
+   }catch{if(session===id)status.textContent='Choose a JPG, PNG or WebP photo under 12 MB';}
    finally{loading=false;if(session===id)find('attach').disabled=false;}
   };
   async function save(remote){
    if(saving||loading||drag)return;
    item.note=note.value.trim();item.time=Date.now();
-   if(!item.note){note.setCustomValidity('请填写问题说明');note.reportValidity();return;}
-   if(!validReport(item)){status.textContent='无法保存，请缩小附件后重试';return;}
+   if(!item.note){note.setCustomValidity('Enter an issue description');note.reportValidity();return;}
+   if(!validReport(item)){status.textContent='Unable to save. Reduce the attachment size and try again.';return;}
    saving=true;form.inert=true;
-   localLoading(status,remote?'正在提交…':'正在保存…');
+   localLoading(status,remote?'Submitting…':'Saving…');
    if(remote){
     try{
      const res=await fetch('/api/corrections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item),signal:AbortSignal.timeout(20000)});
      if(!res.ok||!(await res.json()).received)throw Error();
     }catch{
-     status.textContent='提交失败，可重试或保存到本机。';form.inert=false;saving=false;return;
+     status.textContent='Submission failed. Try again or save locally.';form.inert=false;saving=false;return;
     }
    }
    let stored=true;
    try{await archive('put',item);}catch{stored=false;}
    if(id!==session)return;
    if(!stored&&!remote){
-    status.textContent='本机存储不可用，请导出纠错包。';form.inert=false;saving=false;
-    local.textContent='导出纠错包';local.onclick=()=>download(item,item.id);return;
+    status.textContent='Local storage unavailable. Export the report bundle.';form.inert=false;saving=false;
+    local.textContent='Export report bundle';local.onclick=()=>download(item,item.id);return;
    }
-   result(item,remote?'已提交给本站维护者':editing?'本机记录已更新':'已保存到本机');
+   result(item,remote?'Submitted to the site maintainer':editing?'Local report updated':'Saved locally');
   }
   form.onsubmit=e=>{e.preventDefault();save(inbox);};
   local.onclick=()=>save(false);
   const busy=document.createElement('div');
-  localLoading(busy,'读取截图…');canvas.before(busy);canvas.hidden=true;
+  localLoading(busy,'Loading screenshot…');canvas.before(busy);canvas.hidden=true;
   try{await scene.decode();}catch{
-   if(id===session){form.inert=true;status.textContent='截图无法读取，请关闭后重试。';}
+   if(id===session){form.inert=true;status.textContent='Unable to read screenshot. Close and try again.';}
    return;
   }
   finally{busy.remove();canvas.hidden=false;}
@@ -213,9 +213,9 @@ export function createCorrections(){
    if(dialog.open)return;
    after=onClose;
    const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-   const own=show('地图纠错','<div role="status" class="oa-history"></div>');
+   const own=show('Report map issue','<div role="status" class="oa-history"></div>');
    const notice=dialog.querySelector('[role=status]');
-   localLoading(notice,'正在拍摄…');
+   localLoading(notice,'Capturing…');
    // Existing walking callers already drew a frame immediately before
    // open(); copy it now, not after a paint that could discard the buffer.
    // The overview caller instead captures within its next natural frame.
@@ -228,8 +228,8 @@ export function createCorrections(){
    job.then(result=>{
     if(session!==own||!result)return;
     const {view,point,scene}=result;
-    compose({version:1,id,view,place:place||(view.mode==='walk'?'自由漫游':'校园总览'),scene,marks:[],note:'',photo:''},point);
-   }).catch(()=>{if(session===own)notice.textContent='截图失败，请关闭后重试';});
+    compose({version:1,id,view,place:place||(view.mode==='walk'?'Free walk':'Campus overview'),scene,marks:[],note:'',photo:''},point);
+   }).catch(()=>{if(session===own)notice.textContent='Screenshot failed. Close and try again.';});
   }
  };
 }

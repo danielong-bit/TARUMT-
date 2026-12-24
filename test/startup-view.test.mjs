@@ -171,3 +171,13 @@ test('shadow warm-up mirrors Three depth material switches without altering sour
  let disposed=false;first.addEventListener('dispose',()=>disposed=true);
  clearStartupWarmup(renderer);assert.ok(disposed);
 });
+
+test('GPU drain distinguishes actual completion from failure or lost context',async()=>{
+ const {drainGpu}=await import('../src/startup-view.mjs');
+ const make=(status,lost=false)=>({SYNC_GPU_COMMANDS_COMPLETE:1,TIMEOUT_EXPIRED:2,ALREADY_SIGNALED:3,CONDITION_SATISFIED:4,WAIT_FAILED:5,
+  fenceSync:()=>({}),isContextLost:()=>lost,flush(){},clientWaitSync:()=>status,deleteSync(){}});
+ assert.equal(await drainGpu(make(3)),true);
+ assert.equal(await drainGpu(make(4)),true);
+ assert.equal(await drainGpu(make(5)),false);
+ assert.equal(await drainGpu(make(3,true)),false);
+});

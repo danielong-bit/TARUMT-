@@ -1,0 +1,1924 @@
+{
+  "sha256": "348b1c2a87ef5ed747e4aa64ebb4232cbaa1f07a4e9533fc57de67c279e13132",
+  "bytes": 22384620,
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "mobileEmulation": false,
+  "query": "",
+  "requestedSoftware": true,
+  "startedAt": "2026-12-24T18:35:11.360Z",
+  "steps": {
+    "startup": {
+      "firstLoadingOpenRAFMs": 136.6,
+      "firstLoadingOpenObservedMs": 334.79999999701977,
+      "firstGLDrawRAFMs": 121198.4,
+      "firstOverviewDrawUncoveredRAFMs": 177029.6,
+      "firstOverviewUncoveredRAFMs": 177029.6,
+      "firstOverviewUncoveredObservedMs": 177041.69999998808,
+      "paints": [
+        {
+          "name": "first-paint",
+          "start": 1876,
+          "duration": 0
+        },
+        {
+          "name": "first-contentful-paint",
+          "start": 1876,
+          "duration": 0
+        }
+      ],
+      "stats": {
+        "windowMs": 177067.89999999106,
+        "rAFFrames": 1766,
+        "drawFrames": 4,
+        "glDrawCalls": 2017,
+        "medianGLCallsPerDrawSample": 163,
+        "rAFfps": 9.97,
+        "drawFps": 0.02,
+        "rAFp50ms": 16.700000000004366,
+        "rAFp95ms": 216.6999999999971,
+        "rAFMaxMs": 13516.100000000002,
+        "drawp50ms": 16416,
+        "drawp95ms": 16416,
+        "drawMaxMs": 38398.5,
+        "longTaskCount": 110,
+        "longestTaskMs": 13371,
+        "longTaskTotalMs": 74452,
+        "slowGL": [
+          {
+            "method": "texSubImage2D",
+            "start": 153156.39999999106,
+            "duration": 1096.5,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "ImageBitmap",
+            "sourceWidth": 1024,
+            "sourceHeight": 1024
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 75776.5,
+            "duration": 1013.6999999880791,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 3975,
+            "sourceHeight": 2640
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 161962.09999999404,
+            "duration": 996.4000000059605,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "Uint8Array",
+            "sourceWidth": 1024,
+            "sourceHeight": 640
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 121441.39999999106,
+            "duration": 795.5,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 151028.89999999106,
+            "duration": 726,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 384
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 161275.69999998808,
+            "duration": 635.8000000119209,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLImageElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 1024
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 148857.79999999702,
+            "duration": 595.7000000029802,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 2048,
+            "sourceHeight": 2048
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 150502.09999999404,
+            "duration": 521.2000000029802,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 2416
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 154261.09999999404,
+            "duration": 420.20000000298023,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "ImageBitmap",
+            "sourceWidth": 1024,
+            "sourceHeight": 1024
+          },
+          {
+            "method": "getProgramParameter",
+            "start": 175688.79999999702,
+            "duration": 301.8999999910593,
+            "parameter": 35718
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 152821,
+            "duration": 219.8999999910593,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "ImageBitmap",
+            "sourceWidth": 1024,
+            "sourceHeight": 1024
+          },
+          {
+            "method": "texSubImage2D",
+            "start": 149699.69999998808,
+            "duration": 122.70000000298023,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 1536,
+            "sourceHeight": 1536
+          }
+        ],
+        "glProgramsAdded": 178,
+        "programCount": 178
+      },
+      "webgl": {
+        "draws": 2180,
+        "programs": 178,
+        "compiles": 356,
+        "maxGetProgramParameterMs": 795.5
+      },
+      "heap": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 342000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  After rain · Night · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "Opening campus…"
+      },
+      "marks": [
+        {
+          "name": "campus-landscape-worker-ready",
+          "startTime": 57577.19999998808
+        },
+        {
+          "name": "campus-walking-geometry-ready",
+          "startTime": 118766.19999998808
+        },
+        {
+          "name": "campus-actors-ready",
+          "startTime": 121175.89999999106
+        },
+        {
+          "name": "campus-walking-shaders-ready",
+          "startTime": 159578.89999999106
+        },
+        {
+          "name": "campus-walking-frame-submitted-and-warmup-drained",
+          "startTime": 173470
+        }
+      ],
+      "cdp": {
+        "Timestamp": 118461.990221,
+        "AudioHandlers": 0,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 1002,
+        "LayoutObjects": 1886,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5241,
+        "Resources": 15,
+        "ContextLifecycleStateObservers": 8,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9939,
+        "LayoutCount": 1785,
+        "RecalcStyleCount": 1797,
+        "LayoutDuration": 0.822987,
+        "RecalcStyleDuration": 2.12029,
+        "DevToolsCommandDuration": 0.159859,
+        "ScriptDuration": 3.633384,
+        "V8CompileDuration": 0.000362,
+        "TaskDuration": 100.051466,
+        "TaskOtherDuration": 93.314584,
+        "ThreadTime": 67.388897,
+        "ProcessTime": 122.6,
+        "JSHeapUsedSize": 93587564,
+        "JSHeapTotalSize": 172314624,
+        "FirstMeaningfulPaint": 118286.773237,
+        "DomContentLoaded": 118312.680468,
+        "NavigationStart": 118284.898458
+      }
+    },
+    "firstPersonEntry": {
+      "name": "firstPersonEntry",
+      "event": {
+        "inputMs": 207188.09999999404,
+        "dispatchMs": 207210.09999999404,
+        "target": "oa-start",
+        "inputType": "click"
+      },
+      "elapsedMs": 4943.9000000059605,
+      "domFeedbackMs": 973.5000000059663,
+      "domObservedFeedbackMs": 986.2000000029802,
+      "firstGLDrawSampleMs": 2856.700000005949,
+      "firstWalkDrawSampleMs": 2856.700000005949,
+      "firstWalkDrawObservedMs": 2873.7999999970198,
+      "fullyUncoveredWalkSampleMs": 4440.100000005972,
+      "fullyUncoveredWalkObservedMs": 4465.20000000298,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 4943.9000000059605,
+        "rAFFrames": 7,
+        "drawFrames": 1,
+        "glDrawCalls": 1674,
+        "medianGLCallsPerDrawSample": 1674,
+        "rAFfps": 1.42,
+        "drawFps": 0.2,
+        "rAFp50ms": 66.80000000001746,
+        "rAFp95ms": 1516.6000000000058,
+        "rAFMaxMs": 1866.5,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 2,
+        "longestTaskMs": 380,
+        "longTaskTotalMs": 687,
+        "slowGL": [
+          {
+            "method": "texSubImage2D",
+            "start": 210665.5,
+            "duration": 24.399999991059303,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLImageElement",
+            "sourceWidth": 448,
+            "sourceHeight": 448
+          }
+        ],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  After rain · Night · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "Preparing graphics…"
+      },
+      "heap": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 342000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 118497.048053,
+        "AudioHandlers": 240,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 684,
+        "LayoutObjects": 174,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5122,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9909,
+        "LayoutCount": 1790,
+        "RecalcStyleCount": 1813,
+        "LayoutDuration": 0.902673,
+        "RecalcStyleDuration": 2.148446,
+        "DevToolsCommandDuration": 0.655251,
+        "ScriptDuration": 4.157328,
+        "V8CompileDuration": 0.000362,
+        "TaskDuration": 102.364075,
+        "TaskOtherDuration": 94.500015,
+        "ThreadTime": 68.981624,
+        "ProcessTime": 126.61,
+        "JSHeapUsedSize": 90522620,
+        "JSHeapTotalSize": 93933568,
+        "FirstMeaningfulPaint": 118286.773237,
+        "DomContentLoaded": 118312.680468,
+        "NavigationStart": 118284.898458
+      }
+    },
+    "walkWASD": {
+      "name": "walkWASD",
+      "event": {
+        "inputMs": 236341.89999999106,
+        "dispatchMs": 236374.59999999404,
+        "target": "KeyW",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 4721.70000000298,
+      "domFeedbackMs": null,
+      "domObservedFeedbackMs": null,
+      "firstGLDrawSampleMs": 185.20000000894652,
+      "firstWalkDrawSampleMs": 185.20000000894652,
+      "firstWalkDrawObservedMs": 192.40000000596046,
+      "fullyUncoveredWalkSampleMs": 1.9000000089290552,
+      "fullyUncoveredWalkObservedMs": 37.5,
+      "firstOverviewDrawSampleMs": null,
+      "stats": {
+        "windowMs": 4721.70000000298,
+        "rAFFrames": 266,
+        "drawFrames": 1,
+        "glDrawCalls": 1144,
+        "medianGLCallsPerDrawSample": 1144,
+        "rAFfps": 56.34,
+        "drawFps": 0.21,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 183.30000000001746,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 1,
+        "longestTaskMs": 154,
+        "longTaskTotalMs": 154,
+        "slowGL": [
+          {
+            "method": "texSubImage2D",
+            "start": 236343.69999998808,
+            "duration": 30.100000008940697,
+            "parameter": 0,
+            "textureTarget": 3553,
+            "sourceType": "HTMLCanvasElement",
+            "sourceWidth": 1024,
+            "sourceHeight": 256
+          }
+        ],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": false,
+        "wait": false,
+        "worldReady": true,
+        "walk": true,
+        "entry": false,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  After rain · Night · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "",
+        "status": "Preparing graphics…"
+      },
+      "heap": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 342000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 118525.994559,
+        "AudioHandlers": 721,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 3081,
+        "LayoutObjects": 174,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5122,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9909,
+        "LayoutCount": 1790,
+        "RecalcStyleCount": 1888,
+        "LayoutDuration": 0.902673,
+        "RecalcStyleDuration": 2.158104,
+        "DevToolsCommandDuration": 0.685665,
+        "ScriptDuration": 5.289368,
+        "V8CompileDuration": 0.000362,
+        "TaskDuration": 104.85423,
+        "TaskOtherDuration": 95.818058,
+        "ThreadTime": 71.365091,
+        "ProcessTime": 140.63,
+        "JSHeapUsedSize": 90775404,
+        "JSHeapTotalSize": 96817152,
+        "FirstMeaningfulPaint": 118286.773237,
+        "DomContentLoaded": 118312.680468,
+        "NavigationStart": 118284.898458
+      }
+    },
+    "returnToOverview": {
+      "name": "returnToOverview",
+      "event": {
+        "inputMs": 241142.19999998808,
+        "dispatchMs": 241150.39999999106,
+        "target": "KeyB",
+        "inputType": "keydown"
+      },
+      "elapsedMs": 310.30000001192093,
+      "domFeedbackMs": 1.5000000119325705,
+      "domObservedFeedbackMs": 11.800000011920929,
+      "firstGLDrawSampleMs": 201.50000001193257,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 201.50000001193257,
+      "stats": {
+        "windowMs": 310.30000001192093,
+        "rAFFrames": 6,
+        "drawFrames": 1,
+        "glDrawCalls": 81,
+        "medianGLCallsPerDrawSample": 81,
+        "rAFfps": 19.34,
+        "drawFps": 3.22,
+        "rAFp50ms": 83.19999999998254,
+        "rAFp95ms": 83.29999999998836,
+        "rAFMaxMs": 83.40000000002328,
+        "drawp50ms": null,
+        "drawp95ms": null,
+        "drawMaxMs": null,
+        "longTaskCount": 1,
+        "longestTaskMs": 73,
+        "longTaskTotalMs": 73,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  After rain · Night · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "Opening campus…"
+      },
+      "heap": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 342000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 118526.37145,
+        "AudioHandlers": 721,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 3085,
+        "LayoutObjects": 310,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5139,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9910,
+        "LayoutCount": 1794,
+        "RecalcStyleCount": 1896,
+        "LayoutDuration": 0.915797,
+        "RecalcStyleDuration": 2.186551,
+        "DevToolsCommandDuration": 0.695267,
+        "ScriptDuration": 5.321478,
+        "V8CompileDuration": 0.000362,
+        "TaskDuration": 105.056142,
+        "TaskOtherDuration": 95.936687,
+        "ThreadTime": 71.472734,
+        "ProcessTime": 141.02,
+        "JSHeapUsedSize": 91105268,
+        "JSHeapTotalSize": 96817152,
+        "FirstMeaningfulPaint": 118286.773237,
+        "DomContentLoaded": 118312.680468,
+        "NavigationStart": 118284.898458
+      }
+    },
+    "overviewNight": {
+      "name": "overviewNight",
+      "event": {
+        "inputMs": 241650.29999999702,
+        "dispatchMs": 241657.5,
+        "target": "oa-night",
+        "inputType": "click"
+      },
+      "elapsedMs": 899.2999999970198,
+      "domFeedbackMs": null,
+      "domObservedFeedbackMs": null,
+      "firstGLDrawSampleMs": 26.700000002980232,
+      "firstWalkDrawSampleMs": null,
+      "firstWalkDrawObservedMs": null,
+      "fullyUncoveredWalkSampleMs": null,
+      "fullyUncoveredWalkObservedMs": null,
+      "firstOverviewDrawSampleMs": 26.700000002980232,
+      "stats": {
+        "windowMs": 899.2999999970198,
+        "rAFFrames": 54,
+        "drawFrames": 4,
+        "glDrawCalls": 324,
+        "medianGLCallsPerDrawSample": 81,
+        "rAFfps": 60.05,
+        "drawFps": 4.45,
+        "rAFp50ms": 16.699999999982538,
+        "rAFp95ms": 16.70000000001164,
+        "rAFMaxMs": 16.800000000017462,
+        "drawp50ms": 250,
+        "drawp95ms": 250,
+        "drawMaxMs": 266.6000000000058,
+        "longTaskCount": 0,
+        "longestTaskMs": 0,
+        "longTaskTotalMs": 0,
+        "slowGL": [],
+        "glProgramsAdded": 0,
+        "programCount": 178
+      },
+      "glProgramsAdded": 0,
+      "state": {
+        "loading": false,
+        "loadError": false,
+        "overview": true,
+        "wait": false,
+        "worldReady": true,
+        "walk": false,
+        "entry": true,
+        "guide": false,
+        "panel": null,
+        "card": false,
+        "tour": false,
+        "flight": false,
+        "weather": "◒  After rain · Night · 2026",
+        "caption": "",
+        "curtain": false,
+        "day": "false",
+        "night": "true",
+        "body": "oa-open",
+        "status": "Opening campus…"
+      },
+      "heap": {
+        "usedJSHeapSize": 254000000,
+        "totalJSHeapSize": 342000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "buffer": {
+        "width": 748,
+        "height": 421
+      },
+      "cdp": {
+        "Timestamp": 118527.458435,
+        "AudioHandlers": 721,
+        "AudioWorkletProcessors": 0,
+        "Documents": 1,
+        "Frames": 1,
+        "JSEventListeners": 3085,
+        "LayoutObjects": 310,
+        "MediaKeySessions": 0,
+        "MediaKeys": 0,
+        "Nodes": 5144,
+        "Resources": 16,
+        "ContextLifecycleStateObservers": 9,
+        "V8PerContextDatas": 2,
+        "WorkerGlobalScopes": 0,
+        "UACSSResources": 0,
+        "RTCPeerConnections": 0,
+        "ResourceFetchers": 1,
+        "AdSubframes": 0,
+        "DetachedScriptStates": 0,
+        "ArrayBufferContents": 9910,
+        "LayoutCount": 1795,
+        "RecalcStyleCount": 1902,
+        "LayoutDuration": 0.91593,
+        "RecalcStyleDuration": 2.197915,
+        "DevToolsCommandDuration": 0.714758,
+        "ScriptDuration": 5.387651,
+        "V8CompileDuration": 0.000362,
+        "TaskDuration": 105.192326,
+        "TaskOtherDuration": 95.97571,
+        "ThreadTime": 71.602285,
+        "ProcessTime": 141.21,
+        "JSHeapUsedSize": 92362944,
+        "JSHeapTotalSize": 96817152,
+        "FirstMeaningfulPaint": 118286.773237,
+        "DomContentLoaded": 118312.680468,
+        "NavigationStart": 118284.898458
+      }
+    }
+  },
+  "errors": [],
+  "budgetMs": 480000,
+  "browser": "158.0.8127.0",
+  "loaderPlane": {
+    "animations": [
+      {
+        "playState": "running",
+        "duration": 4300,
+        "frames": 151
+      }
+    ],
+    "compositor": {
+      "compositingReasons": [
+        "Has a trivial 3d transform.",
+        "Has an active accelerated transform animation or transition.",
+        "Has an active accelerated opacity animation or transition.",
+        "Has a will-change: transform compositing hint.",
+        "Has a will-change: opacity compositing hint."
+      ],
+      "compositingReasonIds": [
+        "Trivial3DTransform",
+        "ActiveTransformAnimation",
+        "ActiveOpacityAnimation",
+        "WillChangeTransform",
+        "WillChangeOpacity"
+      ]
+    }
+  },
+  "gpu": {
+    "vendor": "WebKit",
+    "renderer": "WebKit WebGL",
+    "unmaskedVendor": "Google Inc. (Google)",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "parallelShaderCompile": false
+  },
+  "browserEnvironment": {
+    "logicalCpus": 9,
+    "deviceMemoryGB": 8,
+    "touchPoints": 0,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  },
+  "englishChecks": {
+    "overview-default": {
+      "body": [],
+      "controls": []
+    },
+    "first-person-gate1": {
+      "body": [],
+      "controls": []
+    },
+    "overview-night": {
+      "body": [],
+      "controls": []
+    },
+    "arena-grandstand": {
+      "body": [],
+      "controls": []
+    },
+    "arena-grandstand-side": {
+      "body": [],
+      "controls": []
+    },
+    "arena-east-courts": {
+      "body": [],
+      "controls": []
+    },
+    "sports-pool": {
+      "body": [],
+      "controls": []
+    }
+  },
+  "telemetry": {
+    "webgl": {
+      "draws": 18808,
+      "programs": 184,
+      "compiles": 368,
+      "maxGetProgramParameterMs": 981.1000000089407
+    },
+    "tasks": [
+      {
+        "name": "self",
+        "start": 158.69999998807907,
+        "duration": 168
+      },
+      {
+        "name": "self",
+        "start": 504.09999999403954,
+        "duration": 180
+      },
+      {
+        "name": "self",
+        "start": 833.0999999940395,
+        "duration": 93
+      },
+      {
+        "name": "self",
+        "start": 5018.29999999702,
+        "duration": 536
+      },
+      {
+        "name": "self",
+        "start": 7366,
+        "duration": 508
+      },
+      {
+        "name": "self",
+        "start": 9699.09999999404,
+        "duration": 855
+      },
+      {
+        "name": "self",
+        "start": 12142.29999999702,
+        "duration": 473
+      },
+      {
+        "name": "self",
+        "start": 14366.89999999106,
+        "duration": 993
+      },
+      {
+        "name": "self",
+        "start": 15360.09999999404,
+        "duration": 1598
+      },
+      {
+        "name": "self",
+        "start": 16978.89999999106,
+        "duration": 599
+      },
+      {
+        "name": "self",
+        "start": 19195.09999999404,
+        "duration": 760
+      },
+      {
+        "name": "self",
+        "start": 21837.39999999106,
+        "duration": 579
+      },
+      {
+        "name": "self",
+        "start": 24613.19999998808,
+        "duration": 946
+      },
+      {
+        "name": "self",
+        "start": 25559.89999999106,
+        "duration": 740
+      },
+      {
+        "name": "self",
+        "start": 26302.29999999702,
+        "duration": 547
+      },
+      {
+        "name": "self",
+        "start": 27732.69999998808,
+        "duration": 57
+      },
+      {
+        "name": "self",
+        "start": 27867.59999999404,
+        "duration": 13371
+      },
+      {
+        "name": "self",
+        "start": 41246.39999999106,
+        "duration": 211
+      },
+      {
+        "name": "self",
+        "start": 41492.79999999702,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 41557.19999998808,
+        "duration": 525
+      },
+      {
+        "name": "self",
+        "start": 42083.79999999702,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 42148.5,
+        "duration": 54
+      },
+      {
+        "name": "self",
+        "start": 42203.09999999404,
+        "duration": 246
+      },
+      {
+        "name": "self",
+        "start": 46725.59999999404,
+        "duration": 54
+      },
+      {
+        "name": "self",
+        "start": 51396.29999999702,
+        "duration": 57
+      },
+      {
+        "name": "self",
+        "start": 53703.19999998808,
+        "duration": 83
+      },
+      {
+        "name": "self",
+        "start": 53790,
+        "duration": 105
+      },
+      {
+        "name": "self",
+        "start": 53895.59999999404,
+        "duration": 113
+      },
+      {
+        "name": "self",
+        "start": 54009.5,
+        "duration": 338
+      },
+      {
+        "name": "self",
+        "start": 57386.29999999702,
+        "duration": 284
+      },
+      {
+        "name": "self",
+        "start": 57701.5,
+        "duration": 149
+      },
+      {
+        "name": "self",
+        "start": 58041.29999999702,
+        "duration": 332
+      },
+      {
+        "name": "self",
+        "start": 68335.09999999404,
+        "duration": 114
+      },
+      {
+        "name": "self",
+        "start": 68772,
+        "duration": 126
+      },
+      {
+        "name": "self",
+        "start": 68904.89999999106,
+        "duration": 263
+      },
+      {
+        "name": "self",
+        "start": 69180.39999999106,
+        "duration": 121
+      },
+      {
+        "name": "self",
+        "start": 69301.59999999404,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 74692.39999999106,
+        "duration": 75
+      },
+      {
+        "name": "self",
+        "start": 75713.29999999702,
+        "duration": 1079
+      },
+      {
+        "name": "self",
+        "start": 79583.59999999404,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 80245.09999999404,
+        "duration": 140
+      },
+      {
+        "name": "self",
+        "start": 80389.89999999106,
+        "duration": 975
+      },
+      {
+        "name": "self",
+        "start": 81403.59999999404,
+        "duration": 2181
+      },
+      {
+        "name": "self",
+        "start": 83650,
+        "duration": 402
+      },
+      {
+        "name": "self",
+        "start": 84201.79999999702,
+        "duration": 367
+      },
+      {
+        "name": "self",
+        "start": 84609.39999999106,
+        "duration": 2663
+      },
+      {
+        "name": "self",
+        "start": 87635.39999999106,
+        "duration": 579
+      },
+      {
+        "name": "self",
+        "start": 88238.29999999702,
+        "duration": 280
+      },
+      {
+        "name": "self",
+        "start": 88837.29999999702,
+        "duration": 376
+      },
+      {
+        "name": "self",
+        "start": 89226.29999999702,
+        "duration": 1282
+      },
+      {
+        "name": "self",
+        "start": 90762.39999999106,
+        "duration": 67
+      },
+      {
+        "name": "self",
+        "start": 90932.5,
+        "duration": 79
+      },
+      {
+        "name": "self",
+        "start": 91016.79999999702,
+        "duration": 242
+      },
+      {
+        "name": "self",
+        "start": 91311,
+        "duration": 88
+      },
+      {
+        "name": "self",
+        "start": 91403.39999999106,
+        "duration": 196
+      },
+      {
+        "name": "self",
+        "start": 91627,
+        "duration": 339
+      },
+      {
+        "name": "self",
+        "start": 92074.5,
+        "duration": 1021
+      },
+      {
+        "name": "self",
+        "start": 93177.39999999106,
+        "duration": 339
+      },
+      {
+        "name": "self",
+        "start": 101567.19999998808,
+        "duration": 275
+      },
+      {
+        "name": "self",
+        "start": 104825.5,
+        "duration": 58
+      },
+      {
+        "name": "self",
+        "start": 104891.09999999404,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 105858.79999999702,
+        "duration": 88
+      },
+      {
+        "name": "self",
+        "start": 107556.5,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 108460,
+        "duration": 828
+      },
+      {
+        "name": "self",
+        "start": 109338.89999999106,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 109426.29999999702,
+        "duration": 233
+      },
+      {
+        "name": "self",
+        "start": 109692.29999999702,
+        "duration": 1067
+      },
+      {
+        "name": "self",
+        "start": 111512.09999999404,
+        "duration": 161
+      },
+      {
+        "name": "self",
+        "start": 111689.09999999404,
+        "duration": 177
+      },
+      {
+        "name": "self",
+        "start": 111884.5,
+        "duration": 254
+      },
+      {
+        "name": "self",
+        "start": 112155.29999999702,
+        "duration": 338
+      },
+      {
+        "name": "self",
+        "start": 112511.69999998808,
+        "duration": 151
+      },
+      {
+        "name": "self",
+        "start": 112675.5,
+        "duration": 104
+      },
+      {
+        "name": "self",
+        "start": 112787.19999998808,
+        "duration": 213
+      },
+      {
+        "name": "self",
+        "start": 114797.69999998808,
+        "duration": 857
+      },
+      {
+        "name": "self",
+        "start": 115655.19999998808,
+        "duration": 226
+      },
+      {
+        "name": "self",
+        "start": 115881.89999999106,
+        "duration": 319
+      },
+      {
+        "name": "self",
+        "start": 116672.89999999106,
+        "duration": 128
+      },
+      {
+        "name": "self",
+        "start": 116826.29999999702,
+        "duration": 365
+      },
+      {
+        "name": "self",
+        "start": 117228.89999999106,
+        "duration": 63
+      },
+      {
+        "name": "self",
+        "start": 117294.5,
+        "duration": 1307
+      },
+      {
+        "name": "self",
+        "start": 118645.59999999404,
+        "duration": 1727
+      },
+      {
+        "name": "self",
+        "start": 120831.79999999702,
+        "duration": 345
+      },
+      {
+        "name": "self",
+        "start": 121203,
+        "duration": 1124
+      },
+      {
+        "name": "self",
+        "start": 122446.19999998808,
+        "duration": 83
+      },
+      {
+        "name": "self",
+        "start": 122624.69999998808,
+        "duration": 95
+      },
+      {
+        "name": "self",
+        "start": 124566.5,
+        "duration": 13369
+      },
+      {
+        "name": "self",
+        "start": 138120.29999999702,
+        "duration": 55
+      },
+      {
+        "name": "self",
+        "start": 138786.79999999702,
+        "duration": 86
+      },
+      {
+        "name": "self",
+        "start": 139231.79999999702,
+        "duration": 96
+      },
+      {
+        "name": "self",
+        "start": 139461.19999998808,
+        "duration": 64
+      },
+      {
+        "name": "self",
+        "start": 139539,
+        "duration": 69
+      },
+      {
+        "name": "self",
+        "start": 144800.39999999106,
+        "duration": 60
+      },
+      {
+        "name": "self",
+        "start": 145740.79999999702,
+        "duration": 70
+      },
+      {
+        "name": "self",
+        "start": 147703.89999999106,
+        "duration": 108
+      },
+      {
+        "name": "self",
+        "start": 148440.79999999702,
+        "duration": 62
+      },
+      {
+        "name": "self",
+        "start": 148857.5,
+        "duration": 596
+      },
+      {
+        "name": "self",
+        "start": 149551.79999999702,
+        "duration": 117
+      },
+      {
+        "name": "self",
+        "start": 149699,
+        "duration": 123
+      },
+      {
+        "name": "self",
+        "start": 149897.09999999404,
+        "duration": 77
+      },
+      {
+        "name": "self",
+        "start": 150501.79999999702,
+        "duration": 521
+      },
+      {
+        "name": "self",
+        "start": 151027.39999999106,
+        "duration": 727
+      },
+      {
+        "name": "self",
+        "start": 152495.39999999106,
+        "duration": 91
+      },
+      {
+        "name": "self",
+        "start": 152815.39999999106,
+        "duration": 225
+      },
+      {
+        "name": "self",
+        "start": 153156.29999999702,
+        "duration": 1097
+      },
+      {
+        "name": "self",
+        "start": 154260.79999999702,
+        "duration": 420
+      },
+      {
+        "name": "self",
+        "start": 155048.69999998808,
+        "duration": 121
+      },
+      {
+        "name": "self",
+        "start": 159603.89999999106,
+        "duration": 3766
+      },
+      {
+        "name": "self",
+        "start": 172515.5,
+        "duration": 94
+      },
+      {
+        "name": "self",
+        "start": 173572.79999999702,
+        "duration": 2442
+      },
+      {
+        "name": "self",
+        "start": 208178.79999999702,
+        "duration": 307
+      },
+      {
+        "name": "self",
+        "start": 208485.89999999106,
+        "duration": 380
+      },
+      {
+        "name": "self",
+        "start": 235960.29999999702,
+        "duration": 50
+      },
+      {
+        "name": "self",
+        "start": 236379.19999998808,
+        "duration": 154
+      },
+      {
+        "name": "self",
+        "start": 241187.79999999702,
+        "duration": 73
+      },
+      {
+        "name": "self",
+        "start": 322281.59999999404,
+        "duration": 2707
+      },
+      {
+        "name": "self",
+        "start": 342302.5,
+        "duration": 70
+      }
+    ],
+    "paints": [
+      {
+        "name": "first-paint",
+        "start": 1876,
+        "duration": 0
+      },
+      {
+        "name": "first-contentful-paint",
+        "start": 1876,
+        "duration": 0
+      }
+    ],
+    "glSlow": [
+      {
+        "method": "getProgramParameter",
+        "start": 75320.79999999702,
+        "duration": 22.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 75431.79999999702,
+        "duration": 22,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 75776.5,
+        "duration": 1013.6999999880791,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 3975,
+        "sourceHeight": 2640
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 121383.79999999702,
+        "duration": 34.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 121441.39999999106,
+        "duration": 795.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 144708.39999999106,
+        "duration": 20.700000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 144800.5,
+        "duration": 49.8999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 145740.79999999702,
+        "duration": 70.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 145820.89999999106,
+        "duration": 46.6000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 145871.79999999702,
+        "duration": 25.899999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 146097.29999999702,
+        "duration": 26.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 146226.79999999702,
+        "duration": 22.399999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 146463.5,
+        "duration": 21.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 146518.89999999106,
+        "duration": 26,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 146681.5,
+        "duration": 29.69999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147164.5,
+        "duration": 46.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147237.5,
+        "duration": 25.399999991059303,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147276.09999999404,
+        "duration": 35.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147371.19999998808,
+        "duration": 37.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147414.09999999404,
+        "duration": 23.700000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147442.09999999404,
+        "duration": 39.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147485.59999999404,
+        "duration": 45.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147535.09999999404,
+        "duration": 47.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147586.59999999404,
+        "duration": 22.599999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147612.89999999106,
+        "duration": 38.6000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147679,
+        "duration": 20.69999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147703.89999999106,
+        "duration": 106.40000000596046,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147825.09999999404,
+        "duration": 24.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147900.19999998808,
+        "duration": 35.70000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 147939.79999999702,
+        "duration": 40.8999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148004.39999999106,
+        "duration": 47,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148056.79999999702,
+        "duration": 34.29999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148120.39999999106,
+        "duration": 21.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148146.79999999702,
+        "duration": 41.099999994039536,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148195.89999999106,
+        "duration": 38.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148244.89999999106,
+        "duration": 36.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148289.39999999106,
+        "duration": 40.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148352.19999998808,
+        "duration": 35.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148393.39999999106,
+        "duration": 23.5,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148440.89999999106,
+        "duration": 61.900000005960464,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148509.09999999404,
+        "duration": 20.200000002980232,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148536.39999999106,
+        "duration": 41.6000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148585.5,
+        "duration": 20.19999998807907,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148642.39999999106,
+        "duration": 45,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148692.59999999404,
+        "duration": 42.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148741.79999999702,
+        "duration": 28.299999997019768,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 148775.29999999702,
+        "duration": 37.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 148857.79999999702,
+        "duration": 595.7000000029802,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 2048,
+        "sourceHeight": 2048
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 149551.89999999106,
+        "duration": 117.29999999701977,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1152,
+        "sourceHeight": 1584
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 149699.69999998808,
+        "duration": 122.70000000298023,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1536
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 149898.09999999404,
+        "duration": 76.40000000596046,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 150502.09999999404,
+        "duration": 521.2000000029802,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 2416
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 151028.89999999106,
+        "duration": 726,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 384
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 152495.69999998808,
+        "duration": 91,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLImageElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 152821,
+        "duration": 219.8999999910593,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 153156.39999999106,
+        "duration": 1096.5,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 154261.09999999404,
+        "duration": 420.20000000298023,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 154803.29999999702,
+        "duration": 36.70000000298023,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 512,
+        "sourceHeight": 512
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 155051.39999999106,
+        "duration": 118.40000000596046,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "ImageBitmap",
+        "sourceWidth": 1024,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 161275.69999998808,
+        "duration": 635.8000000119209,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLImageElement",
+        "sourceWidth": 1536,
+        "sourceHeight": 1024
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 161962.09999999404,
+        "duration": 996.4000000059605,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 1024,
+        "sourceHeight": 640
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 162959.29999999702,
+        "duration": 53.099999994039536,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 512,
+        "sourceHeight": 512
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 163199.29999999702,
+        "duration": 42.20000000298023,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 2048,
+        "sourceHeight": 3075
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 175195.19999998808,
+        "duration": 105.20000000298023,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "Uint8Array",
+        "sourceWidth": 1024,
+        "sourceHeight": 640
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 175688.79999999702,
+        "duration": 301.8999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 210665.5,
+        "duration": 24.399999991059303,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLImageElement",
+        "sourceWidth": 448,
+        "sourceHeight": 448
+      },
+      {
+        "method": "getSyncParameter",
+        "start": 218734.69999998808,
+        "duration": 26.30000001192093,
+        "parameter": 37140
+      },
+      {
+        "method": "texSubImage2D",
+        "start": 236343.69999998808,
+        "duration": 30.100000008940697,
+        "parameter": 0,
+        "textureTarget": 3553,
+        "sourceType": "HTMLCanvasElement",
+        "sourceWidth": 1024,
+        "sourceHeight": 256
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 322520.299999997,
+        "duration": 810.3999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 323350.299999997,
+        "duration": 229.8999999910593,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 323601.6999999881,
+        "duration": 981.1000000089407,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 324595.799999997,
+        "duration": 62.20000000298023,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 324675.799999997,
+        "duration": 197.79999999701977,
+        "parameter": 35718
+      },
+      {
+        "method": "getProgramParameter",
+        "start": 324877.5,
+        "duration": 104.5,
+        "parameter": 35718
+      }
+    ],
+    "frameCount": 4033
+  },
+  "finishedAt": "2026-12-24T18:41:02.792Z"
+}

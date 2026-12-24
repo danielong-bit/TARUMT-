@@ -20,12 +20,13 @@ test('overview covers both campuses with finite, searchable labels and distinct 
  assert.equal(courts.length,9);
  for(const p of places){
   assert.ok(categories[p.kind]);
+  assert.doesNotMatch(p.title+p.label+categories[p.kind],/\p{Script=Han}/u);
   assert.ok([p.x,p.z,p.h].every(Number.isFinite));
  }
  for(const w of wings)assert.ok([w.x,w.z,w.yaw,w.w,w.d,w.h].every(Number.isFinite)&&w.w>0&&w.h>0&&w.d>0);
  const nodes=places.map(p=>p.arrival).filter(Boolean);
  assert.equal(nodes.length,32);assert.equal(new Set(nodes).size,nodes.length);
- for(const [q,k] of [['图书馆','library'],['Sky field','arena-roof'],['1号门','gate-1'],['gate 7','gate-7'],['SE004','se004'],['宿舍','hostel'],['block l','yum-yum']]){
+ for(const [q,k] of [['Library','library'],['Yum Yum Cafeteria','yum-yum'],['Swimming pool','swimming-pool'],['图书馆','library'],['Sky field','arena-roof'],['1号门','gate-1'],['gate 7','gate-7'],['SE004','se004'],['宿舍','hostel'],['block l','yum-yum']]){
   assert.equal(filterPlaces(places,q)[0].arrival,k);
  }
  assert.deepEqual(filterPlaces(places,'No such building'),[]);
@@ -75,7 +76,7 @@ test('main entrance is discoverable by gate number or 正门 and retains the wal
   const [entry]=filterPlaces(plan.places,q);
   assert.equal(entry.arrival,'gate-1');
   assert.deepEqual([entry.x,entry.z],main.p);
-  assert.ok(entry.title.includes('正门'));
+  assert.ok(entry.title.includes('Main Entrance'));
  }
 });
 

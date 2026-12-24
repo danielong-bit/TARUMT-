@@ -11,9 +11,9 @@ import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parki
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
 const extent=[-500,-352,1060,704];
-export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow){
+export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow,createCanvas=()=>document.createElement('canvas')){
  const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
- const c=document.createElement('canvas');
+ const c=createCanvas();
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
  const g=c.getContext('2d',{willReadFrequently:true});
  g.scale(c.width/w,c.height/d);g.translate(-left,-top);
@@ -194,8 +194,8 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   return data[i+1]>data[i]+6&&data[i+1]>data[i+2]+32;
  }
  yield;
- const stamp=document.createElement('canvas');stamp.width=stamp.height=64;
- const s=stamp.getContext('2d'),grad=s.createRadialGradient(32,32,0,32,32,32);
+ const stamp=createCanvas();stamp.width=stamp.height=64;
+ const s=stamp.getContext('2d',{willReadFrequently:true}),grad=s.createRadialGradient(32,32,0,32,32,32);
  grad.addColorStop(0,'#24372899');grad.addColorStop(.53,'#293e305a');grad.addColorStop(1,'#26352d00');
  s.fillStyle=grad;s.fillRect(0,0,64,64);
  function shade(x,z,rx,rz=rx){g.drawImage(stamp,x-rx,z-rz,rx*2,rz*2);}
@@ -331,9 +331,9 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  g.save();path(perimeter);g.closePath();g.rect(left,top,w,d);g.clip('evenodd');
  g.globalCompositeOperation='destination-out';
  // Use the fill shadow of the outside polygon to feather the edge.
- const outsideMask=document.createElement('canvas');
+ const outsideMask=createCanvas();
  outsideMask.width=w;outsideMask.height=d;
- const m=outsideMask.getContext('2d');
+ const m=outsideMask.getContext('2d',{willReadFrequently:true});
  m.fillStyle='#000';m.fillRect(0,0,w,d);
  m.translate(-left,-top);
  m.globalCompositeOperation='destination-out';m.lineJoin='round';

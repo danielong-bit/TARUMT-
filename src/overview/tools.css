@@ -4,7 +4,7 @@
  padding:7px;gap:4px;max-width:calc(100% - 152px);overflow:auto;scrollbar-width:none;
  background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(14px)
 }
-#oa-dock button{display:grid;justify-items:center;gap:5px;width:clamp(78px,7.2vw,106px);padding:9px 4px;font-weight:650;font-size:13px;border-radius:13px}
+#oa-dock button{display:grid;justify-items:center;gap:5px;white-space:normal;overflow-wrap:anywhere;width:clamp(78px,7.2vw,106px);padding:9px 4px;font-weight:650;font-size:13px;border-radius:13px}
 #oa-dock i{border-radius:50%;background:color-mix(in srgb,var(--tone) 12%,var(--paper));color:var(--tone);padding:7px}
 #oa-dock button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--tone) 12%,var(--paper))}
 #oa-dock button[aria-pressed=true] i{background:var(--tone);color:white}
@@ -19,7 +19,7 @@
 #oa-panel[data-section=flight]{--accent:#7850c1}
 #oa-panel[data-section=weather]{--accent:#c87724}
 #oa-panel .oa-choice{display:flex;gap:4px;margin:7px 0}
-#oa-panel .oa-choice button{border-radius:8px;flex:1;min-height:35px;color:var(--ink);font-size:12px;font-weight:550;gap:5px;background:var(--paper-soft)}
+#oa-panel .oa-choice button{border-radius:8px;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:35px;color:var(--ink);font-size:12px;font-weight:550;gap:5px;background:var(--paper-soft)}
 #oa-panel .oa-choice button:is(:hover,[aria-pressed=true]),#oa-panel #oa-save{background:var(--accent,var(--blue));color:#fff}
 #oa-panel .oa-choice svg{width:15px;height:15px}
 #oa-panel .oa-skies{margin-top:14px}

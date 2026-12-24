@@ -7,7 +7,7 @@ export const MALINJA_YUM=Object.freeze([
  [-83.6,103],[-78.2,99],[-78.2,61.5],[-78.2,52.55],[-72.41,47.9],
  [-60.18,39.44],[-66.64,30.6],[-70.91,30.6],...YUM_TO_C_PATH.slice(0,7).reverse()
 ].map(p=>Object.freeze([...p])));
-const stages=[[1,'Pintu 2 · 进校'],[2,'CITC · 门廊'],[5,'校巴站 · 过斑马线'],[7,'Bus 5 → 1 · 沿长廊'],[10,'球场旁 · 跟着弯道'],[12,'停车场 · 左转'],[13,'Block C · 过道'],[15,'Yum Yum · 西阶'],[19,'Yum Yum · 上楼']];
+const stages=[[1,'Gate 2 · Enter campus'],[2,'CITC · Entrance'],[5,'Bus bays · Cross the zebra crossing'],[7,'Bus 5 → 1 · Covered walkway'],[10,'Sports courts · Follow the bend'],[12,'Car park · Turn left'],[13,'Block C · Walkway'],[15,'Yum Yum · West stairs'],[19,'Yum Yum · Go upstairs']];
 const legs=MALINJA_YUM.slice(1).map(([x,z],i)=>{
  const [a,b]=MALINJA_YUM[i],dx=x-a,dz=z-b,len=Math.hypot(dx,dz);
  return {a,b,dx,dz,len,invLen2:1/(len*len)};
@@ -32,8 +32,8 @@ export function routeHint(x,z,yaw){
  const cy=Math.cos(yaw),sy=Math.sin(yaw);
  const angle=Math.atan2(dx*cy-dz*sy,-dx*sy-dz*cy);
  let label;
- if(arrived)label='Yum Yum · 已到达';
- else if(near>5)label='返回路线';
+ if(arrived)label='Yum Yum · Arrived';
+ else if(near>5)label='Return to route';
  else{for(let i=0;i<stages.length;i++)if(next<stages[i][0]){label=stages[i][1];break;}}
  return {angle,label,remaining:arrived?0:Math.ceil(remaining+near),arrived};
 }

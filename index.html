@@ -3,7 +3,7 @@
  <div class="kl-lockup" tabindex="-1" autofocus>
   <!--campus-logo-->
   <strong>Kuala Lumpur Campus</strong>
-  <svg class="kl-loading-line" viewBox="0 0 256 54" aria-hidden="true">
+  <div class="kl-line-wrap"><svg class="kl-loading-line" viewBox="0 0 256 54" aria-hidden="true">
    <path id="kl-route" d="M12 32C54 37 76 4 112 24S160 42 158 24C156 5 130 6 130 23C130 44 185 41 244 13"
     fill="none" stroke="#91b7ce" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 6"/>
    <circle cx="10" cy="32" r="3" fill="#087eaf"/>
@@ -13,7 +13,7 @@
     <path d="M-8 1 14 0-6 5-9 8Z" fill="#154975"/>
     <path d="M-13-10 14 0-8 1Z" fill="#65cce5"/>
    </g>
-  </svg>
+  </svg></div>
   <div id="loading-status" role="status" aria-live="polite">Opening campus…</div>
  </div>
  <div class="kl-scene" aria-hidden="true">
@@ -21,9 +21,9 @@
   <div class="kl-shuttle"><!--campus-shuttle--></div>
   <!--campus-kerb-->
  </div>
- <button hidden id="loading-cancel" type="button" aria-label="取消进入" title="取消进入">×</button>
+ <button hidden id="loading-cancel" type="button" aria-label="Cancel entry" title="Cancel entry">×</button>
  <button hidden id="loading-retry" type="button">Reload</button>
- <button id="kl-pet" type="button" aria-label="和校园猫打招呼" title="和校园猫打招呼"></button>
+ <button id="kl-pet" type="button" aria-label="Greet the campus cat" title="Greet the campus cat"></button>
 </dialog>
 <script>
  // Show immediately, even while the rest of the single-file game is streaming.
@@ -42,6 +42,28 @@
   };
   view.oncancel=event=>event.preventDefault();
   view.showModal();
+  // An SVG offset-path animation can require main-thread style/paint on
+  // every frame. Keep the exact same plane, route and 4.3-second timing,
+  // but animate an independent HTML compositor layer using transforms.
+  const line=view.querySelector('.kl-loading-line'),plane=line?.querySelector?.('.kl-plane'),path=line?.querySelector?.('#kl-route');
+  if(plane&&path?.getTotalLength&&window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches&&document.createElement){
+   try{
+    const ns='http://www.w3.org/2000/svg',holder=document.createElement('span'),icon=document.createElementNS(ns,'svg');
+    holder.className='kl-motion-plane';holder.setAttribute('aria-hidden','true');
+    icon.setAttribute('viewBox','-16 -12 32 24');
+    const artwork=plane.cloneNode(true);artwork.removeAttribute('class');icon.append(artwork);holder.append(icon);
+    const length=path.getTotalLength(),frames=[];let heading=null;
+    for(let i=0;i<=150;i++){
+     const n=i/150,d=n*length,p=path.getPointAtLength(d),a=path.getPointAtLength(Math.max(0,d-.6)),b=path.getPointAtLength(Math.min(length,d+.6));
+     let angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+     if(heading!==null){while(angle-heading>180)angle-=360;while(angle-heading< -180)angle+=360;}heading=angle;
+     frames.push({offset:n,transform:'translate3d('+((p.x-16)*100/32)+'%,'+((p.y-12)*100/24)+'%,0) rotate('+angle+'deg)',opacity:Math.min(1,n/.06,(1-n)/.06)});
+    }
+    line.parentElement.append(holder);
+    holder.animate(frames,{duration:4300,delay:-450,iterations:Infinity,easing:'linear'});
+    line.classList.add('kl-composited');
+   }catch{} // Older browsers retain the original SVG motion path.
+  }
   function failed(event){
    if(!view.open||view.hasAttribute('data-error'))return;
    if(event.type==='error'&&event.target!==window&&event.target.tagName!=='SCRIPT')return;
@@ -54,25 +76,25 @@
   window.addEventListener('unhandledrejection',failed);
  })(document.getElementById('loading-view'));
 </script>
-<section id="campus-portal" lang="zh-Hans" aria-label="TAR UMT 校园总览"></section>
-<nav id="oa-walk-tools" lang="zh-Hans" aria-label="漫游工具" hidden></nav>
-<div id="world" class="preparing"></div><button hidden id="malinja-hint" type="button" title="N · 显示或隐藏步行指引"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="campus-story-hud" hidden role="status"><b id="campus-story-title"></b><span id="campus-story-objective"></span></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · 落点</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
-<summary id="tour-env-label" aria-label="飞行环境设置">☀ 晴朗 · 白天 · 2026</summary>
-<div id="tour-env-panel" aria-label="环境设置">
-<fieldset><legend>校园年代</legend><button type="button" data-env="era" value="0">2026 现在</button><button type="button" data-env="era" value="1">2126 末日</button></fieldset>
-<fieldset><legend>天气 · 吉隆坡</legend><button type="button" data-env="weather" value="clear"><span aria-hidden="true">☀</span>晴朗</button><button type="button" data-env="weather" value="cloudy"><span aria-hidden="true">☁</span>多云</button><button type="button" data-env="weather" value="wet"><span aria-hidden="true">◒</span>雨后</button><button type="button" data-env="weather" value="rain"><span aria-hidden="true">☂</span>季候雨</button><button type="button" data-env="weather" value="mist"><span aria-hidden="true">≋</span>薄雾</button></fieldset>
-<fieldset><legend>时段</legend><button type="button" data-env="period" value="day">白天</button><button type="button" data-env="period" value="dusk">黄昏</button><button type="button" data-env="period" value="night">入夜</button></fieldset>
-<fieldset><legend>导览速度</legend><button type="button" data-env="speed" value=".75">0.75×</button><button type="button" data-env="speed" value="1">1×</button><button type="button" data-env="speed" value="1.25">1.25×</button></fieldset>
-<div class="tour-env-foot"><button type="button" id="tour-env-reset">恢复默认</button><button type="button" id="tour-env-map">地图换地点</button></div>
-</div></details><nav id="tour-tools" aria-label="导览工具" hidden>
-<button id="tour-help" type="button" aria-label="导览操作" aria-controls="tour-help-panel" aria-expanded="false">?</button>
-<button id="tour-env-fullscreen" type="button" aria-label="进入全屏" title="进入全屏">⛶</button>
-<div id="tour-help-panel" hidden><b>导览操作</b><p>P 暂停菜单 · G 地图 · T 切换年代 · H 显示或隐藏界面</p></div>
-</nav><button id="tour-show-ui" type="button" hidden>显示界面 · H</button><div id="arena-tour-place" hidden><b>TAR UMT</b><small>吉隆坡主校区 · Setapak</small></div><aside id="arena-tour-ui" hidden aria-label="Campus flight tour">
-<div class="tour-actions"><button id="arena-tour-pause" type="button">暂停</button><button id="arena-tour-skip" type="button">跳到正门</button><button id="arena-tour-restart" type="button" aria-label="重播导览" title="重播导览">↶</button><button id="arena-tour-mute" type="button" aria-label="静音" title="声音">♪</button><button id="tour-hide-ui" type="button" aria-label="隐藏导览界面" title="隐藏界面 · H">◉</button></div>
-<div class="tour-timeline"><b id="arena-tour-chapter"></b><div class="tour-timeline-row"><time id="arena-tour-time">00:00</time><span class="tour-progress-shell"><progress id="arena-tour-progress" max="27" value="0" aria-label="导览进度"></progress><i id="arena-tour-pointer" aria-hidden="true"></i></span><time>00:27</time></div></div>
-<div class="tour-telemetry"><span><small title="以 Gate 1 落点为零的游戏内高度">高度</small><span class="tour-value" id="arena-tour-height">0.0</span> <em>m</em></span><span><small>速度</small><span class="tour-value" id="arena-tour-speed">0.0</span> <em>m/s</em></span></div>
-</aside><aside id="gate-direction" hidden><b>Gate 1 正门</b> · 从玻璃岗亭旁的开口进校</aside><aside id="help" aria-label="Game controls" hidden>
+<section id="campus-portal" lang="en" aria-label="TAR UMT Campus overview"></section>
+<nav id="oa-walk-tools" lang="en" aria-label="Walking tools" hidden></nav>
+<div id="world" class="preparing"></div><button hidden id="malinja-hint" type="button" title="N · Toggle walking directions"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="campus-story-hud" hidden role="status"><b id="campus-story-title"></b><span id="campus-story-objective"></span></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · Landing</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
+<summary id="tour-env-label" aria-label="Flight environment">☀ Clear · Day · 2026</summary>
+<div id="tour-env-panel" aria-label="Environment settings">
+<fieldset><legend>Campus era</legend><button type="button" data-env="era" value="0">2026 Present</button><button type="button" data-env="era" value="1">2126 After</button></fieldset>
+<fieldset><legend>Weather · Kuala Lumpur</legend><button type="button" data-env="weather" value="clear"><span aria-hidden="true">☀</span>Clear</button><button type="button" data-env="weather" value="cloudy"><span aria-hidden="true">☁</span>Cloudy</button><button type="button" data-env="weather" value="wet"><span aria-hidden="true">◒</span>After rain</button><button type="button" data-env="weather" value="rain"><span aria-hidden="true">☂</span>Monsoon</button><button type="button" data-env="weather" value="mist"><span aria-hidden="true">≋</span>Mist</button></fieldset>
+<fieldset><legend>Time of day</legend><button type="button" data-env="period" value="day">Day</button><button type="button" data-env="period" value="dusk">Dusk</button><button type="button" data-env="period" value="night">Night</button></fieldset>
+<fieldset><legend>Tour speed</legend><button type="button" data-env="speed" value=".75">0.75×</button><button type="button" data-env="speed" value="1">1×</button><button type="button" data-env="speed" value="1.25">1.25×</button></fieldset>
+<div class="tour-env-foot"><button type="button" id="tour-env-reset">Reset</button><button type="button" id="tour-env-map">Map & destinations</button></div>
+</div></details><nav id="tour-tools" aria-label="Tour tools" hidden>
+<button id="tour-help" type="button" aria-label="Tour controls" aria-controls="tour-help-panel" aria-expanded="false">?</button>
+<button id="tour-env-fullscreen" type="button" aria-label="Enter full screen" title="Enter full screen">⛶</button>
+<div id="tour-help-panel" hidden><b>Tour controls</b><p>P Pause · G Map · T Switch era · H Toggle HUD</p></div>
+</nav><button id="tour-show-ui" type="button" hidden>Show HUD · H</button><div id="arena-tour-place" hidden><b>TAR UMT</b><small>Kuala Lumpur Main Campus · Setapak</small></div><aside id="arena-tour-ui" hidden aria-label="Campus flight tour">
+<div class="tour-actions"><button id="arena-tour-pause" type="button">Pause</button><button id="arena-tour-skip" type="button">Skip to Gate 1</button><button id="arena-tour-restart" type="button" aria-label="Replay tour" title="Replay tour">↶</button><button id="arena-tour-mute" type="button" aria-label="Mute" title="Audio">♪</button><button id="tour-hide-ui" type="button" aria-label="Hide tour HUD" title="Hide HUD · H">◉</button></div>
+<div class="tour-timeline"><b id="arena-tour-chapter"></b><div class="tour-timeline-row"><time id="arena-tour-time">00:00</time><span class="tour-progress-shell"><progress id="arena-tour-progress" max="27" value="0" aria-label="Tour progress"></progress><i id="arena-tour-pointer" aria-hidden="true"></i></span><time>00:27</time></div></div>
+<div class="tour-telemetry"><span><small title="Height above the Gate 1 landing point">Altitude</small><span class="tour-value" id="arena-tour-height">0.0</span> <em>m</em></span><span><small>Speed</small><span class="tour-value" id="arena-tour-speed">0.0</span> <em>m/s</em></span></div>
+</aside><aside id="gate-direction" hidden><b>Gate 1 Main Entrance</b> · Enter through the opening beside the glass guardhouse</aside><aside id="help" aria-label="Game controls" hidden>
   <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span><span><kbd>E</kbd> Talk</span></div>
   <div class="touch-controls"><span>Left joystick: Walk</span><span>Drag: Look</span><span><b>Map</b> Campus guide</span><span><b>Shift</b> Switch era</span></div>
 </aside>

@@ -1,8 +1,8 @@
 const TOUR_WEATHER = Object.freeze({
- clear: Object.freeze({ cloud: 0, wet: 0, rain: 0, mist: 0, label: "\u6674\u6717" }), cloudy: Object.freeze({ cloud: 0.92, wet: 0, rain: 0, mist: 0, label: "\u591A\u4E91" }),
- wet: Object.freeze({ cloud: 0.4, wet: 1, rain: 0, mist: 0.15, label: "\u96E8\u540E" }), rain: Object.freeze({ cloud: 1, wet: 1, rain: 1, mist: 0.44, label: "\u5B63\u5019\u96E8" }),
- mist: Object.freeze({ cloud: 0.5, wet: 0.28, rain: 0, mist: 1, label: "\u8584\u96FE" })
-}), TOUR_TIME = Object.freeze({ day: "\u767D\u5929", dusk: "\u9EC4\u660F", night: "\u5165\u591C" }), TOUR_SPEEDS = Object.freeze([0.75, 1, 1.25]);
+ clear: Object.freeze({ cloud: 0, wet: 0, rain: 0, mist: 0, label: "Clear" }), cloudy: Object.freeze({ cloud: 0.92, wet: 0, rain: 0, mist: 0, label: "Cloudy" }),
+ wet: Object.freeze({ cloud: 0.4, wet: 1, rain: 0, mist: 0.15, label: "After rain" }), rain: Object.freeze({ cloud: 1, wet: 1, rain: 1, mist: 0.44, label: "Monsoon rain" }),
+ mist: Object.freeze({ cloud: 0.5, wet: 0.28, rain: 0, mist: 1, label: "Mist" })
+}), TOUR_TIME = Object.freeze({ day: "Day", dusk: "Sunset", night: "Night" }), TOUR_SPEEDS = Object.freeze([0.75, 1, 1.25]);
 function createTourWeather() {
  const target = { weather: "clear", period: "day", speed: 1 }, mix = { cloud: 0, wet: 0, rain: 0, mist: 0, dusk: 0, night: 0, speed: 1, afterglow: 0 }; return {
   target, mix,
