@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
-import {CAMPUS_TOUR_START,CAMPUS_TOUR_LANDING,CAMPUS_TOUR_DURATION,campusTourChapters,campusTourLocationNames,createCampusTour} from '../src/campus-tour.mjs';
+import {CAMPUS_TOUR_START,CAMPUS_TOUR_LANDING,CAMPUS_TOUR_DURATION,CAMPUS_TOUR_EXTENDED_DURATION,campusTourChapters,campusTourLocationNames,createCampusTour} from '../src/campus-tour.mjs';
 import {gateEntranceSpawn} from '../src/gate-alignment.mjs';
 import {FLIGHT_LANDING} from '../src/arena-flight.mjs';
 import {buildWorld,map,landmarks} from '../src/world.mjs';
@@ -97,4 +97,33 @@ test('Gate to logo to campus and return clears every swept leg against historica
  const {min,max}=latest.logoBounds,points=[];for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z])points.push(new T.Vector3(x,y,z).project(cam));
  for(const v of points)assert.ok(v.z>0&&v.z<1&&Math.abs(v.x)<.75&&Math.abs(v.y)<.75,`logo clipped ${v.toArray()}`);
  assert.ok(Math.max(...points.map(v=>v.x))-Math.min(...points.map(v=>v.x))>.7,'logo too small');
+});
+
+test('optional CITC director cut preserves original course, verified opening/landing, route timing and camera bounds',()=>{
+ const legacy=createCampusTour(.076,.112),tour=createCampusTour(.076,.112,{includeCITC:true});
+ assert.equal(legacy.duration,95);assert.equal(tour.duration,CAMPUS_TOUR_EXTENDED_DURATION);assert.equal(tour.duration,203);
+ assert.deepEqual(legacy.keys.slice(0,10),tour.keys.slice(0,10));
+ for(let i=0;i<57.2*120;i++)assert.deepEqual(tour.pose(i/120),legacy.pose(i/120));
+ const final=tour.pose(tour.duration),old=legacy.pose(legacy.duration);
+ near(final.x,old.x);near(final.y,old.y);near(final.z,old.z);near(Math.sin(final.yaw),Math.sin(old.yaw));near(final.pitch,old.pitch);
+ assert.match(tour.chapters[7][1],/CITC/);assert.match(tour.chapters[8][1],/Gate 2/);
+ const facade=tour.pose(120),gate=tour.pose(126);
+ assert.deepEqual([facade.x,facade.y,facade.z],[-105,6,146]);
+ assert.deepEqual([gate.x,gate.y,gate.z],[-94,2,144]);
+ let prev=tour.pose(0),speed=0,vertical=0,turn=0;
+ for(let i=1;i<Math.ceil(tour.duration*120);i++){
+  const v=tour.pose(i/120);assert.ok([v.x,v.y,v.z,v.yaw,v.pitch,v.roll].every(Number.isFinite));
+  speed=Math.max(speed,distance(v,prev)*120);vertical=Math.max(vertical,Math.abs(v.y-prev.y)*120);turn=Math.max(turn,Math.abs(v.yaw-prev.yaw)*120);
+  assert(Math.abs(v.roll)<=.00800001&&Math.abs(v.pitch)<=1.25);prev=v;
+ }
+ assert(speed<12&&vertical<6.2&&turn<.8,JSON.stringify({speed,vertical,turn}));
+ for(const k of tour.keys){assert(distance(tour.pose(k.t),k)<1e-7);assert.equal(tour.pose(k.t).roll,0);}
+});
+test('CITC extended route is independently clear with buffered samples against both emitted core and historical mover geometry',()=>{
+ const historical=JSON.parse(readFileSync(new URL('../docs/qa/v17-rebuild/full-grade-inputs.json',import.meta.url),'utf8')),latest=currentCoreFixture();
+ for(const {colliders,supports} of [historical,latest]){
+  const field=createSupportField({ground:gateFooting(campusGroundHeight),surfaces:supports}),mover=createVerticalMover({field,colliders,world:worldV7}),from={},to={};
+  assert(mover.place(from,{...CAMPUS_TOUR_START}));assert(mover.place(to,{...CAMPUS_TOUR_LANDING}));
+  checkSwept(createCampusTour(from.y,to.y,{includeCITC:true}),mover);
+ }
 });

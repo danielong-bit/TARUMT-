@@ -1,0 +1,107 @@
+{
+  "packedSHA256": "93fa614f6ab4565db540e3541f94d32413e8f17633f07e83cac7e2a1f91ec981",
+  "2026Source": "/tmp/tarumt-director-i-proof/campus-tour-runtime-report.json",
+  "2126Source": "/tmp/tarumt-director-i-proof-2126-fresh/campus-tour-runtime-report.json",
+  "method": "Fresh Chromium process for 2126 after combined-page crash; compare actual accepted 2026 and 2126 capture poses offline; same immutable QA HTML",
+  "comparisons": [
+    {
+      "label": "01-gate1-opening",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "02-arena-logo",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "03-arena-facade",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "03b-skyfield",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "04-dtar",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "05-library",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "06-yumyum-approach",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "06b-yumyum",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "07-west-campus",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "08-citc-facade",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "09-gate2",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "10-return",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "11-descent",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    },
+    {
+      "label": "11b-touchdown",
+      "cameraDelta": 0.0,
+      "yawDelta": 0.0,
+      "pitchDelta": 0.0,
+      "samePixels": false
+    }
+  ],
+  "pass": true
+}

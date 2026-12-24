@@ -9,11 +9,11 @@ This is an index to the existing implementation, not a proposed replacement stru
 | Walking, terrain and collisions | `src/campus-height.mjs`, `src/campus-dem.mjs`, `src/vertical-motion.mjs`, `src/world.mjs`, `src/campus-packs/`, `src/render-cells.mjs` |
 | Camera rendering performance | `src/frame-policy.mjs`, `src/manual-look-time.mjs`, `src/frame-budget.mjs`, `src/static-world.mjs`, `src/clip-visibility.mjs` |
 | Existing visual direction | `src/afterglow.mjs`, `src/last-light.mjs`, `src/film.mjs`, `src/age.mjs` (preserved) |
-| Auto/free flight | `src/campus-tour.mjs` (95s Gate 1 route), `src/arena-tour.mjs` (legacy 27s route), `src/arena-flight.mjs` (manual movement), `src/tour-weather.mjs` |
+| Auto/free flight | `src/campus-tour.mjs` (95s Gate 1 and optional 203s extended route), `src/flight-menu.mjs` (menu), `src/arena-tour.mjs` (legacy 27s route), `src/arena-flight.mjs` (manual movement), `src/tour-weather.mjs` |
 | Aerial campus and tools | `src/overview/portal.mjs`, `src/overview/camera.mjs`, `src/overview/gpu-fence.mjs`, `src/overview/model.mjs`, `src/overview/prepared-terrain-texture.mjs`, `src/overview/citc-roof.mjs`, `src/overview/arena-curtains.mjs`, `src/overview/plan.mjs` |
 | Shuttle data and UI | `src/overview/bus-schedule-data.mjs` (dated published source data), `bus-schedule.mjs` (MYT/date selection), `bus-schedule-panel.mjs` (view), [official evidence](docs/map-evidence/tarumt-bus-timetable-2026.md) |
 | Reference corrections and local fixtures | `src/citc-setback.mjs`, `src/overview/plan.mjs`, `src/overview/perimeter.mjs`, `src/melati.mjs` |
 | Live campus | `src/campus-life.mjs`, `src/life-campus-bus.mjs`, `src/campus-cats.mjs` |
-| Verification and packaging | `test/`, `scripts/perf-audit.mjs`, `scripts/perf-browser-profile.cjs`, `scripts/campus-tour-runtime-proof.cjs`, `scripts/perf-era-profile.cjs`, `scripts/campus-reference-proof.cjs`, `scripts/reflection-pass-census.cjs`, `scripts/pack.mjs`, `play/index.html` |
+| Verification and packaging | `test/`, `scripts/perf-audit.mjs`, `scripts/perf-browser-profile.cjs`, `scripts/campus-tour-runtime-proof.cjs`, `scripts/extended-production-smoke.cjs`, `scripts/perf-era-profile.cjs`, `scripts/campus-reference-proof.cjs`, `scripts/reflection-pass-census.cjs`, `scripts/pack.mjs`, `play/index.html` |
 
 Use the tested existing terrain and collision interfaces. Changes to an aerial map draft do not mutate the walking world. The offline build is generated, not hand-edited.

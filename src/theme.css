@@ -246,8 +246,8 @@ body.tour-airborne #tour-environment{right:clamp(18px,3vw,46px)}
 #arena-tour-ui .tour-actions button{padding:.25rem .38rem}
 #arena-tour-ui #arena-tour-pause{min-width:3.45rem}.tour-telemetry span{min-width:2.85rem}}
 #arena-tour-place small,.tour-telemetry small{position:static;letter-spacing:.05em}
-#entry :is(#flight-start,#legacy-flight,#manual-flight){min-height:44px;padding:.5rem .85rem;border:1px solid #bdc4af69;border-radius:999px;background:#1a2d27d9;color:#ede4d0;font-size:.83rem;text-align:left}
-#entry :is(#flight-start,#legacy-flight,#manual-flight):not([disabled]):hover{background:#3b5148}
+#entry :is(#flight-start,#extended-flight,#legacy-flight,#manual-flight){min-height:44px;padding:.5rem .85rem;border:1px solid #bdc4af69;border-radius:999px;background:#1a2d27d9;color:#ede4d0;font-size:.83rem;text-align:left}
+#entry :is(#flight-start,#extended-flight,#legacy-flight,#manual-flight):not([disabled]):hover{background:#3b5148}
 #arena-tour-pause::before{content:'';display:inline-block;width:7px;height:9px;margin-right:.37rem;border-left:2px solid currentColor;border-right:2px solid currentColor;vertical-align:-.02em}
 #arena-tour-pause[aria-pressed=true]::before{width:0;height:0;border:0;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;border-left:7px solid currentColor}
 body.tour-airborne #zone-caption,body.tour-landed #zone-caption{display:block!important}
@@ -425,8 +425,9 @@ body.tour-hud-hidden #zone-caption,body:has(#entry:not([hidden])) #zone-caption{
 #entry .popover-divider{height:1px;margin:6px 8px;background:rgba(255,255,255,.13)}
 #entry .popover-aerial{grid-template-columns:repeat(3,minmax(0,1fr))}
 #entry .place-full{grid-column:1/-1}
+#entry .place-double{grid-column:span 2}
 #entry .glass-popover .place-item,
-#entry #places-popover :is(#flight-start,#legacy-flight,#manual-flight,#enter-citc-street,#enter-campus,#enter-gate1,#enter-melati,#roof-start,#return-gate){
+#entry #places-popover :is(#flight-start,#extended-flight,#legacy-flight,#manual-flight,#enter-citc-street,#enter-campus,#enter-gate1,#enter-melati,#roof-start,#return-gate){
  display:flex;align-items:center;gap:8px;min-height:40px;padding:0 11px;
  border:0;border-radius:14px;background:transparent;color:rgba(255,255,255,.92);
  font-size:12.8px;font-weight:500;letter-spacing:-.01em;text-align:left;white-space:nowrap;overflow:hidden;
@@ -436,7 +437,7 @@ body.tour-hud-hidden #zone-caption,body:has(#entry:not([hidden])) #zone-caption{
 #entry .place-item svg{width:15px;height:15px;fill:rgba(255,255,255,.78);flex-shrink:0}
 #entry .place-item span{overflow:hidden;text-overflow:ellipsis}
 #entry .glass-popover .place-item:hover:not(:disabled),
-#entry #places-popover :is(#flight-start,#legacy-flight,#manual-flight,#enter-citc-street,#enter-campus,#enter-gate1,#enter-melati,#roof-start,#return-gate):hover:not(:disabled){
+#entry #places-popover :is(#flight-start,#extended-flight,#legacy-flight,#manual-flight,#enter-citc-street,#enter-campus,#enter-gate1,#enter-melati,#roof-start,#return-gate):hover:not(:disabled){
  background:rgba(255,255,255,.16);color:#ffffff;filter:none;
 }
 #entry .place-item:active:not(:disabled){transform:scale(.97)}
@@ -591,6 +592,7 @@ body:has(#tour-env-fullscreen[hidden]) #tour-environment{
  #entry .dock-btn span{display:none}
  #entry .dock-icon{width:40px;min-height:40px}
  #entry .popover-grid{grid-template-columns:1fr}
+ #entry .place-double{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){
  #entry,#entry .era-thumb,#entry .glass-popover,#entry button,#entry .apple-switch i,#entry .apple-switch i::after,#entry .apple-switch-btn i,#entry .apple-switch-btn i::after{

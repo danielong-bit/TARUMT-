@@ -20,6 +20,7 @@ import {routePanel} from './route-panel.mjs';
 import {klHour} from '../student-flow.mjs';
 import {weatherPanel,periodAt} from './weather.mjs';
 import {flightPanel} from './flight.mjs';
+import {flightMenu,flightApproach} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
@@ -100,7 +101,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    // A tool may have been displaying the route in plan view. Its 2D
    // projection and line overlay must not carry into the approach.
    const key=typeof action==='object'?action.start:action;
-   const approachKey=key==='flight-start'?'gate-1':(key==='legacy-flight'||key==='manual-flight')?'arena-roof':key;
+   const approachKey=flightApproach(key);
    const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===approachKey);
    const heading=game?.arrivals.find(p=>p.key===approachKey)?.yaw;
    // Give the descent its own frames. Starting the walking build in the
@@ -187,7 +188,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const entries=[
    ...(lastSpot?[['resume','walk','Resume walking']]:[]),
    ['gate-1','walk','Walk from Main Gate'],['arena-roof','sport','Start at Sky Field'],
-   ...(!touch?[['flight-start','flight','Cinematic campus flight · 1:35'],['legacy-flight','flight','Arena roof flyover · 0:27'],['manual-flight','path','Free flight']]:[]),
+   ...(!touch?flightMenu.map(({action,icon,label})=>[action,icon,label]):[]),
    ['classic','layers','Classic menu · 2026 / 2126']
   ];
   panel('tour','Campus tours',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
