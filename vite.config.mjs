@@ -11,8 +11,13 @@ export default defineConfig({
   name:'tar-umt-opening',
   transformIndexHtml(html){
    const inline=file=>readFileSync(new URL('./src/loading/'+file,import.meta.url),'utf8');
+   // Embed the existing full Gate 1 logo once in the SVG. No new image
+   // requests, resampling, or font dependencies at startup or in drafts.
+   const logo=readFileSync(new URL('./src/assets/gate-tar-umt.webp',import.meta.url));
+   const mark=inline('tar-umt.svg').replace('../assets/gate-tar-umt.webp','data:image/webp;base64,'+logo.toString('base64'));
    return html.replace('<!--campus-loading-css-->',()=>'<style>'+inline('loading.css')+'</style>')
-    .replace('<!--campus-logo-->',()=>inline('tar-umt.svg'));
+    .replace('<!--campus-logo-->',()=>mark)
+    .replace('<!--campus-horizon-->',()=>inline('skyline.svg'));
   }
  }],
  base:'./',assetsInclude:['**/*.glb'],

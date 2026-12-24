@@ -33,11 +33,10 @@ export function campusLoading({reduce=false,qa=false}={}){
   if(!pending||lost||view.hasAttribute('data-error')||pending!==scene&&pending!=='restore')return;
   clear();pending=null;
   if(!view.open||reduce||qa||!view.animate){close();return;}
-  // Finish the first blossom even on a fast cached open. Once ready, a
-  // tap skips straight through. Later entries never wait for the artwork.
-  const blossom=view.querySelector('.kl-bloom');
-  const elapsed=blossom.getAnimations?.()[0]?.currentTime??Infinity;
-  const delay=first?Math.max(0,2310-elapsed):0;
+  // Finish the opening reveal on a fast cached visit. Once the first
+  // frame is ready a tap can skip it. Never hold up later transitions.
+  const reveal=view.querySelector('.kl-original').getAnimations?.()[0];
+  const delay=first&&reveal?Math.max(0,reveal.effect.getComputedTiming().endTime-reveal.currentTime):0;
   view.onclick=close;
   fade=view.animate([{opacity:1},{opacity:0}],{duration:240,delay,easing:'ease-out',fill:'forwards'});
   fade.onfinish=close;
@@ -80,7 +79,7 @@ export function paintLoading(){
 let emblem;
 function logoUrl(){
  return emblem??='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
-  new XMLSerializer().serializeToString(document.querySelector('#loading-view svg'))
+  new XMLSerializer().serializeToString(document.querySelector('#loading-view .kl-mark'))
  );
 }
 export function localLoading(element,message){
@@ -96,7 +95,7 @@ export function campusImage(image,url){
  if(image.complete||!image.ownerDocument)return;
  const timer=setTimeout(()=>{
   if(!image.isConnected||image.complete)return;
-  image.style.background='#fff url("'+logoUrl()+'") center / auto 45% no-repeat';
+  image.style.background='#fff url("'+logoUrl()+'") center / min(72%, 260px) auto no-repeat';
  },220);
  function finish(){
   clearTimeout(timer);

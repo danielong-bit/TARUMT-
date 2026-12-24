@@ -1,4 +1,4 @@
-/* This small first paint travels with the HTML, before Three or the map textures. */
+/* Paint the opening independently of the 3D scene and the main theme. */
 #loading-view {
  position:fixed;inset:0;z-index:1000;margin:0;padding:0;border:0;box-sizing:border-box;outline:none;
  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
@@ -7,27 +7,39 @@
 }
 #loading-view[open]{display:grid;place-items:center}
 #loading-view::backdrop{background:transparent}
-#loading-view .kl-lockup{position:relative;display:grid;justify-items:center;transform:translateY(-1.5vh)}
-#loading-view svg{display:block;width:min(358px,46vh,70vw);height:auto}
+#loading-view .kl-lockup {
+ position:relative;display:grid;justify-items:center;transform:translateY(-3vh);z-index:1;
+}
+#loading-view .kl-mark{display:block;width:min(498px,86vw,89vh);height:auto}
 #loading-view strong {
- display:flex;align-items:center;gap:13px;margin-top:clamp(4px,1.8vh,18px);
- color:#17374b;font:800 clamp(10px,1.4vh,13px)/1.4 system-ui,sans-serif;
- letter-spacing:.31em;white-space:nowrap;animation:kl-caption .48s ease-out 1.3s both;
+ display:flex;align-items:center;gap:14px;margin-top:clamp(14px,3vh,32px);
+ color:#36556a;font:650 clamp(10px,1.45vh,13px)/1.45 system-ui,sans-serif;
+ letter-spacing:.26em;white-space:nowrap;animation:kl-caption .58s ease-out 1.59s both;
 }
 #loading-view strong::before,#loading-view strong::after{
- content:"";height:2px;width:clamp(14px,2.8vh,24px);border-radius:2px;background:#f9bb2a;
+ content:"";height:1px;width:clamp(14px,3.3vh,30px);background:#dcb360;
 }
-#loading-view strong::after{margin-left:-.31em}
-#loading-view .kl-dots{display:flex;gap:9px;margin-top:clamp(14px,3.5vh,32px)}
-#loading-view i{height:7px;width:7px;border-radius:50%;background:#f74649;animation:kl-hop 1.45s ease-in-out infinite}
-#loading-view i:nth-child(2){background:#ffbd18;animation-delay:.14s}
-#loading-view i:last-child{background:#149fec;animation-delay:.28s}
+#loading-view strong::after{margin-left:-.26em}
+#loading-view .kl-loading-line{
+ position:relative;margin-top:clamp(20px,4vh,40px);width:clamp(136px,23vh,192px);height:3px;
+ overflow:hidden;border-radius:3px;background:#e9f1f5;
+}
+#loading-view .kl-loading-line::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent,#4aafcf 24%,#007fae 57%,#007fae 78%,transparent);
+ transform-origin:center;animation:kl-flow 1.95s cubic-bezier(.54,.17,.4,.83) infinite;
+}
+#loading-view .kl-skyline{
+ position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block;
+ pointer-events:none;width:min(max(100%,min(190vw,860px)),196vh);height:auto;
+ opacity:.76;animation:kl-sunrise 1.85s ease-out both;
+}
 #loading-status {
- position:absolute;top:calc(100% + 1.7vh);color:#587083;font-size:13px;
+ position:absolute;top:calc(100% + 1.9vh);color:#587083;font-size:13px;
  width:min(88vw,420px);letter-spacing:.015em;animation:kl-notice .35s ease-out 2.65s both;
 }
 #loading-view button{
- cursor:pointer;border:0;border-radius:24px;position:fixed;font:600 14px system-ui;
+ cursor:pointer;border:0;border-radius:24px;position:fixed;font:600 14px system-ui;z-index:2;
  color:#365366;background:#eff5f7;min-height:44px;padding:0 20px;
 }
 #loading-view button:hover{background:#e1edf3}
@@ -38,20 +50,26 @@
 }
 #loading-view #loading-retry{bottom:max(env(safe-area-inset-bottom),6vh)}
 #loading-view[data-error] #loading-status{animation:none;color:#97353a;top:100%;font-size:14px}
-#loading-view[data-error] .kl-dots{visibility:hidden}
+#loading-view[data-error] .kl-loading-line{visibility:hidden}
 #loading-view[data-error] .kl-lockup{transform:translateY(-7vh)}
-#loading-view[data-error] svg{width:min(260px,32vh,51vw)}
-#loading-view[data-error] svg *,#loading-view[data-error] strong{animation:none}
+#loading-view[data-error] .kl-mark{width:min(358px,60vh,72vw)}
+#loading-view[data-error] .kl-mark *,#loading-view[data-error] strong{animation:none}
 #loading-view [hidden]{display:none!important}
-.kl-local{display:inline-block;object-fit:contain;width:54px;height:53px;margin:0 8px 0 0;vertical-align:middle;animation:kl-notice .18s .18s both}
-@keyframes kl-hop{0%,48%,100%{transform:none}24%{transform:translateY(-5px)}}
-@keyframes kl-caption{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kl-local{
+ display:inline-block;object-fit:contain;width:94px;height:28px;margin:0 8px 0 0;
+ background:white;border:4px solid white;border-radius:4px;vertical-align:middle;
+ animation:kl-notice .18s .18s both;
+}
+@keyframes kl-flow{from{transform:translateX(-79%) scaleX(.44)}50%{transform:scaleX(.68)}to{transform:translateX(79%) scaleX(.44)}}
+@keyframes kl-sunrise{from{opacity:0;transform:translate(-50%,6%)}to{opacity:.76;transform:translate(-50%,0)}}
+@keyframes kl-caption{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes kl-notice{from{opacity:0}to{opacity:1}}
-@media(max-height:380px){
- #loading-view svg{width:min(38vh,58vw)}
- #loading-view[data-error] svg{width:20vh}
+@media(max-height:420px){
+ #loading-view .kl-mark{width:min(75vh,64vw)}
+ #loading-view[data-error] .kl-mark{width:49vh}
  #loading-view #loading-retry{bottom:2vh}
+ #loading-view .kl-skyline{opacity:.4;animation:none}
 }
 @media(prefers-reduced-motion:reduce){
- #loading-view i,#loading-view strong,#loading-view #loading-status,.kl-local{animation:none}
+ #loading-view .kl-skyline,#loading-view .kl-loading-line::after,#loading-view strong,#loading-view #loading-status,.kl-local{animation:none}
 }

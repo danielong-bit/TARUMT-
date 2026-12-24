@@ -1,0 +1,60 @@
+<svg class="kl-skyline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 230" aria-hidden="true">
+ <defs>
+  <linearGradient id="kl-hills" x2="0" y2="1">
+   <stop stop-color="#eff6fa"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="kl-morning" x2="0" y2="1">
+   <stop stop-color="#fff1ca"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/>
+  </linearGradient>
+  <linearGradient id="kl-haze" x2="0" y2="1">
+   <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <linearGradient id="kl-horizon">
+   <stop stop-color="white"/><stop offset=".14" stop-color="white" stop-opacity="0"/>
+   <stop offset=".86" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <g id="kl-petronas">
+   <path d="M0 37V13m-2 31V32h4v12m-6 9V42h8v11" fill="#ecf5fb"/>
+   <path d="M-22 208v-64h2v-26h3V91h3V75h3V62h4V51H7v11h4v13h3v16h3v27h3v26h2v64Z" fill="#f6fafc"/>
+   <path d="M0 52H7v10h4v13h3v16h3v27h3v26h2v64H0Z" stroke="none" fill="#e4f0f7"/>
+   <path d="M-7 62H7m-17 6h20m-22 7h24m-26 5h28m-28 6h28M-16 91h32m-33 5h34m-34 5h34m-34 5h34m-34 6h34m-36 6h38m-39 5h40m-40 6h40m-40 6h40m-40 6h40m-42 5h44m-44 6h44m-44 6h44m-44 6h44m-44 6h44m-44 6h44m-44 6h44m-44 6h44M-7 80v125M7 80v125" stroke-width="1" opacity=".85"/>
+  </g>
+  <g id="kl-blocks" fill="#eef5f9">
+   <path d="M0 224v-42h20v-17h29v24h17v-52h9v-8h20v8h4v36h23v-23h12v-4h14v54h22v-44h29v23h15v-52h18v-7h5v7h8v49h11v-17h33v39h23v-22h18v48Z"/>
+   <path d="M70 145h27m-27 6h27m-27 6h27m-27 6h27m-27 6h27m121-36v37m6-37v37m6-37v37m6-37v37" stroke="white" stroke-width="2"/>
+  </g>
+ </defs>
+ <!-- Distant ridges and the low-rise city soften toward the page edges. -->
+ <path fill="url(#kl-hills)" d="M0 168Q96 156 174 111T337 99Q390 86 468 130T624 161Q712 122 759 147T902 135Q1014 74 1100 129T1279 99Q1366 69 1435 112T1600 136V230H0Z"/>
+ <circle cx="1071" cy="126" r="82" fill="url(#kl-morning)"/>
+ <g stroke="#e7cc91" fill="none" stroke-linecap="round" opacity=".62" stroke-width="1.35">
+  <path d="M927 94h78m-58 7h45m151 9h58m-53 8h23M397 126h67m-35 -7h24"/>
+ </g>
+ <use href="#kl-blocks" x="9" y="22"/><use href="#kl-blocks" x="282" y="5"/>
+ <use href="#kl-blocks" x="571" y="30"/><use href="#kl-blocks" x="854" y="21"/>
+ <use href="#kl-blocks" x="1136" y="3"/><use href="#kl-blocks" x="1411" y="32"/>
+ <g fill="#f8fcfe" stroke="#b0ccdb" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Menara Kuala Lumpur -->
+  <g transform="translate(508)">
+   <path d="M0 84V36m-2 46V62h4v20M-5 88v-9H5v9"/>
+   <path d="M-5 200l2-82 -10-10 -4-14 7-6h20l7 6 -4 14 -10 10 2 82Z"/>
+   <path d="M-17 94h34m-33 5h32m-30 5h28m-27 4h26m-21 5H8M0 121v77"/>
+  </g>
+  <!-- Merdeka 118 -->
+  <g transform="translate(654)" opacity=".85">
+   <path d="M-21 201l3-79 13-18 16-19 4 66 6 50ZM11 85V39"/>
+   <path d="M-18 122l22 20 7-57 -16 19 9 38 -24 50m35-2 -11-48 11 9" fill="none"/>
+  </g>
+  <!-- Petronas towers and the two-storey skybridge -->
+  <g transform="translate(1080)">
+   <path d="M-26 112h52v6h-52zM-26 145L-4 118h8l22 27" fill="none"/>
+   <use href="#kl-petronas" x="-41"/><use href="#kl-petronas" x="41"/>
+  </g>
+  <g stroke-width="1.2" opacity=".7">
+   <path d="M253 206v-47h32v48m-24 -43v27m6-27v27m6-27v27m91 11v-58l36-14v74m-29-56h22m-22 6h22m-22 6h22m-22 6h22m166 38v-39h28v39m132-3v-30h45v30m88 0v-47h17v-6h17v53m54 1v-71l12-9 12 9v72m-18-68v44m6-44v44m6-44v44m238 24v-55h32v56m-26-48h20m-20 6h20m-20 6h20m-20 6h20m99 31v-78l33 18v60m32-2v-39h42v38"/>
+  </g>
+ </g>
+ <path fill="#e4f0f6" d="M0 199q66-36 139-10t96 5q28-26 71-11t77 4q47-26 83-8t77 9q55-27 122 1t129 1q36-15 80-7t102 1q53-13 95 6t102-5q48-29 113-5t103 1q38-18 91-2t120 6v45H0Z"/>
+ <path fill="url(#kl-haze)" d="M0 117h1600v113H0Z"/>
+ <path fill="url(#kl-horizon)" d="M0 0h1600v230H0Z"/>
+</svg>

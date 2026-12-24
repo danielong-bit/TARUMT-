@@ -58,9 +58,9 @@ On busy frames the game lowers the internal pixel count in steps. It restores de
 
 ## Loading screen
 
-The [animated campus emblem](src/loading/tar-umt.svg) uses vector lettering, hibiscus flowers and the KL skyline. Vite embeds the artwork and [screen styles](src/loading/loading.css) in the HTML. The offline pack places them ahead of the game bundle, including in exported map drafts.
+The [opening animation](src/loading/tar-umt.svg) reveals the original [Gate 1 logo](src/assets/gate-tar-umt.webp) over a faint [Kuala Lumpur skyline](src/loading/skyline.svg). SVG masks reveal the crest, letters and university name, then show the complete original image. Vite embeds the artwork and [screen styles](src/loading/loading.css) in the HTML ahead of the game bundle, including in the offline edition and exported map drafts.
 
-The first campus view opens when the first frame is ready and the emblem has bloomed. Tap to skip the remaining animation once the campus is ready. Use × or Escape to cancel a pending walk. Reduced motion shows a static emblem. Photo, satellite and report panels keep their own small loading indicators.
+The first campus view opens when the first frame is ready and the logo has appeared. Tap to skip the remaining animation once the campus is ready. Use × or Escape to cancel a pending walk. Reduced motion shows a static emblem. Photo, satellite and report panels keep their own small loading indicators.
 
 ## Build and test
 

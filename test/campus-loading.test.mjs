@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {campusLoading} from '../src/loading/loading.mjs';
 import {handoff} from '../src/overview/handoff.mjs';
+import config from '../vite.config.mjs';
 
-function fixture(t){
+function fixture(t,reduce=true){
  const label={},cancel={hidden:true,focus(){},click(){this.onclick?.();}},retry={hidden:true};
  const view={
   open:true,dataset:{},hasAttribute(){return 'error' in this.dataset;},
@@ -17,7 +18,7 @@ function fixture(t){
  const original=globalThis.document;
  globalThis.document=doc;
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document;});
- const loading=campusLoading({reduce:true});
+ const loading=campusLoading({reduce});
  return {loading,view,label,cancel,retry,doc};
 }
 
@@ -76,11 +77,38 @@ test('a lost context waits for a restored frame and terminal errors retain reloa
  loading.fail('WebGL unavailable');loading.rendered('world');loading.progress('Terrain');
  assert.ok(view.open&&!retry.hidden);assert.equal(label.textContent,'WebGL unavailable');
 });
-test('the animated emblem is self-contained, supports reduced motion and resolves every path',()=>{
- const svg=readFileSync(new URL('../src/loading/tar-umt.svg',import.meta.url),'utf8');
+test('only the opening waits for the remaining logo reveal and it can be skipped',t=>{
+ const {loading,view}=fixture(t,false);
+ const delays=[];
+ view.querySelector=selector=>{
+  assert.equal(selector,'.kl-original');
+  return {getAnimations:()=>[{currentTime:650,effect:{getComputedTiming:()=>({endTime:2000})}}]};
+ };
+ view.animate=(_,options)=>{delays.push(options.delay);return {cancel(){}};};
+ loading.begin('map','Opening');
+ assert.equal(view.onclick,null);
+ loading.rendered('map');
+ view.onclick();
+ assert.ok(!view.open);
+ loading.begin('world','Entering');
+ loading.rendered('world');
+ assert.deepEqual(delays,[1350,0]);
+ view.onclick();
+});
+test('the inline animation reveals one unmodified Gate 1 image and works offline',()=>{
+ const read=path=>readFileSync(new URL(path,import.meta.url));
+ const plugin=config.plugins.find(p=>p.name==='tar-umt-opening');
+ const html=plugin.transformIndexHtml(read('../index.html').toString());
+ const svg=html.match(/<svg [^>]*class="kl-mark"[\s\S]*?<\/svg>/)[0];
  const ids=new Set([...svg.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
- assert.equal(svg.match(/class="kl-glyph"/g).length,6);
- for(const [,ref] of svg.matchAll(/ href="([^"]+)"/g))assert.ok(ref.startsWith('#')&&ids.has(ref.slice(1)),ref);
- assert.match(svg,/prefers-reduced-motion:reduce/);
- assert.doesNotMatch(svg,/<script|<image|@import/);
+ const images=[...svg.matchAll(/ href="(?!#)([^"]+)"/g)];
+ assert.equal(images.length,1);
+ const [,data]=images[0][1].match(/^data:image\/webp;base64,(.+)$/);
+ assert.deepEqual(Buffer.from(data,'base64'),read('../src/assets/gate-tar-umt.webp'));
+ assert.equal(svg.match(/class="kl-letter"/g).length,6);
+ for(const [,ref] of svg.matchAll(/(?: href="|url\()#([^")]+)/g))assert.ok(ids.has(ref),ref);
+ assert.match(svg,/<use class="kl-original" href="#kl-source"/);
+ assert.match(svg,/prefers-reduced-motion:no-preference/);
+ assert.doesNotMatch(svg,/<script|@import/);
+ assert.match(html,/class="kl-skyline"/);
 });
