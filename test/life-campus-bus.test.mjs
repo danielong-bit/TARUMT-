@@ -100,3 +100,10 @@ test('coach cabin roof and furnishings cast shadows and local material shades co
  for(const name of ['Shuttle / cabin trim and racks','Shuttle / reclining seats','Shuttle / cockpit']){const object=cabin.getObjectByName(name);assert(object.castShadow&&object.receiveShadow);const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};object.material.onBeforeCompile(sh);assert(sh.fragmentShader.includes('coachOcclusion'));assert(sh.fragmentShader.includes('reflectedLight.directDiffuse *='));}
  bus.dispose();
 });
+test('coach has smooth padded cushions, automotive-style vents, separate steering wheel and two free passenger viewpoints',()=>{
+ const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0});const cabin=scene.getObjectByName('Shuttle / passenger cabin');
+ assert(cabin.getObjectByName('Shuttle / padded upholstery'));assert(cabin.getObjectByName('Shuttle / adjustable circular air vents'));
+ const wheel=cabin.getObjectByName('Shuttle / steering wheel pivot');assert(wheel&&wheel.children.length>0);
+ scene.updateMatrixWorld(true);const a=bus.riderPose(0),b=bus.riderPose(1);assert(Math.hypot(a.x-b.x,a.z-b.z)>3);
+ assert(!cabin.userData.passengerSeats.some(s=>s.x===.43&&s.z===1.21));assert.equal(bus.stats().occupants.driver,false);bus.dispose();
+});

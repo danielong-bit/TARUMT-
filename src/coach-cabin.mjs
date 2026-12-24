@@ -1,6 +1,8 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Touring-coach motifs fitted to the existing 7.72m shuttle envelope.
 const rows=[-2.67,-1.70,-.73,.24,1.21];
 export const coachRider=Object.freeze({x:-.43,y:1.98,z:-2.50});
+export const coachFrontRider=Object.freeze({x:.43,y:1.93,z:1.40});
 export const coachCabinLayout=Object.freeze({rows:Object.freeze(rows),seatCount:20,aisleWidth:.43});
 // Seats are local to the coach, not the ground or the walking NPC routes.
 export const coachPassengerSeats=Object.freeze([
@@ -55,10 +57,11 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
  const cream=0xd9d8ce,blue=0x274f70,navy=0x202c3f,cloth=0x3f6384,silver=0xb9bec0,black=0x303941;
  const shape=new T.Shape();shape.moveTo(-.37,-.37);shape.lineTo(.37,-.37);shape.lineTo(.37,.37);shape.lineTo(-.37,.37);shape.closePath();
  const soft=new T.ExtrudeGeometry(shape,{depth:.74,bevelEnabled:true,bevelSize:.13,bevelThickness:.13,bevelSegments:lite?1:3,steps:1,curveSegments:1});soft.translate(0,0,-.37);soft.computeVertexNormals();
+ const padded=new RoundedBoxGeometry(1,1,1,lite?2:3,.24);
  const cylinder=new T.CylinderGeometry(.5,.5,1,lite?8:16),wheel=new T.TorusGeometry(.5,.065,lite?6:10,lite?16:28),m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),s=new T.Vector3();
  const solid=(add,g,color,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>{q.setFromEuler(new T.Euler(rx,ry,rz));m.compose(v.set(x,y,z),q,s.set(w,h,d));add(g,color,m);};
  const glowMat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),cabinMat=coachSurfaceMaterial(T,'trim'),seatMat=coachSurfaceMaterial(T,'seat');resources.push(glowMat,cabinMat,seatMat);
- function part(name,fn,mat=cabinMat){const o=batch(cabin,name,fn);o.material=mat;o.castShadow=mat!==glowMat;o.receiveShadow=mat!==glowMat;return o;}
+ function part(name,fn,mat=cabinMat){const o=batch(cabin,name,fn,true);o.material=mat;o.castShadow=mat!==glowMat;o.receiveShadow=mat!==glowMat;return o;}
  part('Shuttle / cabin trim and racks',(b,f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   b(0,.55,0,2.18,.12,7.30,0x454a50);b(0,.621,-.15,.54,.014,6.83,0x505b63);
@@ -75,7 +78,7 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
    for(const z of rows){
     sb(side*.73,2.203,z,.41,.066,.34,0x7f898f,0,side*.10);
     for(const x of [side*.64,side*.84]){
-     solid(a,cylinder,black,x,2.165,z,.115,.045,.115);for(let i=0;i<4;i++)b(x-.037+i*.024,2.14,z,.010,.008,.082,0x788a90);
+     
      solid(a,cylinder,cream,x,2.16,z+.108,.057,.027,.057);
     }
     b(side*.74,2.168,z-.102,.15,.016,.055,0x404a4f);for(let j=0;j<5;j++)b(side*.74-.06+j*.03,2.155,z-.102,.009,.009,.039,0x7c888b);
@@ -100,11 +103,11 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
  part('Shuttle / reclining seats',(b,_f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   for(const z of rows)for(const side of [-1,1])for(const xx of [.43,.81]){const x=side*xx;
-   sb(x,.77,z,.24,.20,.33,black);sb(x,.99,z,.345,.20,.54,navy);sb(x,1.055,z+.035,.29,.095,.46,cloth,-.05);
-   sb(x,1.425,z-.245,.35,.78,.18,navy,-.115);sb(x,1.45,z-.14,.257,.55,.082,blue,-.115);
-   for(const edge of [-1,1]){sb(x+edge*.132,1.44,z-.122,.07,.51,.103,cloth,-.115,edge*.05);sb(x+edge*.143,1.056,z+.02,.053,.083,.43,blue);}
-   sb(x,1.80,z-.285,.30,.21,.19,navy,-.115);sb(x,1.80,z-.183,.247,.155,.041,0xd8d9d2,-.115);
-   sb(x,1.80,z-.382,.247,.151,.028,0xd8d9d2,-.115);sb(x,1.405,z-.359,.278,.43,.048,0x526477,-.115);
+   sb(x,.77,z,.24,.20,.33,black);sb(x,.99,z,.345,.16,.54,navy);
+   sb(x,1.425,z-.245,.35,.76,.16,navy,-.115);
+   
+   
+   sb(x,1.405,z-.359,.278,.43,.048,0x526477,-.115);
    sb(x,1.208,z-.374,.244,.216,.043,black,-.08);b(x,1.319,z-.402,.236,.021,.012,0x849199);
    for(let i=0;i<5;i++)b(x-.092+i*.046,1.207,z-.405,.009,.156,.008,0x798992,0,(i%2?.07:-.07));
    for(let j=0;j<3;j++)b(x,1.155+j*.058,z-.414,.225,.008,.006,0x78858c);
@@ -113,13 +116,45 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
    b(x+side*.12,1.10,z+.10,.055,.031,.071,0x40474a);b(x+side*.12,1.12,z+.10,.038,.012,.036,0xb53c38);
   }
  },seatMat);
+ part('Shuttle / padded upholstery',(b,_f,a)=>{
+  const pad=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,padded,c,x,y,z,w,h,d,rx,0,rz);
+  for(const z of rows)for(const side of [-1,1])for(const xx of [.43,.81]){const x=side*xx;
+   pad(x,1.033,z+.025,.342,.149,.515,navy,-.035);
+   pad(x,1.083,z+.05,.285,.060,.43,cloth,-.035);
+   pad(x,1.447,z-.129,.272,.555,.142,blue,-.115);
+   pad(x,1.80,z-.285,.314,.213,.190,navy,-.115);
+   pad(x,1.80,z-.181,.255,.155,.057,cream,-.115);
+   pad(x,1.80,z-.386,.255,.155,.038,cream,-.115);
+   for(const edge of [-1,1]){
+    pad(x+edge*.125,1.435,z-.095,.079,.50,.125,cloth,-.115,edge*.045);
+    pad(x+edge*.143,1.078,z+.03,.071,.076,.434,blue);
+    // Curved piping catches the window light; micro-stitches follow the top fabric edges.
+    b(x+edge*.125,1.111,z+.04,.011,.010,.34,0x587a94);
+    for(let j=0;j<9;j++)b(x+edge*.125,1.118,z-.109+j*.036,.010,.004,.013,0x9aadc1);
+   }
+   b(x,1.106,z+.246,.238,.010,.010,0x6b8095);
+  }
+ },seatMat);
+ part('Shuttle / adjustable circular air vents',(b,_f,a)=>{
+  for(const side of [-1,1])for(const z of rows)for(const x of [side*.64,side*.84]){
+   // Radiused car-style nozzle: outer rim, recessed dark ball, concentric ring,
+   // directional louvers and a central finger tab. Downward-facing geometry.
+   solid(a,cylinder,0x9ba5aa,x,2.164,z,.145,.037,.145);
+   solid(a,wheel,0x343c43,x,2.143,z,.131,.131,.131,Math.PI/2);
+   solid(a,cylinder,0x192329,x,2.143,z,.110,.022,.110);
+   solid(a,wheel,0xa8b1b4,x,2.130,z,.108,.108,.108,Math.PI/2);
+   for(let j=-2;j<=2;j++){const k=j*.016,span=2*Math.sqrt(.046*.046-k*k);b(x+k,2.124,z,.008,.009,span,0x465159,0,j*.08);}
+   solid(a,padded,0x7a858b,x,2.116,z,.043,.018,.024);
+  }
+ });
  part('Shuttle / cockpit',(b,_f,a)=>{
   const sb=(x,y,z,w,h,d,c,rx=0,rz=0)=>solid(a,soft,c,x,y,z,w,h,d,rx,0,rz);
   sb(-.67,.95,2.51,.49,.24,.56,black);sb(-.67,1.36,2.23,.48,.74,.18,navy,-.10);sb(-.67,1.76,2.18,.33,.22,.17,navy);
   sb(0,.93,3.34,2.07,.41,.43,black,-.05);sb(-.68,1.19,3.19,.67,.18,.35,0x46535b,-.20);
   sb(-.67,1.245,3.04,.50,.105,.034,0x1d262a,-.25);for(const x of [-.84,-.65,-.46])solid(a,cylinder,0x93b1bb,x,1.255,3.014,.096,.018,.096,Math.PI/2);
-  solid(a,wheel,black,-.67,1.33,2.92,.37,.37,.37,-.66);b(-.67,1.33,2.92,.26,.047,.04,black,-.66);b(-.67,1.33,2.92,.045,.22,.04,black,-.66);
-  sb(.05,1.13,3.14,.34,.17,.31,0x444c53,-.15);for(let j=0;j<4;j++)b(.05-.105+j*.07,1.228,3.11,.044,.02,.041,j===1?0xae5433:0x8b979b);
+  
+  sb(.05,1.13,3.14,.34,.17,.31,0x444c53,-.15);
+  for(const x of [-.10,.10]){b(x,1.17,2.983,.14,.072,.035,0x1b2429);for(let j=0;j<4;j++)b(x,1.146+j*.016,2.961,.12,.008,.010,0x65747b);}for(let j=0;j<4;j++)b(.05-.105+j*.07,1.228,3.11,.044,.02,.041,j===1?0xae5433:0x8b979b);
   sb(0,2.31,3.25,.29,.125,.055,black);b(0,2.31,3.218,.244,.087,.016,0x8099a5);
   b(.83,.46,2.36,.49,.21,.85,0x3c454b);b(.78,.58,2.36,.36,.075,.85,0x747b7c);b(.64,.632,2.36,.035,.031,.87,0xdac16b);
   b(.43,1.16,2.69,.045,1.04,.045,silver);b(.43,1.67,2.48,.055,.047,.44,silver);b(.46,1.13,1.87,.10,.80,.13,0xb8bfbd);
@@ -131,5 +166,11 @@ export function buildCoachCabin(T,cabin,batch,resources,lite){
   }
   b(0,2.418,3.40,.34,.018,.066,0xa4d4b4);
  },glowMat);
- soft.dispose();cylinder.dispose();wheel.dispose();
+ const steeringWheel=new T.Group();steeringWheel.name='Shuttle / steering wheel pivot';steeringWheel.position.set(-.67,1.33,2.92);steeringWheel.rotation.x=-.66;cabin.add(steeringWheel);
+ const steeringMesh=batch(steeringWheel,'Shuttle / steering rim and spokes',(b,_f,a)=>{
+  solid(a,wheel,black,0,0,0,.37,.37,.37);
+  b(0,0,0,.28,.040,.037,0x33393f);b(0,-.071,0,.044,.17,.042,0x373d42);
+  solid(a,padded,0x22292e,0,0,-.012,.137,.102,.054);b(0,0,-.041,.049,.015,.012,silver);
+ },true);steeringMesh.castShadow=true;steeringMesh.receiveShadow=true;
+ soft.dispose();padded.dispose();cylinder.dispose();wheel.dispose();return {steeringWheel};
 }
