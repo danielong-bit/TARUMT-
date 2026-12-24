@@ -50,13 +50,15 @@ export function flightPanel(ctx){
  const route=el('line'),height=el('height'),length=el('seconds'),progress=el('progress'),line=lineLayer(ctx);
  const status=box.querySelector('[role=status]'),custom=[];
  let running=false,paused=false,rec=null,closed=false;
- selectOptions(route,[['orbit','环绕西校区'],['west','正门至图书馆'],['east','东西校区穿梭'],['custom','自定义航线']]);
+ selectOptions(route,[['orbit','环绕西校区'],['west','正门 · 图书馆 · Arena'],['east','东西校区穿梭'],['custom','自定义航线']]);
  let fixed=false;
  const captureButton=el('capture');
- captureButton.hidden=!type;
+ // Wait for the codec check before offering the real-time fallback.
+ captureButton.hidden=true;
  canEncode().then(ok=>{
-  if(!ok||closed)return;
-  fixed=true;captureButton.hidden=false;captureButton.lastChild.textContent='导出 MP4 · 24 fps · 4∶3';
+  if(closed)return;
+  fixed=ok;captureButton.hidden=!ok&&!type;
+  if(ok)captureButton.lastChild.textContent='导出 MP4 · 24 fps · 4∶3';
  });
  const idle={hidePins:true,tap(){}};
  function sync(){
@@ -107,8 +109,11 @@ export function flightPanel(ctx){
   }
   ctx.root.classList.add('oa-recording');
   running=true;paused=false;sync();status.textContent=capture?(fixed?'逐帧导出中 · 保持窗口可见':'正在录制 · 保持窗口可见'):'';
-  camera.overlay({hidePins:true,locked:true,afterDraw(){rec?.draw();}});
-  let elapsed=0,last=0;
+  let elapsed=0,last=0,atEnd=false;
+  camera.overlay({hidePins:true,locked:true,afterDraw(){
+   rec?.draw();
+   if(atEnd&&rec?.complete!==false)stop(true);
+  }});
   camera.view(path(0));
   function frame(now,pose){
    if(paused||!running)return false;
@@ -116,8 +121,8 @@ export function flightPanel(ctx){
    last=now;
    const t=rec?.fraction??Math.min(1,elapsed/(+length.value*1000));
    Object.assign(pose,path(t));progress.value=t;
-   if(t>=1){requestAnimationFrame(()=>{if(!closed&&running)stop(true);});return false;}
-   return true;
+   atEnd=t>=1;
+   return !atEnd||rec?.complete===false;
   }
   el('hold').onclick=()=>{paused=!paused;last=0;sync();if(!paused)camera.schedule();};
   camera.animation(frame);
