@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWalkCaptions } from "../src/walk-captions.mjs";
+import { createWalkCaptions, deferredWalkNotice } from "../src/walk-captions.mjs";
 import { resolveCampusZone } from "../src/campus-pack-proof.mjs";
 const zones = [
  { id: "roads-campus", bounds: [-253, -144, 381, 144], displayName: "Campus access \xB7 approximate alignment" }, { id: "hall", bounds: [2, 2, 4, 4], displayName: "Hall" }
@@ -24,4 +24,27 @@ test("G travel, settling, and Previous spot each announce only the chosen place"
 }), test("T and Resume still announce the timeline without replaying a room name", () => {
  const { captions: c, world, zonesSeen } = rig();
  c.arrive(hall, "Hall entry"), c.era(!0), c.sample(hall), c.era(!1), c.era(!1, 2200), assert.deepEqual(world, [["Hall entry", 1900], ["THE AFTERMATH", 2e3], ["THE PRESENT", 2e3], ["THE PRESENT", 2200]]), assert.deepEqual(zonesSeen, [null]);
+});
+
+test('first-view notice defers the actual named arrival, then publishes once after reveal',()=>{
+ let blocked=true,shown=[];
+ const notice=deferredWalkNotice(()=>blocked,n=>shown.push(n));
+ const name={kind:'location',name:'Gate 1 Main Entrance',number:null};
+ assert.equal(notice.show(name),false);assert.equal(notice.pending,true);
+ assert.equal(notice.flush(),false);assert.deepEqual(shown,[]);
+ blocked=false;
+ assert.equal(notice.flush(),true);assert.deepEqual(shown,[name]);
+ assert.equal(notice.pending,false);assert.equal(notice.flush(),false);
+});
+test('numbered flight chapter supersedes an unshown arrival, and warm era notices stay immediate',()=>{
+ let blocked=true,shown=[];
+ const notice=deferredWalkNotice(()=>blocked,n=>shown.push(n));
+ const plain={kind:'location',name:'Gate 1 Main Entrance',number:null};
+ const chapter={kind:'location',name:'Gate 1 Main Entrance',number:1};
+ notice.show(plain);notice.show(chapter);
+ blocked=false;notice.flush();
+ const present={kind:'era',text:'THE PRESENT',ms:2200};
+ const after={kind:'era',text:'THE AFTERMATH',ms:2200};
+ assert.equal(notice.show(present),true);assert.equal(notice.show(after),true);
+ assert.deepEqual(shown,[chapter,present,after]);assert.equal(notice.flush(),false);
 });

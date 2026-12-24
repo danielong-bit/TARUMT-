@@ -4,7 +4,7 @@ This is an index to the existing implementation, not a proposed replacement stru
 
 | Area | Entry points |
 |---|---|
-| Browser startup and scene ownership | `index.html`, `src/main.mjs`, `src/loading/`, `src/startup-view.mjs`, `src/build-stages.mjs` |
+| Browser startup and scene ownership | `index.html`, `src/main.mjs`, `src/loading/`, `src/startup-view.mjs`, `src/startup-readiness.mjs`, `src/build-stages.mjs` |
 | Hidden-era preparation and transition | `src/era-materials.mjs`, `src/era-transition.mjs`, selective phase warm-up in `src/startup-view.mjs`; local readiness, actual GPU completion and cancellation |
 | Walking, terrain and collisions | `src/campus-height.mjs`, `src/campus-dem.mjs`, `src/vertical-motion.mjs`, `src/world.mjs`, `src/campus-packs/`, `src/render-cells.mjs` |
 | Camera rendering performance | `src/frame-policy.mjs`, `src/frame-budget.mjs`, `src/static-world.mjs`, `src/clip-visibility.mjs` |

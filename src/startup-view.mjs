@@ -1,13 +1,15 @@
 import {afterPaint,framePause} from './build-stages.mjs';
+import {STARTUP_FENCE_TIMEOUT_MS,STARTUP_COMPILER_TIMEOUT_MS} from './startup-readiness.mjs';
 import {phaseChangesTransparency,setEraTransparent,eraFeatureVersion} from './era-materials.mjs';
 
 // compileAsync normally traverses every mesh, including the hidden era and
 // culled interiors. Restrict the warm-up to what the first camera can see.
 // Drivers without KHR_parallel_shader_compile can report "ready" while the
 // compiler is still running. Never block the UI thread waiting on a fence.
-export async function drainGpu(gl,{stopped=()=>false}={}){
- if(!gl.fenceSync||gl.isContextLost()||stopped())return false;
- const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+export async function drainGpu(gl,{stopped=()=>false,timeoutMs=10000}={}){
+ if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync||!gl.flush||gl.isContextLost()||stopped())return false;
+ let fence;
+ try{fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);}catch{return false;}
  if(!fence)return false;
  let status;
  try{
@@ -15,10 +17,10 @@ export async function drainGpu(gl,{stopped=()=>false}={}){
   const start=performance.now();
   while(!gl.isContextLost()&&!stopped()){
    status=gl.clientWaitSync(fence,0,0);
-   if(status!==gl.TIMEOUT_EXPIRED||performance.now()-start>10000)break;
+   if(status!==gl.TIMEOUT_EXPIRED||performance.now()-start>timeoutMs)break;
    await afterPaint();
   }
- }finally{gl.deleteSync(fence);}
+ }catch{return false;}finally{try{gl.deleteSync(fence);}catch{}}
  return !gl.isContextLost()&&!stopped()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
 }
 
@@ -258,12 +260,12 @@ async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>
 // not compileAsync's last program per material. KHR completion can be polled
 // without a synchronous link query; without it, fence first and amortize the
 // required driver queries over several frame opportunities.
-async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null,strict=false){
+async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null,strict=false,timeoutMs=10000){
  const seen=warmState(renderer).programs;
  const programs=(renderer.info?.programs??[]).filter(p=>!seen.has(p));
  if(!programs.length)return 0;
- if(!await drainGpu(gl,{stopped})&&strict)return -1;
- const deadline=performance.now()+10000;
+ if(!await drainGpu(gl,{stopped,timeoutMs})&&strict)return -1;
+ const deadline=performance.now()+timeoutMs;
  let start=performance.now(),settled=0;
  for(const program of programs){
   if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
@@ -498,7 +500,7 @@ function addCasterTextures(casters,maps){
 // fence on cancellation/failure) resolves.
 export async function prepareEraView(T,renderer,scene,camera,offscreen,{
  present,after,presentRoots=[],afterRoots=[],to=1,reflection=null,software=false,
- textures=[],isStopped=()=>false
+ textures=[],isStopped=()=>false,fenceTimeoutMs=10000
 }={}){
  const gl=renderer.getContext(),state=warmState(renderer),prior=renderer.getRenderTarget();
  const result={ready:false,submitted:0,uploaded:0,settled:0,drained:true,reason:'unsupported'};
@@ -526,7 +528,7 @@ export async function prepareEraView(T,renderer,scene,camera,offscreen,{
    if(stopped()){result.reason='cancelled';return result;}
   }
   workPending=result.submitted>0||renderer.info.programs.some(p=>!state.programs.has(p));
-  const settled=await settlePrograms(renderer,gl,stopped,afterPaint,software,null,true);
+  const settled=await settlePrograms(renderer,gl,stopped,afterPaint,software,null,true,fenceTimeoutMs);
   if(settled<0){result.reason=stopped()?'cancelled':'program-fence';return result;}
   result.settled+=settled;
   // settlePrograms strictly fenced all prior compilation if it found fresh
@@ -539,7 +541,7 @@ export async function prepareEraView(T,renderer,scene,camera,offscreen,{
   // No driver fence on a genuinely zero-work revisit. Otherwise all queued
   // compilation/uniform work and uploaded textures must retire before ready.
   if(workPending){
-   result.drained=await drainGpu(gl);
+   result.drained=await drainGpu(gl,{timeoutMs:fenceTimeoutMs});
    if(!result.drained){result.reason='final-fence';return result;}
    workPending=false;
   }
@@ -561,7 +563,7 @@ export async function prepareEraView(T,renderer,scene,camera,offscreen,{
    // return ownership until a cancellation-independent cleanup fence retires.
    if(result.submitted||uploadAttempted||workPending){
     if(!gl.isContextLost()&&renderer.getContext()===gl){
-     try{result.drained=await drainGpu(gl);}catch{result.drained=false;}
+     try{result.drained=await drainGpu(gl,{timeoutMs:fenceTimeoutMs});}catch{result.drained=false;}
     }else result.drained=false;
    }
    for(const [map,version] of uploads)if(state.uploaded.get(map)===version)state.uploaded.delete(map);
@@ -571,9 +573,20 @@ export async function prepareEraView(T,renderer,scene,camera,offscreen,{
  }
 }
 
-export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,textures:extraTextures=[]}={}) {
- const gl = renderer.getContext();
- if (gl.isContextLost() || typeof renderer.compileAsync !== 'function') return;
+export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
+ const gl=renderer.getContext();
+ if(gl.isContextLost())return {ready:false,reason:'context-lost'};
+ if(typeof renderer.compileAsync!=='function')return {ready:false,reason:'unsupported'};
+ const state=warmState(renderer),fenceSupported=['fenceSync','clientWaitSync','deleteSync','flush'].every(key=>typeof gl[key]==='function');
+ let invalidated=false,notifyLoss;
+ const lost=new Promise(resolve=>{notifyLoss=()=>{invalidated=true;resolve('context-lost');};});
+ const stopped=()=>invalidated||gl.isContextLost()||renderer.getContext()!==gl||warmStates.get(renderer)!==state;
+ const failed=reason=>({ready:false,reason:stopped()?'context-lost':reason});
+ const success=()=>stopped()?failed('context-lost'):{ready:true,reason:'ready'};
+ gl.canvas?.addEventListener('webglcontextlost',notifyLoss,{once:true});
+ try{
+ if(renderer.isWebGLRenderer&&!fenceSupported)return failed('unsupported');
+
  scene.updateMatrixWorld();
  camera.updateMatrixWorld();
  const frustum = new T.Frustum().setFromProjectionMatrix(
@@ -599,7 +612,6 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
   const target=offscreen?shadowTarget:null;
   const textures=new T.Group();
   textures.children=[...view.children];
-  const stopped=()=>gl.isContextLost();
   try{
    // SwiftShader can take seconds to retire each upload fence; waiting after
    // every texture or a handful of shader links starves first entry. Use
@@ -608,7 +620,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    // entry camera's surface maps, then one final GPU fence. Offscreen and
    // hidden maps are still rendered normally and warmed by the idle path.
    if(software){
-    const state=warmState(renderer),skipBindings=state.softwareReady.has(scene),bindingContext=softwareContext(renderer,scene,camera);
+    const skipBindings=state.softwareReady.has(scene),bindingContext=softwareContext(renderer,scene,camera);
     const options={stopped,bindingContext,skipBindings};
     let work=await compileSlices(T,renderer,scene,camera,view.children,target,options);
     if(walking&&!stopped()){
@@ -618,18 +630,19 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
      const depth=await shadowViews(T,renderer,scene,camera,near,false,stopped);
      work+=await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{...options,depth:true});
     }
-    if(stopped())return;
-    work+=await settlePrograms(renderer,gl,stopped);
-    if(stopped())return;
+    if(stopped())return failed('context-lost');
+    const settled=await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs);
+    if(settled<0||stopped()){state.softwareReady.delete(scene);return failed('program-fence');}
+    work+=settled;
     work+=await uploadMaps(renderer,view,gl,{serialFences:false,stopped,extraTextures});
-    if(stopped())return;
+    if(stopped())return failed('context-lost');
     // A completed no-work revisit needs no additional driver round-trip.
     // Never mark a new scene ready when the previous fence timed out.
     if(!skipBindings||work>0){
-     if(await drainGpu(gl))state.softwareReady.add(scene);
-     else state.softwareReady.delete(scene);
+     if(await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})&&!stopped())state.softwareReady.add(scene);
+     else {state.softwareReady.delete(scene);return failed('final-fence');}
     }
-    return;
+    return success();
    }
    const lighting=compileLighting(T,renderer,scene,camera);
    // Programs are cached by GPU feature layout, not by mesh count.
@@ -651,13 +664,11 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{depth:true,stopped,software,lighting});
     textures.children.push(...depth.casters);
    }
-   if(stopped())return;
-   await settlePrograms(renderer,gl,stopped,afterPaint,software);
-   if(stopped())return;
+   if(stopped())return failed('context-lost');
+   if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs)<0||stopped())return failed('program-fence');
    await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
-   await drainGpu(gl);
+   return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}
-  return;
  }
  const before=new Set(renderer.info?.programs);
  // Three selects different shader variants for linear offscreen rendering.
@@ -672,7 +683,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    const batch=new T.Group();
    let start=performance.now();
    for(let i=0;i<view.children.length;i+=24){
-    if(gl.isContextLost())return;
+    if(stopped())return failed('context-lost');
     batch.children=view.children.slice(i,i+24);
     renderer.setRenderTarget(target);
     renderer.compile(batch,camera,scene);
@@ -683,7 +694,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     }
    }
   }
-  if(gl.isContextLost())return;
+  if(stopped())return failed('context-lost');
   renderer.setRenderTarget(target);
   ready = renderer.compileAsync(view, camera, scene);
  } finally {
@@ -692,32 +703,29 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
  }
  // A lost context invalidates the programs being polled. Let the recovery
  // handler resume rendering even if the old compile promise never resolves.
- let cancel,aborted=false;
- const lost = new Promise(resolve => { cancel = ()=>{aborted=true;resolve();}; });
- gl.canvas.addEventListener('webglcontextlost', cancel, {once:true});
+ let timer;
  try {
-  if(gl.isContextLost())return;
-  await Promise.race([ready,lost]);
-  if(aborted||gl.isContextLost())return;
+  if(stopped())return failed('context-lost');
+  const outcome=await Promise.race([Promise.resolve(ready).then(()=> 'compiled'),lost,new Promise(resolve=>{timer=setTimeout(()=>resolve('compiler-timeout'),compilerTimeoutMs);})]);
+  if(outcome!=='compiled'||stopped())return failed(outcome);
   const fresh=renderer.info?.programs?.filter(program=>!before.has(program))??[];
   if(fresh.length){
    // Three defers uniform/attribute lookup until the first real draw.
    // Resolve those new programs incrementally, before texture uploads
    // can flush the compiler queue in the middle of a frame.
-   await drainGpu(gl);
+   if(fenceSupported&&!await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs}))return failed('program-fence');
    const pause=framePause();
    for(const program of fresh){
-    if(aborted||gl.isContextLost())return;
+    if(stopped())return failed('context-lost');
     program.getUniforms?.();
     await pause();
    }
   }
-  if(aborted||gl.isContextLost())return;
-  await uploadMaps(renderer,view,gl,{extraTextures});
-  await drainGpu(gl);
- } finally {
-  gl.canvas.removeEventListener('webglcontextlost', cancel);
- }
+  if(stopped())return failed('context-lost');
+  await uploadMaps(renderer,view,gl,{stopped,extraTextures});
+  return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed(fenceSupported?'final-fence':'unsupported');
+ } finally {clearTimeout(timer);}
+ }finally{gl.canvas?.removeEventListener('webglcontextlost',notifyLoss);}
 }
 
 // Progressively warm remaining campus textures and unique shader variants during

@@ -35,3 +35,45 @@ Reproducible prototype: `/tmp/tarumt-reflector-math.mjs` (Three r185 ESM, no bro
 - Scope: in existing cacheReflection wrapper, temporarily attach a scene.onBeforeRender hook for the nested call, checking BOTH target and exact virtual camera identity, then invoke previous hook. Hook runs after world matrix updates and before projectObject. Only for approved static leaf meshes, set object.layers.mask=0 when entirely outside side planes; preserve previous masks and restore in wrapper finally, chain old scene hook and restore it even on exceptions. No change to normal rendering lists, culling, viewport, target, shader, transforms or lights. Test restore when nested render does not occur (backface), throws, or early exits. Do not hide parents. Primary render list already exists at nested invocation; Three checks object layers in other paths as well, so restore before returning to outer render.
 - r185 WebGLShadowMap.render returns early only when BOTH global autoUpdate=false and needsUpdate=false. Reflector sets autoUpdate=false but doesn't reset needsUpdate; skip this entire optimization if global needsUpdate is true; don't hide any castShadow contributor in initial prototype. World-space effects or callbacks may require skipped objects even if not visible, so exclude material transmission, special callbacks, LOD, static-but-shader-deformed foliage, morph/skin, animated transforms, custom depth/distance or draw callbacks, points/lines/sprites and uncertain maps. If scene has active screen-space transmission or whole-target consumers, retain full reflection. Most campus materials have custom compile hooks (cinematic, lighting, evening, spatial); initial default stock eligibility is conservative but may cover little. To expand, explicitly audit and allowlist known fragment-only shader injections; never use material key substring as sole safety proof.
 - Falsifiable tradeoff: culling a modest ROI may still have negligible savings with sparse eligible geometry or excessive CPU traversal. Register candidate static local bounds once, refresh only if transforms/geometry actually change, and compare QA-only nested draw counts/triangles plus main-thread time. Abort instead of shipping if useful reduction is not demonstrated or any visible-water pixel changes. Existing scene render callback and renderer exception behavior should be tested separately; no new global state or renderer monkey-patch is required.
+
+## Actual packed normal-renderer census — e4b21a054faef0474074349c471daa5d0489c30d9259aaf4bce12e8acdab44cb
+
+Ran `scripts/reflection-pass-census.cjs` on exact `/tmp/tarumt-era-reference-final-qa.html`, requested and actual 531×299 drawing buffer, 960×540 viewport, normal film and 320×224 reflection target, SwiftShader. File is a packed TAR_QA build. Six Gate 1 eye-height 1.68m stills at (-11.1718893,76.5547629), pitch .058, yaw .479 plus ±20°, present era. The actual legacy evening switch toggles wet/dry visual path; its tour-weather target still reports clear/day because this is the legacy glow toggle, not the weather menu. Actual wet mirror visible/opacity .6006 and actual dry invisible/opacity 0. These are forced-still submission censuses (still resets shadows), not timings or hardware FPS. Actual screenshots and raw report: `/tmp/tar-reflection/`. All six sample checks passed; native renderer.info totals reconciled to instrumented backend calls; no errors. Hooks restored after each still; browser closed.
+
+| Yaw offset | Dry primary color/shadow calls | Wet primary color/shadow calls | Wet nested calls | Nested triangles | Padded reflection ROI | Strict stock candidates calls/triangles |
+|---:|---:|---:|---:|---:|---:|---:|
+| -20° | 640 / 549 | 613 / 517 | 608 | 782,645 | 24.1887% | 10 / 6,126 |
+| 0° | 545 / 549 | 578 / 517 | 571 | 764,500 | 26.4436% | 11 / 7,178 |
+| +20° | 585 / 549 | 559 / 517 | 545 | 729,986 | 21.7685% | 13 / 7,612 |
+
+Nested shadow submissions **zero** all 3; global shadowMap.needsUpdate=false at nested entry all 3. Primary shadow draws have already executed before primary color object onBeforeRender drives the Reflector. Three Reflector itself disables global shadowMap.autoUpdate. Shadow render early-exits when both flags false. Thus existing shadow target is reused in observed poses; don't assume it for other poses or shadow states. Conditional admission of static castShadow mesh requires both flags verified inside nested pass, shadow texture valid and no custom shadow/distance or dynamic behavior, with restore before any other render. Initial candidate should still exclude castShadow to minimize risk.
+
+### Largest exclusion classes (0° wet, actual rendered calls/triangles)
+| Reasons | Calls | Triangles |
+|---|---:|---:|
+| Instanced + shadow + custom shader | 151 | 228,486 |
+| Custom shader only | 121 | 181,004 |
+| Shadow + custom shader | 97 | 102,858 |
+| Protected grade + custom shader | 42 | 20,134 |
+| Instanced + custom shader | 37 | 46,680 |
+| Non-leaf/unknown bounds + special surface | 32 | 53,360 |
+| Non-leaf/unknown bounds | 24 | 96,192 |
+| Strict stock candidates | 11 | 7,178 |
+
+Name/material/ancestry-based diagnostic classification (not definitive mesh semantics):
+| Wet 0° | Total nested calls / triangles | Strict + stock-base audited core shader, plain nonshadow inventory |
+|---|---:|---:|
+| Vegetation | 85 / 187,913 | 29 / 68,505 |
+| Architecture/fixtures | 325 / 397,265 | 34 / 29,717 |
+| Ground/surface | 60 / 116,274 | 47 / 70,669 |
+| Unclassified props | 101 / 63,048 | 14 / 9,742 |
+
+Examples largest triangle rows: Setapak strangler figs cell -2:0 33,240 (instanced/shadow/custom shader), Block L metal shell 18,108 (same), Block D teaching paint 17,284 (shadow/custom), Arena hot-dip steel 15,020 (custom only), Ground tile 0,0 12,540 (custom only), Library outer green 12,272 (shadow/custom). One large triangle row doesn't imply outside sampled ROI.
+
+### Safe expansion path and theoretical upper bounds
+
+Source-reviewed the core chain: `src/spatial.mjs:31–35`, `src/lighting-v5.mjs:65–70`, `src/cinematic.mjs:75–83`, `src/campus-evening.mjs:185–195` mutate fragment shader only; existing positions unaffected. Need actual allowlist provenance (e.g. explicit installation metadata, not cache-key substring alone) and an immutable base stock material. Library-specific material.onBeforeRender modifies shared uniforms; leave out initially. Parking ground custom shader adds varying from position in vertex stage but not gl_Position, still exclude protected/grade mask initially. Foliage/canopy and uncertain model transform stay out. No positive transmission assignments found in src; GateModel explicitly sets transmission=0. Runtime scan for active physical transmission and full-target screen effects is required before culling; source grep cannot certify imported material assets.
+
+At -20/0/+20°, strict stock plus plain nonshadow and verified-core chain only: 123/124/117 calls and 173,976/178,633/175,518 triangles. If excluding name-classified vegetation as initial safeguard, upper bound shrinks to 97/95/87 calls and 109,079/110,128/110,677 triangles. These are **eligible inventory upper bounds**, not actual omissions; no object-space envelope captured in current census, so outside-ROI subset could be much smaller. Plain shadow core adds 104/88/91 calls and 96,167/88,511/95,165 triangles, conditional on shadow-map reuse validation. Instanced core adds 167/161/133 calls (both shadow/nonshadow) and 220,968/213,608/175,980 triangles, conditional on verified immutable complete local bounds and shadow eligibility. Do not combine speculative allowances into a claimed optimization.
+
+Verdict: 10–13 strict candidate calls alone is not worthwhile compared to robust culling/hook CPU cost. Measured wet reflection really represents an extra main-scene-sized draw, and sampled ROI only ~22–26%; trial an isolated *read-only mask simulation* using exact affine AABB support classification for approved core material chain and explicit static/nonshadow metadata, record actual potential omissions before committing a renderer optimization. Alternative later evaluate bounded reflection target scissor without altering viewport or projection: cuts unsampled raster work conservatively but cannot reduce geometry submission count; require target clearing/filter margins and no whole-target consumers. Never ship an unmeasured or visually changed effect.

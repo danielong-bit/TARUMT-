@@ -49,7 +49,7 @@ export function campusLoading({reduce=false,qa=false}={}){
  },true);
  return {
   begin,rendered,fail,
-  get visible(){return view.open;},
+  get visible(){return view.open;},get failed(){return view.hasAttribute('data-error');},
   progress(message,scene='world'){
    if(pending===scene&&!view.hasAttribute('data-error')&&label.textContent!==message)label.textContent=message;
   },
@@ -61,8 +61,9 @@ export function campusLoading({reduce=false,qa=false}={}){
     lost=true;retry.hidden=false;
    });
    canvas.addEventListener('webglcontextrestored',()=>{
-    lost=false;retry.hidden=true;
-    label.textContent='Restoring graphics…';
+    lost=false;
+    if(view.hasAttribute('data-error')){retry.hidden=false;return;}
+    retry.hidden=true;label.textContent='Restoring graphics…';
    });
   }
  };

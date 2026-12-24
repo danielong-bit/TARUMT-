@@ -16,7 +16,7 @@ const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).d
 function save(){fs.mkdirSync(path.dirname(out),{recursive:true});const temp=out+'.tmp';fs.writeFileSync(temp,JSON.stringify(report,null,2)+'\n');fs.renameSync(temp,out);}
 function print(step,value){report.steps[step]=value;save();console.log(step,JSON.stringify(value));}
 function init(){
- const frames=[],tasks=[],paints=[],glSlow=[],pointerEvents=[],webgl={draws:0,programs:0,compiles:0,maxGetProgramParameterMs:0};
+ const frames=[],tasks=[],paints=[],glSlow=[],pointerEvents=[],fenceRecords=[],fenceMap=new WeakMap(),webgl={draws:0,programs:0,compiles:0,maxGetProgramParameterMs:0};
  let active=null,last=performance.now(),lastDraw=0;
  const $=id=>document.getElementById(id);
  const visible=el=>!!el&&!el.hidden;
@@ -27,6 +27,7 @@ function init(){
   panel:visible($('oa-panel'))?$('oa-panel').dataset.section:null,card:visible(document.querySelector('.atlas-card')),
   tour:visible($('arena-tour-ui')),flight:visible($('flight-status')),weather:$('oa-weather')?.dataset.weather||$('tour-env-label')?.textContent,
   caption:$('world-caption')?.classList.contains('show')?$('world-caption').textContent:'',
+  zoneCaption:$('zone-caption')?.classList.contains('show')?$('zone-caption-name')?.textContent:'',zoneCaptionMeta:$('zone-caption')?.classList.contains('show')?$('zone-caption-meta')?.textContent:'',helpVisible:visible($('help')),
   curtain:!!document.querySelector('.oa-curtain'),day:$('oa-day')?.getAttribute('aria-pressed'),
   night:$('oa-night')?.getAttribute('aria-pressed'),body:document.body?.className||'',status:$('loading-status')?.textContent
  });
@@ -37,12 +38,26 @@ function init(){
   for(const method of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced']){
    const orig=proto[method];if(typeof orig==='function')proto[method]=function(...args){webgl.draws++;return orig.apply(this,args);};
   }
+  const fence=proto.fenceSync;
+  if(typeof fence==='function')proto.fenceSync=function(...args){
+   const handle=fence.apply(this,args);
+   if(handle){const record={created:performance.now(),draws:webgl.draws,state:getState(),completed:null,deleted:null};fenceMap.set(handle,record);fenceRecords.push(record);}
+   return handle;
+  };
+  const deleteSync=proto.deleteSync;
+  if(typeof deleteSync==='function')proto.deleteSync=function(...args){
+   const record=fenceMap.get(args[0]);if(record)record.deleted=performance.now();return deleteSync.apply(this,args);
+  };
   for(const method of ['createProgram','compileShader','getProgramParameter','getShaderParameter','linkProgram','texImage2D','texSubImage2D','getSyncParameter','clientWaitSync']){
    const orig=proto[method];if(typeof orig!=='function')continue;
    proto[method]=function(...args){const start=performance.now(),result=orig.apply(this,args),ms=performance.now()-start;
     if(method==='createProgram')webgl.programs++;
     if(method==='compileShader')webgl.compiles++;
     if(method==='getProgramParameter')webgl.maxGetProgramParameterMs=Math.max(webgl.maxGetProgramParameterMs,ms);
+    if(method==='clientWaitSync'||method==='getSyncParameter'){
+     const record=fenceMap.get(args[0]);
+     if(record&&record.completed===null&&((method==='clientWaitSync'&&(result===this.ALREADY_SIGNALED||result===this.CONDITION_SATISFIED))||(method==='getSyncParameter'&&args[1]===this.SYNC_STATUS&&result===this.SIGNALED)))record.completed=performance.now();
+    }
     if(ms>=20){const pixel=method==='texImage2D'||method==='texSubImage2D',source=args.at(-1);
     glSlow.push({method,start,duration:ms,parameter:typeof args[1]==='number'?args[1]:null,...(pixel?{textureTarget:args[0],sourceType:source?.constructor?.name??null,sourceWidth:source?.width??source?.videoWidth??(typeof args[method==='texImage2D'?3:4]==='number'?args[method==='texImage2D'?3:4]:null),sourceHeight:source?.height??source?.videoHeight??(typeof args[method==='texImage2D'?4:5]==='number'?args[method==='texImage2D'?4:5]:null)}:{})});}
     return result;
@@ -80,15 +95,19 @@ function init(){
   const observedDom=postDispatch.find(f=>changed(active.prior,f.state));
   const walk=records.find(f=>f.draws>0&&f.state.walk&&f.state.worldReady);
   const seen=records.find(f=>f.state.walk&&f.state.worldReady&&!f.state.loading&&!f.state.curtain);
+  const uncoveredOverview=records.find(f=>f.state.overview&&!f.state.loading&&!f.state.curtain&&!f.state.wait);
   const overview=records.find(f=>f.draws>0&&f.state.overview&&f.state.panel!==undefined);
   return {name,event:{inputMs:active.input,dispatchMs:active.dispatch??null,target:active.target,inputType:active.inputType},
    elapsedMs:end-click,domFeedbackMs:dom?dom.t-click:null,domObservedFeedbackMs:observedDom?observedDom.observed-click:null,firstGLDrawSampleMs:draw?draw.t-click:null,firstWalkDrawSampleMs:walk?walk.t-click:null,firstWalkDrawObservedMs:walk?walk.observed-click:null,fullyUncoveredWalkSampleMs:seen?seen.t-click:null,fullyUncoveredWalkObservedMs:seen?seen.observed-click:null,firstOverviewDrawSampleMs:overview?overview.t-click:null,stats:summary(click,end),
-   pointerEvents:pointerEvents.filter(e=>e.t>=active.start&&e.t<=end),glProgramsAdded:webgl.programs-active.programs,state:getState(),heap:heap(),buffer:buffer()};
+   firstUncoveredWalkUI:seen?{zoneCaption:seen.state.zoneCaption,zoneCaptionMeta:seen.state.zoneCaptionMeta,caption:seen.state.caption,helpVisible:seen.state.helpVisible}:null,
+   visibleArrivalSamples:records.filter(f=>f.state.walk&&!f.state.loading&&!f.state.curtain&&(f.state.zoneCaption||f.state.caption)).slice(0,8).map(f=>({observed:f.observed,zoneCaption:f.state.zoneCaption,meta:f.state.zoneCaptionMeta,caption:f.state.caption,help:f.state.helpVisible})),
+   fenceEvidence:{firstUncoveredWalk:seen?.observed??null,firstUncoveredOverview:uncoveredOverview?.observed??null,
+    fences:fenceRecords.filter(f=>f.created>=click&&f.created<=end)},pointerEvents:pointerEvents.filter(e=>e.t>=active.start&&e.t<=end),glProgramsAdded:webgl.programs-active.programs,state:getState(),heap:heap(),buffer:buffer()};
  }
- window.__perfProbe={begin,finish,getState,heap,summary,diagnostics(){return {webgl,frames:frames.map(f=>({t:f.t,observed:f.observed,interval:f.interval,draws:f.draws,programs:f.programs,loading:f.state.loading,overview:f.state.overview,walk:f.state.walk,wait:f.state.wait})),tasks,paints,glSlow,pointerEvents};},
+ window.__perfProbe={begin,finish,getState,heap,summary,diagnostics(){return {webgl,frames:frames.map(f=>({t:f.t,observed:f.observed,interval:f.interval,draws:f.draws,programs:f.programs,loading:f.state.loading,overview:f.state.overview,walk:f.state.walk,wait:f.state.wait})),tasks,paints,glSlow,pointerEvents,fenceRecords};},
   startup(){const load=frames.find(f=>f.state.loading),draw=frames.find(f=>f.draws>0),ready=frames.find(f=>f.state.overview&&f.draws>0&&!f.state.loading);
    const ui=frames.find(f=>f.state.overview&&!f.state.loading);
-   let end=performance.now();return {firstLoadingOpenRAFMs:load?.t??null,firstLoadingOpenObservedMs:load?.observed??null,firstGLDrawRAFMs:draw?.t??null,firstOverviewDrawUncoveredRAFMs:ready?.t??null,firstOverviewUncoveredRAFMs:ui?.t??null,firstOverviewUncoveredObservedMs:ui?.observed??null,paints,stats:summary(0,end),webgl,heap:heap(),buffer:buffer(),state:getState()};}};
+   let end=performance.now();return {firstLoadingOpenRAFMs:load?.t??null,firstLoadingOpenObservedMs:load?.observed??null,firstGLDrawRAFMs:draw?.t??null,firstOverviewDrawUncoveredRAFMs:ready?.t??null,firstOverviewUncoveredRAFMs:ui?.t??null,firstOverviewUncoveredObservedMs:ui?.observed??null,paints,fenceEvidence:{firstUncoveredOverview:ui?.observed??null,fences:fenceRecords.filter(f=>f.created<=end)},stats:summary(0,end),webgl,heap:heap(),buffer:buffer(),state:getState()};}};
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,
@@ -245,6 +264,13 @@ function init(){
    await sweep('wetNightYaw');await snap('wet-night-yaw');
    if(remaining()>seconds*2+6000){await step('returnToOverview',()=>key('b'),mapReady);await overviewMotion();await additionalSmoke();}
    return;
+  }
+  if(process.env.PROFILE_READINESS_REVIEW==='1'){
+   await step('walkWASD',async()=>{await page.keyboard.down('w');await pause(1600);await page.keyboard.up('w');},walkReady,500);
+   await step('returnToOverview',()=>key('b'),()=>{const s=window.__perfProbe.getState();return s.overview&&!s.loading&&!s.wait&&!s.curtain;});
+   await snap('overview-return');
+   await step('resumeWalking',()=>click('#oa-start'),walkReady);
+   await snap('walking-resumed');return;
   }
   if(process.env.PROFILE_STARTUP_ONLY==='1'||mobile)return;
   await step('walkWASD',async()=>{await page.keyboard.down('w');await pause(2300);await page.keyboard.up('w');await page.keyboard.down('d');await pause(1200);await page.keyboard.up('d');},walkReady,1000);

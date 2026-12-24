@@ -15,4 +15,20 @@ function createWalkCaptions(zones, onWorld, onZone) {
   era(after, ms = 2e3) { onWorld(after ? "THE AFTERMATH" : "THE PRESENT", ms); }
  };
 }
-export { createWalkCaptions };
+// The latest actual arrival/era notice waits for its view's first confirmed
+// frame; timers belong to the visible notice, never the covered transition.
+function deferredWalkNotice(blocked,publish){
+ let pending=null;
+ return {
+  show(notice){
+   if(blocked()){pending=notice;return false;}
+   pending=null;publish(notice);return true;
+  },
+  flush(){
+   if(blocked()||pending===null)return false;
+   const notice=pending;pending=null;publish(notice);return true;
+  },
+  get pending(){return pending!==null;}
+ };
+}
+export { createWalkCaptions, deferredWalkNotice };

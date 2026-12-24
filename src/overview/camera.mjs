@@ -4,13 +4,14 @@ import {graph} from './path-data.mjs';
 import {campusFrame,entranceFrame} from './framing.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 
-import {prepareStartupView} from '../startup-view.mjs';
+import {clearStartupWarmup,prepareStartupView,drainGpu} from '../startup-view.mjs';
+import {retryStartupPreparation,waitForStartupContext,waitForViewHandoff,STARTUP_FENCE_TIMEOUT_MS} from '../startup-readiness.mjs';
 import {fitCanvas} from '../frame-budget.mjs';
 import {fadeLabel} from './proof.mjs';
 import {overviewFence} from './gpu-fence.mjs';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const half=Math.tan(17*Math.PI/180);
-export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered}){
+export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered,failed=()=>{},progress=()=>{}}){
  const find=id=>root.querySelector('#oa-'+id);
  const stage=find('stage'),compass=find('compass'),mode=find('flat');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
@@ -35,7 +36,8 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  }
  let overlay=null,animate=null,refresh=0,lifeOnly=false;
  const gpu=overviewFence(()=>renderer.getContext(),software);
- let contextLost=false,fitPending=false,holdVersion=0;
+ let contextLost=false,fitPending=false,holdVersion=0,contextEpoch=0;
+ let firstDrawRequired=true,firstDrawPending=null,mapGraphicsFailed=false,disposed=false;
  function project(x,z,height=.5){
   v.set(x,ground(x,z)+height,z).project(camera);
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2];
@@ -119,9 +121,23 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   model.boundary.mesh.visible=flat||pose.d>365;
   if(model.boundary.mesh.visible)model.boundary.resize(d,innerHeight);
  }
+ function mapFenceFailed(){
+  if(mapGraphicsFailed)return;
+  mapGraphicsFailed=true;held=true;clearTimeout(refresh);
+  if(frame)cancelAnimationFrame(frame);frame=0;
+  for(const {reject} of captures.splice(0))reject(new Error('Map graphics did not complete'));
+  console.warn('Map fence completion:',gpu.failure);
+  failed('Map graphics did not complete. Reopen to retry.');
+ }
+ function frameAvailable(){
+  if(software&&renderer.getContext().isContextLost?.())return false;
+  if(gpu.ready())return true;
+  if(gpu.failure)mapFenceFailed();else queueFrame();
+  return false;
+ }
  function draw(){
-  if(!active||held||contextLost)return false;
-  if(!gpu.ready()){queueFrame();return false;}
+  if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed)return false;
+  if(!frameAvailable())return false;
   if(fitPending){fitPending=false;fit();}
   placeCamera();
   const {a}=pose;
@@ -143,23 +159,38 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    }
   }
   overlay?.afterDraw?.();
-  gpu.submitted();
+  if(!firstDrawRequired&&!gpu.submitted()){if(gpu.failure)mapFenceFailed();return false;}
   compass.style.transform='rotate('+a+'rad)';
   if(!approaching&&(!lifeOnly||overlay||transition)){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
-  rendered();
+  if(firstDrawRequired){
+   const gl=renderer.getContext(),epoch=contextEpoch;
+   // Holding the overview stops new draws, not the fence for commands it
+   // already submitted. A cancelled approach must never abandon this queue.
+   const invalid=()=>disposed||contextLost||contextEpoch!==epoch||renderer.getContext()!==gl;
+   firstDrawPending=retryStartupPreparation(async()=>({ready:await drainGpu(gl,{stopped:invalid,timeoutMs:STARTUP_FENCE_TIMEOUT_MS}),reason:'map-render-fence'}),{stopped:invalid,onRetry:()=>progress('Still preparing the first map frame…')})
+    .then(result=>{
+     if(invalid())return false;
+     if(!result.ready){held=true;mapGraphicsFailed=true;failed('Map graphics did not complete. Reopen to retry.');return false;}
+     if(active&&!held){firstDrawRequired=false;rendered();}
+     return true;
+    }).catch(error=>{
+     if(!invalid()){held=true;mapGraphicsFailed=true;console.warn('Map frame completion:',error);failed('Map graphics did not complete. Reopen to retry.');}
+     return false;
+    }).finally(()=>{firstDrawPending=null;if(active&&!held&&!contextLost&&!mapGraphicsFailed)schedule();});
+  }else rendered();
   clearTimeout(refresh);
-  if(!reduce&&!document.hidden&&!frame&&!approaching){
+  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching){
    refresh=setTimeout(()=>{if(!frame&&!document.hidden){schedule();lifeOnly=true;}},software?240:21);
   }
   return true;
  }
  function tick(now){
   frame=0;
-  if(!active||held||contextLost)return;
+  if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed)return;
   // Consume the latest pointer pose only when the previous actual draw has
   // retired. A skipped frame advances neither export nor approach capture.
-  if(!gpu.ready()){queueFrame();return;}
+  if(!frameAvailable())return;
   if(animate?.(now,pose))schedule();
   if(transition){
    const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
@@ -171,7 +202,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   }
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
- function queueFrame(){if(!frame&&active&&!held&&!contextLost)frame=requestAnimationFrame(tick);}
+ function queueFrame(){if(!frame&&active&&!held&&!contextLost&&!mapGraphicsFailed)frame=requestAnimationFrame(tick);}
  function schedule(){lifeOnly=false;queueFrame();}
  function fly(to,duration=640){
   if(reduce||software){Object.assign(pose,to);transition=null;}
@@ -282,14 +313,14 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  }
  addEventListener('resize',resize);
  renderer.domElement.addEventListener('webglcontextlost',()=>{
-  contextLost=true;gpu.clear(true);clearTimeout(refresh);
+  contextLost=true;contextEpoch++;firstDrawRequired=true;gpu.clear(true);clearTimeout(refresh);
   if(frame)cancelAnimationFrame(frame);
   frame=0;lifeOnly=false;
   for(const {reject} of captures.splice(0))reject(new Error('Graphics context lost before capture'));
  });
- renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;gpu.clear(true);schedule();});
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;clearStartupWarmup(renderer);gpu.clear(true);schedule();});
  addEventListener('pagehide',()=>{
-  active=false;held=true;gpu.clear();clearTimeout(refresh);
+  disposed=true;active=false;held=true;gpu.clear();clearTimeout(refresh);
   if(frame)cancelAnimationFrame(frame);
   frame=0;
   for(const {reject} of captures.splice(0))reject(new Error('Map page left before capture'));
@@ -297,19 +328,30 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  return {
   async prepare(){
    placeCamera();
-   try{await prepareStartupView(T,renderer,model.scene,camera,false,{software,textures:model.startupTextures});}
-   catch(error){console.warn('Map warm-up skipped',error);}
+   const lost=()=>contextLost||renderer.getContext().isContextLost();
+   return retryStartupPreparation(async()=>{
+    try{return await prepareStartupView(T,renderer,model.scene,camera,false,{software,textures:model.startupTextures});}
+    catch(error){console.warn('Map warm-up:',error);return {ready:false,reason:'preparation-exception'};}
+   },{lost,waitForRestore:()=>waitForStartupContext(renderer.domElement,lost),onRetry:()=>progress('Still preparing map graphics. Retrying…')});
   },
-  show(position){spot=position;active=true;held=false;resize();},
+  show(position){spot=position;active=true;held=false;firstDrawRequired=true;resize();},
   hold(){
-   const version=++holdVersion;
+   const version=++holdVersion,epoch=contextEpoch;
    held=true;clearTimeout(refresh);
    if(frame)cancelAnimationFrame(frame);
    frame=0;lifeOnly=false;
    for(const {reject} of captures.splice(0))reject(new Error('Map view left before capture'));
    // Do not release the shared renderer to the walking scene while this
    // overview's draw still owns its queue. The caller awaits this promise.
-   return gpu.drain(()=>held&&version===holdVersion);
+   const current=()=>held&&version===holdVersion&&contextEpoch===epoch&&!contextLost&&!renderer.getContext().isContextLost?.()&&!mapGraphicsFailed&&!disposed;
+   return waitForViewHandoff(firstDrawPending,current,async()=>{
+    const ready=await gpu.drain(current);
+    if(!ready&&gpu.failure&&current())mapFenceFailed();
+    return ready;
+   }).catch(error=>{
+    if(current()){mapGraphicsFailed=true;console.warn('Map handoff completion:',error);failed('Map graphics did not complete. Reopen to retry.');}
+    return false;
+   });
   },
   hide(){this.hold();active=false;transition=approaching=null;pointerMap.clear();},
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
@@ -330,6 +372,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    fly(target,pose.d>160?880:540);
   },
   cancelApproach(){
+   if(mapGraphicsFailed)return;
    held=false;
    if(approaching){
     ({pose,atHome}=approaching);flatten(approaching.flat);

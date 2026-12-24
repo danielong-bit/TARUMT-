@@ -128,3 +128,17 @@ test('overview and walking reports cannot overwrite each other during initial pr
  assert.equal(label.textContent,'Walking geometry ready');
  loading.rendered('world');assert.equal(view.open,false);
 });
+
+test('late WebGL restore never hides the reload action or clears the terminal error',t=>{
+ const {loading,view,retry,label}=fixture(t),canvas=new EventTarget();
+ loading.monitor(canvas);
+ loading.begin('world','Preparing');
+ canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
+ loading.fail('Graphics recovery timed out. Reopen to retry.');
+ canvas.dispatchEvent(new Event('webglcontextrestored'));
+ assert.equal(view.hasAttribute('data-error'),true);assert.equal(loading.failed,true);
+ assert.equal(retry.hidden,false);
+ assert.equal(label.textContent,'Graphics recovery timed out. Reopen to retry.');
+ loading.rendered('world');
+ assert.equal(view.open,true);
+});

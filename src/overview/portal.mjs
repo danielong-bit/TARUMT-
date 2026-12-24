@@ -110,10 +110,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
     const drained=camera.hold();
     if(!game)loading.begin('world',phase,{onCancel:transfer.cancel});
     await paintLoading();
-    await drained;
+    const ready=await drained;
     if(!currentRequest())return;
+    if(!ready){transfer.cancel();return;}
     done();
-    bootStart();
+    bootStart(true);
    }
    if(cleanup)dismiss();
    if(point&&!software&&!reduce)camera.approach(point,arrived,heading);
@@ -279,7 +280,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    model.upgrade(assets);
   }
   await pause();
-  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered:()=>{
+  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,failed:message=>loading.fail(message),progress:message=>loading.progress(message,'map'),rendered:()=>{
    loading.rendered('map');finishCurtain('map');
   }});
   const requestRebuild=rebuildQueue({
@@ -351,13 +352,14 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(!camera){
    await init();
    loading.progress('Preparing map graphics…','map');
-   await camera.prepare();
+   const result=await camera.prepare();
+   if(!result.ready)throw Error('Map graphics preparation: '+result.reason);
   }
   if(holdForPreload){
    // No gameplay or map rendering competes with startup preparation.
    // Keep the original opening dialog over the fully constructed world.
    loading.begin('world','Loading walking scene…');
-   bootStart();
+   bootStart(true);
    return;
   }
   if(env.sync){env.hour=klHour();lighting();}
@@ -370,7 +372,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('stage').focus({preventScroll:true});
  }
  root.hidden=!initial;
- if(initial)show(null,false,preload).catch(error=>{console.error(error);loading.fail('Campus failed to load. Reopen to retry.');});else bootStart();
+ if(initial)show(null,false,preload).catch(error=>{console.error(error);loading.fail('Campus failed to load. Reopen to retry.');bootStart(false);});else bootStart(true);
  return {show,boot,reveal,
   initialEnvironment:()=>({...env}),
   async finishPreload(){

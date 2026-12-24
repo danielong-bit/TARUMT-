@@ -53,6 +53,7 @@ import {MALINJA_WALKS} from './campus-packs/malinja-profile.mjs';
 import {wantsFrame,viewMotionActive} from './frame-policy.mjs';
 import {freezeContainerMatrices} from './static-world.mjs';
 import {clearStartupWarmup,prepareStartupView,prepareEraView,warmCampusIdle,drainGpu} from './startup-view.mjs';
+import {retryStartupPreparation,waitForStartupContext,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
 import {eraTransition,eraReadiness} from './era-transition.mjs';
 import {placeWater,WET_AREAS,updateWetPatchOpacity,prepareWetPatchMaterials} from './surface-water.mjs';
 import {installMalinja} from './campus-packs/malinja.mjs';
@@ -64,7 +65,7 @@ import {duskNearRoute,duskSun} from './campus-dusk.mjs';
 import {LIBRARY_ANCHOR} from './campus-library.mjs';
 import {libraryMorningWeight,librarySun,libraryRainPools,rainFitsForecourt} from './library-look.mjs';
 import {createRoadIndex} from './campus-packs/campus-road-math.mjs';
-import {createWalkCaptions} from './walk-captions.mjs';
+import {createWalkCaptions,deferredWalkNotice} from './walk-captions.mjs';
 import {mountGuide,guideLandmarks,projectPoint} from './campus-guide.mjs';
 import {guideStrokes,yumEntryStrokes,gateFrontageStrokes} from './guide-paths.mjs';
 import {contourPathStages,addReliefLayer,terrainShadeGridStages} from './grade-contours.mjs';
@@ -238,7 +239,7 @@ function warmGround(){
 }
 const warmup=initialOverview&&!preloadInitial&&(navigator.hardwareConcurrency??4)>=4
  ?globalThis.requestIdleCallback?.(warmGround):undefined;
-await portal.boot;
+if(!await portal.boot)throw Error('Campus overview preparation failed');
 if(warmup!==undefined)globalThis.cancelIdleCallback?.(warmup);
 warmGround();
 const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
@@ -284,6 +285,7 @@ sky.position.copy(camera.position);
 await yieldStartup();
 let forceFrame=true,disposed=false;
 let entryWarmPending=null,walkingPrepared=false,preparedEntry=null,initialPrimed=false,eraGraphicsBlocked=false;
+let entryRevealRequired=!qa,entryRevealPending=false,graphicsEpoch=0,overviewPending=false;
 let idleWarmTask=null,idleWarmEpoch=0;
 const preparedEraViews=eraReadiness();
 let randomState=0x327e51;
@@ -721,6 +723,7 @@ function setWalkLight(hour,weather,sync=false){
  tourWeather.step(1/60,true);syncTourEnv();
 }
 function changeWalkLight(){
+ if(entryRevealRequired||entryRevealPending)return;
  if(paused||flight?.mode==='tour'){glowSwitch.click();return;}
  const period=portalWeather?tourWeather.target.period:glowSwitch.checked?'dusk':'day';
  const hour=period==='night'?14:period==='day'?18.75:evening.hour;
@@ -761,22 +764,39 @@ sky.material.needsUpdate=true;
 const colors={pFog:new T.Color('#c8d5d6'),aFog:new T.Color('#a3a69c'),pHi:new T.Color('#579cdf'),aHi:new T.Color('#687e7d'),pHo:new T.Color('#c8dfeb'),aHo:new T.Color('#c2c1ae'),pSun:new T.Color('#fff0d4'),aSun:new T.Color('#ffd29f'),pGround:new T.Color('#7d7052'),aGround:new T.Color('#676f57')};
 function display(el,word,ms){el.textContent=word;el.classList.add('show');const f=()=>el.classList.remove('show');return setTimeout(f,ms);}
 const zoneTitle=$('zone-caption'),zoneMeta=$('zone-caption-meta'),zoneName=$('zone-caption-name');
-function locationTitle(name,number=null){
+// The portal calls enter() before fit() owns the walking frame, so the map
+// itself also counts as a covered entry. Once the fence succeeds the same
+// caption styling/timeout and help animation start at the visible view.
+const entryNoticeDeferred=()=>!qa&&(entryRevealRequired||portal.active);
+const entryNotice=deferredWalkNotice(entryNoticeDeferred,notice=>{
+ clearTimeout(captionTimer);
+ if(notice.kind==='era'){
+  captionTimer=display($('world-caption'),notice.text==='THE PRESENT'?'2026   /   SETAPAK':'2126   /   AFTER THE RAIN',notice.ms);
+  return;
+ }
+ const {name,number}=notice;
  clearTimeout(zoneTimer);
- if(!name){zoneTitle.classList.remove('show');return;}
  const v=flight?.mode==='tour'?tourWeather.target:null;
  $('world-caption').classList.remove('show');
  zoneMeta.textContent=[number!==null?String(number).padStart(2,'0'):null,
   target?'2126':'2026',v?TOUR_WEATHER[v.weather].label:null,v?TOUR_TIME[v.period]:null].filter(Boolean).join('  ·  ');
  zoneName.textContent=name;zoneTitle.classList.add('show');
  zoneTimer=setTimeout(()=>zoneTitle.classList.remove('show'),2450);
+});
+function locationTitle(name,number=null){
+ if(!name){clearTimeout(zoneTimer);zoneTitle.classList.remove('show');return;}
+ entryNotice.show({kind:'location',name,number});
 }
 const tourLocationNames=['Arena L6 · Skyfield','Arena rooftop','Gate 1 Main Entrance','Main entrance forecourt'];
 const captions=createWalkCaptions(campusZones,(text,ms)=>{
- clearTimeout(captionTimer);
  if(!['THE PRESENT','THE AFTERMATH'].includes(text)){locationTitle(text);return;}
- captionTimer=display($('world-caption'),text==='THE PRESENT'?'2026   /   SETAPAK':'2126   /   AFTER THE RAIN',ms);
+ entryNotice.show({kind:'era',text,ms});
 },locationTitle);
+function revealWalkUi(){
+ if(paused||trailer)return;
+ entryNotice.flush();
+ if(flight?.phase!=='air')$('help').hidden=false;
+}
 $('enter-citc-street').onclick=()=>{
  const start=CITC_STREET_START;
  if(!terrainAvailable||!teleport(start.x,start.z,start.id)){ showEntryNotice('Gate 2 unavailable');return; }
@@ -816,6 +836,7 @@ function requestLiveEra(era){
  // moving/new view is prepared; a stationary exact already prepared or
  // previously rendered destination uses the original immediate transition.
  if(qa){applyEraChoice(era);return;}
+ if(entryRevealRequired||entryRevealPending||overviewPending)return;
  if(!eraController.pending&&!eraGraphicsBlocked&&!graphics.lost()&&!portal.active&&!entryWarmPending&&!capturePending&&!reel&&!trailer&&
     eraViewStable()&&preparedEraViews.has(era,eraPoseKey())){
   performance.mark('campus-era-cached-view-'+era);applyEraChoice(era);return;
@@ -897,10 +918,11 @@ function setPause(v){
  $('entry').hidden=!v;gateDirection.hidden=true;$('touch').hidden=v||!touch;$('pause').hidden=v||!touch;$('mute').hidden=v;
  if(v){showEntryNotice('');hadLock=false;try{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();}catch{}$('enter').firstChild.nodeValue=wasStarted?'Continue ':initialLabel+' ';}
  $('oa-walk-tools').hidden=v||trailer;
- $('campus-guide').hidden=v;$('help').hidden=v||flight?.phase==='air';sound.mute(v||mute);
+ $('campus-guide').hidden=v;$('help').hidden=v||flight?.phase==='air'||entryNoticeDeferred();sound.mute(v||mute);
 }
 function resumeWalking(pose=null){showLookMode(false);coverState.closePanels();syncCoverUi();wasStarted=true;setPause(false);sound.start();if(!touch&&pose?.captureLook!==false&&!(flight?.mode==='tour'&&flight.phase==='air')){showLookMode(false);try{renderer.domElement.requestPointerLock?.()?.catch?.(()=>showLookMode(false));}catch{showLookMode(false);}}
  if(pose?.label)captions.arrive(p,pose.label);
+ else if(entryNotice.pending)entryNotice.flush();
  else captions.era(target,2200);
 }
 $('enter').onclick=()=>resumeWalking();
@@ -952,6 +974,7 @@ function toggleCrouch(){
 touchAction('shift',shift);touchAction('low',toggleCrouch);
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
+ if((entryRevealRequired||entryRevealPending)&&code!=='Escape'&&code!=='KeyP')return;
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
   if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
@@ -1226,7 +1249,7 @@ function cycle(t,prepare=false,preloading=false){
    pd.attributes.position.needsUpdate=true;
   }
  }
- if(!paused&&!trailer&&!airborne&&frame%18===0&&campusZones.length)captions.sample(p,sports);
+ if(!entryNoticeDeferred()&&!paused&&!trailer&&!airborne&&frame%18===0&&campusZones.length)captions.sample(p,sports);
  const socialAllowed=canChat();
  story.tick(p,socialAllowed,studentDialogue.isOpen());syncStory();
  const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen()&&
@@ -1264,12 +1287,12 @@ function cycle(t,prepare=false,preloading=false){
  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
  if(!trailer&&blend===target&&eraViewStable())preparedEraViews.mark(target,eraPoseKey());
  if(frame===0)worldEl.classList.remove('preparing');
- if(!preloading)portal.reveal();
+ if(!preloading&&!entryRevealRequired)portal.reveal();
  frame++;
 }
 let qaFrozen=false,reel=null;
 function startFilm(){
- if(reel||flight?.phase==='air'||!paused||graphics.lost())return;
+ if(entryRevealRequired||entryRevealPending||overviewPending||reel||flight?.phase==='air'||!paused||graphics.lost())return;
  const four=$('film-4k').checked;
  reel={p:{...p},yaw,pitch,target,blend,crouch,ey,ratio:renderer.getPixelRatio(),elapsed:0,t:null,nextStep:0};
  clearWalkInput();clearTimeout(zoneTimer);clearTimeout(captionTimer);clearTimeout(helpTimer);
@@ -1353,7 +1376,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   gl.flush();
  }
  function renderTick(t){
-  if(disposed||portal.active||entryWarmPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active)return;
+  if(disposed||portal.active||overviewPending||entryWarmPending||entryRevealPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active)return;
   if(reel){
     if(graphics.lost()||document.hidden)return;
     if(reel.t!==null)reel.elapsed+=Math.max(0,t-reel.t)*.001;
@@ -1375,6 +1398,20 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   const renderStart=now;
   cycle(t);
   const renderEnd=performance.now();
+  if(entryRevealRequired){
+   entryRevealPending=true;
+   const gl=renderer.getContext(),epoch=graphicsEpoch;
+   const stopped=()=>disposed||graphics.lost()||portal.active||renderer.getContext()!==gl||graphicsEpoch!==epoch;
+   void retryStartupPreparation(async()=>({ready:await drainGpu(gl,{stopped,timeoutMs:STARTUP_FENCE_TIMEOUT_MS}),reason:'entry-render-fence'}),{stopped,onRetry:()=>loading.progress('Still preparing the first walking frame…')}).then(result=>{
+    if(result.ready&&!disposed&&!graphics.lost()&&!portal.active&&graphicsEpoch===epoch){
+     entryRevealRequired=false;portal.reveal();revealWalkUi();startIdleWarm();
+    }else if(!disposed&&!graphics.lost()&&!portal.active&&result.reason!=='cancelled'){
+     eraGraphicsBlocked=true;loading.fail('First walking frame did not complete. Reopen to retry.');
+    }
+   }).catch(error=>{console.warn('First walking frame:',error);if(!disposed&&!graphics.lost()){eraGraphicsBlocked=true;loading.fail('First walking frame did not complete. Reopen to retry.');}})
+    .finally(()=>{entryRevealPending=false;last=performance.now();forceFrame=true;if(graphicsEpoch!==epoch&&!disposed&&!graphics.lost()&&!portal.active&&!entryWarmPending)warmWalkEntry();});
+   return;
+  }
   markGpuFence(renderStart,paused);
   if(!pendingSync){lastGpuEnd=renderEnd;lastGpuMs=renderEnd-renderStart;}
   if(paused){
@@ -1428,7 +1465,7 @@ if(terrainAvailable&&!qa){
  schedule(()=>ensureGuideRelief(),{timeout:2000});
 }
 function openGuide(){
- if(paused)return;sound.mapCue();setPause(true);$('entry').hidden=true;guide.open();
+ if(entryRevealRequired||entryRevealPending||paused)return;sound.mapCue();setPause(true);$('entry').hidden=true;guide.open();
  ensureGuideRelief();
 }
 // Respond to a real touch even if the joystick just ended a drag.
@@ -1445,8 +1482,9 @@ async function readyForCapture(allowed){
  // Paint the status immediately. Do not submit another GPU frame while the
  // previous one is outstanding on software/low-end systems.
  await afterPaint();
- while(allowed()&&!pollGpuSync(performance.now()))await afterPaint();
- return allowed();
+ const safe=()=>allowed()&&!entryRevealRequired&&!entryRevealPending;
+ while(safe()&&!pollGpuSync(performance.now()))await afterPaint();
+ return safe();
 }
 function startIdleWarm(){
  if(qa||disposed||graphics.lost()||reel||idleWarmTask||eraGraphicsBlocked)return;
@@ -1454,7 +1492,7 @@ function startIdleWarm(){
  const task=warmCampusIdle(T,renderer,scene,camera,!!film,{
   software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],
   isStopped:()=>disposed||graphics.lost()||epoch!==idleWarmEpoch,
-  isBusy:()=>portal.active||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||!paused&&(keys.size>0||drag!==null||lookBusy()||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')
+  isBusy:()=>portal.active||overviewPending||entryRevealRequired||entryRevealPending||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||!paused&&(keys.size>0||drag!==null||lookBusy()||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')
  }).catch(()=>{});
  idleWarmTask=task;
  task.finally(()=>{if(idleWarmTask===task)idleWarmTask=null;});
@@ -1473,12 +1511,12 @@ async function stopIdleWarm(){
  }
  return false;
 }
-async function prepareCurrentEra(to,stopped){
+async function prepareCurrentEra(to,stopped,{startup=false}={}){
  let result;
  try{
   result=await prepareWetPatchMaterials(wetPatches,()=>prepareEraView(T,renderer,scene,camera,!!film,{
    present,after,presentRoots:[updateTrees.groups[0]],afterRoots:[updateTrees.groups[1],debrisLayer,dust],
-   to,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain],isStopped:stopped
+   to,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain],isStopped:stopped,...(startup?{fenceTimeoutMs:STARTUP_FENCE_TIMEOUT_MS}:{})
   }));
  }catch(error){
   console.warn('Era graphics preparation:',error);
@@ -1488,7 +1526,7 @@ async function prepareCurrentEra(to,stopped){
  // The helper already attempts cancellation-independent cleanup.
  if(!result.drained&&!disposed&&!graphics.lost()){
   loading.progress('Finishing graphics…');
-  result.drained=await drainGpu(renderer.getContext());
+  result.drained=await drainGpu(renderer.getContext(),startup?{timeoutMs:STARTUP_FENCE_TIMEOUT_MS}:{});
   if(!result.drained&&!graphics.lost()){
    eraGraphicsBlocked=true;
    loading.fail('Graphics preparation timed out. Reload to retry.');
@@ -1499,7 +1537,7 @@ async function prepareCurrentEra(to,stopped){
 }
 const eraController=eraTransition({
  read:()=>target,
- canCommit:()=>!disposed&&!graphics.lost()&&!eraGraphicsBlocked&&!portal.active&&!entryWarmPending&&!capturePending&&!reel&&!trailer,
+ canCommit:()=>!disposed&&!graphics.lost()&&!eraGraphicsBlocked&&!portal.active&&!overviewPending&&!entryRevealRequired&&!entryRevealPending&&!entryWarmPending&&!capturePending&&!reel&&!trailer,
  begin(to,cancel){
   clearWalkInput();performance.mark('campus-era-request-'+to);
   loading.begin('world',to?'Preparing 2126 graphics…':'Preparing 2026 graphics…',{delay:120,onCancel:cancel});
@@ -1525,7 +1563,7 @@ const eraController=eraTransition({
 });
 $('oa-shoot-walk').onclick=async()=>{
  const button=$('oa-shoot-walk');
- if(button.disabled||paused||disposed||entryWarmPending||eraController.pending||eraGraphicsBlocked||capturePending)return;
+ if(button.disabled||paused||disposed||overviewPending||entryRevealRequired||entryRevealPending||entryWarmPending||eraController.pending||eraGraphicsBlocked||capturePending)return;
  button.disabled=true;button.setAttribute('aria-busy','true');capturePending=true;
  captions.arrive(p,'Taking photo…');
  try{
@@ -1546,22 +1584,22 @@ document.body.append(mapActions);
 $('oa-overview').onclick=overviewFromWalk;
 $('oa-issue').onclick=correctWalk;
 $('oa-issue').hidden=!wasStarted;
-let overviewPending=false;
 async function overviewFromWalk(all=false){
- if(disposed||overviewPending||portal.active||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active)return;
+ if(disposed||overviewPending||portal.active||entryRevealRequired||entryRevealPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active)return;
  overviewPending=true;
  if(!paused)setPause(true);
  try{
   // A keyboard shortcut can arrive before the delayed entry modal appears.
   // The shared renderer must not draw the overview until warm-up has returned.
   if(entryWarmPending)await entryWarmPending;
-  if(disposed||portal.active||graphics.lost())return;
-  await portal.show(wasStarted?{x:p.x,y:p.y,z:p.z,yaw,h:p.y-campusProfile(p.x,p.z)}:null,all===true,false,()=>readyForCapture(()=>!disposed&&!graphics.lost()));
+  const allowed=()=>!disposed&&!graphics.lost()&&!eraGraphicsBlocked&&!entryWarmPending&&!entryRevealRequired&&!entryRevealPending;
+  if(!allowed()||portal.active||!await stopIdleWarm()||!allowed()||portal.active)return;
+  await portal.show(wasStarted?{x:p.x,y:p.y,z:p.z,yaw,h:p.y-campusProfile(p.x,p.z)}:null,all===true,false,()=>readyForCapture(allowed));
  }catch(error){console.warn('Campus overview failed',error);showEntryNotice('Campus overview could not open. Please try again.');}
  finally{overviewPending=false;}
 }
 async function correctWalk(){
- if(disposed||entryWarmPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active||graphics.lost())return;
+ if(disposed||overviewPending||entryRevealRequired||entryRevealPending||entryWarmPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active||graphics.lost())return;
  const resume=!paused;
  capturePending=true;
  // A normal WebGL frame may already be discarded when a click arrives.
@@ -1633,7 +1671,10 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  initiallyLost:renderer.getContext().isContextLost(),
  pause(){
   if(disposed)return;
-  eraController.cancel();
+  graphicsEpoch++;eraController.cancel();
+  // A WebGLSync from the lost context cannot certify a restored frame.
+  pendingSync=null;pendingStart=0;lastFencePaused=false;
+  lastMenuRenderEnd=lastMenuRenderMs=lastGpuEnd=lastGpuMs=0;
   if(reel)endFilm();
   if(panel.open)panel.close();
   setPause(true);
@@ -1643,11 +1684,13 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  restored(){
   if(disposed)return;
   clearStartupWarmup(renderer);preparedEraViews.clear();eraGraphicsBlocked=false;
-  initialPrimed=false;preparedEntry=null;walkingPrepared=false;
+  initialPrimed=false;preparedEntry=null;walkingPrepared=false;entryRevealRequired=!qa;
+  if(loading.failed){eraGraphicsBlocked=true;return;}
   lockEntry(false);film?.reset();sun.shadow.needsUpdate=true;resetShadow();
   forceFrame=true;last=performance.now();
   showEntryNotice('');
   if(wasStarted)$('enter').focus({preventScroll:true});
+  if(!portal.active&&!qa&&!entryWarmPending&&!entryRevealPending)warmWalkEntry();
  }
 });
 
@@ -1690,25 +1733,38 @@ addEventListener('beforeunload',teardownScene);
 // warm visits reuse the same material/program/texture caches.
 const entrySignature=()=>JSON.stringify([p.x,p.y,p.z,p.supportId,p.bodyHeight,crouch,yaw,pitch,target,walkHour,portalWeather,tourWeather.target.weather,tourWeather.target.period,glowSwitch.checked,skyU.detailed?.value??0,innerWidth,innerHeight]);
 
+function startupOptions(){return {lost:()=>graphics.lost()||renderer.getContext().isContextLost(),
+ waitForRestore:()=>waitForStartupContext(renderer.domElement,()=>graphics.lost()||renderer.getContext().isContextLost()),
+ stopped:()=>disposed,onRetry:()=>loading.progress('Still preparing campus graphics. Retrying…')};}
 function warmWalkEntry(preloading=false){
- if(qa||disposed||graphics.lost()||portal.active&&!preloading)return Promise.resolve();
- if(!preloading&&preparedEntry===entrySignature())return Promise.resolve();
+ const allowed=()=>!disposed&&!graphics.lost()&&(!portal.active||preloading)&&!reel;
+ if(qa)return Promise.resolve({ready:true,reason:'qa-bypass'});
+ if(!allowed())return Promise.resolve({ready:false,reason:'cancelled'});
+ if(!preloading&&walkingPrepared&&preparedEntry===entrySignature())return Promise.resolve({ready:true,reason:'cached'});
  if(entryWarmPending)return entryWarmPending;
- entryWarmPending=(async()=>{
-  // Give the user's click its immediate visual result before starting GL.
+ const attempt=async()=>{
   await afterPaint();
-  if(disposed||graphics.lost()||portal.active&&!preloading||reel)return;
-  if(!await stopIdleWarm())return;
-  if(disposed||graphics.lost()||portal.active&&!preloading||reel)return;
+  if(eraGraphicsBlocked||!allowed()||!await stopIdleWarm()||!allowed()||eraGraphicsBlocked)return {ready:false,reason:'cancelled'};
   let signature=entrySignature();
   try{
-   await cycle(last,true);
-   if(!disposed&&!graphics.lost()&&(!portal.active||preloading)&&!reel&&signature!==entrySignature()){
-    signature=entrySignature();await cycle(last,true);
+   let result=await cycle(last,true);
+   if(result?.ready&&allowed()&&signature!==entrySignature()){
+    signature=entrySignature();result=await cycle(last,true);
    }
-   if(!disposed&&!graphics.lost()&&signature===entrySignature()){walkingPrepared=true;preparedEntry=signature;}
-  }catch(error){console.warn('Shader warm-up skipped',error);}
- })().finally(()=>{entryWarmPending=null;last=performance.now();forceFrame=true;if(!preloading)startIdleWarm();});
+   if(result?.ready&&allowed()&&signature===entrySignature()){
+    walkingPrepared=true;preparedEntry=signature;return result;
+   }
+   return {ready:false,reason:result?.ready?'pose-changed':result?.reason??'unconfirmed'};
+  }catch(error){console.warn('Shader warm-up:',error);return {ready:false,reason:'preparation-exception'};}
+ };
+ entryWarmPending=(async()=>{
+  walkingPrepared=false;preparedEntry=null;
+  const result=preloading?await attempt():await retryStartupPreparation(attempt,{...startupOptions(),stopped:()=>disposed||portal.active||!!reel});
+  if(!result.ready&&!preloading&&!disposed&&!graphics.lost()&&!portal.active&&!reel){
+   eraGraphicsBlocked=true;loading.fail('Walking graphics did not prepare. Reopen to retry.');
+  }
+  return result;
+ })().finally(()=>{entryWarmPending=null;last=performance.now();forceFrame=true;if(!preloading&&walkingPrepared&&!entryRevealRequired)startIdleWarm();});
  return entryWarmPending;
 }
 portal.ready({
@@ -1737,55 +1793,59 @@ portal.ready({
   camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();
   budget.reset();fitOnDraw=true;film?.reset();
   if(!initialPrimed||preparedEntry!==entrySignature()){resetShadow();reflForceOnce=true;}
-  initialPrimed=false;last=performance.now();forceFrame=true;
-  if(walkingPrepared&&!qa)warmWalkEntry();
+  initialPrimed=false;last=performance.now();forceFrame=true;entryRevealRequired=!qa;
+  if(!qa)warmWalkEntry();
  }
 });
 if(preloadInitial){
  performance.mark('campus-walking-geometry-ready');
- // Resolve actors and the actual default environment while the original
- // cinematic loader remains open. GPU work here includes a real world draw,
- // not just shader link submissions; the overview is the final presented view.
+ // Keep the original loading screen visible until current-generation shaders,
+ // both era preparations and the actual walking render have completed.
  try{
   const env=portal.initialEnvironment();
-  setWalkLight(env.hour,env.weather,env.sync);
-  fitBuffer();
+  setWalkLight(env.hour,env.weather,env.sync);fitBuffer();
   loading.progress('Preparing walking view…');
   await afterPaint();
   await Promise.all([campusLife.ready??loadStudent().catch(()=>{}),campusCats.prepare()]);
   performance.mark('campus-actors-ready');
-  await warmWalkEntry(true);
-  performance.mark('campus-walking-shaders-ready');
-  if(!disposed&&!graphics.lost()){
+  const result=await retryStartupPreparation(async()=>{
+   if(eraGraphicsBlocked)return {ready:false,reason:'renderer-unavailable'};
+   initialPrimed=false;
+   const epoch=graphicsEpoch;
+   const walk=await warmWalkEntry(true);
+   if(!walk.ready)return walk;
+   if(graphicsEpoch!==epoch)return {ready:false,reason:'context-lost'};
+   performance.mark('campus-walking-shaders-ready');
    loading.progress('Preparing 2126 campus graphics…');
    await afterPaint();
-   const era=await prepareCurrentEra(1,()=>disposed||graphics.lost());
-   if(era.ready)performance.mark('campus-initial-era-shaders-ready');
-   else if(!graphics.lost()&&!disposed)console.warn('Initial era preparation incomplete:',era.reason);
-  }
-  if(eraGraphicsBlocked)throw Error('Campus graphics preparation did not complete');
-  if(!disposed&&!graphics.lost()){
+   const era=await prepareCurrentEra(1,()=>disposed||graphics.lost(),{startup:true});
+   if(!era.ready)return era;
+   if(graphicsEpoch!==epoch)return {ready:false,reason:'context-lost'};
+   performance.mark('campus-initial-era-shaders-ready');
+   if(disposed||graphics.lost())return {ready:false,reason:'context-lost'};
    loading.progress('Completing scene rendering…');
    await afterPaint();
+   if(disposed||graphics.lost())return {ready:false,reason:'context-lost'};
    cycle(performance.now(),false,true);
-   const ready=await drainGpu(renderer.getContext());
-   initialPrimed=ready&&!disposed&&!graphics.lost()&&preparedEntry===entrySignature();
+   const ready=await drainGpu(renderer.getContext(),{stopped:()=>disposed||graphics.lost(),timeoutMs:STARTUP_FENCE_TIMEOUT_MS});
+   initialPrimed=ready&&!disposed&&!graphics.lost()&&graphicsEpoch===epoch&&walkingPrepared&&preparedEntry===entrySignature();
+   if(!initialPrimed)return {ready:false,reason:'walking-render-fence'};
    performance.mark('campus-walking-frame-submitted-and-warmup-drained');
    last=performance.now();
-  }
-  // Activate the held overview even during context loss: its restoration
-  // listener will draw the actual view and only then dismiss the loader.
+   return {ready:true,reason:'ready'};
+  },startupOptions());
+  if(!result.ready)throw Error('Initial graphics preparation: '+result.reason);
   if(!disposed)await portal.finishPreload();
  }catch(error){
   console.error('Initial campus preload:',error);
-  if(!disposed&&graphics.lost())await portal.finishPreload();
-  else loading.fail('Campus failed to prepare. Reopen to retry.');
+  if(!disposed){eraGraphicsBlocked=true;initialPrimed=false;walkingPrepared=false;preparedEntry=null;loading.fail('Campus failed to prepare. Reopen to retry.');}
  }
 }
+
 if(!qa){
- if(!portal.active)await warmWalkEntry();
- if(!disposed&&!graphics.lost()&&!reel){
-  startIdleWarm();
+ if(!portal.active&&!eraGraphicsBlocked)await warmWalkEntry();
+ if(!disposed&&!graphics.lost()&&!reel&&!eraGraphicsBlocked){
+  if(portal.active||!entryRevealRequired)startIdleWarm();
   last=performance.now();
  }
 }
