@@ -4,7 +4,7 @@ import {directions} from './navigate.mjs';
 // Bake the street layer only when a planned walk starts. The moving crop
 // follows the player in north-up coordinates using the same X/Z as the HUD.
 export function walkMap(walk){
- const plan=campusPlan();
+ const plan=campusPlan({walking:true});
  const map=document.createElement('canvas');
  map.width=2220;map.height=1300;
  const c=map.getContext('2d');

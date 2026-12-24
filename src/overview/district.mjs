@@ -1,3 +1,4 @@
+import {eastExit,eastEntry,roundBends} from './approaches.mjs';
 import {perimeter} from './perimeter.mjs';
 import {streets,lots} from './district-map.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
@@ -7,17 +8,20 @@ import {campusProfile as ground} from '../campus-height.mjs';
 export function districtRoads(){
  const replaced=new Set([775123230,775123231,1229619631,1340534026,776301723]);
  return streets.filter(([id])=>!replaced.has(id)).map(([id,w,pts])=>{
-  // Reconnect the two Jalan Tumbuhan junctions to the walking model's
-  // carriageway. These four arms used to end in rounded caps on the verge.
+  // Join the two parking aisles separately to the Sri Rampai slip roads.
+  if(id===608825823)return [id,4.7,[eastExit,[380.5,-123.3],...pts]];
+  if(id===1095166353)return [id,4.5,[...pts,[390,-125.2],eastEntry]];
+  // Align the Jalan Tumbuhan approaches with the signal junction.
   if(id===1163528286)return [id,w,[...pts,[-243.2,-54.1],[-248.1,-52.1]]];
   if(id===1229619637)return [id,w,[[-250.67,-55.53],[-246.1,-60.1],...pts]];
-  if(id===1030849181)return [id,w,[...pts,[-237.4,-47.9]]];
+  if(id===1030849181)return [id,w,[pts[0],[-243.8,-47.5]]];
+  if(id===131315827)return [id,w,[...pts,[81.7,62.1]]];
   // Keep the service drive on the road side of the covered pedestrian link.
   if(id===931300600)return [id,w,[...pts.slice(0,2),[-249.8,-69],[-262,-84],[-279,-103],[-299.11,-123.75]]];
   if(id===241417051)return [id,6,pts];
   if(id===776309684)return [id,w,[[-152.3,197],...pts.slice(2)]];
   return [id,w,pts];
- });
+ }).map(([id,w,pts])=>[id,w,roundBends(pts,3.8)]);
 }
 
 export function district(T,g,face,path,noise){

@@ -1,5 +1,6 @@
 // Fitted to the map's kerbs, fence runs and entrance pads. The OSM polygon
 // also contains the approach roads and the LRT walk, which sit outside the fence.
+import {isEastRamp} from './approaches.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {MELATI_PATH} from '../melati.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
@@ -12,11 +13,11 @@ export const perimeter=[
  [-213.18,-24.14],[-206,-7],[-191,24],[-174,64],[-166,87],[-156,130],
  [-150,144],[-144,153],[-122,146],[-109,139],[-100,133],[-97,127.4],gateTwo,
  [-87.3,124.7],[-79.4,113.6],kerb(-76),kerb(-42),kerb(-12),kerb(12),kerb(33),
- [31,40],[44,39],[60,40],[69,41],[78,46.6],[86,51.3],[94,60],[101,72],[111,84],
- [123,96],[137,106],[152,114],[157,114],[170,103],[201,76],[219,60],[237,46],
+ [31,41],[44,41.8],[57,43.1],[67,46],[75,49.8],[81,53.3],[85.5,54],[90,57.3],[99.2,64.2],[106,71],[111,84],
+ [123,96],[137,106],[152,114],[157,114],[170,103],[201,76],[217,54.6],[237,46],
  [258,30],[274,21],[286,18],[316,18.4],[334,18],[351,10],[370,4],[392,0],
- [408,-9],[405,-28],[383,-26],[373,-35],[369,-69],[373,-86],[393,-118],
- [386,-129],[349,-87],[330,-74],[316,-76],[315,-146],[177,-149],[102,-151],
+ [386,-11],[387,-23],[386,-38],[382,-56],[375,-69],[368,-76],[390,-116],
+ [379,-127],[368,-125],[341,-88],[330,-74],[316,-76],[315,-146],[177,-149],[102,-151],
  [22,-144],[-36,-146],[-105,-146],[-141,-133],[-185,-106],[-189,-93],
  [-221,-59],[-231.7,-52],[-224.2,-41.3],[-217.5,-27],gateThree
 ];
@@ -45,7 +46,7 @@ export function entrancePaint(rect){
 }
 // Match the two triangles of each terrain cell, including the lite grid.
 // Width changes with zoom, but dash positions stay anchored to the map.
-export function boundaryMesh(T,terrain,plan){
+export function boundaryMesh(T,terrain,plan,streets=[]){
  const grid=terrain.geometry,{width, height, widthSegments:nx,heightSegments:nz}=grid.parameters;
  const p=grid.attributes.position;
  function level(x,z){
@@ -56,6 +57,8 @@ export function boundaryMesh(T,terrain,plan){
    p.getY(k+nx+2)*(a+b-1)+p.getY(k+1)*(1-b)+p.getY(k+nx+1)*(1-a);
  }
  const roads=plan.roads.filter(([kind])=>kind==='road');
+ // The two ramp connections cross the fence beyond the editable grid.
+ for(const [id,width,pts] of streets)if(isEastRamp(id))roads.push(['road',pts,width+1.7]);
  const offsets=[],indices=[],colors=[],normals=[];
  const ink=new T.Color('#008ff0'),border=new T.Color('#f5fdff');
  function quad(x,z,X,Z,c,s,left,right,tint){
@@ -73,7 +76,8 @@ export function boundaryMesh(T,terrain,plan){
   for(let k=0;k<n;k++,step++){
    const x=a+dx*k/n,z=b+dz*k/n,X=x+dx/n,Z=z+dz/n;
    const midX=(x+X)/2,midZ=(z+Z)/2;
-   if(roads.some(([,pts,w])=>distanceToLine(midX,midZ,pts)<w*.5+.25))continue;
+   if(roads.some(([,pts,w])=>distanceToLine(midX,midZ,pts)<w*.5+.33))continue;
+   if(plan.gates.some(({p,span})=>Math.hypot(p[0]-midX,p[1]-midZ)<span/2+.45))continue;
    const c=dz/len,s=-dx/len;
    // Side-by-side stripes avoid depth flicker in wide aerial shots.
    if(step%11<8){

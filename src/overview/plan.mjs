@@ -1,3 +1,4 @@
+import {fitApproaches} from './approaches.mjs';
 import {gateTwo,gateThreeYaw} from './perimeter.mjs';
 import {POOL_PARKING_WALK,poolCuts} from '../campus-packs/pool-layout.mjs';
 import {BLOCK_AB_LINK,BLOCK_B_TO_RIMBA} from '../block-b-walk.mjs';
@@ -31,7 +32,7 @@ import {arenaEastCourtFootprints} from '../arena-east-courts.mjs';
 import {southCourtFootprints} from '../south-courts.mjs';
 import {yumFloorParts} from '../block-l/building.mjs';
 
-export function campusPlan(){
+export function campusPlan({walking=false}={}){
  const index=createRoadIndex({recurve:true});
  const roads=[...index.lines.flatMap(q=>guideStrokes(q,true)),...yumEntryStrokes(),...gateFrontageStrokes(),
   ...[POOL_PARKING_WALK,BLOCK_AB_LINK,BLOCK_B_TO_RIMBA,BLOCK_A_PATH,YUM_TO_C_PATH,YUM_RIMBA_SIDE_PATH,
@@ -43,6 +44,7 @@ export function campusPlan(){
  // The map pins point to the checkpoint structures. Walking and navigation
  // retain their registered arrival IDs and the original road network.
  gates[1].p=gateTwo;gates[2].bearing=gateThreeYaw;
+ if(!walking)fitApproaches(roads,gates);
  const wings=[],places=[];
  function wing(name,x,z,w,d,h,roof='tile',yaw=0){wings.push({name,x,z,w,d,h,roof,yaw});}
  function place(label,title,kind,x,z,h,arrival='',preview=arrival,keywords=''){

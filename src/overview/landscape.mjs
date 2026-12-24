@@ -1,6 +1,8 @@
+import {isEastRamp,roundBends} from './approaches.mjs';
+import {junctionPaint} from './junction.mjs';
 import {entrancePaint,perimeter,coveredWalk,railPath,distanceToLine} from './perimeter.mjs';
 import {streetPaint} from './frontage.mjs';
-import {district,districtRoads} from './district.mjs';
+import {district} from './district.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {OFFICIAL_PARKING} from '../campus-packs/official-parking.mjs';
@@ -8,7 +10,7 @@ import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parki
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
 const extent=[-500,-352,1060,704];
-export function landscape(T,plan,lite,rng,box,tree,face){
+export function landscape(T,plan,lite,rng,box,tree,face,streets){
  const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
  const c=document.createElement('canvas');
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
@@ -29,7 +31,6 @@ export function landscape(T,plan,lite,rng,box,tree,face){
  function patch(x,z,r,fill){
   g.fillStyle=fill;g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fill();
  }
- const streets=districtRoads();
  district(T,g,face,path,()=>{
   for(let i=0;i<4700;i++){
    const x=rng()*660-250,z=rng()*310-155;
@@ -43,20 +44,23 @@ export function landscape(T,plan,lite,rng,box,tree,face){
  const {index}=plan;
  const roads=plan.roads.map(r=>{
   if(r[3]==='malinja-bend')return [r[0],[...r[1].slice(0,-1),[332,27]],r[2],r[3]];
-  if(r[3]==='melati-return')return [r[0],[[-258.24,-66.02],[-251.5,-60.5],[-244.5,-55.48],...r[1].slice(1)],r[2],r[3]];
   return r;
- });
+ }).map(([kind,pts,width,id])=>[kind,kind==='road'?roundBends(pts,6):pts,width,id]);
  for(const lot of OFFICIAL_PARKING.filter(l=>l.handling==='registered')){
   path(lot.polygon);g.closePath();
   for(const ring of lot.holes){g.moveTo(...ring[0]);for(const p of ring)g.lineTo(...p);g.closePath();}
   g.fillStyle='#989c96';g.fill('evenodd');
   const throat=parkingThroat(lot);if(throat.length){path(throat);g.fill();}
  }
+ // Parking areas share the carriageway edge at their entrances.
+ rect(44.5,34.86,20.2,7.3,'#989c96',-.042);
+ rect(53.7,31.95,11.4,9.65,'#989c96');
+ const kerbed=roads.filter(r=>!['gate4-lot','court-parking'].includes(r[3]));
  // One pass per surface across both datasets keeps kerbs out of junctions.
  for(const [,width,pts] of streets)line(pts,width+1.7,'#f3f4f0');
- for(const [kind,pts,width] of roads)line(pts,width+(kind==='road'?2.7:1),'#c2c8ad');
- for(const [kind,pts,width] of roads)line(pts,width+(kind==='road'?1.9:.58),'#f3efde');
- const motor=roads.filter(([kind])=>kind==='road');
+ for(const [kind,pts,width] of kerbed)line(pts,width+(kind==='road'?2.7:1),'#c2c8ad');
+ for(const [kind,pts,width] of kerbed)line(pts,width+(kind==='road'?1.9:.58),'#f3efde');
+ const motor=kerbed.filter(([kind])=>kind==='road');
 
  for(const [,pts,width] of motor)line(pts,width+.47,'#f3edd7');
  // Transition from the broad schematic frontage to the divided district road.
@@ -68,9 +72,15 @@ export function landscape(T,plan,lite,rng,box,tree,face){
  taper(.88,'#f3f4f0');
  const nearJunction=pts=>pts.some(([x,z])=>Math.hypot(x+247,z+54)<21);
  for(const [,pts,width] of motor)line(pts,width,'#707b7a');
- for(const [,width,pts] of streets)line(pts,width,nearJunction(pts)?'#8b9594':width>=4.5?'#9ca8a9':'#b0babb');
+ for(const [id,width,pts] of streets)line(pts,width,isEastRamp(id)||nearJunction(pts)?'#8b9594':width>=4.5?'#9ca8a9':'#b0babb');
  for(const [,pts,width] of motor)line(pts,width-.54,'#8b9594');
  taper(0,'#8b9594');
+ const [,aisle,aisleWidth]=roads.find(r=>r[3]==='gate4-lot');
+ line(aisle,aisleWidth,'#8b9594');
+ const [,parking,parkingWidth]=roads.find(r=>r[3]==='court-parking');
+ line(parking,parkingWidth,'#8b9594');
+ for(let j=0;j<6;j++)for(const x of [50.3,57.1])rect(x,28.6+1.35*j,2.91,.14,'#ede9da',.12);
+ for(let i=0;i<12;i++)rect(36.25+i*1.26,32.9+i*.055,.14,2.23,'#ebe8db',-.18);
  g.lineCap='butt';
  for(const [,width,pts] of streets)if(width>5){
   // Interrupt the centreline inside the junction, including the turning arms.
@@ -81,17 +91,76 @@ export function landscape(T,plan,lite,rng,box,tree,face){
   // Do not carry dashed markings through the two gate thresholds.
   const route=id==='melati-return'?pts.filter(([x])=>x> -238):id==='bus-loop'?pts.filter(([,z])=>z<124):
    id==='gate3-spur'?[[-208.6,-25.4],...pts.filter(([x])=>x> -210)]:pts;
-  if(width>4)line(route,.2,'#ebe8d6',[2.2,2.5]);
+  // The short aisles, turnouts and ramp have no two-way centreline.
+  if(width<=4||id==='gate6-dropoff'||id==='sri-rampai-edge'||id?.startsWith('east-parking'))continue;
+  // Split at gaps so a dash never bridges the keep-clear box or the
+  // single-lane hostel road, even after dragging a road control point.
+  const visible=([x,z])=>{
+   if(id==='arena-east')return x<98;
+   if(id==='east-campus')return z<51;
+   if(id==='malinja-bend')return x<86||x>97;
+   if(id==='library-to-east')return (x<117&&z<0)||(x>109&&z> -74);
+   return true;
+  };
+  let start=0;
+  for(let i=0;i<=route.length;i++){
+   if(i<route.length&&visible(route[i]))continue;
+   if(i-start>1)line(route.slice(start,i),.22,'#f6f2df',[2.2,2.5]);
+   start=i+1;
+  }
+ }
+ // Direction arrows follow each aisle's editable centreline.
+ for(const [,pts,,id] of motor){
+  if(id!=='east-parking-return'&&id!=='sri-rampai-edge')continue;
+  const i=Math.floor(pts.length/2);
+  const [x,z]=pts[i],dx=pts[i+1][0]-pts[i-1][0],dz=pts[i+1][1]-pts[i-1][1];
+  const length=Math.hypot(dx,dz);
+  if(length<.01)continue;
+  const at=(u,v)=>[x+(dx*u-dz*v)/length,z+(dz*u+dx*v)/length];
+  line([at(-1.9,0),at(1.5,0)],.31,'#f7f4e7');
+  line([at(.15,-.74),at(1.55,0),at(.15,.74)],.32,'#f7f4e7');
  }
  streetPaint(g,line);
  entrancePaint(rect);
+ junctionPaint(g,line);
+ // The hostel crossing runs perpendicular to the tangent of the bend.
+ const threshold=roads.find(r=>r[3]==='hostel-threshold')[1];
+ const [cx,cz]=threshold[1],angle=Math.atan2(cz-threshold[0][1],cx-threshold[0][0]);
+ for(let i=-4;i<=4;i++)rect(cx+i*.71*Math.cos(angle),cz+i*.71*Math.sin(angle),.39,2.25,'#fff3bd',-angle);
+ // Keep-clear box on Jalan Malinja under the Gate 4 approach.
+ const [gx,gz]=plan.gates[3].p;
+ const marker=(u,v)=>[gx-8.55+.6428*u+.766*v,gz+6.75+.766*u-.6428*v];
+ for(const side of [-1,1]){
+  line([marker(-4.8,side*4.7),marker(4.8,side*4.7)],.27,'#edbd56');
+  line([marker(side*4.8,-4.7),marker(side*4.8,4.7)],.27,'#edbd56');
+  line([marker(-4.8,side*4.7),marker(4.8,-side*4.7)],.23,'#edbd56');
+ }
+ // Bars across the access lanes, with a clear gap at each canopy.
+ for(const {number,p:[x,z],bearing:a} of plan.gates.slice(3)){
+  const walk=number===5;
+  for(const offset of (walk?[-3.8,-3.2,-2.6]:[-4,-3.3,-2.6])){
+   rect(x+Math.sin(a)*offset,z+Math.cos(a)*offset,walk?2.38:4.05,.29,walk?'#f6f2df':'#f6cc5f',a);
+  }
+ }
  for(const {road,t} of index.crossings){
   for(let v=-road.half+.65;v<road.half-.25;v+=.83)line([road.at(t-1.32,v),road.at(t+1.32,v)],.4,'#fff9e8');
  }
  for(const {bays} of LOT_PLANS)for(const bay of bays){
   const {x,z,w,d,yaw}=bay;
+  if(x>80&&x<140&&z>40&&z<56&&distanceToLine(x,z,aisle)<aisleWidth*.5+d*.45)continue;
+  if((x>320||x>80&&z>34)&&motor.some(([,pts,width])=>distanceToLine(x,z,pts)<width/2+Math.hypot(w,d)*.48))continue;
   line(bayCorners(bay),.12,'#ede7d2');
-  if(w<2||rng()<.28)continue;
+  if(w<2){
+   // Motorcycle-scale spaces in the lot beside Gate 4.
+   if(x>97&&x<131&&z>43&&z<53&&Math.sin(x*47+z*17)>.05){
+    const y=ground(x,z);
+    box(x,y+.3,z,.49,.82,1.57,'#37444b',yaw);
+    box(x,y+.76,z,.46,.23,1.12,Math.floor(x)%2?'#587998':'#913e35',yaw);
+    box(x,y+.96,z-.53,.66,.085,.12,'#2d3538',yaw);
+   }
+   continue;
+  }
+  if(rng()<.28)continue;
   const color=['#f4f2e9','#b9c2c7','#e5e8ec','#395579','#b54b48','#5c6972'][Math.floor(rng()*6)];
   const y=ground(x,z);
   rect(x+.33,z+.29,2.3,4.25,'#34494988',yaw);
@@ -157,6 +226,8 @@ export function landscape(T,plan,lite,rng,box,tree,face){
  function plant(x,z,r,blossom=false,outer=false){
   const u=(x+19.04)*.848-(z-53.38)*.53,v=(x+19.04)*.53+(z-53.38)*.848;
   if(Math.abs(u)<11.5+r&&v> -8&&v<38)return;
+  if(Math.hypot(x+251.36,z+50.88)<14.7+r)return;
+  if(plan.gates.slice(3).some(({p,span})=>Math.hypot(x-p[0],z-p[1])<span/2+r+1.5))return;
   if(Math.hypot(x+92.6,z-127.4)<r+9||Math.hypot(x+213.18,z+24.14)<r+7.3)return;
   const fits=outer?outside:grass,clear=r*.77;
   if(!fits(x,z)||!fits(x-clear,z)||!fits(x+clear,z)||!fits(x,z-clear)||!fits(x,z+clear))return;

@@ -1,3 +1,4 @@
+import {junctionSignals} from './junction.mjs';
 import {gateStreet,apron} from './frontage.mjs';
 import {crownGeometry} from './grove.mjs';
 import {ttssFacade,libraryEntrance} from './landmarks.mjs';
@@ -192,16 +193,30 @@ function amenities(plan,box,face){
   for(const side of [-1,1])box(x+side*1.43,y+1.55,z,.14,3.62,.14,stone);
  }
  for(const {p:[x,z],bearing:a,number:n,span} of plan.gates){
-  const w=Math.max(5,span)+.85,y=ground(x,z);
   if(n<=3)continue;
-  for(const i of [-1,1])box(x+i*w*.44*Math.cos(a),y+1.85,z-i*w*.44*Math.sin(a),.7,4,.7,cream,a);
+  const walk=n===5,r=span*.45,h=walk?3.24:4.34,y=ground(x,z);
   const part=(i,j,k,b,t,l,color)=>box(x+Math.cos(a)*i+Math.sin(a)*k,y+j,z-Math.sin(a)*i+Math.cos(a)*k,b,t,l,color,a);
+  const blue='#244962',gold='#dcab52';
   for(const s of [-1,1]){
-   part(s*w*.44,.3,0,.95,1.3,2.56,stone);
-   part(s*w*.44,2.15,0,.86,.13,.94,'#b79254');
-   part(s*w*.44,3.43,0,1.1,.29,2.89,white);
+   const u=s*r,base=ground(x+Math.cos(a)*u,z-Math.sin(a)*u)-y;
+   part(u,(h+base)/2-.35,0,.43,h-base+.7,.56,cream);
+   part(u,base-.16,0,.78,.93,2.68,stone);
+   for(let i=-2;i<=2;i++)part(u,base+.34,i*.51,.81,.16,.49,i%2?white:blue);
+   part(u,h-.36,0,.7,.23,2.72,blue);
+   if(!walk){
+    part(u-s*.52,base+.35,.3,.27,1.49,.39,gold);
+    for(let i=0;i<8;i++)part(u-s*.52,base+1.2+i*.31,.3,.11,.31,.13,i%2?'#cb3f39':white);
+   }
   }
-  box(x,y+3.9,z,w,.8,2.1,'#345775',a);box(x,y+4.35,z,w+.45,.18,2.6,white,a);
+  const width=span+.7,depth=walk?3.5:2.88;
+  part(0,h,0,width,.68,depth,blue);
+  part(0,h-.23,0,width+.04,.085,depth+.08,gold);
+  part(0,h+.41,0,width+.18,.18,depth+.28,walk?'#537fa0':'#a4b3b6');
+  for(let k=-5;k<=5;k++)part(k*width*.094,h+.54,0,.065,.09,depth+.22,'#dce5e4');
+  if(walk)for(const side of [-1,1]){
+   part(side*1.29,1.25,0,.18,2.6,2.64,'#44798c');
+   part(side*1.29,2.62,0,.21,.17,2.68,white);
+  }
  }
 }
 
@@ -219,16 +234,18 @@ export function createModel(T,plan,lite,assets={}){
   for(const p of d?[a,b,c,c,d,a]:[a,b,c]){verts.push(...p);colors.push(color.r,color.g,color.b);}
  }
  const box=(...args)=>blocks.push(args);
- const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face);
- const boundary=boundaryMesh(T,terrain,plan);
+ const streets=districtRoads();
+ const terrain=landscape(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets);
+ const boundary=boundaryMesh(T,terrain,plan,streets);
  scene.add(terrain,boundary.mesh,apron(T,plan.gates[0],lite));
  // Keep roof colours independent from the plants rejected by the grass mask.
  seed=13887;
  buildings(plan,box,face,rng);
  amenities(plan,box,face);
  entrances(T,scene,box,face);
- rail(T,plan,districtRoads(),box,face);
+ rail(T,plan,streets,box,face);
  gateStreet(plan,box);
+ junctionSignals(box);
  buildArena(T,scene,box,face);
  // Keep a continuous ground plane beyond the mapped campus.
  box(0,-31,0,3200,36,3200,'#dbe2de');
