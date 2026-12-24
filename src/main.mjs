@@ -550,6 +550,8 @@ const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent});
 const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.hidden=true;document.body.append(busAction);
+const busSeatAction=document.createElement('button');busSeatAction.id='campus-bus-seat';busSeatAction.type='button';busSeatAction.hidden=true;document.body.append(busSeatAction);
+function cycleBusSeat(){if(!busRide||paused)return;busRide.seat=busRide.seat===1?0:1;busRide.lookYaw=busRide.seat===1?-.70:.24;busRide.lookPitch=-.07;forceFrame=true;resetShadow();}
 function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);resetShadow();document.body.classList.remove('bus-riding');forceFrame=true;}
 function requestBusRide(){
  if(paused||trailer||reel||flight?.phase==='air'||target!==0||blend>.45)return;
@@ -558,7 +560,7 @@ function requestBusRide(){
  const saved={x:p.x,y:p.y,z:p.z,supportId:p.supportId,bodyHeight:p.bodyHeight,yaw,pitch};
  const probe={};if(!mover.place(probe,{x:saved.x,z:saved.z,y:saved.y,id:saved.supportId,bodyHeight:saved.bodyHeight}))return;
  if(studentDialogue.isOpen())studentDialogue.close('bus');
- busRide={saved,exitRequested:false,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true);resetShadow();document.body.classList.add('bus-riding');
+ busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true);resetShadow();document.body.classList.add('bus-riding');
  autoWalk=null;route.show(false);clearWalkInput();velX=velZ=0;crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');distance=eyeStep=0;
  const q=campusBus.riderPose();yaw=vyaw=q.yaw;pitch=vpitch=0;forceFrame=true;
 }
@@ -571,17 +573,17 @@ function currentBusRide(){
    releaseBusRide();return false;
   }
  }
- const q=campusBus.riderPose();p.x=q.x;p.z=q.z;p.y=q.y-eye;p.supportId='campus-bus-passenger';footShown=p.y;
+ const q=campusBus.riderPose(busRide.seat);p.x=q.x;p.z=q.z;p.y=q.y-eye;p.supportId='campus-bus-passenger';footShown=p.y;
  const desired=q.yaw+busRide.lookYaw,d=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));yaw+=d;vyaw=yaw;pitch=vpitch=busRide.lookPitch;ey=eye;
  return true;
 }
 function syncBusAction(){
  const boarding=campusBus.canBoard(p),waiting=lifeSwitch.checked&&Math.hypot(p.x+78.8,p.z-72.15)<4;
  const show=!paused&&!trailer&&!reel&&flight?.phase!=='air'&&target===0&&blend<.45&&(busRide||boarding||waiting);
- busAction.hidden=!show;busAction.disabled=!busRide&&!boarding;
+ busAction.hidden=!show;busAction.disabled=!busRide&&!boarding;busSeatAction.hidden=!show||!busRide;if(show&&busRide){const label=busRide.seat===1?'回后排 · V':'换到前排 · V';if(busSeatAction.textContent!==label)busSeatAction.textContent=label;}
  if(show){const label=busRide?(busRide.exitRequested?'已请求到站下车 · U 取消':'到站下车 · U'):boarding?'上 TAR UMT 校巴 · U':'Bay 2 · 等待校巴到站';if(busAction.textContent!==label)busAction.textContent=label;}
 }
-busAction.onclick=requestBusRide;
+busAction.onclick=requestBusRide;busSeatAction.onclick=cycleBusSeat;
 
 const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.env.VITE_CAMPUS_CAT_URL});
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
@@ -931,7 +933,7 @@ touchAction('shift',shift);touchAction('low',toggleCrouch);
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
  if(code==='KeyU'&&!e.repeat&&!e.target?.closest?.('input,textarea,[contenteditable]')){e.preventDefault();requestBusRide();return;}
- if(busRide&&!paused){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyM'&&!e.repeat)$('mute').click();else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
+ if(busRide&&!paused){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyM'&&!e.repeat)$('mute').click();else if(code==='KeyV'&&!e.repeat){e.preventDefault();cycleBusSeat();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
   if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
@@ -1471,7 +1473,7 @@ if(qa)window.__campus={
  dtarGrid:()=>auditDtarGrid(scene,mover),
  gradeSeamInputs:()=>({supports:walkSupports.map(s=>({...s})),cuts:terrainCuts.map(c=>({...c})),colliders:colliders.map(b=>({...b}))}),
  tick:(dt=.04)=>{if(query.has('stills')&&!trailer)cycle(last+1000*dt);},
- state:()=>({flight:flight?.phase??null,flightMode:flight?.mode??null,tourSeconds:flight?.elapsed??null,tourAfterglow:activeTourAfterglow,nightSignLevel:activeNightSignLevel,trackReflection:mirror?.visible&&mirror.material.uniforms.onDeck.value===true,tourWeather:{...tourWeather.target},weatherMix:{...tourWeather.mix},campusLife:campusLife.stats(),campusBus:campusBus.stats(),campusCats:campusCats.stats(),studentDialogue:{open:studentDialogue.isOpen(),current:studentDialogue.current()},campusStory:{...story.snapshot(),score:story.score()},phaseUpdates,phaseMaterials:presentMats.size+afterMats.size,campusZones,gradeStats,gateBlenderMounted:!!scene.getObjectByName('Gate 1 / Blender model'),...gateBoomSnapshot(entranceArms),soundSpace,renderCells,film:!!film,x:p.x,y:p.y,z:p.z,supportId:p.supportId,yaw,pitch,crouched:crouch,height:p.bodyHeight,eyeY:camera.position.y,timeline:target?'after':'present',target,blend,started:wasStarted,paused,automaticWalking:!!autoWalk,busRiding:!!busRide,busExitRequested:!!busRide?.exitRequested,colliders,frame,meanMs:frameSum/Math.max(1,frame-46),framePeak,landmarks,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
+ state:()=>({flight:flight?.phase??null,flightMode:flight?.mode??null,tourSeconds:flight?.elapsed??null,tourAfterglow:activeTourAfterglow,nightSignLevel:activeNightSignLevel,trackReflection:mirror?.visible&&mirror.material.uniforms.onDeck.value===true,tourWeather:{...tourWeather.target},weatherMix:{...tourWeather.mix},campusLife:campusLife.stats(),campusBus:campusBus.stats(),campusCats:campusCats.stats(),studentDialogue:{open:studentDialogue.isOpen(),current:studentDialogue.current()},campusStory:{...story.snapshot(),score:story.score()},phaseUpdates,phaseMaterials:presentMats.size+afterMats.size,campusZones,gradeStats,gateBlenderMounted:!!scene.getObjectByName('Gate 1 / Blender model'),...gateBoomSnapshot(entranceArms),soundSpace,renderCells,film:!!film,x:p.x,y:p.y,z:p.z,supportId:p.supportId,yaw,pitch,crouched:crouch,height:p.bodyHeight,eyeY:camera.position.y,timeline:target?'after':'present',target,blend,started:wasStarted,paused,automaticWalking:!!autoWalk,busRiding:!!busRide,busSeat:busRide?.seat??null,busExitRequested:!!busRide?.exitRequested,colliders,frame,meanMs:frameSum/Math.max(1,frame-46),framePeak,landmarks,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
  busStep:(frames=1)=>{if(query.has('stills')&&!paused){for(let i=0;i<Math.min(240,frames);i++){campusBus.tick(time,.04,busRide?null:p,camera,blend);if(busRide)currentBusRide();}syncBusAction();}},
  flightStep:(frames=1)=>{if(query.has('stills')&&!paused&&flight?.phase==='air'){for(let i=0;i<Math.min(180,frames)&&flight.phase==='air';i++)flight.mode==='tour'?updateTour(.04):updateFlight(.04);}},
  teleport,view:(y,k)=>{yaw=vyaw=y;pitch=vpitch=k;},move:(x,z)=>mover.move(p,x,z),switchTimeline:shift,

@@ -120,21 +120,35 @@ export function makeActivityRig(T,avatar){
   const sign=i===0?1:-1,arm=arms[i],f=lapFingers[i];
   pos(legs[i][0],lap);pos(legs[i][1],handCentre);lap.lerp(handCentre,.53);lap.x+=sign*.016;lap.y+=.092;
   solveArm(arm,lap,sign*.52,-.85,.03);
+  alignHand(i,0,-.10,1,-sign,0,0);
   if(!f.flat().every(Boolean))return;
+  for(let j=1;j<5;j++){const [a,b,c]=f[j],spread=(j-2)*.022*sign;aim(a,b,spread,-.14-j*.015,1);aim(b,c,spread*.7,-.28-j*.017,1);}
+  const [a,b,c]=f[0];aim(a,b,-sign*.48,-.14,.88);aim(b,c,-sign*.22,-.24,.94);
+ }
+ function alignHand(i,fx,fy,fz,ax,ay,az){
+  const arm=arms[i],f=lapFingers[i];if(!f.flat().every(Boolean))return;
   // Turn the palm, not just the forearm: source basis uses real metacarpal
   // roots; thumb side points toward the torso and the fingers toward the knee.
   arm[2].getWorldPosition(handWrist);f[2][0].getWorldPosition(handCentre);
   handForward.copy(handCentre).sub(handWrist).normalize();
   f[1][0].getWorldPosition(handAcross);f[4][0].getWorldPosition(handPink);handAcross.sub(handPink).addScaledVector(handForward,-handAcross.dot(handForward)).normalize();
   handUp.crossVectors(handForward,handAcross).normalize();handAcross.crossVectors(handUp,handForward).normalize();
-  handTargetForward.set(0,-.10,1).normalize().applyQuaternion(wr);
-  handTargetAcross.set(-sign,0,0).applyQuaternion(wr);handTargetUp.crossVectors(handTargetForward,handTargetAcross).normalize();
+  handTargetForward.set(fx,fy,fz).normalize().applyQuaternion(wr);
+  handTargetAcross.set(ax,ay,az).applyQuaternion(wr);handTargetAcross.addScaledVector(handTargetForward,-handTargetAcross.dot(handTargetForward)).normalize();handTargetUp.crossVectors(handTargetForward,handTargetAcross).normalize();
   handFrom.makeBasis(handAcross,handUp,handForward);handTo.makeBasis(handTargetAcross,handTargetUp,handTargetForward);
   handQ.setFromRotationMatrix(handFrom);handGoalQ.setFromRotationMatrix(handTo).multiply(handQ.invert());
   arm[2].parent.getWorldQuaternion(handParentQ);handGoalQ.premultiply(handQ.copy(handParentQ).invert()).multiply(handParentQ);arm[2].quaternion.premultiply(handGoalQ);
-  // Use hierarchy instead of suffix order (the native left middle finger is a-c-b).
-  for(let j=1;j<5;j++){const [a,b,c]=f[j],spread=(j-2)*.022*sign;aim(a,b,spread,-.14-j*.015,1);aim(b,c,spread*.7,-.28-j*.017,1);}
-  const [a,b,c]=f[0];aim(a,b,-sign*.48,-.14,.88);aim(b,c,-sign*.22,-.24,.94);
+ }
+ function driveHand(i,station,steer){
+  const sign=i===0?1:-1,f=lapFingers[i],wheel=station.wheel,r=station.radius??.18;
+  const a=sign*r,sa=Math.sin(steer),ca=Math.cos(steer);
+  // Opposite points of the moving tilted wheel, wrists slightly behind the rim.
+  lap.set(wheel.x+a*ca,wheel.y+a*sa*.79,wheel.z-a*sa*.61-.065);
+  solveArm(arms[i],lap,sign*.52,-.76,.06);
+  alignHand(i,sign*.12,.08,1,0,1,0);
+  if(!f.flat().every(Boolean))return;
+  for(let j=1;j<5;j++){const [a,b,c]=f[j];aim(a,b,sign*.24,-.03,1);aim(b,c,-sign*.58,-.18,.75);}
+  const [th,kn,tip]=f[0];aim(th,kn,-sign*.42,-.28,.82);aim(kn,tip,-sign*.38,-.28,.86);
  }
  const head=get('head neck lower'),spine=get('spine lower'),headRest=head?.quaternion.clone(),spineRest=spine?.quaternion.clone();
  const skirt=Array.from(bone.values()).filter(o=>/^dressfront(left|right)[abcd]3$/.test(key(o.name)));
@@ -142,7 +156,7 @@ export function makeActivityRig(T,avatar){
  const usable=!!(head&&spine&&arms.flat().every(Boolean)&&legs.flat().every(Boolean));
  function enter(station){
   clear();kind=station.kind;wrapper.getWorldQuaternion(wr);
-  if(kind==='eat'||kind==='ride'){
+  if(kind==='eat'||kind==='ride'||kind==='drive'){
    const thigh=legs[0][0],hip=pos(thigh,va);pivot.position.y+=(station.seat+.081)/wrapper.scale.y-hip.y;
    const hips=get('root hips');if(hips){const ctr=pos(hips,va);pivot.position.z+=.025/wrapper.scale.z-ctr.z;pivot.position.x-=ctr.x;}
    legs.forEach(([th,k,ank,toe],i)=>{
@@ -166,6 +180,8 @@ export function makeActivityRig(T,avatar){
    plate.lerp(mouth,v);solveArm(r,plate,-1,-.45,.05);
   }else if(k==='ride'){
    lapHand(0);lapHand(1);
+  }else if(k==='drive'){
+   driveHand(0,station,beat.steer??0);driveHand(1,station,beat.steer??0);
   }else if(k==='read'){
    aim(l[0],l[1],.22,-1,.14);aim(l[1],l[2],-.28,.72,1);
    aim(r[0],r[1],-.21,-1,.12);aim(r[1],r[2],.41+.34*v,.65+.18*v,1);

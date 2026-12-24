@@ -100,3 +100,12 @@ test('coach lap pose separates both hands, aligns palms over their own thighs an
  }
  assert(p('arm left wrist').x-p('arm right wrist').x>.16);
 });
+test('driver sits on driver cushion and reaches both sides of wheel without hand overlap',()=>{
+ const a=actualRestRig(),rig=makeActivityRig(T,a);
+ const st={kind:'drive',seat:.46,wheel:{x:0,y:.75,z:.42},radius:.18};
+ for(const steer of [-.4,0,.4]){rig.pose(st,{lift:0,breath:.001,look:steer*.12,steer});const p=n=>rig.getBone(n).getWorldPosition(new T.Vector3());
+  assert(Math.abs(p('leg left thigh').y-.541)<.005);
+  const L=p('arm left wrist'),R=p('arm right wrist');assert(L.x-R.x>.22);assert(L.z>.28&&R.z>.28);
+  assert(Math.abs(L.y-.75)<.16&&Math.abs(R.y-.75)<.16);
+ }
+});
