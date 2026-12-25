@@ -1,0 +1,14 @@
+{
+  "application_review_source": "098a2bb498e74ea36d028cadd736561abac2fb08",
+  "application_local_tree": "a6662dbcd0c2653b3c834efc81e7c33c410e9e6f",
+  "command": "node --test --test-concurrency=2 test/*.test.mjs",
+  "tests": 971,
+  "passed": 971,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "duration_ms": 196857.675808,
+  "exit_code": 0,
+  "log_sha256": "1709fe5fd83d153fc687a24cec50319960053119a4dec5dab91d982505c1ca4c",
+  "note": "Initial candidate caught original exact center height lookup budget (actual2 expected1); code reused centerY and same-position check, original assertion unchanged; exact final rerun."
+}

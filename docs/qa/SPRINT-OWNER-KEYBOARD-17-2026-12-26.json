@@ -1,0 +1,118 @@
+{
+  "mode": "fixed",
+  "checks": [
+    {
+      "name": "model editor focuses actual building selector",
+      "ok": true
+    },
+    {
+      "name": "next Tab remains inside editor",
+      "ok": true
+    },
+    {
+      "name": "modal receives keyboard focus",
+      "ok": true
+    },
+    {
+      "name": "Escape restores Inbox dock trigger",
+      "ok": true
+    },
+    {
+      "name": "Alignment focuses visible opacity control",
+      "ok": true
+    },
+    {
+      "name": "Models restores building selector",
+      "ok": true
+    },
+    {
+      "name": "Explore focuses campus map stage",
+      "ok": true
+    },
+    {
+      "name": "same navigation reopens modal focus",
+      "ok": true
+    }
+  ],
+  "states": [
+    {
+      "name": "keyboard model editor from modal",
+      "focus": "oa-part",
+      "tool": null,
+      "insideOwner": false,
+      "insideEditor": true,
+      "insideDock": false,
+      "section": "editor"
+    },
+    {
+      "name": "next Tab from model editor",
+      "focus": "INPUT",
+      "tool": null,
+      "insideOwner": false,
+      "insideEditor": true,
+      "insideDock": false,
+      "section": "editor"
+    },
+    {
+      "name": "keyboard Inbox over editor",
+      "focus": "exit-owner",
+      "tool": null,
+      "insideOwner": true,
+      "insideEditor": false,
+      "insideDock": false,
+      "section": "editor"
+    },
+    {
+      "name": "Escape closes overlaid Inbox",
+      "focus": "BUTTON",
+      "tool": "inbox",
+      "insideOwner": false,
+      "insideEditor": false,
+      "insideDock": true,
+      "section": "editor"
+    },
+    {
+      "name": "keyboard Alignment",
+      "focus": "oa-sat-opacity",
+      "tool": null,
+      "insideOwner": false,
+      "insideEditor": true,
+      "insideDock": false,
+      "section": "editor"
+    },
+    {
+      "name": "keyboard Models",
+      "focus": "oa-part",
+      "tool": null,
+      "insideOwner": false,
+      "insideEditor": true,
+      "insideDock": false,
+      "section": "editor"
+    },
+    {
+      "name": "keyboard Explore",
+      "focus": "oa-stage",
+      "tool": null,
+      "insideOwner": false,
+      "insideEditor": false,
+      "insideDock": false,
+      "section": null
+    },
+    {
+      "name": "keyboard reopen Owner Studio",
+      "focus": "exit-owner",
+      "tool": null,
+      "insideOwner": true,
+      "insideEditor": false,
+      "insideDock": false,
+      "section": null
+    }
+  ],
+  "pass": true,
+  "application_review_source": "098a2bb498e74ea36d028cadd736561abac2fb08",
+  "package_sha256": {
+    "public": "416f4155df555c952b02010fec6e43f98876aa0659f01e3ce05e79569a7d27",
+    "owner": "4defd55db73cfe2a9d648cb9cac786364991f97a38464fdce66f76007e0a4c14",
+    "qa": "7ceef971510f79ee5a578d2d2473affcf67a48cc108ba1e4e33e8bf85eb781e1"
+  }
+}

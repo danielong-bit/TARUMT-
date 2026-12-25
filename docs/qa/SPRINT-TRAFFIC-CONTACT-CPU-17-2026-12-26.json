@@ -1,0 +1,142 @@
+{
+  "kind": "local CPU producer only, not hardware FPS",
+  "player": {
+    "x": 0,
+    "z": 0,
+    "y": 0.7873546159640364
+  },
+  "framesPerRun": 120,
+  "samples": [
+    {
+      "lite": true,
+      "repetition": 0,
+      "base": {
+        "ms": 25.906813,
+        "calls": 26864,
+        "guardCalls": 0,
+        "cars": 4
+      },
+      "candidate": {
+        "ms": 20.860541000000012,
+        "calls": 26864,
+        "guardCalls": 480,
+        "cars": 4
+      }
+    },
+    {
+      "lite": true,
+      "repetition": 1,
+      "candidate": {
+        "ms": 21.150091999999972,
+        "calls": 26864,
+        "guardCalls": 480,
+        "cars": 4
+      },
+      "base": {
+        "ms": 18.089931999999976,
+        "calls": 26864,
+        "guardCalls": 0,
+        "cars": 4
+      }
+    },
+    {
+      "lite": true,
+      "repetition": 2,
+      "base": {
+        "ms": 23.724170999999956,
+        "calls": 26864,
+        "guardCalls": 0,
+        "cars": 4
+      },
+      "candidate": {
+        "ms": 14.493005999999923,
+        "calls": 26864,
+        "guardCalls": 480,
+        "cars": 4
+      }
+    },
+    {
+      "lite": true,
+      "repetition": 3,
+      "candidate": {
+        "ms": 13.198998000000074,
+        "calls": 26864,
+        "guardCalls": 480,
+        "cars": 4
+      },
+      "base": {
+        "ms": 13.961492000000021,
+        "calls": 26864,
+        "guardCalls": 0,
+        "cars": 4
+      }
+    },
+    {
+      "lite": false,
+      "repetition": 0,
+      "base": {
+        "ms": 20.037271000000032,
+        "calls": 41092,
+        "guardCalls": 0,
+        "cars": 7
+      },
+      "candidate": {
+        "ms": 32.551647,
+        "calls": 41092,
+        "guardCalls": 480,
+        "cars": 7
+      }
+    },
+    {
+      "lite": false,
+      "repetition": 1,
+      "candidate": {
+        "ms": 29.820700999999985,
+        "calls": 41092,
+        "guardCalls": 480,
+        "cars": 7
+      },
+      "base": {
+        "ms": 28.078846,
+        "calls": 41092,
+        "guardCalls": 0,
+        "cars": 7
+      }
+    },
+    {
+      "lite": false,
+      "repetition": 2,
+      "base": {
+        "ms": 27.94619799999998,
+        "calls": 41092,
+        "guardCalls": 0,
+        "cars": 7
+      },
+      "candidate": {
+        "ms": 30.29945699999996,
+        "calls": 41092,
+        "guardCalls": 480,
+        "cars": 7
+      }
+    },
+    {
+      "lite": false,
+      "repetition": 3,
+      "candidate": {
+        "ms": 29.740795999999932,
+        "calls": 41092,
+        "guardCalls": 480,
+        "cars": 7
+      },
+      "base": {
+        "ms": 16.66353099999992,
+        "calls": 41092,
+        "guardCalls": 0,
+        "cars": 7
+      }
+    }
+  ],
+  "application_review_source": "098a2bb498e74ea36d028cadd736561abac2fb08",
+  "baseline_review_source": "59faae239b0ef6c3bcc0ef2c124df5e8f7eaab0f",
+  "all_pairs_identical_unobstructed_rendered_poses_and_terrain_sample_counts": true
+}
