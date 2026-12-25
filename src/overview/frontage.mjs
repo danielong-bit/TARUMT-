@@ -11,7 +11,10 @@ export function gateStreet(plan,box){
  // Retain both openings in the photo-matched west fence. Continue low
  // railings beside the courts with short sections to follow the terrain.
  const panels=fencePanelPlan();
- for(const [start,end] of [[-78,-46],[14.7,35.5]]){
+ const extensions=[[-78,-46]];
+ // The registered Arena-side service drive owns its own east boundary.
+ if(!plan.roads.some(r=>r[3]==='arena-frontage-drive'))extensions.push([14.7,35.5]);
+ for(const [start,end] of extensions){
   const n=Math.ceil((end-start)/2.55);
   for(let j=0;j<n;j++)panels.push([start+(end-start)*j/n,start+(end-start)*(j+1)/n]);
  }
@@ -78,6 +81,15 @@ export function apron(T,gate,lite){
  }
  g.putImageData(image,0,0);
  g.scale(scale,scale);g.translate(7,6);
+ // Gate 1 arrival is the red/grey tiled forecourt, not a uniform asphalt slab.
+ // Keep the lane markings, sunken islands and approach asphalt outside it.
+ const tileColors=['#af6e59','#b47761','#d2b5a2','#a8aca8','#c4c4b8','#8d9492'];
+ for(let row=0;row<12;row++)for(let col=0;col<12;col++){
+  const x=-6.62+col*1.10,z=-5.8+row*1.22;
+  g.fillStyle=tileColors[((Math.floor(row/2)+Math.floor(col/2))%2?3:0)+(row*5+col*3)%3];
+  g.fillRect(x,z,1.075,1.195);
+ }
+
  for(let j=0;j<320;j++){
   g.beginPath();g.arc(rng()*14-7,rng()*22-6,rng()*1.35,0,Math.PI*2);
   g.fillStyle=j%2?'#d0cdb008':'#1a263009';g.fill();

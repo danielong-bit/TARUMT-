@@ -5,13 +5,15 @@ import {terrainLevel,entrancePaint,perimeter,coveredWalk,railPath,distanceToLine
 import {streetPaint} from './frontage.mjs';
 import {districtStages} from './district.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
-import {campusProfile as ground} from '../campus-height.mjs';
+import {libraryOverviewGrade} from './library-approach.mjs';
+import {arenaFrontageParking} from './arena-aerial-fit.mjs';
 import {OFFICIAL_PARKING} from '../campus-packs/official-parking.mjs';
 import {LOT_PLANS,bayCorners,parkingThroat} from '../campus-packs/official-parking-layout.mjs';
 
 // Paint on the height field itself. No near-coplanar road decals on slopes.
 const extent=[-500,-352,1060,704];
 export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow,createCanvas=()=>document.createElement('canvas')){
+ const ground=libraryOverviewGrade(plan);
  const [left,top,w,d]=extent, pixels=lite?2.75:3.75;
  const c=createCanvas();
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
@@ -59,6 +61,8 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  // Parking areas share the carriageway edge at their entrances.
  rect(44.5,34.86,20.2,7.3,'#989c96',-.042);
  rect(53.7,31.95,11.4,9.65,'#989c96');
+ const arenaBays=arenaFrontageParking(plan);
+ for(const b of arenaBays)rect(b.x,b.z,b.w+.06,b.d+.15,'#969c96',b.yaw);
  const kerbed=roads.filter(r=>!['gate4-lot','court-parking'].includes(r[3]));
  // One pass per surface across both datasets keeps kerbs out of junctions.
  for(const [i,[,width,pts]] of streets.entries()){
@@ -90,6 +94,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  const [,parking,parkingWidth]=roads.find(r=>r[3]==='court-parking');
  line(parking,parkingWidth,'#8b9594');
  for(let j=0;j<6;j++)for(const x of [50.3,57.1])rect(x,28.6+1.35*j,2.91,.14,'#ede9da',.12);
+ for(const b of arenaBays)line([...b.corners,b.corners[0]],.105,'#eae6ce');
  for(let i=0;i<12;i++)rect(36.25+i*1.26,32.9+i*.055,.14,2.23,'#ebe8db',-.18);
  g.lineCap='butt';
  for(const [i,[,width,pts]] of streets.entries())if(width>5){
@@ -279,6 +284,9 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
    avenue(pts,width,3.78,false,/gate1-to-library|red-bricks-front|library-south|a-dropoff/.test(id));
   }
  }
+ // Preserve the marked bend as a clear pedestrian route; blossoms stay to
+ // the outside instead of obscuring the stair treads.
+ if(plan.roads.some(r=>r[3]==='library-redline-ramp')){plant(-15.7,-60.8,1.86,true);plant(-15.9,-66.5,1.58,true);}
  for(let j=0;j<11;j++){
   plant(-104+j*3.7,15.9,1.66,true);
   plant(-28.6,19-j*3.9,1.53,true);

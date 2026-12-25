@@ -1,4 +1,6 @@
 import {fitApproaches} from './approaches.mjs';
+import {fitLibraryApproach} from './library-approach.mjs';
+import {fitArenaAerial} from './arena-aerial-fit.mjs';
 import {gateTwo,gateThreeYaw} from './perimeter.mjs';
 import {citcInset} from '../citc-setback.mjs';
 import {POOL_PARKING_WALK,poolCuts} from '../campus-packs/pool-layout.mjs';
@@ -48,7 +50,7 @@ export function campusPlan({walking=false}={}){
  // The map pins point to the checkpoint structures. Walking and navigation
  // retain their registered arrival IDs and the original road network.
  gates[1].p=gateTwo;gates[2].bearing=gateThreeYaw;
- if(!walking)fitApproaches(roads,gates);
+ if(!walking){fitApproaches(roads,gates);fitArenaAerial(roads);fitLibraryApproach(roads);}
  const wings=[],places=[];
  function wing(name,x,z,w,d,h,roof='tile',yaw=0){wings.push({name,x,z,w,d,h,roof,yaw});}
  function place(label,title,kind,x,z,h,arrival='',preview=arrival,keywords=''){
@@ -67,7 +69,10 @@ export function campusPlan({walking=false}={}){
  for(const [name,px,pz,w,d] of LEGACY_MAP_BUILDINGS){
   const [x,z]=mapRoad(px,pz);
   for(const part of northWingPlan(name==='Block M'?'M':name==='Block V'?'V':'',w,d)??[{x:0,z:0,w,d}]){
-   wing(name,x+part.x,z+part.z,part.w,part.d,heights[name],name==='Block V'?'solar':name==='DK A'||name==='DK B'?'metal':name==='Club House'?'brown':'tile');
+   // The z19 aerial places Block M's two roof rows about 3.3 units south
+   // of the older schematic, with the library further uphill. Overview only.
+   const fit=name==='Block M'&&!walking,a=fit?2.1*Math.PI/180:0,px=part.x,pz=part.z*(fit?.95:1);
+   wing(name,x+(fit?.36:0)+px*Math.cos(a)+pz*Math.sin(a),z+(fit?3.32:0)-px*Math.sin(a)+pz*Math.cos(a),part.w,part.d*(fit?.95:1),heights[name],name==='Block V'?'solar':name==='DK A'||name==='DK B'?'metal':name==='Club House'?'brown':'tile',a);
   }
  }
  for(const [u,v,w,d] of [[0,-1.08,7.68,25.5],[-8.01,-.62,8.32,31.9],[8.01,-.62,8.32,31.9]]){
@@ -114,7 +119,7 @@ export function campusPlan({walking=false}={}){
  place('Gate 1','Gate 1 · Main Entrance','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
  const se=wings.find(w=>w.name==='SE');
  for(const [label,title,x,z,h,key] of [
-  ['Block M','Teaching Block M',-54,-44,12,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
+  ['Block M','Teaching Block M',-54,walking?-44:-40.68,12,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
   ['Block D','Teaching Block D',-114.6,-40,11,'d108'],['Block B','Teaching Block B',-113,33,10,'block-b'],
   ['Block H','Pre-University Block H',-157,35,9,'cpus'],['DK 1–8','Lecture Halls 1–8',-152,-35,5,'dk-walk'],
   ['DK A','Lecture Hall A',-84,-39,7,''],['SE004','Architecture Exhibition · SE',se.x,se.z,14,'se004'],

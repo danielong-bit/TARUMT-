@@ -12,6 +12,8 @@ import {ttssFacade,libraryEntrance} from './landmarks.mjs';
 import {citcOverviewRoof} from './citc-roof.mjs';
 import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
+import {drawLibraryApproach,libraryOverviewGrade} from './library-approach.mjs';
+import {ARENA_AERIAL,arenaAerialBuilders,arenaFrontageFence,roofServiceFence} from './arena-aerial-fit.mjs';
 import {SKY,skyPath} from '../sports-plan.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
 import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
@@ -23,7 +25,8 @@ import {arenaCurtains} from './arena-curtains.mjs';
 import {rimbaCrossingOverview} from './rimba-crossing.mjs';
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
-function* buildArena(T,scene,box,face){
+function* buildArena(T,scene,worldBox,worldFace){
+ const {box,face}=arenaAerialBuilders(worldBox,worldFace);
  const y=ground(0,0),H=y+SKY.roof;
  const ring=(i,r,h)=>{const [x,z]=skyPath(i,r);return [x,h,z];};
  for(let i=0;i<64;i++){
@@ -71,22 +74,35 @@ function* buildArena(T,scene,box,face){
  const {uv,position:p}=cap.attributes;
  for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)*12/c.width,.5+p.getY(i)*12/c.height);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- scene.add(new T.Mesh(cap.rotateX(-Math.PI/2).translate(0,H,0),new T.MeshLambertMaterial({map:tex,toneMapped:false})));
+ const {sx,sz,yaw,x,z}=ARENA_AERIAL;
+ scene.add(new T.Mesh(cap.rotateX(-Math.PI/2).scale(sx,1,sz).rotateY(yaw).translate(x,H,z),new T.MeshLambertMaterial({map:tex,toneMapped:false})));
  // The rooftop structure uses the same crown, seating, solar banks and
  // facade details as the walking model, batched for distant viewing.
  yield* arenaRoofDetails(box,face,H);
+ roofServiceFence(box,face,H);
  // Maintained vine curtains use the same bay mask and coordinates as walking.
  yield* arenaCurtains(face,y);
 }
 
 function* buildings(plan,box,face,rng){
+ const aerialGround=libraryOverviewGrade(plan);
  for(const {x,z,w,d,yaw,roof,h,name} of plan.wings){
   yield;
-  const c=Math.cos(yaw),s=Math.sin(yaw),base=ground(x,z);
+  const c=Math.cos(yaw),s=Math.sin(yaw),base=aerialGround(x,z);
   const pos=(a,b,k)=>[x+a*c+k*s,base+b,z-a*s+k*c];
   const part=(a,b,k,l,m,n,color)=>box(...pos(a,b,k),l,m,n,color,yaw);
   if(name==='TTSS'){ttssFacade(part,pos,face,h);continue;}
   if(roof==='library'&&w<28)libraryEntrance(part,w,h);
+  if(roof==='library'){
+   // East facade: visible tall dark-glass bays, slender white mullions.
+   const bays=w<28?4:Math.max(3,Math.floor(d/1.37));
+   const low=w<28?h*.49:.85,high=h-.78,step=(d-.62)/bays;
+   for(let j=0;j<bays;j++){const z=-d/2+.31+(j+.5)*step;
+    part(w/2+.115,(low+high)/2,z,.17,high-low,step-.16,'#466574');
+    part(w/2+.23,(low+high)/2,z-step/2+.05,.15,high-low+.15,.105,'#e9e5d8');
+    for(let y=low+2.55;y<high-.1;y+=2.55)part(w/2+.245,y,z,.15,.09,step-.1,'#e1ddd1');
+   }
+  }
   const brick=name.includes('Red Bricks'),isHall=roof==='hall';
   const wall=brick?'#bb7151':roof==='hostel'?'#edc166':roof==='library'?cream:rng()<.43?'#f3e1c2':'#eeeade';
   part(0,h*.5-1.6,0,w,h+3.2,d,wall);
@@ -247,11 +263,13 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  seed=13887;
  yield;
  yield* buildings(plan,box,face,rng);
+ drawLibraryApproach(plan,box,face,terrainLevel(terrain));
  yield* amenities(plan,box,face);
  yield;
  entrances(T,scene,box,face);
  rail(T,plan,streets,box,face);
  gateStreet(plan,box);
+ arenaFrontageFence(plan,box,face,terrainLevel(terrain));
  junctionSignals(box);
  yield;
  yield* buildArena(T,scene,box,face);
