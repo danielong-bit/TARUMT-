@@ -30,7 +30,7 @@ test("real generated campus is continuous from Gate 1 to both Arena axes and wit
 }), test("gate east vehicle lane retains a full walkable channel beside the parked compact", () => {
  const { colliders } = sceneModel(); for (const x of [-15.38, -15.15, -14.94])
   for (let z = 46; z <= 80; z += 0.17) assert.ok(openAt(...gatePoint(x, z), colliders), "blocked " + x + "," + z);
- assert.equal(openAt(-13.46, 46.5, colliders), !1, "actual parked car should be solid");
+ assert.equal(openAt(-13.46, 46.5, colliders), !0, "legacy Gate 1 display-car footprint should remain removed");
 }), test("every native trailer frame has an unobstructed eye position in the same playable world", () => {
  const { colliders } = sceneModel(); for (let i = 0; i < 160; i++) { const p = framePose(i / 8); assert.ok(openAt(p.x, p.z, colliders), "camera collides at " + i / 8 + " sec: " + p.x + "," + p.z); }
 });
