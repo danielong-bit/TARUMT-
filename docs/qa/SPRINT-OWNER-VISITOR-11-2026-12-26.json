@@ -1,0 +1,20 @@
+{
+  "application_review_source": "8696fe265a96d153ec97876fe795336e52e74ec8",
+  "application_local_tree": "1558dda0ef4648523d36983d86638a49f0ebc9b6",
+  "public_pack_sha256": "dacec7af2637e0d3569f69a4903c6c52bc9933ffedbe785d1cf67158d64ad1df",
+  "owner_pack_sha256": "56be56fa6a9c8613f65ebc61b0721cb5ac2f3cdc2127cad40ab9909999c909c5",
+  "mode": "both",
+  "shots": false,
+  "exit_code": 0,
+  "pass": true,
+  "proof": [
+    "PASS: production Worker owner entry, private inbox, search, status update, shared studio tools, editor state, local reports, map return, mobile bounds.",
+    "PASS: owner map to actual walking game, same navigation/session.",
+    "PASS: public build omits Owner Studio; real report capture, local save/reopen and fixture submission succeed."
+  ],
+  "owner_display_ms": 42237,
+  "log_sha256": "d096a39a0a2cf0259cb6d1f5524ecef04882bf8d642629756c6a3b4ea5c7d78b",
+  "synthetic_worker_fixture": true,
+  "live_records_accessed": false,
+  "separate_owner_keyboard_probe": "5 focus continuity issues identified, not a functional or authorization failure; repair next"
+}

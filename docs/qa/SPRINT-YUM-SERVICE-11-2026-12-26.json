@@ -1,0 +1,105 @@
+{
+  "file": "qa-after.html",
+  "viewport": {
+    "width": 480,
+    "height": 300
+  },
+  "errors": [],
+  "initial": {
+    "foodService": {
+      "workers": 2,
+      "visible": 2
+    },
+    "queue": [
+      {
+        "id": 46,
+        "x": -56.370000000000005,
+        "y": -0.718,
+        "z": -16.73,
+        "distance": 1.945507645834376,
+        "moving": false,
+        "yielding": false,
+        "role": "queue",
+        "action": "waiting to order",
+        "location": "Yum Yum \u00b7 food queue",
+        "heading": 4.71238898038469,
+        "standWeight": 0,
+        "model": "Yuri"
+      },
+      {
+        "id": 45,
+        "x": -57.31,
+        "y": -0.718,
+        "z": -16.73,
+        "distance": 2.5182930726982558,
+        "moving": false,
+        "yielding": false,
+        "role": "queue",
+        "action": "placing an order",
+        "location": "Yum Yum \u00b7 food queue",
+        "heading": 4.71238898038469,
+        "standWeight": 0,
+        "model": "Yuri"
+      },
+      {
+        "id": 48,
+        "x": -56.370000000000005,
+        "y": -0.718,
+        "z": -11.32,
+        "distance": 7.195255381152224,
+        "moving": false,
+        "yielding": false,
+        "role": "queue",
+        "action": "waiting to order",
+        "location": "Yum Yum \u00b7 food queue",
+        "heading": 4.71238898038469,
+        "standWeight": 0,
+        "model": "Yuri"
+      },
+      {
+        "id": 47,
+        "x": -57.31,
+        "y": -0.718,
+        "z": -11.32,
+        "distance": 7.370786932207444,
+        "moving": false,
+        "yielding": false,
+        "role": "queue",
+        "action": "placing an order",
+        "location": "Yum Yum \u00b7 food queue",
+        "heading": 4.71238898038469,
+        "standWeight": 0,
+        "model": "Yuri"
+      }
+    ]
+  },
+  "contact": {
+    "before": [
+      -55.48,
+      -16.73
+    ],
+    "after": [
+      -55.58042325235544,
+      -16.73
+    ],
+    "tail": [
+      -56.370000000000005,
+      -16.73
+    ],
+    "distance": 0.789576747644567
+  },
+  "escape": [
+    -55.21075102822414,
+    -16.73
+  ],
+  "afterEra": {
+    "foodService": {
+      "workers": 2,
+      "visible": 0
+    },
+    "visibleQueue": 0
+  },
+  "pass": true,
+  "application_review_source": "8696fe265a96d153ec97876fe795336e52e74ec8",
+  "qa_package_sha256": "43fb7915612275b03c4f3c85620138db73caf927388f5849da70da687cec9e78"
+}

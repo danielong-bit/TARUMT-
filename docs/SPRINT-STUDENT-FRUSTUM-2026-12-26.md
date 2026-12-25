@@ -33,3 +33,24 @@ Independent local-only actual Chromium WebGL rig fixture loaded all three origin
 All six same-pose face/away RGBA pixel comparisons were exact (zero differing components); actual 1,810,287 vertex checks, no external requests or page errors. Local one-time envelope prep observations 24.6ms, 357.9ms, 77ms respectively (not a device benchmark); preparation runs at the existing model-load handoff, not for each pose. Only outdoor avatar instances opt in; bus cabin avatars remain unchanged. [Full rig report](qa/SPRINT-STUDENT-SKIN-ENVELOPES-2026-12-26.json). Thirteen focused tests passed, including actual affine bounds, nonuniform parent transforms, other camera visibility, invalid input fail-open and existing route/NPC tests.
 
 Production-level profile and complete public/owner/gameplay acceptance are separate gates. Reproduction: `SKIN_EXPECT=fixed CHROMIUM_PATH=/tmp/chromium node scripts/qa/student-frustum-culling.cjs QA.html outdir`; `CHROMIUM_PATH=/tmp/chromium node scripts/qa/skin-bounds-models.cjs report.json` starts a local-only test server (not the shipped page).
+
+## Controlled production comparison at 05:22 MYT
+
+Exact tenth public baseline `e3d21b7f2fdff13c7c2ca99d0aa5d65a380ad9e13b24d18609af7a95bea7446f` and eleventh candidate public SHA `dacec7af2637e0d3569f69a4903c6c52bc9933ffedbe785d1cf67158d64ad1df`, same local Chromium Lite 640×400 SwiftShader, life on, 10-second stationary/yaw windows, serial fresh contexts base-A/cull-A/cull-B/base-B. All four completed 12/12 stages, zero errors and zero new GL programs during day walking entry.
+
+| Proxy | Tenth A / B | Candidate A / B | Two-sample midpoint |
+|---|---:|---:|---:|
+| Map uncovered | 56.61 / 49.22 s | 77.82 / 43.99 s | 52.91 → 60.91 s (mixed, slower midpoint) |
+| Day walking uncovered after input | 4.61 / 8.12 s | 9.90 / 7.99 s | 6.37 → 8.95 s (mixed, slower midpoint) |
+| Dry yaw GL submissions/s | 1.14 / 1.24 | 0.57 / 1.44 | 1.19 → 1.01 (mixed) |
+| Wet yaw GL submissions/s | 1.34 / 1.72 | 1.63 / 2.30 | 1.53 → 1.97 (both paired observations higher) |
+| Wet yaw GL calls per submission | 455 / 432 | 420 / 427 | 443.5 → 423.5 |
+| Overview orbit GL submissions/s | 3.34 / 5.16 | 3.83 / 4.89 | 4.25 → 4.36 (mixed) |
+
+Walking yaw drawing buffers were identical (354×221) in all four. Actor-ready interval after walking geometry was 0.514/0.370s before, 0.681/0.231s after; the very variable geometry, shader preparation and fence timings explain why this small sample cannot establish startup effects or general device performance. Culling itself is proven by exact same-pose vertices/draw/pixel comparisons above. This local wet-night submission observation is encouraging but does not establish physical-device FPS or a universal speedup.
+
+[Comparison and raw values](qa/SPRINT-STUDENT-PROFILE-COMPARISON-2026-12-26.json) · [Base A](qa/SPRINT-STUDENT-PROFILE-BASE-A-2026-12-26.json) · [Cull A](qa/SPRINT-STUDENT-PROFILE-CULL-A-2026-12-26.json) · [Cull B](qa/SPRINT-STUDENT-PROFILE-CULL-B-2026-12-26.json) · [Base B](qa/SPRINT-STUDENT-PROFILE-BASE-B-2026-12-26.json)
+
+## Full tier actual scene confirmation
+
+The same exact eleventh QA file, now at Full tier (480×300 local SwiftShader), passed three real Rimba camera headings. All 60 active student meshes bounded; every one of 391,662 actual transformed skinned vertices was inside the corresponding world sphere. Face/away PNGs are byte-identical when toggling the culling flag at the same pose. Face and away: 60→30 draw calls, 184,308→92,154 triangles. Right: 60→10, 184,308→30,718 triangles. No page errors. [Full tier report](qa/SPRINT-STUDENT-CULL-FULL-2026-12-26.json).

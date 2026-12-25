@@ -2,13 +2,13 @@
 // exact same-pose rendering. Production has no user-facing override.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
 const file=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),expect=process.env.SKIN_EXPECT||'baseline';
-const viewport={width:480,height:300};fs.mkdirSync(out,{recursive:true});
-const report={file:path.basename(file),sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),viewport,expect,errors:[]};
+const full=process.env.SKIN_FULL==='1',viewport={width:480,height:300};fs.mkdirSync(out,{recursive:true});
+const report={file:path.basename(file),sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),viewport,expect,tier:full?'full':'lite',errors:[]};
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});await page.context().setOffline(true);page.on('pageerror',e=>report.errors.push(e.message));page.setDefaultTimeout(240000);
-  await page.goto(pathToFileURL(file).href+'?qa=1&stills=1&fast=1&lite=1&autostart=1&look=original',{waitUntil:'domcontentloaded'});
+  await page.goto(pathToFileURL(file).href+'?qa=1&stills=1&fast=1&autostart=1&look=original'+(full?'':'&lite=1'),{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__campus?.state&&window.__campus.state().campusLife.model==='ready');
   // Same real Rimba route setup as the existing arrival proof. The scan
   // advances only normal game ticks and restores actual WebGL for the test.
@@ -26,7 +26,7 @@ const report={file:path.basename(file),sha256:crypto.createHash('sha256').update
    const s=q.state(),a=s.campusLife.visibleActors.find(a=>a.id===id);if(!a)throw Error('arrival actor not visible');
    return {x:s.x,y:s.y,z:s.z,support:s.supportId,actor:a,skinCulling:s.campusLife.skinCulling};
   },{id:report.stage.id,viewport});
-  const result=await page.evaluate(({actorId})=>{
+  const result=await page.evaluate(({actorId,full})=>{
    const q=window.__campus,{T,scene,renderer}=window.__audit,people=scene.getObjectByName('Present-era 3D students');
    if(!people)throw Error('actual student group not found');
    let mainCamera=null,activeMode='normal',draws=0,triangles=0,hookMs=[],wrapped=new Map();
@@ -49,7 +49,7 @@ const report={file:path.basename(file),sha256:crypto.createHash('sha256').update
    try{
     const first=q.state(),actor=first.campusLife.visibleActors.find(a=>a.id===actorId);
     const centerYaw=Math.atan2(first.x-actor.x,first.z-actor.z);
-    for(const [name,angle] of [['face',0],['right',Math.PI*.5],['away',Math.PI],['left',-Math.PI*.5],['diagonal',Math.PI*.75]]){
+    for(const [name,angle] of (full?[['face',0],['right',Math.PI*.5],['away',Math.PI]]:[['face',0],['right',Math.PI*.5],['away',Math.PI],['left',-Math.PI*.5],['diagonal',Math.PI*.75]])){
      q.view(centerYaw+angle,.03);mainCamera=null;activeMode='normal';q.step(16);
      if(!mainCamera)throw Error('actual camera unavailable');
      const meshes=list();instrument();const flags=meshes.map(m=>m.frustumCulled),camera=mainCamera;
@@ -80,7 +80,7 @@ const report={file:path.basename(file),sha256:crypto.createHash('sha256').update
     }
     return {frames,images,skinCulling:q.state().campusLife.skinCulling};
    }finally{activeMode='normal';scene.onBeforeRender=previous;for(const [m,b] of wrapped)m.onBeforeRender=b;}
-  },{actorId:report.stage.id});
+  },{actorId:report.stage.id,full});
   const {images,...data}=result;report.render=data;
   for(const [name,pair] of Object.entries(images)){for(const [mode,img] of Object.entries(pair)){assert(img.startsWith('data:image/png;base64,'));const buf=Buffer.from(img.split(',')[1],'base64');fs.writeFileSync(path.join(out,name+'-'+mode+'.png'),buf);report.render.frames.find(f=>f.name===name)[mode].pngSHA=crypto.createHash('sha256').update(buf).digest('hex');}}
   if(expect==='fixed'){
