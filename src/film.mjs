@@ -128,7 +128,7 @@ void main(){
          float openSky=smoothstep(150.,420.,depth(probe));
          if(openSky>0.0)rays+=openSky*min(1.,sane(texture2D(colorTex,probe).rgb).r*.7);
        }
-       color+=vec3(1.,.57,.30)*rays*.012*sw*sunUV.z*rayMask;
+       color+=vec3(1.,.57,.30)*rays*.0035*sw*sunUV.z*rayMask;
      }
    }
  }

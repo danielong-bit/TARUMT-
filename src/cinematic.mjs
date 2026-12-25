@@ -13,7 +13,7 @@ const output = "#include <opaque_fragment>", haze = (
   float airMidY = cameraPosition.y + airDirection.y * (0.5 * airReach);
   float airLow = 1.0 - smoothstep(0.55, 2.9, airMidY);
   float airMist = uCampusEra * airLow * smoothstep(1.5, 28.0, airReach);
-  outgoingLight = mix(outgoingLight, vec3(0.36, 0.40, 0.365), 0.034 * airMist);
+  outgoingLight = mix(outgoingLight, vec3(0.36, 0.40, 0.365), 0.009 * airMist);
 `
 ), shafts = (taps) => (
  /* glsl */
@@ -42,9 +42,9 @@ const output = "#include <opaque_fragment>", haze = (
     }
     float airAlignment = dot(-geometryViewDir, directionalLights[0].direction);
     float airForward = smoothstep(-0.3, 1.0, airAlignment);
-    float airPhase = 0.22 + 0.33 * airForward + 1.22 * pow(airForward, 4.0);
+    float airPhase = 0.16 + 0.18 * airForward + 0.26 * pow(airForward, 4.0);
     vec3 airGold = mix(vec3(1.0, 0.85, 0.61), vec3(1.0, 0.64, 0.30), uCampusEra);
-    outgoingLight += airGold * (airLit * airStep * airPhase * (mix(0.00062, 0.00645, uCampusEra)+.0026*uTwilight));
+    outgoingLight += airGold * (airLit * airStep * airPhase * (mix(0.00042, 0.0011, uCampusEra)+.00035*uTwilight));
   }
 #endif
 `
@@ -82,12 +82,13 @@ function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
 #include <lights_physical_fragment>`)), shader.fragmentShader = declarations + shader.fragmentShader.replace(output, code + output));
   }, m.customProgramCacheKey = () => key, m.needsUpdate = !0;
  }
+ let daylight=1;
  return scene.traverse((o) => {
   o.isMesh && (Array.isArray(o.material) ? o.material.forEach(patch) : patch(o.material));
  }), {
   grain: uniforms.uAgeTex?.value, materialCount: saved.size,
-  update(era, evening = !1) { full && (uniforms.uTwilight.value = Number(evening)), uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
-  setShafts(on) { full && (uniforms.uAirScale.value = on ? 1 : 0); },
+  update(era, evening = !1, night = 0) { daylight=1-night; if(full)uniforms.uAirScale.value=daylight; full && (uniforms.uTwilight.value = Number(evening)), uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
+  setShafts(on) { full && (uniforms.uAirScale.value = on ? daylight : 0); },
   dispose() { for (const [m, { compile, cache }] of saved) m.onBeforeCompile = compile, m.customProgramCacheKey = cache, m.needsUpdate = !0; uniforms.uAgeTex?.value.dispose(), saved.clear(); }
  };
 }

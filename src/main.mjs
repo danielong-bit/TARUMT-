@@ -105,7 +105,7 @@ import {sampleBlend} from './probes.mjs';
 import {createSpatialFill} from './lighting-v5.mjs';
 import {buildArenaStages} from './arena.mjs';
 import {buildEcology} from './ecology.mjs';
-import sneakers from './assets/sneakers.wav?inline';
+const clips=import.meta.glob('./assets/sound/*.mp3',{eager:true,query:'?inline',import:'default'});
 import {createAudio} from './audio.mjs';
 import {installDebris} from './detail.mjs';
 import {mixAt} from './motion.mjs';
@@ -564,7 +564,7 @@ if(mirror&&!native)cacheReflection(T,mirror,()=>{
  return reflState;
 },{rejectInvisible:true,beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
 const lightStand=standLights(T,arena);
-const sound=createAudio(sneakers);const trainAudioXY=[0,0];let soundSpace=null;
+const sound=createAudio(Object.fromEntries(Object.entries(clips).map(([path,url])=>[path.split('/').pop().slice(0,-4),url])));const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
@@ -1182,7 +1182,7 @@ function cycle(t,prepare=false,preloading=false){
  if(paused&&!trailer&&!reduce){const px=(coverParallax.yaw*150).toFixed(2)+'px',py=(-coverParallax.pitch*150).toFixed(2)+'px';if(px!==lastPx){entryEl.style.setProperty('--px',px);lastPx=px;}if(py!==lastPy){entryEl.style.setProperty('--py',py);lastPy=py;}}
  camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+(reduce||trailer||walked<.002?0:Math.sin(eyeStep*8)*.018),p.z);camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:reduce||walked<.002?0:Math.sin(eyeStep*4)*.003,'YXZ');
  showFlightPin();sky.position.copy(camera.position);
- blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,isSoftwareGl?Math.max(dt,.25):dt,reduce);sound.mix(blend);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
+ blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,isSoftwareGl?Math.max(dt,.25):dt,reduce);sound.mix(Math.max(wx?.night??0,glow?.65:(wx?.dusk??0)*.65),wx?.rain??0);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
  fog.color.copy(colors.pFog).lerp(colors.aFog,blend);fog.density=.00345+.0079*blend;
  skyU.high.value.copy(colors.pHi).lerp(colors.aHi,blend);skyU.horizon.value.copy(colors.pHo).lerp(colors.aHo,blend);updateHorizon(blend);
  hemi.groundColor.copy(colors.pGround).lerp(colors.aGround,blend);hemi.intensity=.96-.14*blend;if(baked)baked.update(blend);else probeFill.color.setRGB(...sampleBlend(irradiance,blend,p.x,p.z,probeRGB));sun.color.copy(colors.pSun).lerp(colors.aSun,blend);
@@ -1345,7 +1345,7 @@ function cycle(t,prepare=false,preloading=false){
   }
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
- updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow);
+ updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow,wx?.night??0);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{walking:true,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain]}));
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;

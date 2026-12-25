@@ -28,3 +28,19 @@ test("air composes with diffuse probes once and restores the previous shaders", 
  }
  assert.equal(keys.size, 2);
 });
+
+test('night suppresses era shafts even after a reflection pass',()=>{
+ const scene=new T.Scene(),sun=new T.DirectionalLight(),material=new T.MeshStandardMaterial();
+ sun.castShadow=true;
+ scene.add(new T.Mesh(new T.BoxGeometry(),material));
+ const air=createCinematic(T,{scene,sun});
+ const {uAirScale}=shaderOf(material).uniforms;
+ for(const era of [0,.5,1]){
+  air.update(era,false,1);
+  air.setShafts(false);air.setShafts(true);
+  assert.equal(uAirScale.value,0);
+ }
+ air.update(1,false,0);
+ assert.equal(uAirScale.value,1);
+ air.dispose();
+});
