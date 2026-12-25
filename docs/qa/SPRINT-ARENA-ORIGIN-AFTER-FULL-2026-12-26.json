@@ -1,0 +1,584 @@
+{
+  "sha256": "04fcf24b75b85819cbd5dc70a260ccc6ba108d2f2e2303ed862b5ba8b381808d",
+  "lite": false,
+  "fixed": true,
+  "errors": [],
+  "walk": {
+    "initial": [
+      -0.012,
+      0.7873546159640364,
+      0
+    ],
+    "final": [
+      -0.012,
+      0.7873546159640364,
+      0
+    ],
+    "maxDrift": 1.734723475976807e-18,
+    "maxRise": 0,
+    "support": "ground"
+  },
+  "frames": [
+    {
+      "name": "east-origin",
+      "player": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": -1.5707963267948966,
+      "pitch": 0,
+      "roi": {
+        "brightness": 127.09290660510892,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 71
+      }
+    },
+    {
+      "name": "east-reference",
+      "player": [
+        0.001,
+        0.7873546159640364,
+        0.001
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": -1.5707963267948966,
+      "pitch": 0,
+      "roi": {
+        "brightness": 127.09290660510892,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 71
+      }
+    },
+    {
+      "name": "north-origin",
+      "player": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "roi": {
+        "brightness": 130.49711470171258,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 47
+      }
+    },
+    {
+      "name": "north-reference",
+      "player": [
+        0.001,
+        0.7873546159640364,
+        0.001
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "roi": {
+        "brightness": 130.49711470171258,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 47
+      }
+    },
+    {
+      "name": "west-origin",
+      "player": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 1.5707963267948966,
+      "pitch": 0,
+      "roi": {
+        "brightness": 126.77808357006998,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 74
+      }
+    },
+    {
+      "name": "west-reference",
+      "player": [
+        0.001,
+        0.7873546159640364,
+        0.001
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 1.5707963267948966,
+      "pitch": 0,
+      "roi": {
+        "brightness": 126.77808357006998,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 74
+      }
+    },
+    {
+      "name": "south-origin",
+      "player": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 3.141592653589793,
+      "pitch": 0,
+      "roi": {
+        "brightness": 133.03817471589753,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 55
+      }
+    },
+    {
+      "name": "south-reference",
+      "player": [
+        0.001,
+        0.7873546159640364,
+        0.001
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 3.141592653589793,
+      "pitch": 0,
+      "roi": {
+        "brightness": 133.03817471589753,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 55
+      }
+    },
+    {
+      "name": "east-down-origin",
+      "player": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": -1.5707963267948966,
+      "pitch": -0.8,
+      "roi": {
+        "brightness": 202.4667524857945,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 28
+      }
+    },
+    {
+      "name": "east-down-reference",
+      "player": [
+        0.001,
+        0.7873546159640364,
+        0.001
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": -1.5707963267948966,
+      "pitch": -0.8,
+      "roi": {
+        "brightness": 202.4667524857945,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 28
+      }
+    },
+    {
+      "name": "north-down-origin",
+      "player": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 0,
+      "pitch": -1.2,
+      "roi": {
+        "brightness": 190.41051136362685,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 30
+      }
+    },
+    {
+      "name": "north-down-reference",
+      "player": [
+        0.001,
+        0.7873546159640364,
+        0.001
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "yaw": 0,
+      "pitch": -1.2,
+      "roi": {
+        "brightness": 190.41051136362685,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 30
+      }
+    },
+    {
+      "name": "nearzero-origin",
+      "player": [
+        1e-10,
+        0.7873546159640364,
+        -1e-10
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.0010000001,
+        2.4673546159640365,
+        0.0009999999
+      ],
+      "yaw": -1.5707963267948966,
+      "pitch": 0,
+      "roi": {
+        "brightness": 127.09290660510892,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 71
+      }
+    },
+    {
+      "name": "regular-east",
+      "player": [
+        0.05,
+        0.7873546159640364,
+        0
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0.05,
+        2.4673546159640365,
+        0
+      ],
+      "yaw": -1.5707963267948966,
+      "pitch": 0,
+      "roi": {
+        "brightness": 126.23475970643521,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 74
+      }
+    },
+    {
+      "name": "regular-north",
+      "player": [
+        0,
+        0.7873546159640364,
+        0.05
+      ],
+      "eye": 2.4673546159640365,
+      "support": "ground",
+      "camera": [
+        0,
+        2.4673546159640365,
+        0.05
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "roi": {
+        "brightness": 131.0423620975434,
+        "blackRatio": 0,
+        "greenRatio": 0,
+        "colors": 49
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "name": "east-origin",
+      "black": 0,
+      "referenceBlack": 0,
+      "green": 0,
+      "referenceGreen": 0,
+      "brightness": 127.09290660510892,
+      "referenceBrightness": 127.09290660510892,
+      "colors": 71,
+      "referenceColors": 71,
+      "originPlayer": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "originCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "referenceCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ]
+    },
+    {
+      "name": "north-origin",
+      "black": 0,
+      "referenceBlack": 0,
+      "green": 0,
+      "referenceGreen": 0,
+      "brightness": 130.49711470171258,
+      "referenceBrightness": 130.49711470171258,
+      "colors": 47,
+      "referenceColors": 47,
+      "originPlayer": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "originCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "referenceCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ]
+    },
+    {
+      "name": "west-origin",
+      "black": 0,
+      "referenceBlack": 0,
+      "green": 0,
+      "referenceGreen": 0,
+      "brightness": 126.77808357006998,
+      "referenceBrightness": 126.77808357006998,
+      "colors": 74,
+      "referenceColors": 74,
+      "originPlayer": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "originCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "referenceCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ]
+    },
+    {
+      "name": "south-origin",
+      "black": 0,
+      "referenceBlack": 0,
+      "green": 0,
+      "referenceGreen": 0,
+      "brightness": 133.03817471589753,
+      "referenceBrightness": 133.03817471589753,
+      "colors": 55,
+      "referenceColors": 55,
+      "originPlayer": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "originCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "referenceCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ]
+    },
+    {
+      "name": "east-down-origin",
+      "black": 0,
+      "referenceBlack": 0,
+      "green": 0,
+      "referenceGreen": 0,
+      "brightness": 202.4667524857945,
+      "referenceBrightness": 202.4667524857945,
+      "colors": 28,
+      "referenceColors": 28,
+      "originPlayer": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "originCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "referenceCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ]
+    },
+    {
+      "name": "north-down-origin",
+      "black": 0,
+      "referenceBlack": 0,
+      "green": 0,
+      "referenceGreen": 0,
+      "brightness": 190.41051136362685,
+      "referenceBrightness": 190.41051136362685,
+      "colors": 30,
+      "referenceColors": 30,
+      "originPlayer": [
+        0,
+        0.7873546159640364,
+        0
+      ],
+      "originCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ],
+      "referenceCamera": [
+        0.001,
+        2.4673546159640365,
+        0.001
+      ]
+    }
+  ],
+  "pass": true,
+  "capture_sha256": {
+    "east-down-origin.png": "81f4ac5c754ea8e4105ae2834dbc140ef1cade3d6650f819bdf5938d5143a3ef",
+    "east-down-reference.png": "81f4ac5c754ea8e4105ae2834dbc140ef1cade3d6650f819bdf5938d5143a3ef",
+    "east-origin.png": "7c80174ebff056f3fcc11f1bdfbe7babe40396f79d0a9a863b6fb8c95e984d1c",
+    "east-reference.png": "7c80174ebff056f3fcc11f1bdfbe7babe40396f79d0a9a863b6fb8c95e984d1c",
+    "nearzero-origin.png": "7c80174ebff056f3fcc11f1bdfbe7babe40396f79d0a9a863b6fb8c95e984d1c",
+    "north-down-origin.png": "25f3098a1f3adb90d5d303ae7b33a90be8c1addf84a9b375eb94870d8469f316",
+    "north-down-reference.png": "25f3098a1f3adb90d5d303ae7b33a90be8c1addf84a9b375eb94870d8469f316",
+    "north-origin.png": "1f22f99243c9f7f59ef0f1d756df9f6f3f74c499a3a6029366840694d836ce3c",
+    "north-reference.png": "b203ea6f3c6a48739e2f300bed7f975cfa12f6986f438d54b0f151ec789ea875",
+    "regular-east.png": "05488bcb6baa8b5285767702327ef960661f93f07aa6e4e838260a07cfe84e79",
+    "regular-north.png": "a6a1fa27fa9d4a9c6ceadfd77bd0950f8af52d43670ccaf545247c282579a1ba",
+    "south-origin.png": "9e16a0517682e4625699d44a579bd125c143751c0bb6f10144f4fe34bb61275c",
+    "south-reference.png": "0d313366f42cc865501cc2dca1d36d4e171ea6c3f834faf48a221d21d47afc94",
+    "west-origin.png": "9e056e0da30265435308a9a683fa79eaaf9552a854b28fa11a46a43fbfd4daf1",
+    "west-reference.png": "30d10be79095672ef56ccff32e0e95c999a7ec300916470ca1a3316296f06e6f"
+  },
+  "application_review_source": "59faae239b0ef6c3bcc0ef2c124df5e8f7eaab0f",
+  "qa_package_sha256": "04fcf24b75b85819cbd5dc70a260ccc6ba108d2f2e2303ed862b5ba8b381808d",
+  "same_camera_roi_comparison": [
+    {
+      "heading": "east",
+      "roi_pixels": 22528,
+      "roi_different_pixels": 0,
+      "full_frame_mean_component_difference": 0.0
+    },
+    {
+      "heading": "north",
+      "roi_pixels": 22528,
+      "roi_different_pixels": 0,
+      "full_frame_mean_component_difference": 0.023244140625
+    },
+    {
+      "heading": "west",
+      "roi_pixels": 22528,
+      "roi_different_pixels": 0,
+      "full_frame_mean_component_difference": 0.013556640625
+    },
+    {
+      "heading": "south",
+      "roi_pixels": 22528,
+      "roi_different_pixels": 0,
+      "full_frame_mean_component_difference": 0.00087890625
+    },
+    {
+      "heading": "east-down",
+      "roi_pixels": 22528,
+      "roi_different_pixels": 0,
+      "full_frame_mean_component_difference": 0.0
+    },
+    {
+      "heading": "north-down",
+      "roi_pixels": 22528,
+      "roi_different_pixels": 0,
+      "full_frame_mean_component_difference": 0.0
+    }
+  ]
+}

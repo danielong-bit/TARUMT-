@@ -1,0 +1,2176 @@
+{
+  "lite": {
+    "rays": {
+      "sha256": "75134001f92dbbc452d34234ce4d2397157319af0cfc012a82a60b271117b90c",
+      "lite": true,
+      "errors": [],
+      "frames": [
+        {
+          "name": "route-origin-east",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.724834733134018,
+                  "point": [
+                    3.3438769103844828,
+                    0.8263546167686991,
+                    -7.424898274842568e-16
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442284,
+                  "point": [
+                    3.4885540423044854,
+                    0.755354642868042,
+                    -7.746146040831204e-16
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573791,
+                  "point": [
+                    5.167809770594197,
+                    0.8263546167686994,
+                    -1.1474842788393052e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.656691278251021,
+                  "point": [
+                    5.391401701743294,
+                    0.7553546428680418,
+                    -1.1971316608557312e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.30590632568569,
+                  "point": [
+                    14.211476869134142,
+                    0.8263546167686989,
+                    -3.1555817668081114e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.92486974813967,
+                  "point": [
+                    14.826354679794155,
+                    0.755354642868042,
+                    -3.2921120673532823e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.8321505617204705,
+                  "point": [
+                    5.167809770594198,
+                    0.8263546167686991,
+                    -2.148218180764805
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976962,
+                  "point": [
+                    5.391401701743294,
+                    0.755354642868042,
+                    -2.241163601143847
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.8321505617204705,
+                  "point": [
+                    5.167809770594198,
+                    0.8263546167686991,
+                    2.1482181807648026
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976961,
+                  "point": [
+                    5.391401701743294,
+                    0.755354642868042,
+                    2.2411636011438447
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": [
+                {
+                  "distance": 29.414797554085514,
+                  "point": [
+                    29.402549043225868,
+                    3.3161330962124005,
+                    -6.528677386091945e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 29.540085762605877,
+                  "point": [
+                    29.52778508093051,
+                    3.319748349216451,
+                    -6.556485372606449e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "route-origin-north",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.724834733134018,
+                  "point": [
+                    0,
+                    0.8263546167686991,
+                    -3.3438769103844828
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442284,
+                  "point": [
+                    0,
+                    0.755354642868042,
+                    -3.4885540423044854
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442284,
+                  "point": [
+                    0,
+                    0.755354642868042,
+                    -3.4885540423044854
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573792,
+                  "point": [
+                    0,
+                    0.8263546167686991,
+                    -5.167809770594198
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.65669127825102,
+                  "point": [
+                    0,
+                    0.755354642868042,
+                    -5.391401701743293
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.65669127825102,
+                  "point": [
+                    0,
+                    0.755354642868042,
+                    -5.391401701743293
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.30590632568569,
+                  "point": [
+                    0,
+                    0.8263546167686989,
+                    -14.211476869134142
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.92486974813967,
+                  "point": [
+                    0,
+                    0.7553546428680422,
+                    -14.826354679794154
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.92486974813967,
+                  "point": [
+                    0,
+                    0.7553546428680422,
+                    -14.826354679794154
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.83215056172047,
+                  "point": [
+                    -2.148218180764804,
+                    0.8263546167686994,
+                    -5.167809770594197
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.0844860509769605,
+                  "point": [
+                    -2.241163601143846,
+                    0.755354642868042,
+                    -5.391401701743293
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.83215056172047,
+                  "point": [
+                    2.148218180764804,
+                    0.8263546167686994,
+                    -5.167809770594197
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.0844860509769605,
+                  "point": [
+                    2.241163601143846,
+                    0.755354642868042,
+                    -5.391401701743293
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": []
+            }
+          ]
+        },
+        {
+          "name": "three-before-east",
+          "x": -3,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.7248347331340175,
+                  "point": [
+                    0.34387691038448187,
+                    0.8263546167686991,
+                    -7.424898274842569e-16
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.885994494844228,
+                  "point": [
+                    0.4885540423044845,
+                    0.755354642868042,
+                    -7.746146040831205e-16
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573788,
+                  "point": [
+                    2.1678097705941948,
+                    0.8263546167686994,
+                    -1.1474842788393052e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.656691278251017,
+                  "point": [
+                    2.3914017017432903,
+                    0.755354642868042,
+                    -1.197131660855731e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.305906325685683,
+                  "point": [
+                    11.211476869134135,
+                    0.8263546167686991,
+                    -3.1555817668081114e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.924869748139669,
+                  "point": [
+                    11.826354679794152,
+                    0.7553546428680418,
+                    -3.2921120673532827e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.832150561720469,
+                  "point": [
+                    2.1678097705941957,
+                    0.8263546167686991,
+                    -2.148218180764805
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976958,
+                  "point": [
+                    2.3914017017432894,
+                    0.755354642868042,
+                    -2.241163601143847
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.832150561720468,
+                  "point": [
+                    2.1678097705941957,
+                    0.8263546167686991,
+                    2.1482181807648026
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976958,
+                  "point": [
+                    2.3914017017432903,
+                    0.755354642868042,
+                    2.2411636011438443
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": []
+            }
+          ]
+        },
+        {
+          "name": "three-after-east",
+          "x": 3,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.7248347331340175,
+                  "point": [
+                    6.343876910384482,
+                    0.8263546167686991,
+                    -7.424898274842569e-16
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442275,
+                  "point": [
+                    6.488554042304484,
+                    0.755354642868042,
+                    -7.746146040831205e-16
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573788,
+                  "point": [
+                    8.167809770594195,
+                    0.8263546167686994,
+                    -1.1474842788393052e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.656691278251018,
+                  "point": [
+                    8.391401701743291,
+                    0.755354642868042,
+                    -1.197131660855731e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.305906325685683,
+                  "point": [
+                    17.211476869134135,
+                    0.8263546167686991,
+                    -3.1555817668081114e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.924869748139665,
+                  "point": [
+                    17.82635467979415,
+                    0.755354642868042,
+                    -3.2921120673532823e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.83215056172047,
+                  "point": [
+                    8.167809770594197,
+                    0.8263546167686991,
+                    -2.148218180764805
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976958,
+                  "point": [
+                    8.39140170174329,
+                    0.755354642868042,
+                    -2.241163601143847
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.832150561720469,
+                  "point": [
+                    8.167809770594197,
+                    0.8263546167686991,
+                    2.1482181807648026
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976959,
+                  "point": [
+                    8.391401701743291,
+                    0.755354642868042,
+                    2.2411636011438443
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": [
+                {
+                  "distance": 26.257641376931055,
+                  "point": [
+                    29.24670752620634,
+                    3.2250317987438515,
+                    -5.827939803239335e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 26.373423217781216,
+                  "point": [
+                    29.362441154753416,
+                    3.228372740823649,
+                    -5.853637831066611e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pass": true
+    },
+    "variants": {
+      "sha256": "75134001f92dbbc452d34234ce4d2397157319af0cfc012a82a60b271117b90c",
+      "lite": true,
+      "errors": [],
+      "geometry": {
+        "vertices": 2822,
+        "triangles": 4644,
+        "subdividedTriangles": 13141
+      },
+      "material": {
+        "name": "Bayu Walk terrazzo + recessed saw joints",
+        "type": "MeshStandardMaterial",
+        "bump": true,
+        "map": true,
+        "side": 2
+      },
+      "frames": [
+        {
+          "name": "baseline-normal",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 35.77158155630634,
+            "blackRatio": 0.6905162738496072,
+            "colors": 3
+          }
+        },
+        {
+          "name": "baseline-still",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 35.77158155630634,
+            "blackRatio": 0.6905162738496072,
+            "colors": 3
+          }
+        },
+        {
+          "name": "baseline",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 35.77158155630634,
+            "blackRatio": 0.6905162738496072,
+            "colors": 3
+          }
+        },
+        {
+          "name": "offset-001",
+          "x": 0.001,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 128.6898732697433,
+            "blackRatio": 0,
+            "colors": 64
+          }
+        },
+        {
+          "name": "offset-005",
+          "x": 0.05,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 127.71254208755028,
+            "blackRatio": 0,
+            "colors": 66
+          }
+        },
+        {
+          "name": "offset-02",
+          "x": 0.2,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 125.68782734755564,
+            "blackRatio": 0,
+            "colors": 58
+          }
+        },
+        {
+          "name": "offset-05",
+          "x": 0.5,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 121.51294191919358,
+            "blackRatio": 0,
+            "colors": 59
+          }
+        },
+        {
+          "name": "offset-1",
+          "x": 1,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 114.43192340066184,
+            "blackRatio": 0,
+            "colors": 56
+          }
+        },
+        {
+          "name": "reference-3",
+          "x": 3,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 93.1028806584328,
+            "blackRatio": 0,
+            "colors": 41
+          }
+        },
+        {
+          "name": "apron-hidden",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": false,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 132.25998410026185,
+            "blackRatio": 0,
+            "colors": 24
+          }
+        },
+        {
+          "name": "ground-hidden",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": false,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        },
+        {
+          "name": "no-bump",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 85.37746679760272,
+            "blackRatio": 0,
+            "colors": 6
+          }
+        },
+        {
+          "name": "basic-textured",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 149.1630775346038,
+            "blackRatio": 0,
+            "colors": 6
+          }
+        },
+        {
+          "name": "basic-solid",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 165.58864104003646,
+            "blackRatio": 0,
+            "colors": 3
+          }
+        },
+        {
+          "name": "reversed-winding",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 35.77158155630634,
+            "blackRatio": 0.6905162738496072,
+            "colors": 3
+          }
+        },
+        {
+          "name": "subdivided",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 119.50562336326821,
+            "blackRatio": 0,
+            "colors": 69
+          }
+        },
+        {
+          "name": "restored-baseline",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 35.77158155630634,
+            "blackRatio": 0.6905162738496072,
+            "colors": 3
+          }
+        }
+      ],
+      "pass": true
+    }
+  },
+  "full": {
+    "rays": {
+      "sha256": "75134001f92dbbc452d34234ce4d2397157319af0cfc012a82a60b271117b90c",
+      "lite": false,
+      "errors": [],
+      "frames": [
+        {
+          "name": "route-origin-east",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.724834733134018,
+                  "point": [
+                    3.3438769103844828,
+                    0.8263546167686991,
+                    -7.424898274842568e-16
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442284,
+                  "point": [
+                    3.4885540423044854,
+                    0.7553546428680422,
+                    -7.746146040831204e-16
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573791,
+                  "point": [
+                    5.167809770594197,
+                    0.8263546167686994,
+                    -1.1474842788393052e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.65669127825102,
+                  "point": [
+                    5.391401701743293,
+                    0.755354642868042,
+                    -1.197131660855731e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.30590632568569,
+                  "point": [
+                    14.211476869134142,
+                    0.8263546167686989,
+                    -3.1555817668081114e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.92486974813967,
+                  "point": [
+                    14.826354679794155,
+                    0.755354642868042,
+                    -3.2921120673532823e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.8321505617204705,
+                  "point": [
+                    5.167809770594198,
+                    0.8263546167686991,
+                    -2.148218180764805
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976962,
+                  "point": [
+                    5.391401701743294,
+                    0.755354642868042,
+                    -2.241163601143847
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.8321505617204705,
+                  "point": [
+                    5.167809770594198,
+                    0.8263546167686991,
+                    2.1482181807648026
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976961,
+                  "point": [
+                    5.391401701743294,
+                    0.755354642868042,
+                    2.2411636011438447
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": [
+                {
+                  "distance": 29.393938769208827,
+                  "point": [
+                    29.38169894408134,
+                    3.315531205694714,
+                    -6.5240477340647506e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 29.546870860096266,
+                  "point": [
+                    29.534567353062673,
+                    3.3199441365485125,
+                    -6.557991339542529e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "route-origin-north",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.724834733134018,
+                  "point": [
+                    0,
+                    0.8263546167686991,
+                    -3.3438769103844828
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442293,
+                  "point": [
+                    0,
+                    0.7553546428680418,
+                    -3.488554042304486
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573792,
+                  "point": [
+                    0,
+                    0.8263546167686991,
+                    -5.167809770594198
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.656691278251021,
+                  "point": [
+                    0,
+                    0.7553546428680418,
+                    -5.391401701743294
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.30590632568569,
+                  "point": [
+                    0,
+                    0.8263546167686989,
+                    -14.211476869134142
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.92486974813967,
+                  "point": [
+                    0,
+                    0.755354642868042,
+                    -14.826354679794155
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.83215056172047,
+                  "point": [
+                    -2.148218180764804,
+                    0.8263546167686994,
+                    -5.167809770594197
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976962,
+                  "point": [
+                    -2.2411636011438465,
+                    0.7553546428680418,
+                    -5.391401701743294
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.83215056172047,
+                  "point": [
+                    2.148218180764804,
+                    0.8263546167686994,
+                    -5.167809770594197
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976962,
+                  "point": [
+                    2.2411636011438465,
+                    0.7553546428680418,
+                    -5.391401701743294
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": []
+            }
+          ]
+        },
+        {
+          "name": "three-before-east",
+          "x": -3,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.7248347331340175,
+                  "point": [
+                    0.34387691038448187,
+                    0.8263546167686991,
+                    -7.424898274842569e-16
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442275,
+                  "point": [
+                    0.48855404230448407,
+                    0.7553546428680422,
+                    -7.746146040831204e-16
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573788,
+                  "point": [
+                    2.1678097705941948,
+                    0.8263546167686994,
+                    -1.1474842788393052e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.656691278251016,
+                  "point": [
+                    2.3914017017432894,
+                    0.7553546428680422,
+                    -1.1971316608557308e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.305906325685683,
+                  "point": [
+                    11.211476869134135,
+                    0.8263546167686991,
+                    -3.1555817668081114e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.924869748139663,
+                  "point": [
+                    11.826354679794148,
+                    0.7553546428680422,
+                    -3.292112067353282e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.832150561720469,
+                  "point": [
+                    2.1678097705941957,
+                    0.8263546167686991,
+                    -2.148218180764805
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976958,
+                  "point": [
+                    2.3914017017432894,
+                    0.755354642868042,
+                    -2.241163601143847
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.832150561720468,
+                  "point": [
+                    2.1678097705941957,
+                    0.8263546167686991,
+                    2.1482181807648026
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976958,
+                  "point": [
+                    2.3914017017432903,
+                    0.755354642868042,
+                    2.2411636011438443
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": []
+            }
+          ]
+        },
+        {
+          "name": "three-after-east",
+          "x": 3,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "support": "ground",
+          "rays": [
+            {
+              "u": 0,
+              "v": -0.85,
+              "hits": [
+                {
+                  "distance": 3.7248347331340175,
+                  "point": [
+                    6.343876910384482,
+                    0.8263546167686991,
+                    -7.424898274842569e-16
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 3.8859944948442275,
+                  "point": [
+                    6.488554042304484,
+                    0.7553546428680422,
+                    -7.746146040831204e-16
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.422097271573788,
+                  "point": [
+                    8.167809770594195,
+                    0.8263546167686994,
+                    -1.1474842788393052e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 5.656691278251016,
+                  "point": [
+                    8.39140170174329,
+                    0.7553546428680422,
+                    -1.1971316608557308e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": -0.2,
+              "hits": [
+                {
+                  "distance": 14.305906325685683,
+                  "point": [
+                    17.211476869134135,
+                    0.8263546167686991,
+                    -3.1555817668081114e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 14.924869748139665,
+                  "point": [
+                    17.82635467979415,
+                    0.7553546428680422,
+                    -3.292112067353282e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": -0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.83215056172047,
+                  "point": [
+                    8.167809770594197,
+                    0.8263546167686991,
+                    -2.148218180764805
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976958,
+                  "point": [
+                    8.39140170174329,
+                    0.755354642868042,
+                    -2.241163601143847
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0.45,
+              "v": -0.55,
+              "hits": [
+                {
+                  "distance": 5.832150561720469,
+                  "point": [
+                    8.167809770594197,
+                    0.8263546167686991,
+                    2.1482181807648026
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 6.084486050976959,
+                  "point": [
+                    8.391401701743291,
+                    0.755354642868042,
+                    2.2411636011438443
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            },
+            {
+              "u": 0,
+              "v": 0.05,
+              "hits": [
+                {
+                  "distance": 26.244857793655434,
+                  "point": [
+                    29.233929266097004,
+                    3.2246629221481564,
+                    -5.825102459521728e-15
+                  ],
+                  "object": "Arena / grade-following apron 0",
+                  "material": "Bayu Walk terrazzo + recessed saw joints",
+                  "parent": "Arena \u00b7 colonnade, Bayu Walk & roof athletics",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                },
+                {
+                  "distance": 26.39870703951236,
+                  "point": [
+                    29.387714448138595,
+                    3.229102317960611,
+                    -5.859249629511478e-15
+                  ],
+                  "object": "Ground / 0,0",
+                  "material": "laterite",
+                  "parent": "V7 \u00b7 terrain mesh / tiles",
+                  "geometry": "BufferGeometry",
+                  "instanceId": null,
+                  "transparent": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pass": true
+    },
+    "variants": {
+      "sha256": "75134001f92dbbc452d34234ce4d2397157319af0cfc012a82a60b271117b90c",
+      "lite": false,
+      "errors": [],
+      "geometry": {
+        "vertices": 3921,
+        "triangles": 6560,
+        "subdividedTriangles": 14907
+      },
+      "material": {
+        "name": "Bayu Walk terrazzo + recessed saw joints",
+        "type": "MeshStandardMaterial",
+        "bump": true,
+        "map": true,
+        "side": 2
+      },
+      "frames": [
+        {
+          "name": "baseline-normal",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        },
+        {
+          "name": "baseline-still",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        },
+        {
+          "name": "baseline",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        },
+        {
+          "name": "offset-001",
+          "x": 0.001,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 126.8006687242758,
+            "blackRatio": 0,
+            "colors": 76
+          }
+        },
+        {
+          "name": "offset-005",
+          "x": 0.05,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 125.81558641975346,
+            "blackRatio": 0,
+            "colors": 76
+          }
+        },
+        {
+          "name": "offset-02",
+          "x": 0.2,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 123.34507108118078,
+            "blackRatio": 0,
+            "colors": 60
+          }
+        },
+        {
+          "name": "offset-05",
+          "x": 0.5,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 118.58926066217265,
+            "blackRatio": 0,
+            "colors": 64
+          }
+        },
+        {
+          "name": "offset-1",
+          "x": 1,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 110.55603488590256,
+            "blackRatio": 0,
+            "colors": 54
+          }
+        },
+        {
+          "name": "reference-3",
+          "x": 3,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 77.29543116348032,
+            "blackRatio": 0,
+            "colors": 52
+          }
+        },
+        {
+          "name": "apron-hidden",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": false,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 75.80998643845783,
+            "blackRatio": 0,
+            "colors": 56
+          }
+        },
+        {
+          "name": "ground-hidden",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": false,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        },
+        {
+          "name": "no-bump",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 77.34048821548984,
+            "blackRatio": 0,
+            "colors": 8
+          }
+        },
+        {
+          "name": "basic-textured",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 171.60082304526262,
+            "blackRatio": 0,
+            "colors": 9
+          }
+        },
+        {
+          "name": "basic-solid",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 193.51398241680124,
+            "blackRatio": 0,
+            "colors": 1
+          }
+        },
+        {
+          "name": "reversed-winding",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        },
+        {
+          "name": "subdivided",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 126.73648522259424,
+            "blackRatio": 0,
+            "colors": 79
+          }
+        },
+        {
+          "name": "restored-baseline",
+          "x": 0,
+          "z": 0,
+          "y": 0.7873546159640364,
+          "eye": 2.4673546159640365,
+          "meshVisible": true,
+          "groundVisible": true,
+          "roi": {
+            "brightness": 0,
+            "blackRatio": 1,
+            "colors": 1
+          }
+        }
+      ],
+      "pass": true
+    }
+  }
+}
