@@ -1,4 +1,5 @@
 import {icon} from './icons.mjs';
+import {focusOwnerDock} from './owner-keyboard.mjs';
 import './owner.css';
 
 const states=['New','In progress','Resolved'];
@@ -29,7 +30,7 @@ export function ownerWorkspace(root,activate){
   box.hidden=!on;
   root.classList.toggle('oa-owner-workspace',on);
   for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.tool===active));
- }};
+ },focus:id=>focusOwnerDock(box,id)};
 }
 
 export function ownerPanel(actions){

@@ -118,6 +118,40 @@ try{
   await keyboard(page.locator('#oa-brand'));await owner.waitFor();await owner.locator('.owner-row').first().waitFor();s=await record('keyboard reopen Owner Studio');check('same navigation reopens modal focus',s.insideOwner);
   probe.pass=probe.checks.every(x=>x.ok);await writeFile(join(shots,'owner-keyboard.json'),JSON.stringify(probe,null,2)+'\n');console.log('OWNER KEYBOARD PROBE',JSON.stringify(probe));
  }
+
+ if(process.env.OWNER_MORE_FOCUS==='1'){
+  const probe={mode:process.env.OWNER_MORE_EXPECT||'baseline',checks:[],states:[]};
+  const state=()=>page.evaluate(()=>{const a=document.activeElement,dialog=a?.closest('dialog[open]'),panel=a?.closest('#oa-panel[data-section="stats"]:not([hidden])'),dock=a?.closest('#oa-owner-dock:not([hidden])');return {focus:a?.id||a?.tagName,tool:a?.dataset?.tool??null,insideStats:!!panel,insideDock:!!dock,dialog:dialog?.id||dialog?.querySelector('h2')?.textContent||null,section:document.querySelector('#oa-panel')?.hidden?null:document.querySelector('#oa-panel')?.dataset.section};});
+  const record=async(name)=>{const s=await state();probe.states.push({name,...s});return s;};
+  const check=(name,ok)=>{probe.checks.push({name,ok:!!ok});if(probe.mode==='fixed')assert(ok,name);};
+  const keyboard=async(loc)=>{await loc.focus();await page.keyboard.press('Enter');};
+  const dockProbe=page.locator('#oa-owner-dock');
+  await keyboard(owner.getByRole('button',{name:'Scene statistics',exact:true}));await page.locator('#oa-panel[data-section="stats"]').waitFor();
+  let s=await record('statistics from owner modal');check('statistics hands keyboard focus to visible panel',s.insideStats);
+  await page.keyboard.press('Tab');s=await record('statistics next Tab');check('next Tab stays in statistics',s.insideStats);
+  await keyboard(dockProbe.getByRole('button',{name:'Plan',exact:true}));await page.locator('dialog[open] #oa-dismiss').waitFor();
+  s=await record('plan from dock');check('plan receives native modal focus',s.focus==='oa-dismiss');
+  await page.keyboard.press('Escape');await page.locator('dialog[open] #oa-dismiss').waitFor({state:'hidden'});
+  s=await record('close plan from dock');check('plan close returns to dock Plan',s.insideDock&&s.tool==='review');
+  await keyboard(dockProbe.getByRole('button',{name:'Inbox',exact:true}));await owner.waitFor();
+  await keyboard(owner.getByRole('button',{name:'Campus plan',exact:true}));await page.locator('dialog[open] #oa-dismiss').waitFor();
+  s=await record('plan from owner modal');check('plan from modal gets native focus',s.focus==='oa-dismiss');
+  await page.keyboard.press('Escape');await page.locator('dialog[open] #oa-dismiss').waitFor({state:'hidden'});
+  s=await record('close plan from modal');check('plan from modal closes to dock Plan',s.insideDock&&s.tool==='review');
+  await keyboard(dockProbe.getByRole('button',{name:'Inbox',exact:true}));await owner.waitFor();
+  await keyboard(owner.getByRole('button',{name:'Local reports',exact:true}));await page.locator('dialog[open] #oa-feedback-close').waitFor();
+  s=await record('local reports from owner modal');check('local reports receives native modal focus',s.focus==='oa-feedback-close');
+  // The native dialog becomes hidden before its asynchronous close event.
+  // Observe the actual close callback and the next painted focus, not just
+  // the disappearance of the dialog.
+  await page.evaluate(()=>{const d=document.querySelector('dialog[open] #oa-feedback-close').closest('dialog');window.__ownerLocalCloseTrace=[];const note=stage=>window.__ownerLocalCloseTrace.push({stage,focus:document.activeElement?.id||document.activeElement?.tagName,tool:document.activeElement?.dataset?.tool??null});d.addEventListener('close',()=>{note('close');requestAnimationFrame(()=>note('paint'));},{once:true});});
+  await page.keyboard.press('Escape');await page.locator('dialog[open] #oa-feedback-close').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.__ownerLocalCloseTrace?.some(e=>e.stage==='paint'));
+  probe.localCloseTrace=await page.evaluate(()=>window.__ownerLocalCloseTrace);
+  s=await record('close local reports from modal');check('local reports closes to dock Local reports',s.insideDock&&s.tool==='local');
+  await keyboard(dockProbe.getByRole('button',{name:'Inbox',exact:true}));await owner.waitFor();await owner.locator('.owner-row').first().waitFor();
+  probe.pass=probe.checks.every(x=>x.ok);await writeFile(join(shots,'owner-more-keyboard.json'),JSON.stringify(probe,null,2)+'\n');console.log('OWNER MORE KEYBOARD',JSON.stringify(probe));
+ }
  await search.fill('Gate 2');
  assert.equal(await owner.locator('.owner-row').count(),1);
  await owner.locator('.owner-row').click();

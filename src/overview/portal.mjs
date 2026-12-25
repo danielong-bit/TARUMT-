@@ -243,9 +243,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    if(keyboard)focusOwnerTool(el,id);
    return;
   }
-  if(id==='review'){const dialog=inspect(ctx);dialog.addEventListener('close',restoreStudioTool,{once:true});return;}
-  if(id==='metrics'){if(section!=='stats')stats();studioTool='metrics';updateStudioDock();return;}
-  if(id==='local')return corrections.list(restoreStudioTool);
+  const returnToTool=()=>{restoreStudioTool();if(keyboard)studioDock?.focus(id);};
+  if(id==='review'){const dialog=inspect(ctx);dialog.addEventListener('close',returnToTool,{once:true});return;}
+  if(id==='metrics'){if(section!=='stats')stats();studioTool='metrics';updateStudioDock();if(keyboard)focusOwnerTool(el,id);return;}
+  if(id==='local')return corrections.list(returnToTool);
  }
  function restoreStudioTool(){
   if(!studioActive)return;
@@ -256,7 +257,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   studioActive=true;studioTool='inbox';updateStudioDock();
   studio??=ownerPanel({
    models:keyboard=>studioAction('models',keyboard),align:keyboard=>studioAction('align',keyboard),
-   review:()=>studioAction('review'),metrics:()=>studioAction('metrics'),local:()=>studioAction('local'),
+   review:keyboard=>studioAction('review',keyboard),metrics:keyboard=>studioAction('metrics',keyboard),local:keyboard=>studioAction('local',keyboard),
    explore:keyboard=>studioAction('explore',keyboard),
    locate:({x,z})=>{if(section!=='editor')dismiss();camera.locate(x,z);},
    logout:()=>window.open('/signout-with-chatgpt?returnTo=%2F','_top'),
@@ -283,7 +284,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,
    actions:{
     studio:admin,login:()=>{if(navigator.onLine!==false&&['http:','https:'].includes(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
-    story:()=>storyPanel('more'),visits:()=>visitsPanel('more'),bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
+    story:()=>storyPanel('more'),visits:()=>visitsPanel('more'),album:event=>{tool('album');if(event?.detail===0){const shoot=el('shoot');if(shoot&&!shoot.disabled&&shoot.getClientRects().length)shoot.focus({preventScroll:true});}},bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
     full:()=>{
      const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
      op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});

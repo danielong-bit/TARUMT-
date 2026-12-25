@@ -24,6 +24,7 @@ export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenE
  const player=[
   ['story','book','First Lunch · Campus story'],
   ['visits','target','Campus visit journal'],
+  ['album','photo','Campus album'],
   ['bus','bus','Campus shuttle timetable'],
   ['help','help','Controls and help'],
   ...(fullscreenEnabled?[['full','full',fullscreen?'Exit fullscreen':'Fullscreen']]:[])

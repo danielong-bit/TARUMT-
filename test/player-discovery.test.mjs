@@ -25,7 +25,7 @@ function ui(){
 test('public player menu comes first; owner dashboard remains first in its build',()=>{
  for(const protocol of ['http:','https:']){
   const publicMenu=moreMenuEntries({protocol,online:true});
-  assert.equal(publicMenu.player[0][0],'story');
+  assert.equal(publicMenu.player[0][0],'story');assert.equal(publicMenu.player[2][0],'album');
   assert.deepEqual(publicMenu.owner.map(x=>x[0]),['login']);
   assert.equal(publicMenu.ownerFirst,false);
   const ownerMenu=moreMenuEntries({owner:true,protocol,online:true});
@@ -42,12 +42,12 @@ test('public player menu comes first; owner dashboard remains first in its build
 });
 
 test('actual menu module binds existing player commands, puts admin after play, and omits dead offline admin',()=>{
- const actions=Object.fromEntries(['story','studio','login','bus','stats','help','fix','my-reports','full'].map(id=>[id,()=>hits.push(id)]));
+ const actions=Object.fromEntries(['story','studio','login','album','bus','stats','help','fix','my-reports','full'].map(id=>[id,()=>hits.push(id)]));
  let hits=[];const c=ui();
  openPlayerMore(c,{owner:false,protocol:'https:',online:true,fullscreenEnabled:true,fullscreen:true,actions});
  assert.ok(c.html.indexOf('oa-story')<c.html.indexOf('oa-login'));
- for(const id of ['story','login','bus','stats','help','fix','my-reports','full'])c.el(id).onclick();
- assert.deepEqual(hits,['story','login','bus','stats','help','fix','my-reports','full']);
+ for(const id of ['story','login','album','bus','stats','help','fix','my-reports','full'])c.el(id).onclick();
+ assert.deepEqual(hits,['story','login','album','bus','stats','help','fix','my-reports','full']);
  assert.match(c.html,/Exit fullscreen/);
  assert.equal(c.head.attrs.role,'heading');assert.deepEqual(c.head.focusArgs,{preventScroll:true});
  openPlayerMore(c,{owner:false,protocol:'file:',online:true,fullscreenEnabled:false,actions});
