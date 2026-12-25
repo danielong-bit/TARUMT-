@@ -25,6 +25,7 @@ import {flightMenu,flightApproach,flightSelection} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
+import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
@@ -204,8 +205,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    ...flightMenu.map(({action,icon,label})=>[action,icon,label]),
    ['classic','layers','Classic menu · 2026 / 2126']
   ];
-  panel('tour','Campus tours',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
+  panel('tour','Campus tours',button('story-tour','book','First Lunch · Optional campus story')+entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
   dock('tour');
+  el('story-tour').onclick=()=>storyPanel('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
  let firstAdmin=__OWNER__&&location.pathname==='/admin';
@@ -248,21 +250,29 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   });
   studio.show();
  }
+ function storyPanel(from='more'){
+  if(__OWNER__&&studioActive){studioActive=false;updateStudioDock();}
+  dismiss();
+  openStoryOverview(ctx,{status:game?.storyStatus?.(),places:plan.places,from,
+   onMap:choose,onDirections:arrival=>tool('nav',arrival),
+   onBack:from==='tour'?tour:more});
+ }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','More options',(__OWNER__?button('studio','edit','Owner dashboard'):button('login','edit','Admin login'))+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+button('my-reports','book','My local reports')+
-   button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
-  if(__OWNER__)el('studio').onclick=admin;
-  else el('login').onclick=()=>window.open('/admin','_top');
-  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;el('fix').onclick=report;el('my-reports').onclick=()=>corrections.list();
-  if(el('full'))el('full').onclick=()=>{
-   const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-   op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
-  };
-  el('help').onclick=()=>{
-   dismiss();panel('help','Controls and help','<p>Drag to pan, right-click and drag to rotate, scroll or pinch to zoom. X opens the full campus view.</p><p>Choose a place to start walking. Use WASD or the joystick to move and drag to turn. G opens the map, B returns, and L changes lighting.</p>');
-  };
+  openPlayerMore(ctx,{owner:__OWNER__,protocol:location.protocol,online:navigator.onLine,
+   fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,
+   actions:{
+    studio:admin,login:()=>{if(navigator.onLine!==false&&['http:','https:'].includes(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
+    story:()=>storyPanel('more'),bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
+    full:()=>{
+     const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+     op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
+    },
+    help:()=>{
+     dismiss();panel('help','Controls and help','<p>Drag to pan, right-click and drag to rotate, scroll or pinch to zoom. X opens the full campus view.</p><p>Choose a place to start walking. Use WASD or the joystick to move and drag to turn. G opens the map, B returns, and L changes lighting.</p>');
+    }
+   }});
  }
  function stats(){
   if(section==='stats')return dismiss();

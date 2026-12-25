@@ -1,0 +1,16 @@
+# Player discovery and First Lunch (source review)
+
+Base: integrated review commit `1ad2209e7b5e0ff1bd86596c9a830f82968e472d`. This is an additive source-only review; no change to main or deployment.
+
+## Changes
+
+- Public More now groups Explore & play first (First Lunch, existing shuttle timetable, help, optional fullscreen) and places campus/report tools and Admin login after it. Downloaded file/data/blob URLs and a disconnected web tab do not offer a dead `/admin` action; they explain that owner login requires the hosted site and an internet connection. The owner build retains its first, explicit Owner dashboard and existing Studio brand/dock. **No authentication check, Worker or authorization route has changed.**
+- More and Campus tours expose a read-only First Lunch overview. It uses the existing fictional story's live state from the walking game, or reads existing local saved progress before the game is ready. It shows the current stage, objective and optional five-milestone checklist, encourages nearby E/Talk interaction, and gives actual map location / route-planner choices for the Library (first meeting) or Yum Yum (invitation & lunch). It never enables the story, living campus, changes era, jumps the player, or changes the stored story on open. Disabled story/living campus and 2126 state produce explanatory guidance.
+- Public route planner fixed: the portal intentionally sets `base=null` outside the owner build, but `routePanel` previously dereferenced `base.places`. It now uses `base ?? plan`, keeping the original immutable reference in owner draft mode and using the already-published plan in the public build. All actual route selection and movement use the existing navigator; opening the story merely opens a map or route panel, not a walk or teleport.
+- Panel headings receive focus on explicit navigation. The story card fits within the existing scrollable mobile map sheet; no additional standing HUD or mandatory quest has been introduced. The existing walking menu remains the opt-in/opt-out control.
+
+## Verification
+
+- Focused Node suite (27/27 passed): `node --test test/player-discovery.test.mjs test/campus-story.test.mjs test/campus-overview.test.mjs test/campus-tools.test.mjs test/overview-responsiveness.test.mjs`. Covers menu order, offline Admin omission, owner visibility, command binding, saved/live story phases, read-only route choices, and the existing all-pairs walking graph.
+- Lightweight Chromium fixture: `CHROMIUM_PATH=/tmp/chromium PLAYWRIGHT_PATH=<playwright-path> node scripts/player-discovery-layout-proof.cjs`. Actual discovery & route panel modules were bundled using esbuild; the map shell is synthetic (no WebGL). At viewports 320×675, 390×844, and 1280×720 all panel bounds stayed within viewport and had no horizontal overflow. The public Library route (Gate 1 → Library, 207.60 in-game metres) and Yum Yum route were selected via actual controls; owner mode used original base even with an empty draft. No page errors. User was not moved in this fixture.
+- Production walking/WebGL and full integration tests remain the integrated sprint's separate acceptance gate. No new audio, asset downloads, geometry, character dialogue or plot was created. No general visit tracker was introduced; the checklist is the existing story milestones only, to preserve the local game and minimize scope.

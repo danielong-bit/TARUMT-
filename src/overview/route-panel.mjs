@@ -2,8 +2,10 @@ import {destinations,planWalk} from './navigate.mjs';
 import {button,lineLayer,selectOptions} from './tools.mjs';
 
 export function routePanel(ctx,target='library'){
- const {panel,el,base,camera,start,changed}=ctx;
- const places=new Map(base.places.map(p=>[p.arrival,p.title]));
+ const {panel,el,base,plan,camera,start,changed}=ctx;
+ // Owner drafts use the immutable reference; public builds deliberately have
+ // no owner draft base. Their published plan is already the reference.
+ const places=new Map((base??plan).places.map(p=>[p.arrival,p.title]));
  places.set('arena-sign','Arena · Ground entrance');
  const pairs=destinations.map(key=>[key,places.get(key)]).sort((a,b)=>a[1].localeCompare(b[1],'en'));
  panel('nav','Route planner',
