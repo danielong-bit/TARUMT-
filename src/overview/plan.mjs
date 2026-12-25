@@ -1,3 +1,6 @@
+import {campusProfile as ground} from '../campus-height.mjs';
+import {arena} from './arena-plan.mjs';
+import {librarySteps,fitArenaAccess} from './arena-access.mjs';
 import {fitApproaches} from './approaches.mjs';
 import {gateTwo,gateThreeYaw} from './perimeter.mjs';
 import {citcInset} from '../citc-setback.mjs';
@@ -48,7 +51,10 @@ export function campusPlan({walking=false}={}){
  // The map pins point to the checkpoint structures. Walking and navigation
  // retain their registered arrival IDs and the original road network.
  gates[1].p=gateTwo;gates[2].bearing=gateThreeYaw;
- if(!walking)fitApproaches(roads,gates);
+ if(!walking){
+  fitApproaches(roads,gates);fitArenaAccess(roads);
+  roads.push(['walk',librarySteps.map(p=>p.slice()),1.9,'library-steps']);
+ }
  const wings=[],places=[];
  function wing(name,x,z,w,d,h,roof='tile',yaw=0){wings.push({name,x,z,w,d,h,roof,yaw});}
  function place(label,title,kind,x,z,h,arrival='',preview=arrival,keywords=''){
@@ -67,11 +73,13 @@ export function campusPlan({walking=false}={}){
  for(const [name,px,pz,w,d] of LEGACY_MAP_BUILDINGS){
   const [x,z]=mapRoad(px,pz);
   for(const part of northWingPlan(name==='Block M'?'M':name==='Block V'?'V':'',w,d)??[{x:0,z:0,w,d}]){
-   wing(name,x+part.x,z+part.z,part.w,part.d,heights[name],name==='Block V'?'solar':name==='DK A'||name==='DK B'?'metal':name==='Club House'?'brown':'tile');
+   const height=!walking&&name==='Block M'?10.82-ground(x+part.x,z+part.z):heights[name];
+   wing(name,x+part.x,z+part.z,part.w,part.d,height,name==='Block V'?'solar':name==='DK A'||name==='DK B'?'metal':name==='Club House'?'brown':'tile');
   }
  }
  for(const [u,v,w,d] of [[0,-1.08,7.68,25.5],[-8.01,-.62,8.32,31.9],[8.01,-.62,8.32,31.9]]){
   wing('Library',LIBRARY_ANCHOR[0]+v,LIBRARY_ANCHOR[1]-u,d,w,u?11.24:10.02,'library');
+  if(!walking)wings.at(-1).facade=-Math.sign(u);
  }
  for(const {x,z,w,d,kind} of uaRoofFootprints())wing('Sports Complex',x,z,w,d,10.2,kind==='main'?'tennis':'flat');
  for(const [id,a,b,c,d] of yumFloorParts(false)){
@@ -96,7 +104,7 @@ export function campusPlan({walking=false}={}){
  wing('Heritage Kitchen',83.5,-73,8,12.3,5,'brown');
  wing('Fern House',114,-105,12,7,4,'metal');
  const pools=poolCuts(),courts=[...arenaEastCourtFootprints(mapRoad),...southCourtFootprints(mapRoad)];
- place('Bayu Walk','TAR UMT Arena','sport',0,0,SKY.roof,'arena-roof','track-bend','体育馆 屋顶跑道 空中球场 Sky Field');
+ place('Bayu Walk','TAR UMT Arena','sport',walking?0:arena.x,walking?0:arena.z,SKY.roof,'arena-roof','track-bend','体育馆 屋顶跑道 空中球场 Sky Field');
  place('Library','Library','book',...LIBRARY_ANCHOR,13,'library','library','Perpustakaan Lee San Choon');
  place('DTAR','Dewan Tunku Abdul Rahman','hall',hall.x,hall.z,9,'dtar','dtar','Dewan Tunku Abdul Rahman Block T 大礼堂');
  place('Yum Yum','Yum Yum Cafeteria','food',-53.38,-3.06,5,'yum-yum','yum-yum','Block L 餐厅');
@@ -114,7 +122,7 @@ export function campusPlan({walking=false}={}){
  place('Gate 1','Gate 1 · Main Entrance','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
  const se=wings.find(w=>w.name==='SE');
  for(const [label,title,x,z,h,key] of [
-  ['Block M','Teaching Block M',-54,-44,12,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
+  ['Block M','Teaching Block M',-54,-44,walking?12:10.4,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
   ['Block D','Teaching Block D',-114.6,-40,11,'d108'],['Block B','Teaching Block B',-113,33,10,'block-b'],
   ['Block H','Pre-University Block H',-157,35,9,'cpus'],['DK 1–8','Lecture Halls 1–8',-152,-35,5,'dk-walk'],
   ['DK A','Lecture Hall A',-84,-39,7,''],['SE004','Architecture Exhibition · SE',se.x,se.z,14,'se004'],

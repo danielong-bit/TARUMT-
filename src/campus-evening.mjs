@@ -1,6 +1,7 @@
 // Both views use the same lighting layout, evaluated against their own road
 // alignment. No lights are added to Three's per-fragment PointLight loop.
 import {distanceToLine} from './overview/perimeter.mjs';
+import {arenaMasts,roofEdge} from './overview/arena-plan.mjs';
 import {lane} from './lane.mjs';
 import {gateLocal} from './campus-packs/campus-road-plan.mjs';
 import {busBayFrame,busBayOffsets} from './bus-bays.mjs';
@@ -12,6 +13,7 @@ export const masts=[-23,23].flatMap(x=>[-24.9,24.9].map(z=>[x,z,Math.atan2(-x,-z
 const deck=ground(0,0)+SKY.slab;
 
 export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
+ const aerial=plan.roads.some(r=>r[3]==='arena-dropoff');
  const pools=[],posts=[],lights=[];
  const pool=(x,z,r,strength,cool=0)=>{const reach=lightReach(x,z);if(reach>0)pools.push({x,z,y:ground(x,z),r,strength:strength*reach,cool});};
  const lens=(x,y,z,size,cool=0)=>{const reach=lightReach(x,z);if(reach>0)lights.push([x,y,z,size*Math.sqrt(reach),cool]);};
@@ -40,7 +42,7 @@ export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
    const {x,z,dx,dz}=line.at(along,side*w*.26);
    const cool=(i%5===1?.28:.035);
    pool(x,z,road?10.4:5.9,road?.76:.44,cool);
-   if(!road||w<4.1)continue;
+   if(!road||w<4.1||id==='arena-dropoff')continue;
    const curb=line.at(along,side*(w*.5+.89));
    const u=curb.x,v=curb.z;
    if(Math.hypot(u,Math.max(0,Math.abs(v)-12.5))<31||
@@ -86,11 +88,11 @@ export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
    for(const i of [-4,4])pool(x+w/2+4,z+i,7,.84,.15);
   }
  }
- for(let i=0;i<64;i+=2){
-  const [x,z]=skyPath(i+.5,28.7);
+ for(let i=0;i<(aerial?roofEdge.length:64);i+=2){
+  const [x,z]=aerial?roofEdge[i]:skyPath(i+.5,28.7);
   pool(x,z,6.5,.96,i%6===0?.3:0);
  }
- for(const [x,z,yaw] of masts){
+ for(const [x,z,yaw] of aerial?arenaMasts:masts){
   for(const col of [-1,0,1])lens(x+.29*Math.sin(yaw)+.72*col*Math.cos(yaw),deck+12.62,
    z+.29*Math.cos(yaw)-.72*col*Math.sin(yaw),6.2,1);
  }
@@ -205,7 +207,7 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
   rows.push([x,y+2.68,z,.098,5.72,.098,a],[x+Math.cos(a)*.52,y+5.67,z-Math.sin(a)*.52,1.18,.078,.1,a],
    [x+Math.cos(a)*1.04,y+5.59,z-Math.sin(a)*1.04,.54,.13,.29,a]);
  }
- if(map)for(const [x,z,a] of masts)rows.push([x,deck+6,z,.29,12,.29,0],[x,deck+12.65,z,2.55,1.5,.33,a]);
+ // The aerial grandstand kit already builds the four mast structures.
  const poles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({color:'#64717a'}),rows.length);
  const tmp=new T.Object3D();
  rows.forEach(([x,y,z,w,h,d,a],i)=>{

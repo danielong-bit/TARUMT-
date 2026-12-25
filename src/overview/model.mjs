@@ -6,80 +6,26 @@ import {districtMaterial,terrainMaterial} from './pavement.mjs';
 import {traffic} from '../traffic.mjs';
 import {walkers} from './walkers.mjs';
 import {junctionSignals} from './junction.mjs';
-import {gateStreet,apron} from './frontage.mjs';
+import {gateStreet,apron,gateFascia} from './frontage.mjs';
 import {crownGeometry,foliageDetail} from './grove.mjs';
 import {ttssFacade,libraryEntrance} from './landmarks.mjs';
+import {libraryFront,terraceStairs} from './library-terrace.mjs';
 import {citcOverviewRoof} from './citc-roof.mjs';
 import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
-import {SKY,skyPath} from '../sports-plan.mjs';
+import {arenaDrive} from './arena-drive.mjs';
+import {buildArena} from './arena-model.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
 import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
 import {districtRoads} from './district.mjs';
 import {campusLightWeight} from './night-reach.mjs';
 import {landscapeStages} from './landscape.mjs';
-import {arenaRoofDetails,sportsOverviewDetails} from './sports-detail.mjs';
-import {arenaCurtains} from './arena-curtains.mjs';
+import {sportsOverviewDetails} from './sports-detail.mjs';
+
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
-function* buildArena(T,scene,box,face){
- const y=ground(0,0),H=y+SKY.roof;
- const ring=(i,r,h)=>{const [x,z]=skyPath(i,r);return [x,h,z];};
- for(let i=0;i<64;i++){
-  if(i%8===0)yield;
-  const band=(r,a,s,b,color)=>face(ring(i,r,a),ring(i+1,r,a),ring(i+1,s,b),ring(i,s,b),color);
-  band(25,y-1,25,H,'#344e56');
-  for(const base of SKY.heights.slice(1,-1)){
-   const h=base+y;
-   band(25,h,27.1,h,trim);band(27.1,h,27.1,h+.74,cream);
-  }
-  band(26.3,H-.86,30.6,H-.86,stone);band(30.6,H-.86,30.6,H,white);
-  const [x,z]=skyPath(i,27.6);
-  box(x,y+9.4,z,.82,21,.84,cream);
-  const [u,v]=skyPath(i,SKY.net);
-  box(u,H+1.44,v,.126,2.88,.126,'#556070');
-  band(SKY.net,H+2.83,SKY.net,H+2.95,'#6f7e79');
- }
- const c=document.createElement('canvas');c.width=768;c.height=1060;
- const g=c.getContext('2d');g.translate(384,530);g.scale(12,12);
- g.lineWidth=.117;
- function oval(r,fill,stroke){
-  g.beginPath();
-  for(let i=0;i<64;i++)g.lineTo(...skyPath(i,r));
-  g.closePath();
-  if(fill){g.fillStyle=fill;g.fill();}
-  if(stroke){g.strokeStyle=stroke;g.stroke();}
- }
- oval(30.6,'#d7d6c5');oval(29.5,'#ced0be');oval(27.55,'#acc28a');
- oval(25.4,'#e8dfca');
- const track=SKY.inner+SKY.lanes*SKY.laneWidth;
- oval(track+.42,'#bd523b');oval(SKY.inner,'#589b53');
- for(let l=0;l<=SKY.lanes;l++)oval(SKY.inner+l*SKY.laneWidth,null,'#ffd7b5');
- const u=SKY.pitchW/2,v=SKY.pitchD/2;
- for(let i=0;i<10;i++){
-  g.fillStyle=i%2?'#459356':'#51a261';g.fillRect(-u,-v+v*i/5,2*u,v/5);
- }
- g.lineWidth=.18;g.strokeStyle='#fffde9';g.strokeRect(-u,-v,2*u,2*v);
- g.beginPath();g.moveTo(-u,0);g.lineTo(u,0);g.stroke();g.beginPath();g.arc(0,0,3.35,0,Math.PI*2);g.stroke();
- for(const sign of [-1,1]){
-  g.strokeRect(-6,sign*v,12,-sign*5.5);g.strokeRect(-3,sign*v,6,-sign*2);
-  box(0,H+.59,sign*(v+.22),4,.16,1,white);
-  for(const a of [-2,2])box(a,H+.29,sign*v,.12,.74,.12,white);
- }
- const cap=new T.ShapeGeometry(new T.Shape(Array.from({length:64},(_,i)=>{const [x,z]=skyPath(i,30.6);return new T.Vector2(x,-z);})));
- const {uv,position:p}=cap.attributes;
- for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)*12/c.width,.5+p.getY(i)*12/c.height);
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- scene.add(new T.Mesh(cap.rotateX(-Math.PI/2).translate(0,H,0),new T.MeshLambertMaterial({map:tex,toneMapped:false})));
- // The rooftop structure uses the same crown, seating, solar banks and
- // facade details as the walking model, batched for distant viewing.
- yield* arenaRoofDetails(box,face,H);
- // Maintained vine curtains use the same bay mask and coordinates as walking.
- yield* arenaCurtains(face,y);
-}
-
 function* buildings(plan,box,face,rng){
- for(const {x,z,w,d,yaw,roof,h,name} of plan.wings){
+ for(const {x,z,w,d,yaw,roof,h,name,facade} of plan.wings){
   yield;
   const c=Math.cos(yaw),s=Math.sin(yaw),base=ground(x,z);
   const pos=(a,b,k)=>[x+a*c+k*s,base+b,z-a*s+k*c];
@@ -88,22 +34,25 @@ function* buildings(plan,box,face,rng){
   if(roof==='library'&&w<28)libraryEntrance(part,w,h);
   const brick=name.includes('Red Bricks'),isHall=roof==='hall';
   const wall=brick?'#bb7151':roof==='hostel'?'#edc166':roof==='library'?cream:rng()<.43?'#f3e1c2':'#eeeade';
-  part(0,h*.5-1.6,0,w,h+3.2,d,wall);
-  if(w>3&&d>3){
+  const blockM=name==='Block M';
+  if(roof==='library')libraryFront(part,w,d,h,facade);
+  else part(0,h*.5-1.6,0,w,h+3.2,d,blockM?'#b5654f':wall);
+  if(roof!=='library'&&w>3&&d>3){
    const floors=isHall?2:Math.max(1,Math.round(h/3.45)),dy=h/floors;
    for(const side of [-1,1]){
     for(let i=0;i<floors;i++){
      const y=dy*(i+.56),v=side*(d/2+.04),u=side*(w/2+.04);
      part(0,y,v,w-.85,dy*.53,.11,glass);
-     part(0,y-dy*.28,v,w-.5,.22,.57,stone);
+     part(0,y-dy*.28,v,w-.5,.22,.57,blockM?cream:stone);
+     if(blockM&&side>0)part(0,dy*i,0,w+.37,.32,d+.37,cream);
      if(d>5)part(u,y,0,.1,dy*.46,d*.6,'#587585');
     }
     const bays=Math.max(1,Math.round(w/2.45));
     for(let i=1;i<bays;i++){
-     part((i/bays-.5)*w,h*.49,side*(d/2+.16),i%3===0?.43:.18,h,.26,wall);
+     part((i/bays-.5)*w,h*.49,side*(d/2+.16),i%3===0?.43:.18,h,.26,blockM?cream:wall);
     }
     for(let i=1;i<d/3-1;i++)part(side*(w/2+.18),h*.48,(i*3-d/2)*.67,.35,h,.34,wall);
-    if(w>9)part((w/2-1.4)*side,h*.5,side*d*.5,1.4,h,.44,brick?'#8f4b37':stone);
+    if(w>9)part((w/2-1.4)*side,h*.5,side*d*.5,1.4,h,.44,brick?'#8f4b37':blockM?cream:stone);
    }
   }
   part(0,h-.12,0,w+.68,.36,d+.68,white);
@@ -111,11 +60,11 @@ function* buildings(plan,box,face,rng){
   if(['tile','hostel','library','brown'].includes(roof)&&w>3&&d>3){
    const deep=d>w,brow=Math.min(a,b),ridge=Math.max(a,b)-brow*.88,k=h+Math.min(2.3,brow*.4);
    const p=(u,y,v)=>deep?pos(v,y,u):pos(u,y,v);
-   const color=roof==='library'?'#a55a40':roof==='brown'?'#735c4d':roof==='hostel'?'#827368':rng()<.56?'#bd674b':'#d47e5d';
-   const l=Math.max(a,b);
+   const color=roof==='library'?'#877062':roof==='brown'?'#735c4d':roof==='hostel'?'#827368':rng()<.56?'#bd674b':'#d47e5d';
+   const l=Math.max(a,b),tile=blockM?'#b86962':color;
    for(const s of [-1,1]){
-    face(p(-l,h,s*brow),p(l,h,s*brow),p(ridge,k,0),p(-ridge,k,0),color);
-    face(p(s*l,h,-brow),p(s*l,h,brow),p(s*ridge,k,0),null,color);
+    face(p(-l,h,s*brow),p(l,h,s*brow),p(ridge,k,0),p(-ridge,k,0),tile);
+    face(p(s*l,h,-brow),p(s*l,h,brow),p(s*ridge,k,0),null,tile);
    }
    // The south-facing teaching wings have a narrow photovoltaic bank.
    if((name==='Block C'&&z>1||name==='Block D'&&z>-36)&&w>20){
@@ -245,11 +194,13 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  seed=13887;
  yield;
  yield* buildings(plan,box,face,rng);
+ terraceStairs(plan,box,face,terrainLevel(terrain));
  yield* amenities(plan,box,face);
  yield;
  entrances(T,scene,box,face);
  rail(T,plan,streets,box,face);
  gateStreet(plan,box);
+ yield* arenaDrive(T,scene,box,face,terrainLevel(terrain),plan.gates[0].bearing);
  junctionSignals(box);
  yield;
  yield* buildArena(T,scene,box,face);
@@ -318,6 +269,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  function upgrade({entrance}){
   if(entrance){
    const gate=entrance();
+   gateFascia(T,gate);
    for(const mesh of [fallback,booth]){entry.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}
    entry.add(gate);avenues.connect(gate);updateGate=registerNightSigns(gate);updateGate(gatePower);
   }

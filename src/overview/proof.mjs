@@ -1,7 +1,8 @@
 // Derived from the game itself so corrections can be checked without a 3D camera.
 import {roundBends} from './approaches.mjs';
 import {perimeter} from './perimeter.mjs';
-import {skyPath} from '../sports-plan.mjs';
+import {arenaWorld,roofEdge,trackRing,arena} from './arena-plan.mjs';
+import {pagar,bayCount,bayPoint,bayDepth} from './arena-access.mjs';
 const palette={sport:'#087e7c',study:'#2860a2',gate:'#117e50',food:'#b2541e',book:'#754aab',hall:'#754aab',office:'#465785',home:'#835544',park:'#377331',bus:'#0a697a'};
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function checkMap(plan,draft=false){
@@ -22,7 +23,10 @@ export function checkMap(plan,draft=false){
  for(const b of plan.wings)box(b,b.roof==='hostel'?'#e8be7e':'#8fa6b6');
  for(const b of plan.pools)box(b,'#36aacc');
  for(const b of plan.courts)box(b,'#77bda6',b.width,b.depth);
- for(const r of [30,23])parts.push('<polygon points="'+poly(Array.from({length:64},(_,i)=>skyPath(i,r)))+'" fill="'+(r===30?'#cf7959':'#55a97e')+'"/>');
+ for(const [path,color] of [[roofEdge,'#cad1d4'],[trackRing(arena.lanes).map(p=>arenaWorld(...p)),'#cf7959'],[trackRing(0).map(p=>arenaWorld(...p)),'#55a97e']])
+  parts.push('<polygon points="'+poly(path)+'" fill="'+color+'"/>');
+ for(let i=0;i<bayCount;i++)parts.push('<polygon points="'+poly([bayPoint(i),bayPoint(i,bayDepth),bayPoint(i+1,bayDepth),bayPoint(i+1)])+'" fill="#889499" stroke="#fff"/>');
+ parts.push('<polyline points="'+poly(pagar)+'" fill="none" stroke="#47565a" stroke-width="2"/>');
  for(const t of plan.trees??[])parts.push('<circle cx="'+x(t.x)+'" cy="'+y(t.z)+'" r="6" fill="#508456"/>');
  parts.push('</g><text x="2030" y="175" font-size="21" text-anchor="middle">N</text><path d="M2030 188l-14 44 14-9 14 9Z"/>');
  const entries=[...plan.places].sort((a,b)=>(a.baseX??a.x)-(b.baseX??b.x));

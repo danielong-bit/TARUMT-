@@ -1,5 +1,5 @@
-// Compact aerial sports meshes use the walking model's existing datum and
-// footprints, while emitting into the overview's single face batch and
+// Compact aerial sports meshes share the walking model's kit, emitting
+// into the overview's single face batch and
 // spatially culled cube instances. No extra per-seat/shelter materials.
 import {FOYER_VAULT} from '../south-courts.mjs';
 import {BASINS,dryDeckCells,POOL_WATER_Y,POOL_DECK_Y} from '../campus-packs/pool-layout.mjs';
@@ -22,7 +22,7 @@ function prism(face,centre,u,v,w,color){
   face(points[a],points[b],points[c],points[d],color);
 }
 
-function rod(face,a,b,width,color){
+export function rod(face,a,b,width,color){
  const delta=b.map((x,i)=>x-a[i]),len=Math.hypot(...delta);
  if(len<1e-6)return;
  const d=scale(delta,1/len),n0=cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0]),n=scale(n0,1/Math.hypot(...n0)),m=cross(d,n);
@@ -36,7 +36,10 @@ function pitched(box,face,x,y,z,w,h,d,color,rz=0,rx=0){
 
 // arena-2026.mjs crown(), arena.mjs canopy and sky-field.mjs trackside
 // seating: the four long blocks were formerly a solid wall and blue bars.
-export function* arenaRoofDetails(box,face,H){
+export function* arenaRoofDetails(box,face,H,layout){
+ const deck=box;
+ if(layout)({box,face}=layout.stand);
+
  const rear='#e7e9e7',concrete='#89979b',blue='#526d79',frame='#394b53';
  box(28.45,H+4.26,2.05,3.46,8.52,27.9,rear);
  box(28.45,H+8.46,2.05,3.77,.38,28.24,'#d9dbd7');
@@ -51,7 +54,7 @@ export function* arenaRoofDetails(box,face,H){
  // A construction-joint reveal, not an invented opening in the blank rear facade.
  for(const y of [H+3.74,H+6.18])box(30.19,y,2.05,.025,.048,27.76,'#c6ccca');
  yield;
- // Brick service block, preserving the exact frontage and shutter count.
+ // Brick service block. The preview uses a dark door recess behind the gate.
  box(24.56,H+1.87,17.28,7.64,3.74,5,brick);
  box(24.56,H+3.77,17.28,7.69,.07,5.06,'#c4b2a0');
  for(let row=1;row<15;row++){
@@ -67,7 +70,13 @@ export function* arenaRoofDetails(box,face,H){
   box(x,H+.96,z,w,1.84,.08,'#263942',yaw);
   for(let i=-6;i<=6;i++)box(x+.05*Math.sin(yaw),H+.96+i*1.84/13,z+.05*Math.cos(yaw),w,.025,.025,'#52646a',yaw);
  }
- for(let j=0;j<3;j++)shutter(22.18+j*2.41,19.808,2.14,0);
+ for(let j=0;j<3;j++){
+  const x=22.18+j*2.41;
+  if(layout&&j===1){
+   box(x,H+1.1,19.808,2.14,2.2,.08,'#0e2027');
+   box(x,H+2.25,19.88,2.32,.16,.13,steel);
+  }else shutter(x,19.808,2.14,0);
+ }
  for(let j=0;j<4;j++)box(20.88+j*2.41,H+1.87,19.9,.186,3.74,.32,'#baa996');
  for(let j=0;j<2;j++)shutter(20.705,16+j*2.37,2.12,-Math.PI/2);
  for(const y of [2,3.76]){
@@ -131,6 +140,7 @@ export function* arenaRoofDetails(box,face,H){
   solarBay(putPanel,2.05+sign*6.77,H+8.65,28.45,12.82,2.95,.1,false);
  }
  yield;
+ if(layout)box=layout.control;
  // Northern rooftop control room and four floodlight towers (walking crown).
  box(0,H+1.605,-23.47,5.35,3.21,3.26,'#e1ded3');
  box(0,H+3.225,-23.47,5.55,.097,3.45,trim);
@@ -139,7 +149,9 @@ export function* arenaRoofDetails(box,face,H){
   for(let i=-2;i<=2;i++)box(i*.751,H+y,-21.766,.7,1.36,.047,'#58717b');
   for(const s of [-1,1])for(let i=-1;i<=1;i++)box(s*2.687,H+y,-23.47+i*.91,.05,1.34,.85,'#526b75');
  }
- for(const x of [-23,23])for(const z of [-24.9,24.9]){
+ box=deck;
+ const [tx,tz]=layout?.lights??[23,24.9];
+ for(const x of [-tx,tx])for(const z of [-tz,tz]){
   box(x,H+5.97,z,.272,11.94,.272,steel);box(x,H+.268,z,.38,.496,.38,steel);
   box(x,H+11.35,z,1.89,.1,1.89,frame);
   const yaw=Math.atan2(-x,-z);
@@ -400,27 +412,8 @@ function* pool(box,face,plan,ground){
   box(x,y+h*.52,z,w+.18,h*1.06,.25,cream);
  }
 }
-function arenaParking(box,face,ground){
- // arena.mjs's four yellow dividers on the street-side drop-off apron.
- // All official LOT_PLANS are already painted into the landscape; do not
- // duplicate those lots or place more random parked vehicles.
- const x=8.23,z=43.39,a=.246;
- const p=(u,v,h=.12)=>{const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z-u*Math.sin(a)+v*Math.cos(a);return [X,ground(X,Z)+h,Z];};
- for(let i=0;i<8;i++)for(let j=0;j<4;j++){
-  const u=-4.6+i*1.15,v=.75+j*.983;
-  face(p(u,v),p(u,v+.983),p(u+1.15,v+.983),p(u+1.15,v),'#777b77');
- }
- for(const marker of [105,290,490,675]){
-  const u=-4.6+9.2*marker/768;
-  face(p(u,.87,.135),p(u,4.43,.135),p(u+.084,4.43,.135),p(u+.084,.87,.135),'#d4ad55');
- }
- box(...p(0,0,.25),10.63,.49,1.49,'#adada0',a);
- box(...p(0,0,.535),10.51,.11,1.41,'#f1ede2',a);
-}
 export function* sportsOverviewDetails(plan,box,face,ground){
  yield* pool(box,face,plan,ground);
  yield* eastCourts(plan,box,face,ground);
  yield* southCourts(plan,box,face,ground);
- yield;
- arenaParking(box,face,ground);
 }

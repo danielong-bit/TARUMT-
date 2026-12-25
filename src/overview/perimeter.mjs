@@ -1,5 +1,6 @@
 // Fitted to the map's kerbs, fence runs and entrance pads. The OSM polygon
 // also contains the approach roads and the LRT walk, which sit outside the fence.
+import {pagar} from './arena-access.mjs';
 import {isEastRamp} from './approaches.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
 import {makeCurve} from '../campus-packs/campus-road-math.mjs';
@@ -13,8 +14,8 @@ const kerb=u=>gateLocal(u,14.6-.045*u);
 export const perimeter=[
  [-213.18,-24.14],[-206,-7],[-191,24],[-174,64],[-166,87],[-156,130],
  [-150,144],[-144,153],[-122,146],[-109,139],[-100,133],[-97,127.4],gateTwo,
- [-87.3,124.7],[-79.4,113.6],kerb(-76),kerb(-42),kerb(-12),kerb(12),kerb(33),
- [31,41],[44,41.8],[57,43.1],[67,46],[75,49.8],[81,53.3],[85.5,54],[90,57.3],[99.2,64.2],[106,71],[111,84],
+ [-87.3,124.7],[-79.4,113.6],kerb(-76),kerb(-42),kerb(-12),kerb(12),...pagar.slice(1).map(([x,z])=>[x+.26,z+.55]),
+ [57,43.1],[67,46],[75,49.8],[81,53.3],[85.5,54],[90,57.3],[99.2,64.2],[106,71],[111,84],
  [123,96],[137,106],[152,114],[157,114],[170,103],[201,76],[217,54.6],[237,46],
  [258,30],[274,21],[286,18],[316,18.4],[334,18],[351,10],[370,4],[392,0],
  [386,-11],[387,-23],[386,-38],[382,-56],[375,-69],[368,-76],[390,-116],

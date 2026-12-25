@@ -1,0 +1,95 @@
+import {rod} from './sports-detail.mjs';
+
+import {librarySteps} from './arena-access.mjs';
+const cream='#f5dfbf',rose='#bf7664',steel='#929c9b',tile='#894545';
+
+function bays(w,d,side,draw){
+ // Long outer wall, plus the ends of the two projecting wings.
+ for(const along of [-1,1]){
+  draw(along*w*.255,side*(d/2),1,0,side,1.04);
+  draw(along*w/2,0,0,1,along,.82);
+ }
+ draw(0,side*(d/2),1,0,side,.78);
+}
+export function libraryFront(part,w,d,h,side){
+ part(0,h/2-1.4,0,w,h+2.8,d,cream);
+ part(0,h*.31-.91,0,w+.08,h*.62+1.82,d+.08,rose);
+ part(0,h*.62,0,w+.2,.22,d+.2,'#e5bba0');
+ part(0,h-.46,0,w+.34,.35,d+.34,cream);
+ part(0,.32,0,w+.17,.46,d+.17,'#c39c7c');
+ if(!side)return;
+ bays(w,d,side,(x,z,dx,dz,sign,s)=>{
+  const add=(a,b,q,l,m,n,color)=>part(x+a*dx+dz*q*sign,b,z+a*dz+dx*q*sign,dx?l:n,m,dx?n:l,color);
+  for(const i of [-1,1]){
+   add(i*3.54*s,h*.49,.14,.44,h*.98,.5,cream);
+   add(i*3.54*s,h-.7,.16,.64,.32,.59,'#e9cbad');
+   add(i*1.85*s,h*.476,.086,1.42*s,h*.768,.142,'#395566');
+   for(let j=-1;j<=1;j++)add((i*1.85+j*.46)*s,h*.476,.18,.042,h*.768,.05,steel);
+   for(let j=0;j<=10;j++)add(i*1.85*s,h*(.092+j*.0768),.18,1.43*s,.039,.047,steel);
+  }
+  add(0,h*.816,.09,2.32*s,h*.087,.129,'#3e5c67');
+  for(let j=-2;j<=2;j++)add(j*.46*s,h*.816,.18,.043,h*.087,.05,steel);
+  add(0,h*.778,.17,2.32*s,.057,.064,steel);
+  add(0,h*.768,.12,1.75*s,.15,.16,cream);
+ });
+ if(side<0)return;
+ // Burgundy link roof around the southeast corner. Keep the stairs clear.
+ const v=d/2+1.66;
+ part(.95,2.61,v,w+2.7,.27,2.42,tile);
+ part(.95,2.45,v,w+2.68,.07,2.39,'#d2b595');
+ for(let j=0;j<=8;j++)part(-w/2+.46+j*(w-2.23)/8,1.08,v+1,.13,2.85,.13,cream);
+ part(w/2+1.32,2.6,.29,1.94,.27,d+.5,tile);
+ for(const k of [-3.44,.16,3.93,6.72])part(w/2+2.09,1.07,k,.154,2.87,.154,cream);
+}
+
+// Night panes follow the tall windows rather than generic lecture strips.
+export function libraryLights(p,window,w,d,h,side){
+ if(!side)return;
+ bays(w,d,side,(x,z,dx,dz,sign,s)=>{
+  const pos=(a,b)=>p(x+a*s*dx+dz*.165*sign,b,z+a*s*dz+dx*.165*sign);
+  for(const k of [-1,1])for(let j=0;j<5;j++){
+   if((Math.round(x)+j*3+k)%4===0)continue;
+   const y=h*(.1+j*.1536);
+   window(pos(k*1.85-.67,y),pos(k*1.85+.67,y),h*.139,.66);
+  }
+ });
+}
+
+export function stairTreads(level,points=librarySteps){
+ const [[x,z],[,end]]=points;
+ // Group three flights around two level resting places. Sample the same
+ // triangulated terrain as the footpath, including the rise at the top.
+ const starts=[z+.9,-52.62,-46.9],stops=[-53.56,-47.84,end-.42],treads=[];
+ for(let f=0;f<3;f++){
+  const n=[8,11,9][f],step=(stops[f]-starts[f])/n;
+  for(let j=0;j<n;j++){
+   const a=starts[f]+step*j;
+   treads.push([x,a,a+step,level(x,a)+.088]);
+  }
+  if(f<2)treads.push([x,stops[f],starts[f+1],level(x,stops[f])+.086]);
+ }
+ return treads;
+}
+
+export function terraceStairs(plan,box,face,level){
+ const walk=plan.roads.find(r=>r[3]==='library-steps');
+ if(!walk)return;
+ const steps=stairTreads(level,walk[1]);
+ for(const [x,a,b,y] of steps){
+  box(x,y-.21,(a+b)/2,1.92,.42,b-a+.005,'#d4c8b7');
+  box(x,y-.041,b,1.91,.075,.038,'#f5e8cc');
+ }
+ for(const side of [-1,1]){
+  let prev;
+  for(let i=0;i<steps.length;i++){
+   const [x,a,b,y]=steps[i],u=x+side*.94;
+   box(u,y-.096,(a+b)/2,.14,.44,b-a+.007,'#baaca1');
+   if(i%3===0||i===steps.length-1){
+    const at=[u,y+.78,(a+b)/2];
+    box(u,y+.39,at[2],.05,.82,.05,'#667477');
+    if(prev)rod(face,prev,at,.062,'#879699');
+    prev=at;
+   }
+  }
+ }
+}

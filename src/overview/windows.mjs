@@ -1,5 +1,7 @@
 import {campusProfile as ground} from '../campus-height.mjs';
-import {skyPath,SKY} from '../sports-plan.mjs';
+import {libraryLights} from './library-terrace.mjs';
+import {SKY} from '../sports-plan.mjs';
+import {outline,arenaWorld,coreBrick,coreInset} from './arena-plan.mjs';
 
 // Put the luminous part of a room behind the mullions of its own bay.
 // Fixed occupancy prevents a window changing tenant when the camera moves.
@@ -15,10 +17,11 @@ export function windowLight(T,scene,plan){
    colors.push((blue?.59:1)*i,(blue?.82:.67)*i,(blue?1:.28)*i);
   }
  }
- for(const {x,z,w,d,h,yaw,name,roof} of plan.wings){
+ for(const {x,z,w,d,h,yaw,name,roof,facade} of plan.wings){
   if(w<4||d<4||name==='DTAR porch')continue;
   const c=Math.cos(yaw),s=Math.sin(yaw),base=ground(x,z);
   const p=(u,y,v)=>[x+c*u+s*v,y+base,z-s*u+c*v];
+  if(roof==='library'){libraryLights(p,window,w,d,h,facade);continue;}
   if(name==='TTSS'){
    const point=(j,y)=>p(22.95*Math.sin(j/22.85),y*h/17.46,6.63-22.85+22.95*Math.cos(j/22.85));
    for(let f=0;f<5;f++)for(let i=0;i<20;i++){
@@ -45,9 +48,10 @@ export function windowLight(T,scene,plan){
    }
   }
  }
- const ring=(i,y)=>{const [x,z]=skyPath(i,25.08);return [x,ground(0,0)+y,z];};
- for(let j=0;j<SKY.heights.length-1;j++)for(let i=0;i<64;i++){
-  if(random()>(j===0?.85:.44))continue;
+ const wall=outline(coreInset-.065).map(p=>arenaWorld(...p));
+ const ring=(i,y)=>{const [x,z]=wall[i%wall.length];return [x,ground(0,0)+y,z];};
+ for(let j=0;j<SKY.heights.length-1;j++)for(let i=0;i<wall.length;i++){
+  if(random()>(j===0?.85:.44)||coreBrick(i))continue;
   const y=SKY.heights[j]+1.17;
   window(ring(i,y),ring(i+1,y),j?.88:2.5,.35+random()*.79);
  }

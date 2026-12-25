@@ -2,6 +2,8 @@ import {curbs,terrainMaterial} from './pavement.mjs';
 import {isEastRamp,roundBends} from './approaches.mjs';
 import {junctionPaint} from './junction.mjs';
 import {terrainLevel,entrancePaint,perimeter,coveredWalk,railPath,distanceToLine} from './perimeter.mjs';
+import {paintDrive} from './arena-drive.mjs';
+import {roofEdge} from './arena-plan.mjs';
 import {streetPaint} from './frontage.mjs';
 import {districtStages} from './district.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
@@ -43,7 +45,8 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  for(const {x,z,w,d,yaw} of plan.wings)rect(x,z,w+3.6,d+3.6,'#ded6bf',yaw);
  for(const {x,z,width,depth} of plan.courts)rect(x,z,width+2.3,depth+2.7,'#d2c5aa');
  rect(70,-91,30.1,22,'#e3decc');
- line([[0,-12.5],[0,12.5]],64,'#ded5bc');
+ path(roofEdge);g.closePath();g.fillStyle='#d5c8ae';g.fill();
+ line([...roofEdge,roofEdge[0]],1.24,'#d5c8ae');
  const {index}=plan;
  const roads=plan.roads.map(r=>{
   if(r[3]==='malinja-bend')return [r[0],[...r[1].slice(0,-1),[332,27]],r[2],r[3]];
@@ -104,7 +107,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   const route=id==='melati-return'?pts.filter(([x])=>x> -238):id==='bus-loop'?pts.filter(([,z])=>z<124):
    id==='gate3-spur'?[[-208.6,-25.4],...pts.filter(([x])=>x> -210)]:pts;
   // The short aisles, turnouts and ramp have no two-way centreline.
-  if(width<=4||id==='gate6-dropoff'||id==='sri-rampai-edge'||id?.startsWith('east-parking'))continue;
+  if(width<=4||id==='gate1-apron'||id==='arena-dropoff'||id==='gate6-dropoff'||id==='sri-rampai-edge'||id?.startsWith('east-parking'))continue;
   // Split at gaps so a dash never bridges the keep-clear box or the
   // single-lane hostel road, even after dragging a road control point.
   const visible=([x,z])=>{
@@ -182,7 +185,8 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  }
  // Reserve the gate fence and the shelter slab.
  const edge=(u,v)=>gateLocal(u,v-.045*u);
- for(const [lo,hi] of [[-79,-14],[14,36]])line([edge(lo,13.3),edge(hi,13.3)],1.07,'#c6c5b9');
+ line([edge(-79,13.3),edge(-14,13.3)],1.07,'#c6c5b9');
+ paintDrive(g,line);
 
 
  rect(-78.2,79.56,4.4,38.3,'#b0b3a9');
@@ -213,7 +217,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   g.fillStyle='#263a5260';g.fill();
   rect(x,z,w+1.8,d+1.8,'#24352e24',yaw);
  }
- g.lineCap='round';line([[7,-7],[7,19]],63,'#24344361');
+ g.lineCap='round';path(roofEdge.map(([x,z])=>[x+5,z+3.1]));g.fillStyle='#24344354';g.fill();
  for(const {x,z,width,depth} of plan.courts)rect(x+2.6,z+1.65,width+1,depth+.7,'#25374353');
  for(const {p:[x,z],bearing,number,span} of plan.gates){
   shade(x,z,span*.73,number===1?6:3);
@@ -233,6 +237,9 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  function plant(x,z,r,blossom=false,outer=false){
   const u=(x+19.04)*.848-(z-53.38)*.53,v=(x+19.04)*.53+(z-53.38)*.848;
   if(Math.abs(u)<11.5+r&&v> -8&&v<38)return;
+  if(u>5-r&&u<60+r&&v> -9&&v<15.3+r)return;
+  // Leave the sightline from the lower landing to the Library portico open.
+  if(x>-41-r&&x<-31+r&&z>-61-r&&z<-40+r)return;
   if(Math.hypot(x+251.36,z+50.88)<14.7+r)return;
   if(plan.gates.slice(3).some(({p,span})=>Math.hypot(x-p[0],z-p[1])<span/2+r+1.5))return;
   if(Math.hypot(x+92.6,z-127.4)<r+9||Math.hypot(x+213.18,z+24.14)<r+7.3)return;
@@ -302,7 +309,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   if(!outside(x,z))continue;
   for(let j=0;j<4;j++)plant(x+rng()*11,z+rng()*11,1.8+rng()*1.66,false,true);
  }
- for(const side of [-1,1])for(let j=0;j<23;j++){
+ for(const side of [-1,1])for(let j=0;j<(side===1?3:23);j++){
   const [x,z]=gateLocal(side*8.7,3.4+j*.47);
   tree(x,ground(x,z)+.65,z,.53,.43+rng()*.23,.53,j%3?'#658341':'#769451',rng()*6);
  }

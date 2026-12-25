@@ -19,3 +19,17 @@ export function* arenaCurtains(face,groundY){
   }
  }
 }
+
+// Hang foliage from each balcony lip, between columns. A few staggered
+// lengths give the lower edge the irregular fringe visible from Gate 1.
+export function vineBay(face,[x,z],[X,Z],h,i,row){
+ const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz);
+ const point=(t,y,r)=>[x+t*dx-r*dz/len,y,z+t*dz+r*dx/len];
+ for(let j=0;j<11;j++){
+  const a=.074+j*.078,b=a+.08,k=(i*31+row*13+j*7)%17;
+  const r=.15+k*.0075,top=h+.37,foot=h-1.58-k*.042;
+  face(point(a,top,r),point(b,top,r),point(b,foot+.06,r),point(a,foot,r),['#82913b','#9dad50','#95a74a','#8b9f42'][k%4]);
+  if(k%2)face(point(a,top,r+.01),point(a+.022,top,r+.01),point(a+.02,foot-.17,r+.085),point(a+.011,foot-.2,r+.085),tones[k%4]);
+  face(point(a,top,r),point(b,top,r),point(b,top,0),point(a,top,0),tones[k%4]);
+ }
+}
