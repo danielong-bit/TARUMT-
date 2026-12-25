@@ -1,0 +1,12 @@
+#campus-bus-action{position:fixed;z-index:12;left:50%;bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));transform:translateX(-50%);padding:12px 20px;border:1px solid #dce6e5a0;border-radius:24px;background:#253e43ee;color:#fff;font:600 14px/1.25 system-ui;cursor:pointer;box-shadow:0 4px 18px #0005;white-space:nowrap}
+#campus-bus-action:disabled{cursor:default;opacity:.86}
+#campus-bus-action[hidden]{display:none!important}
+#campus-bus-action:focus-visible{outline:3px solid #e3d689;outline-offset:3px}
+body.bus-riding #campus-bus-action{bottom:max(28px,env(safe-area-inset-bottom))}
+body.bus-riding :is(#touch,#help,#campus-guide,#oa-walk-tools,#malinja-hint,#campus-story-hud,#gate-direction){display:none!important}
+body.bus-riding #entry .spatial-dock>:not(#enter){display:none!important}
+body.bus-riding #entry :is(#places-popover,#options-popover){display:none!important}
+
+#campus-bus-seat{position:fixed;z-index:12;left:50%;bottom:max(80px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);padding:9px 15px;border:1px solid #dce6e5a0;border-radius:20px;background:#233940e8;color:#fff;font:600 13px/1.25 system-ui;cursor:pointer;white-space:nowrap}
+#campus-bus-seat[hidden]{display:none!important}
+#campus-bus-seat:focus-visible{outline:3px solid #e3d689;outline-offset:3px}
