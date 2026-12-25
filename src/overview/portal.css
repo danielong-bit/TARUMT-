@@ -181,7 +181,7 @@ body:has(#entry[hidden]) #oa-paused{display:none}
 #oa-walk-tools button:is(#oa-shoot-walk,#oa-report,#oa-time){padding:9px}
 @media(max-width:740px),(pointer:coarse){
  #oa-walk-tools button,#oa-walk-tools button:is(#oa-time,#oa-shoot-walk,#oa-report){padding:8px}
- #oa-walk-tools #oa-report{display:none}
+ #oa-walk-tools #oa-report span{display:none}
  #oa-walk-tools{gap:0;left:max(7px,env(safe-area-inset-left))}
 }
 @media(max-width:368px){#oa-walk-tools #oa-shoot-walk{display:none}}
@@ -197,11 +197,11 @@ body:has(#entry[hidden]) #oa-paused{display:none}
  .oa-curtain::after,#oa-wait:has(span[hidden])::before{animation:oa-spin .8s linear infinite}
 }
 @keyframes oa-spin{to{transform:rotate(1turn)}}
-@keyframes oa-hints{0%,86%{opacity:1}100%{opacity:0}}
-body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation:oa-hints 7s linear both}
-@media(prefers-reduced-motion:reduce){
- body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation-timing-function:steps(1,end)}
+#oa-walk-tools #oa-report svg{display:block}
+@media(max-width:390px){
+ #oa-walk-tools :is(#oa-time,#oa-shoot-walk) svg{display:block}
 }
+body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){opacity:1}
 .oa-tools #oa-dusk[aria-pressed=true]{background:#ffe3c2;color:#933f18}
 .oa-tools #oa-auto[aria-pressed=true]{background:#d2f4ef;color:#096358}
 @media(max-width:500px){

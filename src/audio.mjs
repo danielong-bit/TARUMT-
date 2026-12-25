@@ -1,18 +1,16 @@
 // All sources are native Sound recordings. Web Audio only plays and mixes them.
 const contacts=[.27,1.16,2.11,3.18,4.09,5.04];
 export function createAudio(clips={}){
- const page=globalThis.document,buffers={},beds={};
- let ctx,out,timer,disposed=false,muted=false,space={},night=0,rain=0;
- let last=-1,index=0,nextMix=0;
+ const page=globalThis.document,buffers={};
+ let ctx,out,timer,disposed=false,muted=false,space={},traffic;
+ let last=-1,index=0,previous=-1;
  const quiet=()=>disposed||muted||page?.hidden;
  function levels(){
-  if(!ctx)return;
-  const shelter=1-.48*(space.roof||0);
-  const volume={day:.15*(1-night)*shelter,night:.14*night*shelter,
-   rain:.16*rain*shelter,train:.12*(space.train||0)};
-  for(const [name,node] of Object.entries(beds)){
-   node.gain.setTargetAtTime(volume[name],ctx.currentTime,.32);
-  }
+  if(!traffic)return;
+  const volume=.105*(1-.65*(space.roof||0));
+  if(Math.abs(previous-volume)<.002)return;
+  previous=volume;
+  traffic.gain.setTargetAtTime(volume,ctx.currentTime,.55);
  }
  async function load(name,url){
   const context=ctx;
@@ -20,10 +18,10 @@ export function createAudio(clips={}){
   const buffer=await context.decodeAudioData(await response.arrayBuffer());
   if(disposed)return;
   buffers[name]=buffer;
-  if(name==='steps'||name==='map')return;
+  if(name!=='cars')return;
   const source=context.createBufferSource(),level=context.createGain();
   source.buffer=buffer;source.loop=true;level.gain.value=0;
-  source.connect(level);level.connect(out);beds[name]=level;
+  source.connect(level);level.connect(out);traffic=level;
   levels();source.start();
  }
  async function sync(){
@@ -64,19 +62,15 @@ export function createAudio(clips={}){
  function step(surface,running,crouching){
   if(!ctx||ctx.currentTime-last<.16)return;
   const soft=surface==='grass'||surface==='puddle';
-  if(play('steps',(crouching?.09:running?.26:.18)*(soft?.58:1),contacts[index],.39,soft?.87:running?1.08:1)){
+  if(play('steps',(crouching?.025:running?.078:.05)*(soft?.58:1),contacts[index],.39,soft?.87:running?1.08:1)){
    last=ctx.currentTime;index=(index+1)%contacts.length;
   }
- }
- function mix(dark,wet=0){
-  night=Math.max(0,Math.min(1,dark));rain=wet;
-  if(ctx&&ctx.currentTime>=nextMix){levels();nextMix=ctx.currentTime+.1;}
  }
  function dispose(){
   if(disposed)return;
   disposed=true;clearTimeout(timer);page?.removeEventListener('visibilitychange',sync);
   ctx?.close().catch(()=>{});
  }
- return {start,mix,step,position(q){space=q||{};},mute(on){muted=on;sync();},
-  mapCue:()=>play('map',.18,.13,.45),dispose};
+ return {start,step,position(q){space=q||{};levels();},mute(on){muted=on;sync();},
+  mapCue:()=>false,dispose};
 }
