@@ -13,7 +13,7 @@ import {citcOverviewRoof} from './citc-roof.mjs';
 import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {drawLibraryApproach,libraryOverviewGrade} from './library-approach.mjs';
-import {ARENA_AERIAL,arenaAerialBuilders,arenaFrontageFence,roofServiceFence} from './arena-aerial-fit.mjs';
+import {ARENA_AERIAL,arenaAerialBuilders,arenaFrontageFence,roofServiceFence,AERIAL_TRACK,aerialTrackPath} from './arena-aerial-fit.mjs';
 import {SKY,skyPath} from '../sports-plan.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
 import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
@@ -47,19 +47,22 @@ function* buildArena(T,scene,worldBox,worldFace){
  const c=document.createElement('canvas');c.width=768;c.height=1060;
  const g=c.getContext('2d');g.translate(384,530);g.scale(12,12);
  g.lineWidth=.117;
- function oval(r,fill,stroke){
+ function oval(r,fill,stroke,path=skyPath){
   g.beginPath();
-  for(let i=0;i<64;i++)g.lineTo(...skyPath(i,r));
+  for(let i=0;i<64;i++)g.lineTo(...path(i,r));
   g.closePath();
   if(fill){g.fillStyle=fill;g.fill();}
   if(stroke){g.strokeStyle=stroke;g.stroke();}
  }
- oval(30.6,'#d7d6c5');oval(29.5,'#ced0be');oval(27.55,'#acc28a');
- oval(25.4,'#e8dfca');
- const track=SKY.inner+SKY.lanes*SKY.laneWidth;
- oval(track+.42,'#bd523b');oval(SKY.inner,'#589b53');
- for(let l=0;l<=SKY.lanes;l++)oval(SKY.inner+l*SKY.laneWidth,null,'#ffd7b5');
- const u=SKY.pitchW/2,v=SKY.pitchD/2;
+ oval(30.6,'#d7d6c5');oval(29.5,'#d5d5c3');oval(28.6,'#dcd7c6');
+ const t=AERIAL_TRACK,track=t.inner+t.lanes*t.laneWidth;
+ oval(track+.46,'#bd523b',null,aerialTrackPath);oval(t.inner,'#589b53',null,aerialTrackPath);
+ for(let l=0;l<=t.lanes;l++)oval(t.inner+l*t.laneWidth,null,'#ffd7b5',aerialTrackPath);
+ // A longer, west-offset eight-lane track fills the roof with only the
+ // actual east grandstand margin. Keep the north service apron terracotta.
+ g.save();oval(t.inner,null,null,aerialTrackPath);g.clip();g.fillStyle='#b9654b';g.fillRect(-35,-44,70,18.7);g.restore();
+ g.save();g.translate(t.centerX,0);
+ const u=t.pitchW/2,v=t.pitchD/2;
  for(let i=0;i<10;i++){
   g.fillStyle=i%2?'#459356':'#51a261';g.fillRect(-u,-v+v*i/5,2*u,v/5);
  }
@@ -67,9 +70,10 @@ function* buildArena(T,scene,worldBox,worldFace){
  g.beginPath();g.moveTo(-u,0);g.lineTo(u,0);g.stroke();g.beginPath();g.arc(0,0,3.35,0,Math.PI*2);g.stroke();
  for(const sign of [-1,1]){
   g.strokeRect(-6,sign*v,12,-sign*5.5);g.strokeRect(-3,sign*v,6,-sign*2);
-  box(0,H+.59,sign*(v+.22),4,.16,1,white);
-  for(const a of [-2,2])box(a,H+.29,sign*v,.12,.74,.12,white);
+  box(t.centerX,H+.59,sign*(v+.22),4,.16,1,white);
+  for(const a of [-2,2])box(t.centerX+a,H+.29,sign*v,.12,.74,.12,white);
  }
+ g.restore();
  const cap=new T.ShapeGeometry(new T.Shape(Array.from({length:64},(_,i)=>{const [x,z]=skyPath(i,30.6);return new T.Vector2(x,-z);})));
  const {uv,position:p}=cap.attributes;
  for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)*12/c.width,.5+p.getY(i)*12/c.height);
@@ -78,7 +82,7 @@ function* buildArena(T,scene,worldBox,worldFace){
  scene.add(new T.Mesh(cap.rotateX(-Math.PI/2).scale(sx,1,sz).rotateY(yaw).translate(x,H,z),new T.MeshLambertMaterial({map:tex,toneMapped:false})));
  // The rooftop structure uses the same crown, seating, solar banks and
  // facade details as the walking model, batched for distant viewing.
- yield* arenaRoofDetails(box,face,H);
+ yield* arenaRoofDetails(box,face,H,{controlRoomOffset:[-4,-7.1]});
  roofServiceFence(box,face,H);
  // Maintained vine curtains use the same bay mask and coordinates as walking.
  yield* arenaCurtains(face,y);

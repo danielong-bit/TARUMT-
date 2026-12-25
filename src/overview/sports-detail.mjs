@@ -36,7 +36,7 @@ function pitched(box,face,x,y,z,w,h,d,color,rz=0,rx=0){
 
 // arena-2026.mjs crown(), arena.mjs canopy and sky-field.mjs trackside
 // seating: the four long blocks were formerly a solid wall and blue bars.
-export function* arenaRoofDetails(box,face,H){
+export function* arenaRoofDetails(box,face,H,{controlRoomOffset=[0,0]}={}){
  const rear='#e7e9e7',concrete='#89979b',blue='#526d79',frame='#394b53';
  box(28.45,H+4.26,2.05,3.46,8.52,27.9,rear);
  box(28.45,H+8.46,2.05,3.77,.38,28.24,'#d9dbd7');
@@ -132,12 +132,13 @@ export function* arenaRoofDetails(box,face,H){
  }
  yield;
  // Northern rooftop control room and four floodlight towers (walking crown).
- box(0,H+1.605,-23.47,5.35,3.21,3.26,'#e1ded3');
- box(0,H+3.225,-23.47,5.55,.097,3.45,trim);
+ const control=(x,y,z,...params)=>box(x+controlRoomOffset[0],y,z+controlRoomOffset[1],...params);
+ control(0,H+1.605,-23.47,5.35,3.21,3.26,'#e1ded3');
+ control(0,H+3.225,-23.47,5.55,.097,3.45,trim);
  for(const y of [.787,2.38]){
-  box(0,H+y,-21.816,3.89,1.438,.065,frame);
-  for(let i=-2;i<=2;i++)box(i*.751,H+y,-21.766,.7,1.36,.047,'#58717b');
-  for(const s of [-1,1])for(let i=-1;i<=1;i++)box(s*2.687,H+y,-23.47+i*.91,.05,1.34,.85,'#526b75');
+  control(0,H+y,-21.816,3.89,1.438,.065,frame);
+  for(let i=-2;i<=2;i++)control(i*.751,H+y,-21.766,.7,1.36,.047,'#58717b');
+  for(const s of [-1,1])for(let i=-1;i<=1;i++)control(s*2.687,H+y,-23.47+i*.91,.05,1.34,.85,'#526b75');
  }
  for(const x of [-23,23])for(const z of [-24.9,24.9]){
   box(x,H+5.97,z,.272,11.94,.272,steel);box(x,H+.268,z,.38,.496,.38,steel);

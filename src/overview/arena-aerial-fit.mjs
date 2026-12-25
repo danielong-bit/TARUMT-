@@ -75,9 +75,25 @@ export function arenaFrontageFence(plan,box,face,grade){
 
 // Roof service room: steel mesh is visible and one pedestrian gate leaf is
 // swung 90 degrees clear of the opening. Do not close the actual game route.
-export const ROOF_GATE=Object.freeze({x:20.1,from:15.0,to:20.1,open:[16.8,18.05],height:1.45});
+// Satellite/aerial view: the small brick room sits on the field-side south
+// apron, not on the distant east grandstand. The gate faces the playing field.
+export const AERIAL_TRACK=Object.freeze({centerX:-4,halfStraight:14.5,inner:19.4,laneWidth:.54,lanes:8,pitchW:32,pitchD:50});
+export function aerialTrackPath(i,r){
+ const {centerX,halfStraight}=AERIAL_TRACK;const k=(i%64+64)%64;
+ const [x,z]=skyPath(k,r),extra=halfStraight-12.5;
+ return [x+centerX,k<24?z+extra:k<32?z*halfStraight/12.5:k<56?z-extra:z*halfStraight/12.5];
+}
+export const ROOF_GATE=Object.freeze({z:26.85,from:-7.0,to:-.6,open:[-4.65,-3.40],height:1.45});
 export function roofServiceFence(box,face,H){
  const f=ROOF_GATE,dark='#647478',wire='#8f9c9b';
+ // Actual south-apron utility room's compact footprint and brick finish.
+ box(-3.8,H+1.48,29.8,4.45,2.96,4.3,'#b36d4e');
+ box(-3.8,H+3.01,29.8,4.61,.13,4.47,'#c5c9c4');
+ box(-3.8,H+1.11,27.638,1.16,2.22,.065,'#52636a');
+ for(const y of [.32,.62,.92,1.22,1.52,1.82,2.12,2.42,2.72]){
+  for(const x of [-5.48,-2.12])box(x,H+y,27.62,1.40,.022,.028,'#cc8c6d');
+  for(const x of [-6.04,-1.56])box(x,H+y,29.8,.022,.022,4.25,'#cc8c6d');
+ }
  const post=(x,z)=>box(x,H+f.height/2,z,.065,f.height,.065,dark);
  function panel(x,z,u,v){const dx=u-x,dz=v-z,L=Math.hypot(dx,dz);if(L<.02)return;
   const p=(t,y)=>[x+dx*t,H+y,z+dz*t];
@@ -86,8 +102,8 @@ export function roofServiceFence(box,face,H){
   for(let h=.27;h<1.4;h+=.18)face(p(0,h),p(1,h),p(1,h+.018),p(0,h+.018),wire);
   post(x,z);post(u,v);
  }
- panel(f.x,f.from,f.x,f.open[0]);panel(f.x,f.open[1],f.x,f.to);
- panel(f.x,f.to,28.5,f.to);
- // Hinge at the upper end, swinging in toward the brick room.
- panel(f.x,f.open[0],f.x+(f.open[1]-f.open[0]),f.open[0]);
+ panel(f.from,f.z,f.open[0],f.z);panel(f.open[1],f.z,f.to,f.z);
+ panel(f.from,f.z,f.from,32.15);panel(f.to,f.z,f.to,32.15);
+ // Gate is open, swinging along the room's side of the fence, not the pitch.
+ panel(f.open[0],f.z,f.open[0],f.z+(f.open[1]-f.open[0]));
 }
