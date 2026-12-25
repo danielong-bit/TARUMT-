@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {bindGraphicsRecovery} from '../src/graphics-recovery.mjs';
 import {prepareStartupView,clearStartupWarmup,drainGpu} from '../src/startup-view.mjs';
-import {retryStartupPreparation,waitForStartupContext} from '../src/startup-readiness.mjs';
+import {retryStartupPreparation,waitForStartupContext,firstWalkingFrameStopped} from '../src/startup-readiness.mjs';
 
 function fixture({software=false}={}){
  const canvas=new EventTarget(),gl={canvas,lost:false,isContextLost(){return this.lost;},
@@ -128,4 +129,42 @@ test('a live-context cancellation deletes its own sync; a loss before its event 
  assert.equal(await drainGpu(gl,{stopped:()=>stopped}),false);assert.equal(deletes,1);
  gl.clientWaitSync=()=>{gl.lost=true;return gl.WAIT_FAILED;};
  assert.equal(await drainGpu(gl),false);assert.equal(deletes,1);
+});
+
+test('first walking fence lost before its real event cancels without retry or terminal failure',async()=>{
+ const {gl}=fixture();
+ let epoch=0,pauses=0,restores=0,attempts=0,retries=0,disposed=false,overview=false,current=gl;
+ const graphics=bindGraphicsRecovery(gl.canvas,{pause(){epoch++;pauses++;},restored(){restores++;}});
+ const guard=()=>firstWalkingFrameStopped(gl,epoch,{disposed:()=>disposed,lost:graphics.lost,overview:()=>overview,currentContext:()=>current,currentEpoch:()=>epoch});
+ const stopped=guard();
+ // Actual WebGL_lose_context can invalidate synchronously inside fenceSync;
+ // webglcontextlost is delivered on a later event-loop turn.
+ gl.fenceSync=()=>{gl.lost=true;return {};};
+ const result=await retryStartupPreparation(async()=>{attempts++;return {ready:await drainGpu(gl,{stopped}),reason:'entry-render-fence'};},{stopped,onRetry:()=>retries++});
+ assert.deepEqual(result,{ready:false,reason:'cancelled'});
+ assert.equal(attempts,1);assert.equal(retries,0);assert.equal(graphics.lost(),false);
+ assert.equal(stopped(),true);assert.equal(pauses,0);
+ assert.equal(result.ready&&!stopped(),false,'no reveal from a synchronously lost generation');
+ assert.equal(!stopped()&&result.reason!=='cancelled',false,'no terminal error before real loss handling');
+ gl.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
+ assert.equal(graphics.lost(),true);assert.equal(pauses,1);
+ gl.lost=false;gl.canvas.dispatchEvent(new Event('webglcontextrestored'));
+ assert.equal(restores,1);assert.equal(stopped(),true,'restored JS context is not the old submitted epoch');
+ gl.fenceSync=()=>({});
+ const next=guard();
+ const recovered=await retryStartupPreparation(async()=>({ready:await drainGpu(gl,{stopped:next}),reason:'entry-render-fence'}),{stopped:next});
+ assert.equal(recovered.ready,true);assert.equal(next(),false);
+ overview=true;assert.equal(next(),true);overview=false;
+ current={};assert.equal(next(),true);current=gl;
+ disposed=true;assert.equal(next(),true);
+});
+
+test('a real unconfirmed first walking fence in a live generation still fails after bounded retry',async()=>{
+ const {gl}=fixture();gl.status=gl.WAIT_FAILED;
+ const stopped=firstWalkingFrameStopped(gl,0,{disposed:()=>false,lost:()=>false,overview:()=>false,currentContext:()=>gl,currentEpoch:()=>0});
+ let attempts=0,retries=0;
+ const result=await retryStartupPreparation(async()=>{attempts++;return {ready:await drainGpu(gl,{stopped}),reason:'entry-render-fence'};},{stopped,onRetry:()=>retries++});
+ assert.equal(attempts,2);assert.equal(retries,1);assert.equal(stopped(),false);
+ assert.deepEqual(result,{ready:false,reason:'entry-render-fence'});
+ assert.equal(!stopped()&&result.reason!=='cancelled',true,'retain live-context terminal failure');
 });

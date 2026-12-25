@@ -32,6 +32,13 @@ export function waitForStartupContext(canvas,lost,ms=15000){
 }
 
 
+// A WebGL context can become invalid before the browser delivers its loss
+// event. Treat both signals as cancellation of this submitted generation;
+// only the real event handler owns pause/restoration and terminal timeouts.
+export function firstWalkingFrameStopped(gl,epoch,{disposed,lost,overview,currentContext,currentEpoch}){
+ return ()=>disposed()||lost()||gl.isContextLost()||overview()||currentContext()!==gl||currentEpoch()!==epoch;
+}
+
 // The first frame owns submitted commands even after a map approach is held.
 // Cancellation prevents transfer, not retirement of the already-issued fence.
 export async function waitForViewHandoff(firstFrame,current,drain){
