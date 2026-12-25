@@ -7,10 +7,12 @@ const {pathToFileURL}=require('node:url'),{createRequire}=require('node:module')
 const file=path.resolve(process.argv[2]||'play/index.html'),root=process.env.REPO_ROOT||process.cwd();
 const {chromium}=createRequire(path.join(root,'package.json'))('playwright');
 const output=path.resolve(process.env.FAULT_OUT||'/tmp/tarumt-context-recovery.json');
+const viewport={width:Number(process.env.FAULT_WIDTH)||960,height:Number(process.env.FAULT_HEIGHT)||540};
+const query=process.env.FAULT_QUERY||'';
 const mode=process.env.FAULT_MODE||'startup',late=process.env.FAULT_LATE==='1',delay=late?17000:1000;
 if(!['startup','entry'].includes(mode)||late&&mode!=='startup')throw Error('Use startup/entry; late restore diagnostic is startup-only.');
 const timeout=Number(process.env.FAULT_TIMEOUT||900000),deadline=Date.now()+timeout,remaining=()=>Math.max(1000,deadline-Date.now());
-const result={diagnostic:'injected-webgl-context-loss-not-performance-benchmark',sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),file,mode,late,delay,timeout,startedAt:new Date().toISOString(),errors:[],console:[],steps:[]};
+const result={diagnostic:'injected-webgl-context-loss-not-performance-benchmark',sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),file,viewport,query,mode,late,delay,timeout,startedAt:new Date().toISOString(),errors:[],console:[],steps:[]};
 function save(){fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output+'.tmp',JSON.stringify(result,null,2)+'\n');fs.renameSync(output+'.tmp',output);}
 function install({mode,delay}){
  const events=[],states=[],fences=[],syncs=new WeakMap();
@@ -78,12 +80,13 @@ function install({mode,delay}){
   const software=process.env.GPU!=='hardware';
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required',...(software?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});
   result.browser=browser.version();result.requestedSoftware=software;
-  page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
+  page=await browser.newPage({viewport,deviceScaleFactor:1});
   page.on('pageerror',e=>result.errors.push(String(e)));
   page.on('console',m=>{if(['error','warning'].includes(m.type()))result.console.push({type:m.type(),text:m.text()});});
   await page.context().setOffline(true);page.setDefaultTimeout(remaining());
   await page.addInitScript(install,{mode,delay});
-  await page.goto(pathToFileURL(file).href,{waitUntil:'commit',timeout:remaining()});
+  const target=pathToFileURL(file);if(query)target.search=query;
+  await page.goto(target.href,{waitUntil:'commit',timeout:remaining()});
   const wait=(predicate)=>page.waitForFunction(predicate,null,{timeout:remaining(),polling:200});
   const overviewReady=()=>{const s=window.__startupFault.state();return s.overview&&!s.open&&!s.curtain&&s.worldReady&&!s.error;};
   const walkReady=()=>{const s=window.__startupFault.state();return s.walk&&!s.open&&!s.curtain&&s.worldReady&&!s.error;};

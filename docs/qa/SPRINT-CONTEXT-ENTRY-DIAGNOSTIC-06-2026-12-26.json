@@ -1,0 +1,587 @@
+{
+  "diagnostic": "injected-webgl-context-loss-not-performance-benchmark",
+  "sha256": "f6868199c97139ba4700b1ef093a0725d3e05d78ec76eabb575418580449ceff",
+  "file": "TARUMT-Sprint-06-Review.html",
+  "viewport": {
+    "width": 640,
+    "height": 400
+  },
+  "query": "lite=1",
+  "mode": "entry",
+  "late": false,
+  "delay": 1000,
+  "timeout": 300000,
+  "startedAt": "2026-12-25T19:42:58.309Z",
+  "errors": [],
+  "console": [],
+  "steps": [
+    "normal-startup-ready",
+    "actual-loss-and-restore-events-confirmed"
+  ],
+  "browser": "158.0.8127.0",
+  "requestedSoftware": true,
+  "trace": {
+    "mode": "entry",
+    "delay": 1000,
+    "injected": true,
+    "unsupported": false,
+    "epoch": 1,
+    "drawSerial": 1633,
+    "events": [
+      {
+        "name": "renderer",
+        "t": 12987.80000000028,
+        "epoch": 0,
+        "drawSerial": 0,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      {
+        "name": "entry-armed",
+        "t": 53852.200000000186,
+        "epoch": 0,
+        "drawSerial": 1213
+      },
+      {
+        "name": "inject",
+        "t": 55162.10000000009,
+        "epoch": 0,
+        "drawSerial": 1633,
+        "mode": "entry",
+        "lastDrawAt": 55160.80000000028,
+        "eraMark": 40002,
+        "open": false,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing graphics\u2026",
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "curtain": true
+      },
+      {
+        "name": "lost",
+        "t": 58849.5,
+        "epoch": 0,
+        "drawSerial": 1633,
+        "afterListeners": {
+          "open": true,
+          "error": true,
+          "retryVisible": true,
+          "label": "First walking frame did not complete. Reopen to retry.",
+          "overview": false,
+          "walk": true,
+          "worldReady": true,
+          "curtain": true
+        }
+      },
+      {
+        "name": "restore-request",
+        "t": 59851.5,
+        "epoch": 1,
+        "drawSerial": 1633
+      },
+      {
+        "name": "restored",
+        "t": 59932.90000000037,
+        "epoch": 1,
+        "drawSerial": 1633,
+        "afterListeners": {
+          "open": true,
+          "error": true,
+          "retryVisible": true,
+          "label": "First walking frame did not complete. Reopen to retry.",
+          "overview": false,
+          "walk": false,
+          "worldReady": true,
+          "curtain": true
+        }
+      }
+    ],
+    "states": [
+      {
+        "t": 726.7000000001863,
+        "reason": "loader-mounted",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": false,
+        "error": false,
+        "retryVisible": false,
+        "label": "",
+        "overview": false,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 754.1000000000931,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": false,
+        "error": false,
+        "retryVisible": false,
+        "label": "Opening campus\u2026",
+        "overview": false,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 976.3000000002794,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Opening campus\u2026",
+        "overview": false,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 6083.200000000186,
+        "reason": "dom-ready",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Opening campus\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 6264.4000000003725,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing campus terrain map\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 9217.600000000093,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Building campus overview\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 12333.5,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing map graphics\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 16390.100000000093,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Loading walking scene\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 16713.400000000373,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Loading buildings\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 20528.400000000373,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Loading streets\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 21847,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing terrain\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 23955.30000000028,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Loading surrounding area\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 25043.400000000373,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing walking views\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 27446.600000000093,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 0,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing walking view\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 38419.10000000009,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 17,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing 2126 campus graphics\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 40002.200000000186,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 17,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Completing scene rendering\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": false,
+        "curtain": false
+      },
+      {
+        "t": 50183.5,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 849,
+        "open": true,
+        "error": false,
+        "retryVisible": false,
+        "label": "Opening campus\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "curtain": false
+      },
+      {
+        "t": 53761.30000000028,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 1213,
+        "open": false,
+        "error": false,
+        "retryVisible": false,
+        "label": "Opening campus\u2026",
+        "overview": true,
+        "walk": false,
+        "worldReady": true,
+        "curtain": false
+      },
+      {
+        "t": 55118,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 1213,
+        "open": false,
+        "error": false,
+        "retryVisible": false,
+        "label": "Preparing graphics\u2026",
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "curtain": true
+      },
+      {
+        "t": 58808.10000000009,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 1633,
+        "open": false,
+        "error": false,
+        "retryVisible": false,
+        "label": "Still preparing the first walking frame\u2026",
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "curtain": true
+      },
+      {
+        "t": 58839.90000000037,
+        "reason": "mutation",
+        "epoch": 0,
+        "drawSerial": 1633,
+        "open": true,
+        "error": true,
+        "retryVisible": true,
+        "label": "First walking frame did not complete. Reopen to retry.",
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "curtain": true
+      },
+      {
+        "t": 58849.60000000009,
+        "reason": "lost",
+        "epoch": 1,
+        "drawSerial": 1633,
+        "open": true,
+        "error": true,
+        "retryVisible": true,
+        "label": "First walking frame did not complete. Reopen to retry.",
+        "overview": false,
+        "walk": true,
+        "worldReady": true,
+        "curtain": true
+      },
+      {
+        "t": 59940.40000000037,
+        "reason": "restored",
+        "epoch": 1,
+        "drawSerial": 1633,
+        "open": true,
+        "error": true,
+        "retryVisible": true,
+        "label": "First walking frame did not complete. Reopen to retry.",
+        "overview": false,
+        "walk": false,
+        "worldReady": true,
+        "curtain": true
+      }
+    ],
+    "fences": [
+      {
+        "t": 12988.5,
+        "epoch": 0,
+        "drawSerial": 0,
+        "lastDrawAt": -1,
+        "complete": 14939,
+        "deleted": 14939.100000000093,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 15504.5,
+        "epoch": 0,
+        "drawSerial": 0,
+        "lastDrawAt": -1,
+        "complete": 16389.700000000186,
+        "deleted": 16389.80000000028,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 30115.80000000028,
+        "epoch": 0,
+        "drawSerial": 17,
+        "lastDrawAt": 28147.400000000373,
+        "complete": 34537.40000000037,
+        "deleted": 34537.40000000037,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 36921.200000000186,
+        "epoch": 0,
+        "drawSerial": 17,
+        "lastDrawAt": 28147.400000000373,
+        "complete": 38416.80000000028,
+        "deleted": 38416.90000000037,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 38543.10000000009,
+        "epoch": 0,
+        "drawSerial": 17,
+        "lastDrawAt": 28147.400000000373,
+        "complete": 39100.5,
+        "deleted": 39100.5,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 39326.200000000186,
+        "epoch": 0,
+        "drawSerial": 17,
+        "lastDrawAt": 28147.400000000373,
+        "complete": 39601.60000000009,
+        "deleted": 39601.60000000009,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 39790.30000000028,
+        "epoch": 0,
+        "drawSerial": 17,
+        "lastDrawAt": 28147.400000000373,
+        "complete": 39816,
+        "deleted": 39816,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 39853.200000000186,
+        "epoch": 0,
+        "drawSerial": 17,
+        "lastDrawAt": 28147.400000000373,
+        "complete": 40001.5,
+        "deleted": 40001.5,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 40147.40000000037,
+        "epoch": 0,
+        "drawSerial": 849,
+        "lastDrawAt": 40147,
+        "complete": 50182.60000000009,
+        "deleted": 50182.60000000009,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 50297.30000000028,
+        "epoch": 0,
+        "drawSerial": 1031,
+        "lastDrawAt": 50295.5,
+        "complete": 53445.5,
+        "deleted": 53445.80000000028,
+        "overview": true,
+        "status": 37148
+      },
+      {
+        "t": 53464,
+        "epoch": 0,
+        "drawSerial": 1213,
+        "lastDrawAt": 53463.90000000037,
+        "complete": 55060.60000000009,
+        "deleted": 55060.700000000186,
+        "overview": true,
+        "status": 37145
+      },
+      {
+        "t": 58806.90000000037,
+        "epoch": 0,
+        "drawSerial": 1633,
+        "lastDrawAt": 55160.80000000028,
+        "complete": null,
+        "deleted": null,
+        "overview": false
+      }
+    ],
+    "marks": [
+      {
+        "name": "campus-landscape-worker-ready",
+        "t": 9202.600000000093
+      },
+      {
+        "name": "campus-walking-geometry-ready",
+        "t": 27438.700000000186
+      },
+      {
+        "name": "campus-actors-ready",
+        "t": 27875.900000000373
+      },
+      {
+        "name": "campus-walking-shaders-ready",
+        "t": 38418.5
+      },
+      {
+        "name": "campus-initial-era-shaders-ready",
+        "t": 40002
+      },
+      {
+        "name": "campus-walking-frame-submitted-and-warmup-drained",
+        "t": 50183
+      }
+    ],
+    "state": {
+      "open": true,
+      "error": true,
+      "retryVisible": true,
+      "label": "First walking frame did not complete. Reopen to retry.",
+      "overview": false,
+      "walk": false,
+      "worldReady": true,
+      "curtain": true
+    }
+  },
+  "status": "FAIL",
+  "failure": "Recovery must succeed without terminal loader error: current diagnostic reported terminal loader error before actual loss event was dispatched. See trace.",
+  "finishedAt": "2026-12-25T19:43:59.451Z",
+  "application_review_source": "b8b01e31af988fb516caf82d7b71b54a27f9bc67",
+  "raw_log_sha256": "35b1461eaa26852006282993ad16caa8bf9b49bceafb46c1625bd2565668d0b7"
+}
