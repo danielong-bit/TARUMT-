@@ -23,3 +23,36 @@ test('optional environment sound is off by default, and rain/day/night/shelter m
 test('audio settings can be changed before start and after dispose without activating audio',()=>{
  const a=createAudio();assert.doesNotThrow(()=>{a.preferences({atmosphere:true,volume:.2});a.environment(1,1);a.mute(true);a.dispose();a.preferences({volume:0});});
 });
+test('quiet default decodes only traffic and steps; optional native beds load once and respect volume/mute',async t=>{
+ const oldContext=globalThis.AudioContext,oldFetch=globalThis.fetch;
+ const requested=[],gains=[],sources=[];
+ let context;
+ globalThis.AudioContext=class{
+  constructor(){context=this;this.currentTime=0;this.state='suspended';this.destination={};}
+  createGain(){const changes=[],node={gain:{value:0,setTargetAtTime(v){changes.push(v);}},changes,connect(){}};gains.push(node);return node;}
+  createBufferSource(){const node={loop:false,playbackRate:{value:1},connect(){},start(){this.started=true;}};sources.push(node);return node;}
+  async decodeAudioData(){return {duration:17};}
+  async resume(){this.state='running';}
+  async suspend(){this.state='suspended';}
+  async close(){this.state='closed';}
+ };
+ globalThis.fetch=async name=>{requested.push(name);return {async arrayBuffer(){return new ArrayBuffer(1);}};};
+ t.after(()=>{if(oldContext===undefined)delete globalThis.AudioContext;else globalThis.AudioContext=oldContext;globalThis.fetch=oldFetch;});
+ const a=createAudio({cars:'cars',steps:'steps',day:'day',night:'night',rain:'rain',train:'train'});
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ try{
+  assert.equal(await a.start(),true);await flush();
+  assert.deepEqual(requested.sort(),['cars','steps']);
+  assert.equal(sources.filter(s=>s.loop&&s.started).length,1);
+  a.preferences({volume:.35,atmosphere:true});await flush();
+  assert.deepEqual(requested.sort(),['cars','day','night','rain','steps','train']);
+  assert.equal(sources.filter(s=>s.loop&&s.started).length,5);
+  assert.equal(gains[0].changes.at(-1),.35);
+  a.environment(1,1);a.position({roof:1,train:1});a.preferences({volume:.35,atmosphere:true});await flush();
+  assert.equal(requested.length,6,'Never refetch decoded native clips');
+  a.mute(true);assert.equal(gains[0].changes.at(-1),0);
+  a.mute(false);await flush();assert.equal(gains[0].changes.at(-1),.35);
+  a.preferences({volume:0,atmosphere:false});await flush();assert.equal(gains[0].changes.at(-1),0);
+ }finally{a.dispose();}
+ assert.equal(context.state,'closed');
+});

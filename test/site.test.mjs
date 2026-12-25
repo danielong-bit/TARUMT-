@@ -27,10 +27,11 @@ test("real generated campus is continuous from Gate 1 to both Arena axes and wit
   const [x, z] = knots[i], [xx, zz] = knots[i + 1], steps = Math.ceil(Math.hypot(xx - x, zz - z) / 0.14);
   for (let j = 0; j <= steps; j++) { const t = j / steps; assert.ok(openAt(x + (xx - x) * t, z + (zz - z) * t, colliders), "blocked route at segment " + i + " t=" + t); }
  }
-}), test("gate east vehicle lane retains a full walkable channel beside the parked compact", () => {
+}), test("gate east vehicle lane retains its full walkable channel after removing the legacy parked compact", () => {
  const { colliders } = sceneModel(); for (const x of [-15.38, -15.15, -14.94])
   for (let z = 46; z <= 80; z += 0.17) assert.ok(openAt(...gatePoint(x, z), colliders), "blocked " + x + "," + z);
- assert.equal(openAt(-13.46, 46.5, colliders), !1, "actual parked car should be solid");
+ assert.equal(openAt(-13.46, 46.5, colliders), true, "removed display car must leave no invisible obstruction");
+ assert.equal(openAt(-28.7504, 32.132, colliders), true, "second removed display car must leave no invisible obstruction");
 }), test("every native trailer frame has an unobstructed eye position in the same playable world", () => {
  const { colliders } = sceneModel(); for (let i = 0; i < 160; i++) { const p = framePose(i / 8); assert.ok(openAt(p.x, p.z, colliders), "camera collides at " + i / 8 + " sec: " + p.x + "," + p.z); }
 });
