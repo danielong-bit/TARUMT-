@@ -1187,7 +1187,7 @@ function cycle(t,prepare=false,preloading=false){
  if(trailer){showShot(trailerT);trailerT+=1/24;}
  const airborne=flight?.phase==='air';
  const wasRiding=!!busRide;if(wasRiding){campusBus.tick(time,paused?0:dt,null,camera,blend);currentBusRide();}
- const queueBefore=!airborne&&!wasRiding&&!paused&&!trailer?campusLife.queueWalkStart(p):null;
+ const actorBefore=!airborne&&!wasRiding&&!paused&&!trailer?campusLife.actorWalkStart(p):null;
  const hideGateDirection=paused||trailer||airborne||flight?.mode==='tour'||!isAtGateApproach(p.x,p.z);
  if(gateDirection.hidden!==hideGateDirection)gateDirection.hidden=hideGateDirection;
  if(!paused&&!trailer&&!busRide&&!studentDialogue.isOpen()){
@@ -1207,7 +1207,7 @@ function cycle(t,prepare=false,preloading=false){
   walkingMover.move(p,velX*dt,velZ*dt,dt);
   }
  }
- campusLife.resolveQueueWalk(p,queueBefore);
+ campusLife.resolveActorWalk(p,actorBefore,walkingMover);
  const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne||wasRiding?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;distance=walked>1?0:distance+walked;eyeStep+=walked;
  for(const arm of entranceArms){
   arm.open=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,arm.open,arm.side);
