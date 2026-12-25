@@ -57,16 +57,17 @@ export function libraryLights(p,window,w,d,h,side){
 
 export function stairTreads(level,points=librarySteps){
  const [[x,z],[,end]]=points;
- // Group three flights around two level resting places. Sample the same
- // triangulated terrain as the footpath, including the rise at the top.
- const starts=[z+.9,-52.62,-46.9],stops=[-53.56,-47.84,end-.42],treads=[];
- for(let f=0;f<3;f++){
-  const n=[8,11,9][f],step=(stops[f]-starts[f])/n;
-  for(let j=0;j<n;j++){
-   const a=starts[f]+step*j;
-   treads.push([x,a,a+step,level(x,a)+.088]);
-  }
-  if(f<2)treads.push([x,stops[f],starts[f+1],level(x,stops[f])+.086]);
+ // Carry the upper terrace across the gentle bank, then descend in
+ // two uniform flights. Both ends meet the original paths.
+ const start=z+.9,foot=end-.42,top=level(x,start)+.088;
+ const count=8,run=.34,rest=1.05,first=foot-2*count*run-rest;
+ const rise=(top-level(x,foot)-.09)/(2*count+1);
+ const treads=[[x,start,first,top]];
+ let a=first;
+ for(let i=1;i<=2*count+1;i++){
+  const b=a+(i===count+1?rest:run);
+  treads.push([x,a,b,top-i*rise]);
+  a=b;
  }
  return treads;
 }
@@ -76,7 +77,8 @@ export function terraceStairs(plan,box,face,level){
  if(!walk)return;
  const steps=stairTreads(level,walk[1]);
  for(const [x,a,b,y] of steps){
-  box(x,y-.21,(a+b)/2,1.92,.42,b-a+.005,'#d4c8b7');
+  const depth=Math.max(.42,y-level(x,b)+.24);
+  box(x,y-depth/2,(a+b)/2,1.92,depth,b-a+.005,'#d4c8b7');
   box(x,y-.041,b,1.91,.075,.038,'#f5e8cc');
  }
  for(const side of [-1,1]){
@@ -84,8 +86,9 @@ export function terraceStairs(plan,box,face,level){
   for(let i=0;i<steps.length;i++){
    const [x,a,b,y]=steps[i],u=x+side*.94;
    box(u,y-.096,(a+b)/2,.14,.44,b-a+.007,'#baaca1');
-   if(i%3===0||i===steps.length-1){
-    const at=[u,y+.78,(a+b)/2];
+   const n=Math.ceil((b-a)/1.6);
+   if(n>1||i%3===0||i===steps.length-1)for(let j=0;j<=(n>1?n:0);j++){
+    const at=[u,y+.78,n>1?a+j*(b-a)/n:(a+b)/2];
     box(u,y+.39,at[2],.05,.82,.05,'#667477');
     if(prev)rod(face,prev,at,.062,'#879699');
     prev=at;
