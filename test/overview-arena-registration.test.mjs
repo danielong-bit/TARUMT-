@@ -96,7 +96,14 @@ test('Library and lower Block M have a continuous stepped connection to the driv
  assert.deepEqual(ramp[0],librarySteps[0]);
  assert.ok(ramp[1][0]>ramp[0][0]+2.5&&ramp[1][1]===ramp[0][1]);
  assert.ok(distance(...ramp.at(-1),road('library-south'))<.15);
- assert.ok(campusProfile(...ramp.at(-1))>campusProfile(...ramp[0])+.6);
+ // The marked crossbar is now the foot of the flight. Keep one long
+ // eastward run followed by the northbound approach, without a zigzag.
+ assert.equal(librarySteps[1][1],-46.4);
+ assert.ok(ramp[1][0]-ramp[0][0]>8);
+ assert.ok(ramp.slice(1).every(p=>p[0]===ramp[1][0]));
+ const steps=stairTreads(campusProfile);
+ assert.ok(steps[0][3]-steps.at(-1)[3]>1.35);
+ assert.ok(campusProfile(...ramp.at(-1))>steps[0][3]+.28);
  assert.ok(distance(...librarySteps.at(-1),road('gate1-to-library'))<.5);
  let prev;
  for(const [x,a,b,h] of stairTreads(campusProfile)){

@@ -1,3 +1,4 @@
+import {installLibraryLink} from './library-link.mjs';
 import {probeRendererCanvas,softwareGL} from './renderer-context.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addEveningSky} from './evening-sky.mjs';
@@ -461,6 +462,7 @@ if(terrainAvailable)campusZones.push(...installMalinja(T,api,{baseY:malinjaBase,
 if(terrainAvailable){const vergeTexture=decodedTree?texFrom(decodedTree):new T.TextureLoader().load(treeAtlas);campusZones.unshift(installMalinjaStart(T,{...api,vergeTexture},campusProfile,{replaceGateApron:true}));installCitcStreetview(T,{...api,vergeTexture,pavement,streetObstacles:colliders},campusProfile);}
 await yieldStartup();
 if(terrainAvailable){
+ installLibraryLink(T,api,campusGroundHeight);
  installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);
  await yieldStartup();
  installRimbaEastLink(T,{...api,pavement},campusProfile);installYumRimbaApproach(T,api,campusProfile);

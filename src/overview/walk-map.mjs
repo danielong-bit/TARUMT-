@@ -1,3 +1,4 @@
+import {librarySteps,libraryRamp} from './arena-access.mjs';
 import {campusPlan} from './plan.mjs';
 import {directions} from './navigate.mjs';
 
@@ -19,6 +20,7 @@ export function walkMap(walk){
  }
  stroke([[0,-12],[0,12]],57,'#34615b');
  for(const [kind,pts,w] of plan.roads)stroke(pts,kind==='walk'?1.5:Math.min(w,6.5),kind==='walk'?'#637678':'#4b6367');
+ for(const path of [librarySteps,libraryRamp])stroke(path,1.9,"#637678");
  stroke(walk.points,3.4,'#183845');stroke(walk.points,2,'#63e1ff');
  c.beginPath();c.arc(...walk.points.at(-1),3,0,Math.PI*2);c.fillStyle='#ff8a79';c.fill();
  let canvas=document.getElementById('oa-minimap');

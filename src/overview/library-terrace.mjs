@@ -56,60 +56,67 @@ export function libraryLights(p,window,w,d,h,side){
 }
 
 export function stairTreads(level,points=librarySteps){
- const [[x,z],[,end]]=points;
- // Carry the upper terrace across the gentle bank, then descend in
- // two uniform flights. Both ends meet the original paths.
- const start=z+.9,foot=end-.42,top=level(x,start)+.088;
- const count=6,run=.305,rest=.98,first=foot-2*count*run-rest;
- const rise=(top-level(x,foot)-.09)/(2*count+1);
- const treads=[[x,start,first,top]];
- let a=first;
- for(let i=1;i<=2*count+1;i++){
-  const b=a+(i===count+1?rest:run);
-  treads.push([x,a,b,top-i*rise]);
-  a=b;
+ const [[x,z],[,foot]]=points;
+ const start=z+.96,top=level(x,z-.96)+.09;
+ const count=10,run=.30,first=foot-count*run;
+ const rise=(top-level(x,foot)-.07)/(count+1);
+ const steps=[[x,z-.96,first,top]];
+ for(let i=0;i<count;i++){
+  const a=first+i*run;
+  steps.push([x,a,a+run,top-(i+1)*rise]);
  }
- return treads;
+ return steps;
 }
 
-export function terraceStairs(plan,box,face,level){
+// Structural surfaces, rails and walking supports share the same coordinates.
+// The upper landing turns east once, then the path bends north at the tree.
+export function terraceStairs(plan,box,face,level,support=()=>{},block=()=>{}){
  const walk=plan.roads.find(r=>r[3]==='library-steps');
- if(!walk)return;
- const steps=stairTreads(level,walk[1]);
  const ramp=plan.roads.find(r=>r[3]==='library-ramp')?.[1];
- if(ramp){
-  // Return the landing rail across the uphill edge, leaving the right exit clear.
-  for(const side of [-1,1]){
-   let prev;
-   for(let i=0;i<ramp.length-1;i++){
-    const [x,z]=ramp[i],a=ramp[Math.max(0,i-1)],b=ramp[Math.min(i+1,ramp.length-1)];
-    const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
-    if(!i&&side<0)prev=[x-.94,steps[0][3]+.78,z+.9];
-    const u=x-side*.93*Math.sin(angle)+(i===0?side*.94:0),v=z+side*.93*Math.cos(angle);
-    const y=level(u,v),at=[u,y+.79,v];
-    box(u,y+.37,v,.056,.85,.056,'#697a7c');
-    if(prev)rod(face,prev,at,.063,'#768688');
-    prev=at;
-   }
+ if(!walk||!ramp)return;
+ const steps=stairTreads(level,walk[1]),[x,back,first,top]=steps[0];
+ const z=back+.96,r=.96,ex=ramp[1][0],north=ramp[2][1];
+ const steel='#667477',stone='#d4c8b7';
+ function rail(a,b){
+  const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+  const n=Math.ceil(len/1.48);
+  for(let i=0;i<=n;i++){
+   const [u,h,v]=a.map((k,j)=>k+(b[j]-k)*i/n);
+   box(u,h+.4,v,.055,.83,.055,steel);
   }
+  for(const height of [.45,.83])rod(face,[a[0],a[1]+height,a[2]],[b[0],b[1]+height,b[2]],.053,steel);
+  block((a[0]+b[0])/2,(a[2]+b[2])/2,len,.075,Math.atan2(-dz,dx),{minY:Math.min(a[1],b[1])-.85,maxY:Math.max(a[1],b[1])+.86});
  }
- for(const [x,a,b,y] of steps){
-  const depth=Math.max(.42,y-level(x,b)+.24);
-  box(x,y-depth/2,(a+b)/2,1.92,depth,b-a+.005,'#d4c8b7');
-  box(x,y-.041,b,1.91,.075,.038,'#f5e8cc');
- }
+ steps.forEach(([u,a,b,y],i)=>{
+  const depth=Math.max(.38,y-level(u,b)+.28);
+  box(u,y-depth/2,(a+b)/2,2*r,depth,b-a,stone);
+  box(u,y-.04,b,1.91,.075,.038,'#f5e8cc');
+  support({id:'m-link-step-'+i,x:u,z:(a+b)/2,w:2*r,d:b-a,y,priority:45,stair:true});
+ });
+ const [, ,foot,base]=steps.at(-1);
  for(const side of [-1,1]){
-  let prev;
-  for(let i=0;i<steps.length;i++){
-   const [x,a,b,y]=steps[i],u=x+side*.94;
-   box(u,y-.096,(a+b)/2,.14,.44,b-a+.007,'#baaca1');
-   const n=Math.ceil((b-a)/1.6);
-   if(n>1||i%3===0||i===steps.length-1)for(let j=0;j<=(n>1?n:0);j++){
-    const at=[u,y+.78,n>1?a+j*(b-a)/n:(a+b)/2];
-    box(u,y+.39,at[2],.05,.82,.05,'#667477');
-    if(prev)rod(face,prev,at,.062,'#879699');
-    prev=at;
-   }
+  const u=x+side*.93;
+  rail([u,top,z+side*.93],[u,top,first]);
+  rail([u,top,first],[u,base,foot]);
+ }
+ const bend=top+.23,finish=level(ex,north)+.07;
+ function slab(id,left,right,lo,hi,h,slopeX=0,slopeZ=0){
+  const point=(u,v)=>[u,h+(u-left)*slopeX+(v-lo)*slopeZ,v];
+  const p=[point(left,lo),point(left,hi),point(right,hi),point(right,lo)];
+  face(...p,stone);
+  for(let i=0;i<4;i++){
+   const a=p[i],b=p[(i+1)%4],bottom=([u,y,v])=>[u,y-1.1,v];
+   face(a,b,bottom(b),bottom(a),'#bcaf9f');
   }
+  support({id:'m-link-'+id,x:(left+right)/2,z:(lo+hi)/2,w:right-left,d:hi-lo,
+   y:(p[0][1]+p[2][1])/2,slopeX,slopeZ,priority:45});
+ }
+ slab('east',x+r,ex-r,z-r,z+r,top,(bend-top)/(ex-x-2*r));
+ slab('turn',ex-r,ex+r,z-r,z+r,bend);
+ slab('north',ex-r,ex+r,north,z-r,finish,0,(bend-finish)/(z-r-north));
+ for(const side of [-1,1]){
+  const a=z+side*.93,u=ex+side*.93;
+  rail([x+side*.93,top,a],[u,bend,a]);
+  rail([u,bend,a],[u,finish,north]);
  }
 }
