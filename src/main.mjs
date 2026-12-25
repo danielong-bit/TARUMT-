@@ -59,7 +59,7 @@ import {wantsFrame,viewMotionActive} from './frame-policy.mjs';
 import {createManualLookTime} from './manual-look-time.mjs';
 import {freezeContainerMatrices} from './static-world.mjs';
 import {clearStartupWarmup,prepareStartupView,prepareEraView,warmCampusIdle,drainGpu} from './startup-view.mjs';
-import {retryStartupPreparation,waitForStartupContext,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
+import {retryStartupPreparation,waitForStartupContext,firstWalkingFrameStopped,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
 import {eraTransition,eraReadiness} from './era-transition.mjs';
 import {placeWater,WET_AREAS,updateWetPatchOpacity,prepareWetPatchMaterials} from './surface-water.mjs';
 import {installMalinja} from './campus-packs/malinja.mjs';
@@ -1504,7 +1504,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
     reel.t=t;if(reel.elapsed>=20){endFilm();return;}
     trailerT=reel.elapsed;cycle(t);return;
   }
-  if(trailer||graphics.lost()||qaFrozen)return;
+  if(trailer||graphics.lost()||renderer.getContext().isContextLost()||qaFrozen)return;
   const now=performance.now();
   if(!pollGpuSync(now))return;
   const menuIdleWait=isSoftwareGl&&paused&&!forceFrame&&lastMenuRenderMs>450&&lastMenuRenderEnd&&(now-lastMenuRenderEnd)<Math.min(12000,lastMenuRenderMs*3);
@@ -1522,15 +1522,15 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   if(entryRevealRequired){
    entryRevealPending=true;
    const gl=renderer.getContext(),epoch=graphicsEpoch;
-   const stopped=()=>disposed||graphics.lost()||portal.active||renderer.getContext()!==gl||graphicsEpoch!==epoch;
+   const stopped=firstWalkingFrameStopped(gl,epoch,{disposed:()=>disposed,lost:()=>graphics.lost(),overview:()=>portal.active,currentContext:()=>renderer.getContext(),currentEpoch:()=>graphicsEpoch});
    void retryStartupPreparation(async()=>({ready:await drainGpu(gl,{stopped,timeoutMs:STARTUP_FENCE_TIMEOUT_MS}),reason:'entry-render-fence'}),{stopped,onRetry:()=>loading.progress('Still preparing the first walking frame…')}).then(result=>{
-    if(result.ready&&!disposed&&!graphics.lost()&&!portal.active&&graphicsEpoch===epoch){
+    if(result.ready&&!stopped()){
      entryRevealRequired=false;portal.reveal();revealWalkUi();startIdleWarm();
-    }else if(!disposed&&!graphics.lost()&&!portal.active&&result.reason!=='cancelled'){
+    }else if(!stopped()&&result.reason!=='cancelled'){
      eraGraphicsBlocked=true;loading.fail('First walking frame did not complete. Reopen to retry.');
     }
-   }).catch(error=>{console.warn('First walking frame:',error);if(!disposed&&!graphics.lost()){eraGraphicsBlocked=true;loading.fail('First walking frame did not complete. Reopen to retry.');}})
-    .finally(()=>{entryRevealPending=false;last=performance.now();forceFrame=true;if(graphicsEpoch!==epoch&&!disposed&&!graphics.lost()&&!portal.active&&!entryWarmPending)warmWalkEntry();});
+   }).catch(error=>{console.warn('First walking frame:',error);if(!stopped()){eraGraphicsBlocked=true;loading.fail('First walking frame did not complete. Reopen to retry.');}})
+    .finally(()=>{entryRevealPending=false;last=performance.now();forceFrame=true;if(graphicsEpoch!==epoch&&!disposed&&!graphics.lost()&&!renderer.getContext().isContextLost()&&!portal.active&&!entryWarmPending)warmWalkEntry();});
    return;
   }
   markGpuFence(renderStart,paused);
