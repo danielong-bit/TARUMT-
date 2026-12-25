@@ -136,7 +136,7 @@ export function campusPlan({walking=false}={}){
  place('Casuarina Café','Casuarina Café','food',284.95,-48.57,14,'sc','sc','食堂 Block SC');
  place('Club House','Club House','home',62.7,-73.4,7);
  place('Fern House','Fern House','park',114,-105,5);
- place('Bus Stops 1–5','Bus Stops 1–5 · Board at Bay 2','bus',-77.52,72.2,3,'bus-bay-2','','TAR UMT shuttle 校巴 巴士站');
+ place('Bus Stops 1–5','Bus Stops 1–5','bus',-77.52,80.58,3);
  place('Bus Stop LRT Wangsa Maju','Wangsa Maju LRT Shuttle Stop','bus',30.6,41.14,3);
  place('Taman Melati','Taman Melati LRT Station','bus',-286.1,-115.3,6,'melati','','LRT');
  place('Jalan Malinja','Jalan Malinja','gate',-158,168,2,'malinja-start');
