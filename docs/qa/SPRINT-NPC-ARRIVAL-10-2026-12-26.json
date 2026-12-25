@@ -1,0 +1,196 @@
+{
+  "file": "qa-private-test.html",
+  "baseline": false,
+  "viewport": {
+    "width": 480,
+    "height": 300
+  },
+  "errors": [],
+  "setup": {
+    "arrival": {
+      "key": "rimba",
+      "site": "The Rimba",
+      "detail": "Garden walk",
+      "label": "The Rimba",
+      "x": -113.1,
+      "z": 15.25,
+      "yaw": 0,
+      "pitch": 0.045,
+      "supportId": "ground",
+      "ready": true
+    },
+    "staging": {
+      "x": -114,
+      "y": -1.1315239745816175,
+      "z": 18.3
+    },
+    "actors": [
+      {
+        "id": 15,
+        "x": -113.11276045500324,
+        "y": -0.8815239745816175,
+        "z": 14.779670770411883,
+        "distance": 3.6304148378523537,
+        "moving": true,
+        "yielding": false,
+        "role": "walk",
+        "action": "walking",
+        "location": "Rimba walk",
+        "heading": 0.3731117451159022,
+        "standWeight": 0,
+        "model": "Yuri",
+        "arrivalDistance": 0.470502299055851
+      },
+      {
+        "id": 16,
+        "x": -120.26254865756164,
+        "y": -1.1925239745816174,
+        "z": 11.9,
+        "distance": 8.954301518729816,
+        "moving": true,
+        "yielding": false,
+        "role": "walk",
+        "action": "walking",
+        "location": "Rimba walk",
+        "heading": 1.5707963267948966,
+        "standWeight": 0,
+        "model": "Yuri",
+        "arrivalDistance": 7.9072500448599765
+      }
+    ]
+  },
+  "wait": {
+    "steps": 1,
+    "closest": 0.4145021166731492,
+    "seen": [
+      15,
+      16
+    ],
+    "candidate": {
+      "id": 15,
+      "x": -113.09086769361704,
+      "y": -0.8815239745816175,
+      "z": 14.835598496978294,
+      "distance": 3.5817034110389785,
+      "moving": true,
+      "yielding": false,
+      "role": "walk",
+      "action": "walking",
+      "location": "Rimba walk",
+      "heading": 0.3731117451159022,
+      "standWeight": 0,
+      "model": "Yuri",
+      "arrivalDistance": 0.4145021166731492
+    },
+    "intermediateDraws": false
+  },
+  "result": {
+    "n": {
+      "key": "rimba",
+      "site": "The Rimba",
+      "detail": "Garden walk",
+      "label": "The Rimba",
+      "x": -113.1,
+      "z": 15.25,
+      "yaw": 0,
+      "pitch": 0.045,
+      "supportId": "ground",
+      "ready": true
+    },
+    "first": {
+      "x": -113.1,
+      "y": -0.8815239745816175,
+      "z": 15.25,
+      "support": "ground",
+      "eyeY": 0.7984760254183825,
+      "actors": [
+        {
+          "id": 15,
+          "x": -113.08349468824957,
+          "y": -0.8815239745816175,
+          "z": 14.501029727826346,
+          "distance": 0.7491521166731469,
+          "moving": false,
+          "yielding": true,
+          "role": "walk",
+          "action": "giving way",
+          "location": "Rimba walk",
+          "heading": 0.7414439553507557,
+          "standWeight": 0.12014662085535621,
+          "model": "Yuri"
+        },
+        {
+          "id": 16,
+          "x": -120.17990465756164,
+          "y": -1.1925239745816174,
+          "z": 11.9,
+          "distance": 7.832467680122467,
+          "moving": true,
+          "yielding": false,
+          "role": "walk",
+          "action": "walking",
+          "location": "Rimba walk",
+          "heading": 1.5707963267948966,
+          "standWeight": 0,
+          "model": "Yuri"
+        }
+      ],
+      "dialogue": {
+        "open": false,
+        "current": null
+      },
+      "paused": false
+    },
+    "settled": {
+      "x": -113.1,
+      "y": -0.8815239745816175,
+      "z": 15.25,
+      "support": "ground",
+      "eyeY": 0.7984760254183825,
+      "actors": [
+        {
+          "id": 15,
+          "x": -113.06816593138593,
+          "y": -0.8815239745816175,
+          "z": 13.805448609830027,
+          "distance": 1.4449021166731424,
+          "moving": false,
+          "yielding": true,
+          "role": "walk",
+          "action": "giving way",
+          "location": "Rimba walk",
+          "heading": 0.37578773037418517,
+          "standWeight": 0.9978897533811798,
+          "model": "Yuri"
+        },
+        {
+          "id": 16,
+          "x": -118.57940465756165,
+          "y": -0.8815239745816175,
+          "z": 11.9,
+          "distance": 6.422334108508245,
+          "moving": true,
+          "yielding": false,
+          "role": "walk",
+          "action": "walking",
+          "location": "Rimba walk",
+          "heading": 1.5707963267948966,
+          "standWeight": 0,
+          "model": "Yuri"
+        }
+      ],
+      "dialogue": {
+        "open": false,
+        "current": null
+      },
+      "paused": false
+    },
+    "roundTrip": {
+      "drift": 0,
+      "support": "ground"
+    }
+  },
+  "pass": true,
+  "qa_pack_sha256": "1eb6a1f17905f43f0bad8f5f75c27ebc9b67f7a547871b6f06dbbaa809dcaff9",
+  "application_review_source": "6cefbd6393748d79efa40f187e7b570b5e1aa287"
+}

@@ -1,0 +1,1210 @@
+{
+  "file": "qa-private-test.html",
+  "viewport": {
+    "width": 640,
+    "height": 480
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "fresh optional story, no automatic progress",
+      "state": {
+        "player": {
+          "x": -11.171889314375889,
+          "y": 0,
+          "z": 76.55476287340969,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": false,
+          "topics": [],
+          "dateTopics": [],
+          "score": 0
+        },
+        "actor": null,
+        "socialTargetId": null,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": null,
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": null
+      }
+    },
+    {
+      "name": "actual E talks to designated 21-year-old fictional adult",
+      "state": {
+        "player": {
+          "x": -31.35684067983411,
+          "y": 4.058489148813951,
+          "z": -79.6979867246075,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [],
+          "dateTopics": [],
+          "score": 1
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -31.95,
+          "y": 4.058931855745854,
+          "z": -81.13,
+          "distance": 1.5499999999999978,
+          "moving": false,
+          "yielding": false,
+          "role": "read",
+          "action": "reading",
+          "location": "Library \u00b7 approach",
+          "heading": -0.65,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "Hi! I\u2019m Yuqing, a second-year finance student. I like this quiet spot before lectures.",
+          "choices": [
+            "Ask about her studies",
+            "Talk about campus",
+            "Invite her to lunch \u00b7 chat first"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "early invite does not skip required conversation",
+      "state": {
+        "player": {
+          "x": -31.35684067983411,
+          "y": 4.058489148813951,
+          "z": -79.6979867246075,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [],
+          "dateTopics": [],
+          "score": 1
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -31.95,
+          "y": 4.058931855745854,
+          "z": -81.13,
+          "distance": 1.5499999999999978,
+          "moving": false,
+          "yielding": false,
+          "role": "read",
+          "action": "reading",
+          "location": "Library \u00b7 approach",
+          "heading": -0.65,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "That\u2019s sweet. Let\u2019s get to know each other a little first, okay?",
+          "choices": [
+            "Ask about her studies",
+            "Talk about campus",
+            "Invite her to lunch \u00b7 chat first"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "study once; repeated choice does not farm rapport",
+      "state": {
+        "player": {
+          "x": -31.35684067983411,
+          "y": 4.058489148813951,
+          "z": -79.6979867246075,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [
+            "study"
+          ],
+          "dateTopics": [],
+          "score": 2
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -31.95,
+          "y": 4.058931855745854,
+          "z": -81.13,
+          "distance": 1.5499999999999978,
+          "moving": false,
+          "yielding": false,
+          "role": "read",
+          "action": "reading",
+          "location": "Library \u00b7 approach",
+          "heading": -0.65,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "I study finance. It sounds serious, but I like the part where you figure out why people make decisions. What about you?",
+          "choices": [
+            "Ask about her studies \u00b7 done",
+            "Talk about campus",
+            "Invite her to lunch \u00b7 chat first"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [
+            "study"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "two topics unlock invitation",
+      "state": {
+        "player": {
+          "x": -31.35684067983411,
+          "y": 4.058489148813951,
+          "z": -79.6979867246075,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [],
+          "score": 3
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -31.95,
+          "y": 4.058931855745854,
+          "z": -81.13,
+          "distance": 1.5499999999999978,
+          "moving": false,
+          "yielding": false,
+          "role": "read",
+          "action": "reading",
+          "location": "Library \u00b7 approach",
+          "heading": -0.65,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "My favourite thing is the little walk after class. The campus feels completely different when the sky turns gold.",
+          "choices": [
+            "Ask about her studies \u00b7 done",
+            "Talk about campus \u00b7 done",
+            "Invite her to lunch"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "library",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "real invitation accepted with clear rendezvous",
+      "state": {
+        "player": {
+          "x": -31.35684067983411,
+          "y": 4.058489148813951,
+          "z": -79.6979867246075,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "pending",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [],
+          "score": 4
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -31.95,
+          "y": 4.058931855745854,
+          "z": -81.13,
+          "distance": 1.5499999999999978,
+          "moving": false,
+          "yielding": false,
+          "role": "read",
+          "action": "reading",
+          "location": "Library \u00b7 approach",
+          "heading": -0.65,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "I\u2019d like that! Meet me at Yum Yum later. I\u2019ll save us a seat.",
+          "choices": [
+            "Confirm the meeting place",
+            "See you at Yum Yum"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "pending",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "actor remains in library view while appointment pending",
+      "state": {
+        "player": {
+          "x": -31.35684067983411,
+          "y": 4.058489148813951,
+          "z": -79.6979867246075,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "pending",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [],
+          "score": 4
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -31.95,
+          "y": 4.058931855745854,
+          "z": -81.13,
+          "distance": 1.5499999999999978,
+          "moving": false,
+          "yielding": false,
+          "role": "read",
+          "action": "reading",
+          "location": "Library \u00b7 approach",
+          "heading": -0.65,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": "ETalk to Yuqing",
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "pending",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "real guide arrival outside library range switches appointment to lunch",
+      "state": {
+        "player": {
+          "x": -46.31,
+          "y": -0.718,
+          "z": -3.75,
+          "support": "yum-hall",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [],
+          "score": 4
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 7.737561952328743,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": null,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": null,
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "actual touch prompt talks to same Yuqing at dining table",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [],
+          "score": 4
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 1.549999999999998,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "You made it! I saved you a spot. I was just watching the rain clouds drift past.",
+          "choices": [
+            "Enjoy lunch together",
+            "Talk about next time",
+            "Say see you again"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "early finish stays in lunch phase",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [],
+          "score": 4
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 1.549999999999998,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "Let\u2019s stay a little longer; I haven\u2019t finished enjoying this moment.",
+          "choices": [
+            "Enjoy lunch together",
+            "Talk about next time",
+            "Say see you again"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": []
+        }
+      }
+    },
+    {
+      "name": "both lunch topics completed",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 4
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 1.549999999999998,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "Next time we can take the longer way past Rimba after class. I\u2019d love that.",
+          "choices": [
+            "Enjoy lunch together \u00b7 done",
+            "Talk about next time \u00b7 done",
+            "Say see you again"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "lunch",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "full story completed at five rapport and saved locally",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 1.549999999999998,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": 42,
+        "dialogue": true,
+        "dialogueName": "yuqing",
+        "prompt": null,
+        "panel": {
+          "name": "Yuqing Lin",
+          "line": "I had a really nice time today. Let\u2019s do this again.",
+          "choices": [
+            "Enjoy lunch together \u00b7 done",
+            "Talk about next time \u00b7 done",
+            "Say goodbye"
+          ]
+        },
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "story opt-out preserves progress but removes designated actor and HUD",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": false,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": null,
+        "socialTargetId": 36,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": "ETalk to Yuri",
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": false,
+        "stored": {
+          "version": 1,
+          "enabled": false,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "opt-in restores completion, not a new forced quest",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 1.549999999999998,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": "ETalk to Yuqing",
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Living Campus off gates dialogue without deleting story",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": null,
+        "socialTargetId": null,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": null,
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": false,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2126 gates the present-era interaction",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": null,
+        "socialTargetId": null,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": null,
+        "panel": null,
+        "target": 1,
+        "blend": 1,
+        "hud": false,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "return to 2026 keeps story completion",
+      "state": {
+        "player": {
+          "x": -50.20819973730282,
+          "y": -0.85,
+          "z": 2.451964380552547,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": {
+          "id": 42,
+          "storyId": "yuqing",
+          "storyAge": 21,
+          "x": -51.64021301269531,
+          "y": -0.718,
+          "z": 1.8588050603866577,
+          "distance": 1.549999999999998,
+          "moving": false,
+          "yielding": false,
+          "role": "eat",
+          "action": "gathering food",
+          "location": "Yum Yum \u00b7 lunch",
+          "heading": 3.1616462287179727,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        "socialTargetId": 42,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": "ETalk to Yuqing",
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    },
+    {
+      "name": "actual reload restores complete local story",
+      "state": {
+        "player": {
+          "x": -11.171889314375889,
+          "y": 0,
+          "z": 76.55476287340969,
+          "support": "ground",
+          "paused": false
+        },
+        "story": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ],
+          "score": 5
+        },
+        "actor": null,
+        "socialTargetId": null,
+        "talkingId": null,
+        "dialogue": false,
+        "prompt": null,
+        "panel": null,
+        "target": 0,
+        "blend": 0,
+        "hud": true,
+        "stored": {
+          "version": 1,
+          "enabled": true,
+          "phase": "complete",
+          "met": true,
+          "topics": [
+            "study",
+            "campus"
+          ],
+          "dateTopics": [
+            "lunch",
+            "future"
+          ]
+        }
+      }
+    }
+  ],
+  "libraryStage": {
+    "station": {
+      "kind": "read",
+      "label": "Library \u00b7 approach",
+      "x": -31.95,
+      "z": -81.13,
+      "y": 4.058931855745854,
+      "heading": -0.65
+    },
+    "tries": [
+      {
+        "x": -31.35684067983411,
+        "z": -79.6979867246075,
+        "support": "ground",
+        "target": 42,
+        "actor": 42,
+        "distance": 1.5499999999999978
+      }
+    ],
+    "position": {
+      "x": -31.35684067983411,
+      "y": 4.058489148813951,
+      "z": -79.6979867246075,
+      "support": "ground"
+    },
+    "actor": {
+      "id": 42,
+      "storyId": "yuqing",
+      "storyAge": 21,
+      "x": -31.95,
+      "y": 4.058931855745854,
+      "z": -81.13,
+      "distance": 1.5499999999999978,
+      "moving": false,
+      "yielding": false,
+      "role": "read",
+      "action": "reading",
+      "location": "Library \u00b7 approach",
+      "heading": -0.65,
+      "standWeight": 0,
+      "model": "Yuri"
+    }
+  },
+  "lunchStage": {
+    "station": {
+      "kind": "eat",
+      "label": "Yum Yum \u00b7 lunch",
+      "x": -51.64021301269531,
+      "z": 1.8588050603866577,
+      "y": -0.718,
+      "heading": 3.1616462287179727,
+      "seat": 0.4664999935775995,
+      "tray": {
+        "x": -51.41999816894531,
+        "y": 0.07600002956390384,
+        "z": 1.2799999713897705,
+        "w": 0.46100001134163726,
+        "h": 0.03099999949336052,
+        "d": 0.3049999961676366,
+        "yaw": 0.2449999894494836
+      }
+    },
+    "tries": [
+      {
+        "x": -50.20819973730282,
+        "z": 2.451964380552547,
+        "support": "ground",
+        "target": 42,
+        "actor": 42,
+        "distance": 1.549999999999998
+      }
+    ],
+    "position": {
+      "x": -50.20819973730282,
+      "y": -0.85,
+      "z": 2.451964380552547,
+      "support": "ground"
+    },
+    "actor": {
+      "id": 42,
+      "storyId": "yuqing",
+      "storyAge": 21,
+      "x": -51.64021301269531,
+      "y": -0.718,
+      "z": 1.8588050603866577,
+      "distance": 1.549999999999998,
+      "moving": false,
+      "yielding": false,
+      "role": "eat",
+      "action": "gathering food",
+      "location": "Yum Yum \u00b7 lunch",
+      "heading": 3.1616462287179727,
+      "standWeight": 0,
+      "model": "Yuri"
+    }
+  },
+  "pass": true,
+  "qa_pack_sha256": "1eb6a1f17905f43f0bad8f5f75c27ebc9b67f7a547871b6f06dbbaa809dcaff9",
+  "application_review_source": "6cefbd6393748d79efa40f187e7b570b5e1aa287"
+}
