@@ -88,3 +88,12 @@
 }
 @media(max-width:500px){#campus-portal #oa-brand.oa-owner-brand .oa-brand-campus{display:block;font-size:10px;padding-left:5px}#campus-portal #oa-brand.oa-owner-brand img{width:82px}}
 @media(max-width:680px){#oa-owner-dock button[data-tool=explore]{position:sticky;right:0;background:var(--paper);box-shadow:-3px 0 8px #102e4722}}
+/* In portrait, show every owner shortcut instead of clipping secondary
+   labels behind the sticky Explore button. Keep landscape's single row. */
+@media(max-width:680px) and (min-height:521px){
+ #oa-owner-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(440px,calc(100% - 16px));max-width:none;overflow:visible}
+ #oa-owner-dock button{min-width:0;min-height:44px;padding:5px 3px}
+ #oa-owner-dock button[data-tool=explore]{grid-column:span 2;position:static;border-left:none;box-shadow:none;background:var(--paper-soft)}
+ #campus-portal.oa-owner-workspace #oa-panel,#campus-portal.oa-owner-workspace.oa-tooling #oa-panel{bottom:calc(112px + env(safe-area-inset-bottom))}
+ #campus-portal.oa-owner-workspace .oa-rail,#campus-portal.oa-owner-workspace.oa-tooling .oa-rail{bottom:calc(124px + env(safe-area-inset-bottom))}
+}

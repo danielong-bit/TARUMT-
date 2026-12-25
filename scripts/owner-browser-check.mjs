@@ -38,6 +38,14 @@ const BUCKET={
 const env={BUCKET,ASSETS:{fetch:async()=>new Response(publicHtml,{headers:{'Content-Type':'text/html; charset=utf-8'}})}};
 const fakeHeaders={'oai-authenticated-user-id':'fixture-owner','oai-authenticated-user-email':fixtureEmail};
 let server,browser;
+async function waitLoadingReady(page,timeout=240000){
+ await Promise.race([
+  page.locator('#loading-view').waitFor({state:'hidden',timeout}),
+  page.locator('#loading-view[data-error]').waitFor({timeout}).then(async()=>{
+   throw Error('Game loading failed: '+await page.locator('#loading-status').textContent());
+  })
+ ]);
+}
 try{
  server=createServer(async(req,res)=>{
   try{
@@ -70,8 +78,8 @@ try{
  const started=Date.now();
  await page.goto(origin+'/admin?lite=1',{waitUntil:'commit',timeout:90000});
  try{
-  await page.locator('#owner-panel .owner-row').first().waitFor({timeout:240000});
-  await page.locator('#loading-view').waitFor({state:'hidden',timeout:240000});
+  await Promise.race([page.locator('#owner-panel .owner-row').first().waitFor({timeout:240000}),page.locator('#loading-view[data-error]').waitFor({timeout:240000}).then(async()=>{throw Error('Owner entry failed: '+await page.locator('#loading-status').textContent());})]);
+  await waitLoadingReady(page);
  }catch(error){
   console.error('Owner entry state:',await page.evaluate(()=>({title:document.title,ready:document.readyState,loading:document.querySelector('#loading-status')?.textContent,body:document.body?.innerText.slice(0,300)})).catch(()=>null));
   await page.screenshot({path:join(shots,'owner-entry-failure.png')}).catch(()=>{});
@@ -147,8 +155,10 @@ try{
  assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391);
  await owner.getByRole('button',{name:'Return to campus map'}).click();
  await dock.waitFor();
- const explore=await dock.getByRole('button',{name:'Explore',exact:true}).boundingBox();
- assert.ok(explore.x>=0&&explore.x+explore.width<=391);
+ for(const b of await dock.getByRole('button').all()){
+  const bounds=await b.boundingBox();
+  assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391&&bounds.y>=0&&bounds.y+bounds.height<=845);
+ }
  await page.screenshot({path:join(shots,'owner-mobile-dock.png')});
  assert.deepEqual(issues,[]);
  console.log('PASS: production Worker owner entry, private inbox, search, status update, shared studio tools, editor state, local reports, map return, mobile bounds.');
@@ -156,19 +166,24 @@ try{
  await page.setViewportSize({width:1280,height:850});
  await dock.getByRole('button',{name:'Explore',exact:true}).click();
  await page.locator('#oa-start').click();
- await page.locator('#campus-portal').waitFor({state:'hidden',timeout:240000});
- await page.locator('#loading-view').waitFor({state:'hidden',timeout:240000});
+ try{
+  await Promise.race([page.locator('#campus-portal').waitFor({state:'hidden',timeout:240000}),page.locator('#loading-view[data-error]').waitFor({timeout:240000}).then(async()=>{throw Error('Walk entry failed: '+await page.locator('#loading-status').textContent());})]);
+  await waitLoadingReady(page);
+ }catch(error){
+  await page.screenshot({path:join(shots,'owner-walk-failure.png')}).catch(()=>{});
+  throw error;
+ }
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation').length),1);
  assert.deepEqual(issues,[]);
  await page.screenshot({path:join(shots,'owner-walk.png')});
- console.log('PASS: owner map to lazy-loaded actual walking game, same navigation/session.');
+ console.log('PASS: owner map to actual walking game, same navigation/session.');
  await context.close();
  const visitor=await browser.newContext({viewport:{width:1100,height:750},reducedMotion:'reduce'});
  const publicPage=await visitor.newPage();publicPage.setDefaultTimeout(90000);
  const publicIssues=[];publicPage.on('pageerror',error=>publicIssues.push(String(error)));
  await publicPage.goto(origin+'/?lite=1',{waitUntil:'commit',timeout:90000});
  await publicPage.locator('#oa-more').waitFor({timeout:240000});
- await publicPage.locator('#loading-view').waitFor({state:'hidden',timeout:240000});
+ await waitLoadingReady(publicPage);
  assert.equal(await publicPage.locator('#oa-owner-dock').count(),0);
  await publicPage.locator('#oa-more').click();
  assert.equal(await publicPage.getByRole('button',{name:'Admin login'}).count(),1);
