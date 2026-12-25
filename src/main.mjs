@@ -1025,7 +1025,6 @@ $('entry').addEventListener('click',e=>{
 $('return-gate').onclick=()=>{
  const pose=travel.jump('gate-1');if(pose)onArrive(pose);
 };
-$('pause').onclick=()=>setPause(true);
 function syncSoundButton(){
  $('mute').textContent=mute?'Sound off':'Sound on';
  $('mute').setAttribute('aria-label',mute?'Unmute audio':'Mute audio');
@@ -1042,6 +1041,10 @@ $('campus-atmosphere').onchange=()=>{playerAudio.atmosphere=$('campus-atmosphere
 $('campus-volume').oninput=()=>{playerAudio.volume=Number($('campus-volume').value)/100;syncPlayerAudio();};
 $('mute').onclick=()=>{mute=!mute;playerAudio.muted=mute;syncPlayerAudio();sound.mute(mute);syncSoundButton();syncTourSound();};
 function touchAction(id,action){const b=$(id);b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){e.preventDefault();action();}});b.addEventListener('click',e=>{if(e.pointerType!=='touch')action();});}
+// A second finger does not synthesize click on mobile while the walking
+// joystick owns the primary contact. Open Menu immediately on touch, then
+// setPause releases both walking inputs before a later Resume.
+touchAction('pause',()=>setPause(true));
 function toggleCrouch(){
  if(busRide)return;
  if(crouch&&!mover.open(p.x,p.y,p.z,1.76))return;
@@ -1546,7 +1549,7 @@ const travel=createGuideTravel({mover,player:p,readView:()=>({yaw,pitch,crouched
  nodes:guideArrivals({v9:true,gateWayfinding:terrainAvailable,hostel:campusZones.some(z=>z.id==='student-hostel')?{id:'ground',x:246,z:-116.6,yaw:-.535,pitch:-.095}:null,pool:hasPool?{id:'ground',x:77.42,z:-81.77,yaw:.64,pitch:-.14}:null,poolParking:hasPool&&terrainAvailable?{id:'ground',x:46.8,z:-91,yaw:0,pitch:-.06}:null,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:roofStart,west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citcSetback:terrainAvailable,citcExterior:field.ids.includes('citc-exterior'),citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
 visitJournal.register(travel.nodes,travel.ready);
 function onArrive(pose){
- manualLookTime?.reset();releaseBusRide();
+ manualLookTime?.reset();campusLife.reserveArrival();releaseBusRide();
  autoWalk=null;route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
  footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
@@ -1742,7 +1745,7 @@ async function correctWalk(){
 
 function teleport(x,z,id='ground',bodyHeight){
  if(!mover.place(p,{x,z,id,bodyHeight}))return false;
- manualLookTime?.reset();releaseBusRide();
+ manualLookTime?.reset();campusLife.reserveArrival();releaseBusRide();
  if(studentDialogue.isOpen())studentDialogue.close('teleport');
  autoWalk=null;route.show(false);clearFlight();
  if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;

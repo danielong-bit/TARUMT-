@@ -68,7 +68,12 @@ function melatiStreetscape(T, a, band = null) {
    }
    for (let j = 0; j < Math.floor(L / 7.4); j++) {
     const t = (j + 0.5) / Math.floor(L / 7.4), off = 27.9 + index % 2 * 2, hh = 3.5 + rnd() * 1.8, d = 4.92, w = 4.85, [x, z] = around(t, off);
-    box(x, hh * 0.5, z, d, hh, w, j % 3 ? cream : pink, ang), block(x, z, 5.8, 5.8);
+    // The modeled depots sit across a sloping verge. Embed the same solid
+    // shell downwards in the relief build; keep its roof/door datum and
+    // footprint fixed, and do not change the street collision or grade.
+    // The .45 skirt is a game-mesh contact allowance, not a surveyed footing.
+    const footing = a.highRelief ? .45 : 0;
+    box(x, (hh - footing) * 0.5, z, d, hh + footing, w, j % 3 ? cream : pink, ang), block(x, z, 5.8, 5.8);
     for (const f of [-1, 1]) { const [xx, zz] = around(t, off + f * 1.2); box(xx, hh + 0.36, zz, 2.63, 0.13, w + 0.38, j % 2 ? tile : roof, ang).rotateZ(f * 0.225); }
     const [faceX, faceZ] = around(t, off - 2.49); box(faceX, 1.19, faceZ, 0.052, 2.15, 1.23, dorm, ang); const [tx, tz] = around(t, off - 2.61);
     box(tx, hh - 0.76, tz, 0.36, 0.14, w - 0.33, grey, ang);

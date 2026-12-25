@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {campusPlan,filterPlaces} from '../src/overview/plan.mjs';
 import {destinations,planWalk,directions,follow} from '../src/overview/navigate.mjs';
-import {editGroups,emptyDraft,applyDraft,readDraft} from '../src/overview/draft.mjs';
+import {editGroups,emptyDraft,applyDraft,readDraft,draftFingerprint} from '../src/overview/draft.mjs';
 import {fadeLabel,checkMap} from '../src/overview/proof.mjs';
 import {aerialPath} from '../src/overview/aerial-path.mjs';
 import {periodAt} from '../src/overview/weather.mjs';
@@ -58,6 +58,21 @@ test('a draft moves all wings and the pin together, preserves the base and suppo
  applyDraft(plan,base,groups,emptyDraft());
  assert.deepEqual(plan.wings,base.wings);assert.deepEqual(plan.roads,base.roads);
  assert.equal(plan.places[g.pin].x,g.x);
+});
+test('draft leave protection compares effective edits rather than key order or no-op entries',()=>{
+ const base=campusPlan(),groups=editGroups(base),original=emptyDraft(),same=emptyDraft();
+ const library=groups.get('Library'),other=groups.get('Block V');
+ same.buildings.Library={x:library.x,z:library.z,scale:1};
+ same.roads[0]={points:structuredClone(base.roads[0][1]),width:base.roads[0][2]};
+ assert.equal(draftFingerprint(same,base,groups),draftFingerprint(original,base,groups));
+ const a=emptyDraft(),b=emptyDraft();
+ a.buildings.Library={x:library.x+1,z:library.z,scale:1};a.buildings['Block V']={x:other.x,z:other.z,scale:1.1};
+ b.buildings['Block V']=a.buildings['Block V'];b.buildings.Library=a.buildings.Library;
+ assert.equal(draftFingerprint(a,base,groups),draftFingerprint(b,base,groups));
+ assert.notEqual(draftFingerprint(a,base,groups),draftFingerprint(original,base,groups));
+ b.roads[0]=same.roads[0];assert.equal(draftFingerprint(a,base,groups),draftFingerprint(b,base,groups));
+ b.roads[0]={...same.roads[0],width:same.roads[0].width+.1};assert.notEqual(draftFingerprint(a,base,groups),draftFingerprint(b,base,groups));
+ b.roads={};b.trees.push({x:1,z:1,type:'green'});assert.notEqual(draftFingerprint(a,base,groups),draftFingerprint(b,base,groups));
 });
 test('malformed, oversized and foreign draft values are rejected',()=>{
  const base=campusPlan(),g=editGroups(base);

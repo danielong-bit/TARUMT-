@@ -324,8 +324,15 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const pause=framePause();
   plan=campusPlan();
   await pause();
-  const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan):{changed:()=>false};
-  const badge=()=>el('draft').hidden=!draft.changed();
+  const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan,()=>badge()):{changed:()=>false};
+  const badge=()=>{
+   const chip=el('draft');
+   if(__OWNER__){
+    const dirty=draft.dirty();
+    chip.hidden=!draft.changed()&&!dirty;
+    chip.textContent=dirty?'Unsaved draft':draft.origin()==='imported'?'Imported draft':'Local draft';
+   }else chip.hidden=true;
+  };
   badge();
   const group=document.createDocumentFragment();
   for(const p of plan.places){
