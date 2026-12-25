@@ -60,3 +60,14 @@ export function createCoverState(initialEra = 0) {
     },
   };
 }
+
+// Cover popovers appear before their dock triggers in DOM order (the mobile
+// layout relies on this). When activated, place focus on a real visible
+// control rather than leaving the next Tab to skip the whole open panel.
+export function focusCoverControl(panel) {
+  const control = [...(panel?.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]') ?? [])]
+    .find(element => !element.closest('[hidden]') && element.getClientRects().length > 0);
+  if (!control) return false;
+  control.focus({ preventScroll: true });
+  return true;
+}

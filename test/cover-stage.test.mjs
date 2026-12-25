@@ -6,6 +6,7 @@ import {
   computeParallaxTarget,
   stepParallax,
   createCoverState,
+  focusCoverControl,
 } from '../src/cover-stage.mjs';
 
 test('computeParallaxTarget maps viewport edges cleanly and respects reduced motion', () => {
@@ -56,4 +57,22 @@ test('createCoverState enforces mutually exclusive popovers, era toggle, and bac
 
   assert.equal(cover.setEra(1), 1);
   assert.equal(cover.setEra(0), 0);
+});
+
+test('opening a cover popover focuses the first genuinely visible enabled control without scrolling', () => {
+  const calls=[];
+  const control=(name,{hidden=false,rects=1}={})=>({
+    closest(selector){assert.equal(selector,'[hidden]');return hidden?{}:null;},
+    getClientRects(){return Array(rects);},
+    focus(options){calls.push([name,options]);}
+  });
+  const panel={querySelectorAll(selector){
+    assert.match(selector,/button:not\(:disabled\)/);
+    assert.match(selector,/input:not\(:disabled\)/);
+    return [control('hidden',{hidden:true}),control('display-none',{rects:0}),control('visible'),control('later')];
+  }};
+  assert.equal(focusCoverControl(panel),true);
+  assert.deepEqual(calls,[['visible',{preventScroll:true}]]);
+  assert.equal(focusCoverControl({querySelectorAll:()=>[control('hidden',{hidden:true})]}),false);
+  assert.equal(focusCoverControl(null),false);
 });

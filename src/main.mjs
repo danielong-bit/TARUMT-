@@ -137,7 +137,7 @@ import {framePose} from './trailer-route.mjs';
 import './theme.css';
 import './guide-v7.css';
 import {guideArrivals,createGuideTravel} from './guide-travel.mjs';
-import {computeParallaxTarget,stepParallax,createCoverState} from './cover-stage.mjs';
+import {computeParallaxTarget,stepParallax,createCoverState,focusCoverControl} from './cover-stage.mjs';
 
 import {walkMap} from './overview/walk-map.mjs';
 import {follow} from './overview/navigate.mjs';
@@ -1006,8 +1006,30 @@ function selectCoverEra(nextEra){
 }
 $('era-present').onclick=()=>selectCoverEra(0);
 $('future').onclick=()=>selectCoverEra(1);
-$('places-toggle').onclick=e=>{e.stopPropagation();coverState.togglePanel('places');syncCoverUi();};
-$('options-toggle').onclick=e=>{e.stopPropagation();coverState.togglePanel('options');syncCoverUi();};
+const coverPanelParts=name=>name==='places'?{panel:coverUi.placesPop,trigger:coverUi.placesToggle}:{panel:coverUi.optsPop,trigger:coverUi.optsToggle};
+function closeCoverPanel(restoreFocus=false){
+ const name=coverState.openPanel;if(!name)return false;
+ const {trigger}=coverPanelParts(name);
+ coverState.closePanels();syncCoverUi();
+ if(restoreFocus)trigger?.focus({preventScroll:true});
+ return true;
+}
+function toggleCoverPanel(name,event){
+ event.stopPropagation();
+ const next=coverState.togglePanel(name);syncCoverUi();
+ // Leave the existing touch interaction alone. Keyboard and desktop mouse
+ // activation enter the now-visible panel; Escape restores the same trigger.
+ if(next===name&&(event.detail===0||!touch))focusCoverControl(coverPanelParts(name).panel);
+}
+$('places-toggle').onclick=e=>toggleCoverPanel('places',e);
+$('options-toggle').onclick=e=>toggleCoverPanel('options',e);
+$('entry').addEventListener('keydown',e=>{
+ // Handle Escape even while a checkbox/range owns focus, before global
+ // walking shortcuts deliberately ignore editable controls.
+ if(paused&&e.key==='Escape'&&coverState.openPanel&&!e.defaultPrevented){
+  e.preventDefault();e.stopPropagation();closeCoverPanel(true);
+ }
+});
 $('entry').addEventListener('pointermove',e=>{
  if(!paused||touch)return;
  coverParallaxTarget=computeParallaxTarget(e.clientX,e.clientY,innerWidth,innerHeight,reduce);
@@ -1074,7 +1096,7 @@ addEventListener('keydown',e=>{const {code}=e;
   if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
- if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
+ if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();closeCoverPanel(true);return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
  if(code==='KeyE'&&flight?.phase!=='air'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
  if(code==='KeyG'&&!e.repeat&&!paused){e.preventDefault();openGuide();return;}
  if(code==='Space'&&e.target?.closest?.('#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;

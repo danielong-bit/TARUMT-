@@ -1,0 +1,177 @@
+{
+  "sha256": "b77ef67369b7b0b620ae2af871fe31970ef88bfd0d7658d3c3f8988936da7bb3",
+  "mode": "baseline",
+  "steps": [
+    {
+      "name": "pause",
+      "focus": "BODY",
+      "inside": null,
+      "places": false,
+      "options": false,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "100"
+    },
+    {
+      "name": "keyboard open options",
+      "focus": "options-toggle",
+      "inside": null,
+      "places": false,
+      "options": true,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "100"
+    },
+    {
+      "name": "next Tab after keyboard open",
+      "focus": "oa-overview",
+      "inside": null,
+      "places": false,
+      "options": true,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "100"
+    },
+    {
+      "name": "range focused",
+      "focus": "campus-volume",
+      "inside": "options-popover",
+      "places": false,
+      "options": true,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "100"
+    },
+    {
+      "name": "adjust volume by keyboard",
+      "focus": "campus-volume",
+      "inside": "options-popover",
+      "places": false,
+      "options": true,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "95"
+    },
+    {
+      "name": "Escape from focused range",
+      "focus": "campus-volume",
+      "inside": "options-popover",
+      "places": false,
+      "options": true,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "95"
+    },
+    {
+      "name": "keyboard open Places",
+      "focus": "places-toggle",
+      "inside": null,
+      "places": true,
+      "options": false,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "95"
+    },
+    {
+      "name": "next Tab after Places",
+      "focus": "play-film",
+      "inside": null,
+      "places": true,
+      "options": false,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "95"
+    },
+    {
+      "name": "Escape from focused place",
+      "focus": "enter-campus",
+      "inside": "places-popover",
+      "places": false,
+      "options": false,
+      "entry": true,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "95"
+    },
+    {
+      "name": "resume walking",
+      "focus": "BODY",
+      "inside": null,
+      "places": false,
+      "options": false,
+      "entry": false,
+      "portal": false,
+      "loading": false,
+      "error": false,
+      "curtain": false,
+      "volume": "95"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Options receives keyboard focus",
+      "ok": false
+    },
+    {
+      "name": "next Tab stays in Options",
+      "ok": false
+    },
+    {
+      "name": "range really focused",
+      "ok": true
+    },
+    {
+      "name": "native ArrowLeft changes volume without navigation",
+      "ok": true
+    },
+    {
+      "name": "Escape closes Options and restores the trigger",
+      "ok": false
+    },
+    {
+      "name": "Places receives keyboard focus",
+      "ok": false
+    },
+    {
+      "name": "next Tab stays in Places",
+      "ok": false
+    },
+    {
+      "name": "Escape closes Places and restores the trigger",
+      "ok": false
+    },
+    {
+      "name": "normal keyboard resume succeeds",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "allChecks": false
+}
