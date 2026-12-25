@@ -1,5 +1,6 @@
 import {installLibraryLink} from './library-link.mjs';
 import {walkingButtonSpace} from './walking-keyboard.mjs';
+import {groundOriginCameraBias} from './camera-render-origin.mjs';
 import {probeRendererCanvas,softwareGL} from './renderer-context.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addEveningSky} from './evening-sky.mjs';
@@ -1244,7 +1245,8 @@ function cycle(t,prepare=false,preloading=false){
  footShown=reduce||airborne||busRide?p.y:Math.max(p.y-.09,Math.min(p.y+.09,footShown+(p.y-footShown)*(1-Math.exp(-dt*19))));
  coverParallax=stepParallax(coverParallax,coverParallaxTarget,dt,paused&&!trailer&&!reduce);
  if(paused&&!trailer&&!reduce){const px=(coverParallax.yaw*150).toFixed(2)+'px',py=(-coverParallax.pitch*150).toFixed(2)+'px';if(px!==lastPx){entryEl.style.setProperty('--px',px);lastPx=px;}if(py!==lastPy){entryEl.style.setProperty('--py',py);lastPy=py;}}
- camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+(reduce||trailer||walked<.002?0:Math.sin(eyeStep*8)*.018),p.z);camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:reduce||walked<.002?0:Math.sin(eyeStep*4)*.003,'YXZ');
+ const originBias=groundOriginCameraBias(p.x,p.z,!airborne&&!busRide&&p.supportId==='ground');
+ camera.position.set(p.x+originBias,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+(reduce||trailer||walked<.002?0:Math.sin(eyeStep*8)*.018),p.z+originBias);camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:reduce||walked<.002?0:Math.sin(eyeStep*4)*.003,'YXZ');
  showFlightPin();sky.position.copy(camera.position);
  blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,isSoftwareGl?Math.max(dt,.25):dt,reduce);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
  fog.color.copy(colors.pFog).lerp(colors.aFog,blend);fog.density=.00345+.0079*blend;
