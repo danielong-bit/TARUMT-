@@ -46,3 +46,13 @@ test('rendered Gate 2 interlocking vehicle apron is a valid tyre surface, not ba
  const scene=new T.Scene(),m=new T.Mesh(new T.PlaneGeometry(4,4),new T.MeshBasicMaterial());m.name='Gate 2 / grade-following interlocking apron';m.rotation.x=-Math.PI/2;m.position.y=.134;scene.add(m);
  const p=vehiclePavement(T,scene,{west:-3,east:3,north:-3,south:3});assert(Math.abs(p(0,0,0)-.134)<.00001);
 });
+test('shuttle and public traffic centerline grade has no artificial sharp step between half-metre samples',()=>{
+ const publicLoop=trafficRoutes(campusPlan({walking:true}).roads,false)[0].line;
+ for(const [name,length,pose] of [['coach',busCircuitLength,campusBusPose],['public traffic',publicLoop.length,s=>publicLoop.at(s)]]){
+  for(let s=.5;s<length-.5;s+=.5){
+   const [a,b,c]=[s-.5,s,s+.5].map(d=>{const q=pose(d);return campusProfile(q.x,q.z);});
+   assert(Math.abs(c-a)<.19,`${name} excessive one-metre grade ${s}`);
+   assert(Math.abs(a+c-2*b)<.03,`${name} abrupt half-metre grade step ${s}`);
+  }
+ }
+});

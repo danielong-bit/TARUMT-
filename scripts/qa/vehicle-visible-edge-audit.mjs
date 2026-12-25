@@ -98,7 +98,7 @@ oTri.a.copy(o.a).applyMatrix4(inverse);oTri.b.copy(o.b).applyMatrix4(inverse);oT
 for(const t of tris){faceBoxTests++;if(!ob.intersectsTriangle(t))continue;pairTests++;if(!(cross(t,oTri)||cross(oTri,t)))continue;const k=m.name+' / '+type;const q=zones.get(k)??{start:st.distance,end:st.distance,samples:0,at:[st.x,st.z],one:[o.a.toArray(),o.b.toArray(),o.c.toArray()],mesh:name};q.end=st.distance;q.samples++;zones.set(k,q);break;}
 }
 }}console.log('EXACT',JSON.stringify({seen,busBoundTests,busBoundHits,faceBoxTests,pairTests,triangles:interesting.length,matches:[...zones]}));
-assert.equal(cars.filter(a=>!a.group.startsWith('parcel-')).length,75);assert.equal(cars.length,118);
+assert.equal(cars.filter(a=>!a.group.startsWith('parcel-')).length,73);assert.equal(cars.length,116);
 assert(bus.length>=1380&&Object.values(cv).reduce((a,b)=>a+b,0)>50000&&tested>100000,'empty/incomplete scene fixture');
 for(const k of ['V17-gate-structure','V17-parking-kerb','V17-parking-gardens','Melati-trunk','tree-trunk','Malinja-tree','Rimba-palm','covered-walk-rail','road-kerb','Malinja-fence'])assert(cv[k]>0,'missing '+k);
 assert.equal(cars.filter(a=>a.hit.size||a.wheel.size).length,0,'reported static overlap requires inspection');
