@@ -7,6 +7,7 @@ import {prepareStudentModel,directionYaw,easeTurn} from './life-student-model.mj
 import {buildNow} from './build-stages.mjs';
 import {locateYumQueues,yumQueueScheduled,yumQueueBeat,yumQueueMayDraw,installYumStaff} from './block-l/service-life.mjs';
 import {campusActorWalkStart,physicalCampusActor,resolveStandingActorStep} from './player-actor-contact.mjs';
+import {prepareStudentSkinBounds,makeStudentSkinBoundsUpdater} from './student-skin-bounds.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
 // and collision mover to preflight their entire route, never a second terrain map.
 const ROUTES=[
@@ -137,6 +138,27 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const c=shadowCanvas.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(5,10,12,.44)');g.addColorStop(.45,'rgba(5,10,12,.22)');g.addColorStop(1,'rgba(5,10,12,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
  const shadowTex=new T.CanvasTexture(shadowCanvas),plane=new T.PlaneGeometry(1,1),samples=[],valid=[];
  const slots=[],limit=lite?6:10,props=makeActivityProps(T),pool=new Map(),templates=new Map();
+ const skinEnvelopes=new WeakMap();let poseRevision=0,lastBoundRevision=-1,skinBoundUpdates=0;
+ function envelopeFor(model){
+  if(!skinEnvelopes.has(model)){
+   try{skinEnvelopes.set(model,prepareStudentSkinBounds(T,model.model));}catch{skinEnvelopes.set(model,null);}
+  }
+  return skinEnvelopes.get(model);
+ }
+ // Three updates scene world matrices before this hook and builds each
+ // camera's render list afterwards, including reflected cameras. Update only
+ // when the outdoor pose changes; leave gameplay actors and shadows intact.
+ const previousRenderHook=scene.onBeforeRender;
+ const skinRenderHook=function(...args){
+  previousRenderHook?.apply(this,args);
+  if(!root.visible||!people.visible||lastBoundRevision===poseRevision)return;
+  lastBoundRevision=poseRevision;
+  for(const slot of slots)if(slot.avatar?.wrapper.visible&&slot.avatar.skinBounds){
+   try{if(slot.avatar.skinBounds.update())skinBoundUpdates++;}catch{slot.avatar.skinBounds.disable();}
+  }
+ };
+ if(scene.isScene)scene.onBeforeRender=skinRenderHook;
+
  const variants=[{url:modelUrl,label:'Yuri'},...modelUrls.map(m=>typeof m==='string'?{url:m,label:'Student'}:m)
   .filter((m,i,list)=>m?.url&&m.url!==modelUrl&&list.findIndex(v=>v?.url===m.url)===i)];
  let template=null,loadState='loading',dead=false,loadError=null;
@@ -145,7 +167,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const bin=pool.get(model);if(bin?.length)return bin.pop();
   const avatar=model.instantiate(),tools=props.instantiate();
   for(const prop of Object.values(tools)){prop.visible=false;avatar.wrapper.add(prop);}
-  return {...avatar,tools,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:model===template?makeActivityRig(T,avatar):null};
+  let skinBounds=null;try{skinBounds=makeStudentSkinBoundsUpdater(T,envelopeFor(model),avatar.pivot);}catch{}
+  return {...avatar,tools,skinBounds,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:model===template?makeActivityRig(T,avatar):null};
  }
  function free(slot){
   if(!slot.avatar)return;const av=slot.avatar;
@@ -155,7 +178,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   if(bin.length<limit)bin.push(av);else av.clear();slot.avatar=null;
  }
  const ready=(loadStudent?loadStudent():prepareStudentModel(T,modelUrl)).then(t=>{
-  if(dead){t.dispose();return;}template=t;templates.set(0,t);
+  if(dead){t.dispose();return;}envelopeFor(t);template=t;templates.set(0,t);
   for(let i=0;i<limit;i++){
    const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,color:0x15191c,opacity:.6,polygonOffset:true,polygonOffsetFactor:-1}));
    shadow.rotation.x=-Math.PI/2;shadow.scale.set(.75,.66,1);shadow.visible=false;people.add(shadow);
@@ -163,7 +186,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   }
   loadState='ready';
   return Promise.all(variants.slice(1).map((variant,k)=>prepareStudentModel(T,variant.url,t).then(ex=>{
-   if(dead)ex.dispose();else templates.set(k+1,ex);
+   if(dead)ex.dispose();else{envelopeFor(ex);templates.set(k+1,ex);}
   }).catch(e=>modelErrors.push({label:variant.label,error:String(e?.message??e)}))));
  }).catch(e=>{loadState='error';loadError=String(e?.message??e);console.error('Campus student GLB:',e);});
  let serial=0;
@@ -191,6 +214,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const radius=lite?35:48,candidates=[];
  let cachedHour=Symbol('uncomputed schedule'),arrivalPending=false;
  function tick(t,dt,p,camera,era,options={}){
+  poseRevision++;
   const socialOn=enabled&&era<.45&&options.interactionAllowed!==false;
   if(!socialOn)social.reset();
   if(!enabled){staff.tick(t,p,era,options.hour,false);visibleCount=crowd=0;visibleIds=[];visibleActors=[];return 0;}
@@ -335,5 +359,5 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  }
  return {ready,tick,reserveArrival(){arrivalPending=true;},actorWalkStart(p){return campusActorWalkStart(p,visibleActors,enabled);
   },resolveActorWalk(p,before,liveMover=mover){return resolveStandingActorStep(liveMover,p,before,visibleActors,physicalCampusActor);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,skinCulling:{bounded:slots.filter(s=>s.avatar?.wrapper.visible&&s.avatar.skinBounds?.valid).length,updates:skinBoundUpdates},visibleIds,visibleActors}),dispose(){dead=true;if(scene.onBeforeRender===skinRenderHook)scene.onBeforeRender=previousRenderHook;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

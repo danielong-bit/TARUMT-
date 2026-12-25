@@ -1,0 +1,435 @@
+{
+  "file": "qa-before.html",
+  "sha256": "1eb6a1f17905f43f0bad8f5f75c27ebc9b67f7a547871b6f06dbbaa809dcaff9",
+  "viewport": {
+    "width": 480,
+    "height": 300
+  },
+  "expect": "baseline",
+  "errors": [],
+  "stage": {
+    "id": 15,
+    "steps": 1,
+    "arrival": {
+      "key": "rimba",
+      "site": "The Rimba",
+      "detail": "Garden walk",
+      "label": "The Rimba",
+      "x": -113.1,
+      "z": 15.25,
+      "yaw": 0,
+      "pitch": 0.045,
+      "supportId": "ground",
+      "ready": true
+    }
+  },
+  "arrival": {
+    "x": -113.1,
+    "y": -0.8815239745816175,
+    "z": 15.25,
+    "support": "ground",
+    "actor": {
+      "id": 15,
+      "x": -113.07335997296789,
+      "y": -0.8815239745816175,
+      "z": 14.041141385349437,
+      "distance": 1.2091521166731456,
+      "moving": true,
+      "yielding": true,
+      "role": "walk",
+      "action": "giving way",
+      "location": "Rimba walk",
+      "heading": 3.054579928860866,
+      "standWeight": 0.00489744106661746,
+      "model": "Yuri"
+    }
+  },
+  "render": {
+    "frames": [
+      {
+        "name": "face",
+        "meshes": 60,
+        "boundedMeshes": 0,
+        "checked": 0,
+        "maxOutside": 0,
+        "unculled": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 23.600000000093132,
+          "hookMs": [
+            0
+          ],
+          "rendererInfo": {
+            "calls": 858,
+            "triangles": 1050558
+          },
+          "pngSHA": "e8920a387242d6ed5fc847038852d83442240480ad2b26983e65c0078b758c15"
+        },
+        "bounded": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 13.699999999953434,
+          "hookMs": [
+            0,
+            0
+          ],
+          "rendererInfo": {
+            "calls": 1287,
+            "triangles": 1575837
+          },
+          "pngSHA": "e8920a387242d6ed5fc847038852d83442240480ad2b26983e65c0078b758c15"
+        },
+        "actors": [
+          {
+            "id": 15,
+            "x": -113.07295458435662,
+            "y": -0.8815239745816175,
+            "z": 14.022745851650361,
+            "role": "walk"
+          },
+          {
+            "id": 16,
+            "x": -119.69568065756165,
+            "y": -1.1493867459076088,
+            "z": 11.9,
+            "role": "walk"
+          },
+          {
+            "id": 18,
+            "x": -96.81988399999993,
+            "y": -1.7044886340359564,
+            "z": -0.34,
+            "role": "walk"
+          },
+          {
+            "id": 13,
+            "x": -111.981796,
+            "y": -2.614398411078353,
+            "z": 39.402,
+            "role": "walk"
+          },
+          {
+            "id": 44,
+            "x": -116.45,
+            "y": -2.614398411078353,
+            "z": 39.852000000000004,
+            "role": "talk"
+          },
+          {
+            "id": 34,
+            "x": -140,
+            "y": -1.8419317719258215,
+            "z": 26.64246400000034,
+            "role": "walk"
+          }
+        ]
+      },
+      {
+        "name": "right",
+        "meshes": 60,
+        "boundedMeshes": 0,
+        "checked": 0,
+        "maxOutside": 0,
+        "unculled": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 16,
+          "hookMs": [
+            0
+          ],
+          "rendererInfo": {
+            "calls": 676,
+            "triangles": 888184
+          }
+        },
+        "bounded": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 19.300000000046566,
+          "hookMs": [
+            0,
+            0
+          ],
+          "rendererInfo": {
+            "calls": 1014,
+            "triangles": 1332276
+          }
+        },
+        "actors": [
+          {
+            "id": 15,
+            "x": -113.07254919574535,
+            "y": -0.8815239745816175,
+            "z": 14.004350317951285,
+            "role": "walk"
+          },
+          {
+            "id": 16,
+            "x": -119.67705665756165,
+            "y": -1.14086900473114,
+            "z": 11.9,
+            "role": "walk"
+          },
+          {
+            "id": 18,
+            "x": -96.79895599999993,
+            "y": -1.7044886340359564,
+            "z": -0.34,
+            "role": "walk"
+          },
+          {
+            "id": 13,
+            "x": -111.95856400000001,
+            "y": -2.614398411078353,
+            "z": 39.402,
+            "role": "walk"
+          },
+          {
+            "id": 44,
+            "x": -116.45,
+            "y": -2.614398411078353,
+            "z": 39.852000000000004,
+            "role": "talk"
+          },
+          {
+            "id": 34,
+            "x": -140,
+            "y": -1.8419317719258215,
+            "z": 26.665696000000327,
+            "role": "walk"
+          }
+        ]
+      },
+      {
+        "name": "away",
+        "meshes": 60,
+        "boundedMeshes": 0,
+        "checked": 0,
+        "maxOutside": 0,
+        "unculled": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 27.5,
+          "hookMs": [
+            0
+          ],
+          "rendererInfo": {
+            "calls": 845,
+            "triangles": 964020
+          },
+          "pngSHA": "5bb1b2c0c3b9dda8c29787209f8d9c1313509844764154ae55a8866e57de67a4"
+        },
+        "bounded": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 21.70000000006985,
+          "hookMs": [
+            0,
+            0
+          ],
+          "rendererInfo": {
+            "calls": 1259,
+            "triangles": 1445928
+          },
+          "pngSHA": "5bb1b2c0c3b9dda8c29787209f8d9c1313509844764154ae55a8866e57de67a4"
+        },
+        "actors": [
+          {
+            "id": 15,
+            "x": -113.07214380713408,
+            "y": -0.8815239745816175,
+            "z": 13.98595478425221,
+            "role": "walk"
+          },
+          {
+            "id": 16,
+            "x": -119.65843265756166,
+            "y": -1.1323512635546695,
+            "z": 11.9,
+            "role": "walk"
+          },
+          {
+            "id": 18,
+            "x": -96.77802799999994,
+            "y": -1.7044886340359564,
+            "z": -0.34,
+            "role": "walk"
+          },
+          {
+            "id": 13,
+            "x": -111.935332,
+            "y": -2.614398411078353,
+            "z": 39.402,
+            "role": "walk"
+          },
+          {
+            "id": 44,
+            "x": -116.45,
+            "y": -2.614398411078353,
+            "z": 39.852000000000004,
+            "role": "talk"
+          },
+          {
+            "id": 34,
+            "x": -140,
+            "y": -1.8419317719258215,
+            "z": 26.68892800000032,
+            "role": "walk"
+          }
+        ]
+      },
+      {
+        "name": "left",
+        "meshes": 60,
+        "boundedMeshes": 0,
+        "checked": 0,
+        "maxOutside": 0,
+        "unculled": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 16.099999999976717,
+          "hookMs": [
+            0
+          ],
+          "rendererInfo": {
+            "calls": 934,
+            "triangles": 1266738
+          }
+        },
+        "bounded": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 27.20000000006985,
+          "hookMs": [
+            0,
+            0
+          ],
+          "rendererInfo": {
+            "calls": 1401,
+            "triangles": 1900107
+          }
+        },
+        "actors": [
+          {
+            "id": 15,
+            "x": -113.07173841852281,
+            "y": -0.8815239745816175,
+            "z": 13.967559250553133,
+            "role": "walk"
+          },
+          {
+            "id": 16,
+            "x": -119.63980865756166,
+            "y": -1.1238335223781994,
+            "z": 11.9,
+            "role": "walk"
+          },
+          {
+            "id": 18,
+            "x": -96.75709999999994,
+            "y": -1.7044886340359564,
+            "z": -0.34,
+            "role": "walk"
+          },
+          {
+            "id": 13,
+            "x": -111.91210000000002,
+            "y": -2.614398411078353,
+            "z": 39.402,
+            "role": "walk"
+          },
+          {
+            "id": 44,
+            "x": -116.45,
+            "y": -2.614398411078353,
+            "z": 39.852000000000004,
+            "role": "talk"
+          },
+          {
+            "id": 34,
+            "x": -140,
+            "y": -1.8419317719258215,
+            "z": 26.712160000000328,
+            "role": "walk"
+          }
+        ]
+      },
+      {
+        "name": "diagonal",
+        "meshes": 60,
+        "boundedMeshes": 0,
+        "checked": 0,
+        "maxOutside": 0,
+        "unculled": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 44.70000000006985,
+          "hookMs": [
+            0
+          ],
+          "rendererInfo": {
+            "calls": 704,
+            "triangles": 862944
+          }
+        },
+        "bounded": {
+          "draws": 60,
+          "triangles": 184308,
+          "submissionMs": 18,
+          "hookMs": [
+            0
+          ],
+          "rendererInfo": {
+            "calls": 1056,
+            "triangles": 1294416
+          }
+        },
+        "actors": [
+          {
+            "id": 15,
+            "x": -113.07133302991154,
+            "y": -0.8815239745816175,
+            "z": 13.949163716854057,
+            "role": "walk"
+          },
+          {
+            "id": 16,
+            "x": -119.62118465756166,
+            "y": -1.1153157812017294,
+            "z": 11.9,
+            "role": "walk"
+          },
+          {
+            "id": 18,
+            "x": -96.73617199999994,
+            "y": -1.7044886340359564,
+            "z": -0.34,
+            "role": "walk"
+          },
+          {
+            "id": 13,
+            "x": -111.88886800000002,
+            "y": -2.614398411078353,
+            "z": 39.402,
+            "role": "walk"
+          },
+          {
+            "id": 44,
+            "x": -116.45,
+            "y": -2.614398411078353,
+            "z": 39.852000000000004,
+            "role": "talk"
+          },
+          {
+            "id": 34,
+            "x": -140,
+            "y": -1.8419317719258215,
+            "z": 26.735392000000335,
+            "role": "walk"
+          }
+        ]
+      }
+    ]
+  },
+  "pass": true
+}
