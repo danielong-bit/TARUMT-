@@ -1885,6 +1885,8 @@ function warmWalkEntry(preloading=false){
 }
 portal.ready({
  arrivals:travel.nodes,
+ // Expose only local gameplay state; the map's optional story guide is read-only.
+ storyStatus:()=>({story:story.snapshot(),living:lifeSwitch.checked,era:target}),
  enter(action,environment){
   const applyLight=()=>setWalkLight(environment.hour,environment.weather,environment.sync);
   if(graphics.lost()||disposed)return false;

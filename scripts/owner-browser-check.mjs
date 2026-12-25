@@ -14,6 +14,9 @@ const [publicPath,ownerPath,shots]=process.argv.slice(2);
 if(!publicPath||!ownerPath||!shots)throw Error('Supply public HTML, owner HTML, and screenshot directory');
 const playwright=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const shot=async(page,name)=>{if(process.env.OWNER_SHOTS!=='0')await page.screenshot({path:join(shots,name)});};
+// Separate stages avoid retaining two expensive software WebGL contexts.
+const mode=process.env.OWNER_MODE||'both';
+if(!['both','owner','visitor'].includes(mode))throw Error('Invalid OWNER_MODE');
 const chromium=playwright.chromium??playwright.default.chromium;
 const temp=await mkdtemp(join(tmpdir(),'studio-browser-'));
 const fixtureEmail='owner@example.invalid';
@@ -70,6 +73,7 @@ try{
  assert.equal((await fetch(origin+'/admin.js')).status,401);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),
   args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ if(mode!=='visitor'){
  const context=await browser.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});
  await context.addCookies([{name:'fixture_owner',value:'yes',url:origin}]);
  await context.route('https://server.arcgisonline.com/**',route=>route.fulfill({contentType:'image/jpeg',body:Buffer.from(pixel,'base64')}));
@@ -178,7 +182,9 @@ try{
  assert.deepEqual(issues,[]);
  await shot(page,'owner-walk.png');
  console.log('PASS: owner map to actual walking game, same navigation/session.');
- await context.close();
+ if(mode==='both')await context.close();
+ }
+ if(mode!=='owner'){
  const visitor=await browser.newContext({viewport:{width:1100,height:750},reducedMotion:'reduce'});
  const publicPage=await visitor.newPage();publicPage.setDefaultTimeout(90000);
  const publicIssues=[];publicPage.on('pageerror',error=>publicIssues.push(String(error)));
@@ -205,7 +211,7 @@ try{
  assert.equal(objects.size,3);
  assert.deepEqual(publicIssues,[]);
  console.log('PASS: public build omits Owner Studio; real report capture, local save/reopen and fixture submission succeed.');
- await visitor.close();
+ }
 }finally{
  await browser?.close();
  if(server)await new Promise(resolve=>server.close(resolve));

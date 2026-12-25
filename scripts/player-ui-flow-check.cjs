@@ -31,6 +31,17 @@ const save=()=>fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(repo
  const shot=async name=>{if(process.env.PLAYER_SHOTS==='1')await page.screenshot({path:path.join(out,name+'.png'),timeout:90000});};
  try{
   await step('Offline production map startup',async()=>{await page.goto(pathToFileURL(file).href+'?lite=1',{waitUntil:'commit'});await waitReady('map');assert(!(await visible('owner-panel')));await shot('01-overview');});
+  if(process.env.PLAYER_DISCOVERY==='1')await step('Offline player story and real Library route planner',async()=>{
+   await click('oa-more');assert.equal(await page.getByRole('button',{name:'Admin login',exact:true}).count(),0);
+   await click('oa-story');await page.locator('#oa-panel[data-section="story"]').waitFor({state:'visible'});
+   assert.match(await page.locator('#oa-panel').innerText(),/First Lunch/);
+   await click('oa-story-route');await page.locator('#oa-panel[data-section="nav"]').waitFor({state:'visible'});
+   assert.equal(await page.locator('#oa-to').inputValue(),'library');
+   const distance=await page.locator('.oa-distance').innerText();assert.match(distance,/\d+ m/);
+   assert(await page.locator('#oa-follow').isEnabled());
+   await shot('01b-story-route');await click('oa-close');
+   return {distance};
+  });
   await step('Walk from Gate 1',async()=>{await click('oa-start');await waitReady('walk');await shot('02-walk');});
   await step('320px and 390px walking dock is reachable',async()=>{
    const results=[];for(const width of [320,390]){await page.setViewportSize({width,height:844});await page.waitForFunction(w=>innerWidth===w,width);
