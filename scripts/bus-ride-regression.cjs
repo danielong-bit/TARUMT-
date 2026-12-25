@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const file=path.resolve(process.argv[2]||'release/TAR-UMT-The-Campus-After.html'),browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
-  const page=await browser.newPage({viewport:{width:800,height:500},reducedMotion:'reduce'}),errors=[],requests=[];
+  const page=await browser.newPage({viewport:{width:Number(process.env.BUS_WIDTH)||800,height:Number(process.env.BUS_HEIGHT)||500},reducedMotion:'reduce'}),errors=[],requests=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error('Page error:',e.message);});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
   await page.context().setOffline(true);page.setDefaultTimeout(240000);
   await page.goto(pathToFileURL(file).href+'?qa=1&stills=1&fast=1'+(process.env.LITE==='0'?'':'&lite=1'));await page.waitForFunction(()=>window.__campus?.busStep);
