@@ -3,7 +3,7 @@ function prepareCampusRoads(...args){return buildNow(roadStages(...args));}
 
 // Keep shared edges in lockstep across tiles, but let the map animate
 // between batches of elevation samples and subdivision work.
-export function* roadStages(T, { roots, grade, heights, lite = !1, tolerance = lite ? 0.019 : 0.012, maxSpan = 7, minSpan = 0.22, stats = null } = {}) {
+export function* roadStages(T, { roots, grade, heights, lite = !1, tolerance = lite ? 0.019 : 0.012, roadTolerance=.012, maxSpan = 7, minSpan = 0.22, stats = null } = {}) {
  if (typeof grade != "function" || !Array.isArray(roots) || !(tolerance > 0 && maxSpan > minSpan && minSpan > 0)) throw Error("Invalid road grading inputs");
  const out=new Map(),items=[],stack=roots.slice().reverse();
  let visited=0;
@@ -20,7 +20,7 @@ export function* roadStages(T, { roots, grade, heights, lite = !1, tolerance = l
   yield;
  }
  if (!items.length) return out; const faceLimit = lite ? 37e3 : 51e3; let capped = !1;
- const lower = minSpan ** 2, upper = maxSpan ** 2, coords = /* @__PURE__ */ new Map(), xs = [], zs = [], ys = [], edgeError = /* @__PURE__ */ new Map(), fr = Math.fround, road = [], asphalt = fr(0.066), dash = fr(0.08), stripe = fr(0.081), walk = fr(0.055), roadLimit = Math.min(0.012, tolerance), height = (x, z) => {
+ const lower = minSpan ** 2, upper = maxSpan ** 2, coords = /* @__PURE__ */ new Map(), xs = [], zs = [], ys = [], edgeError = /* @__PURE__ */ new Map(), fr = Math.fround, road = [], asphalt = fr(0.066), dash = fr(0.08), stripe = fr(0.081), walk = fr(0.055), roadLimit = Math.min(roadTolerance, tolerance), height = (x, z) => {
   const h = grade(x, z); if (!Number.isFinite(h)) throw Error("Non-finite road grade"); return h;
  }; let added = 0, samples = 0, rounds = 0, mirrors = 0, initial = 0, addedFaces = 0;
  function point(b, i) {

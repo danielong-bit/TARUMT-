@@ -18,7 +18,7 @@ const pathMesh = (o) => /^Campus streets \/ /.test(o.name) || o.userData.gradeSu
 function gradeLegacyScene(...args){return buildNow(gradeStages(...args));}
 export function* gradeStages(T, { roots, grade, makeGround = !0, cutRects = [], refineRects = [], pads = [], preparedGround, roadPlayerBed, lite = !1, adaptiveGround = !0 } = {}) {
  if (!Array.isArray(roots) || typeof grade != "function") throw Error("Invalid grading scene");
- const stats = { groundMeshes: 0, layoutBatches: 0, deformedVertices: 0, rigid: 0, instances: 0 }, heights = new WeakMap(), refined = yield* roadStages(T, { heights, roots, grade, lite, stats: stats.roads = {} }), pos = new T.Vector3(), center = new T.Vector3(), origin = new T.Vector3(), step = new T.Matrix4(), inverse = new T.Matrix4(), bbox = new T.Box3();
+ const stats = { groundMeshes: 0, layoutBatches: 0, deformedVertices: 0, rigid: 0, instances: 0 }, heights = new WeakMap(), refined = yield* roadStages(T, { heights, roots, grade, lite, tolerance:lite?.021:.012, roadTolerance:lite?.014:.012, stats: stats.roads = {} }), pos = new T.Vector3(), center = new T.Vector3(), origin = new T.Vector3(), step = new T.Matrix4(), inverse = new T.Matrix4(), bbox = new T.Box3();
  yield;
  function selection(o) { return pads.find((p) => p.names?.some((name) => typeof name == "string" ? o.name.startsWith(name) : name.test(o.name))); }
  function rigid(o, y) { Math.abs(y) < tiny || (o.getWorldPosition(pos), pos.y += y, o.parent && o.parent.worldToLocal(pos), o.position.copy(pos), o.updateWorldMatrix(!1, !0), stats.rigid++); }

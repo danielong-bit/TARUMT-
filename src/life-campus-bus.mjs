@@ -162,7 +162,7 @@ b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
  return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,visualMode,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
-export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent}={}){
+export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent,pavementIndex}={}){
  const root=new T.Group();root.name='TAR UMT / living shuttle';scene.add(root);
  const kit=makeBus(T,root,lite,badgeUrl),pose={},look={},samples=[0,0,0,0];
  const riders=createCoachPassengers(T,kit.interior,{loadStudent,lite,reduce});
@@ -171,7 +171,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
  riders.setVisible(true);
  // Query only the existing circuit's rendered carriageway. If no road mesh is
  // provided (standalone preview), retain its grade-based suspension fallback.
- const pavement=vehiclePavement(T,scene,{west:-131,east:-75,north:52,south:126});
+ const pavement=pavementIndex??vehiclePavement(T,scene,{west:-131,east:-75,north:52,south:126});
  const radial=[],segments=tyreSegments(lite);
  // Exactly the emitted lathe profile, including the rounded tyre shoulders.
  for(const [r,axial] of tyreProfile)if(r>=R-.12)for(let i=0;i<segments;i++){

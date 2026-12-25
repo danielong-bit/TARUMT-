@@ -1,0 +1,31 @@
+name: Verify vehicle road contact and offline game
+on:
+  push:
+    branches: ['dot/road-grounding-build-20261225']
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run perf:check
+      - run: node scripts/qa/moving-traffic-ground-audit.mjs
+      - run: npm run build && npm run pack
+      - run: |
+          set -euo pipefail
+          cp release/TAR-UMT-The-Campus-After.html play/index.html
+          cmp release/TAR-UMT-The-Campus-After.html play/index.html
+          if git diff --quiet -- play/index.html; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- play/index.html
+          git commit -m 'Package verified wheel contact and level carriageway'
+          git push origin HEAD:refs/heads/dot/road-grounding-build-20261225
