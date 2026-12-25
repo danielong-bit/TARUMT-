@@ -1,4 +1,5 @@
 import { parkingRoadIntervals } from './parking-road-mouths.mjs';
+import { gate3FootwayWriter } from './gate3-paving-seam.mjs';
 import { drawNorthDriveEnd } from './north-drive-end.mjs';
 import { publicGateStop, publicGateWalk, publicGateWalkPoint } from "../gate-bus-stop.mjs";
 import { drawDkApron } from "./west-apron.mjs";
@@ -65,6 +66,7 @@ function courtWalkEdge(w, A, B, y, side) {
 function surfacePath(w, index, q) {
  if(q.id==="p-q-drive")drawNorthDriveEnd(w);
  if (q.id === "red-bricks-spine" || q.id === "cpus-to-b") return pairedFootway(w, q);
+ if (w.graded && q.id === "red-bricks-avenue") w=gate3FootwayWriter(w,index.byId.get("gate3-spur"));
  const walk = q.kind === "walk", y = walk ? walkY : roadY, h = q.half, bed = w.graded && q.id === "arena-east" ? 6909036 : slate, n = q.s.length, primary = q.id === "gate1-to-library", ends = w.graded && q.id === "gate6-dropoff" ? /* @__PURE__ */ new Map() : null, start = ends ? q.nearest(q.points.at(-3)).t : 1 / 0, special = primary || q.id === "bus-loop" || q.id === "gate3-spur" || q.id === "arena-east";
  for (let i = 0; i < n - 1; i++) { const a = q.s[i], b = q.s[i + 1]; span(w, q, a, b, -h, h, y, walk || q.pedestrian?.(q.at((a+b)/2)) ? concrete : bed); }
  if (walk) {
