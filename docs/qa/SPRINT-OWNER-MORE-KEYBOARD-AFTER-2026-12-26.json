@@ -1,0 +1,130 @@
+{
+  "mode": "fixed",
+  "checks": [
+    {
+      "name": "statistics hands keyboard focus to visible panel",
+      "ok": true
+    },
+    {
+      "name": "next Tab stays in statistics",
+      "ok": true
+    },
+    {
+      "name": "plan receives native modal focus",
+      "ok": true
+    },
+    {
+      "name": "plan close returns to dock Plan",
+      "ok": true
+    },
+    {
+      "name": "plan from modal gets native focus",
+      "ok": true
+    },
+    {
+      "name": "plan from modal closes to dock Plan",
+      "ok": true
+    },
+    {
+      "name": "local reports receives native modal focus",
+      "ok": true
+    },
+    {
+      "name": "local reports closes to dock Local reports",
+      "ok": true
+    }
+  ],
+  "states": [
+    {
+      "name": "statistics from owner modal",
+      "focus": "oa-close",
+      "tool": null,
+      "insideStats": true,
+      "insideDock": false,
+      "dialog": null,
+      "section": "stats"
+    },
+    {
+      "name": "statistics next Tab",
+      "focus": "oa-proof",
+      "tool": null,
+      "insideStats": true,
+      "insideDock": false,
+      "dialog": null,
+      "section": "stats"
+    },
+    {
+      "name": "plan from dock",
+      "focus": "oa-dismiss",
+      "tool": null,
+      "insideStats": false,
+      "insideDock": false,
+      "dialog": "Building names and locations",
+      "section": "stats"
+    },
+    {
+      "name": "close plan from dock",
+      "focus": "BUTTON",
+      "tool": "review",
+      "insideStats": false,
+      "insideDock": true,
+      "dialog": null,
+      "section": "stats"
+    },
+    {
+      "name": "plan from owner modal",
+      "focus": "oa-dismiss",
+      "tool": null,
+      "insideStats": false,
+      "insideDock": false,
+      "dialog": "Building names and locations",
+      "section": "stats"
+    },
+    {
+      "name": "close plan from modal",
+      "focus": "BUTTON",
+      "tool": "review",
+      "insideStats": false,
+      "insideDock": true,
+      "dialog": null,
+      "section": "stats"
+    },
+    {
+      "name": "local reports from owner modal",
+      "focus": "oa-feedback-close",
+      "tool": null,
+      "insideStats": false,
+      "insideDock": false,
+      "dialog": "My map reports",
+      "section": "stats"
+    },
+    {
+      "name": "close local reports from modal",
+      "focus": "BUTTON",
+      "tool": "local",
+      "insideStats": false,
+      "insideDock": true,
+      "dialog": null,
+      "section": "stats"
+    }
+  ],
+  "localCloseTrace": [
+    {
+      "stage": "close",
+      "focus": "BUTTON",
+      "tool": "local"
+    },
+    {
+      "stage": "paint",
+      "focus": "BUTTON",
+      "tool": "local"
+    }
+  ],
+  "pass": true,
+  "application_review_source": "e761ed7a836b60717abd23590d808366bf4e4ec5",
+  "package_sha256": {
+    "public": "a2a4f632de9c697d083af054b7ab3a85f197351f40973f41b7f2e044ec21db50",
+    "owner": "bc3a51c7a9b6072a6ea9baa4b9a53b013421210cb3768e90de13171825c07433",
+    "qa": "02fcb73f0ea056baa32bec6f6f588972686401fba84b7a10a9da15a6a314432f"
+  }
+}
