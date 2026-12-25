@@ -1,0 +1,113 @@
+{
+  "application_review_source": "af3fd08ad256106eeb65b97f1a2494d71ff4c2c8",
+  "results": [
+    {
+      "diagnostic": "injected-webgl-context-loss-not-performance-benchmark",
+      "sha256": "dacec7af2637e0d3569f69a4903c6c52bc9933ffedbe785d1cf67158d64ad1df",
+      "viewport": {
+        "width": 640,
+        "height": 400
+      },
+      "query": "lite=1",
+      "mode": "entry",
+      "late": false,
+      "delay": 1000,
+      "timeout": 300000,
+      "errors": [],
+      "steps": [
+        "normal-startup-ready",
+        "actual-loss-and-restore-events-confirmed",
+        "post-restore-actual-render-and-no-premature-reveal",
+        "deliberate-resume-after-restoration",
+        "map-return",
+        "resume-walking"
+      ],
+      "browser": "158.0.8127.0",
+      "requestedSoftware": true,
+      "confirmed": {
+        "walk": {
+          "t": 49105.80000000028,
+          "epoch": 1,
+          "drawSerial": 2440,
+          "lastDrawAt": 49105.60000000009,
+          "complete": 58880.80000000028,
+          "deleted": 58880.80000000028,
+          "overview": false,
+          "status": 37148
+        }
+      },
+      "status": "PASS",
+      "raw_log_sha256": "0d7763bc78c716fc10659292a098b25c80740b683733f89ec01f643b2f09d787"
+    },
+    {
+      "diagnostic": "injected-webgl-context-loss-not-performance-benchmark",
+      "sha256": "dacec7af2637e0d3569f69a4903c6c52bc9933ffedbe785d1cf67158d64ad1df",
+      "viewport": {
+        "width": 640,
+        "height": 400
+      },
+      "query": "lite=1",
+      "mode": "startup",
+      "late": false,
+      "delay": 1000,
+      "timeout": 300000,
+      "errors": [],
+      "steps": [
+        "actual-loss-and-restore-events-confirmed",
+        "post-restore-actual-render-and-no-premature-reveal",
+        "first-person-entry-after-restoration",
+        "map-return",
+        "resume-walking"
+      ],
+      "browser": "158.0.8127.0",
+      "requestedSoftware": true,
+      "confirmed": {
+        "walk": {
+          "t": 50284.89999999991,
+          "epoch": 1,
+          "drawSerial": 1670,
+          "lastDrawAt": 50284.69999999972,
+          "complete": 58123.69999999972,
+          "deleted": 58123.69999999972,
+          "overview": true,
+          "status": 37148
+        },
+        "map": {
+          "t": 59020,
+          "epoch": 1,
+          "drawSerial": 1852,
+          "lastDrawAt": 59018.5,
+          "complete": 60755.39999999991,
+          "deleted": 60755.39999999991,
+          "overview": true,
+          "status": 37148
+        },
+        "drained": 58124
+      },
+      "status": "PASS",
+      "raw_log_sha256": "ee72677b6527c6f6536d430c199674dd67bbd088a1b0f9d95369da90f3961dde"
+    },
+    {
+      "diagnostic": "injected-webgl-context-loss-not-performance-benchmark",
+      "sha256": "dacec7af2637e0d3569f69a4903c6c52bc9933ffedbe785d1cf67158d64ad1df",
+      "viewport": {
+        "width": 640,
+        "height": 400
+      },
+      "query": "lite=1",
+      "mode": "startup",
+      "late": true,
+      "delay": 17000,
+      "timeout": 300000,
+      "errors": [],
+      "steps": [
+        "actual-loss-and-restore-events-confirmed",
+        "terminal-retry-retained-after-late-restore"
+      ],
+      "browser": "158.0.8127.0",
+      "requestedSoftware": true,
+      "status": "PASS",
+      "raw_log_sha256": "d498772746d0c173f99d132c9c18790524982e04e7ddedf041cad42e2fc269ff"
+    }
+  ]
+}

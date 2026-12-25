@@ -1,0 +1,14 @@
+{
+  "application_review_source": "e761ed7a836b60717abd23590d808366bf4e4ec5",
+  "application_local_tree": "805a3359d2a5d3fbd661ce3e2a5662223f3340e0",
+  "command": "node --test --test-concurrency=2 test/*.test.mjs",
+  "tests": 967,
+  "passed": 967,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "duration_ms": 221752.640852,
+  "exit_code": 0,
+  "log_sha256": "26019d7880176f22548c8ecf3d16210d4e7454520e7de31483d40ce408ef8644",
+  "note": "Application and unit-test bytes identical to exact tested candidate; owner browser proof script-only adjustment waits for native close event and paint."
+}

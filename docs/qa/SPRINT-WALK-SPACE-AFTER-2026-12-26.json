@@ -1,0 +1,168 @@
+{
+  "sha256": "258e7edff2cbbd470d404086ab4e5e76ae0df1c6ba74ed671c3b3cf1200c44b6",
+  "fixed": true,
+  "checks": [
+    {
+      "name": "Space toggles focused Sound once",
+      "ok": true,
+      "before": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter toggles focused Sound once",
+      "ok": true,
+      "before": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Space opens focused walking Menu",
+      "ok": true,
+      "before": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BODY",
+        "focusVisible": false,
+        "mute": "Mute audio",
+        "paused": true,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter still opens walking Menu",
+      "ok": true,
+      "before": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BODY",
+        "focusVisible": false,
+        "mute": "Mute audio",
+        "paused": true,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Space opens focused Guide",
+      "ok": true,
+      "before": {
+        "focus": "oa-guide",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BUTTON",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": true,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter still opens Guide",
+      "ok": true,
+      "before": {
+        "focus": "oa-guide",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BUTTON",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": true,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter still opens Menu after Guide",
+      "ok": true,
+      "before": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BODY",
+        "focusVisible": false,
+        "mute": "Mute audio",
+        "paused": true,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "application_review_source": "4e7eea37b75f911b80ebe2805c8b888b80a44cd1",
+  "package_sha256": {
+    "public": "258e7edff2cbbd470d404086ab4e5e76ae0df1c6ba74ed671c3b3cf1200c44b6",
+    "owner": "971343f9ea32b888d0d03f2f783fe42a60cad4bcda9ce120b723836f40d79559",
+    "qa": "e3cb4f26c837cb9f1dc50708dca8daff0292d9dbc9e809ae58851fe8484d5ad0"
+  }
+}

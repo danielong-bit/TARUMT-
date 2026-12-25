@@ -1,0 +1,99 @@
+{
+  "method": "serial same Chromium Lite 640x400 SwiftShader, life on, 10s samples, order base-A cull-A cull-B base-B",
+  "baseline_source": "6cefbd6393748d79efa40f187e7b570b5e1aa287",
+  "candidate_local_source": "a72ffde47779fc51fe5e580df1c790d5c6ee8d15",
+  "all_runs_completed": true,
+  "metrics": {
+    "overview_uncovered_ms": {
+      "baseline_samples": [
+        56609.8,
+        49216
+      ],
+      "candidate_samples": [
+        77823.5,
+        43990.7
+      ],
+      "baseline_midpoint": 52912.9,
+      "candidate_midpoint": 60907.1,
+      "percent_difference": 15.108225026411315
+    },
+    "entry_uncovered_ms": {
+      "baseline_samples": [
+        4609.199999999975,
+        8123.799999999952
+      ],
+      "candidate_samples": [
+        9898.80000000009,
+        7992.0999999999985
+      ],
+      "baseline_midpoint": 6366.499999999964,
+      "candidate_midpoint": 8945.450000000044,
+      "percent_difference": 40.50812848504037
+    },
+    "dry_yaw_submission_proxy": {
+      "baseline_samples": [
+        1.14,
+        1.24
+      ],
+      "candidate_samples": [
+        0.57,
+        1.44
+      ],
+      "baseline_midpoint": 1.19,
+      "candidate_midpoint": 1.005,
+      "percent_difference": -15.546218487394958
+    },
+    "wet_yaw_submission_proxy": {
+      "baseline_samples": [
+        1.34,
+        1.72
+      ],
+      "candidate_samples": [
+        1.63,
+        2.3
+      ],
+      "baseline_midpoint": 1.53,
+      "candidate_midpoint": 1.9649999999999999,
+      "percent_difference": 28.431372549019596
+    },
+    "dry_yaw_calls_per_submission": {
+      "baseline_samples": [
+        471,
+        475
+      ],
+      "candidate_samples": [
+        457,
+        460
+      ],
+      "baseline_midpoint": 473.0,
+      "candidate_midpoint": 458.5,
+      "percent_difference": -3.0655391120507414
+    },
+    "wet_yaw_calls_per_submission": {
+      "baseline_samples": [
+        455,
+        432
+      ],
+      "candidate_samples": [
+        420,
+        427
+      ],
+      "baseline_midpoint": 443.5,
+      "candidate_midpoint": 423.5,
+      "percent_difference": -4.509582863585115
+    },
+    "overview_orbit_submission_proxy": {
+      "baseline_samples": [
+        3.34,
+        5.16
+      ],
+      "candidate_samples": [
+        3.83,
+        4.89
+      ],
+      "baseline_midpoint": 4.25,
+      "candidate_midpoint": 4.359999999999999,
+      "percent_difference": 2.5882352941176245
+    }
+  }
+}

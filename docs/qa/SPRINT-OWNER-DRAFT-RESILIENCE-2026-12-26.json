@@ -1,0 +1,54 @@
+{
+  "base": "99b5cf040bbfaa68a9c5b874ec8b3f5a35eb7cfa",
+  "scope": "Actual owner editor and prepareDraft, synthetic plan/camera, real Chromium beforeunload dialog and origin-scoped localStorage; no world renderer, API, private reports or deployment.",
+  "before": {
+    "baseline": true,
+    "results": [
+      {
+        "name": "dirty edit arms native warning and same-navigation tool switch retains unsaved selection",
+        "pass": false,
+        "error": "Unsaved edit did not arm beforeunload\n\nfalse !== true\n"
+      }
+    ],
+    "errors": []
+  },
+  "after": {
+    "baseline": false,
+    "kind": "actual editor and draft persistence, synthetic plan/camera; real Chromium reload and localStorage",
+    "results": [
+      {
+        "name": "dirty edit arms native warning and same-navigation tool switch retains unsaved selection",
+        "pass": true
+      },
+      {
+        "name": "actual deliberate reload cancellation preserves dirty edits",
+        "pass": true
+      },
+      {
+        "name": "Undo-to-baseline removes warning without writing local storage",
+        "pass": true
+      },
+      {
+        "name": "explicit save removes warning; real reload restores the selected building height",
+        "pass": true
+      },
+      {
+        "name": "new changes and undo compare with saved baseline, not original map",
+        "pass": true
+      },
+      {
+        "name": "imported file becomes recoverable baseline without autosave; further changes arm warning",
+        "pass": true
+      },
+      {
+        "name": "storage failure keeps dirty warning and explicit local save can recover",
+        "pass": true
+      },
+      {
+        "name": "dirty script-opened window has same native leave guard when closed",
+        "pass": true
+      }
+    ],
+    "errors": []
+  }
+}

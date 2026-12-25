@@ -49,3 +49,15 @@ test('map return and first-frame renderer owners guard every exclusive walking o
  assert.match(main,/if\(loading.failed\)\{eraGraphicsBlocked=true;return;\}/);
  assert.match(main,/graphicsEpoch\+\+;eraController.cancel\(\);[\s\S]*?pendingSync=null;pendingStart=0;/);
 });
+
+
+test('entry render uses one current-generation cancellation guard for retry, reveal and terminal paths',()=>{
+ const main=readFileSync(new URL('../src/main.mjs',import.meta.url),'utf8');
+ const entry=main.slice(main.indexOf('if(entryRevealRequired){',main.indexOf('function renderTick')),main.indexOf('markGpuFence(renderStart,paused)'));
+ assert.match(entry,/const stopped=firstWalkingFrameStopped\(gl,epoch,/);
+ assert.match(entry,/retryStartupPreparation\([\s\S]*?drainGpu\(gl,\{stopped,[\s\S]*?\{stopped,onRetry:/);
+ assert.match(entry,/if\(result.ready&&!stopped\(\)\)/);
+ assert.match(entry,/else if\(!stopped\(\)&&result.reason!=='cancelled'\)/);
+ assert.match(entry,/catch\(error=>\{[^}]*if\(!stopped\(\)\)/);
+ assert.match(main,/if\(loading.failed\)\{eraGraphicsBlocked=true;return;\}/);
+});

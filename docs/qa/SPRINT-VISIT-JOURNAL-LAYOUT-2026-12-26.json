@@ -1,0 +1,99 @@
+{
+  "pass": true,
+  "kind": "actual modules/CSS, synthetic map DOM only, no gameplay/GPU proof",
+  "results": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 675
+      },
+      "bounds": {
+        "x": 12,
+        "y": 118,
+        "width": 296,
+        "height": 464
+      },
+      "toggle": {
+        "x": 28,
+        "y": 408.734375,
+        "width": 264,
+        "height": 44
+      },
+      "libraryRoute": [
+        "start",
+        "gate-1",
+        "library",
+        false,
+        207.5992059669455
+      ],
+      "headingFocus": true,
+      "keyboardActivation": true,
+      "progressPersisted": true,
+      "clearCancelledAndConfirmed": true,
+      "storageWrites": 4,
+      "ownerBoundary": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bounds": {
+        "x": 12,
+        "y": 118,
+        "width": 310,
+        "height": 633
+      },
+      "toggle": {
+        "x": 28,
+        "y": 408.734375,
+        "width": 278,
+        "height": 44
+      },
+      "libraryRoute": [
+        "start",
+        "gate-1",
+        "library",
+        false,
+        207.5992059669455
+      ],
+      "headingFocus": true,
+      "keyboardActivation": true,
+      "progressPersisted": true,
+      "clearCancelledAndConfirmed": true,
+      "storageWrites": 4,
+      "ownerBoundary": true
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "bounds": {
+        "x": 24,
+        "y": 139,
+        "width": 315,
+        "height": 529
+      },
+      "toggle": {
+        "x": 40,
+        "y": 429.734375,
+        "width": 283,
+        "height": 44
+      },
+      "libraryRoute": [
+        "start",
+        "gate-1",
+        "library",
+        false,
+        207.5992059669455
+      ],
+      "headingFocus": true,
+      "keyboardActivation": true,
+      "progressPersisted": true,
+      "clearCancelledAndConfirmed": true,
+      "storageWrites": 4,
+      "ownerBoundary": true
+    }
+  ]
+}

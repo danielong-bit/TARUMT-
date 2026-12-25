@@ -2,22 +2,25 @@
 // From repo root:
 // CHROMIUM_PATH=/tmp/chromium FAULT_OUT=/tmp/tarumt-context-recovery.json node scripts/perf-context-recovery.cjs play/index.html
 // FAULT_MODE=entry is optional; FAULT_LATE=1 holds loss 17s and tests terminal Reload.
+const {recoveryReveal,walkingPreparationFence}=require('./context-recovery-trace.cjs');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'),{createRequire}=require('node:module');
 const file=path.resolve(process.argv[2]||'play/index.html'),root=process.env.REPO_ROOT||process.cwd();
 const {chromium}=createRequire(path.join(root,'package.json'))('playwright');
 const output=path.resolve(process.env.FAULT_OUT||'/tmp/tarumt-context-recovery.json');
+const viewport={width:Number(process.env.FAULT_WIDTH)||960,height:Number(process.env.FAULT_HEIGHT)||540};
+const query=process.env.FAULT_QUERY||'';
 const mode=process.env.FAULT_MODE||'startup',late=process.env.FAULT_LATE==='1',delay=late?17000:1000;
 if(!['startup','entry'].includes(mode)||late&&mode!=='startup')throw Error('Use startup/entry; late restore diagnostic is startup-only.');
 const timeout=Number(process.env.FAULT_TIMEOUT||900000),deadline=Date.now()+timeout,remaining=()=>Math.max(1000,deadline-Date.now());
-const result={diagnostic:'injected-webgl-context-loss-not-performance-benchmark',sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),file,mode,late,delay,timeout,startedAt:new Date().toISOString(),errors:[],console:[],steps:[]};
+const result={diagnostic:'injected-webgl-context-loss-not-performance-benchmark',sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),file,viewport,query,mode,late,delay,timeout,startedAt:new Date().toISOString(),errors:[],console:[],steps:[]};
 function save(){fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output+'.tmp',JSON.stringify(result,null,2)+'\n');fs.renameSync(output+'.tmp',output);}
 function install({mode,delay}){
  const events=[],states=[],fences=[],syncs=new WeakMap();
  const proto=globalThis.WebGL2RenderingContext?.prototype;
  let app=null,extension=null,injected=false,unsupported=false,recoveryScheduled=false,epoch=0,drawSerial=0,lastDrawAt=-1,armed=mode==='startup',armedAt=0,armedSerial=0;
  const now=()=>performance.now(),el=id=>document.getElementById(id);
- const state=()=>{const v=el('loading-view'),p=el('campus-portal'),w=el('world');return {open:!!v?.open,error:!!v?.hasAttribute('data-error'),retryVisible:!!el('loading-retry')&&!el('loading-retry').hidden,label:el('loading-status')?.textContent??'',overview:!!p&&!p.hidden,walk:!!p&&p.hidden&&!!el('oa-walk-tools')&&!el('oa-walk-tools').hidden,worldReady:!!w&&!w.classList.contains('preparing'),curtain:!!document.querySelector('.oa-curtain')};};
+ const state=()=>{const v=el('loading-view'),p=el('campus-portal'),w=el('world');return {open:!!v?.open,error:!!v?.hasAttribute('data-error'),retryVisible:!!el('loading-retry')&&!el('loading-retry').hidden,label:el('loading-status')?.textContent??'',overview:!!p&&!p.hidden,walk:!!p&&p.hidden&&!!el('oa-walk-tools')&&!el('oa-walk-tools').hidden,entryPaused:!!p&&p.hidden&&!!el('entry')&&!el('entry').hidden&&!!el('enter')&&!el('enter').disabled,worldReady:!!w&&!w.classList.contains('preparing'),curtain:!!document.querySelector('.oa-curtain')};};
  let lastState='';
  function sample(reason){const s=state(),key=JSON.stringify(s);if(key!==lastState||reason!=='mutation'){states.push({t:now(),reason,epoch,drawSerial,...s});lastState=key;}return s;}
  function event(name,details={}){const e={name,t:now(),epoch,drawSerial,...details};events.push(e);return e;}
@@ -78,12 +81,13 @@ function install({mode,delay}){
   const software=process.env.GPU!=='hardware';
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required',...(software?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});
   result.browser=browser.version();result.requestedSoftware=software;
-  page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
+  page=await browser.newPage({viewport,deviceScaleFactor:1});
   page.on('pageerror',e=>result.errors.push(String(e)));
   page.on('console',m=>{if(['error','warning'].includes(m.type()))result.console.push({type:m.type(),text:m.text()});});
   await page.context().setOffline(true);page.setDefaultTimeout(remaining());
   await page.addInitScript(install,{mode,delay});
-  await page.goto(pathToFileURL(file).href,{waitUntil:'commit',timeout:remaining()});
+  const target=pathToFileURL(file);if(query)target.search=query;
+  await page.goto(target.href,{waitUntil:'commit',timeout:remaining()});
   const wait=(predicate)=>page.waitForFunction(predicate,null,{timeout:remaining(),polling:200});
   const overviewReady=()=>{const s=window.__startupFault.state();return s.overview&&!s.open&&!s.curtain&&s.worldReady&&!s.error;};
   const walkReady=()=>{const s=window.__startupFault.state();return s.walk&&!s.open&&!s.curtain&&s.worldReady&&!s.error;};
@@ -112,7 +116,7 @@ function install({mode,delay}){
    assert.equal(trace.state.label,terminal[0].label,'late restoration cannot replace the error text');
    result.trace=trace;result.steps.push('terminal-retry-retained-after-late-restore');result.status='PASS';return;
   }
-  await wait(mode==='entry'?()=>{const s=window.__startupFault.state();return s.error||s.walk&&!s.open&&!s.curtain&&s.worldReady;}:()=>{const s=window.__startupFault.state();return s.error||s.overview&&!s.open&&!s.curtain&&s.worldReady;});
+  await wait(mode==='entry'?()=>{const s=window.__startupFault.state();return s.error||s.entryPaused&&!s.open&&!s.curtain&&s.worldReady;}:()=>{const s=window.__startupFault.state();return s.error||s.overview&&!s.open&&!s.curtain&&s.worldReady;});
   const trace=await get();
   assert.equal(trace.state.error,false,'recovery must succeed without terminal loader error');
   let confirmed;
@@ -127,12 +131,26 @@ function install({mode,delay}){
    assert.ok(mapFence,'actual map render completed after restored walking preparation');
    result.confirmed={walk:confirmed,map:mapFence,drained:drained.t};
    confirmed=mapFence;
-  }else{confirmed=post.find(f=>!f.overview);assert.ok(confirmed,'restored walking actual frame fence completed');result.confirmed={walk:confirmed};}
-  const revealed=trace.states.find(s=>s.t>=loss[0].t&&!s.open);
+  }else{
+   // Require the latest completed actual walking preparation fence at
+   // the restored paused cover, not an earlier shader warmup draw.
+   const reveal=recoveryReveal(trace.states,duringLoss,restore[0]);
+   confirmed=walkingPreparationFence(post,trace.states,duringLoss,restore[0],reveal);
+   assert.ok(confirmed,'restored walking preparation fence completed before paused cover');result.confirmed={walk:confirmed};
+  }
+  const revealed=recoveryReveal(trace.states,duringLoss,restore[0]);
   assert.ok(revealed&&revealed.t>=confirmed.complete,'loader cannot close before new generation completes actual frame fence');
   result.trace=trace;result.steps.push('post-restore-actual-render-and-no-premature-reveal');save();
   if(process.env.FAULT_SCREEN){await page.screenshot({path:process.env.FAULT_SCREEN});}
   if(mode==='startup'){await page.locator('#oa-start').click({timeout:remaining()});await wait(walkReady);result.steps.push('first-person-entry-after-restoration');}
+  else{
+   // A real lost context deliberately pauses and clears input. Verify the
+   // loader/curtain revealed the restored cover before the user resumes,
+   // not a hidden walking tool or automatic movement.
+   assert.equal(trace.state.entryPaused,true,'restored walking entry remains safely paused');
+   await page.locator('#enter').click({timeout:remaining()});await wait(walkReady);
+   result.steps.push('deliberate-resume-after-restoration');
+  }
   await page.keyboard.down('KeyW');await page.waitForTimeout(400);await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyB');await wait(overviewReady);result.steps.push('map-return');
   await page.locator('#oa-start').click({timeout:remaining()});await wait(walkReady);result.steps.push('resume-walking');

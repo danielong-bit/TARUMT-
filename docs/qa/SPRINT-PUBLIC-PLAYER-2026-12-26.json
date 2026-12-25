@@ -1,0 +1,218 @@
+{
+  "file": "TARUMT-Sprint-Review.html",
+  "publicProduction": true,
+  "steps": [
+    {
+      "name": "Offline production map startup",
+      "elapsedMs": 117514,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      }
+    },
+    {
+      "name": "Walk from Gate 1",
+      "elapsedMs": 5682,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      }
+    },
+    {
+      "name": "320px and 390px walking dock is reachable",
+      "elapsedMs": 57,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      },
+      "rects": [
+        [
+          {
+            "id": "oa-guide",
+            "x": 11,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 55
+          },
+          {
+            "id": "oa-back",
+            "x": 56,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 100
+          },
+          {
+            "id": "oa-time",
+            "x": 101,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 145
+          },
+          {
+            "id": "oa-shoot-walk",
+            "x": 11,
+            "y": 59,
+            "w": 44,
+            "h": 44,
+            "right": 55
+          },
+          {
+            "id": "oa-report",
+            "x": 56,
+            "y": 59,
+            "w": 44,
+            "h": 44,
+            "right": 100
+          },
+          {
+            "id": "mute",
+            "x": 244.5,
+            "y": 12,
+            "w": 68.5,
+            "h": 44,
+            "right": 313
+          },
+          {
+            "id": "pause",
+            "x": 263.65625,
+            "y": 61,
+            "w": 49.34375,
+            "h": 44,
+            "right": 313
+          }
+        ],
+        [
+          {
+            "id": "oa-guide",
+            "x": 11,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 55
+          },
+          {
+            "id": "oa-back",
+            "x": 56,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 100
+          },
+          {
+            "id": "oa-time",
+            "x": 101,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 145
+          },
+          {
+            "id": "oa-shoot-walk",
+            "x": 146,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 190
+          },
+          {
+            "id": "oa-report",
+            "x": 191,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 235
+          },
+          {
+            "id": "mute",
+            "x": 314.5,
+            "y": 12,
+            "w": 68.5,
+            "h": 44,
+            "right": 383
+          },
+          {
+            "id": "pause",
+            "x": 333.65625,
+            "y": 61,
+            "w": 49.34375,
+            "h": 44,
+            "right": 383
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Menu opens preferences without losing walk",
+      "elapsedMs": 3164,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 0.35,
+        "atmosphere": true
+      }
+    },
+    {
+      "name": "Mute and open/resume Places",
+      "elapsedMs": 1102,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      }
+    },
+    {
+      "name": "Return to campus overview",
+      "elapsedMs": 3236,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "sourceCommit": "1ad2209e7b5e0ff1bd86596c9a830f82968e472d",
+  "sha256": "d659e5d8baaf755648b007567572a73df9e257844e4c51b4213c2e7d330fe4c5",
+  "renderer": "Chromium software WebGL, offline, reduced motion; elapsed timings are not real-device performance measurements"
+}

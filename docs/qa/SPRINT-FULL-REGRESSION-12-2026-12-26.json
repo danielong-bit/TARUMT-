@@ -1,0 +1,14 @@
+{
+  "application_review_source": "af3fd08ad256106eeb65b97f1a2494d71ff4c2c8",
+  "application_local_tree": "96821f720177642811892cd28a3915d1afeea8a6",
+  "command": "node --test --test-concurrency=2 test/*.test.mjs",
+  "tests": 964,
+  "passed": 964,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "duration_ms": 243230.150885,
+  "exit_code": 0,
+  "log_sha256": "4afd35e0f8f7877294e423c32208a8a73740c474189b63f880a363dd44ab9a00",
+  "note": "Isolated exact application candidate with unchanged historical test fixtures restored; proof-only documentation differs."
+}

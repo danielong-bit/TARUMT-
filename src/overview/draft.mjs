@@ -42,6 +42,17 @@ export function readDraft(obj,base,groups){
  }
  return out;
 }
+// Effective draft identity: key order and explicit no-op offsets are not
+// changes to the scene. Tree order is retained because it is an editor index.
+export function draftFingerprint(draft,base,groups){
+ const buildings=Object.entries(draft.buildings).filter(([key,val])=>{
+  const g=groups.get(key);return val.x!==g.x||val.z!==g.z||val.scale!==1;
+ }).sort(([a],[b])=>a<b?-1:a>b?1:0);
+ const roads=Object.entries(draft.roads).filter(([id,r])=>{
+  const original=base.roads[id];return r.width!==original[2]||r.points.some(([x,z],i)=>x!==original[1][i][0]||z!==original[1][i][1]);
+ }).sort(([a],[b])=>Number(a)-Number(b));
+ return JSON.stringify([draft.revision,buildings,roads,draft.trees]);
+}
 export function applyDraft(plan,base,groups,draft){
  plan.wings=base.wings.map(w=>({...w}));
  plan.roads=base.roads.map((r,i)=>{

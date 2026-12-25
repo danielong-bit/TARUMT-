@@ -1,0 +1,17 @@
+{
+  "application_review_source": "064a5620dcab2d7a24b6481e44927e021f4aa538",
+  "command": "npm run perf:check",
+  "serial_no_active_browser_or_regression_suite": true,
+  "passed": 22,
+  "total": 22,
+  "exit_code": 0,
+  "observations": [
+    "[PASS] bench    weatherMap(T) parity & speed             58.8 ms (< 120 ms), sha256=7a0a67ba5bee...",
+    "[PASS] bench    floweringGate 600 frames                 63.3 ms (< 180 ms), resting drift=0",
+    "[PASS] bench    reclaimStand 600 frames                  92.2 ms (< 180 ms), settled drift=0",
+    "[PASS] bench    installDebris steady-state cache         0 redundant writes over 600 frames",
+    "[PASS] bench    installCumulus cache hit                 0.085 ms (< 2 ms)"
+  ],
+  "log_sha256": "7fb8f946fdba65d40b2c919527dc5f30c3c7f36f19725de886b1cc0335c59bbb",
+  "scope": "Local cloud host, shared CPU timing conditions may vary; no real-device benchmark or guarantee."
+}

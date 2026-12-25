@@ -34,7 +34,7 @@ const {build}=require('esbuild');
  }
  function more(){
   cleanup?.();cleanup=null;
-  openPlayerMore(ctx,{owner:false,protocol:'file:',online:true,actions:{story,help:()=>capture.push(['help']),bus:()=>capture.push(['bus'])}});
+  openPlayerMore(ctx,{owner:false,protocol:'file:',online:true,actions:{story,album:()=>capture.push(['album']),help:()=>capture.push(['help']),bus:()=>capture.push(['bus'])}});
  }
  window.demo={more,story,routeOwner(){
   cleanup?.();cleanup=null;
@@ -52,6 +52,9 @@ const {build}=require('esbuild');
    await pg.setContent(html);await pg.addScriptTag({content:code.outputFiles[0].text});
    assert.equal(await pg.locator('#oa-login').count(),0);
    assert.match(await pg.locator('#oa-panel').innerText(),/Owner login requires the hosted campus site/);
+   const album=pg.locator('#oa-album'),albumRect=await album.boundingBox();
+   assert.ok(albumRect&&albumRect.width>=44&&albumRect.height>=44&&albumRect.x>=0&&albumRect.x+albumRect.width<=viewport.width+.5&&albumRect.y>=0&&albumRect.y+albumRect.height<=viewport.height+.5);
+   await album.click();assert.deepEqual((await pg.evaluate(()=>demo.get().at(-1))),['album']);
    await pg.locator('#oa-story').click();assert.equal(await pg.locator('#oa-panel .oa-title strong').innerText(),'First Lunch');
    assert.match(await pg.locator('#oa-panel').innerText(),/Main Library/);
    assert.equal(await pg.evaluate(()=>document.activeElement?.innerText),'First Lunch');
@@ -80,7 +83,7 @@ const {build}=require('esbuild');
    assert.equal(await pg.locator('#oa-to').inputValue(),'library');
    assert.equal(await pg.locator('#oa-manual').isEnabled(),true);
    assert.deepEqual(errors,[]);
-   results.push({viewport,panelBounds:bounds,publicLibraryRoute:route,ownerOriginalReference:true});
+   results.push({viewport,albumRect,panelBounds:bounds,publicLibraryRoute:route,ownerOriginalReference:true});
    await pg.close();
   }
  }finally{await browser.close();}

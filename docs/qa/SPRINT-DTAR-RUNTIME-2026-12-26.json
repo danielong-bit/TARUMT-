@@ -1,0 +1,299 @@
+{
+  "before_application": "77be0b64cc4b534923fc69ff37bd77674b3a7129",
+  "after_application_local_tree": "c6f328063cd79cbcfbfa249173ef7c99412bc1de",
+  "before_qa_sha256": "bbc30657b589eb10f251cf8fd0f91885dffcbc8cf9c84faf2320434b180d6758",
+  "after_qa_sha256": "59c2aa6e67e0ff7f496a370e8a8f6019ac421def8a1fa5fd95367603068d7330",
+  "before": {
+    "file": "qa-test-only.html",
+    "viewport": {
+      "width": 480,
+      "height": 300
+    },
+    "lite": true,
+    "baseline": true,
+    "errors": [],
+    "moves": [
+      {
+        "id": "south-center",
+        "x": 59.97,
+        "z": -9.35,
+        "dz": -0.06,
+        "count": 100,
+        "teleported": true,
+        "start": {
+          "x": 59.97,
+          "y": 4.418697034235557,
+          "z": -9.35,
+          "support": "ground"
+        },
+        "end": {
+          "x": 59.97,
+          "y": 4.485899971135725,
+          "z": -9.770000000000003,
+          "support": "ground"
+        },
+        "returned": {
+          "x": 59.97,
+          "y": 4.286254607747852,
+          "z": -3.7700000000000147,
+          "support": "ground"
+        },
+        "peak": 0.12052523335698151,
+        "maxDrift": 5.5799999999999965,
+        "supports": [
+          "ground"
+        ]
+      },
+      {
+        "id": "north-center",
+        "x": 59.97,
+        "z": -40.29,
+        "dz": 0.06,
+        "count": 90,
+        "teleported": true,
+        "start": {
+          "x": 59.97,
+          "y": 4.79761266708374,
+          "z": -40.29,
+          "support": "ground"
+        },
+        "end": {
+          "x": 59.97,
+          "y": 5.466612468503103,
+          "z": -34.889999999999795,
+          "support": "dtar-hall-floor"
+        },
+        "returned": {
+          "x": 59.97,
+          "y": 4.79761266708374,
+          "z": -40.29,
+          "support": "ground"
+        },
+        "peak": 0.125,
+        "maxDrift": 2.0605739337042905e-13,
+        "supports": [
+          "ground",
+          "dtar-exit-north-step-5",
+          "dtar-exit-north-step-4",
+          "dtar-exit-north-step-3",
+          "dtar-exit-north-step-2",
+          "dtar-exit-north-step-1",
+          "dtar-exit-north-threshold",
+          "dtar-hall-floor"
+        ]
+      }
+    ],
+    "corner": {
+      "teleported": true,
+      "before": {
+        "x": 58.413,
+        "y": 4.6386700733230954,
+        "z": -10.095,
+        "support": "ground"
+      },
+      "after": {
+        "x": 58.462999999999994,
+        "y": 4.970612468503102,
+        "z": -10.145000000000001,
+        "support": "dtar-exit-south-step-4"
+      },
+      "next": {
+        "x": 58.462999999999994,
+        "y": 4.970612468503102,
+        "z": -10.195000000000002,
+        "support": "dtar-exit-south-step-4"
+      }
+    },
+    "shot": "dtar-south.jpg",
+    "pass": true,
+    "capture_sha256": "9d4fa36a8cba251352ceae6530752f0366357dff2feabf29aa24964aa822cbb0"
+  },
+  "after": {
+    "file": "qa-test-only.html",
+    "viewport": {
+      "width": 480,
+      "height": 300
+    },
+    "lite": true,
+    "baseline": false,
+    "errors": [],
+    "moves": [
+      {
+        "id": "south-center",
+        "x": 59.97,
+        "z": -9.35,
+        "dz": -0.06,
+        "count": 100,
+        "teleported": true,
+        "start": {
+          "x": 59.97,
+          "y": 4.5914990427787545,
+          "z": -9.35,
+          "support": "ground"
+        },
+        "end": {
+          "x": 59.97,
+          "y": 5.466612468503103,
+          "z": -15.35000000000005,
+          "support": "dtar-hall-floor"
+        },
+        "returned": {
+          "x": 59.97,
+          "y": 4.5914990427787545,
+          "z": -9.35,
+          "support": "ground"
+        },
+        "peak": 0.18717248970139533,
+        "maxDrift": 4.973799150320701e-14,
+        "supports": [
+          "ground",
+          "dtar-exit-south-step-5",
+          "dtar-exit-south-step-4",
+          "dtar-exit-south-step-3",
+          "dtar-exit-south-step-2",
+          "dtar-exit-south-step-1",
+          "dtar-exit-south-threshold",
+          "dtar-hall-floor"
+        ]
+      },
+      {
+        "id": "north-center",
+        "x": 59.97,
+        "z": -40.29,
+        "dz": 0.06,
+        "count": 90,
+        "teleported": true,
+        "start": {
+          "x": 59.97,
+          "y": 4.79761266708374,
+          "z": -40.29,
+          "support": "ground"
+        },
+        "end": {
+          "x": 59.97,
+          "y": 5.466612468503103,
+          "z": -34.889999999999795,
+          "support": "dtar-hall-floor"
+        },
+        "returned": {
+          "x": 59.97,
+          "y": 4.79761266708374,
+          "z": -40.29,
+          "support": "ground"
+        },
+        "peak": 0.125,
+        "maxDrift": 2.0605739337042905e-13,
+        "supports": [
+          "ground",
+          "dtar-exit-north-step-5",
+          "dtar-exit-north-step-4",
+          "dtar-exit-north-step-3",
+          "dtar-exit-north-step-2",
+          "dtar-exit-north-step-1",
+          "dtar-exit-north-threshold",
+          "dtar-hall-floor"
+        ]
+      },
+      {
+        "id": "south-offset-59.37",
+        "x": 59.37,
+        "z": -8.09,
+        "dz": -0.06,
+        "count": 110,
+        "teleported": true,
+        "start": {
+          "x": 59.37,
+          "y": 4.3837546225888415,
+          "z": -8.09,
+          "support": "ground"
+        },
+        "end": {
+          "x": 59.37,
+          "y": 5.466612468503103,
+          "z": -14.690000000000055,
+          "support": "dtar-hall-floor"
+        },
+        "returned": {
+          "x": 59.37,
+          "y": 4.3837546225888415,
+          "z": -8.09,
+          "support": "ground"
+        },
+        "peak": 0.18667170503014763,
+        "maxDrift": 5.5067062021407764e-14,
+        "supports": [
+          "ground",
+          "dtar-exit-south-step-5",
+          "dtar-exit-south-step-4",
+          "dtar-exit-south-step-3",
+          "dtar-exit-south-step-2",
+          "dtar-exit-south-step-1",
+          "dtar-exit-south-threshold",
+          "dtar-hall-floor"
+        ]
+      },
+      {
+        "id": "south-offset-60.57",
+        "x": 60.57,
+        "z": -8.09,
+        "dz": -0.06,
+        "count": 110,
+        "teleported": true,
+        "start": {
+          "x": 60.57,
+          "y": 4.326524481786765,
+          "z": -8.09,
+          "support": "ground"
+        },
+        "end": {
+          "x": 60.57,
+          "y": 5.466612468503103,
+          "z": -14.690000000000055,
+          "support": "dtar-hall-floor"
+        },
+        "returned": {
+          "x": 60.57,
+          "y": 4.326524481786765,
+          "z": -8.09,
+          "support": "ground"
+        },
+        "peak": 0.18755342033216404,
+        "maxDrift": 5.5067062021407764e-14,
+        "supports": [
+          "ground",
+          "dtar-exit-south-step-5",
+          "dtar-exit-south-step-4",
+          "dtar-exit-south-step-3",
+          "dtar-exit-south-step-2",
+          "dtar-exit-south-step-1",
+          "dtar-exit-south-threshold",
+          "dtar-hall-floor"
+        ]
+      }
+    ],
+    "corner": {
+      "teleported": true,
+      "before": {
+        "x": 58.413,
+        "y": 4.6386700733230954,
+        "z": -10.095,
+        "support": "ground"
+      },
+      "after": {
+        "x": 58.462999999999994,
+        "y": 4.845612468503102,
+        "z": -10.095,
+        "support": "dtar-exit-south-step-5"
+      },
+      "next": {
+        "x": 58.462999999999994,
+        "y": 4.970612468503102,
+        "z": -10.145000000000001,
+        "support": "dtar-exit-south-step-4"
+      }
+    },
+    "shot": "dtar-south.jpg",
+    "pass": true,
+    "capture_sha256": "3dd8f5898fceeed5fd8c2b5b59a0190636d62f3b741a8558232dcc174d841404"
+  }
+}

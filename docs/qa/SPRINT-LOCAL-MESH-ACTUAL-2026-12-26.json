@@ -1,0 +1,131 @@
+{
+  "before_application_review": "99b5cf040bbfaa68a9c5b874ec8b3f5a35eb7cfa",
+  "after_application_local_tree": "8f291d02243908817f304cac046b3e7fdec54dcb",
+  "before_qa_sha256": "aeb514f77fa13a98b0b760ade23995c9d6c730249bca842dde26963c1b3fcc74",
+  "after_qa_sha256": "6b2007064180f133458b70958e3170afd1b2942d6391a030d66b6b3d8a6f87b2",
+  "before": {
+    "file": "/tmp/tarumt-sprint/fourth-builds/qa-test-only.html",
+    "tier": "lite",
+    "viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "reports": [
+      {
+        "pose": {
+          "key": "melati-depot",
+          "x": -278,
+          "z": -53,
+          "yaw": -1.36540094,
+          "pitch": -0.22,
+          "supportId": "ground"
+        },
+        "x": -278,
+        "z": -53,
+        "y": -8.327772642336745,
+        "eyeY": -6.647772642336745,
+        "support": "ground",
+        "drawCalls": 240,
+        "triangles": 366025,
+        "maxDrift": 2.4741080969992296e-13,
+        "maxRise": 0.004276050925273722,
+        "ok": true
+      },
+      {
+        "pose": {
+          "key": "library-marked-stair",
+          "x": -39.4,
+          "z": -44.2,
+          "yaw": 0,
+          "pitch": -0.14,
+          "supportId": "ground"
+        },
+        "x": -39.4,
+        "z": -44.2,
+        "y": 1.6020124667184488,
+        "eyeY": 3.2820124667184487,
+        "support": "ground",
+        "drawCalls": 420,
+        "triangles": 494883,
+        "maxDrift": 2.275957200481571e-14,
+        "maxRise": 0.009592572595894966,
+        "ok": true
+      }
+    ],
+    "routeProof": [],
+    "errors": [],
+    "captures": [
+      {
+        "file": "library-marked-stair.jpg",
+        "sha256": "2202df079b46706c847ce6b453b5b8ca98beb30c9c87f4953b98bdb3c18f6f1d"
+      },
+      {
+        "file": "melati-depot.jpg",
+        "sha256": "339738a5d32d119de7ca8a66c5d35f226cb4eb4cd49026db719d221476887700"
+      }
+    ]
+  },
+  "after": {
+    "file": "/tmp/tarumt-sprint/fifth-final/qa-test-only.html",
+    "tier": "lite",
+    "viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "reports": [
+      {
+        "pose": {
+          "key": "melati-depot",
+          "x": -278,
+          "z": -53,
+          "yaw": -1.36540094,
+          "pitch": -0.22,
+          "supportId": "ground"
+        },
+        "x": -278,
+        "z": -53,
+        "y": -8.327772642336745,
+        "eyeY": -6.647772642336745,
+        "support": "ground",
+        "drawCalls": 240,
+        "triangles": 366025,
+        "maxDrift": 2.4741080969992296e-13,
+        "maxRise": 0.004276050925273722,
+        "ok": true
+      },
+      {
+        "pose": {
+          "key": "library-marked-stair",
+          "x": -39.4,
+          "z": -44.2,
+          "yaw": 0,
+          "pitch": -0.14,
+          "supportId": "ground"
+        },
+        "x": -39.4,
+        "z": -44.2,
+        "y": 1.6020124667184488,
+        "eyeY": 3.2820124667184487,
+        "support": "ground",
+        "drawCalls": 420,
+        "triangles": 494883,
+        "maxDrift": 2.275957200481571e-14,
+        "maxRise": 0.009592572595894966,
+        "ok": true
+      }
+    ],
+    "routeProof": [],
+    "errors": [],
+    "captures": [
+      {
+        "file": "library-marked-stair.jpg",
+        "sha256": "2202df079b46706c847ce6b453b5b8ca98beb30c9c87f4953b98bdb3c18f6f1d"
+      },
+      {
+        "file": "melati-depot.jpg",
+        "sha256": "a3df160611d831ea93851239656e35bdaaa3978eb1cc14caeab9031231d571f4"
+      }
+    ]
+  },
+  "comparison_sha256": "3dea09de2ebf5ee731612993c78f153f0c8b2359476b46c5761b7579754008cf"
+}

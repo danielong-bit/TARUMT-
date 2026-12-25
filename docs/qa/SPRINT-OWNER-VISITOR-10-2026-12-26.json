@@ -1,0 +1,19 @@
+{
+  "application_review_source": "6cefbd6393748d79efa40f187e7b570b5e1aa287",
+  "application_local_tree": "d9f2889c4eea4a8bb472216f8470df84a962c229",
+  "public_pack_sha256": "e3d21b7f2fdff13c7c2ca99d0aa5d65a380ad9e13b24d18609af7a95bea7446f",
+  "owner_pack_sha256": "fe0552d97de1682528f3aa586178f4d4a52181bcf9bab9295195a3e3fd3fbaa3",
+  "mode": "both",
+  "shots": false,
+  "exit_code": 0,
+  "pass": true,
+  "proof": [
+    "PASS: production Worker owner entry, private inbox, search, status update, shared studio tools, editor state, local reports, map return, mobile bounds.",
+    "PASS: owner map to actual walking game, same navigation/session.",
+    "PASS: public build omits Owner Studio; real report capture, local save/reopen and fixture submission succeed."
+  ],
+  "owner_display_ms": 39792,
+  "log_sha256": "19296b2477d2bb9fa9a867a7f22578d0133e4d2e802b82b33b898eac9ef71347",
+  "synthetic_worker_fixture": true,
+  "live_records_accessed": false
+}

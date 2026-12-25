@@ -151,7 +151,7 @@ export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>
  }
  function reply(chosen){if(!active)return false;intent=chosen;onReply(active,chosen);paint();return true;}
  function update(actor,{allowed:can=true}={}){if(disposed)return;const next=can?actor||null:null;
-  const dirty=can!==allowed||near?.id!==next?.id||near?.model!==next?.model||!!near!==!!next;
+  const dirty=can!==allowed||near?.id!==next?.id||near?.model!==next?.model||near?.storyId!==next?.storyId||!!near!==!!next;
   allowed=can;near=next;if(!allowed){if(active)close('unavailable');note.hidden=true;}if(dirty)promptState();
  }
  function bump(actor,text){if(disposed||!allowed||active)return false;const str=typeof actor==='string'?actor:studentName(actor)+': '+(text?.[l]||text||actor?.text?.[l]||actor?.text||studentBumpLine(actor,l));

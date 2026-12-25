@@ -1,6 +1,7 @@
 // Read-only player discovery. Opening these map panels never changes the
 // story, the selected era, the living-campus switch, or the player's position.
 import {makeCampusStory} from '../campus-story.mjs';
+import {JOURNAL_STOPS} from '../visit-journal.mjs';
 import {destinations} from './navigate.mjs';
 import {button} from './tools.mjs';
 
@@ -12,9 +13,18 @@ function focusPanelTitle(panel){
  title.focus({preventScroll:true});
 }
 
+// Return keyboard focus only for these public exploration panels. Owner
+// workspace/editor dismissal keeps its existing independent focus lifecycle.
+export function restoreExplorerFocus(section,stage){
+ if(!['search','place','nav'].includes(section)||!stage)return false;
+ stage.focus({preventScroll:true});return true;
+}
+
 export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenEnabled=false,fullscreen=false}={}){
  const player=[
   ['story','book','First Lunch · Campus story'],
+  ['visits','target','Campus visit journal'],
+  ['album','photo','Campus album'],
   ['bus','bus','Campus shuttle timetable'],
   ['help','help','Controls and help'],
   ...(fullscreenEnabled?[['full','full',fullscreen?'Exit fullscreen':'Fullscreen']]:[])
@@ -105,4 +115,34 @@ export function openStoryOverview(ctx,{status,places,onMap,onDirections,onBack,f
  ctx.el('story-back').onclick=onBack;
  focusPanelTitle(panel);
  return info;
+}
+
+// One optional journal inside the existing map sheet. Unlike the campus album
+// it stores only visited arrival IDs, not images or a location log.
+export function openVisitJournal(ctx,{journal,places,onDirections,onBack,from='more',confirmClear=()=>globalThis.confirm('Clear the visit journal on this device?')}){
+ function render(){
+  const state=journal.snapshot();
+  const stops=JOURNAL_STOPS.filter(s=>(state.available===null||state.available.includes(s.key))&&places.some(p=>p.arrival===s.key)&&destinations.includes(s.key));
+  const done=stops.filter(s=>state.visited.includes(s.key)).length;
+  const next=stops.find(s=>!state.visited.includes(s.key));
+  const panel=ctx.panel('visits','Campus visit journal',
+   '<p class="oa-story-kicker">Optional exploration · Both eras</p>'+
+   '<div class="oa-story-card"><strong>'+(stops.length===0?'No stops in this build':!next?'Campus tour complete':state.enabled?'Visit tracking on':done?'Visit tracking paused':'Explore at your own pace')+'</strong><p>'+
+   (next?'Next suggestion: '+next.label+'.':stops.length?'All available stops visited. Keep exploring freely.':'Keep exploring the campus map.')+'</p>'+
+   (stops.length?'<div class="oa-story-progress"><progress max="'+stops.length+'" value="'+done+'" aria-label="Campus visits"></progress><span>'+done+' of '+stops.length+'</span></div>':'')+'</div>'+
+   '<p>Start tracking, then walk to each marked arrival or use the map to enter there. Either year counts once. No timer, no photo required.</p>'+
+   (stops.length?button('visit-toggle',state.enabled?'close':'check',state.enabled?'Pause tracking':done?'Resume tracking':'Start tracking'):'')+
+   (state.enabled&&next?button('visit-next','path','Plan route to '+next.label):'')+
+   '<details class="oa-story-checklist" '+(!state.enabled?'open':'')+'><summary>Campus stops</summary><ul>'+stops.map(s=>'<li><span aria-hidden="true">'+(state.visited.includes(s.key)?'✓':'○')+'</span><div>'+s.label+'<small class="oa-visit-detail">'+s.detail+'</small></div><small>'+(state.visited.includes(s.key)?'Visited':'Not yet')+'</small></li>').join('')+'</ul></details>'+
+   '<p>'+(state.persistent?'Visit IDs and tracking preference stay on this device.':'Local storage is unavailable. Visits are kept only for this session.')+' This does not change First Lunch, photos or walking controls.</p>'+
+   (state.visited.length?button('visit-clear','undo','Clear visit history'):'')+
+   button('visit-back','arrow',from==='tour'?'Back to campus tours':'Back to More options'));
+  const toggle=ctx.el('visit-toggle');if(toggle)toggle.onclick=()=>{journal.setEnabled(!state.enabled);render();};
+  const nextButton=ctx.el('visit-next');if(nextButton)nextButton.onclick=()=>onDirections(next.key);
+  const clear=ctx.el('visit-clear');if(clear)clear.onclick=()=>{if(confirmClear()){journal.clear();render();}};
+  ctx.el('visit-back').onclick=onBack;
+  focusPanelTitle(panel);
+  return {done,total:stops.length,next:next?.key,enabled:state.enabled};
+ }
+ return render();
 }

@@ -1,0 +1,12 @@
+{
+  "application_local_tree": "3a5323f2dce1229d918aabc6a474cfa9cca2c2fd",
+  "command": "node --test --test-concurrency=2 test/*.test.mjs",
+  "tests": 940,
+  "passed": 940,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "duration_ms": 310056.818788,
+  "exit_code": 0,
+  "log_sha256": "c68a4182f50503907a80d33e2c5542ee178bd9262e224a5e6d76040dec842b4e"
+}

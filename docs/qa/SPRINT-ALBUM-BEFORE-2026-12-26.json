@@ -1,0 +1,71 @@
+{
+  "sha256": "8230b7330a66f712aa9d8e46240a33cc07dbb5a2c8aba6bf3babccaac28462d8",
+  "fixed": false,
+  "checks": [
+    {
+      "name": "Direct Campus album entry in More",
+      "ok": false,
+      "value": {
+        "direct": false
+      }
+    },
+    {
+      "name": "Keyboard album entry hands focus to visible album",
+      "ok": false,
+      "value": {
+        "fallback": "story route then tools dock"
+      }
+    },
+    {
+      "name": "Walk capture actually saved to local gallery",
+      "ok": true,
+      "value": {
+        "count": 1
+      }
+    },
+    {
+      "name": "Actual walking screenshot is nonblank",
+      "ok": true,
+      "value": {
+        "width": 304,
+        "height": 658,
+        "colors": 356,
+        "brightness": 80.92740885416667
+      }
+    },
+    {
+      "name": "Local walking photo downloads as JPEG",
+      "ok": true,
+      "value": {
+        "bytes": 61338,
+        "name": "TAR-UMT-photo-1798236294058.jpg"
+      }
+    },
+    {
+      "name": "Delete removes only test local photo",
+      "ok": true,
+      "value": {
+        "count": 0
+      }
+    },
+    {
+      "name": "Map capture saved as independent local photo",
+      "ok": true,
+      "value": {
+        "count": 1
+      }
+    },
+    {
+      "name": "Actual map screenshot is nonblank",
+      "ok": true,
+      "value": {
+        "width": 304,
+        "height": 658,
+        "colors": 254,
+        "brightness": 132.25227864583334
+      }
+    }
+  ],
+  "errors": [],
+  "pass": false
+}

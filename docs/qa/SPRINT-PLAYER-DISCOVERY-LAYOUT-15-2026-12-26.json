@@ -1,0 +1,90 @@
+{
+  "pass": true,
+  "kind": "actual-module synthetic-map DOM fixture",
+  "results": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 675
+      },
+      "albumRect": {
+        "x": 28,
+        "y": 279.6875,
+        "width": 264,
+        "height": 44
+      },
+      "panelBounds": {
+        "x": 12,
+        "y": 118,
+        "width": 296,
+        "height": 464
+      },
+      "publicLibraryRoute": [
+        "start",
+        "gate-1",
+        "library",
+        false,
+        207.5992059669455
+      ],
+      "ownerOriginalReference": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "albumRect": {
+        "x": 28,
+        "y": 279.6875,
+        "width": 278,
+        "height": 44
+      },
+      "panelBounds": {
+        "x": 12,
+        "y": 118,
+        "width": 310,
+        "height": 583.3125
+      },
+      "publicLibraryRoute": [
+        "start",
+        "gate-1",
+        "library",
+        false,
+        207.5992059669455
+      ],
+      "ownerOriginalReference": true
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "albumRect": {
+        "x": 40,
+        "y": 300.6875,
+        "width": 283,
+        "height": 44
+      },
+      "panelBounds": {
+        "x": 24,
+        "y": 139,
+        "width": 315,
+        "height": 529
+      },
+      "publicLibraryRoute": [
+        "start",
+        "gate-1",
+        "library",
+        false,
+        207.5992059669455
+      ],
+      "ownerOriginalReference": true
+    }
+  ],
+  "application_review_source": "e761ed7a836b60717abd23590d808366bf4e4ec5",
+  "package_sha256": {
+    "public": "a2a4f632de9c697d083af054b7ab3a85f197351f40973f41b7f2e044ec21db50",
+    "owner": "bc3a51c7a9b6072a6ea9baa4b9a53b013421210cb3768e90de13171825c07433",
+    "qa": "02fcb73f0ea056baa32bec6f6f588972686401fba84b7a10a9da15a6a314432f"
+  }
+}

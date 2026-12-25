@@ -1,0 +1,476 @@
+{
+  "models": [
+    {
+      "name": "Yuri",
+      "originalHeight": 1.624008020240749,
+      "meshCount": 10,
+      "prepareMs": 24.599999999976717,
+      "prepared": true,
+      "updater": true,
+      "vertexCount": 21759,
+      "envelopes": 252,
+      "phases": [
+        {
+          "label": "walk/social 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 1
+        },
+        {
+          "label": "walk/social 1",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.5
+        },
+        {
+          "label": "walk/social 2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.30000000004656613
+        },
+        {
+          "label": "walk/social 3",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.40000000002328306
+        },
+        {
+          "label": "walk/social 4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "walk/social 5",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.30000000004656613
+        },
+        {
+          "label": "walk/social 6",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.2999999999301508
+        },
+        {
+          "label": "walk/social 7",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.10000000009313226
+        },
+        {
+          "label": "queue 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "queue 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "queue 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0
+        },
+        {
+          "label": "queue 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.5
+        },
+        {
+          "label": "queue 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 20.900000000023283
+        },
+        {
+          "label": "queue 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.5
+        },
+        {
+          "label": "read 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.10000000009313226
+        },
+        {
+          "label": "read 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        },
+        {
+          "label": "read 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.10000000009313226
+        },
+        {
+          "label": "wait 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "wait 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "wait 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "eat 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "eat 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "eat 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "ride 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "ride 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.30000000004656613
+        },
+        {
+          "label": "ride 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "drive 0",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        },
+        {
+          "label": "drive 3.2",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.10000000009313226
+        },
+        {
+          "label": "drive 7.4",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        },
+        {
+          "label": "render pose",
+          "bounded": true,
+          "vertices": 21759,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        }
+      ],
+      "renders": [
+        {
+          "label": "face",
+          "before": {
+            "calls": 14,
+            "triangles": 37388
+          },
+          "after": {
+            "calls": 14,
+            "triangles": 37388
+          },
+          "pixels": {
+            "componentsDiffering": 0,
+            "maxComponentDifference": 0
+          }
+        },
+        {
+          "label": "away",
+          "before": {
+            "calls": 14,
+            "triangles": 37388
+          },
+          "after": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "pixels": {
+            "componentsDiffering": 0,
+            "maxComponentDifference": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mio",
+      "originalHeight": 1.5033857903214825,
+      "meshCount": 14,
+      "prepareMs": 357.9000000000233,
+      "prepared": true,
+      "updater": true,
+      "vertexCount": 85745,
+      "envelopes": 576,
+      "phases": [
+        {
+          "label": "walk/social 0",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.5
+        },
+        {
+          "label": "walk/social 1",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.6000000000931323
+        },
+        {
+          "label": "walk/social 2",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.5999999999767169
+        },
+        {
+          "label": "walk/social 3",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "walk/social 4",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.40000000002328306
+        },
+        {
+          "label": "walk/social 5",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.09999999997671694
+        },
+        {
+          "label": "walk/social 6",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.30000000004656613
+        },
+        {
+          "label": "walk/social 7",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "render pose",
+          "bounded": true,
+          "vertices": 85745,
+          "maxOutside": 0,
+          "updateMs": 1
+        }
+      ],
+      "renders": [
+        {
+          "label": "face",
+          "before": {
+            "calls": 14,
+            "triangles": 126731
+          },
+          "after": {
+            "calls": 14,
+            "triangles": 126731
+          },
+          "pixels": {
+            "componentsDiffering": 0,
+            "maxComponentDifference": 0
+          }
+        },
+        {
+          "label": "away",
+          "before": {
+            "calls": 14,
+            "triangles": 126731
+          },
+          "after": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "pixels": {
+            "componentsDiffering": 0,
+            "maxComponentDifference": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mayu",
+      "originalHeight": 1.526828939577059,
+      "meshCount": 11,
+      "prepareMs": 77,
+      "prepared": true,
+      "updater": true,
+      "vertexCount": 42868,
+      "envelopes": 667,
+      "phases": [
+        {
+          "label": "walk/social 0",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        },
+        {
+          "label": "walk/social 1",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        },
+        {
+          "label": "walk/social 2",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.19999999995343387
+        },
+        {
+          "label": "walk/social 3",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.30000000004656613
+        },
+        {
+          "label": "walk/social 4",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "walk/social 5",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.2000000000698492
+        },
+        {
+          "label": "walk/social 6",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.6000000000931323
+        },
+        {
+          "label": "walk/social 7",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.30000000004656613
+        },
+        {
+          "label": "render pose",
+          "bounded": true,
+          "vertices": 42868,
+          "maxOutside": 0,
+          "updateMs": 0.5999999999767169
+        }
+      ],
+      "renders": [
+        {
+          "label": "face",
+          "before": {
+            "calls": 11,
+            "triangles": 66012
+          },
+          "after": {
+            "calls": 11,
+            "triangles": 66012
+          },
+          "pixels": {
+            "componentsDiffering": 0,
+            "maxComponentDifference": 0
+          }
+        },
+        {
+          "label": "away",
+          "before": {
+            "calls": 11,
+            "triangles": 66012
+          },
+          "after": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "pixels": {
+            "componentsDiffering": 0,
+            "maxComponentDifference": 0
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "pageErrors": [],
+  "external": []
+}

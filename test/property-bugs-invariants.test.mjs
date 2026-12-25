@@ -328,7 +328,7 @@ test('PROP-HIST-05 (TURN2/6/7/25/30): validateWalkPath catches single-point barr
 // PART C: Executable Counterexamples for Disproven Implicit Invariants
 // ============================================================================
 
-test('COUNTEREXAMPLE (INV-4 & INV-5): Vertical mover X+Z sequential climb can gain 2*stepUp in 1 substep, and >128m move no-ops',()=>{
+test('REGRESSION (INV-4 & INV-5): X+Z slide shares stepUp budget; oversized >128m move still no-ops',()=>{
  const field=createSupportField({
   ground:()=>0,
   surfaces:[
@@ -339,7 +339,10 @@ test('COUNTEREXAMPLE (INV-4 & INV-5): Vertical mover X+Z sequential climb can ga
  const mover=createVerticalMover({field,colliders:[],stepUp:.235,maxIncrement:.10});
  const p={x:0,y:0,z:0,supportId:'ground'};
  mover.move(p,.05,.05);
- assert.ok(p.y>.235*1.9,`Expected 2*stepUp climb counterexample, got y=${p.y}`);
+ assert.equal(p.y,.23,'a second riser must wait for another substep');
+ assert.equal(p.supportId,'s1');
+ mover.move(p,0,.05);
+ assert.equal(p.y,.46,'the next ordinary substep still ascends');
  // INV-5: >128m single move silently no-ops
  const flat=createVerticalMover({field:createSupportField({ground:()=>0})});
  const q={x:0,y:0,z:0,supportId:'ground'};

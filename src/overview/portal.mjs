@@ -1,4 +1,5 @@
 import {ownerPanel,ownerWorkspace} from './owner.mjs';
+import {focusOwnerTool} from './owner-keyboard.mjs';
 import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
@@ -25,11 +26,11 @@ import {flightMenu,flightApproach,flightSelection} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
-import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
+import {openPlayerMore,openStoryOverview,openVisitJournal,restoreExplorerFocus} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false}){
+export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false,journal}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
@@ -69,6 +70,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('panel').hidden=true;el('query').value='';el('query').blur();
   root.classList.remove('oa-searching');el('panel').replaceChildren();camera.clear();
  }
+ function dismissKeyboardPanel(){
+  const oldSection=section;dismiss();
+  return restoreExplorerFocus(oldSection,el('stage'));
+ }
  function home(){
   if(transfer.busy)transfer.cancel();
   dismiss();camera.home();el('stage').focus({preventScroll:true});
@@ -79,7 +84,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   camera.schedule();
   p.hidden=false;p.dataset.section=id;
   p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','Close')+'</div>':'')+content;
-  if(title)el('close').onclick=dismiss;
+  if(title)el('close').onclick=e=>e?.detail===0?dismissKeyboardPanel():dismiss();
   p.scrollTop=0;
   return p;
  }
@@ -165,7 +170,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   loading.rendered('world');
   finishCurtain('world');
  }
- function choose(p){
+ function choose(p,focusWalk=false){
   dismiss();current=p;camera.focus(p);
   const img=previews[p.preview];
   const walkable=!!p.arrival;
@@ -178,9 +183,15 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):'')+
    control('mark','edit','Report a map issue','Report map issue'));
   if(img)campusImage(el('panel').querySelector('.oa-view'),img);
-  if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
+  if(walkable)el('nav-to').onclick=e=>{
+   tool('nav',p.arrival);
+   if(e?.detail===0&&section==='nav')el('from')?.focus({preventScroll:true});
+  };
   if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus',p.title.includes('Wangsa Maju')?'wangsaMaju':undefined);
-  el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
+  const walk=el('walk');
+  walk.setAttribute('aria-label',p.arrival==='arena-roof'?'Enter the rooftop sports field':(walkable?'Walk from ':'Walk from nearby ')+nearest.title);
+  walk.onclick=()=>start(nearest.arrival);el('mark').onclick=report;
+  if(focusWalk)walk.focus({preventScroll:true});
  }
  function search(){
   endTool();
@@ -192,7 +203,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   for(const p of results){
    const btn=document.createElement('button');btn.className='oa-result';
    btn.innerHTML=chip(p)+'<span>'+p.title+(p.label!==p.title?'<small>'+p.label+'</small>':'')+'</span>'+icon('arrow');
-   btn.onclick=()=>choose(p);list.append(btn);
+   btn.onclick=e=>choose(p,e?.detail===0);list.append(btn);
   }
  }
  function tour(){
@@ -205,9 +216,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    ...flightMenu.map(({action,icon,label})=>[action,icon,label]),
    ['classic','layers','Classic menu · 2026 / 2126']
   ];
-  panel('tour','Campus tours',button('story-tour','book','First Lunch · Optional campus story')+entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
+  panel('tour','Campus tours',button('story-tour','book','First Lunch · Optional campus story')+button('visits-tour','target','Campus visit journal')+entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
   dock('tour');
   el('story-tour').onclick=()=>storyPanel('tour');
+  el('visits-tour').onclick=()=>visitsPanel('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
  let firstAdmin=__OWNER__&&location.pathname==='/admin';
@@ -215,10 +227,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(!__OWNER__||!studioDock)return;
   studioDock.show(studioActive,studioTool);camera?.schedule();
  }
- function studioAction(id){
+ function studioAction(id,keyboard=false){
   if(!__OWNER__)return;
   if(id==='explore'){
-   studioActive=false;studioTool='inbox';dismiss();updateStudioDock();return;
+   studioActive=false;studioTool='inbox';dismiss();updateStudioDock();if(keyboard)focusOwnerTool(el,id);return;
   }
   studioActive=true;studioTool=id;updateStudioDock();
   if(id==='inbox')return admin();
@@ -226,12 +238,15 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    // Switch the existing editor between modes without losing its undo
    // history, selection, camera pose or active draft.
    const compare=id==='align';
-   if(section==='editor'){cleanup?.comparison?.(compare);return;}
-   return tool('editor',compare);
+   if(section==='editor')cleanup?.comparison?.(compare);
+   else tool('editor',compare);
+   if(keyboard)focusOwnerTool(el,id);
+   return;
   }
-  if(id==='review'){const dialog=inspect(ctx);dialog.addEventListener('close',restoreStudioTool,{once:true});return;}
-  if(id==='metrics'){if(section!=='stats')stats();studioTool='metrics';updateStudioDock();return;}
-  if(id==='local')return corrections.list(restoreStudioTool);
+  const returnToTool=()=>{restoreStudioTool();if(keyboard)studioDock?.focus(id);};
+  if(id==='review'){const dialog=inspect(ctx);dialog.addEventListener('close',returnToTool,{once:true});return;}
+  if(id==='metrics'){if(section!=='stats')stats();studioTool='metrics';updateStudioDock();if(keyboard)focusOwnerTool(el,id);return;}
+  if(id==='local')return corrections.list(returnToTool);
  }
  function restoreStudioTool(){
   if(!studioActive)return;
@@ -241,9 +256,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(!__OWNER__)return;
   studioActive=true;studioTool='inbox';updateStudioDock();
   studio??=ownerPanel({
-   models:()=>studioAction('models'),align:()=>studioAction('align'),
-   review:()=>studioAction('review'),metrics:()=>studioAction('metrics'),local:()=>studioAction('local'),
-   explore:()=>studioAction('explore'),
+   models:keyboard=>studioAction('models',keyboard),align:keyboard=>studioAction('align',keyboard),
+   review:keyboard=>studioAction('review',keyboard),metrics:keyboard=>studioAction('metrics',keyboard),local:keyboard=>studioAction('local',keyboard),
+   explore:keyboard=>studioAction('explore',keyboard),
    locate:({x,z})=>{if(section!=='editor')dismiss();camera.locate(x,z);},
    logout:()=>window.open('/signout-with-chatgpt?returnTo=%2F','_top'),
    closed:()=>{if(studioTool==='inbox')restoreStudioTool();}
@@ -257,6 +272,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    onMap:choose,onDirections:arrival=>tool('nav',arrival),
    onBack:from==='tour'?tour:more});
  }
+ function visitsPanel(from='more'){
+  if(__OWNER__&&studioActive){studioActive=false;updateStudioDock();}
+  dismiss();
+  openVisitJournal(ctx,{journal,places:plan.places,from,onDirections:arrival=>tool('nav',arrival),onBack:from==='tour'?tour:more});
+ }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
@@ -264,7 +284,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,
    actions:{
     studio:admin,login:()=>{if(navigator.onLine!==false&&['http:','https:'].includes(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
-    story:()=>storyPanel('more'),bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
+    story:()=>storyPanel('more'),visits:()=>visitsPanel('more'),album:event=>{tool('album');if(event?.detail===0){const shoot=el('shoot');if(shoot&&!shoot.disabled&&shoot.getClientRects().length)shoot.focus({preventScroll:true});}},bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
     full:()=>{
      const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
      op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
@@ -318,14 +338,21 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const pause=framePause();
   plan=campusPlan();
   await pause();
-  const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan):{changed:()=>false};
-  const badge=()=>el('draft').hidden=!draft.changed();
+  const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan,()=>badge()):{changed:()=>false};
+  const badge=()=>{
+   const chip=el('draft');
+   if(__OWNER__){
+    const dirty=draft.dirty();
+    chip.hidden=!draft.changed()&&!dirty;
+    chip.textContent=dirty?'Unsaved draft':draft.origin()==='imported'?'Imported draft':'Local draft';
+   }else chip.hidden=true;
+  };
   badge();
   const group=document.createDocumentFragment();
   for(const p of plan.places){
    const pin=document.createElement('button');
    pin.className='oa-pin oa-'+p.kind;pin.title=p.label;pin.dataset.place=p.label;
-   pin.innerHTML=chip(p)+'<b>'+p.title+'</b>';pin.onclick=()=>choose(p);
+   pin.innerHTML=chip(p)+'<b>'+p.title+'</b>';pin.onclick=e=>choose(p,e?.detail===0);
    pins.set(p,pin);group.append(pin);
   }
   el('pins').append(group);
@@ -374,7 +401,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('brand').onclick=()=>{dismiss();camera.opening();};
   el('start').onclick=()=>start(lastSpot?'resume':'gate-1');
   el('query').onfocus=el('query').oninput=search;
-  el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)el('panel').querySelector('button')?.click();};
+  el('query').onkeydown=e=>{
+   if(e.key!=='Enter'||e.isComposing||section!=='search')return;
+   const first=el('panel').querySelector('.oa-result');
+   if(first){e.preventDefault();first.click();}
+  };
   el('clear').onclick=()=>{dismiss();el('query').focus();};
   el('layers').onclick=layers;el('tour').onclick=tour;el('more').onclick=more;
   for(const id of ['auto','day','dusk','night'])el(id).onclick=()=>{
@@ -400,7 +431,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
     if(e.key==='Escape')transfer.cancel();
     return;
    }
-   if(e.key==='Escape'){dismiss();return;}
+   if(e.key==='Escape'){if(dismissKeyboardPanel())e.preventDefault();return;}
    if(e.target.closest?.('input,select,textarea'))return;
    if(e.code==='KeyX'&&!e.repeat&&!root.classList.contains('oa-recording')){e.preventDefault();home();}
    if(e.key==='/'){e.preventDefault();el('query').focus();}

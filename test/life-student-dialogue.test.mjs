@@ -85,3 +85,19 @@ test('food queue actor speaks about ordering and uses a relevant local food repl
  assert.match(studentLine(actor,'again'),/empty seat/);
  assert.match(studentBumpLine(actor),/aisle/);
 });
+
+test('new story availability refreshes prompt identity even when pooled NPC id/model stay the same',()=>{
+ const document=fakeDocument(),d=installStudentDialogue({document});
+ // Same physical reader can become an adult story persona or ordinary
+ // campus student when the player changes the optional First Lunch setting.
+ const reader={id:12,model:'Yuri',role:'read',location:'Library · approach'};
+ const story={...reader,storyId:'yuqing',storyAge:21};
+ d.update(story);
+ const prompt=document.find('prompt'),label=prompt.children[1];
+ assert.equal(label.textContent,'Talk to Yuqing');
+ d.update(reader);
+ assert.equal(label.textContent,'Talk to Yuri');
+ d.update(story);
+ assert.equal(label.textContent,'Talk to Yuqing');
+ d.dispose();
+});

@@ -1,0 +1,160 @@
+{
+  "base": "99b5cf040bbfaa68a9c5b874ec8b3f5a35eb7cfa",
+  "scope": "Actual ownerPanel module and CSS, local Chromium DOM fixture, mock fetch and synthetic reports only; no game renderer or real owner/visitor data.",
+  "before": {
+    "kind": "actual ownerPanel/CSS, synthetic request lifecycle",
+    "baseline": true,
+    "results": [
+      {
+        "name": "search during refresh retains latest request and applies filter to new rows",
+        "width": 390,
+        "pass": false,
+        "error": "Search cancelled an in-flight refresh\n\nfalse !== true\n",
+        "pageErrors": []
+      },
+      {
+        "name": "owner access denial removes stale private detail and list",
+        "width": 390,
+        "pass": false,
+        "error": "Private screenshot remains after owner access denial\n\n1 !== 0\n",
+        "pageErrors": []
+      },
+      {
+        "name": "pending status save locks other status controls and reflects completion",
+        "width": 390,
+        "pass": false,
+        "error": "Second report allows selecting a status that cannot be saved\n\nfalse !== true\n",
+        "pageErrors": []
+      },
+      {
+        "name": "failed status save after back navigation remains visible and retryable",
+        "width": 390,
+        "pass": false,
+        "error": "page.waitForFunction: Timeout 3000ms exceeded.",
+        "pageErrors": []
+      },
+      {
+        "name": "back focuses the report the keyboard user opened",
+        "width": 320,
+        "pass": false,
+        "error": "Focus returned to a different report\n\n'a' !== 'b'\n",
+        "pageErrors": []
+      },
+      {
+        "name": "refresh error remains visible when searching cached rows",
+        "width": 390,
+        "pass": false,
+        "error": "Filtering hid the refresh failure\n\n0 !== 1\n",
+        "pageErrors": []
+      },
+      {
+        "name": "closing and reopening revalidates access without showing cached report summaries",
+        "width": 390,
+        "pass": false,
+        "error": "Unverified cached summaries exposed on reopening\n\n1 !== 0\n",
+        "pageErrors": []
+      },
+      {
+        "name": "older detail response cannot undo a successful pending status update",
+        "width": 390,
+        "pass": false,
+        "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'New'\n- 'In progress'\n",
+        "pageErrors": []
+      },
+      {
+        "name": "detail refresh locks competing status update, and Back can keep refresh alive",
+        "width": 390,
+        "pass": false,
+        "error": "Status can be edited while the inbox refresh owns the row\n\nfalse !== true\n",
+        "pageErrors": []
+      },
+      {
+        "name": "authentication redirect and PATCH denial clear private rows even after Back",
+        "width": 390,
+        "pass": false,
+        "error": "locator.waitFor: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#owner-panel').locator('.owner-notice').getByRole('button', { name: 'Sign in again' }) to be visible\u001b[22m\n",
+        "pageErrors": []
+      },
+      {
+        "name": "closed detail remains absent until fresh owner-authorized request succeeds",
+        "width": 390,
+        "pass": false,
+        "error": "page.waitForFunction: Timeout 3000ms exceeded.",
+        "pageErrors": []
+      },
+      {
+        "name": "small owner inbox has reachable 44px controls and no dialog width overflow",
+        "width": 320,
+        "pass": false,
+        "error": "{\"x\":249,\"y\":36.578125,\"width\":40,\"height\":43}",
+        "pageErrors": []
+      }
+    ]
+  },
+  "after": {
+    "kind": "actual ownerPanel/CSS, synthetic request lifecycle",
+    "baseline": false,
+    "results": [
+      {
+        "name": "search during refresh retains latest request and applies filter to new rows",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "owner access denial removes stale private detail and list",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "pending status save locks other status controls and reflects completion",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "failed status save after back navigation remains visible and retryable",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "back focuses the report the keyboard user opened",
+        "width": 320,
+        "pass": true
+      },
+      {
+        "name": "refresh error remains visible when searching cached rows",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "closing and reopening revalidates access without showing cached report summaries",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "older detail response cannot undo a successful pending status update",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "detail refresh locks competing status update, and Back can keep refresh alive",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "authentication redirect and PATCH denial clear private rows even after Back",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "closed detail remains absent until fresh owner-authorized request succeeds",
+        "width": 390,
+        "pass": true
+      },
+      {
+        "name": "small owner inbox has reachable 44px controls and no dialog width overflow",
+        "width": 320,
+        "pass": true
+      }
+    ]
+  }
+}

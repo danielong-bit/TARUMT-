@@ -239,3 +239,5 @@ body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){opacity:1}
 .oa-story-checklist li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 0}
 .oa-story-checklist li>span{color:var(--blue);font-weight:800}
 .oa-story-checklist li>small{white-space:nowrap;color:var(--muted)}
+
+.oa-story-checklist .oa-visit-detail{display:block;white-space:normal;margin-top:2px}

@@ -71,8 +71,12 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   }
   return !1;
  }
- function advance(p, x, z, extraOpen) {
-  const distance = Math.hypot(x - p.x, z - p.z), py = p.y, sid = p.supportId, lo = py - stepDown - EPS, hi = py + stepUp + EPS;
+ function advance(p, x, z, extraOpen, baseY = p.y) {
+  const distance = Math.hypot(x - p.x, z - p.z), py = p.y, sid = p.supportId;
+  // Sliding around an obstacle can attempt X and Z separately. Both axes
+  // still belong to the same <= maxIncrement substep: the second axis may
+  // not consume a fresh riser budget and skip a real tread corner.
+  const lo = Math.max(py, baseY) - stepDown - EPS, hi = Math.min(py, baseY) + stepUp + EPS;
   const list = field.at(x, z);
   opts.length = 0;
   for (let i = 0; i < list.length; i++) {
@@ -94,8 +98,12 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
  }
  function move(p, dx, dz, _dt, extraOpen) {
   if (!p || ![p.x, p.z, p.y, dx, dz].every(finite)) return p; const length = Math.hypot(dx, dz); if (length < EPS || length > 128) return p;
-  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++)
-   advance(p, p.x + sx, p.z + sz, extraOpen) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z, extraOpen), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz, extraOpen));
+  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++) {
+   if (advance(p, p.x + sx, p.z + sz, extraOpen)) continue;
+   const baseY = p.y;
+   if (Math.abs(sx) > EPS) advance(p, p.x + sx, p.z, extraOpen);
+   if (Math.abs(sz) > EPS) advance(p, p.x, p.z + sz, extraOpen, baseY);
+  }
   return p;
  }
  return Object.freeze({ field, open, openSight: (x,y,z,height) => open(x,y,z,height,true), place, move });

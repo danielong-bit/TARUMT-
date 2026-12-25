@@ -2,8 +2,9 @@
 // listing; queues and work routines are illustrative, not staff/timetable data.
 import {YUM_SERVICE_STALLS} from './counters.mjs';
 import {radius as playerRadius} from '../motion.mjs';
+import {STANDING_PERSON_RADIUS,standingActorStepClear,resolveStandingActorStep} from '../player-actor-contact.mjs';
 
-export const YUM_QUEUE_PERSON_RADIUS=.34;
+export const YUM_QUEUE_PERSON_RADIUS=STANDING_PERSON_RADIUS;
 const spacing=.94,queueFront=.97,queueLineOffset=.63;
 const floorAt=(field,x,z)=>field.at(x,z).find(s=>/^yum-rear(?:-\d+)?$/.test(s.id));
 export const yumServiceOpen=hour=>hour==null||((hour%24+24)%24>=7.5&&(hour%24+24)%24<17);
@@ -56,34 +57,12 @@ export function yumQueueBeat(station,time,reduce=false){
 // Player movement uses the real rendered queue actor positions. Test the
 // swept segment, not only endpoints, so sprinting can't tunnel into a body.
 // A spawn/teleport already overlapping an actor may always move away.
+const queueActor=a=>a.role==='queue'||a.kind==='queue';
 export function yumQueueStepClear(start,end,actors,bodyRadius=playerRadius){
- const dx=end.x-start.x,dz=end.z-start.z,l2=dx*dx+dz*dz;
- if(l2<1e-12)return true;
- const clearance=bodyRadius+YUM_QUEUE_PERSON_RADIUS,rr=clearance*clearance;
- for(const a of actors){
-  if(a.role!=='queue'&&a.kind!=='queue')continue;
-  if(Math.abs(a.y-start.y)>.75&&Math.abs(a.y-end.y)>.75)continue;
-  const ax=start.x-a.x,az=start.z-a.z,bx=end.x-a.x,bz=end.z-a.z;
-  const at=ax*ax+az*az,bt=bx*bx+bz*bz;
-  if(at<rr&&bt>=at&&ax*dx+az*dz>=0)continue;
-  const f=clamp(-(ax*dx+az*dz)/l2,0,1),x=ax+f*dx,z=az+f*dz;
-  if(x*x+z*z<rr-1e-8)return false;
- }
- return true;
+ return standingActorStepClear(start,end,actors,queueActor,bodyRadius,YUM_QUEUE_PERSON_RADIUS);
 }
-
 export function resolveYumQueueStep(mover,player,before,actors){
- if(!before||!actors.length||yumQueueStepClear(before,player,actors))return false;
- const dx=player.x-before.x,dz=player.z-before.z;
- // Continue along the unobstructed wall/aisle axis rather than make a jam at
- // a queue. Both options still use the same static support/collision mover.
- const alternatives=[{...before},{...before}];
- mover.move(alternatives[0],dx,0);mover.move(alternatives[1],0,dz);
- const valid=alternatives.filter(p=>yumQueueStepClear(before,p,actors))
-  .sort((a,b)=>Math.hypot(b.x-before.x,b.z-before.z)-Math.hypot(a.x-before.x,a.z-before.z));
- const result=valid[0]??before;
- for(const k of ['x','y','z','supportId','groundSkin'])player[k]=result[k];
- return true;
+ return resolveStandingActorStep(mover,player,before,actors,queueActor,YUM_QUEUE_PERSON_RADIUS);
 }
 
 // Staff occupy the *visual* preparation space behind the public counter

@@ -1,6 +1,17 @@
 function weatherMap(T) {
- const buf = new Uint8Array(1048576); let seed = 64; const rnd = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
- const sizes = [4, 8, 16, 32, 64, 128, 256], grids = sizes.map((s) => Float32Array.from({ length: s * s }, rnd)), masks = sizes.map((s) => s - 1), scales = sizes.map((s) => s / 512), wY = sizes.map((_, k) => Math.pow(0.74, k)), wS = sizes.map((_, k) => Math.pow(0.81, 6 - k));
+ const buf = new Uint8Array(1048576); let seed = 64; const range = 4294967296;
+ const sizes = [4, 8, 16, 32, 64, 128, 256];
+ // Same LCG seed, draw order and Float32 rounding, with no Array.from callback
+ // for each grid cell. Continue the very same stream in the blue channel below.
+ const grids = sizes.map(size => {
+  const grid = new Float32Array(size * size);
+  for (let i = 0; i < grid.length; i++) {
+   seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+   grid[i] = seed / range;
+  }
+  return grid;
+ });
+ const masks = sizes.map((s) => s - 1), scales = sizes.map((s) => s / 512), wY = sizes.map((_, k) => Math.pow(0.74, k)), wS = sizes.map((_, k) => Math.pow(0.81, 6 - k));
  const [g0, g1, g2, g3, g4, g5, g6] = grids, [m0, m1, m2, m3, m4, m5, m6] = masks, [s0, s1, s2, s3, s4, s5, s6] = sizes, [sc0, sc1, sc2, sc3, sc4, sc5, sc6] = scales, [wy0, wy1, wy2, wy3, wy4, wy5, wy6] = wY, [ws0, ws1, ws2, ws3, ws4, ws5, ws6] = wS;
  for (let i = 0; i < 512 * 512; i++) {
   const u = i & 511, v = i >> 9; let y = 0, s = 0, x, yy, ix, iy, a, b, o, q, r, c, w;
@@ -18,7 +29,9 @@ function weatherMap(T) {
   w = (1 - b) * ((1 - a) * g5[o + r] + a * g5[q + r]) + b * ((1 - a) * g5[o + c] + a * g5[q + c]) - 0.5; y += w * wy5; s += w * ws5;
   x = u * sc6; yy = v * sc6; ix = x | 0; iy = yy | 0; a = x - ix; b = yy - iy; o = ix & m6; q = (ix + 1) & m6; r = (iy & m6) * s6; c = ((iy + 1) & m6) * s6;
   w = (1 - b) * ((1 - a) * g6[o + r] + a * g6[q + r]) + b * ((1 - a) * g6[o + c] + a * g6[q + c]) - 0.5; y += w * wy6; s += w * ws6;
-  buf[4 * i] = Math.max(0, Math.min(255, 128 + y * 155)), buf[4 * i + 1] = Math.max(0, Math.min(255, 128 + s * 136)), buf[4 * i + 2] = rnd() * 255, buf[4 * i + 3] = 255;
+  buf[4 * i] = Math.max(0, Math.min(255, 128 + y * 155)), buf[4 * i + 1] = Math.max(0, Math.min(255, 128 + s * 136));
+  seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+  buf[4 * i + 2] = seed / range * 255, buf[4 * i + 3] = 255;
  }
  const t = new T.DataTexture(buf, 512, 512);
  return t.wrapS = t.wrapT = T.RepeatWrapping, t.generateMipmaps = !0, t.minFilter = T.LinearMipmapLinearFilter, t.magFilter = T.LinearFilter, t.needsUpdate = !0, t;

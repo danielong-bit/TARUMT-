@@ -1,0 +1,18 @@
+{
+  "application_local_tree": "8f291d02243908817f304cac046b3e7fdec54dcb",
+  "command": "node --test --test-concurrency=2 test/*.test.mjs",
+  "tests": 948,
+  "passed": 948,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "duration_ms": 382122.541946,
+  "exit_code": 0,
+  "log_sha256": "fe355386b3e6864a32c12b3294ca55536ea95a1a2e3f7a1739c78b8cca264932",
+  "initial_rejected": {
+    "tests": 948,
+    "passed": 947,
+    "failed": 1,
+    "reason": "existing onArrive camera reset must remain first; restored reset first before NPC reservation, no assertion weakened; focused 11/11 and entire final suite rerun"
+  }
+}
