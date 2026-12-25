@@ -18,6 +18,14 @@ const routines={
   follow:pair('I’d go for chicken rice today. I like picking a stall first, then finding a table where I can see my friends arrive.'),
   here:pair('This is the Yum Yum dining area in Block L. I’m staying at this table until I finish.')
  },
+ queue:{
+  place:pair('Yum Yum · food queue'),
+  greeting:pair('Hey! I’m just waiting for my food. There’s room to pass behind us.'),
+  activity:pair('I’m watching the stall prepare the next order. I’ll find a table when mine is ready.'),
+  question:pair('What are you ordering?'),
+  follow:pair('Probably rice with something warm. If one stall is busy, I check the next one.'),
+  here:pair('These are the food counters in Block L. The aisle beside the dining tables is for people walking through.')
+ },
  wait:{
   place:pair('South court · bus bay'),
   greeting:pair('Hey. Waiting for the bus too? I’m keeping an eye on the lane.'),
@@ -53,6 +61,7 @@ const routines={
 };
 // Each activity-specific question opens one follow-up instead of looping a greeting.
 const followUps={
+ queue:[pair('Where can I sit?'),pair('I look for an empty seat in the dining hall after collecting my meal.')],
  eat:[pair('Even if there’s a queue?'),pair('If I’m hungry enough! Otherwise I walk round once and choose another stall.')],
  wait:[pair('How do you pass the time?'),pair('People-watching. You can tell when someone’s spotted the bus: everybody starts checking their bags.')],
  read:[pair('Hard chapter?'),pair('Just one stubborn sentence. I mark it and come back after a few pages.')],
@@ -77,7 +86,7 @@ export function studentLine(actor,intent='hello',language='en'){
  case 'follow':p=v.follow;break;
  case 'again':p=followUps[r][1];break;
  case 'bus':p=r==='wait'?v.follow:pair('Try the south court bus bays. I don’t have an arrival time, though.');break;
- case 'food':p=r==='eat'?v.follow:pair('For lunch, Yum Yum is in Block L. It’s on the campus map under Yum Yum.');break;
+ case 'food':p=r==='eat'||r==='queue'?v.follow:pair('For lunch, Yum Yum is in Block L. It’s on the campus map under Yum Yum.');break;
  case 'library':p=r==='read'?v.here:pair('The Main Library is marked on the campus map. Press G to find it.');break;
  case 'guide':case 'thanks':case 'apology':case 'unknown':p=common[intent];break;
  case 'bye':p=common.byeLine;break;
@@ -102,7 +111,7 @@ export function studentOptions(actor,language='en',lastIntent='hello'){
  const l=langOf(language),r=roleOf(actor),v=routines[r],next=lastIntent==='follow';
  return [['activity',common.activity[l]],next?['again',followUps[r][0][l]]:['follow',v.question[l]],['place',common.place[l]]];
 }
-const bumpLines={eat:pair('Careful, my tray!'),read:pair('Oops! Almost lost my page.'),wait:pair('Oh! Go ahead.'),talk:pair('Ah, sorry. You go first.'),walk:pair('Whoops, sorry!')};
+const bumpLines={queue:pair('Sorry! The aisle’s behind us.'),eat:pair('Careful, my tray!'),read:pair('Oops! Almost lost my page.'),wait:pair('Oh! Go ahead.'),talk:pair('Ah, sorry. You go first.'),walk:pair('Whoops, sorry!')};
 export function studentBumpLine(actor,l='en'){return bumpLines[roleOf(actor)][langOf(l)];}
 
 export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>{},storyView=()=>null,storyTyped=()=>null,document:doc=globalThis.document,language}={}){
@@ -111,7 +120,7 @@ export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>
  const root=el('div','root',doc.body),prompt=btn('prompt',root,()=>open()),key=el('kbd','key',prompt),promptLabel=el('span',null,prompt);
  const note=el('div','bump',root);note.setAttribute('role','status');note.setAttribute('aria-live','polite');
  const panel=el('section','panel',root);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.tabIndex=-1;
- const header=el('div','header',panel),title=el('div',null,header),eyebrow=el('small','eyebrow',title),name=el('h2','name',title),rapport=el('div','rapport',title);rapport.hidden=true;
+ const header=el('div','header',panel),title=el('div',null,header),eyebrow=el('small','eyebrow',title),name=el('h2','name',title),rapport=el('div','rapport',title);rapport.hidden=true;rapport.setAttribute('aria-live','polite');
  const exit=btn('exit',header,()=>close('dismiss'));exit.textContent='×';
  const line=el('p','line',panel);line.setAttribute('aria-live','polite');
  const choices=el('div','choices',panel),opts=[0,1,2].map(i=>btn('choice',choices,()=>{if(displayOptions[i])reply(displayOptions[i][0]);}));
@@ -128,6 +137,9 @@ export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>
   rapport.hidden=!story;rapport.textContent=story?'Rapport '+story.score+'/5':'';
   exit.setAttribute('aria-label',common.bye[l]);line.textContent=story?.line||studentLine(active,intent,l);
   displayOptions=story?.options||studentOptions(active,l,intent);opts.forEach((button,i)=>{button.hidden=!displayOptions[i];if(displayOptions[i])button.textContent=displayOptions[i][1];});
+  // The invitation can shrink the option set. Keep keyboard focus on the
+  // visible conversation rather than leaving it on a hidden third choice.
+  if(opts.includes(doc.activeElement)&&doc.activeElement.hidden)(opts.find(b=>!b.hidden)||exit).focus({preventScroll:true});
   input.placeholder=common.input[l];input.setAttribute('aria-label',common.input[l]);send.textContent=common.send[l];
  }
  function open(actor=near){if(disposed||!allowed||!actor||active||onStart(actor)===false)return false;

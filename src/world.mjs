@@ -14,7 +14,6 @@ import { installCampusLibrary } from "./campus-library.mjs";
 import { gateAssembly } from "./gate-alignment.mjs";
 import { buildMelati, GATE3, MELATI_START } from "./melati.mjs";
 import { PARKED_COACH_LIFT } from './campus-packs/campus-road-cars.mjs';
-import { campusCompact } from "./traces.mjs";
 import { buildGate } from "./gate.mjs";
 import { buildStreet } from "./street.mjs";
 const map = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], landmarks = [
@@ -171,7 +170,9 @@ export function* buildWorldStages(T, a) {
  yield;
  bus(43.23751, 43.58332, 1.5465453);
  yield;
- a.highRelief ? (campusCompact(T, a, -28.7504, 32.132, -0.06, { lift: -0.040, roadPose: { pitch: 0.0674, roll: -0.051 } }), campusCompact(T, a, -13.67, 46.5, 0.055, { lift: -0.024 })) : (campusCompact(T, a, -28.55, 32, -0.06), campusCompact(T, a, -13.67, 46.5, 0.055));
+ // Gate 1 / Arena display cars were legacy props, not occupied registered
+ // parking bays. Keep both walking approaches clear; remove the models AND
+ // their shared collision blocks in both eras. Actual parking rows remain.
  yield;
  const track = new T.Group(); track.rotation.y = 0.74, track.position.set(-288, 0, -81), scene.add(track); const tb = (x, y, z, w, h, d, m) => track.add(box(x, y, z, w, h, d, m));
  tb(0, 11, 0, 6.4, 1.44, 242, concrete); for (const s of [-1, 1]) tb(s * 2.55, 11.86, 0, 0.36, 0.78, 242, concrete); const pierProfile = new T.Shape();

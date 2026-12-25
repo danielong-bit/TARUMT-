@@ -72,6 +72,7 @@ export function inspect(ctx){
  const zoom=dialog.querySelector('#oa-expand');
  zoom.onclick=()=>{zoom.innerHTML=icon('full')+(dialog.classList.toggle('expanded')?'Fit window':'Zoom in');};
  dialog.querySelector('#oa-svg').onclick=()=>saveFile(new Blob([svg],{type:'image/svg+xml'}),'KL-Plan.svg');
+ return dialog;
 }
 export function sources(ctx){
  const refs=[

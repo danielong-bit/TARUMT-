@@ -38,15 +38,16 @@ async function handle(request,env){
   const user=request.headers.get('oai-authenticated-user-id'),mail=request.headers.get('oai-authenticated-user-email');
   return reportApi(request,env.BUCKET,user&&mail&&await fingerprint(mail.trim().toLowerCase())===ownerHash);
  }
+ if(path==='/admin/')return new Response(null,{status:308,headers:{Location:'/admin','Cache-Control':'private, no-store'}});
  if(path!='/admin' && path!='/admin.js')return env.ASSETS.fetch(request);
- const reply=(body,status=200,type='text/html')=>new Response(body,{status,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'}});
+ const reply=(body,status=200,type='text/html')=>new Response(body,{status,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'}});
  const email=request.headers.get('oai-authenticated-user-email');
  const page=body=>'<!doctype html><meta name="viewport" content="width=device-width"><title>TAR UMT · Admin</title><style>body{background:#101e35;color:white;font:18px system-ui;text-align:center;padding:22vh 5vw}a{display:inline-block;color:#10213a;background:#ffdd99;padding:14px 24px;border-radius:28px;text-decoration:none;margin:10px}</style><h2>TAR UMT · Admin</h2>'+body;
  if(!request.headers.get('oai-authenticated-user-id')||!email)
  return reply(page('<a target="_top" href="/signin-with-chatgpt?returnTo=%2Fadmin">Sign in with ChatGPT</a><br><a href="/">Back to campus</a>'),401);
  if(await fingerprint(email.trim().toLowerCase())!==ownerHash)
- return reply(page('Owner access required.<br><a target="_top" href="/signout-with-chatgpt">Sign out</a>'),403);
- return path==='/admin.js'?reply(code,200,'application/javascript'):reply(page('<p>Opening developer mode…</p><script src="/admin.js"></script>'));
+ return reply(page('Owner access required.<br><a href="/">Back to campus</a><br><a target="_top" href="/signout-with-chatgpt?returnTo=%2Fadmin">Switch account</a>'),403);
+ return path==='/admin.js'?reply(code,200,'application/javascript'):reply(page('<p role="status">Opening Owner Studio…</p><div id="retry-studio" hidden><a href="/admin">Retry opening Studio</a><br><a href="/">Back to campus</a></div><script src="/admin.js"></script>'));
 }
-const code=assemble+'\n'+fingerprint+'\n('+load+')('+JSON.stringify(parts)+','+JSON.stringify(refs)+',"'+digest(source)+'").catch(()=>document.querySelector("p").textContent="Reload to retry.")';
+const code=assemble+'\n'+fingerprint+'\n('+load+')('+JSON.stringify(parts)+','+JSON.stringify(refs)+',"'+digest(source)+'").catch(()=>{document.querySelector("p").textContent="Could not open the matching Studio build.";document.getElementById("retry-studio").hidden=false;})';
 writeFileSync(out,validators+'\n'+api+'\nconst ownerHash="'+hash+'",code='+JSON.stringify(code)+';\n'+fingerprint+'\n'+handle+'\nexport default {fetch:handle};');

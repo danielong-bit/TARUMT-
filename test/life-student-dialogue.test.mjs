@@ -67,3 +67,21 @@ test('caller can reject a stale actor, no DOM input after disposal',()=>{
  d.update({id:7,role:'walk',model:'Mio'});assert.equal(d.open(),false);assert.equal(d.isOpen(),false);
  d.dispose();assert.equal(d.open({id:8}),false);
 });
+test('phase switch that hides a selected option preserves keyboard focus',()=>{
+ const document=fakeDocument();let updated=false;
+ const d=installStudentDialogue({document,onReply(){updated=true;},storyView:()=>({name:'Yuqing',line:'A meeting',caption:'Finance',score:4,options:updated?[['story:hello','Confirm']]:[['story:study','Study'],['story:campus','Campus'],['story:invite','Invite']]})});
+ const actor={id:12,storyId:'yuqing',model:'Yuri',role:'read'};d.update(actor);d.open(actor);
+ const buttons=document.find('choices').children;buttons[2].focus();buttons[2].fire('click');
+ assert.equal(buttons[2].hidden,true);assert.equal(document.activeElement,buttons[0]);assert.equal(document.find('rapport').attrs['aria-live'],'polite');d.dispose();
+});
+
+test('food queue actor speaks about ordering and uses a relevant local food reply',()=>{
+ const actor={role:'queue',model:'Yuri',location:'Yum Yum · food queue'};
+ assert.match(studentLine(actor,'hello'),/waiting for my food/);
+ assert.match(studentLine(actor,'activity'),/prepare the next order/);
+ assert.match(studentLine(actor,'place'),/Block L/);
+ assert.match(studentLine(actor,'food'),/rice/);
+ assert.equal(studentOptions(actor)[1][1],'What are you ordering?');
+ assert.match(studentLine(actor,'again'),/empty seat/);
+ assert.match(studentBumpLine(actor),/aisle/);
+});

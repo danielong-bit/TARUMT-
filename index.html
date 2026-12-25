@@ -95,7 +95,7 @@
 <div class="tour-timeline"><b id="arena-tour-chapter"></b><div class="tour-timeline-row"><time id="arena-tour-time">00:00</time><span class="tour-progress-shell"><progress id="arena-tour-progress" max="27" value="0" aria-label="Tour progress"></progress><i id="arena-tour-pointer" aria-hidden="true"></i></span><time id="arena-tour-duration">01:35</time></div></div>
 <div class="tour-telemetry"><span><small title="Height above the Gate 1 landing point">Altitude</small><span class="tour-value" id="arena-tour-height">0.0</span> <em>m</em></span><span><small>Speed</small><span class="tour-value" id="arena-tour-speed">0.0</span> <em>m/s</em></span></div>
 </aside><aside id="gate-direction" hidden><b>Gate 1 Main Entrance</b> · Enter through the opening beside the glass guardhouse</aside><aside id="help" aria-label="Game controls" hidden>
-  <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span><span><kbd>E</kbd> Talk</span><span><kbd>F</kbd> Report</span></div>
+  <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span><span><kbd>E</kbd> Talk</span><span><kbd>F</kbd> Report</span><span><kbd>Esc</kbd> Menu</span></div>
   <div class="touch-controls"><span>Left joystick: Walk</span><span>Drag: Look</span><span><b>Map</b> Campus guide</span><span><b>Shift</b> Switch era</span></div>
 </aside>
 <section id="entry" data-cover-state="loading">
@@ -125,7 +125,10 @@
       <div id="film-options" class="options-list">
         <label class="apple-switch"><span>Afterglow</span><input type="checkbox" id="evening" checked><i aria-hidden="true"></i></label>
         <label class="apple-switch"><span>Living campus</span><input type="checkbox" id="living-campus" checked><i aria-hidden="true"></i></label>
-        <label class="apple-switch"><span>Campus story · First Lunch</span><input type="checkbox" id="campus-story" checked><i aria-hidden="true"></i></label><button id="story-reset" type="button">Reset story progress</button>
+        <label class="apple-switch"><span>Campus story · First Lunch</span><input type="checkbox" id="campus-story" checked><i aria-hidden="true"></i></label>
+        <p id="story-menu-objective" class="player-settings-note" role="status"></p><button id="story-reset" type="button">Reset story progress</button>
+        <label class="apple-switch"><span>Campus ambience (optional)</span><input type="checkbox" id="campus-atmosphere"><i aria-hidden="true"></i></label>
+        <label class="player-volume" for="campus-volume"><span>Sound volume <output id="campus-volume-value" for="campus-volume">100%</output></span><input type="range" min="0" max="100" step="5" value="100" id="campus-volume"></label>
         <button id="sky-mode" class="apple-switch-btn" type="button" role="switch" aria-pressed="false" hidden><span>Detailed Clouds</span><i aria-hidden="true"></i></button>
         <label class="apple-switch"><span>4K Film</span><input type="checkbox" id="film-4k"><i aria-hidden="true"></i></label>
       </div>
@@ -162,4 +165,4 @@
   <ul id="guide-stops" aria-label="Landmarks"></ul>
   <p class="guide-credits">Game terrain, not a survey. Relief: <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">Ho &amp; Hengl, GEDTM30</a> (CC BY 4.0, adapted). Alignment: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (ODbL). Campus cat: <a href="https://sketchfab.com/3d-models/munchkin-cat-58873374a64d482ca1ad7130c2f7e586" target="_blank" rel="noopener noreferrer">Munchkin Cat by Nyilonelycompany</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, texture/animation sampling adapted.</p>
 </dialog>
-<button id="mute" aria-label="Mute audio" hidden>Sound on</button><button id="pause" aria-label="Pause experience" hidden>Pause</button><script type="module" src="/src/main.mjs"></script></body></html>
+<button id="mute" aria-label="Mute audio" hidden>Sound on</button><button id="pause" aria-label="Open walking menu" hidden>Menu</button><script type="module" src="/src/main.mjs"></script></body></html>

@@ -1,28 +1,37 @@
 // All sources are native Sound recordings. Web Audio only plays and mixes them.
+import {ambientLevels,audioPreferences} from './player-audio-settings.mjs';
 const contacts=[.27,1.16,2.11,3.18,4.09,5.04];
 export function createAudio(clips={}){
- const page=globalThis.document,buffers={};
- let ctx,out,timer,disposed=false,muted=false,space={},traffic;
- let last=-1,index=0,previous=-1;
+ const page=globalThis.document,buffers={},beds={},pending=new Set(),previous={};
+ let ctx,out,timer,disposed=false,muted=false,space={},night=0,rain=0,settings=audioPreferences();
+ let last=-1,index=0;
  const quiet=()=>disposed||muted||page?.hidden;
  function levels(){
-  if(!traffic)return;
-  const volume=.105*(1-.65*(space.roof||0));
-  if(Math.abs(previous-volume)<.002)return;
-  previous=volume;
-  traffic.gain.setTargetAtTime(volume,ctx.currentTime,.55);
+  if(!ctx)return;
+  const target=ambientLevels(space,night,rain,settings.atmosphere);
+  for(const [name,level] of Object.entries(beds)){
+   const volume=target[name]??0;
+   if(Math.abs((previous[name]??-1)-volume)<.002)continue;
+   previous[name]=volume;level.gain.setTargetAtTime(volume,ctx.currentTime,.55);
+  }
  }
  async function load(name,url){
-  const context=ctx;
-  const response=await fetch(url);
-  const buffer=await context.decodeAudioData(await response.arrayBuffer());
-  if(disposed)return;
-  buffers[name]=buffer;
-  if(name!=='cars')return;
-  const source=context.createBufferSource(),level=context.createGain();
-  source.buffer=buffer;source.loop=true;level.gain.value=0;
-  source.connect(level);level.connect(out);traffic=level;
-  levels();source.start();
+  if(!ctx||!url||buffers[name]||pending.has(name)||disposed)return;
+  pending.add(name);const context=ctx;
+  try{
+   const response=await fetch(url);
+   const buffer=await context.decodeAudioData(await response.arrayBuffer());
+   if(disposed||context!==ctx)return;
+   buffers[name]=buffer;
+   if(!['cars','day','night','rain','train'].includes(name))return;
+   const source=context.createBufferSource(),level=context.createGain();
+   source.buffer=buffer;source.loop=true;level.gain.value=0;
+   source.connect(level);level.connect(out);beds[name]=level;
+   levels();source.start();
+  }catch{/* optional audio must never block entry */}finally{pending.delete(name);}
+ }
+ function optionalBeds(){
+  if(settings.atmosphere)for(const name of ['day','night','rain','train'])load(name,clips[name]);
  }
  async function sync(){
   if(!ctx||disposed)return false;
@@ -35,7 +44,7 @@ export function createAudio(clips={}){
   try{
    if(ctx.state!=='running')await ctx.resume();
    if(quiet())return false;
-   out.gain.setTargetAtTime(1,ctx.currentTime,.14);
+   out.gain.setTargetAtTime(settings.volume,ctx.currentTime,.14);
    return true;
   }catch{return false;}
  }
@@ -47,7 +56,8 @@ export function createAudio(clips={}){
    try{ctx=new Audio();}catch{return false;}
    out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination);
    page?.addEventListener('visibilitychange',sync);
-   for(const [name,url] of Object.entries(clips))load(name,url).catch(()=>{});
+   for(const name of ['cars','steps'])load(name,clips[name]);
+   optionalBeds();
   }
   return sync();
  }
@@ -71,6 +81,9 @@ export function createAudio(clips={}){
   disposed=true;clearTimeout(timer);page?.removeEventListener('visibilitychange',sync);
   ctx?.close().catch(()=>{});
  }
- return {start,step,position(q){space=q||{};levels();},mute(on){muted=on;sync();},
+ return {start,step,position(q){space=q||{};levels();},
+  environment(n,r){night=n;rain=r;levels();},
+  preferences(value){settings=audioPreferences(value);optionalBeds();levels();sync();},
+  mute(on){muted=on;sync();},
   mapCue:()=>false,dispose};
 }
