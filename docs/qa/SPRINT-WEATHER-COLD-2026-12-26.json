@@ -1,0 +1,112 @@
+{
+  "node": "v24.24.0",
+  "pairs": 9,
+  "summary": {
+    "wallMs": {
+      "baseline": 123.018977,
+      "candidate": 79.19174699999996,
+      "pairedRatio": 0.7413686275150825
+    },
+    "cpuMs": {
+      "baseline": 138.16,
+      "candidate": 108.97,
+      "pairedRatio": 0.7916165650096257
+    }
+  },
+  "results": {
+    "baseline": [
+      {
+        "wallMs": 141.257323,
+        "cpuMs": 198.205,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 144.60812299999998,
+        "cpuMs": 166.69,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 86.00563400000004,
+        "cpuMs": 96.09,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 133.695041,
+        "cpuMs": 138.16,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 115.88919900000002,
+        "cpuMs": 129.876,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 123.018977,
+        "cpuMs": 160.507,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 77.69476999999998,
+        "cpuMs": 107.344,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 98.051244,
+        "cpuMs": 113.277,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 152.156497,
+        "cpuMs": 209.906,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      }
+    ],
+    "candidate": [
+      {
+        "wallMs": 79.19174699999996,
+        "cpuMs": 108.97,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 76.16960900000001,
+        "cpuMs": 122.373,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 83.854672,
+        "cpuMs": 99.966,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 99.51952600000001,
+        "cpuMs": 152.357,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 130.139136,
+        "cpuMs": 198.863,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 99.24305200000003,
+        "cpuMs": 127.06,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 57.600464999999986,
+        "cpuMs": 81.763,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 68.03416999999999,
+        "cpuMs": 102.163,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      },
+      {
+        "wallMs": 78.65269,
+        "cpuMs": 103.875,
+        "hash": "7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21"
+      }
+    ]
+  }
+}
