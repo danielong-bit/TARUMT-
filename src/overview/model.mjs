@@ -21,10 +21,11 @@ import {districtRoads} from './district.mjs';
 import {campusLightWeight} from './night-reach.mjs';
 import {landscapeStages} from './landscape.mjs';
 import {sportsOverviewDetails} from './sports-detail.mjs';
+import {wingFoundation} from './wing-foundation.mjs';
 
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
-function* buildings(plan,box,face,rng){
+function* buildings(plan,box,face,rng,terrain){
  for(const {x,z,w,d,yaw,roof,h,name,facade} of plan.wings){
   yield;
   const c=Math.cos(yaw),s=Math.sin(yaw),base=ground(x,z);
@@ -37,6 +38,8 @@ function* buildings(plan,box,face,rng){
   const blockM=name==='Block M';
   if(roof==='library')libraryFront(part,w,d,h,facade);
   else part(0,h*.5-1.6,0,w,h+3.2,d,blockM?'#b5654f':wall);
+  const footing=wingFoundation(terrain,{x,z,w,d,yaw},base,roof==='library'?2.8:3.2);
+  if(footing)part(0,footing.y-base,0,w,footing.height,d,'#b8b4a5');
   if(roof!=='library'&&w>3&&d>3){
    const floors=isHall?2:Math.max(1,Math.round(h/3.45)),dy=h/floors;
    for(const side of [-1,1]){
@@ -193,7 +196,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  // Keep roof colours independent from the plants rejected by the grass mask.
  seed=13887;
  yield;
- yield* buildings(plan,box,face,rng);
+ yield* buildings(plan,box,face,rng,terrain);
  terraceStairs(plan,box,face,terrainLevel(terrain));
  yield* amenities(plan,box,face);
  yield;

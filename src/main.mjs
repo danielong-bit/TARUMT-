@@ -107,6 +107,11 @@ import {buildArenaStages} from './arena.mjs';
 import {buildEcology} from './ecology.mjs';
 import cars from './assets/sound/cars.mp3?inline';
 import steps from './assets/sound/steps.mp3?inline';
+import dayAudio from './assets/sound/day.mp3?inline';
+import nightAudio from './assets/sound/night.mp3?inline';
+import rainAudio from './assets/sound/rain.mp3?inline';
+import trainAudio from './assets/sound/train.mp3?inline';
+import {loadAudioPreferences,storeAudioPreferences} from './player-audio-settings.mjs';
 import {createAudio} from './audio.mjs';
 import {installDebris} from './detail.mjs';
 import {mixAt} from './motion.mjs';
@@ -130,6 +135,7 @@ import {computeFilmGrade,quantizeReflectionLight} from './film-grade.mjs';
 import {framePose} from './trailer-route.mjs';
 import './theme.css';
 import './guide-v7.css';
+import './player-ux.css';
 import {guideArrivals,createGuideTravel} from './guide-travel.mjs';
 import {computeParallaxTarget,stepParallax,createCoverState} from './cover-stage.mjs';
 
@@ -565,7 +571,10 @@ if(mirror&&!native)cacheReflection(T,mirror,()=>{
  return reflState;
 },{rejectInvisible:true,beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
 const lightStand=standLights(T,arena);
-const sound=createAudio({cars,steps});const trainAudioXY=[0,0];let soundSpace=null;
+let audioStorage;try{audioStorage=globalThis.localStorage;}catch{}
+let playerAudio=loadAudioPreferences(audioStorage);
+const sound=createAudio({cars,steps,day:dayAudio,night:nightAudio,rain:rainAudio,train:trainAudio});
+sound.preferences(playerAudio);const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
@@ -695,7 +704,7 @@ const arenaEntranceArm=entranceArms.find(a=>a.side===1);
 let footShown=p.y;
 // Hardware, native capture and QA stills keep the exact original camera path.
 const manualLookTime=isSoftwareGl&&!native&&!qa?createManualLookTime():null;
-let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=false,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
+let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=playerAudio.muted,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
 const story=makeCampusStory(),storyHud=$('campus-story-hud'),storySwitch=$('campus-story'),storyLang='en';
 let appliedStoryRevision=-1,metStudent=false;
@@ -704,6 +713,7 @@ function syncStory(){
  appliedStoryRevision=story.revision();const state=story.snapshot();metStudent=state.met;campusLife.setStoryState(state);storySwitch.checked=state.enabled;
  $('campus-story-title').textContent=('Campus story · ')+story.stage()[storyLang];
  $('campus-story-objective').textContent=story.objective(storyLang);
+ $('story-menu-objective').textContent=state.enabled?story.objective(storyLang):'Story is off. Turn it on to start.';
 }
 syncStory();
 storySwitch.onchange=()=>{story.setEnabled(storySwitch.checked);syncStory();forceFrame=true;};
@@ -959,7 +969,7 @@ function setPause(v){
  coverState.closePanels();coverState.setEra(target);syncCoverUi();
  paused=v;if(v){busAction.hidden=true;busSeatAction.hidden=true;}if(v&&studentDialogue.isOpen())studentDialogue.close('paused');budget.reset();lastMenuRenderEnd=0;lastMenuRenderMs=0;forceFrame=true;clearWalkInput();tourEnv.hidden=v||flight?.mode!=='tour';if(v){tourEnv.open=false;showTourHelp(false);locationTitle(null);}flightHud.hidden=v||flight?.mode!=='manual'||flight.phase!=='air';syncTourHud();if(v)flightPin.hidden=true;
  $('entry').classList.remove('cover-entering');
- $('entry').hidden=!v;gateDirection.hidden=true;$('touch').hidden=v||!touch;$('pause').hidden=v||!touch;$('mute').hidden=v;
+ $('entry').hidden=!v;gateDirection.hidden=true;$('touch').hidden=v||!touch;$('pause').hidden=v;$('mute').hidden=v;
  if(v){showEntryNotice('');hadLock=false;try{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();}catch{}$('enter').firstChild.nodeValue=wasStarted?'Continue ':initialLabel+' ';}
  $('oa-walk-tools').hidden=v||trailer;
  $('campus-guide').hidden=v;$('help').hidden=v||flight?.phase==='air'||entryNoticeDeferred();sound.mute(v||mute);
@@ -1009,7 +1019,17 @@ function syncSoundButton(){
  $('mute').textContent=mute?'Sound off':'Sound on';
  $('mute').setAttribute('aria-label',mute?'Unmute audio':'Mute audio');
 }
-$('mute').onclick=()=>{mute=!mute;sound.mute(mute);syncSoundButton();syncTourSound();};
+function syncPlayerAudio(){
+ playerAudio=storeAudioPreferences(audioStorage,playerAudio);
+ sound.preferences(playerAudio);
+ $('campus-atmosphere').checked=playerAudio.atmosphere;
+ $('campus-volume').value=String(Math.round(playerAudio.volume*100));
+ $('campus-volume-value').textContent=$('campus-volume').value+'%';
+}
+syncPlayerAudio();
+$('campus-atmosphere').onchange=()=>{playerAudio.atmosphere=$('campus-atmosphere').checked;syncPlayerAudio();};
+$('campus-volume').oninput=()=>{playerAudio.volume=Number($('campus-volume').value)/100;syncPlayerAudio();};
+$('mute').onclick=()=>{mute=!mute;playerAudio.muted=mute;syncPlayerAudio();sound.mute(mute);syncSoundButton();syncTourSound();};
 function touchAction(id,action){const b=$(id);b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){e.preventDefault();action();}});b.addEventListener('click',e=>{if(e.pointerType!=='touch')action();});}
 function toggleCrouch(){
  if(busRide)return;
@@ -1164,7 +1184,10 @@ function cycle(t,prepare=false,preloading=false){
  const overTourDeck=p.y>=arena.position.y+20.48&&Math.hypot(p.x,Math.max(0,Math.abs(p.z)-12.5))<29.92;
  const sports=airborne&&!overTourDeck?null:sportsAt(p);
  skyU.roofLight.value=wx?0:T.MathUtils.smoothstep(p.y,15,21)*(.92-.55*blend);
- if(!paused&&!trailer)sound.position(soundSpace=sports?.sound??citcSound(p.supportId,seStudioSound(p.supportId,campusPositionSound(p.x,p.z,vyaw,blend,trainXY[0],trainXY[1]))));
+ if(!paused&&!trailer){
+  sound.position(soundSpace=sports?.sound??citcSound(p.supportId,seStudioSound(p.supportId,campusPositionSound(p.x,p.z,vyaw,blend,trainXY[0],trainXY[1]))));
+  if(playerAudio.atmosphere)sound.environment(weather?.night??0,weather?.rain??0);
+ }
  // Match the accelerated game speeds (3.12 / 5 units per second) to
  // roughly two walking or three running footfalls per second.
  const running=!crouch&&walked>dt*3.8;
@@ -1550,8 +1573,8 @@ function openGuide(){
 // Respond to a real touch even if the joystick just ended a drag.
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
-$('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','Places')+
- overviewControl('back','layers','Overview · B','Overview')+overviewControl('time','moon','Lighting · L')+
+$('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','<span>Places</span>')+
+ overviewControl('back','layers','Overview · B','<span>Overview</span>')+overviewControl('time','moon','Lighting · L')+
  overviewControl('shoot-walk','photo','Save to campus album')+overviewControl('report','edit','Report issue · F','<span>Report</span>');
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;

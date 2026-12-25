@@ -28,3 +28,20 @@ test('local story typed prompts and view describe adult fictional character',()=
  assert.doesNotMatch(JSON.stringify(v),/\p{Script=Han}/u);
  assert.equal(st.view({model:'Mayu'},'hello','en'),null);
 });
+test('story options expose progress, keep rendezvous dialogue coherent and distinguish a future plan from farewell',()=>{
+ const s=makeCampusStory(disk());s.start(adult);
+ assert.match(s.view(adult).options[2][1],/chat first/);
+ s.reply(adult,'story:study');assert.match(s.view(adult).options[0][1],/done/);
+ s.reply(adult,'story:campus');assert.equal(s.view(adult).options[2][1],'Invite her to lunch');
+ s.reply(adult,'story:invite');
+ assert.deepEqual(s.view(adult).options.map(x=>x[0]),['story:hello','story:bye']);
+ assert.match(s.view(adult,'study').line,/Yum Yum/);
+ s.tick({x:STORY_LIBRARY.x+61,z:STORY_LIBRARY.z});
+ assert.equal(storyIntent('let’s walk again next time','lunch'),'story:future');
+ assert.equal(storyIntent('see you again','lunch'),'story:finish');
+ assert.equal(storyIntent('see you','lunch'),'story:bye');
+ assert.equal(storyIntent('sushi','library'),'story:other');
+ s.reply(adult,'story:finish');assert.equal(s.snapshot().phase,'lunch');
+ s.reply(adult,'story:lunch');s.reply(adult,'story:future');s.reply(adult,'story:finish');
+ assert.equal(s.snapshot().phase,'complete');assert.doesNotThrow(()=>s.reply(adult,null));
+});

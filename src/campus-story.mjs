@@ -32,19 +32,22 @@ const getLanguage=()=> 'en';
 export function storyName(_language='en'){return 'Yuqing Lin';}
 export function isStoryActor(actor){return actor?.storyId===STORY_ID;}
 export function storyIntent(text,phase='library'){
- const s=String(text??'').normalize('NFKC').toLowerCase().trim();
+ const s=String(text??'').slice(0,160).normalize('NFKC').toLowerCase().trim();
  if(!s)return 'story:hello';
- if(/再见|拜拜|\bbye\b|see you/.test(s))return 'story:bye';
  if(phase==='lunch'||phase==='complete'){
-  if(/下次|再一起|next time|again/.test(s))return 'story:finish';
-  if(/以后|散步|rimba|future|walk/.test(s))return 'story:future';
-  if(/吃|饭|午餐|makan|food|lunch/.test(s))return 'story:lunch';
+  // Specific farewell language completes the date; vague "walk again" or
+  // "next time" is the future conversation, not an accidental completion.
+  if(/下次再一起|再见面|\b(?:see you again|do this again|say goodbye|goodbye for now)\b/.test(s))return 'story:finish';
+  if(/再见|拜拜|\b(?:bye|see you)\b/.test(s))return 'story:bye';
+  if(/以后|散步|下次|再一起|\b(?:rimba|future|walk|next time)\b/.test(s))return 'story:future';
+  if(/吃|饭|午餐|\b(?:makan|food|lunch)\b/.test(s))return 'story:lunch';
  }else{
+  if(/再见|拜拜|\b(?:bye|see you)\b/.test(s))return 'story:bye';
   if(/约|一起.*吃|吃饭|午餐|yum yum|lunch|coffee|date/.test(s))return 'story:invite';
   if(/金融|读|书|课|学习|study|finance|book|class/.test(s))return 'story:study';
   if(/校园|学校|黄昏|散步|campus|sunset|school|walk/.test(s))return 'story:campus';
  }
- if(/你好|嗨|hello|hi\b|hey/.test(s))return 'story:hello';
+ if(/你好|嗨|\b(?:hello|hi|hey)\b/.test(s))return 'story:hello';
  return 'story:other';
 }
 export function makeCampusStory(storage){
@@ -57,7 +60,7 @@ export function makeCampusStory(storage){
  const stage=()=>state.phase==='complete'?pair('First date complete'):state.phase==='lunch'?pair('Lunch together'):state.phase==='pending'?pair('An invitation'):state.topics.length===2?pair('Getting close'):pair('First encounter');
  function start(actor){if(!state.enabled||!isStoryActor(actor))return false;if(!state.met){state.met=true;save();}return true;}
  function reply(actor,chosen){
-  if(!state.enabled||!isStoryActor(actor))return;
+  if(!state.enabled||!isStoryActor(actor)||typeof chosen!=='string')return;
   const intent=chosen.replace(/^story:/,'');
   if(state.phase==='library'&&topicSet.has(intent)&&!state.topics.includes(intent)){state.topics.push(intent);save();}
   if(state.phase==='library'&&intent==='invite'&&state.topics.length===2){state.phase='pending';save();}
@@ -75,11 +78,19 @@ export function makeCampusStory(storage){
   const atLunch=state.phase==='lunch'||state.phase==='complete';
   if(intent==='hello')key=state.phase==='complete'?'completed':atLunch?'lunchHello':state.phase==='pending'?'pending':state.topics.length?'known':'hello';
   if(intent==='invite')key=state.phase==='library'?'early':state.phase==='pending'?'invite':atLunch?'lunchHello':'other';
+  if(state.phase==='pending'&&['study','campus'].includes(intent))key='pending';
   if(intent==='finish')key=state.phase==='complete'?'completed':'finishEarly';
   if(!(key in texts))key='other';
-  const options=atLunch?[
-   ['story:lunch',pair('Enjoy lunch together')],['story:future',pair('Talk about next time')],['story:finish',pair('Say see you again')]]:[
-   ['story:study',pair('Ask about her studies')],['story:campus',pair('Talk about campus')],['story:invite',pair('Invite her to lunch')]];
+  const done=(label,complete)=>pair(label+(complete?' · done':''));
+  const options=state.phase==='pending'?[
+   ['story:hello',pair('Confirm the meeting place')],['story:bye',pair('See you at Yum Yum')]]:
+  atLunch?[
+   ['story:lunch',done('Enjoy lunch together',state.dateTopics.includes('lunch'))],
+   ['story:future',done('Talk about next time',state.dateTopics.includes('future'))],
+   ['story:finish',pair(state.phase==='complete'?'Say goodbye':'Say see you again')]]:[
+   ['story:study',done('Ask about her studies',state.topics.includes('study'))],
+   ['story:campus',done('Talk about campus',state.topics.includes('campus'))],
+   ['story:invite',pair(state.topics.length===2?'Invite her to lunch':'Invite her to lunch · chat first')]];
   return {name:storyName(l),line:texts[key][l],options:options.map(([id,label])=>[id,label[l]]),caption:'21 · Finance · '+stage()[l],score:score()};
  }
  function objective(l='en'){l=getLanguage(l);return !state.enabled?'':state.phase==='complete'?pair('First lunch completed · Explore freely')[l]:state.phase==='pending'||state.phase==='lunch'?pair('Meet Yuqing at Yum Yum · G Map')[l]:pair('Meet Yuqing by the Main Library · G Map')[l];}

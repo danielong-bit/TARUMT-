@@ -1,0 +1,40 @@
+/* Walking controls stay available on narrow screens instead of hiding the
+   photo action. Only the visual label collapses; accessible names remain. */
+#oa-walk-tools {backdrop-filter:none;background:rgba(16,24,31,.88)}
+#oa-walk-tools button {min-height:44px;min-width:44px}
+#pause,#mute {min-height:44px}
+#campus-story-hud {top:calc(max(12px,env(safe-area-inset-top)) + 60px)}
+.player-settings-note {margin:0 8px 8px;color:#d6e3e8;font:500 12px/1.5 system-ui;letter-spacing:0}
+.player-volume {display:grid;gap:5px;padding:8px 10px;min-width:0;font:500 13px/1.3 system-ui}
+.player-volume span{display:flex;justify-content:space-between;gap:12px}
+.player-volume input{width:100%;accent-color:#69c5e9}
+#story-menu-objective{max-width:250px}
+@media (max-width:620px),(pointer:coarse) {
+ #oa-walk-tools{display:grid;grid-template-columns:repeat(5,44px);gap:1px;padding:3px;left:max(7px,env(safe-area-inset-left))}
+ #oa-walk-tools button:is(#oa-guide,#oa-back,#oa-report,#oa-shoot-walk,#oa-time){display:inline-flex;width:44px;min-width:44px;padding:0}
+ #oa-walk-tools button span{display:none}
+ #oa-walk-tools svg{width:21px;height:21px}
+ #mute,#pause{right:max(7px,env(safe-area-inset-right));min-height:44px;padding:0 9px}
+ #mute{top:max(12px,env(safe-area-inset-top));font-size:11px}
+ #pause{top:calc(max(12px,env(safe-area-inset-top)) + 49px);font-size:11px}
+ #help:not([hidden]){bottom:calc(max(12px,env(safe-area-inset-bottom)) + 172px);max-width:calc(100vw - 16px);padding:7px 9px;border-radius:12px}
+ #campus-story-hud{top:calc(max(12px,env(safe-area-inset-top)) + 54px);max-width:calc(100vw - 96px)}
+ .student-dialogue-prompt{min-height:44px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 228px)}
+ .student-dialogue-choice,.student-dialogue-exit,.student-dialogue-send{min-height:44px;min-width:44px}
+}
+@media(max-width:355px){
+ #oa-walk-tools{grid-template-columns:repeat(3,44px)}
+ #campus-story-hud{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}
+}
+@media(max-height:470px) and (orientation:landscape){
+ #help:not([hidden]){bottom:max(6px,env(safe-area-inset-bottom));max-width:calc(100vw - 224px)}
+ .student-dialogue-prompt{bottom:max(44px,calc(env(safe-area-inset-bottom) + 44px))}
+}
+body:has(.student-dialogue-panel:not([hidden])) #oa-walk-tools,
+body:has(.student-dialogue-panel:not([hidden])) #pause,
+body:has(.student-dialogue-panel:not([hidden])) #mute,
+body:has(.student-dialogue-panel:not([hidden])) #help {visibility:hidden}
+#entry #options-popover{max-height:min(460px,60dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#entry #film-options .player-volume{display:grid;gap:7px;align-items:stretch}
+#entry #film-options .player-volume input:focus-visible{outline:2px solid #a9ddff;outline-offset:3px}
+#entry .apple-switch:has(input:focus-visible){outline:2px solid #a9ddff;outline-offset:-2px}

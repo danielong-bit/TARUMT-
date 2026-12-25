@@ -111,7 +111,7 @@ export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>
  const root=el('div','root',doc.body),prompt=btn('prompt',root,()=>open()),key=el('kbd','key',prompt),promptLabel=el('span',null,prompt);
  const note=el('div','bump',root);note.setAttribute('role','status');note.setAttribute('aria-live','polite');
  const panel=el('section','panel',root);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.tabIndex=-1;
- const header=el('div','header',panel),title=el('div',null,header),eyebrow=el('small','eyebrow',title),name=el('h2','name',title),rapport=el('div','rapport',title);rapport.hidden=true;
+ const header=el('div','header',panel),title=el('div',null,header),eyebrow=el('small','eyebrow',title),name=el('h2','name',title),rapport=el('div','rapport',title);rapport.hidden=true;rapport.setAttribute('aria-live','polite');
  const exit=btn('exit',header,()=>close('dismiss'));exit.textContent='×';
  const line=el('p','line',panel);line.setAttribute('aria-live','polite');
  const choices=el('div','choices',panel),opts=[0,1,2].map(i=>btn('choice',choices,()=>{if(displayOptions[i])reply(displayOptions[i][0]);}));
@@ -128,6 +128,9 @@ export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>
   rapport.hidden=!story;rapport.textContent=story?'Rapport '+story.score+'/5':'';
   exit.setAttribute('aria-label',common.bye[l]);line.textContent=story?.line||studentLine(active,intent,l);
   displayOptions=story?.options||studentOptions(active,l,intent);opts.forEach((button,i)=>{button.hidden=!displayOptions[i];if(displayOptions[i])button.textContent=displayOptions[i][1];});
+  // The invitation can shrink the option set. Keep keyboard focus on the
+  // visible conversation rather than leaving it on a hidden third choice.
+  if(opts.includes(doc.activeElement)&&doc.activeElement.hidden)(opts.find(b=>!b.hidden)||exit).focus({preventScroll:true});
   input.placeholder=common.input[l];input.setAttribute('aria-label',common.input[l]);send.textContent=common.send[l];
  }
  function open(actor=near){if(disposed||!allowed||!actor||active||onStart(actor)===false)return false;

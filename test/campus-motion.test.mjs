@@ -81,7 +81,10 @@ test('Opening weather leaves Afterglow alone until an explicit time choice',asyn
   panel:()=>({querySelector:s=>s==='input'?input:clock})});
  try{
   assert.equal(env.manual,false);
-  el('t3').onclick();
+  // Noon was intentionally removed; the three visible choices are Day,
+  // Afterglow and Night. Exercise the real third control, not stale t3.
+  assert.equal(el('t3').onclick,undefined);
+  el('t2').onclick();
   assert.equal(env.manual,true);assert.equal(env.hour,21);
   el('sync').checked=true;el('sync').onchange();
   assert.equal(env.sync,true);assert.equal(env.hour,klHour());
