@@ -232,7 +232,8 @@ function student(schedule){
 }
 if(!initialOverview)fitBuffer();
 if(!initialOverview)loading.begin('world','Opening campus…');
-const preloadInitial=initialOverview&&!qa;
+// Owner Studio starts on the map; load the walk scene only when requested.
+const preloadInitial=initialOverview&&!qa&&(!__OWNER__||location.pathname!=='/admin');
 const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.

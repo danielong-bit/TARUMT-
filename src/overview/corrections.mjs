@@ -42,7 +42,8 @@ export function createCorrections(){
   find('export').onclick=()=>download(item,item.id);
   find('done').onclick=()=>dialog.close();
  }
- async function list(){
+ async function list(onClose){
+  if(onClose)after=onClose;
   const id=show('My map reports','<div class="oa-history"><p>Loading…</p></div>');
   const rows=dialog.querySelector('.oa-history');
   localLoading(rows.firstChild,'Loading…');
@@ -63,8 +64,10 @@ export function createCorrections(){
   let data;
   try{data=await archive('getAll');}catch{rows.firstChild.textContent='Unable to read local records';return;}
   if(id!==session)return;
-  rows.firstChild.textContent=data.length?'Saved locally · Deletion affects this local copy only':'No map reports on this device yet';
-  for(const r of data.sort((a,b)=>b.time-a.time)){
+  const records=data.filter(validReport);
+  rows.firstChild.textContent=(records.length?'Saved locally · Deletion affects this local copy only':'No readable map reports on this device yet')+
+   (records.length!==data.length?' · '+(data.length-records.length)+' unreadable record(s) retained':'');
+  for(const r of records.sort((a,b)=>b.time-a.time)){
    const row=document.createElement('div');row.className='oa-record';
    row.innerHTML='<img alt=""><div><b></b><p></p><small></small></div>'+button('revise','Edit')+button('save','Export')+button('delete','Delete');
    for(const btn of row.querySelectorAll('button'))btn.removeAttribute('id');
@@ -77,7 +80,8 @@ export function createCorrections(){
    exportBtn.onclick=()=>download(r,r.id);
    del.onclick=async()=>{
     if(del.textContent==='Delete'){del.textContent='Confirm delete';return;}
-    await archive('delete',r.id);list();
+    try{await archive('delete',r.id);list();}
+    catch{del.textContent='Delete';rows.firstChild.textContent='Unable to delete this local report. Try again.';}
    };
    rows.append(row);
   }
@@ -191,7 +195,10 @@ export function createCorrections(){
    if(id!==session)return;
    if(!stored&&!remote){
     status.textContent='Local storage unavailable. Export the report bundle.';form.inert=false;saving=false;
-    local.textContent='Export report bundle';local.onclick=()=>download(item,item.id);return;
+    local.textContent='Export report bundle';local.onclick=()=>{
+     item.note=note.value.trim();item.time=Date.now();
+     if(validReport(item))download(item,item.id);else note.reportValidity();
+    };return;
    }
    result(item,remote?'Submitted to the site maintainer':editing?'Local report updated':'Saved locally');
   }

@@ -1,4 +1,4 @@
-import {ownerPanel} from './owner.mjs';
+import {ownerPanel,ownerWorkspace} from './owner.mjs';
 import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
@@ -32,6 +32,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
+ let studio=null,studioDock=null,studioActive=false,studioTool='inbox';
  const env=lightPreset('auto');
  const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,...(__OWNER__?{editor:editorPanel}:{}),album:albumPanel,bus:busSchedulePanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
@@ -42,6 +43,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(previous){const {flat,...pose}=previous;camera.view(pose,flat);previous=null;}
   el('dock').hidden=true;
   root.classList.remove('oa-tooling');
+  if(__OWNER__)updateStudioDock();
  }
  function dock(id){
   el('dock').hidden=false;
@@ -52,13 +54,18 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(id==='tour')return tour();
   if(__OWNER__&&id==='admin')return admin();
   if(!tools[id])return;
+  if(__OWNER__&&id==='editor'&&section==='editor'&&target===true){cleanup?.comparison?.(true);return;}
   if(id===section)return dismiss();
+  if(__OWNER__&&studioActive&&id!=='editor'){studioActive=false;updateStudioDock();}
   dismiss();previous=camera.pose();
   cleanup=tools[id](ctx,target);dock(id);
+  if(__OWNER__&&id==='editor'&&studioActive){studioTool=target===true?'align':'models';updateStudioDock();}
  }
  function dismiss(){
   endTool();
-  section='';current=null;el('panel').hidden=true;el('query').value='';el('query').blur();
+  section='';current=null;
+  if(__OWNER__&&studioActive&&(studioTool==='models'||studioTool==='align'||studioTool==='metrics')){studioTool='inbox';updateStudioDock();}
+  el('panel').hidden=true;el('query').value='';el('query').blur();
   root.classList.remove('oa-searching');el('panel').replaceChildren();camera.clear();
  }
  function home(){
@@ -168,11 +175,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    control('walk','walk','Enter walking mode',walkable?p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here':'Walk from nearby '+nearest.title)+
    (walkable?button('nav-to','path','Plan a route here'):'')+
    (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):'')+
-   (__OWNER__?control('mark','edit','Report a map issue','Report map issue'):''));
+   control('mark','edit','Report a map issue','Report map issue'));
   if(img)campusImage(el('panel').querySelector('.oa-view'),img);
   if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
   if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus',p.title.includes('Wangsa Maju')?'wangsaMaju':undefined);
-  el('walk').onclick=()=>start(nearest.arrival);if(__OWNER__)el('mark').onclick=report;
+  el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
  }
  function search(){
   endTool();
@@ -189,6 +196,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  }
  function tour(){
   if(section==='tour')return dismiss();
+  if(__OWNER__&&studioActive){studioActive=false;updateStudioDock();}
   dismiss();
   const entries=[
    ...(lastSpot?[['resume','walk','Resume walking']]:[]),
@@ -201,24 +209,53 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
  let firstAdmin=__OWNER__&&location.pathname==='/admin';
+ function updateStudioDock(){
+  if(!__OWNER__||!studioDock)return;
+  studioDock.show(studioActive,studioTool);camera?.schedule();
+ }
+ function studioAction(id){
+  if(!__OWNER__)return;
+  if(id==='explore'){
+   studioActive=false;studioTool='inbox';dismiss();updateStudioDock();return;
+  }
+  studioActive=true;studioTool=id;updateStudioDock();
+  if(id==='inbox')return admin();
+  if(id==='models'||id==='align'){
+   // Switch the existing editor between modes without losing its undo
+   // history, selection, camera pose or active draft.
+   const compare=id==='align';
+   if(section==='editor'){cleanup?.comparison?.(compare);return;}
+   return tool('editor',compare);
+  }
+  if(id==='review'){const dialog=inspect(ctx);dialog.addEventListener('close',restoreStudioTool,{once:true});return;}
+  if(id==='metrics'){if(section!=='stats')stats();studioTool='metrics';updateStudioDock();return;}
+  if(id==='local')return corrections.list(restoreStudioTool);
+ }
+ function restoreStudioTool(){
+  if(!studioActive)return;
+  studioTool=section==='editor'?(cleanup?.comparisonOpen?.()?'align':'models'):section==='stats'?'metrics':'inbox';updateStudioDock();
+ }
  function admin(){
   if(!__OWNER__)return;
-  dismiss();
-  ownerPanel({
-   models:()=>tool('editor'),align:()=>tool('editor',true),
-   review:()=>inspect(ctx),metrics:stats,local:()=>corrections.list(),
-   locate:({x,z})=>camera.locate(x,z),
-   logout:()=>window.open('/signout-with-chatgpt?returnTo=/','_top')
+  studioActive=true;studioTool='inbox';updateStudioDock();
+  studio??=ownerPanel({
+   models:()=>studioAction('models'),align:()=>studioAction('align'),
+   review:()=>studioAction('review'),metrics:()=>studioAction('metrics'),local:()=>studioAction('local'),
+   explore:()=>studioAction('explore'),
+   locate:({x,z})=>{if(section!=='editor')dismiss();camera.locate(x,z);},
+   logout:()=>window.open('/signout-with-chatgpt?returnTo=%2F','_top'),
+   closed:()=>{if(studioTool==='inbox')restoreStudioTool();}
   });
+  studio.show();
  }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','More options',(__OWNER__?button('studio','edit','Owner dashboard'):button('login','edit','Admin login'))+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+
+  panel('more','More options',(__OWNER__?button('studio','edit','Owner dashboard'):button('login','edit','Admin login'))+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+button('my-reports','book','My local reports')+
    button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
   if(__OWNER__)el('studio').onclick=admin;
   else el('login').onclick=()=>window.open('/admin','_top');
-  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;el('fix').onclick=report;
+  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;el('fix').onclick=report;el('my-reports').onclick=()=>corrections.list();
   if(el('full'))el('full').onclick=()=>{
    const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
    op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
@@ -267,6 +304,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  }
  async function init(){
   setupUI(root);
+  if(__OWNER__)studioDock=ownerWorkspace(root,studioAction);
   const pause=framePause();
   plan=campusPlan();
   await pause();
@@ -334,6 +372,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    lighting(id);
   };
   if(__OWNER__){
+   el('brand').classList.add('oa-owner-brand');
    el('brand').querySelector('span').textContent='STUDIO';
    el('brand').title='Owner dashboard';
    el('brand').setAttribute('aria-label','Owner dashboard');
@@ -399,7 +438,14 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   dismiss();camera.show(spot);
   if(all)camera.home();else if(spot)camera.locate(spot.x,spot.z);else camera.opening();
   el('stage').focus({preventScroll:true});
-  if(firstAdmin){firstAdmin=false;admin();}
+  if(firstAdmin){
+   firstAdmin=false;
+   const openStudio=()=>{if(!root.hidden&&!loading.failed)admin();};
+   // Let the actual map frame retire and the opening modal close before
+   // moving focus into the private dashboard.
+   if(loading.visible)document.getElementById('loading-view').addEventListener('close',openStudio,{once:true});
+   else openStudio();
+  }
  }
  root.hidden=!initial;
  if(initial)show(null,false,preload).catch(error=>{console.error(error);loading.fail('Campus failed to load. Reopen to retry.');bootStart(false);});else bootStart(true);

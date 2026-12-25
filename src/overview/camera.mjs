@@ -57,6 +57,8 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    const rect=panel.getBoundingClientRect();
    boxes.push([rect.left,rect.top,rect.right,rect.bottom]);
   }
+  const studioDock=find('owner-dock');
+  if(studioDock&&!studioDock.hidden){const rect=studioDock.getBoundingClientRect();if(rect.width&&rect.height)boxes.push([rect.left,rect.top,rect.right,rect.bottom]);}
   const overlap=([l,t,r,b])=>boxes.some(([x,y,u,z])=>l<u&&r>x&&t<z&&b>y);
   const marker=find('here');
   marker.hidden=true;
