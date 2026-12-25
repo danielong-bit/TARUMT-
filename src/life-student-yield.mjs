@@ -1,7 +1,14 @@
 // Local personal space with the same support/collision mover as the campus.
-// Never discard a nearby actor or move the player. In tight areas wait visibly.
+// Ordinary approaches never discard a nearby actor or move the player. In tight areas wait visibly.
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const YIELD_NEAR=2.35,YIELD_CLEAR=3.15,AVOID_RADIUS=1.15;
+// A newly admitted actor/guide arrival must not start closer than a standing
+// body plus player radius (.31+.34) and a small camera clearance. Keep the
+// vertical band identical to ordinary pedestrian yielding.
+export const ARRIVAL_CLEARANCE=.72,ARRIVAL_Y_SEPARATION=1.3;
+export function arrivalSpaceClear(distance,vertical){
+ return vertical>=ARRIVAL_Y_SEPARATION||distance>=ARRIVAL_CLEARANCE;
+}
 export function chooseYieldStep(mover,feet,anchor,player,dt){
  const d=distance(feet,player),step=Math.min(.07,Math.max(0,dt)*1.15);
  if(d>=1.4||step<=0||Math.abs(feet.y-player.y)>1.3)return feet;
@@ -17,6 +24,22 @@ export function chooseYieldStep(mover,feet,anchor,player,dt){
   best=candidate;score=gap;
  }
  return best;
+}
+// Only when a body first appears or the player explicitly jumps: find the
+// same legal sidestep the walker would reach over the next several frames.
+// This is bounded, follows the real support mover, and never moves the player
+// or changes the authored route clock. If no clearance is available we defer
+// admission, instead of putting a model through the arrival's camera/body.
+export function reserveYieldArrival(mover,feet,anchor,player){
+ let next={...feet};
+ if(!mover.place(next,{x:feet.x,z:feet.z,id:feet.supportId,y:feet.y,bodyHeight:feet.bodyHeight}))return null;
+ for(let i=0;i<20;i++){
+  if(arrivalSpaceClear(distance(next,player),Math.abs(next.y-player.y)))return next;
+  const moved=chooseYieldStep(mover,next,anchor,player,.055);
+  if(moved===next)return null;
+  next=moved;
+ }
+ return arrivalSpaceClear(distance(next,player),Math.abs(next.y-player.y))?next:null;
 }
 export function rejoinYield(mover,feet,anchor,dt){
  const d=distance(feet,anchor);
