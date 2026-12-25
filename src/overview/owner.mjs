@@ -57,22 +57,43 @@ export function ownerPanel(actions){
  q('#exit-owner').onclick=()=>dialog.close();
 
  const api='/api/corrections';
- let rows=[],filter='All',query='',generation=0,loaded=false,selected=null,saving=false,unreadable=0;
- let controller=null,lastRefresh=0;
- function begin(){
-  controller?.abort();
-  controller=new AbortController();
-  return {token:++generation,signal:controller.signal};
+ let rows=[],filter='All',query='',generation=0,loaded=false,selected=null,saving=null,unreadable=0;
+ let controller=null,reading=null,lastRefresh=0,refreshError=null,mutationError=null,authorized=false,deferredRefresh=false;
+ const statusEpoch=new Map();
+ function syncControls(){
+  q('#refresh-inbox').disabled=reading?.kind==='refresh'||!!saving;
+  const select=body.querySelector('select');
+  if(select)select.disabled=!!saving||reading?.kind==='refresh';
+ }
+ function cancelRead(){
+  controller?.abort();controller=null;reading=null;generation++;syncControls();
+ }
+ function begin(kind){
+  cancelRead();controller=new AbortController();
+  const token=++generation;reading={token,kind};syncControls();
+  return {token,signal:controller.signal};
+ }
+ function finishRead(token){
+  // A cancelled request may settle after a newer one has started.
+  if(reading?.token!==token)return;
+  reading=null;controller=null;syncControls();
  }
  const active=token=>token===generation&&dialog.open;
+ const denied=error=>error?.status===401||error?.status===403;
  async function request(path='',options={}){
   const {signal,...params}=options;
-  const timeout=AbortSignal.timeout(16000);
-  const combined=signal&&AbortSignal.any?AbortSignal.any([signal,timeout]):signal??timeout;
-  const res=await fetch(api+path,{cache:'no-store',...params,signal:combined});
-  if(!res.ok)throw Object.assign(new Error('Inbox request failed'),{status:res.status});
-  if(!res.headers.get('content-type')?.includes('application/json'))throw Object.assign(Error('Inbox unavailable'),{status:res.redirected?401:undefined});
-  return res.json();
+  // Always retain the timeout, including browsers without AbortSignal.any().
+  const attempt=new AbortController(),abort=()=>attempt.abort();
+  if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+  const timer=setTimeout(abort,16000);
+  try{
+   const res=await fetch(api+path,{cache:'no-store',...params,signal:attempt.signal});
+   // Authentication redirects may return HTML with a 200 response.
+   if(res.redirected)throw Object.assign(Error('Inbox unavailable'),{status:401});
+   if(!res.ok)throw Object.assign(new Error('Inbox request failed'),{status:res.status});
+   if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Inbox unavailable');
+   return await res.json();
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
  }
  function add(parent,tag,label,click){
   const el=document.createElement(tag);el.textContent=label;
@@ -81,7 +102,7 @@ export function ownerPanel(actions){
   parent.append(el);return el;
  }
  function errorMessage(error,fallback){
-  return error?.status===401||error?.status===403?'Owner session unavailable. Sign in again to open the private inbox.':
+  return denied(error)?'Owner session unavailable. Sign in again to open the private inbox.':
    error?.status===503?'Report storage is temporarily unavailable. Local reports remain on this device.':
    error?.status===409?'Someone changed this report. Refresh it before making another update.':fallback;
  }
@@ -90,31 +111,55 @@ export function ownerPanel(actions){
  }
  function showError(error,fallback,action=refresh){
   setNotice(errorMessage(error,fallback),'error');
-  if(error?.status===401||error?.status===403){
+  if(denied(error)){
    add(notice,'button','Sign in again',()=>window.open('/admin','_top'));
   }else add(notice,'button','Retry',action);
+ }
+ function clearPrivate(error){
+  // A definitive authentication denial invalidates cached reports as well
+  // as the current image; the site owner must reconnect before reopening.
+  cancelRead();rows=[];selected=null;loaded=authorized=false;deferredRefresh=false;lastRefresh=unreadable=0;
+  filter='All';query=search.value='';refreshError=error;mutationError=null;
+  statusEpoch.clear();body.replaceChildren();updateFilters();
+  if(dialog.open)renderList();
+ }
+ function showMutationError(){
+  if(!mutationError)return;
+  const {row,error}=mutationError;
+  const message=errorMessage(error,'Try again.');
+  setNotice('Status was not saved for '+(row.place||'this report')+'. '+message,'error');
+  add(notice,'button','Retry',()=>{
+   if(saving)return;
+   const current=rows.find(r=>r.id===row.id);
+   if(current)detail(current);else refresh();
+  });
  }
  function stateBadge(parent,state){
   const badge=add(parent,'span',state);badge.className='owner-badge';badge.dataset.state=state;return badge;
  }
  function updateFilters(){
-  const summary=q('.owner-summary');summary.replaceChildren();nav.replaceChildren();
+  const summary=q('.owner-summary'),readable=loaded&&authorized?rows:[];summary.replaceChildren();nav.replaceChildren();
   for(const state of states){
    const cell=add(summary,'div','');cell.dataset.state=state;
-   add(cell,'b',rows.filter(r=>r.state===state).length);add(cell,'span',state);
+   add(cell,'b',readable.filter(r=>r.state===state).length);add(cell,'span',state);
   }
   for(const f of ['All',...states]){
-   const b=add(nav,'button',f+' '+rows.filter(r=>f==='All'||r.state===f).length,()=>{
+   const b=add(nav,'button',f+' '+readable.filter(r=>f==='All'||r.state===f).length,()=>{
     filter=f;list();nav.querySelector('[aria-pressed=true]')?.focus();
    });
    b.setAttribute('aria-pressed',String(filter===f));
   }
-  nav.hidden=search.parentElement.hidden=summary.hidden=!loaded||selected!==null;
+  nav.hidden=search.parentElement.hidden=summary.hidden=!authorized||!loaded||selected!==null;
  }
- function list(focus=false){
-  begin();selected=null;updateFilters();body.replaceChildren();
-  const visible=summaries(rows,filter,query);
-  setNotice(loaded?(query||filter!=='All'?visible.length+' of '+rows.length+' reports':
+ function renderList(){
+  const filterFocused=nav.contains(document.activeElement);
+  updateFilters();body.replaceChildren();
+  const readable=authorized&&loaded,visible=readable?summaries(rows,filter,query):[];
+  if(authorized&&mutationError)showMutationError();
+  else if(refreshError)showError(refreshError,'Could not load reports. Try again or use local reports.');
+  else if(reading?.kind==='refresh')setNotice(readable?'Refreshing reports…':'Checking owner session…');
+  else if(deferredRefresh)setNotice('Waiting for status update before reconnecting…');
+  else setNotice(readable?(query||filter!=='All'?visible.length+' of '+rows.length+' reports':
    rows.length+' reports · Updated '+date(lastRefresh)+' MYT')+(unreadable?' · '+unreadable+' unreadable record(s)':''):'');
   for(const row of visible){
    const btn=add(body,'button','',()=>detail(row));btn.className='owner-row';btn.dataset.report=row.id;
@@ -125,18 +170,29 @@ export function ownerPanel(actions){
   }
   if(!visible.length){
    const empty=add(body,'div','');empty.className='owner-empty';
-   add(empty,'b',!loaded?'Inbox not loaded':rows.length?'No matching reports':'You’re all caught up');
-   add(empty,'p',!loaded?'Refresh to connect to the private inbox.':rows.length?'Try another search or status filter.':'New visitor reports appear here.');
-   if(query||filter!=='All')add(empty,'button','Clear filters',()=>{query=search.value='';filter='All';list();search.focus();});
+   add(empty,'b',!readable?'Inbox not loaded':rows.length?'No matching reports':'You’re all caught up');
+   add(empty,'p',!readable?'Refresh to connect to the private inbox.':rows.length?'Try another search or status filter.':'New visitor reports appear here.');
+   if(readable&&(query||filter!=='All'))add(empty,'button','Clear filters',()=>{query=search.value='';filter='All';renderList();search.focus();});
   }
-  if(focus)body.querySelector('button')?.focus();
+  if(filterFocused)nav.querySelector('[aria-pressed=true]')?.focus();
+ }
+ function list(focus=false){
+  const previous=selected;
+  // Search and filter changes are local. They must not cancel a server
+  // refresh; a refreshed list is rendered with the latest query.
+  if(reading?.kind!=='refresh')cancelRead();
+  selected=null;renderList();
+  if(focus){
+   const opened=[...body.querySelectorAll('[data-report]')].find(b=>b.dataset.report===previous);
+   (opened||(!search.parentElement.hidden&&search)||body.querySelector('button')||q('#refresh-inbox'))?.focus();
+  }
  }
  async function refresh(){
-  const previous=selected;
-  const {token,signal}=begin();
-  q('#refresh-inbox').disabled=true;
-  setNotice('Loading reports…');
-  if(!loaded){body.textContent='Loading the private inbox…';nav.hidden=search.parentElement.hidden=q('.owner-summary').hidden=true;}
+  if(saving)return;
+  refreshError=null;
+  const {token,signal}=begin('refresh');
+  setNotice(loaded?'Refreshing reports…':'Loading reports…');
+  if(!loaded||!authorized){body.textContent='Checking the private inbox…';nav.hidden=search.parentElement.hidden=q('.owner-summary').hidden=true;}
   try{
    let cursor='',all=[],bad=0;
    const visited=new Set();
@@ -149,42 +205,72 @@ export function ownerPanel(actions){
     all.push(...page.rows);bad+=page.unreadable??0;cursor=page.cursor;
    }while(cursor);
    rows=[...new Map(all.map(row=>[row.id,row])).values()].sort((a,b)=>b.date-a.date);
-   loaded=true;lastRefresh=Date.now();unreadable=bad;
-   const row=previous&&rows.find(r=>r.id===previous);
+   loaded=authorized=true;lastRefresh=Date.now();unreadable=bad;
+   // The owner may have returned to the filtered list while refresh ran.
+   const row=selected&&rows.find(r=>r.id===selected);
+   finishRead(token);
    if(row)detail(row);else list();
   }catch(error){
    if(!active(token))return;
-   if(!loaded)list();
-   showError(error,'Could not load reports. Try again or use local reports.');
-  }finally{q('#refresh-inbox').disabled=false;}
+   finishRead(token);
+   if(denied(error)){clearPrivate(error);return;}
+   refreshError=error;
+   if(!loaded||!authorized||selected===null){selected=null;renderList();}
+   else showError(error,'Could not load reports. Try again or use local reports.');
+  }finally{finishRead(token);}
  }
  async function detail(row){
-  const {token,signal}=begin();selected=row.id;updateFilters();
+  const {token,signal}=begin('detail');selected=row.id;updateFilters();
+  if(mutationError?.row.id===row.id)mutationError=null;
+  const epoch=statusEpoch.get(row.id)??0;
   const path='?id='+encodeURIComponent(row.id);
   body.replaceChildren();setNotice('Opening report…');
   const back=add(body,'button','← Back to reports',()=>list(true));back.className='owner-secondary';
   try{
    const {item,state}=await request(path,{signal});
    if(!active(token))return;
-   row.state=state;updateFilters();body.replaceChildren();setNotice('');
+   // A read started during a status save may return the old status.
+   authorized=true;
+   if((statusEpoch.get(row.id)??0)===epoch)row.state=state;
+   updateFilters();body.replaceChildren();setNotice('');
    const bar=add(body,'div','');bar.className='owner-bar owner-detail-bar';
    const back=add(bar,'button','← Back to reports',()=>list(true));back.className='owner-secondary';
    const status=add(bar,'label','Status');status.className='owner-state-label';
    const select=add(status,'select','');select.setAttribute('aria-label','Report status');
-   for(const s of states)select.add(new Option(s,s,false,s===state));
+   for(const s of states)select.add(new Option(s,s,false,s===row.state));
+   syncControls();
    select.onchange=async()=>{
-    if(saving)return;
-    saving=true;select.disabled=true;q('#refresh-inbox').disabled=true;
+    if(saving||reading?.kind==='refresh'){select.value=row.state;return;}
+    const requestState=select.value;
+    if(!states.includes(requestState)||requestState===row.state){select.value=row.state;return;}
+    saving={id:row.id};mutationError=null;syncControls();
     setNotice('Saving status…');
     try{
-     const result=await request(path,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:select.value})});
-     row.state=result.state;
-     if(active(token)){select.value=row.state;updateFilters();setNotice('Status saved','success');}
+     const result=await request(path,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:requestState})});
+     if(!states.includes(result.state))throw Error('Invalid report status');
+     const latest=rows.find(r=>r.id===row.id);
+     // A concurrent owner-session denial may already have purged this row.
+     if(latest){
+      latest.state=row.state=result.state;
+      statusEpoch.set(row.id,(statusEpoch.get(row.id)??0)+1);
+      if(dialog.open&&authorized&&selected===row.id){
+       const displayed=body.querySelector('select');
+       if(displayed){displayed.value=row.state;updateFilters();setNotice('Status saved','success');}
+      }
+     }
     }catch(error){
-     if(active(token)){select.value=row.state;showError(error,'Status was not saved. Try again.',()=>detail(row));}
+     if(denied(error))clearPrivate(error);
+     else if(rows.some(r=>r.id===row.id)){
+      mutationError={row,error};
+      if(dialog.open&&authorized&&selected!==null){
+       if(selected===row.id){const displayed=body.querySelector('select');if(displayed)displayed.value=row.state;}
+       showMutationError();
+      }
+     }
     }finally{
-     saving=false;select.disabled=false;q('#refresh-inbox').disabled=false;
-     if(dialog.open&&token!==generation&&selected===null)list();
+     saving=null;syncControls();
+     if(dialog.open&&deferredRefresh){deferredRefresh=false;refresh();}
+     else if(dialog.open&&selected===null)renderList();
     }
    };
    add(body,'h2',item.place||'Campus');
@@ -201,7 +287,9 @@ export function ownerPanel(actions){
    }
    if(item.photo){add(body,'h3','Visitor reference photo');const img=add(body,'img','');img.alt='Reference photo';img.src=item.photo;}
    back.focus();
-  }catch(error){if(active(token))showError(error,'Could not open report. Try again.',()=>detail(row));}
+   if(mutationError)showMutationError();
+  }catch(error){if(active(token)){if(denied(error))clearPrivate(error);else showError(error,'Could not open report. Try again.',()=>detail(row));}}
+  finally{finishRead(token);}
  }
  function go(tool){
   if(tool==='inbox'){if(loaded)list();else refresh();return;}
@@ -213,11 +301,22 @@ export function ownerPanel(actions){
  for(const btn of dialog.querySelectorAll('[data-tool]'))btn.onclick=()=>go(btn.dataset.tool);
  search.oninput=()=>{query=search.value;list();};
  q('#refresh-inbox').onclick=refresh;
- dialog.addEventListener('close',()=>{controller?.abort();generation++;q('#refresh-inbox').disabled=false;actions.closed?.();});
+ dialog.addEventListener('close',()=>{
+  if(dialog.open)return;
+  // Keep only in-session filter/selection state and in-memory summaries.
+  // Do not retain the private detail DOM or expose old summaries on reopen
+  // before a new owner-authorized request succeeds.
+  authorized=deferredRefresh=false;cancelRead();body.replaceChildren();nav.replaceChildren();q('.owner-summary').replaceChildren();setNotice('');
+  actions.closed?.();
+ });
  return {show(){
   if(dialog.open)return;
+  // The close event can be queued. Clear here too before making the dialog
+  // visible; reopening always verifies access via a fresh request.
+  authorized=false;body.replaceChildren();nav.replaceChildren();q('.owner-summary').replaceChildren();setNotice('');
   dialog.showModal();
-  if(!loaded)refresh();else if(selected){const row=rows.find(r=>r.id===selected);if(row)detail(row);else list();}
-  else list();
+  if(loaded&&selected){const row=rows.find(r=>r.id===selected);if(row){detail(row);return;}}
+  selected=null;
+  if(saving){deferredRefresh=true;renderList();}else refresh();
  },get open(){return dialog.open;}};
 }
