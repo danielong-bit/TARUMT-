@@ -67,3 +67,14 @@ test('caller can reject a stale actor, no DOM input after disposal',()=>{
  d.update({id:7,role:'walk',model:'Mio'});assert.equal(d.open(),false);assert.equal(d.isOpen(),false);
  d.dispose();assert.equal(d.open({id:8}),false);
 });
+
+test('food queue actor speaks about ordering and uses a relevant local food reply',()=>{
+ const actor={role:'queue',model:'Yuri',location:'Yum Yum · food queue'};
+ assert.match(studentLine(actor,'hello'),/waiting for my food/);
+ assert.match(studentLine(actor,'activity'),/prepare the next order/);
+ assert.match(studentLine(actor,'place'),/Block L/);
+ assert.match(studentLine(actor,'food'),/rice/);
+ assert.equal(studentOptions(actor)[1][1],'What are you ordering?');
+ assert.match(studentLine(actor,'again'),/empty seat/);
+ assert.match(studentBumpLine(actor),/aisle/);
+});
