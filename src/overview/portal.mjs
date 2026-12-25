@@ -205,19 +205,20 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    '<p>Private studio · Changes stay in this browser until exported.</p>'+
    button('models','edit','Model editor')+button('align','layers','Satellite alignment')+
    button('review','map','Inspect campus plan')+button('metrics','stats','Scene statistics')+
-   button('public','arrow','View public campus'));
+   button('public','arrow','Sign out'));
   el('models').onclick=()=>tool('editor');
   el('align').onclick=()=>tool('editor',true);
   el('review').onclick=()=>inspect(ctx);
   el('metrics').onclick=stats;
-  el('public').onclick=()=>window.open('https://tarumt-living-campus-kl.haloultraman3.chatgpt.site/','_blank','noopener');
+  el('public').onclick=()=>window.open('/signout-with-chatgpt?returnTo=/','_top');
  }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','More options',(__OWNER__?button('studio','edit','Developer mode'):'')+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+(__OWNER__?button('fix','edit','Report map issue'):'')+
+  panel('more','More options',(__OWNER__?button('studio','edit','Developer mode'):button('login','edit','Admin login'))+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+(__OWNER__?button('fix','edit','Report map issue'):'')+
    button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
   if(__OWNER__)el('studio').onclick=admin;
+  else el('login').onclick=()=>window.open('/admin','_top');
   el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;if(__OWNER__)el('fix').onclick=report;
   if(el('full'))el('full').onclick=()=>{
    const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
