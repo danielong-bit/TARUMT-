@@ -1,6 +1,7 @@
 // Merely indexes already-emitted walking surfaces: no terrain of its own.
 // Cuts, level IDs and intentional profile-replacing aprons keep their precedence.
-const DATUMS=[.066,.055,.037,.112,.121,.178];
+// Last datum is the Arena drop-off, just above the existing sign apron.
+const DATUMS=[.066,.055,.037,.112,.121,.178,.078];
 const kind=y=>{for(let k=0;k<DATUMS.length;k++)if(Math.abs(DATUMS[k]-y)<.000008)return k+1;return 0;};
 const cell=4, key=(x,z)=>Math.floor(x/cell)*512+Math.floor(z/cell);
 export function roadPlayerBed({kerbBase=null}={}){

@@ -1,3 +1,5 @@
+import { gateLocal } from "./campus-packs/campus-road-plan.mjs";
+import { crossingBars } from "./arena-frontage-plan.mjs";
 import { sportKit } from "./sports-kit.mjs";
 const { sin, cos, PI } = Math;
 function crown(T, k) {
@@ -72,7 +74,10 @@ function portico(T, k) {
   }
  }
  patch(paving, -1, 1.96, 11.5, 2.94), patch(edging, -6.61, 2.47, 0.25, 1.72, 0.076), patch(road, -1, 5.31, 11.5, 3.92, 0.071);
- for (let j = 0; j < 5; j++) patch(paint, -6.31 + j * 2.58, 5.31, 0.095, 3.48, 0.087); patch(paint, -1.15, 3.57, 10.42, 0.119, 0.087), patch(road, 8.265, 34.13, 7.03, 3.98, 0.083, drive);
+ // The portico now has a dropped crossing instead of parking lines across the moving lane.
+ for (const [u,v,end] of crossingBars) patch(paint, (u+end)/2, v, end-u, .294, .098, gateLocal);
+ patch(paint, -1.15, 3.57, 10.42, 0.119, 0.09);
+ patch(road, 8.265, 34.13, 7.03, 3.98, 0.083, drive);
  for (let j = 0; j < 11; j++) patch(j % 2 ? kerb : paint, 21.63 + j * 0.759, 32.26, 0.756, 0.185, 0.103, world);
  for (let j = 0; j < 4; j++) patch(paint, 23.92 + j * 0.39, 34.11, 0.18, 3.16, 0.098, world); for (let j = 0; j < 3; j++) patch(paint, 26.13 + j * 1.44, 34.13, 0.78, 0.075, 0.098, world);
  for (const [x2, z2, d] of [[25.7, 34.99, 1], [28.77, 32.7, -1]]) {

@@ -1,3 +1,4 @@
+import {drawArenaDrive} from '../arena-frontage-plan.mjs';
 import { parkingRoadIntervals } from './parking-road-mouths.mjs';
 import { drawNorthDriveEnd } from './north-drive-end.mjs';
 import { publicGateStop, publicGateWalk, publicGateWalkPoint } from "../gate-bus-stop.mjs";
@@ -195,6 +196,7 @@ function westWalkEdge(w) {
  lip(-121.54, 1.7, -121.54, 25.02), lip(-121.54, 25.02, -121.54, 25.5, 0.027), lip(-121.54, 1.7, -119.39, 1.7), lip(-119.39, 1.7, -119.39, 2.94);
 }
 function createSurfaces(w, index) {
+ if(index.recurve) drawArenaDrive(w);
  w.graded && (westWalkEdge(w), drawDkApron(w, index)); for (const road of index.lines) surfacePath(w, index, road); stripes(w, index), innerJunction(w), streetMarkings(w, index), forecourt(w, index);
 }
 export { SURFACE, createSurfaces };

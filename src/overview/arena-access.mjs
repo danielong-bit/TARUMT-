@@ -1,3 +1,5 @@
+import {drive,driveWidth,pagar} from '../arena-frontage-plan.mjs';
+export {drive,driveWidth,pagar};
 import {gateLocal as gate} from '../campus-packs/campus-road-plan.mjs';
 
 // Gate-local u goes east along the apron, v points out to Jalan Malinja.
@@ -6,15 +8,6 @@ export const bayDepth=3.72,bayPitch=2.18,bayCount=9,bayStart=22.5;
 export function bayPoint(index,depth=0){
  return gate(bayStart+index*bayPitch,7.65-depth);
 }
-export const driveWidth=4.2;
-export const drive=[
- gate(0,9.75),gate(12,9.75),gate(23,9.75),gate(40.7,9.75),
- gate(43,10.05),gate(45,10.85),[27.4,38.35],[31,37.1],[35.1,36.9]
-];
-export const pagar=[
- gate(11.25,13.38),gate(34,12.95),gate(40,12.98),gate(43,13.35),
- gate(45,14.2),[27.7,41.44],[31,40.62],[35.25,40.36],[44,40.97],[54,41.95]
-];
 export const promenade=[
  gate(7.83,-8.25),gate(9.35,-6.3),gate(11.4,-4.38),gate(14,-2.47),
  gate(17.1,-.7),gate(20.3,.95),gate(23,2.05),gate(26,2.52),

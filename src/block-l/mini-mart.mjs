@@ -3,7 +3,7 @@ import { H, PI } from "./kit.mjs";
 // The shop occupies the ceramic tile under the short arm of the LED corner.
 // The longer arm shelters the cafeteria. Both sides share this one threshold.
 export const MART = Object.freeze({
- west: -48.71, east: -44.18, back: 7.748, front: 11.025,
+ west: -48.71, east: -44.28, back: 7.748, front: 11.025,
  leftJamb: -47.85, rightJamb: -46.38
 });
 const silver = 0xc8ceca, charcoal = 0x33434a, jade = 0x126957, milk = 0xf3f2e7;

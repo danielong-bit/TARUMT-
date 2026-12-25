@@ -1,8 +1,9 @@
 import { publicGateStop } from "./gate-bus-stop.mjs";
 import { buildEcology } from "./ecology.mjs";
-import { dist } from "./campus-packs/campus-road-math.mjs";
+import { buildArenaBoundary } from "./arena-boundary.mjs";
+import { frontageFenceRuns, frontageFenceOffset } from "./arena-frontage-plan.mjs";
 import { gateLocal } from "./campus-packs/campus-road-plan.mjs";
-const frontageFenceOffset = 10.81, frontageFenceRuns = [[10.6, 16.1], [22.4, 29.4]], oppositeWalkWidth = (t) => 0.7 + 1.12 * Math.min(1, Math.max(0, (t - 8) / 5));
+const oppositeWalkWidth = (t) => 0.7 + 1.12 * Math.min(1, Math.max(0, (t - 8) / 5));
 function oppositeWalkPoint(q, t, f = 0.5) {
  const onward = q.at(t, -8.22 - oppositeWalkWidth(t) * f); if (t >= 5) return onward;
  const [x, z] = gateLocal(37.88, 32.29 + 0.26 + 2.12 * f), base = q.at(0, -8.22 - 0.7 * f), n = t / 5, blend = 1 - n * n * (3 - 2 * n);
@@ -17,7 +18,7 @@ function frontageHomeSites(q) {
  return specs.map(({ x, z, yaw, ...site }) => ({ x: x + 1.2 * Math.sin(yaw), z: z + 1.2 * Math.cos(yaw), yaw, ...site }));
 }
 function buildArenaPublicStreet(T, a, q) {
- const { scene, block } = a, mat = (name, color) => new T.MeshStandardMaterial({ name, color, roughness: 0.89 }), slab = mat("Arena exterior / pale concrete", "#a7a397"), fence = mat("Arena exterior / dark steel", "#4b5351"), glass = mat("Arena exterior / shaded glazing", "#3c4948"), metal = mat("Arena exterior / window grille", "#92958d"), wood = mat("Arena exterior / doors", "#77675a"), roof = roofPalette.map((color) => mat("Arena exterior / weathered roof", color)), plaster = wallPalette.map((color) => mat("Arena exterior / stucco", color)), geo = new T.BoxGeometry(), dummy = new T.Object3D(), pool = /* @__PURE__ */ new Map();
+ const { scene, block } = a, mat = (name, color) => new T.MeshStandardMaterial({ name, color, roughness: 0.89 }), slab = mat("Arena exterior / pale concrete", "#a7a397"), glass = mat("Arena exterior / shaded glazing", "#3c4948"), metal = mat("Arena exterior / window grille", "#92958d"), wood = mat("Arena exterior / doors", "#77675a"), roof = roofPalette.map((color) => mat("Arena exterior / weathered roof", color)), plaster = wallPalette.map((color) => mat("Arena exterior / stucco", color)), geo = new T.BoxGeometry(), dummy = new T.Object3D(), pool = /* @__PURE__ */ new Map();
  function batch(m, x, y, z, w, h, d, yaw = 0, pitch = 0, roll = 0, pin = [x, z]) {
   pool.has(m) || pool.set(m, []), dummy.position.set(x, y, z), dummy.scale.set(w, h, d), dummy.rotation.set(pitch, yaw, roll, "YXZ"), dummy.updateMatrix(), pool.get(m).push([dummy.matrix.clone(), pin]);
  }
@@ -37,15 +38,8 @@ function buildArenaPublicStreet(T, a, q) {
  for (const t of [11.4, 16.6, 21.8, 27, 32.2, 37.4, 42.6]) parkingTick(t, -6.18, -4.71); for (const d of [2.8, 8.1, 13.4, 18.7]) parkingTick(publicGateStop.end + d, q.half - 0.31, q.half - 1.78);
  const marks = new T.BufferGeometry(); marks.setAttribute("position", new T.Float32BufferAttribute(ticks, 3)), marks.setIndex(tickIndices), marks.computeVertexNormals();
  const paint = new T.Mesh(marks, mat("Arena exterior / worn amber paint", "#b7a371"));
- paint.name = "Arena exterior / roadside parking ticks", paint.userData.gradeSurface = !0, paint.receiveShadow = !0, scene.add(paint); for (const [lo, hi] of frontageFenceRuns) {
-  const count = Math.ceil((hi - lo) / 2.1); for (let i = 0; i <= count; i++) {
-   const t = lo + (hi - lo) * i / count, [x, z] = q.at(t, frontageFenceOffset), [dx, dz] = q.dir(t); if (batch(slab, x, 0.73, z, 0.115, 1.41, 0.12, Math.atan2(-dz, dx)), i === count) continue;
-   const t1 = t + (hi - lo) / count, [nx, nz] = q.at(t1, frontageFenceOffset), d = dist([x, z], [nx, nz]), yaw = Math.atan2(z - nz, nx - x), at = (f) => [x + (nx - x) * f, z + (nz - z) * f], [cx, cz] = at(0.5);
-   batch(slab, cx, 0.116, cz, d, 0.23, 0.19, yaw); for (const y of [0.37, 1.19]) batch(fence, cx, y, cz, d, 0.036, 0.037, yaw);
-   for (let k = 1; k <= 7; k++) { const [px, pz] = at(k / 8); batch(fence, px, 0.79, pz, 0.028, 0.86, 0.035, yaw); }
-   block(cx, cz, d, 0.16, yaw);
-  }
- }
+ paint.name = "Arena exterior / roadside parking ticks", paint.userData.gradeSurface = !0, paint.receiveShadow = !0, scene.add(paint);
+ buildArenaBoundary(T,a,q);
  for (const [i, { x, z, yaw, w, d, kind }] of frontageHomeSites(q).entries()) {
   const H = [2.57, 2.78, 2.53, 2.72][kind], c = Math.cos(yaw), s = Math.sin(yaw), pin = [x, z], b = (u, y, v2, sx, sy, sz, m, p = 0, r = 0) => {
    batch(m, x + u * c + v2 * s, y, z - u * s + v2 * c, sx, sy, sz, yaw, p, r, pin);
