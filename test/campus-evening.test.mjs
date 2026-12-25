@@ -126,3 +126,12 @@ test('approach takes the short way across north and resumes above the previous f
  const roof=approachFrame({a:.05},{arrival:'arena-roof',x:0,z:0,h:20.53},roofStart.yaw);
  assert.ok(Math.abs(roof.a-roofStart.yaw)<1e-6&&roof.height>18);
 });
+
+test('map lamps spread along the road without widening across the verge',()=>{
+ const light={x:-320+100.5*.75,z:-216+100.5*.75,r:7.5,y:4,strength:1,cool:0,dx:1,dz:0};
+ const aerial=lightAtlas([light],true),walk=lightAtlas([light]),k=(100*1024+100)*4;
+ assert.ok(aerial[k]<walk[k]);
+ assert.ok(aerial[k+40]>0);
+ assert.equal(aerial[k+40*1024],0);
+ assert.equal(walk[k+40],0);
+});

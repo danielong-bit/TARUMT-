@@ -15,7 +15,7 @@ const deck=ground(0,0)+SKY.slab;
 export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
  const aerial=plan.roads.some(r=>r[3]==='arena-dropoff');
  const pools=[],posts=[],lights=[];
- const pool=(x,z,r,strength,cool=0)=>{const reach=lightReach(x,z);if(reach>0)pools.push({x,z,y:ground(x,z),r,strength:strength*reach,cool});};
+ const pool=(x,z,r,strength,cool=0,dx=0,dz=0)=>{const reach=lightReach(x,z);if(reach>0)pools.push({x,z,y:ground(x,z),r,strength:strength*reach,cool,dx,dz});};
  const lens=(x,y,z,size,cool=0)=>{const reach=lightReach(x,z);if(reach>0)lights.push([x,y,z,size*Math.sqrt(reach),cool]);};
  // Throw and spacing follow the surrounding OSM streets. These distant
  // pools have no fixtures or collisions in the playable scene.
@@ -23,8 +23,8 @@ export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
   const line=lane(pts);
   if(!line||w<3.6)continue;
   for(let d=8;d<line.length;d+=19){
-   const {x,z}=line.at(d);
-   pool(x,z,11,.67,.07);
+   const {x,z,dx,dz}=line.at(d);
+   pool(x,z,11,.67,.07,dx,dz);
   }
  }
  const footprints=plan.wings.map(({x,z,w,d,yaw})=>({x,z,w,d,c:Math.cos(yaw),s:Math.sin(yaw)}));
@@ -41,7 +41,7 @@ export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
    const side=i%2?-1:1,along=(i+.5)*line.length/n;
    const {x,z,dx,dz}=line.at(along,side*w*.26);
    const cool=(i%5===1?.28:.035);
-   pool(x,z,road?10.4:5.9,road?.76:.44,cool);
+   pool(x,z,road?10.4:5.9,road?.76:.44,cool,dx,dz);
    if(!road||w<4.1||id==='arena-dropoff')continue;
    const curb=line.at(along,side*(w*.5+.89));
    const u=curb.x,v=curb.z;
@@ -103,15 +103,18 @@ export function lightPlan(plan,level=ground,streets=[],lightReach=()=>1){
 // elevation of its strongest contributor. Reading this in world space keeps
 // light on sloped asphalt and steps without near-coplanar transparent planes.
 const width=1024,height=640,scale=4/3;
-export function lightAtlas(pools){
+export function lightAtlas(pools,map=false){
  const data=new Uint8Array(width*height*4);
- for(const {x,z,y,r,strength,cool} of pools){
-  const cx=(x+320)*scale-.5,cz=(z+216)*scale-.5,radius=r*scale;
-  for(let j=Math.max(0,Math.ceil(cz-radius));j<=Math.min(height-1,cz+radius);j++){
-   for(let i=Math.max(0,Math.ceil(cx-radius));i<=Math.min(width-1,cx+radius);i++){
-    const d=((i-cx)**2+(j-cz)**2)/(radius*radius);
+ for(const {x,z,y,r,strength,cool,dx=0,dz=0} of pools){
+  // Spread aerial road light along the lane, conserving total energy.
+  const stretch=map&&(dx||dz)?1.8:1;
+  const cx=(x+320)*scale-.5,cz=(z+216)*scale-.5,radius=r*scale,extent=radius*stretch;
+  for(let j=Math.max(0,Math.ceil(cz-extent));j<=Math.min(height-1,cz+extent);j++){
+   for(let i=Math.max(0,Math.ceil(cx-extent));i<=Math.min(width-1,cx+extent);i++){
+    const along=(i-cx)*dx+(j-cz)*dz;
+    const d=((i-cx)**2+(j-cz)**2-(1-1/(stretch*stretch))*along*along)/(radius*radius);
     if(d>=1)continue;
-    const k=4*(j*width+i),energy=strength*(1-d)**3*158;
+    const k=4*(j*width+i),energy=strength*(1-d)**3*158/stretch;
     if(energy>Math.max(data[k],data[k+1]))data[k+3]=Math.min(255,Math.max(0,Math.round((y+16)*8)));
     data[k]=Math.min(255,data[k]+energy*(1-cool));
     data[k+1]=Math.min(255,data[k+1]+energy*cool);
@@ -134,6 +137,10 @@ const surfaceLight=`
   if(any(greaterThan(abs(uv-.5),vec2(.5))))fade=0.;
   vec3 warm=vec3(1.,.545,.225),cool=vec3(.69,.88,1.);
   vec3 energy=(warm*pool.r+cool*pool.g)*fade;
+  #ifdef KL_MAP
+   // Direct overhead views see diffuse spill, with less contrast at each fixture.
+   energy*=isOrthographic?.52:.90;
+  #endif
   vec2 infield=vec2(at.x,max(0.,abs(at.z)-12.5));
   float rim=length(infield);
   if(rim<31. && at.y>17.){
@@ -176,7 +183,7 @@ const surfaceLight=`
 
 export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=[],lightReach}={}){
  const {pools,posts,lights}=lightPlan(plan,level,streets,lightReach);
- const atlas=new T.DataTexture(lightAtlas(pools),width,height);
+ const atlas=new T.DataTexture(lightAtlas(pools,map),width,height);
  atlas.minFilter=atlas.magFilter=T.LinearFilter;atlas.needsUpdate=true;
  const power={value:0},wet={value:0},materials=new Set();
  const uniforms={uEvening:power,uWetNight:wet,uAvenues:{value:atlas}};
@@ -184,13 +191,13 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
   if(!m||materials.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial))return;
   materials.add(m);
   const window=!map&&/Teaching \/ glass|upper blue glass|tinted curtain wall|opaque curtained glass|shaded glazing|smoked window lights|Infill \/ transom|apartment glazing/.test(m.name);
-  const key=m.customProgramCacheKey()+'|evening-'+Number(window);
+  const key=m.customProgramCacheKey()+'|evening-'+Number(window)+'-'+Number(map);
   const compile=m.onBeforeCompile;
   m.onBeforeCompile=function(shader,renderer){
    compile.call(this,shader,renderer);
    Object.assign(shader.uniforms,uniforms);
    const stage='#include <opaque_fragment>';
-   shader.fragmentShader=(window?'#define KL_GLASS\n':'')+
+   shader.fragmentShader=(map?'#define KL_MAP\n':'')+(window?'#define KL_GLASS\n':'')+
     'uniform sampler2D uAvenues;uniform float uEvening,uWetNight;\n'+
     shader.fragmentShader.replace(stage,surfaceLight+'\n'+stage);
   };
@@ -220,7 +227,7 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
   .setAttribute('lens',new T.Float32BufferAttribute(lenses,2));
  const pixels={value:640};
  const halos=new T.Points(geo,new T.ShaderMaterial({
-  uniforms:{power,pixels},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  defines:map?{KL_MAP:1}:{},uniforms:{power,pixels},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
   vertexShader:`
    uniform float pixels;attribute vec2 lens;varying vec2 source;
    void main(){
@@ -236,6 +243,11 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
     vec2 uv=gl_PointCoord-.5;
     float r=dot(uv,uv);
     float bloom=.42*exp(-r*29.)+1.3*exp(-r*390.)+2.3*exp(-r*2400.);
+    #ifdef KL_MAP
+     // No direct view of downward-facing bulbs from above. Limit additive
+     // overlap of the three lenses on each stadium mast in perspective.
+     bloom=isOrthographic?0.:(.22*exp(-r*22.)+.58*exp(-r*180.))*mix(1.,.42,source.x);
+    #endif
     gl_FragColor=vec4(mix(vec3(1.,.67,.32),vec3(.68,.85,1.),source.x)*bloom,power*source.y);
    }`
  }));
