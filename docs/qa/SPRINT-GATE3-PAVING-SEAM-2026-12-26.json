@@ -1,0 +1,567 @@
+{
+  "base": "ff7b0c7f667f6eb5db743d8ceaf24149cd25512c",
+  "camera": {
+    "x": -213.18,
+    "z": -24.14,
+    "eyeY": -1.9797702107461344,
+    "yaw": -1.4,
+    "pitch": 0.07,
+    "fov": 60,
+    "viewport": [
+      640,
+      400
+    ]
+  },
+  "threshold": 0.0005,
+  "method": "Real campus road writer and grade tessellation after local grade changes, exact QA cut registry, tag triangles by original pre-grade datum; screenshot pixel ray projects onto authored caps only (does not measure light/shadow). In-game dimensions, not site survey.",
+  "before": [
+    {
+      "lite": true,
+      "motorSamples": 18408,
+      "missingMotor": 0,
+      "walkOverlapCount": 12958,
+      "protrusions": 389,
+      "maxProtrusion": 0.01531901,
+      "sample": {
+        "x": -209.30581147744536,
+        "z": -26.7667939813674,
+        "t": 13.850000000000065,
+        "u": 1.5250000000000015,
+        "footwayDatum": 0.058,
+        "over": 0.01531901
+      },
+      "maxPlayerVehicleGap": 0.02353532,
+      "maxPlayerMotorGap": 0.00960052,
+      "exposedSamples": 337,
+      "missingExposed": 0,
+      "invalidExposedFoot": 0,
+      "movementSamples": 1500,
+      "blocked": 0,
+      "maxMoveRise": 0.01274115,
+      "terrain": {
+        "probes": 2520,
+        "missing": 0,
+        "pokes": 0,
+        "minGap": 0.04841813
+      },
+      "pixelProbes": [
+        {
+          "pixel": [
+            190,
+            351
+          ],
+          "topDatum": 0.055,
+          "point": [
+            -209.67109857,
+            -3.33334746,
+            -26.14690844
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            314,
+            307
+          ],
+          "topDatum": 0.055,
+          "point": [
+            -208.73127953,
+            -3.0439478,
+            -24.978853
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            429,
+            310
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.96454601,
+            -2.96823578,
+            -23.58992227
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            167,
+            324
+          ],
+          "topDatum": 0.058,
+          "point": [
+            -209.0060035,
+            -3.27081289,
+            -26.85850327
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            237,
+            359
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.84338963,
+            -3.31321268,
+            -25.54313375
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            350,
+            365
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.94202567,
+            -3.2569698,
+            -24.4178552
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            387,
+            383
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -210.18096283,
+            -3.28597206,
+            -24.09392518
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            570,
+            343
+          ],
+          "topDatum": 0.09,
+          "point": [
+            -209.65638993,
+            -3.04599182,
+            -22.46862124
+          ],
+          "motorBehind": 0.066
+        }
+      ],
+      "roadRefinement": {
+        "addedFaces": 32732,
+        "capped": false
+      }
+    },
+    {
+      "lite": false,
+      "motorSamples": 18408,
+      "missingMotor": 0,
+      "walkOverlapCount": 12958,
+      "protrusions": 139,
+      "maxProtrusion": 0.00739851,
+      "sample": {
+        "x": -207.92429752119114,
+        "z": -25.068417440167256,
+        "t": 14.700000000000077,
+        "u": -0.474999999999999,
+        "footwayDatum": 0.055,
+        "over": 0.00739851
+      },
+      "maxPlayerVehicleGap": 0.02353532,
+      "maxPlayerMotorGap": 0.00739851,
+      "exposedSamples": 337,
+      "missingExposed": 0,
+      "invalidExposedFoot": 0,
+      "movementSamples": 1500,
+      "blocked": 0,
+      "maxMoveRise": 0.01330772,
+      "terrain": {
+        "probes": 2520,
+        "missing": 0,
+        "pokes": 0,
+        "minGap": 0.06575723
+      },
+      "pixelProbes": [
+        {
+          "pixel": [
+            190,
+            351
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.67314617,
+            -3.33255759,
+            -26.14573732
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            314,
+            307
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.7307338,
+            -3.04407835,
+            -24.9789559
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            429,
+            310
+          ],
+          "topDatum": 0.055,
+          "point": [
+            -208.96207651,
+            -2.96881485,
+            -23.58960002
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            167,
+            324
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.9970068,
+            -3.27359563,
+            -26.86436278
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            237,
+            359
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.84338963,
+            -3.31321268,
+            -25.54313375
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            350,
+            365
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.93952108,
+            -3.25795772,
+            -24.41807012
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            387,
+            383
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -210.17797402,
+            -3.28727381,
+            -24.09387926
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            570,
+            343
+          ],
+          "topDatum": 0.09,
+          "point": [
+            -209.65638993,
+            -3.04599182,
+            -22.46862124
+          ],
+          "motorBehind": 0.066
+        }
+      ],
+      "roadRefinement": {
+        "addedFaces": 44713,
+        "capped": false
+      }
+    }
+  ],
+  "after": [
+    {
+      "lite": true,
+      "motorSamples": 18408,
+      "missingMotor": 0,
+      "walkOverlapCount": 0,
+      "protrusions": 0,
+      "maxProtrusion": 0,
+      "sample": null,
+      "maxPlayerVehicleGap": 0.02353532,
+      "maxPlayerMotorGap": 0,
+      "exposedSamples": 337,
+      "missingExposed": 0,
+      "invalidExposedFoot": 0,
+      "movementSamples": 1500,
+      "blocked": 0,
+      "maxMoveRise": 0.01272528,
+      "terrain": {
+        "probes": 2520,
+        "missing": 0,
+        "pokes": 0,
+        "minGap": 0.04841813
+      },
+      "pixelProbes": [
+        {
+          "pixel": [
+            190,
+            351
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.66875819,
+            -3.33425028,
+            -26.14824702
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            314,
+            307
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.7307338,
+            -3.04407835,
+            -24.9789559
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            429,
+            310
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.96454601,
+            -2.96823578,
+            -23.58992227
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            167,
+            324
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.99490524,
+            -3.27424565,
+            -26.86573151
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            237,
+            359
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.84338963,
+            -3.31321268,
+            -25.54313375
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            350,
+            365
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.94202567,
+            -3.2569698,
+            -24.4178552
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            387,
+            383
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -210.18096283,
+            -3.28597206,
+            -24.09392518
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            570,
+            343
+          ],
+          "topDatum": 0.09,
+          "point": [
+            -209.65638993,
+            -3.04599182,
+            -22.46862124
+          ],
+          "motorBehind": 0.066
+        }
+      ],
+      "roadRefinement": {
+        "addedFaces": 32463,
+        "capped": false
+      }
+    },
+    {
+      "lite": false,
+      "motorSamples": 18408,
+      "missingMotor": 0,
+      "walkOverlapCount": 0,
+      "protrusions": 0,
+      "maxProtrusion": 0,
+      "sample": null,
+      "maxPlayerVehicleGap": 0.02353532,
+      "maxPlayerMotorGap": 0,
+      "exposedSamples": 337,
+      "missingExposed": 0,
+      "invalidExposedFoot": 0,
+      "movementSamples": 1500,
+      "blocked": 0,
+      "maxMoveRise": 0.01329818,
+      "terrain": {
+        "probes": 2520,
+        "missing": 0,
+        "pokes": 0,
+        "minGap": 0.06575723
+      },
+      "pixelProbes": [
+        {
+          "pixel": [
+            190,
+            351
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.67314617,
+            -3.33255759,
+            -26.14573732
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            314,
+            307
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.7307338,
+            -3.04407835,
+            -24.9789559
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            429,
+            310
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.95571429,
+            -2.9703067,
+            -23.58876981
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            167,
+            324
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -208.9970068,
+            -3.27359563,
+            -26.86436278
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            237,
+            359
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.84338963,
+            -3.31321268,
+            -25.54313375
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            350,
+            365
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -209.93952108,
+            -3.25795772,
+            -24.41807012
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            387,
+            383
+          ],
+          "topDatum": 0.066,
+          "point": [
+            -210.17797402,
+            -3.28727381,
+            -24.09387926
+          ],
+          "motorBehind": 0.066
+        },
+        {
+          "pixel": [
+            570,
+            343
+          ],
+          "topDatum": 0.09,
+          "point": [
+            -209.65638993,
+            -3.04599182,
+            -22.46862124
+          ],
+          "motorBehind": 0.066
+        }
+      ],
+      "roadRefinement": {
+        "addedFaces": 44236,
+        "capped": false
+      }
+    }
+  ]
+}

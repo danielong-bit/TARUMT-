@@ -31,6 +31,18 @@ const save=()=>fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(repo
  const shot=async name=>{if(process.env.PLAYER_SHOTS==='1')await page.screenshot({path:path.join(out,name+'.png'),timeout:90000});};
  try{
   await step('Offline production map startup',async()=>{await page.goto(pathToFileURL(file).href+'?lite=1',{waitUntil:'commit'});await waitReady('map');assert(!(await visible('owner-panel')));await shot('01-overview');});
+  if(process.env.PLAYER_TIMETABLE==='1')await step('Shuttle timetable hierarchy and mobile layout',async()=>{
+   await click('oa-more');await click('oa-bus');const panel=page.locator('#oa-panel[data-section="bus"]');await panel.waitFor({state:'visible'});
+   const card=panel.locator('.oa-bus-next');assert.match(await card.innerText(),/Next departure/i);assert.match(await card.innerText(),/Published departure only · Not a live ETA/i);
+   const selection=panel.locator('[data-bus=schedule]'),direction=panel.locator('[data-bus=direction]'),next=panel.locator('[data-bus=next]');
+   assert.equal(await selection.inputValue(),'today');await selection.selectOption('exam_dec26');assert.match(await panel.locator('[data-bus=notice]').innerText(),/No shuttle service/i);assert.equal(await panel.locator('[data-bus=rows] li').count(),0);
+   await selection.selectOption('exam_dec24_28_29');await direction.selectOption('inbound');
+   assert.match(await panel.locator('[data-bus=status]').innerText(),/Historical \/ selected reference/);
+   assert.match(await next.innerText(),/Next listed template departure|No later listed departure/);
+   await panel.locator('[data-bus=details] summary').click();assert(await panel.locator('[data-bus=rows] li').count()>0);
+   const rects=[];for(const width of [320,390]){await page.setViewportSize({width,height:844});await page.waitForFunction(w=>innerWidth===w,width);const r=await card.boundingBox();assert(r&&r.x>=0&&r.x+r.width<=width&&r.height>44,JSON.stringify(r));rects.push(r);}
+   const last=await next.innerText();await shot('01a-shuttle-timetable');await click('oa-close');return {rects,next:last,mode:'historical template, not live ETA'};
+  });
   if(process.env.PLAYER_DISCOVERY==='1')await step('Offline player story and real Library route planner',async()=>{
    await click('oa-more');assert.equal(await page.getByRole('button',{name:'Admin login',exact:true}).count(),0);
    await click('oa-story');await page.locator('#oa-panel[data-section="story"]').waitFor({state:'visible'});

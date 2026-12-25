@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
 
 test('generated worker accepts visitor reports but reserves inbox and status updates for owner',async t=>{
  const dir=mkdtempSync(tmpdir()+'/inbox-');
@@ -11,7 +12,7 @@ test('generated worker accepts visitor reports but reserves inbox and status upd
  writeFileSync(dir+'/a','demo');
  const email='owner@example.org';
  execFileSync(process.execPath,['scripts/admin-worker.mjs',dir+'/a',dir+'/a',dir+'/worker.mjs',createHash('sha256').update(email).digest('hex')]);
- const worker=(await import(dir+'/worker.mjs')).default;
+ const worker=(await import(pathToFileURL(dir+'/worker.mjs').href)).default;
  const objects=new Map();
  const BUCKET={
   async put(key,value,opts){

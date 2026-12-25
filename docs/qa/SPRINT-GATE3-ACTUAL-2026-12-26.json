@@ -1,0 +1,57 @@
+{
+  "before_application": "77be0b64cc4b534923fc69ff37bd77674b3a7129",
+  "after_application_local_tree": "3a5323f2dce1229d918aabc6a474cfa9cca2c2fd",
+  "after_qa_sha256": "aeb514f77fa13a98b0b760ade23995c9d6c730249bca842dde26963c1b3fcc74",
+  "before": {
+    "pose": {
+      "key": "gate-3",
+      "site": "Gate 3",
+      "detail": "West entrance",
+      "label": "Gate 3",
+      "x": -213.18,
+      "z": -24.14,
+      "yaw": -1.4,
+      "pitch": 0.07,
+      "supportId": "ground",
+      "ready": true
+    },
+    "x": -213.18,
+    "z": -24.14,
+    "y": -3.6597702107461343,
+    "eyeY": -1.9797702107461344,
+    "support": "ground",
+    "drawCalls": 370,
+    "triangles": 480236,
+    "maxDrift": 5.2575830147521225e-14,
+    "maxRise": 0.005810187726400073,
+    "ok": true
+  },
+  "after": {
+    "pose": {
+      "key": "gate-3",
+      "site": "Gate 3",
+      "detail": "West entrance",
+      "label": "Gate 3",
+      "x": -213.18,
+      "z": -24.14,
+      "yaw": -1.4,
+      "pitch": 0.07,
+      "supportId": "ground",
+      "ready": true
+    },
+    "x": -213.18,
+    "z": -24.14,
+    "y": -3.6597702107461343,
+    "eyeY": -1.9797702107461344,
+    "support": "ground",
+    "drawCalls": 364,
+    "triangles": 478659,
+    "maxDrift": 5.2575830147521225e-14,
+    "maxRise": 0.005810187726400073,
+    "ok": true
+  },
+  "capture_sha256_before": "29580572cdac364722bf76c8e818e01622ee26d037e0fc1558a873f837272757",
+  "capture_sha256_after": "ffd6f3bf29b58bcc13027a0dbbfc3a7728d401da889e0222f5ae4fdc9ad660e1",
+  "comparison_sha256": "5840b14a022494474d58f9d453df89385dadcf2b9c7014cd41371a2668559306",
+  "observation": "Actual same camera WebGL pale overlapping footway fragments disappear. Brown asphalt and drain intentionally unchanged, route same coordinates."
+}
