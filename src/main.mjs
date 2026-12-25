@@ -898,8 +898,8 @@ function updateWalkButton(){
  const button=$('oa-time');
  if(!button)return;
  const next=nextLight({hour:walkHour,sync:localClock});
- button.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'morning',noon:'sun'})[next]);
- button.title='Switch to '+({auto:'Malaysia time',dusk:'Afterglow',day:'Day',night:'Night',noon:'Noon'})[next]+' · L';
+ button.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'sun'})[next]);
+ button.title='Switch to '+({auto:'Malaysia time',dusk:'Afterglow',day:'Day',night:'Night'})[next]+' · L';
  button.setAttribute('aria-label',button.title);
 }
 function syncTourEnv(){

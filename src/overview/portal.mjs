@@ -18,7 +18,7 @@ import {rebuildQueue} from './rebuild-queue.mjs';
 import {prepareDraft,editorPanel} from './editor.mjs';
 import {routePanel} from './route-panel.mjs';
 import {klHour} from '../student-flow.mjs';
-import {weatherPanel,periodAt} from './weather.mjs';
+import {weatherPanel} from './weather.mjs';
 import {flightPanel} from './flight.mjs';
 import {flightMenu,flightApproach,flightSelection} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
@@ -261,9 +261,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  }
  function lighting(value){
   if(typeof value==='string')Object.assign(env,lightPreset(value));
-  const night=periodAt(env.hour)==='night';
-  root.classList.toggle('oa-dark',night);model.light(env);
-  for(const id of ['auto','day','noon','dusk','night'])el(id).setAttribute('aria-pressed',String(id===lightMode(env)));
+  model.light(env);
+  for(const id of ['auto','day','dusk','night'])el(id).setAttribute('aria-pressed',String(id===lightMode(env)));
   el('auto').title='Malaysia time · '+String(Math.floor(env.hour)).padStart(2,'0')+':'+String(Math.round(env.hour%1*60)).padStart(2,'0');
   camera.schedule();
  }
@@ -331,7 +330,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)el('panel').querySelector('button')?.click();};
   el('clear').onclick=()=>{dismiss();el('query').focus();};
   el('layers').onclick=layers;el('tour').onclick=tour;el('more').onclick=more;
-  for(const id of ['auto','day','noon','dusk','night'])el(id).onclick=()=>{
+  for(const id of ['auto','day','dusk','night'])el(id).onclick=()=>{
    if(section==='weather')dismiss();
    lighting(id);
   };

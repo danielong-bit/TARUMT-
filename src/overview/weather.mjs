@@ -10,7 +10,7 @@ export function weatherPanel({el,panel,env,light,camera}){
  const keys=Object.keys(TOUR_WEATHER);
  const box=panel('weather','Lighting and weather',
   '<div class="oa-clock"><b></b><span>Kuala Lumpur</span><input type="range" min="0" max="95" step="1" aria-label="Hour"></div>'+
-  '<div class="oa-choice">'+['Day','Noon','Afterglow','Night'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
+  '<div class="oa-choice">'+['Day','Afterglow','Night'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
   '<div class="oa-choice oa-skies">'+keys.map(k=>button('wx-'+k,'',TOUR_WEATHER[k].label)).join('')+'</div>'+
   '<label>Sync Malaysia time<input type="checkbox" id="oa-sync"></label>');
  camera.overlay({hidePins:true,tap(){}});
@@ -27,7 +27,7 @@ export function weatherPanel({el,panel,env,light,camera}){
   light();
  }
  input.oninput=()=>{sync.checked=false;env.hour=input.value/4;update();};
- ['day','noon','dusk','night'].forEach((mode,i)=>el('t'+i).onclick=()=>{sync.checked=false;Object.assign(env,lightPreset(mode));update();});
+ ['day','dusk','night'].forEach((mode,i)=>el('t'+i).onclick=()=>{sync.checked=false;Object.assign(env,lightPreset(mode));update();});
  for(const k of keys)el('wx-'+k).onclick=()=>{sync.checked=false;env.weather=k;update();};
  sync.onchange=()=>{if(sync.checked)syncTime();else update();};
  const timer=setInterval(()=>{if(sync.checked)syncTime();},30000);

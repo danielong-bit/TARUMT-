@@ -6,7 +6,7 @@ export function setupUI(root){
  <header>
   <button id="oa-brand" type="button" aria-label="Return to TAR UMT Kuala Lumpur campus overview"><img src="${crest}" alt="TAR UMT" width="716" height="209" draggable="false"><span class="oa-brand-campus">KL CAMPUS</span></button>
   <div class="oa-tools">
-   <div>${control('auto','clock','Auto · Malaysia time')}${control('day','morning','Day')}${control('noon','sun','Noon')}${control('dusk','sunset','Afterglow · 黄昏')}${control('night','moon','Night')}</div>
+   <div>${control('auto','clock','Auto · Malaysia time')}${control('day','sun','Day')}${control('dusk','sunset','Afterglow · 黄昏')}${control('night','moon','Night')}</div>
    ${control('more','more','More options')}
   </div>
  </header>

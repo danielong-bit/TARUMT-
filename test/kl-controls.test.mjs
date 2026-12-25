@@ -11,8 +11,9 @@ test('KL clock crosses midnight and manual presets override time',()=>{
   const e=lightPreset('auto',Date.UTC(2026,6,1,utc));
   assert.equal(e.hour,hour);assert.equal(e.weather,weather);assert.equal(lightMode(e),'auto');
  }
+ assert.equal(lightMode({sync:false,hour:12}),'day');
  let state=lightPreset('auto');
- for(const mode of ['day','noon','dusk','night','auto']){
+ for(const mode of ['day','dusk','night','auto']){
   assert.equal(nextLight(state),mode);state=lightPreset(mode);assert.equal(lightMode(state),mode);
  }
  assert.equal(lightPreset('dusk').weather,'wet');
