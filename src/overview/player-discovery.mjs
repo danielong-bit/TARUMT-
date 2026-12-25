@@ -13,6 +13,13 @@ function focusPanelTitle(panel){
  title.focus({preventScroll:true});
 }
 
+// Return keyboard focus only for these public exploration panels. Owner
+// workspace/editor dismissal keeps its existing independent focus lifecycle.
+export function restoreExplorerFocus(section,stage){
+ if(!['search','place','nav'].includes(section)||!stage)return false;
+ stage.focus({preventScroll:true});return true;
+}
+
 export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenEnabled=false,fullscreen=false}={}){
  const player=[
   ['story','book','First Lunch · Campus story'],

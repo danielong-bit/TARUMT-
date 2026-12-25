@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "sha256": "4d4520097ead9dde4a4d410c22f2b916bb3cb6004c9346882ec625d8b90ebd3a",
+  "browser": "158.0.8127.0",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": {
+    "width": 640,
+    "height": 400
+  },
+  "mobileEmulation": false,
+  "verificationStatus": "completed",
+  "partialReason": null,
+  "frameTraceAvailable": true,
+  "completedSteps": [
+    "startup",
+    "overviewDayBeforeEntry",
+    "firstPersonEntry",
+    "dryDayStationary",
+    "dryDayYaw",
+    "switchToWetDusk",
+    "switchToWetNight",
+    "wetNightStationary",
+    "wetNightYaw",
+    "returnToOverview",
+    "overviewStationary",
+    "overviewOrbit"
+  ],
+  "failedSteps": [],
+  "errors": [],
+  "notes": [
+    "Actual production browser telemetry. GL submissions are not completed GPU/display FPS.",
+    "Pointer timestamp\u2192next observed probe rAF is a scheduling/input-response proxy, not end-to-end motion-to-photon latency.",
+    "Slow GL trace records only calls taking at least 20ms; atlas dimension matches not independently proven asset identities."
+  ],
+  "startup": {
+    "firstContentfulPaintMs": 2176,
+    "firstLoaderObservedRafMs": 683.5999999996275,
+    "overviewUncoveredMs": 54242.2,
+    "longestTaskMs": 697,
+    "programCount": 163,
+    "customTexture1024x640Stalls": {
+      "traceMinDurationMs": 20,
+      "traceAvailable": true,
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": null,
+      "events": []
+    }
+  },
+  "dayEntry": {
+    "inputType": "click",
+    "domObservedFeedbackMs": 15.899999999441206,
+    "firstWorldSubmissionMs": 2923.199999999815,
+    "fullyUncoveredMs": 6489.699999999815,
+    "actualProgramsCreatedDuringEntry": 0,
+    "programCountAtLastSampleBeforeInput": 163,
+    "programCountAtFirstWorldSubmission": 163,
+    "programCountAfterEntry": 163,
+    "longestTaskMs": 115
+  },
+  "phases": {
+    "dryDayStationary": {
+      "durationMs": 5046.5,
+      "glSubmissionFrames": 2,
+      "glSubmissionsPerSecond": 0.4,
+      "glCalls": 936,
+      "medianGLCallsPerSubmission": 468,
+      "firstGLSubmissionProxyMs": 3204.500000000189,
+      "submissionMedianGapMs": 850,
+      "submissionMaxGapMs": 850,
+      "uiRafPerSecond": 59.84,
+      "uiRafP95GapMs": 16.799999999995634,
+      "uiRafMaxGapMs": 33.30000000000291,
+      "longestTaskMs": 0,
+      "programsCreated": 0,
+      "programCount": 163,
+      "buffer": {
+        "width": 449,
+        "height": 280
+      },
+      "error": null,
+      "pointerEvents": 0,
+      "maxAbsPointerDeltaPx": null,
+      "inputObservedDelay": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": 0
+    },
+    "dryDayYaw": {
+      "durationMs": 5499.799999999814,
+      "glSubmissionFrames": 7,
+      "glSubmissionsPerSecond": 1.27,
+      "glCalls": 3332,
+      "medianGLCallsPerSubmission": 481,
+      "firstGLSubmissionProxyMs": 44,
+      "submissionMedianGapMs": 750.1000000000058,
+      "submissionMaxGapMs": 1416.5999999999913,
+      "uiRafPerSecond": 59.09,
+      "uiRafP95GapMs": 16.80000000000291,
+      "uiRafMaxGapMs": 66.69999999999709,
+      "longestTaskMs": 0,
+      "programsCreated": 0,
+      "programCount": 163,
+      "buffer": {
+        "width": 354,
+        "height": 221
+      },
+      "error": null,
+      "pointerEvents": 80,
+      "maxAbsPointerDeltaPx": 29,
+      "inputObservedDelay": {
+        "samples": 80,
+        "medianMs": 6,
+        "p95Ms": 16.90000000037253,
+        "maxMs": 66.29999999981374
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 80,
+        "medianMs": 6.2000000001862645,
+        "p95Ms": 17.799999999813735,
+        "maxMs": 66.79999999981374
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 80,
+        "medianMs": 0.39999999944120646,
+        "p95Ms": 0.900000000372529,
+        "maxMs": 1.7000000001862645
+      },
+      "inputsWithNoLaterRAFInWindow": 0
+    },
+    "wetNightStationary": {
+      "durationMs": 5111.5,
+      "glSubmissionFrames": 4,
+      "glSubmissionsPerSecond": 0.78,
+      "glCalls": 1792,
+      "medianGLCallsPerSubmission": 448,
+      "firstGLSubmissionProxyMs": 1269.7000000003754,
+      "submissionMedianGapMs": 1133.2999999999884,
+      "submissionMaxGapMs": 1200.0999999999913,
+      "uiRafPerSecond": 57.32,
+      "uiRafP95GapMs": 16.79999999998836,
+      "uiRafMaxGapMs": 83.30000000000291,
+      "longestTaskMs": 94,
+      "programsCreated": 1,
+      "programCount": 166,
+      "buffer": {
+        "width": 354,
+        "height": 221
+      },
+      "error": null,
+      "pointerEvents": 0,
+      "maxAbsPointerDeltaPx": null,
+      "inputObservedDelay": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": 0
+    },
+    "wetNightYaw": {
+      "durationMs": 5503.5,
+      "glSubmissionFrames": 8,
+      "glSubmissionsPerSecond": 1.45,
+      "glCalls": 3628,
+      "medianGLCallsPerSubmission": 448,
+      "firstGLSubmissionProxyMs": 21.90000000037253,
+      "submissionMedianGapMs": 799.9000000000087,
+      "submissionMaxGapMs": 1116.699999999997,
+      "uiRafPerSecond": 59.6,
+      "uiRafP95GapMs": 16.70000000001164,
+      "uiRafMaxGapMs": 33.39999999999418,
+      "longestTaskMs": 0,
+      "programsCreated": 2,
+      "programCount": 172,
+      "buffer": {
+        "width": 354,
+        "height": 221
+      },
+      "error": null,
+      "pointerEvents": 75,
+      "maxAbsPointerDeltaPx": 29,
+      "inputObservedDelay": {
+        "samples": 75,
+        "medianMs": 10.100000000558794,
+        "p95Ms": 18.799999999813735,
+        "maxMs": 32.200000000186265
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 75,
+        "medianMs": 11,
+        "p95Ms": 19.799999999813735,
+        "maxMs": 47.700000000186265
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 75,
+        "medianMs": 0.40000000037252903,
+        "p95Ms": 1.099999999627471,
+        "maxMs": 34.5
+      },
+      "inputsWithNoLaterRAFInWindow": 0
+    },
+    "overviewStationary": {
+      "durationMs": 5046.300000000745,
+      "glSubmissionFrames": 9,
+      "glSubmissionsPerSecond": 1.78,
+      "glCalls": 908,
+      "medianGLCallsPerSubmission": 101,
+      "firstGLSubmissionProxyMs": 675.1000000003696,
+      "submissionMedianGapMs": 333.1999999999971,
+      "submissionMaxGapMs": 1383.300000000003,
+      "uiRafPerSecond": 48.95,
+      "uiRafP95GapMs": 16.80000000000291,
+      "uiRafMaxGapMs": 416.6000000000058,
+      "longestTaskMs": 89,
+      "programsCreated": 0,
+      "programCount": 172,
+      "buffer": {
+        "width": 499,
+        "height": 312
+      },
+      "error": null,
+      "pointerEvents": 0,
+      "maxAbsPointerDeltaPx": null,
+      "inputObservedDelay": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 0,
+        "medianMs": null,
+        "p95Ms": null,
+        "maxMs": null
+      },
+      "inputsWithNoLaterRAFInWindow": 0
+    },
+    "overviewOrbit": {
+      "durationMs": 5488.5,
+      "glSubmissionFrames": 17,
+      "glSubmissionsPerSecond": 3.1,
+      "glCalls": 1718,
+      "medianGLCallsPerSubmission": 102,
+      "firstGLSubmissionProxyMs": 57.19999999963329,
+      "submissionMedianGapMs": 249.89999999999418,
+      "submissionMaxGapMs": 1266.6000000000058,
+      "uiRafPerSecond": 59.94,
+      "uiRafP95GapMs": 16.70000000001164,
+      "uiRafMaxGapMs": 16.80000000000291,
+      "longestTaskMs": 0,
+      "programsCreated": 0,
+      "programCount": 172,
+      "buffer": {
+        "width": 499,
+        "height": 312
+      },
+      "error": null,
+      "pointerEvents": 93,
+      "maxAbsPointerDeltaPx": 29,
+      "inputObservedDelay": {
+        "samples": 93,
+        "medianMs": 5.7000000001862645,
+        "p95Ms": 16.299999999813735,
+        "maxMs": 23
+      },
+      "inputToEarliestLaterRAF": {
+        "samples": 93,
+        "medianMs": 6.2999999998137355,
+        "p95Ms": 16.700000000186265,
+        "maxMs": 28.700000000186265
+      },
+      "pointerObservationToEarliestLaterRAF": {
+        "samples": 93,
+        "medianMs": 0.40000000037252903,
+        "p95Ms": 2.2000000001862645,
+        "maxMs": 5.7000000001862645
+      },
+      "inputsWithNoLaterRAFInWindow": 0
+    }
+  },
+  "busChecks": null,
+  "openedBusMarker": null,
+  "busSearchFallback": false,
+  "flightChecks": null,
+  "run": "review-a"
+}

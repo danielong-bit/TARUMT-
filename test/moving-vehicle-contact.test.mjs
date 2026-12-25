@@ -56,3 +56,25 @@ test('shuttle and public traffic centerline grade has no artificial sharp step b
   }
  }
 });
+
+test('pavement cells preserve negative boundaries, overlapping height selection and non-road exclusion',()=>{
+ const scene=new T.Scene(),group=new T.Group();group.position.set(-4,0,-4);scene.add(group);
+ const plane=(y,name='asphalt',shadow=false)=>{
+  const geometry=new T.PlaneGeometry(10,10,2,2),material=new T.MeshBasicMaterial({name});
+  if(shadow){
+   const c=new T.Color(3356730),values=[];
+   for(let i=0;i<geometry.attributes.position.count;i++)values.push(c.r,c.g,c.b);
+   geometry.setAttribute('color',new T.Float32BufferAttribute(values,3));
+  }
+  const mesh=new T.Mesh(geometry,material);mesh.rotation.x=-Math.PI/2;mesh.position.y=y;group.add(mesh);
+ };
+ plane(.25);plane(.75);plane(.92,'cabinet');plane(.82,'asphalt',true);
+ const query=vehiclePavement(T,scene,{west:-10,east:2,north:-10,south:2});
+ for(const x of [-8,-4.0000001,-4,-3.9999999,0])for(const z of [-8,-4,0]){
+  assert(Math.abs(query(x,z,0)-.25)<1e-12);
+  assert(Math.abs(query(x,z,.5)-.75)<1e-12);
+  assert.equal(query(x,z,-1),null);
+ }
+ assert.equal(query(-12,-4,.5),null);assert.equal(query(-4,12,.5),null);
+ assert.equal(query(NaN,-4,.5),null);assert.equal(query(-4,-4,NaN),null);
+});

@@ -1,0 +1,101 @@
+{
+  "method": "serial same Chromium 640x400 Lite SwiftShader, fresh browser, order main-a review-a review-b main-b",
+  "main_source": "f6fec30d84654279188f9ddb725ec1f8f6828244",
+  "main_pack_sha256": "65c347fab5a6a3bf2618fd2601c29ca3b5aa33b06f036400e9a2c40717c12f81",
+  "review_source": "3f4e94eee199f8aa3992aae705026dfa05ca66ec",
+  "review_pack_sha256": "4d4520097ead9dde4a4d410c22f2b916bb3cb6004c9346882ec625d8b90ebd3a",
+  "all_runs_completed": true,
+  "metrics": {
+    "overview_uncovered_ms": {
+      "main_samples": [
+        57399.3,
+        65960.9
+      ],
+      "review_samples": [
+        54242.2,
+        52971.1
+      ],
+      "main_median": 61680.1,
+      "review_median": 53606.649999999994,
+      "percent_difference": -13.08922975157304
+    },
+    "first_content_paint_ms": {
+      "main_samples": [
+        1868,
+        2344
+      ],
+      "review_samples": [
+        2176,
+        1620
+      ],
+      "main_median": 2106.0,
+      "review_median": 1898.0,
+      "percent_difference": -9.876543209876543
+    },
+    "day_entry_uncovered_ms": {
+      "main_samples": [
+        7034.000000000189,
+        8222.700000000186
+      ],
+      "review_samples": [
+        6489.699999999815,
+        5377.700000000375
+      ],
+      "main_median": 7628.350000000188,
+      "review_median": 5933.700000000095,
+      "percent_difference": -22.215157930614758
+    },
+    "entry_observed_feedback_ms": {
+      "main_samples": [
+        12.700000000186265,
+        11.799999999813735
+      ],
+      "review_samples": [
+        15.899999999441206,
+        11.800000000745058
+      ],
+      "main_median": 12.25,
+      "review_median": 13.850000000093132,
+      "percent_difference": 13.061224490556178
+    },
+    "dry_yaw_gl_submissions_per_s": {
+      "main_samples": [
+        0.73,
+        1.09
+      ],
+      "review_samples": [
+        1.27,
+        0.92
+      ],
+      "main_median": 0.91,
+      "review_median": 1.095,
+      "percent_difference": 20.329670329670325
+    },
+    "wet_yaw_gl_submissions_per_s": {
+      "main_samples": [
+        1.64,
+        2.01
+      ],
+      "review_samples": [
+        1.45,
+        1.06
+      ],
+      "main_median": 1.8249999999999997,
+      "review_median": 1.255,
+      "percent_difference": -31.23287671232876
+    },
+    "overview_orbit_gl_submissions_per_s": {
+      "main_samples": [
+        3.29,
+        3.12
+      ],
+      "review_samples": [
+        3.1,
+        2.74
+      ],
+      "main_median": 3.205,
+      "review_median": 2.92,
+      "percent_difference": -8.89235569422777
+    }
+  }
+}

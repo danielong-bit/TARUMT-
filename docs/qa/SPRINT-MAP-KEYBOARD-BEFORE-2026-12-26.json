@@ -1,0 +1,165 @@
+{
+  "sha256": "4d4520097ead9dde4a4d410c22f2b916bb3cb6004c9346882ec625d8b90ebd3a",
+  "mode": "baseline",
+  "steps": [
+    {
+      "name": "keyboard search Library",
+      "focus": "oa-query",
+      "section": "search",
+      "query": "Library",
+      "title": null,
+      "firstResult": "Library",
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "Enter selects Library",
+      "focus": "BODY",
+      "section": "place",
+      "query": "",
+      "title": "Library",
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "next Tab from place details",
+      "focus": "oa-layers",
+      "section": "place",
+      "query": "",
+      "title": "Library",
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "Escape closes place",
+      "focus": "oa-layers",
+      "section": null,
+      "query": "",
+      "title": null,
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "Enter with no matching place",
+      "focus": "oa-query",
+      "section": "search",
+      "query": "no matching campus landmark xyzzy",
+      "title": null,
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "Escape closes search",
+      "focus": "BODY",
+      "section": null,
+      "query": "",
+      "title": null,
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "Enter on focused Library result button",
+      "focus": "BODY",
+      "section": "place",
+      "query": "",
+      "title": "Library",
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "keyboard Close place panel",
+      "focus": "BODY",
+      "section": null,
+      "query": "",
+      "title": null,
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "keyboard Plan route to Library",
+      "focus": "BODY",
+      "section": "nav",
+      "query": "",
+      "title": "Route planner",
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    },
+    {
+      "name": "Escape closes route planner",
+      "focus": "BODY",
+      "section": null,
+      "query": "",
+      "title": null,
+      "firstResult": null,
+      "loading": false,
+      "error": false,
+      "map": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "slash focuses search",
+      "ok": true
+    },
+    {
+      "name": "chosen place puts keyboard focus on Walk from here",
+      "ok": false
+    },
+    {
+      "name": "next Tab reaches Plan a route here",
+      "ok": false
+    },
+    {
+      "name": "Escape returns focus to map stage",
+      "ok": false
+    },
+    {
+      "name": "no result does not navigate or drop search focus",
+      "ok": true
+    },
+    {
+      "name": "Escape from search returns to map stage",
+      "ok": false
+    },
+    {
+      "name": "focused result button also transfers to Walk action",
+      "ok": false
+    },
+    {
+      "name": "keyboard Close returns focus to map stage",
+      "ok": false
+    },
+    {
+      "name": "route form focuses its From control",
+      "ok": false
+    },
+    {
+      "name": "route destination remains Library",
+      "ok": true
+    },
+    {
+      "name": "Escape from route returns focus to map stage",
+      "ok": false
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "allChecks": false
+}

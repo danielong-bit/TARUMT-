@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeCampusStory,STORY_KEY,STORY_ID,STORY_LIBRARY} from '../src/campus-story.mjs';
 import {campusPlan} from '../src/overview/plan.mjs';
 import {destinations,planWalk} from '../src/overview/navigate.mjs';
-import {moreMenuEntries,openPlayerMore,openStoryOverview,storyOverviewInfo} from '../src/overview/player-discovery.mjs';
+import {moreMenuEntries,openPlayerMore,openStoryOverview,storyOverviewInfo,restoreExplorerFocus} from '../src/overview/player-discovery.mjs';
 
 const actor={storyId:STORY_ID};
 function store(){
@@ -118,4 +118,12 @@ test('before game readiness, story overview reads saved progress without writing
   if(previous)Object.defineProperty(globalThis,'localStorage',previous);
   else delete globalThis.localStorage;
  }
+});
+
+test('keyboard dismissal restores the map stage only for public exploration panels',()=>{
+ const calls=[],stage={focus:args=>calls.push(args)};
+ for(const name of ['search','place','nav'])assert.equal(restoreExplorerFocus(name,stage),true);
+ for(const name of ['',null,'more','editor','admin','owner','weather'])assert.equal(restoreExplorerFocus(name,stage),false);
+ assert.equal(restoreExplorerFocus('place',null),false);
+ assert.deepEqual(calls,[{preventScroll:true},{preventScroll:true},{preventScroll:true}]);
 });
