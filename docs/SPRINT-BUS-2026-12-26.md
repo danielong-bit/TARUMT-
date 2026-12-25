@@ -22,8 +22,17 @@ Reproduction:
 npm ci
 node --test --test-concurrency=2 test/life-campus-bus.test.mjs test/gate-arena-car-contact.test.mjs test/vehicle-space-audit.test.mjs test/campus-vehicle-grounding.test.mjs test/moving-vehicle-contact.test.mjs test/vertical-motion.test.mjs
 npm run build && npm run pack
-# With Chromium and Playwright available:
+# Browser proof requires the private QA-mode helpers. Never distribute this build.
+TAR_QA=1 npm run build && npm run pack
 CHROMIUM_PATH=/path/to/chromium PROOF_DIR=/tmp/bus-proof node scripts/bus-ride-regression.cjs release/TAR-UMT-The-Campus-After.html
+# Restore production mode after the proof:
+npm run build && npm run pack
 ```
 
 Source-only review; rebuild the downloadable HTML after combining all sprint branches. Do not assume the repository's existing packed/play HTML includes this checkpoint until it is rebuilt and verified.
+
+## Checkpoint verification
+
+- Final targeted run: 41 passed, 0 failed, both geometry tiers; elapsed 267.4 s on the shared CPU.
+- Production build and offline pack succeeded: 19,752,819 bytes; SHA-256 `45aae4e1a12099f0702f252df344fdc905e67912be3dc614328bf2c1f48239cc`.
+- Separate QA build compiled and packed, with `TAR_QA=1` (19,762,559 bytes; SHA-256 `82a72facc26189a201f30f8bcdc346de722d5553e92f0c6782fdb9eff31a5229`). The initial smoke was incorrectly pointed at the production pack, whose QA helpers are intentionally absent; that timeout is not a gameplay result. QA browser proof must be run against the separate QA artifact as shown above.
