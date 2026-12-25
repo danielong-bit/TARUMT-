@@ -63,7 +63,8 @@ test('software camera coalesces pointer orbit, delays capture and resizes only o
   getPixelRatio:()=>ratio,setDrawingBufferSize(w,h,r){fits++;ratio=r;domElement.width=Math.floor(w*r);domElement.height=Math.floor(h*r);},
   render(){drawn++;}};
  const scene=new T.Scene();scene.fog=new T.Fog(0xffffff,200,500);
- const camera=makeCamera({T,root:{querySelector:element},renderer,model:{scene,haze:0,boundary:{mesh:{},resize(){}}},
+ const boundary={mesh:{visible:true},resize(d){this.distance=d;}};
+ const camera=makeCamera({T,root:{querySelector:element},renderer,model:{scene,haze:0,boundary},
   plan:{places:[]},pins:new Map(),reduce:true,software:true,choose(){},dismiss(){},rendered(){revealed++;}});
  function step(){const callbacks=[...raf.values()];raf.clear();assert.equal(callbacks.length,1);for(const fn of callbacks)fn(++tick*16);}
  camera.show(null);step();assert.equal(drawn,1);assert.equal(fits,1);assert.equal(revealed,0);
@@ -71,7 +72,9 @@ test('software camera coalesces pointer orbit, delays capture and resizes only o
  // it before the original orbit test begins with a regular in-flight draw.
  gl.complete();step();await new Promise(resolve=>setTimeout(resolve,0));
  assert.equal(revealed,1);assert.equal(drawn,1);
+ camera.view({d:55},false);
  step();assert.equal(drawn,2);assert.equal(fits,1);
+ assert.equal(boundary.distance,55);assert.equal(boundary.mesh.visible,true);
  const stage=element('#oa-stage'),before=camera.pose().a;
  stage.onpointerdown({target:{closest:()=>false},button:2,pointerId:1,clientX:30,clientY:30});
  stage.onpointermove({pointerId:1,clientX:60,clientY:40});

@@ -118,8 +118,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   // campus. Orthographic and mist views retain the map's distance budget.
   if(!flat&&t<.42&&model.haze<.6&&!model.night)
    model.scene.fog.far=Math.max(model.scene.fog.far,d+335-220*model.haze);
-  model.boundary.mesh.visible=flat||pose.d>365;
-  if(model.boundary.mesh.visible)model.boundary.resize(d,innerHeight);
+  model.boundary.resize(d,innerHeight);
  }
  function mapFenceFailed(){
   if(mapGraphicsFailed)return;

@@ -56,7 +56,7 @@ export function atmosphere(T,scene,sky,sun,plan,lite,avenues){
   const gain=night?1:dusk?.46:0;
   twilight(night,cloud,dusk);windows(gain);avenues.update(gain,TOUR_WEATHER[weather].wet);
   this.gateLighting(gain);
-  this.boundary.mesh.material.color.setScalar(night?.19:1);
+  this.boundary.setGlow(gain);
   const phase=Math.PI*(hour-6)/14;
   sun.position.set(Math.cos(phase),Math.max(.18,Math.sin(phase)),-.29);
   sun.intensity=(night?.51:dusk?1.75:hour>=11&&hour<14?2.45:2.05)*(1-cloud*.61);

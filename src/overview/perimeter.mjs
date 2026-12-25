@@ -70,13 +70,15 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
   const x=pts.map(p=>p[0]),z=pts.map(p=>p[1]),r=w*.5+.33;
   return {pts,r,left:Math.min(...x)-r,right:Math.max(...x)+r,top:Math.min(...z)-r,bottom:Math.max(...z)+r};
  });
- const offsets=[],indices=[],colors=[],normals=[];
+ const offsets=[],indices=[],colors=[],normals=[],bands=[];
+ const glow=new T.Color("#159cff"),core=new T.Color("#45caff"),rim=new T.Color("#0874cc");
  const ink=new T.Color('#008ff0'),border=new T.Color('#f5fdff');
  function quad(x,z,X,Z,c,s,left,right,tint){
   const j=offsets.length/4;
   for(const [a,b,edge] of [[x,z,left],[x,z,right],[X,Z,right],[X,Z,left]]){
    offsets.push(a,b,c*edge,s*edge);
-   colors.push(tint.r,tint.g,tint.b);normals.push(0,1,0);
+   bands.push(tint===ink?0:tint===border?1:Math.abs(edge));
+   colors.push(tint.r,tint.g,tint.b,1);normals.push(0,1,0);
   }
   indices.push(j,j+1,j+2,j,j+2,j+3);
  }
@@ -97,14 +99,30 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
     quad(x,z,X,Z,c,s,-.45,.45,ink);
     quad(x,z,X,Z,c,s,.45,.74,border);
    }else quad(x,z,X,Z,c,s,-.74,.74,border);
+   // Feather the light on the same terrain samples, skipping road and gate openings.
+   quad(x,z,X,Z,c,s,-2.25,-.74,glow);
+   quad(x,z,X,Z,c,s,.74,2.25,glow);
   }
  }
- const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(colors.length),3);
+ const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(normals.length),3);
  geo.setIndex(indices);geo.setAttribute('position',pos);
- geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,4));
  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
- const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+ const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
  mesh.name='Campus · dashed perimeter';
+ let lastGlow=-1;
+ function setGlow(gain){
+  if(gain===lastGlow)return;
+  lastGlow=gain;
+  const blue=ink.clone().lerp(core,gain),trim=border.clone().lerp(rim,gain);
+  const color=geo.attributes.color;
+  for(let i=0;i<bands.length;i++){
+   const band=bands[i],tint=band===0?blue:band===1?trim:glow;
+   color.setXYZW(i,tint.r,tint.g,tint.b,band===0||band===1?1:band<1?.42*gain:0);
+  }
+  color.needsUpdate=true;
+ }
+ setGlow(0);
  let prior=0;
  function resize(d,h){
   const scale=Math.min(1.8,Math.max(.15,2.05*d/h));
@@ -117,7 +135,7 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
   pos.needsUpdate=true;
  }
  resize(330,760);
- return {mesh,resize};
+ return {mesh,resize,setGlow};
 }
 
 // The official walkway photo and walking kit show a single fence-side support

@@ -136,7 +136,13 @@ test('blue boundary closes around campus, follows terrain and scales with zoom',
   const geometry=new T.PlaneGeometry(1060,704,nx,nz).rotateX(-Math.PI/2).translate(30,0,0);
   const plane=geometry.attributes.position;
   for(let i=0;i<plane.count;i++)plane.setY(i,.03*plane.getX(i)-.05*plane.getZ(i));
-  const {mesh,resize}=boundaryMesh(T,{geometry},plan),p=mesh.geometry.attributes.position;
+  const {mesh,resize,setGlow}=boundaryMesh(T,{geometry},plan),p=mesh.geometry.attributes.position;
+  const color=mesh.geometry.attributes.color;
+  const daylight=color.array.slice();
+  setGlow(1);
+  assert.ok(color.array.some((v,i)=>i%4===3&&v>0&&v<1));
+  setGlow(0);
+  assert.deepEqual(color.array,daylight);
   const thickness=()=>Math.hypot(p.getX(0)-p.getX(1),p.getZ(0)-p.getZ(1));
   resize(660,800);const wide=thickness();resize(55,800);
   assert.ok(thickness()<wide/3&&p.count>5000);
