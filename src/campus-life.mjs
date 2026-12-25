@@ -3,7 +3,7 @@ import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-student-social.mjs';
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
 import {locateActivityStations,stopOnWalk,activityBeat,makeActivityRig,makeActivityProps} from './life-student-activities.mjs';
-import {prepareStudentModel,directionYaw,easeTurn} from './life-student-model.mjs';
+import {prepareStudentModel,directionYaw,easeTurn,makeLunchWardrobe} from './life-student-model.mjs';
 import {buildNow} from './build-stages.mjs';
 import {locateYumQueues,yumQueueScheduled,yumQueueBeat,yumQueueMayDraw,installYumStaff,resolveYumQueueStep} from './block-l/service-life.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
@@ -136,6 +136,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const c=shadowCanvas.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(5,10,12,.44)');g.addColorStop(.45,'rgba(5,10,12,.22)');g.addColorStop(1,'rgba(5,10,12,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
  const shadowTex=new T.CanvasTexture(shadowCanvas),plane=new T.PlaneGeometry(1,1),samples=[],valid=[];
  const slots=[],limit=lite?6:10,props=makeActivityProps(T),pool=new Map(),templates=new Map();
+ const wardrobe=makeLunchWardrobe();
  const variants=[{url:modelUrl,label:'Yuri'},...modelUrls.map(m=>typeof m==='string'?{url:m,label:'Student'}:m)
   .filter((m,i,list)=>m?.url&&m.url!==modelUrl&&list.findIndex(v=>v?.url===m.url)===i)];
  let template=null,loadState='loading',dead=false,loadError=null;
@@ -279,6 +280,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    const fresh=slot.idx!==a.idx||slot.model!==model||slot.kind!==activity?.kind;slot.idx=a.idx;slot.kind=activity?.kind;
    if(slot.model!==model){free(slot);slot.model=model;slot.avatar=borrow(model);people.add(slot.avatar.wrapper);}
    const av=slot.avatar,s=a.h/model.originalHeight;
+   if(fresh&&model===template)wardrobe.dress(av.pivot,activity?.kind==='queue'?activity:null);
    av.socialRig.restore();av.standRig.restore();
    const attention=social.state(a.idx,t),engaged=attention.talking||attention.surprised;
    const toward=Math.atan2(p.x-pos.x,p.z-pos.z),seated=activity?.kind==='eat';
@@ -294,6 +296,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     // Pose in measured joint space, at most 12 Hz. Walk mixer remains stopped;
     // static prop follows the bone and no new skeleton is allocated per actor.
     if(fresh||t-slot.poseAt>=(reduce?0.5:1/12)){
+     beat.handPhase=reduce?0:t*1.67+a.idx*1.26;
      const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;
     }
    }else{
@@ -324,5 +327,5 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  return {ready,tick,queueWalkStart(p){
    return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
   },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

@@ -1,5 +1,5 @@
 import { MART, miniMart } from "./mini-mart.mjs";
-import { PI, H } from "./kit.mjs";
+import { H } from "./kit.mjs";
 const pale = 15591903, steel = 11778487, black = 2435116, snacks = [13917237, 14200124, 8363592, 7771552, 10434368, 16112531, 16051676, 4687491, 9913894];
 function frame(k, X, Z, a) {
  const c = Math.cos(a), s = Math.sin(a), point = (u, v) => [X + c * u + s * v, Z - s * u + c * v];
@@ -22,12 +22,27 @@ function stall(k, id, X, Z, width, yaw) {
  for (let i = 0; i < 3; i++) box(0, 0.727, 0.134 + i * 0.124, w - 0.214, 0.028, 0.023, steel, "metal"); for (const s of [-1, 1]) box(s * w * 0.301, 0.611, 0.245, 0.061, 0.124, 0.271, iron, "metal");
  id === 5 && (box(0.81, 2.137, -0.252, 0.651, 0.533, 0.065, 1448742, "metal"), k.set("present"), sign("orders", 0.81, 2.137, -0.205, 0.61, 0.486, "screen"), k.set("salon"));
  const glassWidth = id === 4 ? w * 0.85 : w * 0.542, u = id === 4 ? 0 : -0.224; if (box(u, 1.027, -0.149, glassWidth, 0.135, 0.446, 11647416, "metal"), id !== 1 && id !== 5) {
-  box(u, 1.675, -0.175, glassWidth + 0.014, 0.058, 0.508, 13289149, "metal"); for (const sd of [-1, 1]) box(u + sd * (glassWidth * 0.5 - 0.017), 1.354, 0.053, 0.037, 0.687, 0.039, steel, "metal");
-  shape("plane", u, 1.366, 0.053, glassWidth, 0.538, 1, 16187391, "glass"), k.set("present"), box(u, 1.625, -0.144, glassWidth - 0.104, 0.043, 0.073, 16763777, "lamp"), k.set("salon");
+  // On the working chicken-rice counter a full-height warmer rail hid
+  // the server's eyes from standing customers. Use a low sneeze guard.
+  const cap = id === 3 ? 1.452 : 1.675, sill = 1.097;
+  box(u, cap, -.175, glassWidth+.014, .058, .508, 13289149, "metal");
+  for(const side of [-1,1])box(u+side*(glassWidth*.5-.017), (cap+sill)/2, .053, .037, cap-sill+.028, .039, steel, "metal");
+  shape("plane", u, (sill+cap-.03)/2, .053, glassWidth, cap-sill-.03, 1, 16187391, "glass");
+  k.set("present"), box(u, cap-.05, -.144, glassWidth-.104, .043, .073, 16763777, "lamp"), k.set("salon");
  }
  const stack = id === 4 ? 6 : 4; for (let i = 0; i < stack; i++) {
-  const a = u + glassWidth * ((i + 0.5) / stack - 0.5), b = glassWidth / stack - 0.017;
-  box(a, 1.083, -0.133, b, 0.066, 0.319, 9803919, "metal"), k.set("present"), shape("round", a, 1.131, -0.131, b - 0.042, 0.052, 0.269, [13805889, 9325860, 7247157, 15648345, 12805425, 11237150][(id + i) % 6]), k.set("salon");
+  const a = u + glassWidth * ((i + .5) / stack - .5), b = glassWidth / stack - .017;
+  box(a, 1.083, -.133, b, .066, .319, 9803919, "metal");
+  k.set("present");
+  shape("round", a, 1.131, -.131, b-.042, .052, .269, [13805889,9325860,7247157,15648345,12805425,11237150][(id+i)%6]);
+  if(id===1||id===3){
+   const garnish=[0xe6b66d,0xe68632,0x579242,0xf4e0af];
+   for(let j=0;j<(k.lite?5:9);j++){
+    const du=Math.sin(j*2.34+i)*(b-.13)*.48, v=-.129+Math.cos(j*1.17)*.086;
+    shape("drum",a+du,1.159,v,.055,.019+.007*(j%3),.042,garnish[(i+id+(j%3?0:1))%4],"poly");
+   }
+  }
+  k.set("salon");
  }
  id !== 4 && (box(0.348 * w, 1.089, 0.029, 0.115, 0.31, 0.083, 3421497, "metal"), box(0.348 * w, 1.26, 0.055, 0.351, 0.242, 0.041, 2238250, "metal"), box(0.348 * w, 1.26, 0.081, 0.29, 0.172, 0.011, 4612710, "poly"), box(0.367 * w, 0.964, 0.123, 0.315, 0.062, 0.122, 4868162, "metal")), k.set("present");
  for (let i = 0; i < 4; i++) shape("round", -0.27, 0.754 + i * 0.022, 0.258, 0.502, 0.022, 0.291, i % 2 ? 10105895 : 12008220, "poly");
@@ -40,7 +55,9 @@ function stall(k, id, X, Z, width, yaw) {
 const slots = [-17.39, -14.81, -12.03, -9.35, -6.52];
 export const YUM_SERVICE_STALLS = Object.freeze([
  ...slots.slice(1).map((end,i)=>[3-i,-58.28,(slots[i]+end)/2,end-slots[i],H]),
- [4,-59.72,-17.39,2.94,PI],[5,-53.812,-19.575,2.42,0]
+ // The return counter faces into the food court from the north wall.
+ // Its former back wall ran through Chicken Rice and half its menu.
+ [4,-58.16,-19.495,2.94,0],[5,-53.812,-19.575,2.42,0]
 ].map(Object.freeze));
 function counters(k) {
  for (const args of YUM_SERVICE_STALLS) stall(k,...args);

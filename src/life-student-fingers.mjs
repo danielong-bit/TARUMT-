@@ -27,18 +27,14 @@ function varying(T,track){
  return false;
 }
 
-// Returns a new clip only when real bones need motion. The original clip,
-// authored gait/wrist keys and rest transform remain untouched. Existing
-// genuinely animated finger tracks (e.g. a future motion-captured asset) win.
-export function withRelaxedWalkFingers(T,model,clip){
- if(!Number.isFinite(clip.duration)||clip.duration<=0)return clip;
+// Derive the hinge in each bone's own rest frame once. Pose samplers and
+// the gait share the three real phalanges, even for irregular exporter names.
+export function fingerHinges(T,model){
+ const hinges=[];
  const bones=new Map();
  model.traverse(o=>{if(o.isBone)bones.set(key(o.name),o);});
  model.updateMatrixWorld(true);
- const existing=new Map(clip.tracks.map(tr=>[tr.name,tr])), replacements=new Map();
  const pos=b=>b.getWorldPosition(new T.Vector3());
- const times=Float32Array.from({length:STEPS+1},(_,i)=>clip.duration*i/STEPS);
- const rest=new T.Quaternion(),delta=new T.Quaternion(),value=new T.Quaternion();
  const v=new T.Vector3(),axis=new T.Vector3(),inverse=new T.Quaternion();
  for(const [side,sign] of [['left',1],['right',-1]]){
   const wrist=bones.get('arm'+side+'wrist');
@@ -58,8 +54,6 @@ export function withRelaxedWalkFingers(T,model,clip){
   for(const [digit,chain] of chains.entries()){
    if(!chain)continue;
    for(const [joint,bone] of chain.entries()){
-    const name=bone.name+'.quaternion',old=existing.get(name);
-    if(varying(T,old))continue;
     // Bend the next segment towards the palm around a perpendicular hinge.
     // The distal segment has no end bone in these assets; its parent→tip
     // direction supplies the anatomical tangent instead.
@@ -69,21 +63,37 @@ export function withRelaxedWalkFingers(T,model,clip){
     axis.copy(v.normalize()).cross(normal);
     if(axis.lengthSq()<1e-4)continue;
     axis.normalize().applyQuaternion(bone.getWorldQuaternion(inverse).invert());
-    const interp=old?.createInterpolant(),values=new Float32Array(times.length*4);
     const factor=FINGER_SCALE[digit]*JOINT_SCALE[joint];
-    for(let i=0;i<times.length;i++){
-     const phase=TAU*(i===STEPS?0:i/STEPS)+(sign===1?0:Math.PI)-digit*.23-joint*.12;
-     // Existing static tracks already have a sculpted hand pose; preserve it
-     // and add just a mild flex/release. Unkeyed fingers get a small additional
-     // relaxed curl. Neither reaches a closed fist or overstretched joint.
-     const curl=factor*((old ? .04 : .14)+.10*Math.sin(phase)+.018*Math.sin(2*phase+.35));
-     if(interp)rest.fromArray(interp.evaluate(times[i])).normalize();else rest.copy(bone.quaternion);
-     delta.setFromAxisAngle(axis,curl);
-     value.copy(rest).multiply(delta).normalize().toArray(values,i*4);
-    }
-    replacements.set(name,new T.QuaternionKeyframeTrack(name,times,values));
+    hinges.push({bone,axis:axis.clone(),factor,digit,joint,side,sign});
    }
   }
+ }
+ return hinges;
+}
+
+// Returns a new clip only when real bones need motion. The original clip,
+// authored gait/wrist keys and rest transform remain untouched. Existing
+// genuinely animated finger tracks (e.g. a future motion-captured asset) win.
+export function withRelaxedWalkFingers(T,model,clip){
+ if(!Number.isFinite(clip.duration)||clip.duration<=0)return clip;
+ const existing=new Map(clip.tracks.map(tr=>[tr.name,tr])), replacements=new Map();
+ const times=Float32Array.from({length:STEPS+1},(_,i)=>clip.duration*i/STEPS);
+ const rest=new T.Quaternion(),delta=new T.Quaternion(),value=new T.Quaternion();
+ for(const {bone,axis,factor,digit,joint,sign} of fingerHinges(T,model)){
+  const name=bone.name+'.quaternion',old=existing.get(name);
+  if(varying(T,old))continue;
+  const interp=old?.createInterpolant(),values=new Float32Array(times.length*4);
+  for(let i=0;i<times.length;i++){
+   const phase=TAU*(i===STEPS?0:i/STEPS)+(sign===1?0:Math.PI)-digit*.23-joint*.12;
+   // Existing static tracks already have a sculpted hand pose; preserve it
+   // and add just a mild flex/release. Unkeyed fingers get a small additional
+   // relaxed curl. Neither reaches a closed fist or overstretched joint.
+   const curl=factor*((old ? .04 : .14)+.10*Math.sin(phase)+.018*Math.sin(2*phase+.35));
+   if(interp)rest.fromArray(interp.evaluate(times[i])).normalize();else rest.copy(bone.quaternion);
+   delta.setFromAxisAngle(axis,curl);
+   value.copy(rest).multiply(delta).normalize().toArray(values,i*4);
+  }
+  replacements.set(name,new T.QuaternionKeyframeTrack(name,times,values));
  }
  if(!replacements.size)return clip;
  const tracks=clip.tracks.map(t=>{const next=replacements.get(t.name);if(next)replacements.delete(t.name);return next??t;});
