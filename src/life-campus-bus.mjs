@@ -178,7 +178,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
  for(const [r,axial] of tyreProfile)if(r>=R-.12)for(let i=0;i<segments;i++){
   const a=i*Math.PI*2/segments;radial.push([r*Math.sin(a),r*Math.cos(a),-axial]);
  }
- let s=busCircuitLength-8.8,speed=1.8,door=0,angle=0,dwell=0,stopElapsed=0,stopSpan=STOP_DWELL,stopRequested=false,stopsSeen=0,total=0,enabled=true,disposed=false,lastS=-1,status='running',passenger=false,steering=0,playerBoard=null;
+ let s=busCircuitLength-8.8,speed=1.8,door=0,angle=0,dwell=0,stopElapsed=0,stopSpan=STOP_DWELL,stopRequested=false,stopsSeen=0,total=0,enabled=true,oneShot=false,disposed=false,lastS=-1,status='running',passenger=false,steering=0,playerBoard=null;
  function height(x,z){const h=grade(x,z),ref=Number.isFinite(h)?h:0;return pavement(x,z,ref)??ref+ROAD_SKIN;}
  const stopPose=campusBusPose(0),stopY=[-1,1].flatMap(side=>[-1,1].map(front=>height(stopPose.x+stopPose.dz*side*HALF_WHEEL_TRACK+stopPose.dx*front*AXLE,stopPose.z-stopPose.dx*side*HALF_WHEEL_TRACK+stopPose.dz*front*AXLE))).reduce((a,b)=>a+b,0)*.25;
  const boarders=createCoachBoarders(T,scene,root,kit.interior,{loadStudent,lite,reduce,stop:{...stopPose,y:stopY}});
@@ -221,6 +221,12 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    // First open, wait alongside the kerb, then close fully before rolling.
    const doorTarget=Math.min(1,dwell/.82);
    door=doorTarget>door?Math.min(doorTarget,door+elapsed/.78):Math.max(doorTarget,door-elapsed/.82);
+   // A deliberately awakened shuttle with Living Campus off owns only this
+   // requested boarding hold. Complete the full hold; never retire a rider.
+   if(oneShot&&!passenger&&dwell===0&&stopSpan===REQUEST_DWELL){
+    oneShot=false;enabled=false;root.visible=false;door=0;status='hidden';stopRequested=false;
+    boarders.update(0,stopsSeen,door,passenger,false,p);return 0;
+   }
   }else{
    door=0;const blocked=hazard(p),remaining=busCircuitLength-s;
    campusBusPose(s+1.65,look);
@@ -276,7 +282,12 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   if(disposed||passenger||!atPlatform(p))return false;
   // A deliberate platform request may start only the shuttle with Living
   // Campus off. Merely approaching the stop never changes the preference.
-  if(!enabled){if(!activate)return false;enabled=true;}
+  if(!enabled){
+   if(!activate)return false;enabled=true;oneShot=true;
+   // An expired one-shot is dormant at the platform: a second deliberate
+   // request reopens there rather than forcing a complete empty circuit.
+   if(s===0&&speed===0&&dwell===0){stopElapsed=0;stopSpan=REQUEST_DWELL;dwell=REQUEST_DWELL;stopRequested=false;return true;}
+  }
   else if(!root.visible)return false;
   if(dwell>0){
    // Extend this stop at most once to a bounded total. Closing independently
@@ -310,7 +321,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   const view=seat===1?coachFrontRider:coachRider;kit.interior.updateWorldMatrix(true,false);local.set(view.x,view.y,view.z).applyMatrix4(kit.interior.matrixWorld);
   return {x:local.x,y:local.y,z:local.z,yaw:pose.yaw+Math.PI};
  }
- return {tick,canBoard,atPlatform,requestStop,walkOpen,serviceState:()=>({requested:enabled&&stopRequested,atStop:enabled&&dwell>0,held:enabled&&dwell>0&&stopSpan===REQUEST_DWELL}),setPassenger,riderPose,boarding:()=>!!playerBoard,boardingQueued:()=>!!playerBoard&&playerBoard.elapsed<playerBoard.delay,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on){status='hidden';stopRequested=false;}},
+ return {tick,canBoard,atPlatform,requestStop,walkOpen,serviceState:()=>({requested:enabled&&stopRequested,atStop:enabled&&dwell>0,held:enabled&&dwell>0&&stopSpan===REQUEST_DWELL}),setPassenger,riderPose,boarding:()=>!!playerBoard,boardingQueued:()=>!!playerBoard&&playerBoard.elapsed<playerBoard.delay,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){oneShot=false;enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on){status='hidden';stopRequested=false;}},
   stats(){return {passenger,dwell,stopRequested,stopSpan,visual:{cabin:kit.interior.visible,exterior:kit.shell.visible,people:nearPeople||visuallyInside,doorZ:coachDoorZ},occupants:riders.stats(),boarding:!!playerBoard,boardingProgress:playerBoard?clamp((playerBoard.elapsed-playerBoard.delay)/playerBoard.duration,0,1):passenger?1:0,boarders:boarders.stats(),steering,enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
   dispose(){if(disposed)return;disposed=true;root.visible=false;status='hidden';scene.remove(root);boarders.dispose();riders.dispose();kit.dispose();}
  };

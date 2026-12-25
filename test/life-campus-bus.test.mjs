@@ -312,3 +312,24 @@ test('a deliberate platform request alone wakes a disabled shuttle and allows th
  assert(bus.requestStop(p,{activate:true}));step(bus,1,p);assert(bus.canBoard(p));
  bus.dispose();assert(!bus.requestStop(p,{activate:true}));
 });
+
+test('an unboarded one-shot shuttle request expires without overriding Living Campus off and can be requested again',()=>{
+ const bus=installCampusBus(T,new T.Scene(),{grade:()=>0,lite:true}),p={x:-78.8,y:0,z:72.15};
+ bus.enable(false);assert(bus.requestStop(p,{activate:true}));
+ for(let i=0;i<800&&!bus.canBoard(p);i++)step(bus,1,p);
+ assert(bus.canBoard(p));assert.equal(bus.stats().stopSpan,30);
+ const hold=bus.stats().dwell;
+ for(let i=0;i<Math.floor((hold-1)/.04);i++)step(bus,1,p);
+ assert(bus.stats().enabled,'keep the full requested boarding hold');
+ for(let i=0;i<80;i++)step(bus,1,p);
+ assert(!bus.stats().enabled&&!bus.stats().visible,'an unboarded temporary shuttle should return to dormancy');
+ assert.deepEqual(bus.serviceState(),{requested:false,atStop:false,held:false});
+ assert(bus.requestStop(p,{activate:true}));
+ for(let i=0;i<80&&!bus.canBoard(p);i++)step(bus,1,p);
+ assert(bus.canBoard(p),'re-request at the parked platform reopens the door');
+ // Enabling ordinary Living Campus explicitly releases the one-shot lifetime.
+ bus.enable(true);
+ for(let i=0;i<900;i++)step(bus,1,p);
+ assert(bus.stats().enabled&&bus.stats().visible,'ordinary campus life remains active');
+ bus.dispose();
+});
