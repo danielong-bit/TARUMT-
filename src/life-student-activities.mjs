@@ -188,6 +188,23 @@ export function makeActivityRig(T,avatar){
   }else if(k==='wait'){
    aim(l[0],l[1],.13,-1,.065);aim(l[1],l[2],-.16,-.85+1.4*v,.28+.46*v);
    aim(r[0],r[1],-.17,-1,.04);aim(r[1],r[2],.10,-.9,.31);
+  }else if(k==='queue'){
+   // Don't pose every waiting customer like an active speaker. Their arms
+   // settle at the sides; only the customer at the counter gives a small
+   // order gesture, and followers occasionally lift a hand to check time.
+   const order=station.position===0?v:0,check=station.position===1?.65*v:0;
+   aim(l[0],l[1],.10,-1,.04);aim(l[1],l[2],-.06,-.97+.78*check,.18+.65*check);
+   aim(r[0],r[1],-.10,-1,.04+.08*order);aim(r[1],r[2],.07,-.97+.9*order,.18+.70*order);
+   for(let i=0;i<arms.length;i++){
+    const sign=i===0?1:-1,raise=i===0?check:order,f=lapFingers[i],fy=-1+.60*raise,fz=.16+.70*raise;
+    alignHand(i,0,fy,fz,0,0,sign);
+    if(!f.flat().every(Boolean))continue;
+    for(let j=1;j<5;j++){
+     const [a,b,c]=f[j],spread=(j-2.5)*.024;
+     aim(a,b,sign*(-.06+spread),fy,fz);aim(b,c,sign*(-.26+spread),fy*.91,fz+.08);
+    }
+    const [a,b,c]=f[0];aim(a,b,-sign*.42,fy*.78,fz+.24);aim(b,c,-sign*.33,fy*.86,fz+.16);
+   }
   }else{
    aim(l[0],l[1],.17,-1,.1);aim(l[1],l[2],-.12,-.74,.29);
    aim(r[0],r[1],-.27,-1,.10+.16*v);aim(r[1],r[2],.21,-.48+1.14*v,.57);

@@ -114,22 +114,23 @@ export function installYumStaff(T,host,mover,lite,reduce){
   m.quaternion.setFromUnitVectors(up,v.normalize());
  }
  for(const layout of YUM_SERVICE_STALLS.filter(([id])=>id===3||id===1)){
-  const [id,,,width,yaw]=layout,p=worldPoint(layout,0,-.62),floor=floorAt(mover.field,p.x,p.z);
+  const [id,,,width,yaw]=layout,workerOffset=-.36,p=worldPoint(layout,workerOffset,-.62),floor=floorAt(mover.field,p.x,p.z);
   if(!floor||width<2.3)continue;
   const worker=new T.Group();worker.name='Yum Yum / preparation worker '+id;
-  // Pivot on the stall centre so all poses are in its validated local space.
-  const at=worldPoint(layout,0,0);worker.position.set(at.x,floor.y,at.z);worker.rotation.y=yaw;staff.add(worker);
+  // Stay off-centre from the customer/register sightline; the booth opening
+  // above its glass display shows the taller worker's face and moving arms.
+  const at=worldPoint(layout,workerOffset,0);worker.position.set(at.x,floor.y,at.z);worker.rotation.y=yaw;staff.add(worker);
   const skin=id===1?'skinB':'skinA',apron=id===1?'apronB':'apronA',shirt=id===1?'shirtB':'shirtA';
   for(const s of [-1,1]){
    mesh(worker,'cyl','trousers',s*.091,.413,-.64,.073,.755,.074);
    mesh(worker,'sphere','shoe',s*.092,.075,-.595,.086,.075,.14);
   }
-  mesh(worker,'sphere',shirt,0,1.156,-.62,.201,.283,.124);
-  mesh(worker,'box',apron,0,1.145,-.502,.312,.44,.045);
-  mesh(worker,'box',apron,0,.877,-.495,.335,.13,.035);
-  for(const s of [-1,1])mesh(worker,'box',apron,s*.1,1.405,-.525,.034,.13,.034);
-  mesh(worker,'cyl',skin,0,1.435,-.62,.063,.143,.067);
-  const head=new T.Group();head.position.set(0,1.558,-.607);worker.add(head);
+  mesh(worker,'sphere',shirt,0,1.205,-.62,.201,.314,.124);
+  mesh(worker,'box',apron,0,1.185,-.502,.312,.50,.045);
+  mesh(worker,'box',apron,0,.888,-.495,.335,.13,.035);
+  for(const s of [-1,1])mesh(worker,'box',apron,s*.1,1.462,-.525,.034,.13,.034);
+  mesh(worker,'cyl',skin,0,1.525,-.62,.063,.143,.067);
+  const head=new T.Group();head.position.set(0,1.648,-.607);worker.add(head);
   mesh(head,'sphere',skin,0,0,0,.111,.151,.106);
   mesh(head,'sphere','hair',0,.067,-.031,.114,.099,.097);
   mesh(head,'cyl','cap',0,.124,-.008,.119,.075,.116);
@@ -162,7 +163,7 @@ export function installYumStaff(T,host,mover,lite,reduce){
    w.worker.visible=true;
    w.head.rotation.x=pose.head;
    for(const a of w.arms){
-    const wrist=a.s<0?pose.right:pose.left,shoulder=[a.s*.188,1.335,-.62],elbow=[a.s*.205,1.13,-.5];
+    const wrist=a.s<0?pose.right:pose.left,shoulder=[a.s*.188,1.42,-.62],elbow=[a.s*.205,1.18,-.5];
     link(a.sleeve,shoulder,elbow,.058);link(a.forearm,elbow,wrist,.038);
     a.hand.position.fromArray(wrist);
    }
