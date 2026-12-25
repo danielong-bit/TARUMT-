@@ -140,7 +140,9 @@ test('blue boundary closes around campus, follows terrain and scales with zoom',
   const color=mesh.geometry.attributes.color;
   const daylight=color.array.slice();
   setGlow(1);
-  assert.ok(color.array.some((v,i)=>i%4===3&&v>0&&v<1));
+  const alpha=color.array.filter((_,i)=>i%4===3);
+  assert.ok(alpha.every(a=>a<=.65));
+  assert.ok(alpha.some(a=>a>.5)&&alpha.some(a=>a>0&&a<=.1));
   setGlow(0);
   assert.deepEqual(color.array,daylight);
   const thickness=()=>Math.hypot(p.getX(0)-p.getX(1),p.getZ(0)-p.getZ(1));

@@ -71,7 +71,7 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
   return {pts,r,left:Math.min(...x)-r,right:Math.max(...x)+r,top:Math.min(...z)-r,bottom:Math.max(...z)+r};
  });
  const offsets=[],indices=[],colors=[],normals=[],bands=[];
- const glow=new T.Color("#159cff"),core=new T.Color("#45caff"),rim=new T.Color("#0874cc");
+ const glow=new T.Color("#5495be"),core=new T.Color("#569dca"),rim=new T.Color("#386583");
  const ink=new T.Color('#008ff0'),border=new T.Color('#f5fdff');
  function quad(x,z,X,Z,c,s,left,right,tint){
   const j=offsets.length/4;
@@ -100,8 +100,8 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
     quad(x,z,X,Z,c,s,.45,.74,border);
    }else quad(x,z,X,Z,c,s,-.74,.74,border);
    // Feather the light on the same terrain samples, skipping road and gate openings.
-   quad(x,z,X,Z,c,s,-2.25,-.74,glow);
-   quad(x,z,X,Z,c,s,.74,2.25,glow);
+   quad(x,z,X,Z,c,s,-1.55,-.74,glow);
+   quad(x,z,X,Z,c,s,.74,1.55,glow);
   }
  }
  const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(normals.length),3);
@@ -118,7 +118,8 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
   const color=geo.attributes.color;
   for(let i=0;i<bands.length;i++){
    const band=bands[i],tint=band===0?blue:band===1?trim:glow;
-   color.setXYZW(i,tint.r,tint.g,tint.b,band===0||band===1?1:band<1?.42*gain:0);
+   const opacity=band===0?1-.38*gain:band===1?1-.70*gain:band<1?.09*gain:0;
+   color.setXYZW(i,tint.r,tint.g,tint.b,opacity);
   }
   color.needsUpdate=true;
  }
