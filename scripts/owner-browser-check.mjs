@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,mkdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const [publicPath,ownerPath,shots]=process.argv.slice(2);
 if(!publicPath||!ownerPath||!shots)throw Error('Supply public HTML, owner HTML, and screenshot directory');
@@ -16,7 +16,7 @@ const playwright=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const chromium=playwright.chromium??playwright.default.chromium;
 const temp=await mkdtemp(join(tmpdir(),'studio-browser-'));
 const fixtureEmail='owner@example.invalid';
-const pixel='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAFAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0Siiiuo5T/9k=';
+const pixel='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCABaAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD2Oiiiug5gooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAp6JvzzjFMqaD+Ksq0nGDaLppOSTDyP8Aa/SjyP8Aa/SpaK8/6xU7nX7KHYi8j/a/SjyP9r9Kloo+sVO4eyh2IvI/2v0o8j/a/SpaKPrFTuHsodipRRRXqnCFFFFAEkShs5Gak8pPSmwfxVLXJUk1J2ZpFKwzyk9KPKT0p9FRzS7lWQzyk9KPKT0p9FHNLuFkV5VCtgDtTKkm++PpUddcNYoye4VNB/FUNTQfxVniP4bLpfGiWiiivJO4KKKKACiiigCpRRRXunmhRRRQBNB/FUtRQfxVLXHV+JmsdgooorMoKKKKAIJvvj6VHUk33x9Kjrth8KMXuFTQfxV5bRSqR54uI4S5Xc9XoryiiuT6p5m/t/I9Xoryiij6p5h7fyPV6K8ooo+qeYe38j0yivM6K7jmPTKK8zooA9Sg/iqWvKKKxlT5ne5SlZHq9FeUUVPsfMfOer0V5RRR7HzDnPUJvvj6VHXmdFbxVlYhu4UVs/8AFMf9Rb/yHR/xTH/UW/8AIdRz+TK5fMxqK2f+KY/6i3/kOj/imP8AqLf+Q6OfyYcvmY1FbP8AxTH/AFFv/IdH/FMf9Rb/AMh0c/kw5fMxqK2f+KY/6i3/AJDo/wCKY/6i3/kOjn8mHL5mNRWz/wAUx/1Fv/IdH/FMf9Rb/wAh0c/kw5fMxqK2f+KY/wCot/5Do/4pj/qLf+Q6OfyYcvmY1FbP/FMf9Rb/AMh0f8Ux/wBRb/yHRz+TDl8zGorZ/wCKY/6i3/kOj/imP+ot/wCQ6OfyYcvmY1FbP/FMf9Rb/wAh0f8AFMf9Rb/yHRz+TDl8zGorZ/4pj/qLf+Q6P+KY/wCot/5Do5/Jhy+ZjUUUVoSFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/9k=';
 const publicHtml=await readFile(publicPath,'utf8');
 const ownerHtml=await readFile(ownerPath,'utf8');
 assert.ok(ownerHtml.includes('Owner Studio shortcuts'));
@@ -65,12 +65,25 @@ try{
  await context.addCookies([{name:'fixture_owner',value:'yes',url:origin}]);
  await context.route('https://server.arcgisonline.com/**',route=>route.fulfill({contentType:'image/jpeg',body:Buffer.from(pixel,'base64')}));
  const page=await context.newPage();page.setDefaultTimeout(90000);
- const issues=[];page.on('pageerror',error=>issues.push(String(error)));
+ const issues=[];page.on('pageerror',error=>{issues.push(String(error));console.error('Owner page error:',String(error));});
+ page.on('response',response=>{if(/\/admin(?:\.js|\?|$)|\/api\/corrections/.test(response.url()))console.log(response.status(),response.url().replace(origin,''));});
  const started=Date.now();
  await page.goto(origin+'/admin?lite=1',{waitUntil:'commit',timeout:90000});
- await page.locator('#owner-panel .owner-row').first().waitFor({timeout:240000});
- await page.locator('#loading-view').waitFor({state:'hidden',timeout:240000});
+ try{
+  await page.locator('#owner-panel .owner-row').first().waitFor({timeout:240000});
+  await page.locator('#loading-view').waitFor({state:'hidden',timeout:240000});
+ }catch(error){
+  console.error('Owner entry state:',await page.evaluate(()=>({title:document.title,ready:document.readyState,loading:document.querySelector('#loading-status')?.textContent,body:document.body?.innerText.slice(0,300)})).catch(()=>null));
+  await page.screenshot({path:join(shots,'owner-entry-failure.png')}).catch(()=>{});
+  throw error;
+ }
  console.log('Owner Studio displayed in',Date.now()-started,'ms (local software render, not a production benchmark)');
+ const headerLayout=await page.evaluate(()=>{
+  const title=document.querySelector('#owner-panel h1').getBoundingClientRect(),kicker=document.querySelector('#owner-panel .owner-kicker').getBoundingClientRect();
+  return {titleTop:title.top,kickerBottom:kicker.bottom,asideSmall:getComputedStyle(document.querySelector('#owner-panel aside small')).position};
+ });
+ assert.ok(headerLayout.kickerBottom<=headerLayout.titleTop);
+ assert.equal(headerLayout.asideSmall,'static');
  await page.screenshot({path:join(shots,'owner-inbox.png')});
  const owner=page.locator('#owner-panel');
  const search=owner.getByRole('searchbox');
@@ -78,6 +91,7 @@ try{
  assert.equal(await owner.locator('.owner-row').count(),1);
  await owner.locator('.owner-row').click();
  await owner.getByRole('combobox',{name:'Report status'}).selectOption('In progress');
+ await page.waitForFunction(()=>{const img=document.querySelector('#owner-panel .owner-shot img');return img?.complete&&img.naturalWidth>0;});
  await page.waitForFunction(()=>document.querySelector('#owner-panel .owner-notice').textContent==='Status saved');
  assert.equal(await owner.getByRole('combobox',{name:'Report status'}).inputValue(),'In progress');
  assert.equal(await owner.getByRole('button',{name:'View on campus'}).count(),1);
@@ -158,11 +172,23 @@ try{
  assert.equal(await publicPage.locator('#oa-owner-dock').count(),0);
  await publicPage.locator('#oa-more').click();
  assert.equal(await publicPage.getByRole('button',{name:'Admin login'}).count(),1);
+ await publicPage.getByRole('button',{name:'Report map issue'}).click();
+ await publicPage.getByRole('textbox',{name:'Issue description'}).waitFor();
+ await publicPage.locator('.oa-frame canvas').waitFor();
+ await publicPage.getByRole('textbox',{name:'Issue description'}).fill('Browser fixture: local issue report');
+ await publicPage.getByRole('button',{name:'Save locally'}).click();
+ await publicPage.getByText('Saved locally',{exact:true}).waitFor();
+ await publicPage.getByRole('button',{name:'Done',exact:true}).click();
  await publicPage.getByRole('button',{name:'My local reports'}).click();
- await publicPage.getByRole('dialog',{name:'My map reports'}).waitFor();
- assert.deepEqual(publicIssues,[]);
+ const local=publicPage.getByRole('dialog',{name:'My map reports'});
+ await local.getByText('Browser fixture: local issue report',{exact:true}).waitFor();
  await publicPage.screenshot({path:join(shots,'visitor-local-reports.png')});
- console.log('PASS: public build visitor map exposes local reports without any Owner Studio controls.');
+ await local.getByRole('button',{name:'Edit',exact:true}).click();
+ await publicPage.getByRole('button',{name:'Submit report',exact:true}).click();
+ await publicPage.getByText('Submitted to the site maintainer',{exact:true}).waitFor();
+ assert.equal(objects.size,3);
+ assert.deepEqual(publicIssues,[]);
+ console.log('PASS: public build omits Owner Studio; real report capture, local save/reopen and fixture submission succeed.');
  await visitor.close();
 }finally{
  await browser?.close();

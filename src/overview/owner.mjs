@@ -109,7 +109,7 @@ export function ownerPanel(actions){
    });
    b.setAttribute('aria-pressed',String(filter===f));
   }
-  nav.hidden=search.parentElement.hidden=summary.hidden=!loaded;
+  nav.hidden=search.parentElement.hidden=summary.hidden=!loaded||selected!==null;
  }
  function list(focus=false){
   begin();selected=null;updateFilters();body.replaceChildren();
@@ -159,7 +159,7 @@ export function ownerPanel(actions){
   }finally{q('#refresh-inbox').disabled=false;}
  }
  async function detail(row){
-  const {token,signal}=begin();selected=row.id;
+  const {token,signal}=begin();selected=row.id;updateFilters();
   const path='?id='+encodeURIComponent(row.id);
   body.replaceChildren();setNotice('Opening report…');
   const back=add(body,'button','← Back to reports',()=>list(true));back.className='owner-secondary';
@@ -192,7 +192,9 @@ export function ownerPanel(actions){
    add(body,'p',item.note);
    const locate=add(body,'button','View on campus',()=>{dialog.close();actions.locate(item.view);});locate.className='owner-primary';
    const frame=add(body,'div','');frame.className='owner-shot';
-   const shot=add(frame,'img','');shot.alt='Reported location';shot.src=item.scene;
+   const shot=add(frame,'img','');shot.alt='Reported location';
+   shot.onerror=()=>{frame.classList.add('owner-shot-error');shot.alt='Reported screenshot could not be decoded';};
+   shot.src=item.scene;
    for(const m of item.marks){
     const mark=add(frame,'i','');mark.setAttribute('aria-hidden','true');
     Object.assign(mark.style,{left:m.u*100+'%',top:m.v*100+'%',width:m.rx*200+'%',height:m.ry*200+'%'});

@@ -20,3 +20,7 @@ PLAYWRIGHT_MODULE=playwright CHROMIUM_PATH=/path/to/chromium \
  node scripts/owner-browser-check.mjs public.html owner.html /tmp/studio-proof
 ```
 The browser check serves the actual generated Worker with a simulated authenticated account and in-memory report bucket on localhost. It never accesses a real account or live reports. It covers the `/admin` entry, inbox status/search, owner shortcuts, editor continuity, mobile layout and the actual map-to-walk transition. Live Sites gateway login/session behavior still requires a real owner-side smoke test after review and publication.
+
+### Review checkpoint
+
+The 23 focused Node tests (owner inbox, campus overview, camera fence, startup ownership and overview responsiveness) pass. The first production browser pass through the generated Worker with simulated private storage confirmed opening Studio, searching and changing status without exiting the detail, locating a report, moving between Inbox, Models, Alignment, Plan, Local reports and Stats, retaining the edited building value and Undo, returning to Explore in the same navigation, and mobile viewport bounds. It also exposed global game typography leaking into Studio, which is corrected in the follow-up scoped styles. The revised detail view now prioritizes the report image instead of repeating the list filters and summaries. No live authentication or production reports were accessed.
