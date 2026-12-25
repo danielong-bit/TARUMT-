@@ -1,0 +1,387 @@
+{
+  "full": {
+    "qaSHA256": "4c1d8242ea853ca4955ecd774b2b88fe17750c2567cad77dfc0b03717f5c36db",
+    "browserErrors": [],
+    "routes": {
+      "journeys": 436,
+      "failure": [],
+      "arrivals": 96,
+      "arrivalFailure": []
+    },
+    "gradeInventory": {
+      "supports": 422,
+      "colliders": 2820,
+      "cutouts": 8,
+      "samples": 23684,
+      "noGround": 858,
+      "solidOrWall": 6990,
+      "replacedGround": 753,
+      "overlay": 798,
+      "aboveThreshold": 14235,
+      "belowThreshold": 0,
+      "withinThreshold": 50,
+      "edgeSamples": 126,
+      "slopedEndpoints": 42
+    },
+    "courtFeet": {
+      "samples": 191,
+      "occupied": 34,
+      "noSurface": 0,
+      "violations": 0,
+      "maxAbs": 0
+    },
+    "courtPerimeters": {
+      "n": 1030,
+      "uncovered": 0,
+      "airOver3cm": 0,
+      "topBurialOver3cm": 0
+    },
+    "perimeterClasses": {
+      "connected": 10851,
+      "solid-or-wall": 4989,
+      "stair-side-or-end-review": 94,
+      "no-open-neighbour": 50,
+      "unverified-perimeter-drop": 14
+    },
+    "unverifiedPerimeters": [
+      [
+        "yum-east",
+        4,
+        {
+          "x": -40.792,
+          "z": -11.66583,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      ],
+      [
+        "yum-east-1",
+        7,
+        {
+          "x": -40.792,
+          "z": -1.50875,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      ],
+      [
+        "citc-entry-mezzanine",
+        3,
+        {
+          "x": -110.862,
+          "z": 116.64488,
+          "dy": -3.46,
+          "next": "citc-ground"
+        }
+      ]
+    ],
+    "slopeStatuses": {
+      "joined": 71,
+      "occupied": 55
+    },
+    "maxSlopeJoinDelta": 0.08723,
+    "road": {
+      "raw": 173,
+      "categories": {
+        "sampled face below higher tagged pavement": 110,
+        "below fitted walking datum": 63
+      },
+      "knownHighestComparison": 173,
+      "maxHighestError": 0.02735,
+      "highestOver3cm": 0,
+      "unknownHighest": 0
+    },
+    "dtar": {
+      "total": 441,
+      "paired": 436,
+      "missingRoad": 5,
+      "missingTerrain": 0,
+      "anyTerrainAboveRoad": 0,
+      "terrainAboveRoadBy3cm": 0,
+      "maxTerrainMinusRoad": -0.08877292202610176,
+      "soleTopOver3cm": 0,
+      "maxAbsSoleTop": 0.008760884358157472
+    },
+    "ingress": {
+      "routes": 15,
+      "traces": 90,
+      "moverSamples": 31560,
+      "blocked": 0,
+      "missingSurface": 0,
+      "soleTopOver3cm": 0,
+      "maxSoleTop": 0.0154307025617344,
+      "foundationPrisms": 1270,
+      "foundationCorners": 5080,
+      "foundationOver3cm": 0,
+      "missingFoundation": 0,
+      "failedWalks": []
+    },
+    "staticVehicles": {
+      "vehicles": 118,
+      "wheelSamples": 448,
+      "maxAbs": 0.01208,
+      "over2cm": 0
+    },
+    "bus": {
+      "poses": 403,
+      "wheelSamples": 1612,
+      "maxAbs": 0,
+      "over2mm": 0
+    },
+    "vehicleSpace": {
+      "vehicleOverlaps": 0,
+      "walkRoutes": 108,
+      "footwayCount": 35,
+      "roadCount": 24,
+      "bus": {
+        "sampleCount": 1388,
+        "length": 173.439,
+        "hits": []
+      },
+      "routes": {
+        "hits": 0,
+        "minGap": [
+          1.012,
+          "Arena-display-2",
+          "gate-arena-hall"
+        ]
+      },
+      "footways": {
+        "hits": 0,
+        "minGap": [
+          0.999,
+          "Arena-display-2",
+          "gate1-arena"
+        ]
+      },
+      "roads": {
+        "hits": 0,
+        "minGap": [
+          0.715,
+          "legacy-coach-1",
+          "bus-loop"
+        ]
+      }
+    },
+    "visibleEdgeLog": [
+      "} narrow 106900",
+      "static exceptions []",
+      "shuttle inner [{\"start\":58.75,\"end\":59.25,\"n\":5,\"tags\":\"road-sidewalk\",\"at\":[-92.859,112.426],\"wheel\":[]}]",
+      "shuttle wheel []",
+      "EXACT {\"seen\":159,\"busBoundTests\":788640,\"busBoundHits\":3106,\"faceBoxTests\":2981760,\"pairTests\":0,\"triangles\":620,\"matches\":[]}"
+    ],
+    "foundations": {
+      "objects": 11,
+      "samples": 1974,
+      "maxAir": 0
+    },
+    "infill": {
+      "objects": 38,
+      "samples": 5422,
+      "maxAir": 0.023,
+      "unknown": []
+    }
+  },
+  "lite": {
+    "qaSHA256": "4c1d8242ea853ca4955ecd774b2b88fe17750c2567cad77dfc0b03717f5c36db",
+    "browserErrors": [],
+    "routes": {
+      "journeys": 436,
+      "failure": [],
+      "arrivals": 96,
+      "arrivalFailure": []
+    },
+    "gradeInventory": {
+      "supports": 422,
+      "colliders": 2820,
+      "cutouts": 8,
+      "samples": 23684,
+      "noGround": 858,
+      "solidOrWall": 6990,
+      "replacedGround": 753,
+      "overlay": 798,
+      "aboveThreshold": 14235,
+      "belowThreshold": 0,
+      "withinThreshold": 50,
+      "edgeSamples": 126,
+      "slopedEndpoints": 42
+    },
+    "courtFeet": {
+      "samples": 191,
+      "occupied": 34,
+      "noSurface": 0,
+      "violations": 0,
+      "maxAbs": 0
+    },
+    "courtPerimeters": {
+      "n": 1030,
+      "uncovered": 0,
+      "airOver3cm": 0,
+      "topBurialOver3cm": 0
+    },
+    "perimeterClasses": {
+      "connected": 10851,
+      "solid-or-wall": 4989,
+      "stair-side-or-end-review": 94,
+      "no-open-neighbour": 50,
+      "unverified-perimeter-drop": 14
+    },
+    "unverifiedPerimeters": [
+      [
+        "yum-east",
+        4,
+        {
+          "x": -40.792,
+          "z": -11.66583,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      ],
+      [
+        "yum-east-1",
+        7,
+        {
+          "x": -40.792,
+          "z": -1.50875,
+          "dy": 0.918,
+          "next": "ground"
+        }
+      ],
+      [
+        "citc-entry-mezzanine",
+        3,
+        {
+          "x": -110.862,
+          "z": 116.64488,
+          "dy": -3.46,
+          "next": "citc-ground"
+        }
+      ]
+    ],
+    "slopeStatuses": {
+      "joined": 71,
+      "occupied": 55
+    },
+    "maxSlopeJoinDelta": 0.08723,
+    "road": {
+      "raw": 147,
+      "categories": {
+        "sampled face below higher tagged pavement": 84,
+        "below fitted walking datum": 63
+      },
+      "knownHighestComparison": 147,
+      "maxHighestError": 0.02735,
+      "highestOver3cm": 0,
+      "unknownHighest": 0
+    },
+    "dtar": {
+      "total": 441,
+      "paired": 436,
+      "missingRoad": 5,
+      "missingTerrain": 0,
+      "anyTerrainAboveRoad": 0,
+      "terrainAboveRoadBy3cm": 0,
+      "maxTerrainMinusRoad": -0.08705395751182499,
+      "soleTopOver3cm": 0,
+      "maxAbsSoleTop": 0.010624605782169061
+    },
+    "ingress": {
+      "routes": 15,
+      "traces": 90,
+      "moverSamples": 31560,
+      "blocked": 0,
+      "missingSurface": 0,
+      "soleTopOver3cm": 0,
+      "maxSoleTop": 0.011832239649097853,
+      "foundationPrisms": 1270,
+      "foundationCorners": 5080,
+      "foundationOver3cm": 0,
+      "missingFoundation": 0,
+      "failedWalks": []
+    },
+    "staticVehicles": {
+      "vehicles": 118,
+      "wheelSamples": 448,
+      "maxAbs": 0.01876,
+      "over2cm": 0
+    },
+    "bus": {
+      "poses": 403,
+      "wheelSamples": 1612,
+      "maxAbs": 0,
+      "over2mm": 0
+    },
+    "vehicleSpace": {
+      "vehicleOverlaps": 0,
+      "walkRoutes": 108,
+      "footwayCount": 35,
+      "roadCount": 24,
+      "bus": {
+        "sampleCount": 1388,
+        "length": 173.439,
+        "hits": []
+      },
+      "routes": {
+        "hits": 0,
+        "minGap": [
+          1.012,
+          "Arena-display-2",
+          "gate-arena-hall"
+        ]
+      },
+      "footways": {
+        "hits": 0,
+        "minGap": [
+          0.999,
+          "Arena-display-2",
+          "gate1-arena"
+        ]
+      },
+      "roads": {
+        "hits": 0,
+        "minGap": [
+          0.715,
+          "legacy-coach-1",
+          "bus-loop"
+        ]
+      }
+    },
+    "visibleEdgeLog": [
+      "} narrow 96975",
+      "static exceptions []",
+      "shuttle inner [{\"start\":58.75,\"end\":59.25,\"n\":5,\"tags\":\"road-sidewalk\",\"at\":[-92.859,112.426],\"wheel\":[]}]",
+      "shuttle wheel []",
+      "EXACT {\"seen\":159,\"busBoundTests\":778464,\"busBoundHits\":3106,\"faceBoxTests\":2758128,\"pairTests\":0,\"triangles\":612,\"matches\":[]}",
+      "AssertionError [ERR_ASSERTION]: empty/incomplete scene fixture"
+    ],
+    "foundations": {
+      "objects": 11,
+      "samples": 1974,
+      "maxAir": 0
+    },
+    "infill": {
+      "objects": 38,
+      "samples": 5422,
+      "maxAir": 0.023,
+      "unknown": []
+    }
+  },
+  "exitCodes": [
+    "full-grade exit 0",
+    "full-dtar exit 0",
+    "full-ingress exit 0",
+    "lite-grade exit 0",
+    "lite-dtar exit 0",
+    "lite-ingress exit 0",
+    "foundations exit 0",
+    "infill exit 0",
+    "static-full exit 0",
+    "bus-full exit 0",
+    "space-full exit 0",
+    "visible-full exit 0",
+    "static-lite exit 0",
+    "bus-lite exit 0",
+    "space-lite exit 0",
+    "visible-lite exit 1"
+  ]
+}

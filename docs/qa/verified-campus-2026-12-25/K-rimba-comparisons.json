@@ -1,0 +1,23 @@
+{
+  "qaBefore": "93fa614f6ab4565db540e3541f94d32413e8f17633f07e83cac7e2a1f91ec981",
+  "qaAfter": "4c1d8242ea853ca4955ecd774b2b88fe17750c2567cad77dfc0b03717f5c36db",
+  "pass": true,
+  "comparisons": [
+    {
+      "label": "rimba-crossing-yum-side",
+      "poseIdentical": true,
+      "renderCameraIdentical": true,
+      "pixelsIdentical": false,
+      "dtarOutsidePlane": "right"
+    },
+    {
+      "label": "rimba-crossing-steeper-oblique",
+      "poseIdentical": true,
+      "renderCameraIdentical": true,
+      "pixelsIdentical": false,
+      "dtarOutsidePlane": "right"
+    }
+  ],
+  "method": "Actual merged overview geometry and native local-report JPEGs with exact rendered matrices. Offline; no app edits or remote report submission. Mixed-DTAR mode hashes outside conservative local region and proves DTAR box outside Rimba camera frustum.",
+  "dtar": true
+}

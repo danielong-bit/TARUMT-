@@ -20,6 +20,7 @@ import {campusLightWeight} from './night-reach.mjs';
 import {landscapeStages} from './landscape.mjs';
 import {arenaRoofDetails,sportsOverviewDetails} from './sports-detail.mjs';
 import {arenaCurtains} from './arena-curtains.mjs';
+import {rimbaCrossingOverview} from './rimba-crossing.mjs';
 
 const cream='#f7f3dc',stone='#e2decf',glass='#476674',white='#fffef5',trim='#bcc3c1';
 function* buildArena(T,scene,box,face){
@@ -165,6 +166,7 @@ function court(box,x,z,y,w,d,color,edge='#639478'){
 }
 function* amenities(plan,box,face){
  yield* sportsOverviewDetails(plan,box,face,ground);
+ rimbaCrossingOverview(box,ground); yield;
  // Continuous roof over the five numbered bus bays and the LRT link.
  for(const offset of busBayOffsets){
   const [x,z]=busBayFrame(0,offset),y=ground(x,z);

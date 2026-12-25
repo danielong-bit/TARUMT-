@@ -24,6 +24,9 @@ export function groundData(profile, { bounds = [-750, -750, 750, 750], near = [-
  if(adaptiveGround) {
   groundStats.dtarRoadEdge={};
   refinedIdx=refineGround({pos,idx:refinedIdx,uv,rgb,profile,datum,cutRects,lite:step>=4.5,area:[20,-38,29,-28],tolerance:.014,minSpan:.075,compact:true,vertexLimit:pos.length/3+512,stats:groundStats.dtarRoadEdge});
+  // Keep the small hall stair-to-ground transition conforming at both terrain LODs.
+  groundStats.dtarSouthLanding={};
+  refinedIdx=refineGround({pos,idx:refinedIdx,uv,rgb,profile,datum,cutRects,lite:step>=4.5,area:[54,-16,66,-5],tolerance:.012,minSpan:.075,compact:true,vertexLimit:pos.length/3+1024,stats:groundStats.dtarSouthLanding});
  }
  return {
   position:new Float32Array(pos),uv:new Float32Array(uv),color:new Float32Array(rgb),

@@ -76,7 +76,12 @@ function dtarDriveGrade(x, z, y) {
  const north = smooth((x - 16) / 6) * smooth((-34 - z) / 4.5);
  const turn = smooth((z + 15) / 6);
  const east = smooth((x - 66 + 5 * turn) / 1.5) * smooth((1 - z) / 4);
- const courts = smooth((x - 56) / 5) * smooth((z + 11.8) / 3.7) * smooth((32 - z) / 5);
+ // Keep the existing hall's south stair toe on its original landing grade.
+ // The later court feather lowered the tread-to-ground seam by >0.35m.
+ const toe = (1 - smooth((Math.abs(x - 59.97) - 1.55) / 2.1)) * (1 - smooth((z + 9.82) / .92));
+ const courts = smooth((x - 56) / 5) * smooth((z + 11.8) / 3.7) * smooth((32 - z) / 5) * (1 - toe);
+ // Avoid creating a hump immediately past the last stair tread.
+ if (toe > 0 && z > -9.82) y -= Math.max(0, y - 4.780378) * toe;
  const hillside = smooth((z + 24) / 16);
  const width = 13 + 5 * hillside;
  const weight = Math.max(north, east, courts) * smooth((z + 48) / 3) * smooth((74 + width - x) / width);
