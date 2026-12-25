@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-25",
+  "baseMain": "f69d3d210208dc6f6a44ee5bf62dc4285c989bf2",
+  "coachSource": "9be3be83a27bac551d37b88204aefd37783c8cc4",
+  "scope": "Replace active campus shuttle in latest main; preserve all existing loading files, index and Vite configuration byte-for-byte",
+  "productionSha256": "e7d9f3ab3c0f4cd37dff29ffaaac313fbca9868b7f5e18d76e110df774337e23",
+  "buildRun": 51790521635,
+  "tests": {
+    "passed": 876,
+    "failed": 0
+  },
+  "perf": {
+    "passed": 22,
+    "failed": 0
+  },
+  "actualOfflineBrowser": {
+    "full": {
+      "boarded": true,
+      "driver": true,
+      "npcBoarders": 2,
+      "exited": true,
+      "errors": 0,
+      "requests": 0
+    },
+    "lite": {
+      "boarded": true,
+      "driver": true,
+      "npcBoarders": 1,
+      "exited": true,
+      "errors": 0,
+      "requests": 0
+    },
+    "daylightReference": {
+      "front": true,
+      "rear": true,
+      "side": true,
+      "errors": 0,
+      "requests": 0
+    }
+  }
+}
