@@ -21,7 +21,7 @@ export function busSchedulePanel(ctx,target){
   '<label>Route<select data-bus="route" aria-label="Shuttle route"></select></label>'+
   '<label>Direction<select data-bus="direction" aria-label="Travel direction"></select></label>'+
   '<small data-bus="clock"></small><p data-bus="status"></p>'+
-  '<div class="oa-distance"><strong data-bus="next"></strong><p data-bus="countdown"></p>'+
+  '<div class="oa-distance oa-bus-next"><small>Next departure</small><strong data-bus="next"></strong><p data-bus="countdown"></p>'+
   '<small>Published departure only · Not a live ETA</small></div>'+
   '<p data-bus="description"></p><details data-bus="details"><summary>All published departures</summary>'+
   '<ul data-bus="rows" style="max-height:12rem;overflow:auto;padding-left:1.3em;font-size:12px"></ul></details>'+

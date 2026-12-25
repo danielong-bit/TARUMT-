@@ -31,6 +31,11 @@
 #oa-panel .oa-clock input{flex-basis:100%;accent-color:#fff}
 #oa-panel .oa-distance{border-radius:10px;margin:8px 0;background:var(--paper-soft);color:var(--blue);padding:13px}
 .oa-distance b{font-size:20px}
+#oa-panel[data-section=bus] .oa-bus-next{border:1px solid color-mix(in srgb,#28868d 28%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,#28868d 12%,var(--paper)),var(--paper-soft));color:var(--ink)}
+#oa-panel[data-section=bus] .oa-bus-next>small{display:block;color:#28727a;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
+#oa-panel[data-section=bus] .oa-bus-next [data-bus=next]{display:block;margin-top:3px;color:#145f68;font-size:18px;line-height:1.25}
+#oa-panel[data-section=bus] .oa-bus-next [data-bus=countdown]{margin:4px 0 0;color:var(--muted);font-size:12px}
+#oa-panel[data-section=bus] [data-bus=clock]{display:block;margin-top:4px;font-variant-numeric:tabular-nums}
 #oa-panel :is(#oa-follow,#oa-shoot,#oa-preview){background:var(--accent,#1369c8);color:white;justify-content:center}
 #oa-panel #oa-shoot{margin-bottom:9px}
 #oa-panel :is(#oa-nav-to,#oa-manual,#oa-swap,#oa-capture,#oa-proof){justify-content:center;color:var(--accent,var(--blue))}
