@@ -17,7 +17,7 @@ test('parked compact body follows longitudinal and transverse grade at any headi
 for(const lite of [true,false]){
  test('actual emitted static tread against parking/driving surface, lite='+lite,()=>{
   const rows=vehicleGroundAudit(lite),gaps=rows.flatMap(r=>r.gaps);
-  const isNew=r=>r.group.startsWith('parcel-'),old=rows.filter(r=>!isNew(r));assert.equal(old.length,75);assert.equal(old.flatMap(r=>r.gaps).length,284);assert.equal(rows.filter(r=>r.group==='parcel-car').length,39);assert.equal(rows.filter(r=>r.group==='parcel-motorcycle').length,4);assert.equal(gaps.length,448);
+  const isNew=r=>r.group.startsWith('parcel-'),old=rows.filter(r=>!isNew(r));assert.equal(old.length,73);assert.equal(old.flatMap(r=>r.gaps).length,276);assert.equal(rows.filter(r=>r.group==='parcel-car').length,39);assert.equal(rows.filter(r=>r.group==='parcel-motorcycle').length,4);assert.equal(gaps.length,440);
   for(const row of rows){
    const tol=['Gate2-streetview','Rimba-cars'].includes(row.group)?.001:.020;
    assert(row.gaps.every(h=>Number.isFinite(h)&&Math.abs(h)<tol),JSON.stringify(row));

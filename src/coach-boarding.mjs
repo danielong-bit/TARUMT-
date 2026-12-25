@@ -74,7 +74,11 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
    a.phase=actorPhase;
   }
  }
- return {update,queueDelay:()=>count&&clock!==null?Math.max(0,4.35-clock):count?4.35:0,
+ // Admit the player only after the last walker has cleared the narrow aisle
+ // and settled into their seat. A fixed 4.35s head-start left the two paths
+ // crossing while the second rider was still boarding.
+ const clearAt=count?Math.max(...actors.map(a=>a.delay+a.duration+.72))+.35:0;
+ return {update,queueDelay:()=>error?0:Math.max(0,clearAt-(clock??0)),
   stats:()=>({count,ready:actors.filter(a=>a.avatar).length,waiting:actors.filter(a=>a.phase==='waiting').length,walking:actors.filter(a=>a.phase==='walking').length,sitting:actors.filter(a=>a.phase==='sitting').length,seated:actors.filter(a=>a.phase==='seated').length,actors:actors.map(a=>({id:a.id,phase:a.phase,x:a.last?.x??null,y:a.last?.y??null,z:a.last?.z??null,pace:a.pace,visible:!!a.avatar?.wrapper.visible})),error}),
   dispose(){dead=true;for(const a of actors)if(a.avatar){a.rig.reset();a.avatar.clear();}host.removeFromParent();}
  };

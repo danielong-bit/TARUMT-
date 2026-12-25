@@ -71,7 +71,7 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   }
   return !1;
  }
- function advance(p, x, z) {
+ function advance(p, x, z, extraOpen) {
   const distance = Math.hypot(x - p.x, z - p.z), py = p.y, sid = p.supportId, lo = py - stepDown - EPS, hi = py + stepUp + EPS;
   const list = field.at(x, z);
   opts.length = 0;
@@ -82,20 +82,20 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   const n = opts.length;
   if (!n) return !1;
   const h = heightOf(p);
-  if (n === 1) return open(x, opts[0].y, z, h) ? (set(p, x, z, opts[0]), !0) : !1;
+  if (n === 1) return open(x, opts[0].y, z, h) && (!extraOpen || extraOpen(x, opts[0].y, z, h)) ? (set(p, x, z, opts[0]), !0) : !1;
   for (let k = 0; k < n; k++) {
    let best = k;
    for (let i = k + 1; i < n; i++) if (better(opts[i], opts[best], sid, py)) best = i;
    const s = opts[best];
-   if (open(x, s.y, z, h)) return set(p, x, z, s), !0;
+   if (open(x, s.y, z, h) && (!extraOpen || extraOpen(x, s.y, z, h))) return set(p, x, z, s), !0;
    if (best !== k) opts[best] = opts[k];
   }
   return !1;
  }
- function move(p, dx, dz, _dt) {
+ function move(p, dx, dz, _dt, extraOpen) {
   if (!p || ![p.x, p.z, p.y, dx, dz].every(finite)) return p; const length = Math.hypot(dx, dz); if (length < EPS || length > 128) return p;
   const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++)
-   advance(p, p.x + sx, p.z + sz) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz));
+   advance(p, p.x + sx, p.z + sz, extraOpen) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z, extraOpen), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz, extraOpen));
   return p;
  }
  return Object.freeze({ field, open, openSight: (x,y,z,height) => open(x,y,z,height,true), place, move });

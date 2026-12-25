@@ -35,7 +35,7 @@ test('shuttle arrives alongside the bay, holds while boarding, then drives a com
 });
 test('player ahead is yielded to; moving away releases the brake; no present-era bus in 2126',()=>{
  const scene=new T.Scene(),bus=installCampusBus(T,scene,{grade:()=>0});
- step(bus,290);const st=bus.stats(),q=campusBusPose(st.distance),p={x:q.x+q.dx*4.4,z:q.z+q.dz*4.4,y:0};
+ for(let i=0;i<2000;i++){step(bus,1);const st=bus.stats();if(st.stops===1&&st.distance>4&&st.speed>2)break;}const st=bus.stats();assert(st.stops===1&&st.speed>2,'departed after dwell');const q=campusBusPose(st.distance),p={x:q.x+q.dx*4.4,z:q.z+q.dz*4.4,y:0};
  step(bus,130,p);const held=bus.stats();assert.equal(held.status,'yielding');assert.equal(held.speed,0);
  assert(Math.hypot(p.x-held.x,p.z-held.z)>dim.length*.5+.3);step(bus,30);assert(bus.stats().speed>0);
  step(bus,3,null,1);const hidden=bus.stats();step(bus,20,null,1);assert(!hidden.visible&&bus.stats().distance===hidden.distance);
@@ -225,4 +225,65 @@ test('nearside glazed passenger door is a true body opening ahead of the front a
   for(const route of [coachNpcPath(0),coachPlayerPath({x:3.5,y:1.77,z:2.4})])assert(route.some(([x,y,z])=>x>1.1&&x<1.4&&Math.abs(z-coachDoorZ)<.05));
   mesh.material.dispose();bus.dispose();
  }
+});
+
+test('all shuttle visits allow a useful 18-second stop, explicit requests hold once, never forever',()=>{
+ const bus=installCampusBus(T,new T.Scene(),{grade:()=>0}),p={x:-78.8,y:0,z:72.15};
+ assert(bus.atPlatform(p));assert(!bus.requestStop({x:-94,y:0,z:72}));assert(bus.requestStop(p));assert(bus.serviceState().requested);
+ let firstOpen=0,secondOpen=0,firstDeparted=false;
+ for(let i=0;i<4400;i++){
+  step(bus,1,p);const st=bus.stats();
+  if(st.stops===1&&st.door>.8){firstOpen+=.04;assert.equal(st.speed,0);}
+  if(st.stops===1&&st.speed>0)firstDeparted=true;
+  if(st.stops===2&&st.door>.8)secondOpen+=.04;
+  if(st.stops===2&&st.speed>0)break;
+ }
+ assert(firstDeparted&&firstOpen>28&&firstOpen<30.1,`first open ${firstOpen}`);
+ assert(secondOpen>16&&secondOpen<18.1,`second open ${secondOpen}`);bus.dispose();
+});
+test('ground walking cannot clip through the live bus at its open stop or moving body; upper floors and hidden-era bus stay clear',()=>{
+ const bus=installCampusBus(T,new T.Scene(),{grade:()=>0}),field=createSupportField({ground:()=>0}),mover=createVerticalMover({field,world:worldV7});
+ const blockAt=(pose,u,v)=>({x:pose.x+pose.dz*u+pose.dx*v,z:pose.z-pose.dx*u+pose.dz*v,y:0,supportId:'ground'});
+ function approach(){
+  const f=campusBusPose(bus.stats().distance),p=blockAt(f,3,0),begin={...p};
+  assert(bus.walkOpen(p.x,p.y,p.z));
+  mover.move(p,-4*f.dz,4*f.dx,.1,bus.walkOpen);
+  const lateral=(p.x-f.x)*f.dz-(p.z-f.z)*f.dx;
+  assert(lateral>=dim.width*.5+.31-1e-6&&lateral<3,`blocked side ${lateral}`);
+  assert(Math.hypot(p.x-begin.x,p.z-begin.z)>1);
+  assert(!bus.walkOpen(f.x,0,f.z));assert(bus.walkOpen(f.x,4,f.z));
+ }
+ approach(); // moving approach
+ const observer={x:-78.8,y:0,z:72.15};let arrived=false;
+ for(let i=0;i<800;i++){step(bus,1,observer);if(bus.canBoard(observer)){arrived=true;break;}}
+ assert(arrived);approach(); // doorway is still solid to ordinary walking
+ bus.setPassenger(true,{x:observer.x,y:1.68,z:observer.z,yaw:0});assert(bus.boarding());
+ step(bus,300);assert(!bus.boarding());assert(bus.stats().passenger);bus.setPassenger(false);
+ step(bus,1,null,1);const f=campusBusPose(bus.stats().distance);assert(bus.walkOpen(f.x,0,f.z));
+ bus.dispose();
+});
+
+test('player enters the narrow coach aisle only after all first-stop boarders are seated',()=>{
+ for(const lite of [true,false]){
+  // Timing is independent of asynchronous skin decode; the scripted walkers
+  // simulate even while their shared GLB is loading.
+  const bus=installCampusBus(T,new T.Scene(),{grade:()=>0,lite,loadStudent:()=>new Promise(()=>{})}),p={x:-78.8,y:.08,z:72.15};
+  for(let i=0;i<800&&!bus.canBoard(p);i++)step(bus,1,p);
+  assert(bus.canBoard(p));bus.setPassenger(true,{x:p.x,y:1.76,z:p.z,yaw:0});assert(bus.boardingQueued());
+  let moved=false,queued=0;
+  for(let i=0;i<600&&bus.boarding();i++){
+   step(bus,1);const st=bus.stats();assert.equal(st.speed,0);assert(st.door>.8);
+   if(bus.boardingQueued())queued+=.04;
+   if(st.boardingProgress>0){moved=true;assert.equal(st.boarders.seated,st.boarders.count,'no NPC in shared boarding path');}
+  }
+  assert(moved&&queued>(lite?7:9)&&!bus.boarding());bus.dispose();
+ }
+});
+
+test('a kerb request during door closing smoothly reopens rather than snapping or clipping',()=>{
+ const bus=installCampusBus(T,new T.Scene(),{grade:()=>0}),p={x:-78.8,y:0,z:72.15};
+ for(let i=0;i<1500;i++){step(bus,1,p);const s=bus.stats();if(s.stops===1&&s.dwell<.5&&s.door<.7&&s.door>.1)break;}
+ const previous=bus.stats().door;assert(previous<.7&&previous>.1);assert(bus.requestStop(p));
+ step(bus,1,p);assert(bus.stats().door>previous);assert(bus.stats().door-previous<.06);assert.equal(bus.stats().speed,0);
+ for(let i=0;i<100&&!bus.canBoard(p);i++)step(bus,1,p);assert(bus.canBoard(p));bus.dispose();
 });

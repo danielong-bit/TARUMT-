@@ -23,7 +23,8 @@ const extraNames=['Pool Parking','A ↔ B','B ↔ Rimba','Administration frontag
 const roadName=(r,i)=>String(i+1).padStart(2,'0')+' · '+(r[3]?.replaceAll('-',' ')??extraNames[i-66])+(r[0]==='walk'?' · Footpath':'');
 export function editorPanel(ctx,compare=false){
  const {panel,el,camera,plan,base,groups,load,read,apply,rebuild}=ctx;
- const undo=[];
+ const memory=ctx.editorMemory??={undo:[],type:'build',building:'Library',road:0};
+ const undo=memory.undo;
  const template=document.querySelector('meta[name="tarumt-template"]');
  panel('editor','Model editor',satelliteControls+
   '<div class="oa-choice">'+button('build','','Buildings')+button('road','','Roads')+button('tree','','Trees')+'</div>'+
@@ -37,7 +38,7 @@ export function editorPanel(ctx,compare=false){
   '<small id="oa-edited" role="status"></small>'+button('proof','map','Check building names and positions'));
  const satellite=satelliteLayer(ctx),line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
  const status=el('edited');
- let type='',building='Library',road=0,closed=false,editGeneration=0;
+ let type='',building=memory.building,road=memory.road,closed=false,editGeneration=0;
  function feedback(text){status.textContent=text||('Overview draft · '+count(read())+' edits · Walking map unchanged');}
  function applyChange(data,remember=true){
   const validated=readDraft(data,base,groups);
@@ -120,7 +121,7 @@ export function editorPanel(ctx,compare=false){
   if(match!==undefined){part.value=match;select(false);}
  }
  function switchTab(mode){
-  type=mode;
+  type=memory.type=mode;
   for(const name of ['build','road','tree'])el(name).setAttribute('aria-pressed',name===mode);
   if(mode==='build')selectOptions(part,[...groups.keys()].sort().map(k=>[k,k.replace(/^宿舍 · /,'Hostel · ')]),building);
   else if(mode==='road')selectOptions(part,base.roads.map((r,i)=>[i,roadName(r,i)]),road);
@@ -128,8 +129,8 @@ export function editorPanel(ctx,compare=false){
   refresh(true);
  }
  function select(focus){
-  if(type==='build')building=part.value;
-  if(type==='road')road=Number(part.value);
+  if(type==='build')building=memory.building=part.value;
+  if(type==='road')road=memory.road=Number(part.value);
   refresh(focus);
  }
  let prevZoom=0;
@@ -175,8 +176,12 @@ export function editorPanel(ctx,compare=false){
   finally{file.value='';}
  };
  el('proof').onclick=()=>inspect(ctx);
- el('reset').onclick=()=>applyChange(emptyDraft());
- switchTab('build');feedback();
+ el('reset').title='Reset all aerial draft changes';
+ el('reset').onclick=()=>{if(count(read())&&window.confirm('Reset the entire aerial draft? You can undo this before leaving the session.'))applyChange(emptyDraft());};
+ switchTab(memory.type);feedback();
  if(compare===true)satellite.open();
- return ()=>{closed=true;satellite.remove();line.remove();};
+ const close=()=>{closed=true;satellite.remove();line.remove();};
+ close.comparison=on=>satellite.setOpen(on);
+ close.comparisonOpen=()=>satellite.enabled;
+ return close;
 }

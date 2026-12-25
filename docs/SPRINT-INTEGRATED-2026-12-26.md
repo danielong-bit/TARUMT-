@@ -1,0 +1,38 @@
+# TAR UMT — owner/player optimization sprint (review only)
+
+Start 00:56 MYT 26 Dec; requested cutoff 09:56 MYT. Baseline main `98f5ac8622ef1cc833e932b02482c30d21c4c260`; main, public deployed site and old `play/index.html` remain untouched. Keep public/owner builds separate; never expose the private owner artifact or deploy QA mode.
+
+## Source checkpoint ancestry
+
+| Workstream | Review branch head included | Current proof |
+|---|---|---|
+| Player UI, settings, story, aerial bases | `c558066022ada12797f0f7d9fbab127af8d8723c` | 26 focused tests; responsive DOM fixture five sizes; root integration improves style order and special-member coverage |
+| Owner workspace, report access and continuity | `e1f673d64ec697d84f64b9e6f62a05b5ac93f74b` | 23 focused tests; production Worker fixture reached inbox/search/status/map/edit/undo/mobile; scoped visual follow-up included; owner cold walking handoff reported a loading data-error; experimental preload condition reverted to original main; final actual-module UI fixture passed all seven mobile shortcuts, no page errors. No startup-performance claim. |
+| Shuttle, dynamic collision and two Gate 1 display cars | `30ecd44fe5db681f2e5ff01a08520bb0cece8480` | 41 focused tests; production build/pack; actual offline Chromium ride passed boarding, collision, NPC sequencing, next-stop exit, zero page errors |
+| Yum Yum food prep, queue and safe passage | `c5e40b97737e5260eeb7040adbc1969cc120ff20` | 32 relevant tests, dialogue and follow-up tests; actual daylight WebGL showed four queue actors, two active staff and diners; latest pose/staff visibility refinement passed 14 focused tests; final integrated visual proof pending |
+| Three girls' real hand skeleton animations | `3fa2c4756a8381a3ce77cc9e7cf6cf0208f43529` | 25 focused tests, actual GLTFLoader/WebGL render for all three models; 30 tracks each; full entrypoint pending |
+
+Source merges contained a single conflict at adjacent dialogue tests; both preserved. Player stylesheet loaded after Portal/Owner stylesheet imports, corrected visible touch focus, updated stale weather regression from removed Noon control. The initial main suite ran 885/886; the one stale Night selector recovered in a 7/7 focused rerun. The early integrated full suite was stopped deliberately to avoid concurrent software-WebGL resource starvation; execute a fresh exact final suite once workstream branches stop.
+
+## Remaining gates (do not claim success without proof)
+
+1. Recheck latest main and the five review branch heads; incorporate any verified follow-up changes via non-destructive merges. Verify all files, no private credentials and `git diff --check`.
+2. Run complete suite (`node --test --test-concurrency=2 test/*.test.mjs`), then production public and owner builds/pack separately. Only QA artifact gets `TAR_QA=1`.
+3. Test actual app player flow (overview, walk at Gate 1, mobile toolbar at 320/390, menu, volume, mute, optional atmosphere, Places, Overview, report, save photo, story, era and tour), real owner fixture (no real user reports), actual bus wait/board/ride/exit, and actual Yum Yum daylight/afterglow. Use sequential software Chromium to avoid prior concurrent resource crashes. Capture truthful proof.
+4. Re-run first-person grade/support/contact audit and review any remaining outliers. Existing official schematic and GEDTM30 have limited micro-elevation detail. Do not flatten roads or extend real buildings unsupported by site references. Check visible, collider and vehicle-riding geometry independently.
+5. Only then consider additional optional playability / exploration, visual hierarchy or performance improvements, with existing controls and quiet sound defaults preserved. User explicitly wants any new audio generated only with native Sound; never substitute a different synthesis or generator. Preserve offline playable format.
+
+Initial model fingerprint (relative bank ranking, not verified model identity or reasoning mode): 01:00 MYT, GPT-6.3-Astra, 97.5% (918 directly generated numbers). Continue hourly as requested; log results privately in the activity and notify Kai. Final 09:56 MYT verify and report, no further changes after cutoff.
+
+## Road diagnostic pass (mathematical, not yet rendered)
+
+`node scripts/road-grade-screen.mjs` screens 24 authored road centrelines, 6,181 non-pedestrian sample stations around 0.5 game units apart. [Results](qa/SPRINT-ROAD-GRADE-SCREEN-2026-12-26.json) identify four prioritized short transitions, using second differences above 0.055 game units strictly as a **triage heuristic**, not a road-design standard:
+
+| Route | Location (x,z) | Peak adjacent grade | Max second difference |
+|---|---|---:|---:|
+| East-campus | (360.97,-52.08) | 53.5% | 0.190 |
+| Block A drop-off | (-145.52,53.05) | 41.2% | 0.186 |
+| SB front | (253.15,-35.11) | 38.6% | 0.079 |
+| Arena east | (56.48,-5.30) | 42.4% | 0.070 |
+
+Raw DEM and fitted game profile spot checks distinguish likely cause: the East-campus hotspot's raw macro falls/rises only ~0.037 units over a 6-unit sample interval, whereas the fitted surface changes ~1.13 over the same interval; near the drop-off raw changes ~0.20 but fitted peaks over 1.0; near SB the local fitted change is ~1.14 against raw ~0.43; near Arena the raw rises ~1.06 while the fitted surface descends ~0.92. The prior local pad/terrace blends are candidates, not measured real grades. The bus-loop screen has only 0.007 second difference, so the bus agent did not globally flatten it. Next stage: raycast actual Full/Lite road caps and player/vehicle contact at these locations, compare official map and dated photos of route access, then taper any confirmed artificial seam longitudinally within the existing corridor with fixed endpoints. Preserve building pads, stair thresholds, retaining walls and published geometry. A uniform elevation adjustment cannot solve this.

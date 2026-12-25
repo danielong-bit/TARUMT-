@@ -6,7 +6,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
  const {control}=await import('../src/overview/icons.mjs');
  const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const part=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
- const css=['src/overview/portal.css','src/theme.css','src/campus-story.css','src/life-student-dialogue.css','src/player-ux.css']
+ const css=['src/life-student-dialogue.css','src/campus-story.css','src/theme.css','src/overview/portal.css','src/player-ux.css']
   .map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
  const nav=control('guide','map','Places · G','<span>Places</span>')+
  control('back','layers','Overview · B','<span>Overview</span>')+control('time','moon','Lighting · L')+

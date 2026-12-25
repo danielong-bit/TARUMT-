@@ -109,3 +109,21 @@ test('driver sits on driver cushion and reaches both sides of wheel without hand
   assert(Math.abs(L.y-.75)<.16&&Math.abs(R.y-.75)<.16);
  }
 });
+
+test('queue followers settle hands at their sides; ordering raises just one wrist with real relaxed finger joints',()=>{
+ const a=actualRestRig(),rig=makeActivityRig(T,a),beat={lift:0,look:0,breath:0};
+ const p=n=>rig.getBone(n).getWorldPosition(new T.Vector3());
+ rig.pose({kind:'queue',position:1},beat);
+ for(const side of ['left','right']){
+  const elbow=p('arm '+side+' elbow'),wrist=p('arm '+side+' wrist'),shoulder=p('arm '+side+' shoulder 2');
+  assert(elbow.y-wrist.y>.17);assert(Math.abs(wrist.z-shoulder.z)<.20);
+  const f=rig.getBone('arm '+side+' finger 3 a'),j=f.children.find(o=>o.isBone),tip=j.children.find(o=>o.isBone);
+  const segments=[j.getWorldPosition(new T.Vector3()).sub(f.getWorldPosition(new T.Vector3())),tip.getWorldPosition(new T.Vector3()).sub(j.getWorldPosition(new T.Vector3()))];
+  assert(segments[0].angleTo(segments[1])>.06,'fingers must not be rigidly collinear');
+ }
+ const initialRight=p('arm right wrist'),initialLeft=p('arm left wrist');
+ rig.pose({kind:'queue',position:0},{...beat,lift:1});
+ assert(p('arm right wrist').y-initialRight.y>.12);
+ assert(p('arm right wrist').z-initialRight.z>.12);
+ assert(p('arm left wrist').distanceTo(initialLeft)<.01);
+});

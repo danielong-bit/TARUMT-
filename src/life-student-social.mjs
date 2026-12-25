@@ -117,7 +117,10 @@ export function makeStandRig(T,avatar,clip){
   pose=[];
   for(const tr of clip.tracks){
    const j=tr.name.lastIndexOf('.'),name=tr.name.slice(0,j),prop=tr.name.slice(j+1);
-   if(!['quaternion','position'].includes(prop)||!/^(root|leg|arm|spine|head)/i.test(name)||/finger|dress|adj|twist|hair|unused/i.test(name))continue;
+   if(!['quaternion','position'].includes(prop)||!/^(root|leg|arm|spine|head)/i.test(name)||/dress|adj|twist|hair|unused/i.test(name))continue;
+   // Let keyed finger rotations settle with the standing posture too; never
+   // average their translations/lengths or modify an activity's grip.
+   if(/finger/i.test(name)&&prop!=='quaternion')continue;
    const interp=tr.createInterpolant(),isQ=prop==='quaternion';
    const v=isQ?new T.Quaternion():new T.Vector3(),b=v.clone();
    for(let k=0;k<8;k++){

@@ -42,3 +42,29 @@ for(const lite of [false,true])test('All closed aerial wings seat on actual '+(l
  for(const name of ['BLOCK X','DK E','Block V'])assert(found.some(v=>v.name===name&&v.previousAir>.7),name+' real grade gap not found');
  console.log(JSON.stringify({lite,total:wings.length,found}));
 });
+import {ttssFacade} from '../src/overview/landmarks.mjs';
+import {libraryFront} from '../src/overview/library-terrace.mjs';
+import {busBayFrame,busBayOffsets} from '../src/bus-bays.mjs';
+for(const lite of [false,true])test('Special aerial TTSS solid members, Library canopy columns and bus bay legs already meet ground, '+(lite?'Lite':'Full'),()=>{
+ const mesh=terrain(lite);let checked=0;
+ for(const w of campusPlan().wings.filter(w=>w.roof==='library'||w.name==='TTSS')){
+  const base=ground(w.x,w.z),c=Math.cos(w.yaw),s=Math.sin(w.yaw);
+  const pos=(a,b,k)=>[w.x+a*c+k*s,base+b,w.z-a*s+k*c];
+  const part=(a,b,k,l,m,n)=>{
+   const [x,y,z]=pos(a,b,k),bottom=y-m/2;
+   const pole=w.roof==='library'&&l<.2&&n<.2&&m>2&&m<3;
+   const solid=w.name==='TTSS'&&bottom-base<.15&&m>3;
+   if(!pole&&!solid)return;
+   const low=wingTerrainMin(mesh,{x,z,w:l,d:n,yaw:w.yaw});
+   assert(Number.isFinite(low));assert(bottom-low<.03,w.name+' intended structural base floats');checked++;
+  };
+  w.name==='TTSS'?ttssFacade(part,pos,()=>{},w.h):libraryFront(part,w.w,w.d,w.h,w.facade);
+ }
+ for(const offset of busBayOffsets){const [x,z]=busBayFrame(0,offset),y=ground(x,z);
+  for(const side of [-1,1]){
+   const low=wingTerrainMin(mesh,{x:x+side*1.43,z,w:.14,d:.14,yaw:0});
+   assert(Number.isFinite(low)&&y-.26-low<.03,'bus bay leg floats');checked++;
+  }
+ }
+ assert(checked>=20);console.log('Special member bases sampled:',checked);
+});

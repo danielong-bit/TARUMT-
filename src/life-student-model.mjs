@@ -2,6 +2,7 @@
 // the forward root translation because the campus movement system owns position.
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {withRelaxedWalkFingers} from './life-student-fingers.mjs';
 export function inPlaceWalk(clip){
  const walk=clip.clone();
  let stride=0;
@@ -53,7 +54,7 @@ export async function prepareStudentModel(T,url,reference){
   ??asset.animations.find(a=>/walk/i.test(a.name)&&!/(back|arc|left|right|strafe)/i.test(a.name));
  if(!clip&&!reference)throw Error('Student GLB is missing its authored Walk animation');
  const motion=clip?inPlaceWalk(clip):{walk:transferCompatibleWalk(T,reference,model),stride:reference.stride};
- const {walk,stride}=motion;
+ const stride=motion.stride,walk=withRelaxedWalkFingers(T,model,motion.walk);
  const mixer=new T.AnimationMixer(model);mixer.clipAction(walk).play();mixer.setTime(0);
  model.updateMatrixWorld(true);
  const bounds=new T.Box3().setFromObject(model,true);

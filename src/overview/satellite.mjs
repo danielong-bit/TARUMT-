@@ -153,5 +153,6 @@ export function satelliteLayer({el,camera}){
  };
  activate(false);reset();
  return {paint,open(){activate(true);camera.frame([[-105,-108],[107,84]]);},
+  setOpen(on){if(enabled!==on)activate(on);},get enabled(){return enabled;},
   remove(){closed=true;cancel();clear();discard();layer.remove();credit.remove();}};
 }

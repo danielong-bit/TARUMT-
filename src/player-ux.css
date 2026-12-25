@@ -38,3 +38,14 @@ body:has(.student-dialogue-panel:not([hidden])) #help {visibility:hidden}
 #entry #film-options .player-volume{display:grid;gap:7px;align-items:stretch}
 #entry #film-options .player-volume input:focus-visible{outline:2px solid #a9ddff;outline-offset:3px}
 #entry .apple-switch:has(input:focus-visible){outline:2px solid #a9ddff;outline-offset:-2px}
+/* A clear keyboard focus ring on the actual map stage, and larger touch
+   hit areas on public exploration without changing owner workspace layout. */
+#oa-stage:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #5eaaf2}
+@media(max-width:680px) and (pointer:coarse){
+ #campus-portal:not(.oa-owner-workspace) .oa-rail button,
+ #campus-portal:not(.oa-owner-workspace) #oa-layers{min-height:44px;min-width:44px}
+ #campus-portal #oa-brand:not(.oa-owner-brand) ~ .oa-tools button{height:40px;width:37px}
+}
+@media(max-width:365px) and (pointer:coarse){
+ #campus-portal #oa-brand:not(.oa-owner-brand) ~ .oa-tools button{height:39px;width:32px}
+}
