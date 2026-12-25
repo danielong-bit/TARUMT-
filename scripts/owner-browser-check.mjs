@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,readFile,mkdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,mkdir,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -100,6 +100,24 @@ try{
  await shot(page,'owner-inbox.png');
  const owner=page.locator('#owner-panel');
  const search=owner.getByRole('searchbox');
+ if(process.env.OWNER_FOCUS_PROBE==='1'){
+  const probe={mode:process.env.OWNER_FOCUS_EXPECT||'baseline',checks:[],states:[]};
+  const state=()=>page.evaluate(()=>{const a=document.activeElement;return {focus:a?.id||a?.tagName,tool:a?.dataset?.tool??null,insideOwner:!!a?.closest('#owner-panel[open]'),insideEditor:!!a?.closest('#oa-panel[data-section="editor"]:not([hidden])'),insideDock:!!a?.closest('#oa-owner-dock:not([hidden])'),section:document.querySelector('#oa-panel')?.hidden?null:document.querySelector('#oa-panel')?.dataset.section};});
+  const record=async(name)=>{const s=await state();probe.states.push({name,...s});return s;};
+  const check=(name,ok)=>{probe.checks.push({name,ok:!!ok});if(probe.mode==='fixed')assert(ok,name);};
+  const keyboard=async(loc)=>{await loc.focus();await page.keyboard.press('Enter');};
+  const dockProbe=page.locator('#oa-owner-dock');
+  await keyboard(owner.getByRole('button',{name:'Model editor',exact:true}));await page.locator('#oa-panel[data-section="editor"]').waitFor();
+  let s=await record('keyboard model editor from modal');check('model editor focuses actual building selector',s.focus==='oa-part'&&s.insideEditor);
+  await page.keyboard.press('Tab');s=await record('next Tab from model editor');check('next Tab remains inside editor',s.insideEditor);
+  await keyboard(dockProbe.getByRole('button',{name:'Inbox',exact:true}));await owner.waitFor();s=await record('keyboard Inbox over editor');check('modal receives keyboard focus',s.insideOwner);
+  await page.keyboard.press('Escape');await owner.waitFor({state:'hidden'});s=await record('Escape closes overlaid Inbox');check('Escape restores Inbox dock trigger',s.insideDock&&s.tool==='inbox');
+  await keyboard(dockProbe.getByRole('button',{name:'Alignment',exact:true}));await page.locator('#oa-sat-controls').waitFor();s=await record('keyboard Alignment');check('Alignment focuses visible opacity control',s.focus==='oa-sat-opacity'&&s.insideEditor);
+  await keyboard(dockProbe.getByRole('button',{name:'Models',exact:true}));await page.locator('#oa-sat-controls').waitFor({state:'hidden'});s=await record('keyboard Models');check('Models restores building selector',s.focus==='oa-part'&&s.insideEditor);
+  await keyboard(dockProbe.getByRole('button',{name:'Explore',exact:true}));await dockProbe.waitFor({state:'hidden'});s=await record('keyboard Explore');check('Explore focuses campus map stage',s.focus==='oa-stage');
+  await keyboard(page.locator('#oa-brand'));await owner.waitFor();await owner.locator('.owner-row').first().waitFor();s=await record('keyboard reopen Owner Studio');check('same navigation reopens modal focus',s.insideOwner);
+  probe.pass=probe.checks.every(x=>x.ok);await writeFile(join(shots,'owner-keyboard.json'),JSON.stringify(probe,null,2)+'\n');console.log('OWNER KEYBOARD PROBE',JSON.stringify(probe));
+ }
  await search.fill('Gate 2');
  assert.equal(await owner.locator('.owner-row').count(),1);
  await owner.locator('.owner-row').click();

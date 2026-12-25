@@ -23,7 +23,7 @@ export function ownerWorkspace(root,activate){
  box.innerHTML=[['inbox','book','Inbox'],['models','edit','Models'],['align','layers','Alignment'],
   ['review','map','Plan'],['metrics','stats','Stats'],['local','book','Local reports'],
   ['explore','walk','Explore']].map(actionButton).join('');
- for(const btn of box.querySelectorAll('button'))btn.onclick=()=>activate(btn.dataset.tool);
+ for(const btn of box.querySelectorAll('button'))btn.onclick=e=>activate(btn.dataset.tool,e?.detail===0);
  root.append(box);
  return {show(on,active){
   box.hidden=!on;
@@ -291,14 +291,14 @@ export function ownerPanel(actions){
   }catch(error){if(active(token)){if(denied(error))clearPrivate(error);else showError(error,'Could not open report. Try again.',()=>detail(row));}}
   finally{finishRead(token);}
  }
- function go(tool){
+ function go(tool,keyboard=false){
   if(tool==='inbox'){if(loaded)list();else refresh();return;}
   if(tool==='logout'){
    if(!window.confirm('Sign out of Owner Studio? Saved local drafts will stay on this device.'))return;
   }
-  dialog.close();actions[tool]?.();
+  dialog.close();actions[tool]?.(keyboard);
  }
- for(const btn of dialog.querySelectorAll('[data-tool]'))btn.onclick=()=>go(btn.dataset.tool);
+ for(const btn of dialog.querySelectorAll('[data-tool]'))btn.onclick=e=>go(btn.dataset.tool,e?.detail===0);
  search.oninput=()=>{query=search.value;list();};
  q('#refresh-inbox').onclick=refresh;
  dialog.addEventListener('close',()=>{

@@ -1,4 +1,5 @@
 import {ownerPanel,ownerWorkspace} from './owner.mjs';
+import {focusOwnerTool} from './owner-keyboard.mjs';
 import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
@@ -226,10 +227,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(!__OWNER__||!studioDock)return;
   studioDock.show(studioActive,studioTool);camera?.schedule();
  }
- function studioAction(id){
+ function studioAction(id,keyboard=false){
   if(!__OWNER__)return;
   if(id==='explore'){
-   studioActive=false;studioTool='inbox';dismiss();updateStudioDock();return;
+   studioActive=false;studioTool='inbox';dismiss();updateStudioDock();if(keyboard)focusOwnerTool(el,id);return;
   }
   studioActive=true;studioTool=id;updateStudioDock();
   if(id==='inbox')return admin();
@@ -237,8 +238,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    // Switch the existing editor between modes without losing its undo
    // history, selection, camera pose or active draft.
    const compare=id==='align';
-   if(section==='editor'){cleanup?.comparison?.(compare);return;}
-   return tool('editor',compare);
+   if(section==='editor')cleanup?.comparison?.(compare);
+   else tool('editor',compare);
+   if(keyboard)focusOwnerTool(el,id);
+   return;
   }
   if(id==='review'){const dialog=inspect(ctx);dialog.addEventListener('close',restoreStudioTool,{once:true});return;}
   if(id==='metrics'){if(section!=='stats')stats();studioTool='metrics';updateStudioDock();return;}
@@ -252,9 +255,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(!__OWNER__)return;
   studioActive=true;studioTool='inbox';updateStudioDock();
   studio??=ownerPanel({
-   models:()=>studioAction('models'),align:()=>studioAction('align'),
+   models:keyboard=>studioAction('models',keyboard),align:keyboard=>studioAction('align',keyboard),
    review:()=>studioAction('review'),metrics:()=>studioAction('metrics'),local:()=>studioAction('local'),
-   explore:()=>studioAction('explore'),
+   explore:keyboard=>studioAction('explore',keyboard),
    locate:({x,z})=>{if(section!=='editor')dismiss();camera.locate(x,z);},
    logout:()=>window.open('/signout-with-chatgpt?returnTo=%2F','_top'),
    closed:()=>{if(studioTool==='inbox')restoreStudioTool();}
