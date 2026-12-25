@@ -13,6 +13,7 @@ import {pathToFileURL} from 'node:url';
 const [publicPath,ownerPath,shots]=process.argv.slice(2);
 if(!publicPath||!ownerPath||!shots)throw Error('Supply public HTML, owner HTML, and screenshot directory');
 const playwright=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const shot=async(page,name)=>{if(process.env.OWNER_SHOTS!=='0')await page.screenshot({path:join(shots,name)});};
 const chromium=playwright.chromium??playwright.default.chromium;
 const temp=await mkdtemp(join(tmpdir(),'studio-browser-'));
 const fixtureEmail='owner@example.invalid';
@@ -82,7 +83,7 @@ try{
   await waitLoadingReady(page);
  }catch(error){
   console.error('Owner entry state:',await page.evaluate(()=>({title:document.title,ready:document.readyState,loading:document.querySelector('#loading-status')?.textContent,body:document.body?.innerText.slice(0,300)})).catch(()=>null));
-  await page.screenshot({path:join(shots,'owner-entry-failure.png')}).catch(()=>{});
+  await shot(page,'owner-entry-failure.png').catch(()=>{});
   throw error;
  }
  console.log('Owner Studio displayed in',Date.now()-started,'ms (local software render, not a production benchmark)');
@@ -92,7 +93,7 @@ try{
  });
  assert.ok(headerLayout.kickerBottom<=headerLayout.titleTop);
  assert.equal(headerLayout.asideSmall,'static');
- await page.screenshot({path:join(shots,'owner-inbox.png')});
+ await shot(page,'owner-inbox.png');
  const owner=page.locator('#owner-panel');
  const search=owner.getByRole('searchbox');
  await search.fill('Gate 2');
@@ -103,7 +104,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#owner-panel .owner-notice').textContent==='Status saved');
  assert.equal(await owner.getByRole('combobox',{name:'Report status'}).inputValue(),'In progress');
  assert.equal(await owner.getByRole('button',{name:'View on campus'}).count(),1);
- await page.screenshot({path:join(shots,'owner-report.png')});
+ await shot(page,'owner-report.png');
  await owner.getByRole('button',{name:'View on campus'}).click();
  await owner.waitFor({state:'hidden'});
  await page.locator('#oa-owner-dock').getByRole('button',{name:'Inbox',exact:true}).click();
@@ -141,7 +142,7 @@ try{
  await dock.getByRole('button',{name:'Models',exact:true}).click();
  assert.equal(await slider.inputValue(),edited);
  assert.equal(await page.locator('#oa-undo').isEnabled(),true);
- await page.screenshot({path:join(shots,'owner-editor.png')});
+ await shot(page,'owner-editor.png');
  await dock.getByRole('button',{name:'Explore',exact:true}).click();
  await dock.waitFor({state:'hidden'});
  await page.locator('#oa-start').waitFor();
@@ -150,7 +151,7 @@ try{
  assert.equal(await search.inputValue(),'Gate 2');
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation').length),1);
  await page.setViewportSize({width:390,height:844});
- await page.screenshot({path:join(shots,'owner-mobile.png')});
+ await shot(page,'owner-mobile.png');
  const bounds=await owner.boundingBox();
  assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391);
  await owner.getByRole('button',{name:'Return to campus map'}).click();
@@ -159,7 +160,7 @@ try{
   const bounds=await b.boundingBox();
   assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391&&bounds.y>=0&&bounds.y+bounds.height<=845);
  }
- await page.screenshot({path:join(shots,'owner-mobile-dock.png')});
+ await shot(page,'owner-mobile-dock.png');
  assert.deepEqual(issues,[]);
  console.log('PASS: production Worker owner entry, private inbox, search, status update, shared studio tools, editor state, local reports, map return, mobile bounds.');
  // Confirm returning to owner map and starting a real walk needs no new login.
@@ -170,12 +171,12 @@ try{
   await Promise.race([page.locator('#campus-portal').waitFor({state:'hidden',timeout:240000}),page.locator('#loading-view[data-error]').waitFor({timeout:240000}).then(async()=>{throw Error('Walk entry failed: '+await page.locator('#loading-status').textContent());})]);
   await waitLoadingReady(page);
  }catch(error){
-  await page.screenshot({path:join(shots,'owner-walk-failure.png')}).catch(()=>{});
+  await shot(page,'owner-walk-failure.png').catch(()=>{});
   throw error;
  }
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation').length),1);
  assert.deepEqual(issues,[]);
- await page.screenshot({path:join(shots,'owner-walk.png')});
+ await shot(page,'owner-walk.png');
  console.log('PASS: owner map to actual walking game, same navigation/session.');
  await context.close();
  const visitor=await browser.newContext({viewport:{width:1100,height:750},reducedMotion:'reduce'});
@@ -197,7 +198,7 @@ try{
  await publicPage.getByRole('button',{name:'My local reports'}).click();
  const local=publicPage.getByRole('dialog',{name:'My map reports'});
  await local.getByText('Browser fixture: local issue report',{exact:true}).waitFor();
- await publicPage.screenshot({path:join(shots,'visitor-local-reports.png')});
+ await shot(publicPage,'visitor-local-reports.png');
  await local.getByRole('button',{name:'Edit',exact:true}).click();
  await publicPage.getByRole('button',{name:'Submit report',exact:true}).click();
  await publicPage.getByText('Submitted to the site maintainer',{exact:true}).waitFor();

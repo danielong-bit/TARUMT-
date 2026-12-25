@@ -48,3 +48,7 @@ No new soundtrack was generated. Existing native Sound clips are optionally sele
 ## Complete integrated suite (first run)
 
 `node --test --test-concurrency=2 test/*.test.mjs`: 912 tests, 911 passed, one stale fixture failure. `test/site.test.mjs` still expected the explicitly removed legacy Gate 1 parked display car to be solid (actual result: no invisible obstruction). Corrected only that outdated expectation, preserved every sampled lane assertion, and also checked the second removed car's former location. Re-ran the entire site test file: 4/4 passed. No production source change was needed. Run a fresh full suite on the next final integrated candidate rather than silently claim this first run was all green.
+
+## Actual public production entrance proof (01:35 MYT)
+
+[Public production browser proof](qa/SPRINT-PUBLIC-PLAYER-2026-12-26.json) passed all six stages, with no page errors: offline map startup, Walk from Gate 1, actual 320/390px touch controls (all seven buttons at least 44px), menu/opt-in native ambience/35% volume preference, mute and Places/resume, return to overview. Chromium software renderer took 117.5s for cold startup and 5.7s for the actual walking transition; these are not a hardware or live-site benchmark. The public pack was delivered as an interim playable review artifact. No owner-only or QA pack was shared.
