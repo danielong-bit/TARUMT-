@@ -1,0 +1,11 @@
+# Abandoned life-off shuttle request (14th candidate)
+
+When Living Campus was off, deliberately requesting the bus, waiting through its complete 30s boarding hold without boarding, then leaving the platform caused its simulation to remain visibly running indefinitely while the preference and other campus life remained off. The actual previous QA pack reproduced this (enabled/visible true after dwell 0), as did a focused regression test. [Actual before](qa/SPRINT-BUS-ONESHOT-BEFORE-2026-12-26.json).
+
+Introduce a temporary lifetime only when a deliberate platform request wakes a disabled shuttle; complete its full held stop, retire only when the requested hold finishes with no passenger. Ordinary Living Campus, moving coach collision, live boarding queue, existing rider and exit, and user preference are unchanged. A repeat request while the bus is dormant at the existing platform opens there instead of waiting through an empty circuit. Explicit enable/disable releases the temporary lifetime.
+
+[Actual fixed probe](qa/SPRINT-BUS-ONESHOT-AFTER-2026-12-26.json): after the 30s hold, enabled/visible false; Living Campus and people remain off, returned platform presents available Request boarding. Second deliberate request opens the bus at the same stop (stop count remains 1, door .8205, dwell 29.36, span 30). No page errors. Existing plus new focused tests 24/24, [966/966 full regression](qa/SPRINT-FULL-REGRESSION-14-2026-12-26.json), [real life-off bus full roundtrip](qa/SPRINT-BUS-14-2026-12-26.json), [11/11 expanded public player](qa/SPRINT-PUBLIC-PLAYER-14-2026-12-26.json), [protected Owner/visitor](qa/SPRINT-OWNER-VISITOR-14-2026-12-26.json) and [8/8 Owner keyboard](qa/SPRINT-OWNER-KEYBOARD-14-2026-12-26.json) passed.
+
+App source `fff0320afdaf38bd4b7dbe4a58d6554fe930f454`, exact tree `bcd0098a4716d4a601cfb17300ac01dc6c45438d`. Public 20,401,418 bytes SHA `8230b7330a66f712aa9d8e46240a33cc07dbb5a2c8aba6bf3babccaac28462d8`, private Owner `98c514661e8237803317002df30e2417f0ec6c33a2bea9f24789bffe01ba498f`, QA `75134001f92dbbc452d34234ce4d2397157319af0cfc012a82a60b271117b90c`. Source review only; main unchanged, no live owner data or deployment.
+
+Reproduction: `BUS_ONESHOT_EXPECT=fixed CHROMIUM_PATH=/tmp/chromium node scripts/qa/bus-one-shot-expiry.cjs QA.html report.json` with local Playwright configured.
