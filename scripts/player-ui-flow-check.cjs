@@ -42,7 +42,24 @@ const save=()=>fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(repo
    await shot('01b-story-route');await click('oa-close');
    return {distance};
   });
+  if(process.env.PLAYER_JOURNAL==='1')await step('Offline opt-in campus visit journal and mobile sheet',async()=>{
+   await click('oa-more');await click('oa-visits');
+   assert.match(await page.locator('#oa-panel').innerText(),/Explore at your own pace/);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('tarumt.visit-journal.v1')),null);
+   assert.equal(await page.locator('#oa-panel progress').getAttribute('value'),'0');
+   const rects=[];for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});await page.waitForFunction(w=>innerWidth===w,width);
+    const r=await page.locator('#oa-visit-toggle').boundingBox();assert(r&&r.width>=44&&r.height>=44&&r.x>=0&&r.x+r.width<=width,JSON.stringify(r));rects.push(r);
+   }
+   await click('oa-visit-toggle');assert.match(await page.locator('#oa-panel').innerText(),/Visit tracking on/);
+   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('tarumt.visit-journal.v1'))),{version:1,enabled:true,visited:[]});
+   await shot('01c-visit-journal');await click('oa-visit-back');await click('oa-close');return {rects};
+  });
   await step('Walk from Gate 1',async()=>{await click('oa-start');await waitReady('walk');await shot('02-walk');});
+  if(process.env.PLAYER_JOURNAL==='1')await step('Live Gate 1 visit is recorded only in opt-in journal',async()=>{
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tarumt.visit-journal.v1'))?.visited.includes('gate-1'),null,{timeout:180000});
+   const journal=await page.evaluate(()=>JSON.parse(localStorage.getItem('tarumt.visit-journal.v1')));assert.deepEqual(journal.visited,['gate-1']);return {journal};
+  });
   await step('320px and 390px walking dock is reachable',async()=>{
    const results=[];for(const width of [320,390]){await page.setViewportSize({width,height:844});await page.waitForFunction(w=>innerWidth===w,width);
     results.push(await page.evaluate(()=>{const ids=['oa-guide','oa-back','oa-time','oa-shoot-walk','oa-report','mute','pause'];return ids.map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,x:r.x,y:r.y,w:r.width,h:r.height,right:r.right};});}));
@@ -66,6 +83,17 @@ const save=()=>fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(repo
    await page.locator('#guide-dialog form button').click();await waitReady('walk');
   });
   await step('Return to campus overview',async()=>{await click('oa-back');await waitReady('map');await shot('06-overview-return');});
+  if(process.env.PLAYER_JOURNAL==='1')await step('Actual journal progress, next Library route and pause',async()=>{
+   await click('oa-tour');await click('oa-visits-tour');await page.locator('#oa-panel[data-section="visits"]').waitFor({state:'visible'});
+   assert.equal(await page.locator('#oa-panel progress').getAttribute('value'),'1');
+   assert.match(await page.locator('#oa-panel').innerText(),/1 of 5/);await click('oa-visit-next');
+   assert.equal(await page.locator('#oa-to').inputValue(),'library');assert(await page.locator('#oa-follow').isEnabled());
+   const distance=await page.locator('.oa-distance').innerText();assert.match(distance,/\d+ m/);await click('oa-close');
+   await click('oa-more');await click('oa-visits');await click('oa-visit-toggle');
+   const journal=await page.evaluate(()=>JSON.parse(localStorage.getItem('tarumt.visit-journal.v1')));
+   assert.deepEqual(journal,{version:1,enabled:false,visited:['gate-1']});
+   assert.match(await page.locator('#oa-panel').innerText(),/Visit tracking paused/);await shot('07-journal-progress');return {distance,journal};
+  });
   assert.deepEqual(report.errors,[]);report.pass=true;
  }catch(e){report.pass=false;report.failure=e.stack||e.message;console.error(e.message);await shot('failure').catch(()=>{});process.exitCode=1;}
  finally{save();await browser.close();}

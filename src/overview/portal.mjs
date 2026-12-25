@@ -25,11 +25,11 @@ import {flightMenu,flightApproach,flightSelection} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
-import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
+import {openPlayerMore,openStoryOverview,openVisitJournal} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false}){
+export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false,journal}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
@@ -205,9 +205,10 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    ...flightMenu.map(({action,icon,label})=>[action,icon,label]),
    ['classic','layers','Classic menu · 2026 / 2126']
   ];
-  panel('tour','Campus tours',button('story-tour','book','First Lunch · Optional campus story')+entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
+  panel('tour','Campus tours',button('story-tour','book','First Lunch · Optional campus story')+button('visits-tour','target','Campus visit journal')+entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
   dock('tour');
   el('story-tour').onclick=()=>storyPanel('tour');
+  el('visits-tour').onclick=()=>visitsPanel('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
  let firstAdmin=__OWNER__&&location.pathname==='/admin';
@@ -257,6 +258,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    onMap:choose,onDirections:arrival=>tool('nav',arrival),
    onBack:from==='tour'?tour:more});
  }
+ function visitsPanel(from='more'){
+  if(__OWNER__&&studioActive){studioActive=false;updateStudioDock();}
+  dismiss();
+  openVisitJournal(ctx,{journal,places:plan.places,from,onDirections:arrival=>tool('nav',arrival),onBack:from==='tour'?tour:more});
+ }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
@@ -264,7 +270,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,
    actions:{
     studio:admin,login:()=>{if(navigator.onLine!==false&&['http:','https:'].includes(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
-    story:()=>storyPanel('more'),bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
+    story:()=>storyPanel('more'),visits:()=>visitsPanel('more'),bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
     full:()=>{
      const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
      op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});

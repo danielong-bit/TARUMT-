@@ -145,6 +145,7 @@ import {periodAt} from './overview/weather.mjs';
 import {takePhoto} from './overview/album.mjs';
 import {roofStart} from './overview/handoff.mjs';
 import {portalUI} from './overview/portal.mjs';
+import {makeVisitJournal} from './visit-journal.mjs';
 import {campusLoading,paintLoading} from './loading/loading.mjs';
 import {control as overviewControl,icon as overviewIcon} from './overview/ui.mjs';
 import {createCorrections} from './overview/corrections.mjs';
@@ -240,7 +241,8 @@ function student(schedule){
 if(!initialOverview)fitBuffer();
 if(!initialOverview)loading.begin('world','Opening campus…');
 const preloadInitial=initialOverview&&!qa;
-const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial});
+const visitJournal=makeVisitJournal();
+const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial,journal:visitJournal});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.
 let takeGround;
@@ -1353,6 +1355,10 @@ function cycle(t,prepare=false,preloading=false){
  if(!entryNoticeDeferred()&&!paused&&!trailer&&!airborne&&frame%18===0&&campusZones.length)captions.sample(p,sports);
  const socialAllowed=canChat();
  story.tick(p,socialAllowed,studentDialogue.isOpen());syncStory();
+ if(!qa&&frame%8===0&&visitJournal.active()&&!prepare&&!preloading&&!paused&&!trailer&&!airborne&&!wasRiding&&!busRide&&!portal.active&&!entryNoticeDeferred()&&!entryRevealPending&&!overviewPending&&!eraController.pending&&!eraGraphicsBlocked&&!capturePending&&!corrections.active&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open){
+  const visit=visitJournal.sample(p,true);
+  if(visit){clearTimeout(captionTimer);captionTimer=display($('world-caption'),visit.label+' · Visited '+visit.count+' / '+visit.total,2500);}
+ }
  const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen()&&
   (!portalWeather||metStudent||Math.hypot(p.x+32,p.z+81)<18);if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
  const campusHour=flight?.mode==='tour'?({day:14,dusk:18.75,night:21})[tourWeather.target.period]
@@ -1536,6 +1542,7 @@ const panel=$('guide-dialog');
 const hasPool=campusZones.some(z=>z.id==='club-pool');
 const travel=createGuideTravel({mover,player:p,readView:()=>({yaw,pitch,crouched:crouch}),
  nodes:guideArrivals({v9:true,gateWayfinding:terrainAvailable,hostel:campusZones.some(z=>z.id==='student-hostel')?{id:'ground',x:246,z:-116.6,yaw:-.535,pitch:-.095}:null,pool:hasPool?{id:'ground',x:77.42,z:-81.77,yaw:.64,pitch:-.14}:null,poolParking:hasPool&&terrainAvailable?{id:'ground',x:46.8,z:-91,yaw:0,pitch:-.06}:null,heritage:campusZones.some(z=>z.id==='heritage-court')?{p:[77.42,-88.8],yaw:Math.PI,pitch:.054}:null,gate7:terrainAvailable?GATE7_VIEW:null,vtar:terrainAvailable?VTAR_VIEW:null,yumRimba:field.ids.includes('yum-south')?YUM_RIMBA_VIEW:null,blockC:terrainAvailable?BLOCK_C_VIEW:null,dkWalk:terrainAvailable?DK_WALK_VIEW:null,blockB:terrainAvailable?BLOCK_B_VIEW:null,blockA:terrainAvailable?BLOCK_A_VIEW:null,ttss:terrainAvailable?TTSS_VIEW:null,streetStart:terrainAvailable?MALINJA_START:null,yumCrossing:field.ids.includes('yum-front-slope'),gate:gateEntranceSpawn,gateYaw:gateEntranceYaw,melati:MELATI_START,roof:roofStart,west:field.ids.includes('west-g-garden')?{id:'west-g-garden',x:-184.62,z:18.7,yaw:0,pitch:-.055,label:'Red Bricks · garden stairs'}:null,citcSetback:terrainAvailable,citcExterior:field.ids.includes('citc-exterior'),citc:field.ids.includes('citc-east-gallery')?{id:'citc-east-gallery',x:-109.74,z:122.09,yaw:Math.PI/2,pitch:-.19}:null,d108:field.ids.includes('d108-gallery')?{id:'d108-gallery',x:-117.306,z:-35.59,yaw:-Math.PI/2,pitch:-.055}:null,dk2:field.ids.includes('dk2-front')?{id:'dk2-front',x:-157.4806,z:-27.1846,yaw:Math.PI/2,pitch:.028}:null,dk6:field.ids.includes('dk6-front')?{id:'dk6-front',x:-162.5256,z:-60.065,yaw:-1.323,pitch:-.078}:null,se108:field.ids.includes('east-se108-left')?{id:'east-se108-left',x:331.77288,z:-37.26768,yaw:.843,pitch:-.087}:null,scTutorial:field.ids.includes('sc-tutorial-room')?{id:'sc-tutorial-room',x:267.956,z:-49.259,yaw:-Math.PI/2,pitch:.14}:null,sports:{id:'ground',x:47.3,z:-115.6,yaw:-Math.PI/2,pitch:.098},malinja:{id:'taman-bunga-raya',p:[-86.922624,148.25083],yaw:-2.405593,pitch:.024}})});
+visitJournal.register(travel.nodes,travel.ready);
 function onArrive(pose){
  manualLookTime?.reset();releaseBusRide();
  autoWalk=null;route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
