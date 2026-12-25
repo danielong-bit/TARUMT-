@@ -287,3 +287,28 @@ test('a kerb request during door closing smoothly reopens rather than snapping o
  step(bus,1,p);assert(bus.stats().door>previous);assert(bus.stats().door-previous<.06);assert.equal(bus.stats().speed,0);
  for(let i=0;i<100&&!bus.canBoard(p);i++)step(bus,1,p);assert(bus.canBoard(p));bus.dispose();
 });
+
+
+test('a deliberate platform request alone wakes a disabled shuttle and allows the complete ride',()=>{
+ const bus=installCampusBus(T,new T.Scene(),{grade:()=>0,lite:true}),p={x:-78.8,y:0,z:72.15};
+ bus.enable(false);const idle=bus.stats();step(bus,100,p);
+ assert(!bus.stats().enabled&&!bus.stats().visible);assert.equal(bus.stats().distance,idle.distance);
+ assert(!bus.requestStop(p));assert(!bus.requestStop({x:-94,y:0,z:72},{activate:true}));
+ assert(!bus.stats().enabled);assert.deepEqual(bus.serviceState(),{requested:false,atStop:false,held:false});
+ assert(bus.requestStop(p,{activate:true}));assert(bus.stats().enabled&&bus.serviceState().requested);
+ for(let i=0;i<800&&!bus.canBoard(p);i++)step(bus,1,p);
+ assert(bus.canBoard(p));assert(bus.stats().stopSpan===30);
+ bus.setPassenger(true,{x:p.x,y:p.y+1.68,z:p.z,yaw:0});
+ let moving=false;
+ for(let i=0;i<3500;i++){
+  step(bus,1);const st=bus.stats();if(st.speed>2)moving=true;
+  if(moving&&bus.canExit())break;
+ }
+ assert(moving&&bus.canExit());
+ bus.setPassenger(false);bus.enable(false);step(bus,1,p);
+ assert(!bus.stats().enabled&&!bus.stats().visible);
+ assert.deepEqual(bus.serviceState(),{requested:false,atStop:false,held:false});
+ // A subsequent request is available even when the prior ride ended in a hold.
+ assert(bus.requestStop(p,{activate:true}));step(bus,1,p);assert(bus.canBoard(p));
+ bus.dispose();assert(!bus.requestStop(p,{activate:true}));
+});

@@ -272,8 +272,12 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   // The approach zone is on the kerb side of the door, not the bus lane.
   return !!p&&Number.isFinite(p.y)&&Math.abs(p.y-stopY)<1.4&&Math.hypot(p.x+78.8,p.z-72.15)<4;
  }
- function requestStop(p){
-  if(passenger||!enabled||!root.visible||!atPlatform(p))return false;
+ function requestStop(p,{activate=false}={}){
+  if(disposed||passenger||!atPlatform(p))return false;
+  // A deliberate platform request may start only the shuttle with Living
+  // Campus off. Merely approaching the stop never changes the preference.
+  if(!enabled){if(!activate)return false;enabled=true;}
+  else if(!root.visible)return false;
   if(dwell>0){
    // Extend this stop at most once to a bounded total. Closing independently
    // from elapsed arrival time keeps a fully open door open on extension.
@@ -306,7 +310,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   const view=seat===1?coachFrontRider:coachRider;kit.interior.updateWorldMatrix(true,false);local.set(view.x,view.y,view.z).applyMatrix4(kit.interior.matrixWorld);
   return {x:local.x,y:local.y,z:local.z,yaw:pose.yaw+Math.PI};
  }
- return {tick,canBoard,atPlatform,requestStop,walkOpen,serviceState:()=>({requested:stopRequested,atStop:dwell>0,held:dwell>0&&stopSpan===REQUEST_DWELL}),setPassenger,riderPose,boarding:()=>!!playerBoard,boardingQueued:()=>!!playerBoard&&playerBoard.elapsed<playerBoard.delay,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on){status='hidden';stopRequested=false;}},
+ return {tick,canBoard,atPlatform,requestStop,walkOpen,serviceState:()=>({requested:enabled&&stopRequested,atStop:enabled&&dwell>0,held:enabled&&dwell>0&&stopSpan===REQUEST_DWELL}),setPassenger,riderPose,boarding:()=>!!playerBoard,boardingQueued:()=>!!playerBoard&&playerBoard.elapsed<playerBoard.delay,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on){status='hidden';stopRequested=false;}},
   stats(){return {passenger,dwell,stopRequested,stopSpan,visual:{cabin:kit.interior.visible,exterior:kit.shell.visible,people:nearPeople||visuallyInside,doorZ:coachDoorZ},occupants:riders.stats(),boarding:!!playerBoard,boardingProgress:playerBoard?clamp((playerBoard.elapsed-playerBoard.delay)/playerBoard.duration,0,1):passenger?1:0,boarders:boarders.stats(),steering,enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
   dispose(){if(disposed)return;disposed=true;root.visible=false;status='hidden';scene.remove(root);boarders.dispose();riders.dispose();kit.dispose();}
  };

@@ -1,5 +1,6 @@
 import {vehicleRoadGrade} from "./vehicle-road-grade.mjs";
 import {createRoadTransitions} from "./road-transition-grade.mjs";
+import {fitDtarSouthToe,insideDtarSouthToe} from "./dtar-south-toe-grade.mjs";
 import { cpusBGrade } from "./cpus-block-b.mjs";
 import { blockAWalkGrade } from "./block-a-grade.mjs";
 import { rimbaFooting } from "./rimba-footing.mjs";
@@ -106,8 +107,19 @@ function combinedGrade(x, z, y) {
 const rawVehicleGrade=(x,z)=>combinedGrade(x,z,field.profile(x,z));
 const baselineProfile = (x,z) => {const y=rawVehicleGrade(x,z);return terrainAvailable?vehicleRoadGrade(x,z,y):y;};
 const roadTransitions=createRoadTransitions(baselineProfile);
-const campusProfile = (x, z) => {const y=baselineProfile(x,z);return terrainAvailable?roadTransitions(x,z,y):y;}, campusGroundHeight = (x, z) => {
- const y = field.footing(x, z); if (y === null) return null; const raw = combinedGrade(x,z,y),g=terrainAvailable?roadTransitions(x,z,vehicleRoadGrade(x,z,raw)):raw;
+const roadCampusProfile=(x,z)=>{const y=baselineProfile(x,z);return terrainAvailable?roadTransitions(x,z,y):y;};
+// Do not feed a local pedestrian toe into the road transition's Hermite
+// endpoint sampler: that would propagate a tiny change along the road verge.
+// Also do not add new whole-campus grid axes for a ~5 by 2 local grade fit.
+// The existing adaptive terrain tessellation resolves this local change.
+const dtarDatum=field.padLevel("dtar")??0;
+const campusProfile=(x,z)=>{const y=roadCampusProfile(x,z);return terrainAvailable?fitDtarSouthToe(x,z,y,dtarDatum,roadCampusProfile):y;};
+const toeDelta=(x,z)=>terrainAvailable&&insideDtarSouthToe(x,z)?campusProfile(x,z)-roadCampusProfile(x,z):0;
+// For the road-only differential inspection, include the same independent
+// toe correction on both sides; retain the original road endpoint profile.
+const baselineCampusProfile=(x,z)=>baselineProfile(x,z)+toeDelta(x,z);
+const campusGroundHeight = (x, z) => {
+ const y = field.footing(x, z); if (y === null) return null; const raw = combinedGrade(x,z,y),g=terrainAvailable?roadTransitions(x,z,vehicleRoadGrade(x,z,raw))+toeDelta(x,z):raw;
  return terrainAvailable ? insideRimbaEastToe(x, z) ? rimbaEastToeFoot(x, z, g, rimbaEastToeLevel(campusProfile)) : rimbaFooting(x, z, g) : g;
 }, campusSiteHeight = (id) => field.padLevel(id) ?? 0;
-export { GATE_DATUM, RIMBA_RUN, baselineProfile as baselineCampusProfile, campusGroundHeight, campusProfile, campusSiteHeight, configureCampusCuts, groundGradeRefinements, malinjaBase, sitePlatformDims, terrainAvailable, worldV7 };
+export { GATE_DATUM, RIMBA_RUN, baselineCampusProfile, campusGroundHeight, campusProfile, campusSiteHeight, configureCampusCuts, groundGradeRefinements, malinjaBase, sitePlatformDims, terrainAvailable, worldV7 };
