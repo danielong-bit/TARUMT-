@@ -597,9 +597,10 @@ const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
 await yieldStartup();
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent,pavementIndex:drivePavement});
-// Only the live player movement consults the bus. Static route verification
-// and campus crowds must not bake a transient coach position into their paths.
-const walkingMover={...mover,move:(p,dx,dz,dt)=>mover.move(p,dx,dz,dt,campusBus.walkOpen)};
+// Only live player movement consults current rendered vehicle bodies.
+// Static route verification and crowds must not bake transient traffic into paths.
+const walkingMover={...mover,move:(p,dx,dz,dt)=>mover.move(p,dx,dz,dt,(x,y,z,height)=>
+ campusBus.walkOpen(x,y,z,height)&&(!lifeSwitch.checked||blend>=.45||passingCars.walkOpen(x,y,z,height,p)))};
 const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.hidden=true;document.body.append(busAction);
 const busSeatAction=document.createElement('button');busSeatAction.id='campus-bus-seat';busSeatAction.type='button';busSeatAction.hidden=true;document.body.append(busSeatAction);
 function cycleBusSeat(){if(!busRide||paused||campusBus.boarding())return;busRide.seat=busRide.seat===1?0:1;busRide.lookYaw=busRide.seat===1?-.70:.24;busRide.lookPitch=-.07;forceFrame=true;resetShadow();}

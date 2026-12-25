@@ -1,4 +1,5 @@
 import {lane} from './lane.mjs';
+import {trafficClearance,trafficPlayerOpen} from './traffic-player-contact.mjs';
 import {CAR_SPECS} from './campus-packs/campus-road-cars.mjs';
 import {groundedCompact} from './campus-packs/parked-compact-pose.mjs';
 import {roundBends} from './overview/approaches.mjs';
@@ -98,6 +99,7 @@ export function traffic(T,scene,roads,level,overview,lite){
   mesh.geometry.getAttribute('tyreLift').setUsage(T.DynamicDrawUsage);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.receiveShadow=true;
   if(overview)mesh.geometry.computeBoundingSphere();
+  else mesh.geometry.computeBoundingBox();
   scene.add(mesh);return mesh;
  });
  const transform=new T.Object3D(),contacts=new Float64Array(4),lifts=new Float64Array(4);
@@ -106,9 +108,10 @@ export function traffic(T,scene,roads,level,overview,lite){
  // Allocate just once, and leave the walking renderer's behavior untouched.
  const frusta=overview?batches.map(()=>new T.Frustum()):null;
  const view=overview?new T.Matrix4():null,clip=overview?new T.Matrix4():null,sphere=overview?new T.Sphere():null;
+ const walkBodies=[];
  let previous;
- return function update(time,player=null,enabled=true,night=0,camera=null){
-  power.value=night;
+ function update(time,player=null,enabled=true,night=0,camera=null){
+  walkBodies.length=0;power.value=night;
   for(const mesh of batches){mesh.visible=enabled;mesh.count=0;}
   if(!enabled)return;
   const dt=previous===undefined?0:Math.min(.12,Math.max(0,time-previous));
@@ -123,26 +126,34 @@ export function traffic(T,scene,roads,level,overview,lite){
   }
   vehicles.forEach((car,i)=>{
    const {line,speed,start}=car;
-   const t=player?(car.position??start):(start+time*speed)%line.length;
-   const {x,z,dx,dz}=line.at(t);
-   const separation=player?Math.hypot(x-player.x,z-player.z):0;
+   let t=player?(car.position??start):(start+time*speed)%line.length;
+   const index=i%batches.length,batch=batches[index],geo=batch.geometry;
+   let {x,z,dx,dz}=line.at(t),separation=player?Math.hypot(x-player.x,z-player.z):0,centerY,hold=false;
+   const bbox=geo.boundingBox,halfW=bbox?Math.max(Math.abs(bbox.min.x),Math.abs(bbox.max.x))+.001:0,
+    halfL=bbox?Math.max(Math.abs(bbox.min.z),Math.abs(bbox.max.z))+.001:0;
+   // If a player suddenly enters the car's next rendered footprint, retain
+   // its last rendered pose instead of advancing through them. Ordinary
+   // forward-lane brake and following gap still apply.
+   if(!overview&&player&&separation<4&&Math.abs(player.y-(centerY=level(x,z)))<2.4&&
+     trafficClearance({x,z,dx,dz,halfW,halfL},player.x,player.z)<0){
+    if(Number.isFinite(car.renderedT)&&car.renderedT!==t){t=car.renderedT;({x,z,dx,dz}=line.at(t));separation=Math.hypot(x-player.x,z-player.z);centerY=level(x,z);}
+    hold=true;
+   }
    // Walking uses one circuit. Brake in the player's lane only and keep
    // a car-length gap behind the next vehicle, even outside the draw radius.
-   let centerY;
    if(player){
     const next=vehicles[(i+1)%vehicles.length];
     const gap=((next.position??next.start)-t+line.length)%line.length;
     let pace=Math.min(1,Math.max(0,(gap-5.5)/7));
-    if(separation<12)centerY=level(x,z);
+    if(separation<12&&centerY===undefined)centerY=level(x,z);
     if(separation<12&&Math.abs(player.y-centerY)<2.4){
      const forward=(player.x-x)*dx+(player.z-z)*dz;
      const lateral=(player.x-x)*dz-(player.z-z)*dx;
      if(forward>0&&Math.abs(lateral)<1.6)pace=Math.min(pace,Math.max(0,(forward-3.65)/6));
     }
-    car.position=(t+speed*dt*pace)%line.length;
+    if(hold)pace=0;car.position=(t+speed*dt*pace)%line.length;car.renderedT=t;
     if(separation>110)return;
    }
-   const index=i%batches.length,batch=batches[index],geo=batch.geometry;
    const [W,L]=CAR_SPECS[index%4],track=W+.044-.1025,axle=L*.64;
    const surface=(u,v)=>level(x+dz*u+dx*v,z-dx*u+dz*v);
    // Fit the body from the actual four tyre centres, never from a nearby
@@ -172,7 +183,13 @@ export function traffic(T,scene,roads,level,overview,lite){
    }
    batch.geometry.getAttribute('tyreLift').setXYZW(batch.count,...lifts);
    batch.setMatrixAt(batch.count++,transform.matrix);
+   if(!overview&&player&&bbox){
+    const pad=Math.abs(roll)*halfW+Math.abs(pitch)*halfL+maxLift+.002;
+    walkBodies.push({x,z,dx,dz,halfW,halfL,minY:y+bbox.min.y-pad,maxY:y+bbox.max.y+pad});
+   }
   });
   for(const mesh of batches){mesh.instanceMatrix.needsUpdate=true;mesh.geometry.getAttribute('tyreLift').needsUpdate=true;}
- };
+ }
+ update.walkOpen=(x,y,z,height,from)=>trafficPlayerOpen(walkBodies,x,y,z,height,from);
+ return update;
 }
