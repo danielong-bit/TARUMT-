@@ -1,6 +1,6 @@
 import {campusProfile as ground} from '../campus-height.mjs';
 import {arena} from './arena-plan.mjs';
-import {librarySteps,fitArenaAccess} from './arena-access.mjs';
+import {librarySteps,libraryRamp,fitArenaAccess} from './arena-access.mjs';
 import {fitApproaches} from './approaches.mjs';
 import {gateTwo,gateThreeYaw} from './perimeter.mjs';
 import {citcInset} from '../citc-setback.mjs';
@@ -53,7 +53,7 @@ export function campusPlan({walking=false}={}){
  gates[1].p=gateTwo;gates[2].bearing=gateThreeYaw;
  if(!walking){
   fitApproaches(roads,gates);fitArenaAccess(roads);
-  roads.push(['walk',librarySteps.map(p=>p.slice()),1.9,'library-steps']);
+  roads.push(['walk',librarySteps.map(p=>p.slice()),1.9,'library-steps'],['walk',libraryRamp.map(p=>p.slice()),1.94,'library-ramp']);
  }
  const wings=[],places=[];
  function wing(name,x,z,w,d,h,roof='tile',yaw=0){wings.push({name,x,z,w,d,h,roof,yaw});}
@@ -73,8 +73,11 @@ export function campusPlan({walking=false}={}){
  for(const [name,px,pz,w,d] of LEGACY_MAP_BUILDINGS){
   const [x,z]=mapRoad(px,pz);
   for(const part of northWingPlan(name==='Block M'?'M':name==='Block V'?'V':'',w,d)??[{x:0,z:0,w,d}]){
-   const height=!walking&&name==='Block M'?10.82-ground(x+part.x,z+part.z):heights[name];
-   wing(name,x+part.x,z+part.z,part.w,part.d,height,name==='Block V'?'solar':name==='DK A'||name==='DK B'?'metal':name==='Club House'?'brown':'tile');
+   // Registered roof centres from the two red east-west wings.
+   const m=!walking&&name==='Block M';
+   const X=m?-54.9+part.x*26/27:x+part.x,Z=m?-42.65+part.z*17.6/19:z+part.z;
+   const height=m?10.82-ground(X,Z):heights[name];
+   wing(name,X,Z,m?part.w*26/27:part.w,m?part.d*17.6/19:part.d,height,name==='Block V'?'solar':name==='DK A'||name==='DK B'?'metal':name==='Club House'?'brown':'tile');
   }
  }
  for(const [u,v,w,d] of [[0,-1.08,7.68,25.5],[-8.01,-.62,8.32,31.9],[8.01,-.62,8.32,31.9]]){
@@ -122,7 +125,7 @@ export function campusPlan({walking=false}={}){
  place('Gate 1','Gate 1 · Main Entrance','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
  const se=wings.find(w=>w.name==='SE');
  for(const [label,title,x,z,h,key] of [
-  ['Block M','Teaching Block M',-54,-44,walking?12:10.4,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
+  ['Block M','Teaching Block M',walking?-54:-54.9,walking?-44:-42.65,walking?12:10.4,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
   ['Block D','Teaching Block D',-114.6,-40,11,'d108'],['Block B','Teaching Block B',-113,33,10,'block-b'],
   ['Block H','Pre-University Block H',-157,35,9,'cpus'],['DK 1–8','Lecture Halls 1–8',-152,-35,5,'dk-walk'],
   ['DK A','Lecture Hall A',-84,-39,7,''],['SE004','Architecture Exhibition · SE',se.x,se.z,14,'se004'],

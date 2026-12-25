@@ -92,7 +92,11 @@ test('Library and lower Block M have a continuous stepped connection to the driv
  const lower=group('Block M').map(elevation);
  assert.ok(Math.max(...lower)-Math.min(...lower)<.01);
  assert.ok(group('Library').every(w=>elevation(w)>lower[0]+3));
- assert.ok(distance(...librarySteps[0],road('library-south'))<.15);
+ const ramp=road('library-ramp');
+ assert.deepEqual(ramp[0],librarySteps[0]);
+ assert.ok(ramp[1][0]>ramp[0][0]+2.5&&ramp[1][1]===ramp[0][1]);
+ assert.ok(distance(...ramp.at(-1),road('library-south'))<.15);
+ assert.ok(campusProfile(...ramp.at(-1))>campusProfile(...ramp[0])+.6);
  assert.ok(distance(...librarySteps.at(-1),road('gate1-to-library'))<.5);
  let prev;
  for(const [x,a,b,h] of stairTreads(campusProfile)){

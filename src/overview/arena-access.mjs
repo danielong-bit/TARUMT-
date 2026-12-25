@@ -47,6 +47,9 @@ export function fitArenaAccess(roads){
  roads.push(['road',drive.map(p=>p.slice()),driveWidth,'arena-dropoff']);
 }
 
-// The south colonnade opens onto the upper landing. The lower landing
-// meets the pavement on the west side of the main campus drive.
-export const librarySteps=[[-38.86,-58.31],[-38.86,-41.76],[-32.04,-41.76]];
+// The lower stair reaches a side landing. Follow the bank around to
+// the east forecourt rather than continuing straight to the colonnade.
+export const librarySteps=[[-39.86,-51.4],[-39.86,-41.76],[-32.04,-41.76]];
+export const libraryRamp=[librarySteps[0],[-36.9,-51.4],[-36.35,-51.63],
+ [-36.1,-52.18],[-36.1,-54.95],[-35.82,-55.56],[-35.2,-55.85],
+ [-32.3,-55.85],[-31.4,-56.1],[-30.73,-56.77],[-30.45,-57.72],[-30.45,-61.84426696859516]];

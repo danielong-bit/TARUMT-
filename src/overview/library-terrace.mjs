@@ -60,7 +60,7 @@ export function stairTreads(level,points=librarySteps){
  // Carry the upper terrace across the gentle bank, then descend in
  // two uniform flights. Both ends meet the original paths.
  const start=z+.9,foot=end-.42,top=level(x,start)+.088;
- const count=8,run=.34,rest=1.05,first=foot-2*count*run-rest;
+ const count=6,run=.305,rest=.98,first=foot-2*count*run-rest;
  const rise=(top-level(x,foot)-.09)/(2*count+1);
  const treads=[[x,start,first,top]];
  let a=first;
@@ -76,6 +76,23 @@ export function terraceStairs(plan,box,face,level){
  const walk=plan.roads.find(r=>r[3]==='library-steps');
  if(!walk)return;
  const steps=stairTreads(level,walk[1]);
+ const ramp=plan.roads.find(r=>r[3]==='library-ramp')?.[1];
+ if(ramp){
+  // Return the landing rail across the uphill edge, leaving the right exit clear.
+  for(const side of [-1,1]){
+   let prev;
+   for(let i=0;i<ramp.length-1;i++){
+    const [x,z]=ramp[i],a=ramp[Math.max(0,i-1)],b=ramp[Math.min(i+1,ramp.length-1)];
+    const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    if(!i&&side<0)prev=[x-.94,steps[0][3]+.78,z+.9];
+    const u=x-side*.93*Math.sin(angle)+(i===0?side*.94:0),v=z+side*.93*Math.cos(angle);
+    const y=level(u,v),at=[u,y+.79,v];
+    box(u,y+.37,v,.056,.85,.056,'#697a7c');
+    if(prev)rod(face,prev,at,.063,'#768688');
+    prev=at;
+   }
+  }
+ }
  for(const [x,a,b,y] of steps){
   const depth=Math.max(.42,y-level(x,b)+.24);
   box(x,y-depth/2,(a+b)/2,1.92,depth,b-a+.005,'#d4c8b7');
