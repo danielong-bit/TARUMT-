@@ -2,6 +2,7 @@
 // From repo root:
 // CHROMIUM_PATH=/tmp/chromium FAULT_OUT=/tmp/tarumt-context-recovery.json node scripts/perf-context-recovery.cjs play/index.html
 // FAULT_MODE=entry is optional; FAULT_LATE=1 holds loss 17s and tests terminal Reload.
+const {recoveryReveal,walkingPreparationFence}=require('./context-recovery-trace.cjs');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'),{createRequire}=require('node:module');
 const file=path.resolve(process.argv[2]||'play/index.html'),root=process.env.REPO_ROOT||process.cwd();
@@ -130,8 +131,14 @@ function install({mode,delay}){
    assert.ok(mapFence,'actual map render completed after restored walking preparation');
    result.confirmed={walk:confirmed,map:mapFence,drained:drained.t};
    confirmed=mapFence;
-  }else{confirmed=post.find(f=>!f.overview);assert.ok(confirmed,'restored walking actual frame fence completed');result.confirmed={walk:confirmed};}
-  const revealed=trace.states.find(s=>s.t>=loss[0].t&&!s.open);
+  }else{
+   // Require the latest completed actual walking preparation fence at
+   // the restored paused cover, not an earlier shader warmup draw.
+   const reveal=recoveryReveal(trace.states,duringLoss,restore[0]);
+   confirmed=walkingPreparationFence(post,trace.states,duringLoss,restore[0],reveal);
+   assert.ok(confirmed,'restored walking preparation fence completed before paused cover');result.confirmed={walk:confirmed};
+  }
+  const revealed=recoveryReveal(trace.states,duringLoss,restore[0]);
   assert.ok(revealed&&revealed.t>=confirmed.complete,'loader cannot close before new generation completes actual frame fence');
   result.trace=trace;result.steps.push('post-restore-actual-render-and-no-premature-reveal');save();
   if(process.env.FAULT_SCREEN){await page.screenshot({path:process.env.FAULT_SCREEN});}

@@ -17,3 +17,5 @@ node scripts/perf-context-recovery.cjs PUBLIC-PACK.html
 ```
 
 This is a production fault diagnostic, not a hardware latency benchmark. Actual packed post-fix entry recovery and full integrated acceptance remain pending root.
+
+Actual candidate trace (public SHA-256 `b77ef67369b7b0b620ae2af871fe31970ef88bfd0d7658d3c3f8988936da7bb3`) reached the restored paused cover without terminal error. The capture-phase observer saw the loader still closed before the application's actual loss handler opened it. The diagnostic initially mislabeled this as early post-restoration reveal; only the first close after an observed loss-open state, no earlier than real restoration, is now accepted. The corrected checker replays this trace and identifies the walking preparation draw serial 2482, genuinely completed at 111148.1 ms, before the paused cover at 111149.6 ms and actual loader close at 111735.2 ms. Two focused trace regressions reject any close during loss, stale generations and earlier shader-only fences. The application package is unchanged; full repaired entry journey is pending rerun.
