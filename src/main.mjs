@@ -1,4 +1,5 @@
 import {installLibraryLink} from './library-link.mjs';
+import {walkingButtonSpace} from './walking-keyboard.mjs';
 import {probeRendererCanvas,softwareGL} from './renderer-context.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addEveningSky} from './evening-sky.mjs';
@@ -1100,6 +1101,7 @@ addEventListener('keydown',e=>{const {code}=e;
  if(code==='KeyE'&&flight?.phase!=='air'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
  if(code==='KeyG'&&!e.repeat&&!paused){e.preventDefault();openGuide();return;}
  if(code==='Space'&&e.target?.closest?.('#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;
+ if(walkingButtonSpace(e,flight?.phase==='air'))return;
  if(paused||e.repeat&&!keys.has(code))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code))e.preventDefault();
  if(!e.repeat&&code==='KeyT')shift();if(!e.repeat&&code==='KeyC'&&flight?.phase!=='air')toggleCrouch();if(!e.repeat&&code==='KeyM')$('mute').click();keys.add(code);});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clearWalkInput);
 document.addEventListener('visibilitychange',()=>{
