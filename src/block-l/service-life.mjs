@@ -36,6 +36,12 @@ export function yumQueueScheduled(hour,station){
  const h=(hour%24+24)%24;
  return h>=10.5&&h<16;
 }
+// Newly scheduled actors wait until the player's arrival space clears. An
+// exceptional jump/flight landing directly inside an already visible actor
+// also suppresses it until clear; normal walking is clamped before this edge.
+export function yumQueueMayDraw(distance,separation,wasVisible){
+ return separation>=.75||distance>=.69||(wasVisible&&distance>=.49);
+}
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const smooth=x=>{const v=clamp(x,0,1);return v*v*(3-2*v);};
 export function yumQueueBeat(station,time,reduce=false){
@@ -164,7 +170,7 @@ export function installYumStaff(T,host,mover,lite,reduce){
    link(w.utensil,pose.right,end,.012);w.scoop.position.fromArray(end);
   }
  }
- return {tick,stats:()=>({workers:workers.length,visible:staff.visible?workers.length:0}),dispose(){
+ return {tick,hide(){staff.visible=false;on=false;},stats:()=>({workers:workers.length,visible:staff.visible?workers.length:0}),dispose(){
   staff.removeFromParent();for(const g of Object.values(geometry))g.dispose();for(const m of Object.values(mats))m.dispose();
  }};
 }

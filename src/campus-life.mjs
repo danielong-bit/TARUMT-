@@ -5,7 +5,7 @@ import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} fro
 import {locateActivityStations,stopOnWalk,activityBeat,makeActivityRig,makeActivityProps} from './life-student-activities.mjs';
 import {prepareStudentModel,directionYaw,easeTurn} from './life-student-model.mjs';
 import {buildNow} from './build-stages.mjs';
-import {locateYumQueues,yumQueueScheduled,yumQueueBeat,installYumStaff,resolveYumQueueStep} from './block-l/service-life.mjs';
+import {locateYumQueues,yumQueueScheduled,yumQueueBeat,yumQueueMayDraw,installYumStaff,resolveYumQueueStep} from './block-l/service-life.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
 // and collision mover to preflight their entire route, never a second terrain map.
 const ROUTES=[
@@ -212,7 +212,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     const pos=atDate&&a===storyActor?dateSeat.place:a.place,d=Math.hypot(pos.x-p.x,pos.z-p.z),sep=Math.abs(pos.y-p.y);
     // Queue occupancy is admitted only when there is room for the player. A guide
     // jump or opening-hours change must not instantiate a body over their feet.
-    if(pos.kind==='queue'&&sep<.75&&d<.69&&!visibleIds.includes(a.idx))continue;
+    if(pos.kind==='queue'&&!yumQueueMayDraw(d,sep,visibleIds.includes(a.idx)))continue;
     if(sep<2.5)crowd+=Math.max(0,1-d/12);
     if(studentProximity(d,sep,radius))candidates.push({a,pos,d,sep,moving:false,pace:0,heading:pos.heading,station:pos});
     continue;
@@ -324,5 +324,5 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  return {ready,tick,queueWalkStart(p){
    return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
   },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

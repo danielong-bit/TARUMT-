@@ -6,7 +6,7 @@ import {campusProfile,campusGroundHeight,configureCampusCuts,worldV7} from '../s
 import {gradeLegacyScene} from '../src/grade-scene.mjs';
 import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
 import {YUM_SERVICE_STALLS} from '../src/block-l/counters.mjs';
-import {locateYumQueues,yumQueueStepClear,resolveYumQueueStep,yumServiceOpen,yumQueueScheduled,yumQueueBeat,yumStaffPose,installYumStaff} from '../src/block-l/service-life.mjs';
+import {locateYumQueues,yumQueueStepClear,resolveYumQueueStep,yumServiceOpen,yumQueueScheduled,yumQueueBeat,yumQueueMayDraw,yumStaffPose,installYumStaff} from '../src/block-l/service-life.mjs';
 
 function fixture(lite){
  const scene=new T.Group(),present=new T.Group(),after=new T.Group(),root=new T.Group(),surfaces=[],colliders=[],cuts=[];
@@ -47,6 +47,8 @@ test('queue is absent without a real supported cafeteria; all four customers app
  for(const hour of [0,7.25,17,23])assert(!yumServiceOpen(hour));
  assert(yumServiceOpen(7.5));assert(yumServiceOpen(null));
  for(const hour of [7.5,12,15.75])assert(yumQueueScheduled(hour,{position:0}));
+ assert(!yumQueueMayDraw(.2,0,true),'exceptional landing must not put camera inside actor');
+ assert(!yumQueueMayDraw(.6,0,false));assert(yumQueueMayDraw(.66,0,true));assert(yumQueueMayDraw(.69,0,false));assert(yumQueueMayDraw(.2,1,false));
  assert(!yumQueueScheduled(8,{position:1}));assert(yumQueueScheduled(12,{position:1}));assert(yumQueueScheduled(15,{position:1}));assert(!yumQueueScheduled(16.75,{position:1}));
 });
 test('queue contact sweeps fast motion, admits tangential walking and lets teleported players escape',()=>{
@@ -85,6 +87,7 @@ test('worker poses stay behind the counter, change continuously, freeze in reduc
   assert(before.min.y>=p.y-.002&&before.max.y<=p.y+1.85);
   w.traverse(o=>{if(o.isMesh)assert(o.matrixWorld.elements.every(Number.isFinite));});
  }
+ staff.hide();assert.equal(staff.stats().visible,0);staff.tick(3.1,p,0,12);assert.equal(staff.stats().visible,2);
  staff.tick(4,p,1,12);assert.equal(staff.stats().visible,0);
  staff.tick(5,p,0,22);assert.equal(staff.stats().visible,0);
  staff.tick(6,{...p,x:100},0,12);assert.equal(staff.stats().visible,0);
