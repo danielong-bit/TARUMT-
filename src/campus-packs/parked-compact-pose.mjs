@@ -22,9 +22,9 @@ export function groundedCompact(writer, api, x,z,yaw,variant,tone, surface) {
   suspension.push(-low);
  }
  const project=([u,y,v],extra=0)=>{const [X,Z]=world(u,v);return [X,bodyY(u,v,y)+extra,Z];};
- const emit=(points,color,mode,factor,offset)=>writer.face(points.map(p=>project(p,offset)),color,mode,factor);
+ const emit=(points,color,mode,factor,offset,target=writer)=>target.face(points.map(p=>project(p,offset)),color,mode,factor);
  const face=(points,color,mode,factor)=>emit(points,color,mode,factor,0);
- const forWheel=(side,end)=>({face:(points,color,mode,factor)=>emit(points,color,mode,factor,suspension[(side>0?2:0)+(end>0?1:0)])});
+ const forWheel=(side,end)=>{const target=writer.forWheel?.(side,end)??writer;return {face:(points,color,mode,factor)=>emit(points,color,mode,factor,suspension[(side>0?2:0)+(end>0?1:0)],target)};};
  const corners=(u,v,du,dv,y)=>[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>[u+i*du/2,y,v+j*dv/2]);
  const box=(_,u,v,y,du,dv,dy,color,mode)=>{
   const top=corners(u,v,du,dv,y+dy*.5),bottom=corners(u,v,du,dv,y-dy*.5);

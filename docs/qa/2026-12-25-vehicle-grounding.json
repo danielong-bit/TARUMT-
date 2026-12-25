@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-25",
+  "baseMain": "51ede4165f9010422697dabb035dc0d4a403a867",
+  "scope": "Ground all moving compact-car tyres on emitted pavement triangles, keep parked/shuttle tyre contact tests, level Bay 2 carriageway and soften two steep stretches without erasing genuine longitudinal campus elevation changes. Preserve loading screen.",
+  "productionPackage": {
+    "bytes": 19582976,
+    "sha256": "b256f742aa36e4a55f27f24b580c5170012307533a99256221e32f25221ce309"
+  },
+  "tests": {
+    "pass": 880,
+    "fail": 0
+  },
+  "performance": {
+    "pass": 22,
+    "fail": 0
+  },
+  "movingTraffic": [
+    {
+      "lite": true,
+      "routeMetres": 1233.255820825298,
+      "probes": 190344,
+      "wheels": 17556,
+      "missing": 0,
+      "missingWheels": 0,
+      "maxGap": 1.55376771537874e-06,
+      "maxPenetration": 1.570615627777272e-06
+    },
+    {
+      "lite": false,
+      "routeMetres": 1233.255820825298,
+      "probes": 269808,
+      "wheels": 24948,
+      "missing": 0,
+      "missingWheels": 0,
+      "maxGap": 1.5092384977322126e-06,
+      "maxPenetration": 3.349065999636025e-06
+    }
+  ],
+  "fullOfflineShuttle": {
+    "boarded": true,
+    "driver": true,
+    "exited": true,
+    "errors": [],
+    "requests": []
+  },
+  "browser": {
+    "errors": [],
+    "screenshots": [
+      {
+        "name": "road-car.png",
+        "sha256": "4ad7e9563245cff6ba5ddebc2926dcf320cc1a251e188c857699b25bc1aa76a0"
+      },
+      {
+        "name": "flat-bay-bus.png",
+        "sha256": "5e2d7868cdeb866cdeb87d80c44e4f3124a5a6f2998b1db31d5863752914f75a"
+      }
+    ]
+  },
+  "liteOfflineShuttle": {
+    "boarded": true,
+    "driver": true,
+    "exited": true,
+    "errors": [],
+    "requests": []
+  },
+  "buildRun": 51792294728
+}

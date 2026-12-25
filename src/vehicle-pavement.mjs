@@ -4,7 +4,7 @@ export function vehiclePavement(T, root, bounds) {
  const cell=4, bins=new Map(), v=new T.Vector3(), shadow=new T.Color(3356730), color=new T.Color(), box=new T.Box3();
  const key=(x,z)=>Math.floor(x/cell)+':'+Math.floor(z/cell);
  root?.traverse(o=>{
-  if(!o.isMesh||o.isInstancedMesh||!/^(?:asphalt|gate asphalt|Gate 1 terracotta setts)$/.test(o.material?.name??''))return;
+  if(!o.isMesh||o.isInstancedMesh||(!/^(?:asphalt|gate asphalt|Gate 1 terracotta setts)$/.test(o.material?.name??'')&&o.name!=='Gate 2 / grade-following interlocking apron'))return;
   const g=o.geometry,pos=g?.attributes?.position,idx=g?.index;if(!pos)return;
   g.boundingBox??g.computeBoundingBox();o.updateWorldMatrix(true,false);
   box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);

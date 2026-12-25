@@ -90,14 +90,16 @@ test('retired student skeleton frees its independent bone texture without dispos
  geometry.dispose();material.dispose();
 });
 
-test('nearby moving car reuses its exact centre height, retaining all independent slope probes',()=>{
+test('nearby moving car samples centre height once for braking and each actual axle contact for rendering',()=>{
  const roads=campusPlan({walking:true}).roads,{line,spacing}=trafficRoutes(roads,false)[0];
  const start=line.length*.26/Math.max(1,Math.floor(line.length/spacing)),q=line.at(start);
  const counts=new Map(),level=(x,z)=>{const k=x+','+z;counts.set(k,(counts.get(k)||0)+1);return .01*x+.02*z;};
  const scene=new T.Scene(),update=traffic(T,scene,roads,level,false,false);
  update(0,{x:q.x,y:.01*q.x+.02*q.z,z:q.z});
- assert.equal(counts.get(q.x+','+q.z),1,'braking and rendering share one exact height sample');
- for(const [x,z] of [[q.dx,q.dz],[-q.dx,-q.dz],[q.dz,-q.dx],[-q.dz,q.dx]])assert.equal(counts.get((q.x+x)+','+(q.z+z)),1);
+ assert.equal(counts.get(q.x+','+q.z),1,'centre height is queried only once for braking');
+ const track=.845+.044-.1025,axle=1.88*.64;
+ for(const side of [-1,1])for(const end of [-1,1]){const u=side*track,v=end*axle;assert.equal(counts.get((q.x+q.dz*u+q.dx*v)+','+(q.z-q.dx*u+q.dz*v)),1);}
+ assert.ok(scene.children[0].geometry.getAttribute('tyreLift').isInstancedBufferAttribute);
  const matrix=scene.children[0].instanceMatrix.array;
- assert(Math.abs(matrix[13]-(.01*q.x+.02*q.z+.02))<1e-5);
+ assert(Math.abs(matrix[13]-(.01*q.x+.02*q.z))<1e-5);
 });
