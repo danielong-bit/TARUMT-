@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "77be0b64cc4b534923fc69ff37bd77674b3a7129",
+  "productionTree": "d93df68e9d058f9a79e1f533652e537504266e91",
+  "command": "node --test --test-concurrency=2 test/*.test.mjs",
+  "tests": 922,
+  "passed": 922,
+  "failed": 0,
+  "durationMs": 515685.952388,
+  "logSha256": "cbd8f5fa798c10a9b7e539c0547e00f10ba49e3e2b5dc5a7e99ec019b6d21a42",
+  "pass": true,
+  "knownSyntheticCounterexamplesAcknowledge": "Suite contains expected documentation tests for known diagonal double-step and overlapping pads; do not equate green suite with proof of absence of every possible bug."
+}
