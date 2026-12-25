@@ -1,0 +1,1068 @@
+{
+  "baselineHead": "1ad2209e7b5e0ff1bd86596c9a830f82968e472d",
+  "method": "Actual authored roadway mesh and road tessellation in separate Full/Lite scenes; true Three.js asphalt ray, roadPlayerBed, vehiclePavement, independently emitted adaptive terrain triangle and bidirectional actual vertical mover. The local fixture excludes unrelated buildings and does not claim a surveyed grade. Baseline evaluates the unmodified fitted profile; candidate only applies five local grade blends. Peak grade divided by actual horizontal spacing; second difference sampled at 0.5 central station interval, heuristic only. No uniform height translation.",
+  "before": [
+    {
+      "id": "east-campus",
+      "lite": true,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 52.42,
+      "secondDiff": 0.1941,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": 0,
+            "x": 362.0825,
+            "z": -52.7627,
+            "h": -2.9737294570502244,
+            "profile": -3.039247602586867,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 362.3414,
+            "z": -52.331,
+            "h": -3.0027951651111877,
+            "profile": -3.0622215994788107,
+            "skin": 1
+          },
+          {
+            "d": 1,
+            "x": 362.6004,
+            "z": -51.8994,
+            "h": -3.2259528880086052,
+            "profile": -3.285966340494246,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0185,
+      "blocked": 0,
+      "maxWalkStep": 0.0534,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0486,
+      "maxTerrainGap": 0.1265,
+      "atTerrainMin": [
+        366.4710806440407,
+        -45.26672996037852
+      ],
+      "atTerrainMax": [
+        359.61086419495757,
+        -51.8284805206378
+      ]
+    },
+    {
+      "id": "east-campus-south",
+      "lite": true,
+      "capChecks": 93,
+      "missing": 0,
+      "peakGrade": 49.33,
+      "secondDiff": 0.2046,
+      "atSecond": {
+        "side": -1,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": 365.8334,
+            "z": -36.2444,
+            "h": -4.874280717173204,
+            "profile": -4.9503663874825525,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": 365.9306,
+            "z": -35.7582,
+            "h": -5.0744442166312265,
+            "profile": -5.140812994777674,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 366.0279,
+            "z": -35.272,
+            "h": -5.070031763097371,
+            "profile": -5.1372637681962985,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0283,
+      "blocked": 0,
+      "maxWalkStep": 0.0489,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0378,
+      "maxTerrainGap": 0.1148,
+      "atTerrainMin": [
+        367.21000000000004,
+        -35.989999999999995
+      ],
+      "atTerrainMax": [
+        365.5416303264596,
+        -37.70312300003153
+      ]
+    },
+    {
+      "id": "a-dropoff",
+      "lite": true,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 38.83,
+      "secondDiff": 0.1927,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": -145.52,
+            "z": 53.55,
+            "h": -3.108021868994082,
+            "profile": -3.167910404042197,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": -145.52,
+            "z": 53.05,
+            "h": -2.9173857852600333,
+            "profile": -2.982908691593976,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": -145.03,
+            "z": 53.04,
+            "h": -2.9194332847342404,
+            "profile": -2.9843561034320576,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 1e-07,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0496,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.075,
+      "maxTerrainGap": 0.1256,
+      "atTerrainMin": [
+        -144.61100000000002,
+        55.787906692821196
+      ],
+      "atTerrainMax": [
+        -145.03,
+        53.040000000000006
+      ]
+    },
+    {
+      "id": "sb-front",
+      "lite": true,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 40.8,
+      "secondDiff": 0.124,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": 254.2009,
+            "z": -35.8703,
+            "h": -4.647618744879184,
+            "profile": -4.718403138910954,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": 254.2996,
+            "z": -35.3768,
+            "h": -4.814478462787297,
+            "profile": -4.885705807960001,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 254.3983,
+            "z": -34.8832,
+            "h": -4.857386012890933,
+            "profile": -4.924342838768553,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0481,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0712,
+      "maxTerrainGap": 0.1064,
+      "atTerrainMin": [
+        250.96208802860707,
+        -37.67844190308407
+      ],
+      "atTerrainMax": [
+        252.5771714552376,
+        -31.91945312947502
+      ]
+    },
+    {
+      "id": "arena-east",
+      "lite": true,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 40.89,
+      "secondDiff": 0.0732,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": 55.98,
+            "z": -5.3,
+            "h": 5.625841346126996,
+            "profile": 5.571457988162576,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": 56.48,
+            "z": -5.3,
+            "h": 5.61897400239624,
+            "profile": 5.557484012626651,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 56.98,
+            "z": -5.3,
+            "h": 5.538862656435325,
+            "profile": 5.47372224306994,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0418,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.087,
+      "maxTerrainGap": 0.1223,
+      "atTerrainMin": [
+        59.57207799464111,
+        -6.362408464454487
+      ],
+      "atTerrainMax": [
+        50.480000000000004,
+        -5.3
+      ]
+    },
+    {
+      "id": "east-campus",
+      "lite": false,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 52.86,
+      "secondDiff": 0.189,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": 0,
+            "x": 362.0825,
+            "z": -52.7627,
+            "h": -2.9737294570502244,
+            "profile": -3.039247602586867,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 362.3414,
+            "z": -52.331,
+            "h": -3.0027951651111877,
+            "profile": -3.0622215994788107,
+            "skin": 1
+          },
+          {
+            "d": 1,
+            "x": 362.6004,
+            "z": -51.8994,
+            "h": -3.2208397421079527,
+            "profile": -3.285966340494246,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0188,
+      "blocked": 0,
+      "maxWalkStep": 0.0534,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0577,
+      "maxTerrainGap": 0.1113,
+      "atTerrainMin": [
+        365.73319316678925,
+        -43.329413268571074
+      ],
+      "atTerrainMax": [
+        359.61086419495757,
+        -51.8284805206378
+      ]
+    },
+    {
+      "id": "east-campus-south",
+      "lite": false,
+      "capChecks": 93,
+      "missing": 0,
+      "peakGrade": 49.59,
+      "secondDiff": 0.1966,
+      "atSecond": {
+        "side": -1,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": 365.8334,
+            "z": -36.2444,
+            "h": -4.88222852338969,
+            "profile": -4.9503663874825525,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": 365.9306,
+            "z": -35.7582,
+            "h": -5.0744442166312265,
+            "profile": -5.140812994777674,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 366.0279,
+            "z": -35.272,
+            "h": -5.070031763097371,
+            "profile": -5.1372637681962985,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0283,
+      "blocked": 0,
+      "maxWalkStep": 0.0506,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.053,
+      "maxTerrainGap": 0.0982,
+      "atTerrainMin": [
+        367.87714965497713,
+        -32.55488930825509
+      ],
+      "atTerrainMax": [
+        365.5416303264596,
+        -37.70312300003153
+      ]
+    },
+    {
+      "id": "a-dropoff",
+      "lite": false,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 38.82,
+      "secondDiff": 0.1927,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": -145.52,
+            "z": 53.55,
+            "h": -3.108021868994082,
+            "profile": -3.167910404042197,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": -145.52,
+            "z": 53.05,
+            "h": -2.9173857852600333,
+            "profile": -2.982908691593976,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": -145.03,
+            "z": 53.04,
+            "h": -2.9194332847342404,
+            "profile": -2.9843561034320576,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 1e-07,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0496,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0801,
+      "maxTerrainGap": 0.1145,
+      "atTerrainMin": [
+        -141.08156092436974,
+        52.13100000000001
+      ],
+      "atTerrainMax": [
+        -140.03058075628346,
+        53.949000000000005
+      ]
+    },
+    {
+      "id": "sb-front",
+      "lite": false,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 40.8,
+      "secondDiff": 0.124,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": 254.2009,
+            "z": -35.8703,
+            "h": -4.647618744879184,
+            "profile": -4.718403138910954,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": 254.2996,
+            "z": -35.3768,
+            "h": -4.814478462787297,
+            "profile": -4.885705807960001,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 254.3983,
+            "z": -34.8832,
+            "h": -4.857386012890933,
+            "profile": -4.924342838768553,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0481,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0769,
+      "maxTerrainGap": 0.113,
+      "atTerrainMin": [
+        253.73513562760905,
+        -37.477971401303655
+      ],
+      "atTerrainMax": [
+        252.1878451139651,
+        -39.917005671986416
+      ]
+    },
+    {
+      "id": "arena-east",
+      "lite": false,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 40.89,
+      "secondDiff": 0.0718,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": -0.5,
+            "x": 55.98,
+            "z": -5.3,
+            "h": 5.627318240112836,
+            "profile": 5.571457988162576,
+            "skin": 1
+          },
+          {
+            "d": 0,
+            "x": 56.48,
+            "z": -5.3,
+            "h": 5.61897400239624,
+            "profile": 5.557484012626651,
+            "skin": 1
+          },
+          {
+            "d": 0.5,
+            "x": 56.98,
+            "z": -5.3,
+            "h": 5.538862656435325,
+            "profile": 5.47372224306994,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0418,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0761,
+      "maxTerrainGap": 0.1154,
+      "atTerrainMin": [
+        59.57207799464111,
+        -6.362408464454487
+      ],
+      "atTerrainMax": [
+        58.933170104845274,
+        -4.2065
+      ]
+    }
+  ],
+  "after": [
+    {
+      "id": "east-campus",
+      "lite": true,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 12.75,
+      "secondDiff": 0.02,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": 5.5,
+            "x": 363.8041,
+            "z": -47.3664,
+            "h": -4.016312804211243,
+            "profile": -4.0886373781858465,
+            "skin": 1
+          },
+          {
+            "d": 6,
+            "x": 364.0614,
+            "z": -46.9377,
+            "h": -4.047934704381761,
+            "profile": -4.116139552092561,
+            "skin": 1
+          },
+          {
+            "d": 6.5,
+            "x": 364.3186,
+            "z": -46.5089,
+            "h": -4.059568577037664,
+            "profile": -4.135414604723075,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0187,
+      "blocked": 0,
+      "maxWalkStep": 0.0132,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0486,
+      "maxTerrainGap": 0.1116,
+      "atTerrainMin": [
+        366.4710806440407,
+        -45.26672996037852
+      ],
+      "atTerrainMax": [
+        358.3886404712791,
+        -56.36149211411802
+      ]
+    },
+    {
+      "id": "east-campus-south",
+      "lite": true,
+      "capChecks": 93,
+      "missing": 0,
+      "peakGrade": 11.47,
+      "secondDiff": 0.019,
+      "atSecond": {
+        "side": -1,
+        "stations": [
+          {
+            "d": -5,
+            "x": 364.9582,
+            "z": -40.6205,
+            "h": -4.1016007978858875,
+            "profile": -4.162797023784251,
+            "skin": 1
+          },
+          {
+            "d": -4.5,
+            "x": 365.0554,
+            "z": -40.1342,
+            "h": -4.110113349165267,
+            "profile": -4.176911626977614,
+            "skin": 1
+          },
+          {
+            "d": -4,
+            "x": 365.1527,
+            "z": -39.648,
+            "h": -4.137607986503544,
+            "profile": -4.199175480544875,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0188,
+      "blocked": 0,
+      "maxWalkStep": 0.0118,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0465,
+      "maxTerrainGap": 0.0992,
+      "atTerrainMin": [
+        368.2916472517297,
+        -37.210489109022035
+      ],
+      "atTerrainMax": [
+        365.5416303264596,
+        -37.70312300003153
+      ]
+    },
+    {
+      "id": "a-dropoff",
+      "lite": true,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 28.96,
+      "secondDiff": 0.0474,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": -2.5,
+            "x": -146.429,
+            "z": 55.3121,
+            "h": -3.0182574326018257,
+            "profile": -3.081280006438338,
+            "skin": 1
+          },
+          {
+            "d": -2,
+            "x": -146.429,
+            "z": 54.6784,
+            "h": -2.944208063854414,
+            "profile": -3.0039222881177134,
+            "skin": 1
+          },
+          {
+            "d": -1.5,
+            "x": -146.429,
+            "z": 54.0447,
+            "h": -2.9175379766018654,
+            "profile": -2.9792823982698593,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0382,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0799,
+      "maxTerrainGap": 0.1248,
+      "atTerrainMin": [
+        -145.23409343318642,
+        59.44202297500479
+      ],
+      "atTerrainMax": [
+        -140.03058075628346,
+        53.949000000000005
+      ]
+    },
+    {
+      "id": "sb-front",
+      "lite": true,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 21.59,
+      "secondDiff": 0.0192,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": -5,
+            "x": 251.8419,
+            "z": -40.2821,
+            "h": -2.9579112808130517,
+            "profile": -3.0196298004640414,
+            "skin": 1
+          },
+          {
+            "d": -4.5,
+            "x": 252.1878,
+            "z": -39.917,
+            "h": -3.02347846433586,
+            "profile": -3.089468647692341,
+            "skin": 1
+          },
+          {
+            "d": -4,
+            "x": 252.5475,
+            "z": -39.4848,
+            "h": -3.1081970657239886,
+            "profile": -3.1732981047489335,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.025,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0699,
+      "maxTerrainGap": 0.1112,
+      "atTerrainMin": [
+        253.9306183867066,
+        -31.18690806646709
+      ],
+      "atTerrainMax": [
+        250.96208802860707,
+        -37.67844190308407
+      ]
+    },
+    {
+      "id": "arena-east",
+      "lite": true,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 12.37,
+      "secondDiff": 0.0228,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": -8,
+            "x": 48.48,
+            "z": -5.3,
+            "h": 5.2791063885595175,
+            "profile": 5.223265114022308,
+            "skin": 1
+          },
+          {
+            "d": -7.5,
+            "x": 48.98,
+            "z": -5.3,
+            "h": 5.291535242680683,
+            "profile": 5.2281849198398325,
+            "skin": 1
+          },
+          {
+            "d": -7,
+            "x": 49.48,
+            "z": -5.3,
+            "h": 5.2811931129902465,
+            "profile": 5.2228107608423295,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0124,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0824,
+      "maxTerrainGap": 0.1281,
+      "atTerrainMin": [
+        58.980000000000004,
+        -5.3
+      ],
+      "atTerrainMax": [
+        56.93332840640376,
+        -4.2065
+      ]
+    },
+    {
+      "id": "east-campus",
+      "lite": false,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 12.75,
+      "secondDiff": 0.02,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": 5.5,
+            "x": 363.8041,
+            "z": -47.3664,
+            "h": -4.016312804211243,
+            "profile": -4.0886373781858465,
+            "skin": 1
+          },
+          {
+            "d": 6,
+            "x": 364.0614,
+            "z": -46.9377,
+            "h": -4.047934704381761,
+            "profile": -4.116139552092561,
+            "skin": 1
+          },
+          {
+            "d": 6.5,
+            "x": 364.3186,
+            "z": -46.5089,
+            "h": -4.059568577037664,
+            "profile": -4.135414604723075,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0187,
+      "blocked": 0,
+      "maxWalkStep": 0.0132,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0536,
+      "maxTerrainGap": 0.1071,
+      "atTerrainMin": [
+        363.63639513151514,
+        -50.172753935241076
+      ],
+      "atTerrainMax": [
+        358.3886404712791,
+        -56.36149211411802
+      ]
+    },
+    {
+      "id": "east-campus-south",
+      "lite": false,
+      "capChecks": 93,
+      "missing": 0,
+      "peakGrade": 11.47,
+      "secondDiff": 0.019,
+      "atSecond": {
+        "side": -1,
+        "stations": [
+          {
+            "d": -5,
+            "x": 364.9582,
+            "z": -40.6205,
+            "h": -4.1016007978858875,
+            "profile": -4.162797023784251,
+            "skin": 1
+          },
+          {
+            "d": -4.5,
+            "x": 365.0554,
+            "z": -40.1342,
+            "h": -4.110113349165267,
+            "profile": -4.176911626977614,
+            "skin": 1
+          },
+          {
+            "d": -4,
+            "x": 365.1527,
+            "z": -39.648,
+            "h": -4.137607986503544,
+            "profile": -4.199175480544875,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0.0229,
+      "blocked": 0,
+      "maxWalkStep": 0.0118,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0509,
+      "maxTerrainGap": 0.0891,
+      "atTerrainMin": [
+        365.44438525069245,
+        -38.18934837886739
+      ],
+      "atTerrainMax": [
+        364.7636697203222,
+        -41.592926030718466
+      ]
+    },
+    {
+      "id": "a-dropoff",
+      "lite": false,
+      "capChecks": 111,
+      "missing": 0,
+      "peakGrade": 28.96,
+      "secondDiff": 0.0474,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": -2.5,
+            "x": -146.429,
+            "z": 55.3121,
+            "h": -3.0182574326018257,
+            "profile": -3.081280006438338,
+            "skin": 1
+          },
+          {
+            "d": -2,
+            "x": -146.429,
+            "z": 54.6784,
+            "h": -2.944208063854414,
+            "profile": -3.0039222881177134,
+            "skin": 1
+          },
+          {
+            "d": -1.5,
+            "x": -146.429,
+            "z": 54.0447,
+            "h": -2.9175379766018654,
+            "profile": -2.9792823982698593,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0382,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0747,
+      "maxTerrainGap": 0.1155,
+      "atTerrainMin": [
+        -145.65205669461415,
+        58.953338547233095
+      ],
+      "atTerrainMax": [
+        -144.61100000000002,
+        53.95632632148534
+      ]
+    },
+    {
+      "id": "sb-front",
+      "lite": false,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 19.71,
+      "secondDiff": 0.0192,
+      "atSecond": {
+        "side": 1,
+        "stations": [
+          {
+            "d": -5,
+            "x": 251.8419,
+            "z": -40.2821,
+            "h": -2.9579112808130517,
+            "profile": -3.0196298004640414,
+            "skin": 1
+          },
+          {
+            "d": -4.5,
+            "x": 252.1878,
+            "z": -39.917,
+            "h": -3.02347846433586,
+            "profile": -3.089468647692341,
+            "skin": 1
+          },
+          {
+            "d": -4,
+            "x": 252.5475,
+            "z": -39.4848,
+            "h": -3.1081970657239886,
+            "profile": -3.1732981047489335,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0256,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0766,
+      "maxTerrainGap": 0.1101,
+      "atTerrainMin": [
+        253.9306183867066,
+        -31.18690806646709
+      ],
+      "atTerrainMax": [
+        249.3872699196724,
+        -39.43148401472959
+      ]
+    },
+    {
+      "id": "arena-east",
+      "lite": false,
+      "capChecks": 87,
+      "missing": 0,
+      "peakGrade": 12.37,
+      "secondDiff": 0.0228,
+      "atSecond": {
+        "side": 0,
+        "stations": [
+          {
+            "d": -8,
+            "x": 48.48,
+            "z": -5.3,
+            "h": 5.279106379257372,
+            "profile": 5.223265114022308,
+            "skin": 1
+          },
+          {
+            "d": -7.5,
+            "x": 48.98,
+            "z": -5.3,
+            "h": 5.2915352333785375,
+            "profile": 5.2281849198398325,
+            "skin": 1
+          },
+          {
+            "d": -7,
+            "x": 49.48,
+            "z": -5.3,
+            "h": 5.2811931185744685,
+            "profile": 5.2228107608423295,
+            "skin": 1
+          }
+        ]
+      },
+      "maxContact": 0,
+      "maxVehicleSurface": 0,
+      "blocked": 0,
+      "maxWalkStep": 0.0124,
+      "terrainMissing": 0,
+      "terrainPokes": 0,
+      "minTerrainGap": 0.0789,
+      "maxTerrainGap": 0.1193,
+      "atTerrainMin": [
+        60.14342683417829,
+        -6.313366506875356
+      ],
+      "atTerrainMax": [
+        55.480000000000004,
+        -5.3
+      ]
+    }
+  ]
+}

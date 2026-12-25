@@ -1,4 +1,5 @@
 import {vehicleRoadGrade} from "./vehicle-road-grade.mjs";
+import {createRoadTransitions} from "./road-transition-grade.mjs";
 import { cpusBGrade } from "./cpus-block-b.mjs";
 import { blockAWalkGrade } from "./block-a-grade.mjs";
 import { rimbaFooting } from "./rimba-footing.mjs";
@@ -103,8 +104,10 @@ function combinedGrade(x, z, y) {
  const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y); return terrainAvailable ? malinjaHeight(x, z, busApron(x,z,dtarDriveGrade(x,z,h)), malinjaBase) : h;
 }
 const rawVehicleGrade=(x,z)=>combinedGrade(x,z,field.profile(x,z));
-const campusProfile = (x, z) => {const y=rawVehicleGrade(x,z);return terrainAvailable?vehicleRoadGrade(x,z,y):y;}, campusGroundHeight = (x, z) => {
- const y = field.footing(x, z); if (y === null) return null; const raw = combinedGrade(x,z,y),g=terrainAvailable?vehicleRoadGrade(x,z,raw):raw;
+const baselineProfile = (x,z) => {const y=rawVehicleGrade(x,z);return terrainAvailable?vehicleRoadGrade(x,z,y):y;};
+const roadTransitions=createRoadTransitions(baselineProfile);
+const campusProfile = (x, z) => {const y=baselineProfile(x,z);return terrainAvailable?roadTransitions(x,z,y):y;}, campusGroundHeight = (x, z) => {
+ const y = field.footing(x, z); if (y === null) return null; const raw = combinedGrade(x,z,y),g=terrainAvailable?roadTransitions(x,z,vehicleRoadGrade(x,z,raw)):raw;
  return terrainAvailable ? insideRimbaEastToe(x, z) ? rimbaEastToeFoot(x, z, g, rimbaEastToeLevel(campusProfile)) : rimbaFooting(x, z, g) : g;
 }, campusSiteHeight = (id) => field.padLevel(id) ?? 0;
-export { GATE_DATUM, RIMBA_RUN, campusGroundHeight, campusProfile, campusSiteHeight, configureCampusCuts, groundGradeRefinements, malinjaBase, sitePlatformDims, terrainAvailable, worldV7 };
+export { GATE_DATUM, RIMBA_RUN, baselineProfile as baselineCampusProfile, campusGroundHeight, campusProfile, campusSiteHeight, configureCampusCuts, groundGradeRefinements, malinjaBase, sitePlatformDims, terrainAvailable, worldV7 };
