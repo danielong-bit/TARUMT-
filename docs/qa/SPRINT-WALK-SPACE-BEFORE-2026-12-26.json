@@ -1,0 +1,162 @@
+{
+  "sha256": "dacec7af2637e0d3569f69a4903c6c52bc9933ffedbe785d1cf67158d64ad1df",
+  "fixed": false,
+  "checks": [
+    {
+      "name": "Space toggles focused Sound once",
+      "ok": false,
+      "before": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter toggles focused Sound once",
+      "ok": true,
+      "before": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Mute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "mute",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Space opens focused walking Menu",
+      "ok": false,
+      "before": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter still opens walking Menu",
+      "ok": true,
+      "before": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BODY",
+        "focusVisible": false,
+        "mute": "Unmute audio",
+        "paused": true,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Space opens focused Guide",
+      "ok": false,
+      "before": {
+        "focus": "oa-guide",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "oa-guide",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter still opens Guide",
+      "ok": true,
+      "before": {
+        "focus": "oa-guide",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BUTTON",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": true,
+        "portal": false,
+        "loading": false
+      }
+    },
+    {
+      "name": "Enter still opens Menu after Guide",
+      "ok": true,
+      "before": {
+        "focus": "pause",
+        "focusVisible": true,
+        "mute": "Unmute audio",
+        "paused": false,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      },
+      "after": {
+        "focus": "BODY",
+        "focusVisible": false,
+        "mute": "Unmute audio",
+        "paused": true,
+        "guide": false,
+        "portal": false,
+        "loading": false
+      }
+    }
+  ],
+  "errors": [],
+  "pass": false
+}

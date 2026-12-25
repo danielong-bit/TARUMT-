@@ -1,0 +1,11 @@
+# First-person native Space activation (13th candidate)
+
+Keyboard operation on the actual twelfth offline public HTML revealed three real defects: focused Sound, Menu and Guide ignored Space because the global walking key handler prevented native browser activation. All three focused elements were `:focus-visible`, and Enter worked. [Actual before: 4/7](qa/SPRINT-WALK-SPACE-BEFORE-2026-12-26.json).
+
+A narrow new guard allows unmodified Space to retain native behavior only for a keyboard-focused, enabled native button when not airborne. It does not intercept Enter, arrow keys, pointer-focused controls, disabled controls, text inputs, modified shortcuts, bus controls, dialogue or the existing manual/tour-flight Space handling. Existing physics, materials, map and owner workflows are unchanged. The actual production keyboard checks now pass [7/7](qa/SPRINT-WALK-SPACE-AFTER-2026-12-26.json), zero page errors; Sound toggles once, Menu and Guide open, Enter still works and returning from Guide still permits Menu. Menu focus handoff itself was unchanged (focus leaves the hidden trigger); this fix addresses activation, not every focus issue.
+
+App source `4e7eea37b75f911b80ebe2805c8b888b80a44cd1`, tree `80068087df39f016ac31125947ae59426b6e545d`, [965/965 full regression](qa/SPRINT-FULL-REGRESSION-13-2026-12-26.json). Public SHA `258e7edff2cbbd470d404086ab4e5e76ae0df1c6ba74ed671c3b3cf1200c44b6` (20,401,214 bytes), Owner `971343f9ea32b888d0d03f2f783fe42a60cad4bcda9ce120b723836f40d79559`, QA `e3cb4f26c837cb9f1dc50708dca8daff0292d9dbc9e809ae58851fe8484d5ad0`. [Normal protected owner/visitor](qa/SPRINT-OWNER-VISITOR-13-2026-12-26.json) and [8/8 owner keyboard probe](qa/SPRINT-OWNER-KEYBOARD-13-2026-12-26.json) also passed. No live owner records, no main/deployment.
+
+Reproduce: `WALK_KEYS_EXPECT=fixed CHROMIUM_PATH=/tmp/chromium node scripts/qa/walk-keyboard-space.cjs PUBLIC.html proof.json` with local Playwright dependency.
+
+Additional exact artifact regression: [11/11 expanded production public player](qa/SPRINT-PUBLIC-PLAYER-13-2026-12-26.json), [5/5 actual Chromium mobile multi-touch](qa/SPRINT-MOBILE-INPUT-13-2026-12-26.json), and [actual life-off shuttle request, 30s hold, collision and full return](qa/SPRINT-BUS-13-2026-12-26.json) passed. The current scoped change did not affect those workflows.
