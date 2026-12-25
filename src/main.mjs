@@ -82,9 +82,11 @@ import {gatePoint,gateAngle,gateEntranceSpawn,gateEntranceYaw} from './gate-alig
 import {TOUR_WEATHER,TOUR_TIME,matchEntryLight,flightLighting,createTourWeather,installTourRain,installTourSky,tourAfterglowWeight,blendTourAfterglowShader} from './tour-weather.mjs';
 import {TOUR_DURATION,tourPose,tourChapters} from './arena-tour.mjs';
 import {CAMPUS_TOUR_START,createCampusTour} from './campus-tour.mjs';
+import {freeStep,flightSpot} from './free-flight.mjs';
+import {lightPreset,nextLight} from './overview/clock.mjs';
 import {flightMenu,flightSelection} from './flight-menu.mjs';
 import {createEraMaterials} from './era-materials.mjs';
-import {FLIGHT_ROOF, FLIGHT_LANDING, FLIGHT_HEADING, newFlight, flyStep, flightInfo, stopFlightVelocity} from './arena-flight.mjs';
+import {FLIGHT_ROOF, FLIGHT_LANDING, FLIGHT_HEADING, newFlight, flightInfo, stopFlightVelocity} from './arena-flight.mjs';
 import {gateInsideSpawn,gateInsideYaw,isAtGateApproach} from './gate-entry-guide.mjs';
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -151,7 +153,7 @@ if(!qa)await paintLoading();
 const entryEl=$('entry'),worldEl=$('world');
 const routeMenu=document.querySelector('.entry-routes'),gateDirection=$('gate-direction');
 const mapPreviewUrls=Object.fromEntries([...__CAMPUS_PREVIEWS__,...(import.meta.env.VITE_CAMPUS_MAP_PREVIEWS??'').split(';')].filter(s=>s.includes('|')).map(s=>{const i=s.indexOf('|');return [s.slice(0,i),s.slice(i+1)];}));
-const corrections=createCorrections();
+const corrections=__OWNER__?createCorrections():{active:false};
 const initialLabel='Enter';
 const coverState=createCoverState(0);
 let coverParallaxTarget={yaw:0,pitch:0},coverParallax={yaw:0,pitch:0};
@@ -181,7 +183,7 @@ function syncCoverUi(){
 function lockEntry(lock){
  for(const key of ['enter','enter-campus','enter-gate1','enter-melati','return-gate','places-toggle','options-toggle','play-film','film-4k','roof-start','future','era-present','sky-mode','evening','living-campus'])$(key).disabled=lock;
  $('enter-citc-street').disabled=lock||!terrainAvailable;
- for(const {action} of flightMenu){$(action).hidden=touch;$(action).disabled=lock||touch;}
+ for(const {action} of flightMenu){$(action).hidden=false;$(action).disabled=lock;}
  routeMenu.setAttribute('aria-busy','false');
  $('entry').dataset.coverState=lock?'unavailable':'ready';
 }
@@ -659,7 +661,7 @@ const flightPin=$('flight-pin'), flightPinPosition=new T.Vector3();
 let pinLeft=Infinity,pinTop=Infinity;
 function showFlightPin(){
  if(flight?.phase!=='air'||flight.mode==='tour'||paused||p.y<8||p.z<22){flightPin.hidden=true;return;}
- flightPinPosition.set(FLIGHT_LANDING.x,flight.padY,FLIGHT_LANDING.z);
+ flightPinPosition.set(flight.landing.x,flight.padY,flight.landing.z);
  camera.updateMatrixWorld();
  flightPinPosition.project(camera);
  const {x,y,z}=flightPinPosition;
@@ -675,7 +677,7 @@ function resetShadow(){lastShadowX=lastShadowZ=Infinity;}
 let flight=null, lastFlightHint=-Infinity;
 function clearFlight(){
  if(!flight)return;
- tourHudHidden=false;flight=null;flightHud.hidden=flightPin.hidden=tourEnv.hidden=true;syncTourHud();tourEnv.open=false;$('play-film').disabled=false;
+ flightButtons(false);tourHudHidden=false;flight=null;flightHud.hidden=flightPin.hidden=tourEnv.hidden=true;syncTourHud();tourEnv.open=false;$('play-film').disabled=false;
  resetShadow();film?.reset();
 }
 const initial={x:gateEntranceSpawn[0],z:gateEntranceSpawn[1],yaw:gateEntranceYaw,pitch:.058};
@@ -765,10 +767,9 @@ function setWalkLight(hour,weather,sync=false){
 function changeWalkLight(){
  if(entryRevealRequired||entryRevealPending)return;
  if(paused||flight?.mode==='tour'){glowSwitch.click();return;}
- const period=portalWeather?tourWeather.target.period:glowSwitch.checked?'dusk':'day';
- const hour=period==='night'?14:period==='day'?18.75:evening.hour;
- const weather=hour===14?'clear':'wet';
- setWalkLight(hour,weather);portal.setLight(hour,weather);
+ const mode=nextLight({hour:walkHour,sync:localClock});
+ const {hour,weather,sync}=lightPreset(mode);
+ setWalkLight(hour,weather,sync);portal.setLight(hour,weather,sync);
  resetShadow();film?.reset();reflForceOnce=true;forceFrame=true;
 }
 function matchFlightLight(){
@@ -852,7 +853,7 @@ $('enter-melati').onclick=()=>{
  yaw=vyaw=-2.402;pitch=vpitch=.01;film?.reset();$('enter').click();
 };
 function applyEraChoice(era){
- if(flight?.mode!=='tour')clearFlight();
+ if(flight?.phase!=='air')clearFlight();
  target=era;captions.era(target);
  if(flight?.mode==='tour')syncTourEnv();
  forceFrame=true;
@@ -896,10 +897,10 @@ function shift(){
 function updateWalkButton(){
  const button=$('oa-time');
  if(!button)return;
- const period=portalWeather?tourWeather.target.period:glowSwitch.checked?'dusk':'day';
- const next=period==='night'?'day':period==='day'?'dusk':'night';
- button.innerHTML=overviewIcon(({night:'moon',dusk:'sunset',day:'sun'})[next]);
- button.title='Switch to '+TOUR_TIME[next]+' · L';button.setAttribute('aria-label',button.title);
+ const next=nextLight({hour:walkHour,sync:localClock});
+ button.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'morning',noon:'sun'})[next]);
+ button.title='Switch to '+({auto:'Malaysia time',dusk:'Afterglow',day:'Day',night:'Night',noon:'Noon'})[next]+' · L';
+ button.setAttribute('aria-label',button.title);
 }
 function syncTourEnv(){
  updateWalkButton();
@@ -953,7 +954,7 @@ function clearWalkInput(){
 }
 function setPause(v){
  $('return-gate').hidden=!wasStarted;
- if($('oa-issue'))$('oa-issue').hidden=!wasStarted;
+ if($('oa-issue'))$('oa-issue').hidden=!__OWNER__||!wasStarted;
  coverState.closePanels();coverState.setEra(target);syncCoverUi();
  paused=v;if(v){busAction.hidden=true;busSeatAction.hidden=true;}if(v&&studentDialogue.isOpen())studentDialogue.close('paused');budget.reset();lastMenuRenderEnd=0;lastMenuRenderMs=0;forceFrame=true;clearWalkInput();tourEnv.hidden=v||flight?.mode!=='tour';if(v){tourEnv.open=false;showTourHelp(false);locationTitle(null);}flightHud.hidden=v||flight?.mode!=='manual'||flight.phase!=='air';syncTourHud();if(v)flightPin.hidden=true;
  $('entry').classList.remove('cover-entering');
@@ -1015,7 +1016,20 @@ function toggleCrouch(){
  crouch=!crouch;p.bodyHeight=crouch?1.18:1.76;
  $('low').setAttribute('aria-pressed',String(crouch));
 }
-touchAction('shift',shift);touchAction('low',toggleCrouch);
+const manualAir=()=>flight?.mode==='manual'&&flight.phase==='air';
+touchAction('shift',()=>{if(!manualAir())shift();});
+touchAction('low',()=>{if(!manualAir())toggleCrouch();});
+for(const [id,key] of [['shift','KeyE'],['low','KeyQ']]){
+ const button=$(id);
+ button.addEventListener('pointerdown',e=>{
+  if(manualAir()){button.setPointerCapture(e.pointerId);keys.add(key);}
+ });
+ for(const event of ['lostpointercapture','pointercancel','pointerup'])button.addEventListener(event,()=>keys.delete(key));
+}
+function flightButtons(active){
+ $('shift').textContent=active?'Rise':'Shift';
+ $('low').textContent=active?'Lower':'Crouch';
+}
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
  if((entryRevealRequired||entryRevealPending)&&code!=='Escape'&&code!=='KeyP')return;
@@ -1023,10 +1037,10 @@ addEventListener('keydown',e=>{const {code}=e;
  if(busRide&&!paused){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyM'&&!e.repeat)$('mute').click();else if(code==='KeyV'&&!e.repeat){e.preventDefault();cycleBusSeat();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
   if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
-  if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
+  if(__OWNER__&&code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
  if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
- if(code==='KeyE'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
+ if(code==='KeyE'&&flight?.phase!=='air'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
  if(code==='KeyG'&&!e.repeat&&!paused){e.preventDefault();openGuide();return;}
  if(code==='Space'&&e.target?.closest?.('#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;
  if(paused||e.repeat&&!keys.has(code))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code))e.preventDefault();
@@ -1066,10 +1080,10 @@ function flightGround(x,z,commit){
 }
 function finishTour(){
  if(flight?.mode!=='tour'||flight.phase!=='air')return false;
- const {x,z}=FLIGHT_LANDING;
+ const {x,z}=flight.landing??FLIGHT_LANDING;
  if(!mover.place(p,{x,z,id:'ground',bodyHeight:1.76}))return false;
  clearWalkInput();flight.phase='landed';flight.landedAt=time;p.bodyHeight=1.76;flight.roll=0;
- const end=flight.tour?flight.tour.pose(flight.tour.duration,reduce,flight.poseScratch):tourPose(TOUR_DURATION,flight.roofY,flight.padY);
+ const end=flight.tour?flight.tour.pose(flight.tour.duration,reduce,flight.poseScratch):tourPose(TOUR_DURATION,flight.roofY,flight.padY,false,flight);
  yaw=vyaw=end.yaw;pitch=vpitch=flight.tour?end.pitch:-.02;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=eyeStep=0;
  tourHudHidden=false;syncTourHud();flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;showLookMode(false);
@@ -1080,12 +1094,12 @@ function finishTour(){
 function updateTour(dt){
  if(flight.hold)return;
  const duration=flight.tour?.duration??TOUR_DURATION;
- const next=Math.min(duration,flight.elapsed+dt*tourWeather.mix.speed),v=flight.tour?flight.tour.pose(next,reduce,flight.poseScratch):tourPose(next,flight.roofY,flight.padY,reduce);
+ const next=Math.min(duration,flight.elapsed+dt*tourWeather.mix.speed),v=flight.tour?flight.tour.pose(next,reduce,flight.poseScratch):tourPose(next,flight.roofY,flight.padY,reduce,flight);
  const sweptDistance=Math.hypot(v.x-p.x,v.y-p.y,v.z-p.z);
  const n=Math.max(1,Math.ceil(sweptDistance/.105));
  for(let i=1;i<=n;i++){
   const at=flight.elapsed+(next-flight.elapsed)*i/n;
-  const sample=flight.tour?flight.tour.pose(at,reduce,flight.sweepScratch):tourPose(at,flight.roofY,flight.padY,reduce);
+  const sample=flight.tour?flight.tour.pose(at,reduce,flight.sweepScratch):tourPose(at,flight.roofY,flight.padY,reduce,flight);
   if(!(flight.tour?mover:airMover).open(sample.x,sample.y,sample.z,1.76)){setPause(true);showEntryNotice('Flight path blocked');return;}
  }
  const speed=dt>0?sweptDistance/dt:0;
@@ -1095,21 +1109,19 @@ function updateTour(dt){
  if(next===duration&&!finishTour()){setPause(true);showEntryNotice('Landing spot unavailable');}
 }
 function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','ArrowDown')),s=Number(has('KeyD','ArrowRight'))-Number(has('KeyA','ArrowLeft'))){
- flyStep(p,flight,{forward:f,strafe:s,yaw,dt,
+ freeStep(p,flight,{forward:f,strafe:s,yaw,dt,world:worldV7,terrain:campusProfile,fast:has("ShiftLeft","ShiftRight"),
   up:Number(has('Space','KeyE'))-Number(has('KeyQ')),
   open:airMover.open,land:flightGround});
- if(flight.phase==='landed'){flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;p.bodyHeight=1.76;flight.landedAt=time;}
+ if(flight.phase==='landed'){flightButtons(false);flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;p.bodyHeight=1.76;flight.landedAt=time;}
  if(flight.phase==='air'&&time-lastFlightHint>=.085){lastFlightHint=time;const hint=flightInfo(p,flight,yaw,document.pointerLockElement===renderer.domElement);if(flightHud.textContent!==hint)flightHud.textContent=hint;}
 }
 function cycle(t,prepare=false,preloading=false){
  if(fitOnDraw){fitOnDraw=false;fitBuffer();}
  const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
- if(localClock&&portalWeather&&flight?.mode!=='tour'){
+ if(localClock&&portalWeather){
   const hour=klHour();
   if(hour!==walkHour){
-   walkHour=hour;tourWeather.select('period',periodAt(hour));
-   glowSwitch.checked=periodAt(hour)==='dusk'&&tourWeather.target.weather==='wet';
-   syncTourEnv();
+   setWalkLight(hour,lightPreset().weather,true);resetShadow();reflForceOnce=true;
   }
  }
  const weather=(flight?.mode==='tour'||portalWeather)&&!trailer?tourWeather.step(dt,reduce):null;
@@ -1236,6 +1248,8 @@ function cycle(t,prepare=false,preloading=false){
   skyU.roofLight.value=roof*tourAfterglow*(.92-.55*blend);
  }
  if((glow||tourAfterglow>0)&&Math.abs(previousRoof-roof)>.045){previousRoof=roof;resetShadow();}
+ const noon=portalWeather&&walkHour>=11&&walkHour<14&&tourWeather.target.period==='day';
+ if(noon)sun.intensity*=1.12;
  const lamps=Math.max(wx?Math.max(wx.night,wx.dusk*.34):0,glow?.34:0);
  activeNightSignLevel=nightSignLevel({night:wx?.night,dusk:wx?.dusk,afterglow:glow,era:blend});
  updateNightSigns(activeNightSignLevel);
@@ -1322,6 +1336,7 @@ function cycle(t,prepare=false,preloading=false){
   lastSunBlend=blend;trialShadow=trialDusk;lastLibraryLight=libraryLight;lastShadowX=p.x;lastShadowZ=p.z;lastShadowTime=time;sun.target.position.set(p.x,p.y,p.z);
   const sx=-74-4*blend,sy=54-30*blend,sz=23-40*blend;
   sun.position.set(p.x+sx+(librarySun.x-sx)*libraryLight,p.y+sy+(librarySun.y-sy)*libraryLight-tourSun*38,p.z+sz+(librarySun.z-sz)*libraryLight);
+  if(noon)sun.position.set(p.x-13,p.y+90,p.z+10);
   const duskBacklight=glow?1:Math.max(tourAfterglow,(wx?.dusk??0)*(1-(wx?.night??0)));
   if(duskBacklight>0){
    const wxShift=(wx?.cloud??0)*14-(wx?.mist??0)*10;
@@ -1372,19 +1387,27 @@ $('play-film').onclick=startFilm;
 $('stop-film').onclick=endFilm;
 $('roof-start').onclick=()=>{const pose=travel.jump('track-bend');if(pose)onArrive(pose);};
 function startArenaFlight(action){
- const course=flightSelection(action);if(!course||touch)return false;
+ const course=flightSelection(action);if(!course)return false;
  const {guided,legacy,includeCITC}=course;
- const ground=flightGround(FLIGHT_LANDING.x,FLIGHT_LANDING.z,false);
+ const landing=flightSpot(FLIGHT_LANDING,q=>flightGround(q.x,q.z,false)!==null)??FLIGHT_LANDING;
+ const ground=flightGround(landing.x,landing.z,false);
  if(guided&&ground===null){showEntryNotice('Landing spot unavailable');return false;}
- const origin=guided&&!legacy?CAMPUS_TOUR_START:FLIGHT_ROOF;
+ const origin=flightSpot(guided&&!legacy?CAMPUS_TOUR_START:FLIGHT_ROOF,q=>mover.place({},{...q,bodyHeight:1.76}));
+ if(!origin)return false;
  if(!teleport(origin.x,origin.z,origin.id,1.76))return false;
- const tour=guided&&!legacy?createCampusTour(p.y,ground,{includeCITC}):null;
- const start=tour?tour.pose(0,reduce):tourPose(0,p.y,ground??0,reduce);
+ const tour=guided&&!legacy?(origin===CAMPUS_TOUR_START&&landing===FLIGHT_LANDING
+  ?createCampusTour(p.y,ground,{includeCITC})
+  :createCampusTour(p.y,ground,{includeCITC,origin,landing})):null;
+ if(!guided){
+  p.y=Math.max(p.y+13,34.5);
+  p.supportId='free-air';
+ }
+ const start=tour?tour.pose(0,reduce):tourPose(0,p.y,ground??0,reduce,{origin,landing});
  onArrive({yaw:guided?start.yaw:FLIGHT_HEADING,pitch:guided?start.pitch:-.23,captureLook:!guided,crouched:false,label:tour?'Gate 1 Main Entrance':'ARENA L6 / Skyfield'});
- flight=Object.assign(newFlight(p.y),{mode:guided?'tour':'manual',course:course.action,tour,poseScratch:{},sweepScratch:{},padY:ground??0,elapsed:0,hudAt:0,roll:0,chapter:0});
+ flight=Object.assign(newFlight(p.y),{mode:guided?'tour':'manual',course:course.action,landing,origin,tour,poseScratch:{},sweepScratch:{},padY:ground??0,elapsed:0,hudAt:0,roll:0,chapter:0});
  lastFlightHint=-Infinity;$('play-film').disabled=true;$('help').hidden=true;
  if(guided){matchFlightLight();tourEnv.hidden=false;tourChapter.textContent=(tour?.chapters??tourChapters)[0][1];renderTourProgress(0,p.y,0);locationTitle((tour?.locationNames??tourLocationNames)[0],1);$('arena-tour-pause').textContent='Pause';$('arena-tour-pause').setAttribute('aria-pressed','false');syncTourSound();syncTourHud();}
- else {flightHud.textContent=flightInfo(p,flight,yaw);flightHud.hidden=false;}
+ else {flightButtons(true);flight.touch=touch;flightHud.textContent=flightInfo(p,flight,yaw);flightHud.hidden=false;}
  return true;
 }
 for(const {action} of flightMenu)$(action).onclick=()=>startArenaFlight(action);
@@ -1532,7 +1555,7 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','Places
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
-$('oa-report').onclick=correctWalk;
+$('oa-report').hidden=!__OWNER__;if(__OWNER__)$('oa-report').onclick=correctWalk;
 async function readyForCapture(allowed){
  // Paint the status immediately. Do not submit another GPU frame while the
  // previous one is outstanding on software/low-end systems.
@@ -1637,8 +1660,8 @@ mapActions.id='oa-paused';mapActions.lang='en';
 mapActions.innerHTML=overviewControl('overview','layers','Campus overview · B','Campus overview')+overviewControl('issue','edit','Report issue · F','Report issue');
 document.body.append(mapActions);
 $('oa-overview').onclick=overviewFromWalk;
-$('oa-issue').onclick=correctWalk;
-$('oa-issue').hidden=!wasStarted;
+if(__OWNER__)$('oa-issue').onclick=correctWalk;
+$('oa-issue').hidden=!__OWNER__||!wasStarted;
 async function overviewFromWalk(all=false){
  if(busRide)return;
  if(disposed||overviewPending||portal.active||entryRevealRequired||entryRevealPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active)return;

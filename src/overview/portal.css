@@ -202,3 +202,16 @@ body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation:oa-hints 7s
 @media(prefers-reduced-motion:reduce){
  body:has(#oa-walk-tools:not([hidden])) #help:not([hidden]){animation-timing-function:steps(1,end)}
 }
+.oa-tools #oa-dusk[aria-pressed=true]{background:#ffe3c2;color:#933f18}
+.oa-tools #oa-auto[aria-pressed=true]{background:#d2f4ef;color:#096358}
+@media(max-width:500px){
+ #oa-brand .oa-brand-campus{display:none}
+ .oa-tools button{width:31px;height:34px}
+ .oa-tools{gap:1px;padding:3px}
+ .oa-tools>div{gap:0;padding-right:1px}
+}
+@media(max-width:365px){
+ #oa-brand img{width:76px}
+ #oa-brand{padding-inline:4px}
+ .oa-tools button{width:29px}
+}

@@ -39,9 +39,9 @@ function cameraAt(k){
 // Construct once after the mover has validated start and touchdown supports.
 // Consumers may reuse `out` for every render frame; no hot-path allocation is
 // needed. Route durations/positions are separated from live weather speed.
-export function createCampusTour(startY=0,landingY=0,{includeCITC=false}={}){
+export function createCampusTour(startY=0,landingY=0,{includeCITC=false,origin=CAMPUS_TOUR_START,landing=CAMPUS_TOUR_LANDING}={}){
  if(!Number.isFinite(startY)||!Number.isFinite(landingY))throw new TypeError('Campus tour requires finite start and landing heights');
- const {x:sx,z:sz}=CAMPUS_TOUR_START,{x:lx,z:lz}=CAMPUS_TOUR_LANDING;
+ const {x:sx,z:sz}=origin,{x:lx,z:lz}=landing;
  const [gx,gz]=gateCenter,arenaSignY=campusProfile(0,0)+(-.2173546147719435+2.4426453733071276)/2;
  const sign=[8.2154,arenaSignY,43.3823],arena=[0,19.5,0],dtar=[50.66,10.5,-24.82],library=[-53.38,10.5,-72.08],yum=[-53.38,3.5,-3.06],gate=[gx,3.1,gz];
  let duration=CAMPUS_TOUR_DURATION,chapters=campusTourChapters,locationNames=campusTourLocationNames;

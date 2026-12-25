@@ -2,6 +2,11 @@ import { gatePoint, gateCenter } from "./gate-alignment.mjs";
 import { finite, clamp } from "./math-util.mjs";
 const FLIGHT_ROOF = Object.freeze({ x: -17.45, z: 5.2, id: "arena.sky-field" }), [lx, lz] = gatePoint(gateCenter[0] - 4.46, gateCenter[1] + 14), FLIGHT_LANDING = Object.freeze({ x: lx, z: lz, radius: 1.56, id: "ground" }), FLIGHT_HEADING = Math.atan2(FLIGHT_ROOF.x - lx, FLIGHT_ROOF.z - lz), ROOF_RADIUS = 1.65, CRUISE = 30.6, TOP = 37.2, dist = (p, q) => Math.hypot(p.x - q.x, p.z - q.z), near = (x, z, q, r) => (x - q.x) ** 2 + (z - q.z) ** 2 <= r * r;
 function flightInfo(p, flight, yaw, locked = !1) {
+ if(flight.mode==='manual'){
+  if(flight.touch)return 'Joystick · Drag to look · Rise / Lower';
+  const atGate=dist(p,flight.landing??FLIGHT_LANDING)<FLIGHT_LANDING.radius;
+  return atGate?'Hold Q to land at Gate 1':'WASD Fly · E/Space Rise · Q Lower · Shift Boost · B Map';
+ }
  const meters = dist(p, FLIGHT_LANDING), heading = Math.atan2(-(lx - p.x), -(lz - p.z)) - yaw, turn = Math.atan2(Math.sin(heading), Math.cos(heading));
   return flight.phase === "landed" ? "Landed \xB7 WASD Continue walking \xB7 G Map \xB7 T Switch era" : `${p.y < CRUISE - 0.05 && !near(p.x, p.z, FLIGHT_LANDING, FLIGHT_LANDING.radius) ? "Press Space to rise above the roof before flying forward" : near(p.x, p.z, FLIGHT_LANDING, FLIGHT_LANDING.radius) ? "Release the movement keys, then hold Q to descend slowly" : meters < 6 ? `Slowing down \xB7 Landing point in ${meters.toFixed(1)} m ${Math.abs(turn) < 0.24 ? "\u2191" : turn < 0 ? "\u2192" : "\u2190"}` : `Landing point ${meters.toFixed(0)} m ${Math.abs(turn) < 0.24 ? "\u2191" : turn < 0 ? "\u2192" : "\u2190"} \xB7 Aim outside Gate 1`}  |  WASD Fly \xB7 Space/E Ascend \xB7 Q Descend \xB7 ${locked ? "Mouse look" : "Drag to look"}`;
 }

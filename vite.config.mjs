@@ -24,6 +24,7 @@ export default defineConfig({
  }],
  base:'./',assetsInclude:['**/*.glb'],
  define:{
+  __OWNER__:JSON.stringify(process.env.TAR_OWNER==='1'),
   __QA__:JSON.stringify(process.env.TAR_QA==='1'),
   __CAMPUS_PREVIEWS__:JSON.stringify(previews)
  },

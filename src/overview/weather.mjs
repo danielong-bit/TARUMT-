@@ -2,7 +2,7 @@ import {evening} from '../campus-evening.mjs';
 import {windowLight} from './windows.mjs';
 import {citySky} from '../evening-sky.mjs';
 import {TOUR_WEATHER} from '../tour-weather.mjs';
-import {klHour} from '../student-flow.mjs';
+import {lightPreset} from './clock.mjs';
 import {button} from './tools.mjs';
 
 export const periodAt=h=>h<6||h>=20?'night':h<8||h>=17?'dusk':'day';
@@ -10,13 +10,13 @@ export function weatherPanel({el,panel,env,light,camera}){
  const keys=Object.keys(TOUR_WEATHER);
  const box=panel('weather','Lighting and weather',
   '<div class="oa-clock"><b></b><span>Kuala Lumpur</span><input type="range" min="0" max="95" step="1" aria-label="Hour"></div>'+
-  '<div class="oa-choice">'+['Morning','Afternoon','Sunset','Night'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
+  '<div class="oa-choice">'+['Day','Noon','Afterglow','Night'].map((v,i)=>button('t'+i,'',v)).join('')+'</div>'+
   '<div class="oa-choice oa-skies">'+keys.map(k=>button('wx-'+k,'',TOUR_WEATHER[k].label)).join('')+'</div>'+
-  '<label>Sync local time and pedestrian activity<input type="checkbox" id="oa-sync"></label>');
+  '<label>Sync Malaysia time<input type="checkbox" id="oa-sync"></label>');
  camera.overlay({hidePins:true,tap(){}});
  const input=box.querySelector('input'),clock=box.querySelector('b'),sync=el('sync');
  sync.checked=env.sync;
- const syncTime=()=>{env.hour=klHour();update();};
+ const syncTime=()=>{Object.assign(env,lightPreset('auto'));update(false);};
  function update(manual=true){
   if(manual)env.manual=true;
   env.sync=sync.checked;
@@ -27,9 +27,9 @@ export function weatherPanel({el,panel,env,light,camera}){
   light();
  }
  input.oninput=()=>{sync.checked=false;env.hour=input.value/4;update();};
- [7,14,18.75,evening.hour].forEach((h,i)=>el('t'+i).onclick=()=>{sync.checked=false;env.hour=h;update();});
- for(const k of keys)el('wx-'+k).onclick=()=>{env.weather=k;update();};
- sync.onchange=()=>{if(sync.checked)syncTime();else env.sync=false;};
+ ['day','noon','dusk','night'].forEach((mode,i)=>el('t'+i).onclick=()=>{sync.checked=false;Object.assign(env,lightPreset(mode));update();});
+ for(const k of keys)el('wx-'+k).onclick=()=>{sync.checked=false;env.weather=k;update();};
+ sync.onchange=()=>{if(sync.checked)syncTime();else update();};
  const timer=setInterval(()=>{if(sync.checked)syncTime();},30000);
  update(false);return ()=>clearInterval(timer);
 }
@@ -59,7 +59,7 @@ export function atmosphere(T,scene,sky,sun,plan,lite,avenues){
   this.boundary.mesh.material.color.setScalar(night?.19:1);
   const phase=Math.PI*(hour-6)/14;
   sun.position.set(Math.cos(phase),Math.max(.18,Math.sin(phase)),-.29);
-  sun.intensity=(night?.51:dusk?1.75:2.05)*(1-cloud*.61);
+  sun.intensity=(night?.51:dusk?1.75:hour>=11&&hour<14?2.45:2.05)*(1-cloud*.61);
   sun.color.set(night?'#9bcaff':dusk?'#ffb471':'#fff0d3');
   sky.intensity=(night?.65:dusk?1.39:1.66)*(1-.19*cloud);
   sky.color.set(night?'#a1c3fc':dusk?'#ffdfce':'#fffefa').lerp(new T.Color('#c4d7f0'),cloud*.4);

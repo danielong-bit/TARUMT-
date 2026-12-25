@@ -6,7 +6,7 @@ export function setupUI(root){
  <header>
   <button id="oa-brand" type="button" aria-label="Return to TAR UMT Kuala Lumpur campus overview"><img src="${crest}" alt="TAR UMT" width="716" height="209" draggable="false"><span class="oa-brand-campus">KL CAMPUS</span></button>
   <div class="oa-tools">
-   <div>${control('day','sun','Day mode')}${control('night','moon','Night mode')}</div>
+   <div>${control('auto','clock','Auto · Malaysia time')}${control('day','morning','Day')}${control('noon','sun','Noon')}${control('dusk','sunset','Afterglow · 黄昏')}${control('night','moon','Night')}</div>
    ${control('more','more','More options')}
   </div>
  </header>
@@ -33,7 +33,7 @@ export function setupUI(root){
  <div id="oa-dock" hidden></div><div id="oa-draft" hidden>Local draft</div>
  <div id="oa-wait" role="status" hidden><span></span>${control('cancel','close','Cancel entry')}</div>
  `;
- const tools=[['tour','walk','Walking tours','#11997a'],['nav','path','Directions','#176fd4'],['weather','sun','Lighting &amp; weather','#ea9129'],['flight','flight','Aerial flight','#8457cb'],['editor','edit','Model editor','#be4c72'],['album','photo','Campus album','#357495']];
+ const tools=[['tour','walk','Walking tours','#11997a'],['nav','path','Directions','#176fd4'],['weather','sun','Lighting &amp; weather','#ea9129'],['flight','flight','Aerial flight','#8457cb'],...(__OWNER__?[['admin','edit','Owner studio','#be4c72']]:[]),['album','photo','Campus album','#357495']];
  for(const [id,k,label,tone] of tools){
   const b=document.createElement('button');b.id='oa-tool-'+id;b.dataset.tool=id;
   b.style.setProperty('--tone',tone);b.innerHTML='<i>'+icon(k)+'</i>'+label;

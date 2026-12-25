@@ -1,6 +1,6 @@
 import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
-import {evening} from '../campus-evening.mjs';
+import {lightPreset,lightMode} from './clock.mjs';
 import {openArrivalLane} from './frontage.mjs';
 import {gatePlacement,loadCampusGate} from '../gate-model.mjs';
 import gateFile from '../assets/gate1-blender.glb?inline';
@@ -20,7 +20,7 @@ import {routePanel} from './route-panel.mjs';
 import {klHour} from '../student-flow.mjs';
 import {weatherPanel,periodAt} from './weather.mjs';
 import {flightPanel} from './flight.mjs';
-import {flightMenu,flightApproach} from '../flight-menu.mjs';
+import {flightMenu,flightApproach,flightSelection} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
@@ -31,8 +31,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
- const env={hour:evening.hour,weather:evening.weather,manual:false,sync:false};
- const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,editor:editorPanel,album:albumPanel,bus:busSchedulePanel};
+ const env=lightPreset('auto');
+ const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,...(__OWNER__?{editor:editorPanel}:{}),album:albumPanel,bus:busSchedulePanel};
  const boot=new Promise(resolve=>{bootStart=resolve;});
  const pins=new Map();
  function endTool(){
@@ -49,6 +49,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  }
  function tool(id,target){
   if(id==='tour')return tour();
+  if(__OWNER__&&id==='admin')return admin();
+  if(!tools[id])return;
   if(id===section)return dismiss();
   dismiss();previous=camera.pose();
   cleanup=tools[id](ctx,target);dock(id);
@@ -96,11 +98,13 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const fade=captured.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
   fade.onfinish=fade.oncancel=()=>captured.remove();
  }
+ let pendingFlight=null;
  const transfer=handoff({
   prepare(action,done,currentRequest){
    // A tool may have been displaying the route in plan view. Its 2D
    // projection and line overlay must not carry into the approach.
    const key=typeof action==='object'?action.start:action;
+   pendingFlight=flightSelection(key);
    const approachKey=flightApproach(key);
    const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===approachKey);
    const heading=game?.arrivals.find(p=>p.key===approachKey)?.yaw;
@@ -139,7 +143,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    root.classList.toggle('oa-waiting',!box.hidden);
    for(const child of root.children)if(child!==box)child.inert=!box.hidden;
    if(!box.hidden){
-    box.firstChild.textContent=failed?'Choose another entrance':'';
+    box.firstChild.textContent=failed?(pendingFlight?'Flight unavailable · Open tours to retry':'Choose another entrance'):'';
     box.firstChild.hidden=!failed;
     el('cancel').focus({preventScroll:true});
    }else if(state==='idle'){
@@ -163,11 +167,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    control('walk','walk','Enter walking mode',walkable?p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here':'Walk from nearby '+nearest.title)+
    (walkable?button('nav-to','path','Plan a route here'):'')+
    (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):'')+
-   control('mark','edit','Report a map issue','Report map issue'));
+   (__OWNER__?control('mark','edit','Report a map issue','Report map issue'):''));
   if(img)campusImage(el('panel').querySelector('.oa-view'),img);
   if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
   if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus',p.title.includes('Wangsa Maju')?'wangsaMaju':undefined);
-  el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
+  el('walk').onclick=()=>start(nearest.arrival);if(__OWNER__)el('mark').onclick=report;
  }
  function search(){
   endTool();
@@ -188,19 +192,33 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const entries=[
    ...(lastSpot?[['resume','walk','Resume walking']]:[]),
    ['gate-1','walk','Walk from Main Gate'],['arena-roof','sport','Start at Sky Field'],
-   ...(!touch?flightMenu.map(({action,icon,label})=>[action,icon,label]):[]),
+   ...flightMenu.map(({action,icon,label})=>[action,icon,label]),
    ['classic','layers','Classic menu · 2026 / 2126']
   ];
   panel('tour','Campus tours',entries.map(([id,k,label])=>control('go-'+id,k,label,label+icon('arrow'))).join(''));
   dock('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
+ function admin(){
+  dismiss();
+  panel('admin','Developer mode',
+   '<p>Private studio · Changes stay in this browser until exported.</p>'+
+   button('models','edit','Model editor')+button('align','layers','Satellite alignment')+
+   button('review','map','Inspect campus plan')+button('metrics','stats','Scene statistics')+
+   button('public','arrow','View public campus'));
+  el('models').onclick=()=>tool('editor');
+  el('align').onclick=()=>tool('editor',true);
+  el('review').onclick=()=>inspect(ctx);
+  el('metrics').onclick=stats;
+  el('public').onclick=()=>window.open('https://tarumt-living-campus-kl.haloultraman3.chatgpt.site/','_blank','noopener');
+ }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','More options',button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+
+  panel('more','More options',(__OWNER__?button('studio','edit','Developer mode'):'')+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+(__OWNER__?button('fix','edit','Report map issue'):'')+
    button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
-  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;el('fix').onclick=report;
+  if(__OWNER__)el('studio').onclick=admin;
+  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;if(__OWNER__)el('fix').onclick=report;
   if(el('full'))el('full').onclick=()=>{
    const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
    op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
@@ -218,17 +236,17 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    '<div class="oa-bars">'+Object.entries(categories).map(([k,label])=>{
     const n=plan.places.filter(p=>p.kind===k).length;
     return '<div class="oa-'+k+'">'+label+'<b>'+n+'</b><i style="width:'+n*100/plan.places.length+'%"></i></div>';
-   }).join('')+'</div>'+button('proof','map','Aerial building reference')+button('sources','book','Sources')+control('list','edit','My map reports','My map reports'+icon('arrow')));
+   }).join('')+'</div>'+button('proof','map','Aerial building reference')+button('sources','book','Sources')+(__OWNER__?control('list','edit','My map reports','My map reports'+icon('arrow')):''));
   el('proof').onclick=()=>inspect(ctx);
   el('sources').onclick=()=>sources(ctx);
-  el('list').onclick=()=>corrections.list();
+  if(__OWNER__)el('list').onclick=()=>corrections.list();
  }
  function layers(){
   if(section==='layers')return dismiss();
   dismiss();
-  panel('layers','Map layers',button('compare','layers','Satellite comparison')+'<label>All labels<input type="checkbox" id="oa-all"></label>'+
+  panel('layers','Map layers',(__OWNER__?button('compare','layers','Satellite comparison'):'')+'<label>All labels<input type="checkbox" id="oa-all"></label>'+
    Object.entries(categories).map(([kind,label])=>'<label>'+chip({kind})+label+'<input type="checkbox" value="'+kind+'"></label>').join(''));
-  el('compare').onclick=()=>tool('editor',true);
+  if(__OWNER__)el('compare').onclick=()=>tool('editor',true);
   const all=el('all'),items=[...el('panel').querySelectorAll('input:not(#oa-all)')];
   function update(){
    for(const input of items)input.checked=!camera.excluded.has(input.value);
@@ -241,10 +259,11 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   update();
  }
  function lighting(value){
-  if(value!==undefined){env.sync=false;env.manual=true;env.hour=value?evening.hour:14;env.weather=value?evening.weather:'clear';}
+  if(typeof value==='string')Object.assign(env,lightPreset(value));
   const night=periodAt(env.hour)==='night';
   root.classList.toggle('oa-dark',night);model.light(env);
-  el('day').setAttribute('aria-pressed',!night);el('night').setAttribute('aria-pressed',night);
+  for(const id of ['auto','day','noon','dusk','night'])el(id).setAttribute('aria-pressed',String(id===lightMode(env)));
+  el('auto').title='Malaysia time · '+String(Math.floor(env.hour)).padStart(2,'0')+':'+String(Math.round(env.hour%1*60)).padStart(2,'0');
   camera.schedule();
  }
  async function init(){
@@ -252,7 +271,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const pause=framePause();
   plan=campusPlan();
   await pause();
-  const base=campusPlan(),draft=prepareDraft(base,plan);
+  const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan):{changed:()=>false};
   const badge=()=>el('draft').hidden=!draft.changed();
   badge();
   const group=document.createDocumentFragment();
@@ -311,12 +330,22 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)el('panel').querySelector('button')?.click();};
   el('clear').onclick=()=>{dismiss();el('query').focus();};
   el('layers').onclick=layers;el('tour').onclick=tour;el('more').onclick=more;
-  for(const id of ['night','day'])el(id).onclick=()=>{
-   lighting(id==='night');
-   if(section==='weather')el(id==='night'?'t3':'t1').click();
+  for(const id of ['auto','day','noon','dusk','night'])el(id).onclick=()=>{
+   if(section==='weather')dismiss();
+   lighting(id);
   };
+  if(__OWNER__){
+   el('brand').querySelector('span').textContent='STUDIO';
+   el('brand').title='Developer mode';
+   el('brand').setAttribute('aria-label','Developer mode');
+   el('brand').onclick=admin;
+  }
   el('locate').onclick=()=>{dismiss();lastSpot?camera.locate(lastSpot.x,lastSpot.z):camera.home();};
-  el('cancel').onclick=transfer.cancel;
+  el('cancel').onclick=()=>{
+   const returnToFlights=pendingFlight&&!transfer.busy;
+   transfer.cancel();
+   if(returnToFlights){dismiss();tour();}
+  };
   document.addEventListener('keydown',e=>{
    if(root.hidden||corrections.active||document.querySelector('.oa-popup[open]')||e.altKey||e.metaKey||e.ctrlKey)return;
    if(!el('wait').hidden){
@@ -327,7 +356,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    if(e.target.closest?.('input,select,textarea'))return;
    if(e.code==='KeyX'&&!e.repeat&&!root.classList.contains('oa-recording')){e.preventDefault();home();}
    if(e.key==='/'){e.preventDefault();el('query').focus();}
-   if(e.code==='KeyF'&&!e.repeat&&!root.classList.contains('oa-recording'))report();
+   if(__OWNER__&&e.code==='KeyF'&&!e.repeat&&!root.classList.contains('oa-recording'))report();
    if(e.key==='+'||e.key==='=')el('plus').click();
    if(e.key==='-')el('minus').click();
   });
@@ -335,8 +364,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  }
  // Continue local-time sync after closing the weather sheet.
  setInterval(()=>{
-  if(root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
-  env.hour=klHour();lighting();
+  if(!camera||root.hidden||!env.sync||section==='weather'||env.hour===klHour())return;
+  lighting('auto');
  },30000);
  async function show(spot,all=false,holdForPreload=false,beforeDraw=null){
   discardCurtain();
@@ -363,7 +392,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    bootStart(true);
    return;
   }
-  if(env.sync){env.hour=klHour();lighting();}
+  if(env.sync){lighting('auto');}
   el('locate').hidden=!spot;
   const label=spot?'Resume walking':'Walk from Gate 1';
   el('start').querySelector('span').textContent=label;
@@ -379,8 +408,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   async finishPreload(){
    await show(null);
   },
-  setLight(hour,weather){
-   Object.assign(env,{hour,weather,manual:true,sync:false});
+  setLight(hour,weather,sync=false){
+   Object.assign(env,{hour,weather,manual:!sync,sync});
    if(model)lighting();
   },
   get active(){return !root.hidden;},

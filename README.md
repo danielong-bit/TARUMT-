@@ -2,9 +2,9 @@
 
 [Download the single-file game](play/index.html) · [Playing, corrections and reference sources](docs/CAMPUS-OVERVIEW.md) · [Extended 203-second flight](docs/EXTENDED-CAMPUS-FLIGHT-2026-12-25.md) · [Current official-grid audit](docs/CURRENT-CAMPUS-AUDIT-2026-12-25.md) · [Latest camera and recovery update](docs/MANUAL-LOOK-RECOVERY-2026-12-25.md) · [Reference-based campus details](docs/CAMPUS-REFERENCE-DETAILS-2026-12-25.md) · [Renderer and construction update](docs/RENDERER-CONTEXT-2026-12-25.md) · [Exact overview texture](docs/OVERVIEW-TEXTURE-2026-12-25.md) · [Map and asset optimization](docs/STARTUP-THROUGHPUT-2026-12-25.md) · [Startup readiness](docs/STARTUP-READINESS-2026-12-25.md) · [Era and campus reference update](docs/ERA-REFERENCE-2026-12-25.md) · [Cinematic flight and shuttle](docs/CAMERA-FLIGHT-SHUTTLE-2026-12-25.md) · [Loading and English interface proof](docs/LOADING-ENGLISH-2026-12-25.md) · [Repository map](REPO_MAP.md)
 
-Explore the Kuala Lumpur main campus after rain. Choose “Walk from Gate 1” or search for a place and select its map pin. Use WASD to walk, drag or move the mouse to look, and L to switch day, dusk and night. Press B for the aerial view at your location, X for the full campus and “Resume walking” to return.
+Explore the Kuala Lumpur main campus. Lighting follows Malaysia time by default. The upper-right clock restores automatic lighting after you choose Day, Noon, Afterglow or Night. Choose “Walk from Gate 1” or search for a place and select its map pin. Use WASD to walk, drag or move the mouse to look, and L to cycle the lighting presets. Press B for the aerial view at your location, X for the full campus and “Resume walking” to return.
 
-Tour includes routes, weather, a 95-second Gate 1–Arena–DTAR–Library–Yum Yum cinematic flight, an optional 203-second extended route via CITC and Gate 2, the original 27-second Arena flyover, free flight, overview editing and the photo album. More options contains the published shuttle timetable, campus statistics, map corrections and help. The timetable displays scheduled departures in Kuala Lumpur time, not live vehicle arrivals. [Timetable sources and date limitations](docs/map-evidence/tarumt-bus-timetable-2026.md). Model drafts stay local to the overview and do not change the walking world.
+Tour includes routes, weather, a 95-second Gate 1–Arena–DTAR–Library–Yum Yum cinematic flight, an optional 203-second extended route via CITC and Gate 2, the original 27-second Arena flyover, free flight and the photo album. More options contains the published shuttle timetable, campus statistics and help. The timetable displays scheduled departures in Kuala Lumpur time, not live vehicle arrivals. [Timetable sources and date limitations](docs/map-evidence/tarumt-bus-timetable-2026.md). Model drafts stay local to the overview and do not change the walking world.
 
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 
@@ -39,12 +39,12 @@ Both pictures are eye-height captures from the playable scene with the interface
 | WASD or arrows · hold Shift | Walk · run |
 | Mouse or drag | Look |
 | N | Show or hide the walking directions to Yum Yum |
-| B · F | Aerial overview · report a map issue |
+| B · F | Aerial overview · report an issue in Owner Studio |
 | G | Campus map, marked walking route and travel points |
 | T | Change era while walking or during a guided flight |
 | L | Toggle the entry lighting, including in flight |
 | C · M · P | Crouch · mute · pause |
-| Manual flight | Rise with Space or E, fly with WASD at cruising height, descend with Q over the landing point |
+| Manual flight | Start airborne. WASD to fly, Shift to boost, Space/E to rise, Q to descend. Hover above the Gate 1 marker and hold Q to land. Touch players can use the joystick and Rise/Lower. |
 | Automatic flight | Take the 95s Gate 1 campus circuit, the optional 203s CITC and Gate 2 extension, or choose the original 27s Arena roof flyover. Select time, weather, speed or era from the tour controls |
 | Play 20s film · optional 4K | Run the live cinematic camera. Escape ends it early |
 
@@ -63,6 +63,12 @@ The [opening animation](src/loading/tar-umt.svg) reveals the original [Gate 1 lo
 A paper plane loops under the title as a shuttle stops at Pintu 1 and the Arena lights switch on. Tap the ginger cat by the kerb to say hello.
 
 The loading screen prepares the walking world and its default entry graphics before displaying the first aerial view. The shuttle never delays entry. Tap to skip the remaining animation once the campus is ready. Use × or Escape to cancel a pending walk. Reduced motion shows a still campus and emblem. Photo, satellite and report panels keep their own small loading indicators.
+
+## Owner Studio
+
+The private site uses ChatGPT Sites access controls. Sign in as the site owner, then click **STUDIO** or **More → Developer mode**. The model editor, satellite alignment and draft import/export are available in this build. Drafts stay in the studio browser. Export a backup before switching devices. Publishing changes to the public map requires a separate release.
+
+For a private build, run `TAR_OWNER=1 npm run build && npm run pack`. Keep this artifact on the owner-only site. For a public release, run `npm run build && npm run pack` without the owner flag and copy the resulting HTML into `play/index.html`. The build flag selects features. Access control comes from the hosting policy.
 
 ## Build and test
 
