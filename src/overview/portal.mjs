@@ -1,3 +1,4 @@
+import {ownerPanel} from './owner.mjs';
 import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
@@ -199,27 +200,25 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   dock('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
+ let firstAdmin=__OWNER__&&location.pathname==='/admin';
  function admin(){
+  if(!__OWNER__)return;
   dismiss();
-  panel('admin','Developer mode',
-   '<p>Private studio · Changes stay in this browser until exported.</p>'+
-   button('models','edit','Model editor')+button('align','layers','Satellite alignment')+
-   button('review','map','Inspect campus plan')+button('metrics','stats','Scene statistics')+
-   button('public','arrow','Sign out'));
-  el('models').onclick=()=>tool('editor');
-  el('align').onclick=()=>tool('editor',true);
-  el('review').onclick=()=>inspect(ctx);
-  el('metrics').onclick=stats;
-  el('public').onclick=()=>window.open('/signout-with-chatgpt?returnTo=/','_top');
+  ownerPanel({
+   models:()=>tool('editor'),align:()=>tool('editor',true),
+   review:()=>inspect(ctx),metrics:stats,local:()=>corrections.list(),
+   locate:({x,z})=>camera.locate(x,z),
+   logout:()=>window.open('/signout-with-chatgpt?returnTo=/','_top')
+  });
  }
  function more(){
   if(section==='more')return dismiss();
   dismiss();
-  panel('more','More options',(__OWNER__?button('studio','edit','Developer mode'):button('login','edit','Admin login'))+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+(__OWNER__?button('fix','edit','Report map issue'):'')+
+  panel('more','More options',(__OWNER__?button('studio','edit','Owner dashboard'):button('login','edit','Admin login'))+button('bus','path','Campus shuttle timetable')+button('stats','stats','Campus statistics')+button('fix','edit','Report map issue')+
    button('help','help','Controls and help')+(document.fullscreenEnabled?button('full','full',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):''));
   if(__OWNER__)el('studio').onclick=admin;
   else el('login').onclick=()=>window.open('/admin','_top');
-  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;if(__OWNER__)el('fix').onclick=report;
+  el('bus').onclick=()=>tool('bus');el('stats').onclick=stats;el('fix').onclick=report;
   if(el('full'))el('full').onclick=()=>{
    const op=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
    op.then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;});
@@ -336,8 +335,8 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   };
   if(__OWNER__){
    el('brand').querySelector('span').textContent='STUDIO';
-   el('brand').title='Developer mode';
-   el('brand').setAttribute('aria-label','Developer mode');
+   el('brand').title='Owner dashboard';
+   el('brand').setAttribute('aria-label','Owner dashboard');
    el('brand').onclick=admin;
   }
   el('locate').onclick=()=>{dismiss();lastSpot?camera.locate(lastSpot.x,lastSpot.z):camera.home();};
@@ -356,7 +355,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    if(e.target.closest?.('input,select,textarea'))return;
    if(e.code==='KeyX'&&!e.repeat&&!root.classList.contains('oa-recording')){e.preventDefault();home();}
    if(e.key==='/'){e.preventDefault();el('query').focus();}
-   if(__OWNER__&&e.code==='KeyF'&&!e.repeat&&!root.classList.contains('oa-recording'))report();
+   if(e.code==='KeyF'&&!e.repeat&&!root.classList.contains('oa-recording'))report();
    if(e.key==='+'||e.key==='=')el('plus').click();
    if(e.key==='-')el('minus').click();
   });
@@ -400,6 +399,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   dismiss();camera.show(spot);
   if(all)camera.home();else if(spot)camera.locate(spot.x,spot.z);else camera.opening();
   el('stage').focus({preventScroll:true});
+  if(firstAdmin){firstAdmin=false;admin();}
  }
  root.hidden=!initial;
  if(initial)show(null,false,preload).catch(error=>{console.error(error);loading.fail('Campus failed to load. Reopen to retry.');bootStart(false);});else bootStart(true);

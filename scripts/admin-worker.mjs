@@ -2,6 +2,8 @@
 // within the Worker size limit. Only the authenticated response contains editor code.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+const validators=readFileSync(new URL('../src/overview/reports.mjs',import.meta.url),'utf8').split('export function markFor')[0].replace('export function','function');
+const api=readFileSync(new URL('report-api.mjs',import.meta.url),'utf8').replace('export async','async');
 const [pub,owner,out,hash]=process.argv.slice(2);
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const media=/[a-zA-Z0-9+/]{512,8192}/g;
@@ -32,6 +34,10 @@ async function fingerprint(s){
 }
 async function handle(request,env){
  const path=new URL(request.url).pathname;
+ if(path==='/api/corrections'){
+  const user=request.headers.get('oai-authenticated-user-id'),mail=request.headers.get('oai-authenticated-user-email');
+  return reportApi(request,env.BUCKET,user&&mail&&await fingerprint(mail.trim().toLowerCase())===ownerHash);
+ }
  if(path!='/admin' && path!='/admin.js')return env.ASSETS.fetch(request);
  const reply=(body,status=200,type='text/html')=>new Response(body,{status,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'}});
  const email=request.headers.get('oai-authenticated-user-email');
@@ -43,4 +49,4 @@ async function handle(request,env){
  return path==='/admin.js'?reply(code,200,'application/javascript'):reply(page('<p>Opening developer mode…</p><script src="/admin.js"></script>'));
 }
 const code=assemble+'\n'+fingerprint+'\n('+load+')('+JSON.stringify(parts)+','+JSON.stringify(refs)+',"'+digest(source)+'").catch(()=>document.querySelector("p").textContent="Reload to retry.")';
-writeFileSync(out,'const ownerHash="'+hash+'",code='+JSON.stringify(code)+';\n'+fingerprint+'\n'+handle+'\nexport default {fetch:handle};');
+writeFileSync(out,validators+'\n'+api+'\nconst ownerHash="'+hash+'",code='+JSON.stringify(code)+';\n'+fingerprint+'\n'+handle+'\nexport default {fetch:handle};');

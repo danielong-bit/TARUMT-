@@ -1,0 +1,26 @@
+#owner-panel{margin:auto;padding:0;border:none;border-radius:20px;width:min(920px,94vw);max-height:90dvh;color:#183049;background:white;box-shadow:0 24px 80px #0d223656;font:14px/1.5 system-ui;overscroll-behavior:contain}
+#owner-panel::backdrop{background:#0a203c80}
+#owner-panel header,#owner-panel .owner-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#owner-panel header{padding:10px 20px;background:#132f4a;color:white;font-size:17px}
+#owner-panel header small,#owner-panel .owner-row small{background:#d6f3ed;color:#076456;padding:4px 10px;border-radius:12px;font:600 12px system-ui;margin-left:8px}
+#owner-panel .owner-grid{display:grid;grid-template-columns:232px minmax(0,1fr)}
+#owner-panel aside{background:#f4f7fa;padding:20px}
+#owner-panel main{padding:22px;min-height:420px}
+#owner-panel h2{font-size:21px;margin:6px 0}
+#owner-panel h3{margin:18px 0 6px;font-size:12px;color:#55687d;text-transform:uppercase;letter-spacing:.08em}
+#owner-panel aside h3:first-child{margin-top:0}
+#owner-panel button,#owner-panel select{display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:9px;border:none;background:transparent;color:inherit;border-radius:9px;font:600 14px system-ui}
+#owner-panel aside button{width:100%;text-align:left}
+#owner-panel svg{width:18px;height:18px}
+#owner-panel hr{border:none;border-top:1px solid #dce4ec;margin:20px 0}
+#owner-panel nav{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+#owner-panel nav button,#owner-panel select{background:#edf3f8;font-size:13px}
+#owner-panel button:hover,#owner-panel button[aria-pressed=true]{background:#135eac;color:white}
+#owner-panel .owner-row{display:block;width:100%;text-align:left;border:1px solid #dbe4eb;margin:8px 0;padding:16px;overflow-wrap:anywhere}
+#owner-panel .owner-row small{float:right}
+#owner-panel p{font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+#owner-panel time,#owner-panel aside small{opacity:.78;font:12px system-ui}
+#owner-panel .owner-shot{position:relative;overflow:hidden;border-radius:10px}
+#owner-panel img{display:block;width:100%}
+#owner-panel i{position:absolute;transform:translate(-50%,-50%);border:3px solid #ff4939;border-radius:50%;box-shadow:0 0 2px white}
+@media(max-width:680px){#owner-panel .owner-grid{display:flex;flex-direction:column-reverse}#owner-panel main{min-height:220px;padding:14px}#owner-panel aside button{width:auto}}
