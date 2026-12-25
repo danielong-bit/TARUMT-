@@ -1,0 +1,374 @@
+{
+  "surfaces": 436,
+  "colliders": 2826,
+  "cuts": 8,
+  "uniqueXZ": 465678,
+  "poses": 604260,
+  "tested": 7251120,
+  "bad": 69,
+  "maxRise": 0.33194239518000757,
+  "maxFall": 0.2557172832353823,
+  "afterBad": 0,
+  "afterMaxRise": 0.23500571746568477,
+  "afterMaxFall": 0.25489576217971255,
+  "changed": 69,
+  "changedPreviouslyWithinBudget": 0,
+  "hits": [
+    {
+      "start": {
+        "bodyHeight": 1.76,
+        "x": 58.35000000000001,
+        "z": -39.2,
+        "y": 4.79761266708374,
+        "supportId": "ground",
+        "groundSkin": 1
+      },
+      "end": {
+        "bodyHeight": 1.76,
+        "x": 58.42000000000001,
+        "z": -39.13,
+        "y": 5.095612468503102,
+        "supportId": "dtar-exit-north-step-3",
+        "groundSkin": 0
+      },
+      "dx": 0.07,
+      "dz": 0.07,
+      "rise": 0.2979998014193619,
+      "fixed": {
+        "bodyHeight": 1.76,
+        "x": 58.42000000000001,
+        "z": -39.2,
+        "y": 4.970612468503102,
+        "supportId": "dtar-exit-north-step-4",
+        "groundSkin": 0
+      },
+      "afterRise": 0.1729998014193619,
+      "fieldStart": [
+        {
+          "id": "ground",
+          "priority": -1,
+          "y": 4.79761266708374,
+          "groundSkin": 1
+        }
+      ],
+      "fieldX": [
+        {
+          "id": "dtar-exit-north-step-3",
+          "y": 5.095612468503102,
+          "priority": 14,
+          "stair": false
+        },
+        {
+          "id": "dtar-exit-north-step-4",
+          "y": 4.970612468503102,
+          "priority": 14,
+          "stair": false
+        }
+      ],
+      "fieldEnd": [
+        {
+          "id": "dtar-exit-north-step-3",
+          "y": 5.095612468503102,
+          "priority": 14,
+          "stair": false
+        }
+      ]
+    },
+    {
+      "start": {
+        "bodyHeight": 1.76,
+        "x": 58.413000000000004,
+        "z": -10.095,
+        "y": 4.638670073323095,
+        "supportId": "ground",
+        "groundSkin": 0
+      },
+      "end": {
+        "bodyHeight": 1.76,
+        "x": 58.463,
+        "z": -10.145000000000001,
+        "y": 4.970612468503102,
+        "supportId": "dtar-exit-south-step-4",
+        "groundSkin": 0
+      },
+      "dx": 0.05,
+      "dz": -0.05,
+      "rise": 0.33194239518000757,
+      "fixed": {
+        "bodyHeight": 1.76,
+        "x": 58.463,
+        "z": -10.095,
+        "y": 4.845612468503102,
+        "supportId": "dtar-exit-south-step-5",
+        "groundSkin": 0
+      },
+      "afterRise": 0.20694239518000757,
+      "fieldStart": [
+        {
+          "id": "ground",
+          "y": 4.638670073323095,
+          "priority": -1
+        }
+      ],
+      "fieldX": [
+        {
+          "id": "dtar-exit-south-step-5",
+          "y": 4.845612468503102,
+          "priority": 14,
+          "stair": false
+        }
+      ],
+      "fieldEnd": [
+        {
+          "id": "dtar-exit-south-step-4",
+          "y": 4.970612468503102,
+          "priority": 14,
+          "stair": false
+        }
+      ]
+    },
+    {
+      "start": {
+        "bodyHeight": 1.76,
+        "x": 58.567619047619054,
+        "z": -9.750000000000002,
+        "y": 4.606390293487726,
+        "supportId": "ground",
+        "groundSkin": 0
+      },
+      "end": {
+        "bodyHeight": 1.76,
+        "x": 58.497619047619054,
+        "z": -9.820000000000002,
+        "y": 4.845612468503102,
+        "supportId": "dtar-exit-south-step-5",
+        "groundSkin": 0
+      },
+      "dx": -0.07,
+      "dz": -0.07,
+      "rise": 0.23922217501537624,
+      "fixed": {
+        "bodyHeight": 1.76,
+        "x": 58.497619047619054,
+        "z": -9.750000000000002,
+        "y": 4.613387936459647,
+        "supportId": "ground",
+        "groundSkin": 0
+      },
+      "afterRise": 0.006997642971921181,
+      "fieldStart": [
+        {
+          "id": "ground",
+          "y": 4.606390293487726,
+          "priority": -1
+        }
+      ],
+      "fieldX": [
+        {
+          "id": "ground",
+          "y": 4.613387936459647,
+          "priority": -1
+        }
+      ],
+      "fieldEnd": [
+        {
+          "id": "dtar-exit-south-step-5",
+          "y": 4.845612468503102,
+          "priority": 14,
+          "stair": false
+        }
+      ]
+    },
+    {
+      "start": {
+        "bodyHeight": 1.76,
+        "x": -41.97117647058823,
+        "z": -13.477,
+        "y": -0.4622827167646177,
+        "supportId": "ground",
+        "groundSkin": 5
+      },
+      "end": {
+        "bodyHeight": 1.76,
+        "x": -41.946176470588235,
+        "z": -13.452,
+        "y": -0.718,
+        "supportId": "yum-east",
+        "groundSkin": 0
+      },
+      "dx": 0.025,
+      "dz": 0.025,
+      "rise": -0.2557172832353823,
+      "fixed": {
+        "bodyHeight": 1.76,
+        "x": -41.946176470588235,
+        "z": -13.477,
+        "y": -0.49558617060656757,
+        "supportId": "ground",
+        "groundSkin": 1
+      },
+      "afterRise": -0.03330345384194988,
+      "fieldStart": [
+        {
+          "id": "ground",
+          "priority": -1,
+          "y": -0.4622827167646177,
+          "groundSkin": 5
+        }
+      ],
+      "fieldX": [
+        {
+          "id": "ground",
+          "priority": -1,
+          "y": -0.49558617060656757,
+          "groundSkin": 1
+        }
+      ],
+      "fieldEnd": [
+        {
+          "id": "yum-east",
+          "y": -0.718,
+          "priority": 8,
+          "stair": false
+        }
+      ]
+    },
+    {
+      "start": {
+        "bodyHeight": 1.76,
+        "x": 344.70280171801267,
+        "z": -35.00877976536444,
+        "y": -4.16,
+        "supportId": "ground",
+        "groundSkin": 0
+      },
+      "end": {
+        "bodyHeight": 1.76,
+        "x": 344.6778017180127,
+        "z": -34.98377976536444,
+        "y": -3.9038421052631582,
+        "supportId": "east-se-tread-1",
+        "groundSkin": 0
+      },
+      "dx": -0.025,
+      "dz": 0.025,
+      "rise": 0.2561578947368419,
+      "fixed": {
+        "bodyHeight": 1.76,
+        "x": 344.6778017180127,
+        "z": -35.00877976536444,
+        "y": -4.096,
+        "supportId": "east-se-foot",
+        "groundSkin": 0
+      },
+      "afterRise": 0.06400000000000006,
+      "fieldStart": [
+        {
+          "id": "ground",
+          "y": -4.16,
+          "priority": -1
+        },
+        {
+          "id": "east-se-foot",
+          "y": -4.096,
+          "priority": 17,
+          "stair": false
+        }
+      ],
+      "fieldX": [
+        {
+          "id": "ground",
+          "y": -4.16,
+          "priority": -1
+        },
+        {
+          "id": "east-se-foot",
+          "y": -4.096,
+          "priority": 17,
+          "stair": false
+        },
+        {
+          "id": "east-se-tread-1",
+          "y": -3.9038421052631582,
+          "priority": 22,
+          "stair": true
+        }
+      ],
+      "fieldEnd": [
+        {
+          "id": "ground",
+          "y": -4.16,
+          "priority": -1
+        },
+        {
+          "id": "east-se-foot",
+          "y": -4.096,
+          "priority": 17,
+          "stair": false
+        },
+        {
+          "id": "east-se-tread-1",
+          "y": -3.9038421052631582,
+          "priority": 22,
+          "stair": true
+        }
+      ]
+    }
+  ],
+  "inventorySha256": "0a6a13972278d96c3302f18efdd9e43a71cffff0241c3cbc7d722baceb03c10f",
+  "baselineSourceCommit": "b8b551426376b31e73f591a766c8019763a3decd",
+  "diagonalOnlyCommit": "8833a2be2633b059169db8aa1fd5d67cd9c57665",
+  "fixture": "actual browser Lite support/cut/collider inventory; deterministic source road-bed reconstruction, excludes late authored caps; before toe refinement",
+  "baselineActualBrowserRuntime": {
+    "doubleStep": {
+      "teleported": true,
+      "before": {
+        "x": 58.413,
+        "z": -10.095,
+        "y": 4.6386700733230954,
+        "support": "ground"
+      },
+      "after": {
+        "x": 58.462999999999994,
+        "z": -10.145000000000001,
+        "y": 4.970612468503102,
+        "support": "dtar-exit-south-step-4"
+      },
+      "samples": 1
+    },
+    "southIngress": {
+      "teleported": true,
+      "before": {
+        "x": 59.97,
+        "z": -9.35,
+        "y": 4.418697034235557,
+        "support": "ground"
+      },
+      "after": {
+        "x": 59.97,
+        "z": -9.770000000000003,
+        "y": 4.485899971135725,
+        "support": "ground"
+      },
+      "samples": 100
+    },
+    "northIngress": {
+      "teleported": true,
+      "before": {
+        "x": 59.97,
+        "z": -40.29,
+        "y": 4.79761266708374,
+        "support": "ground"
+      },
+      "after": {
+        "x": 59.97,
+        "z": -34.889999999999795,
+        "y": 5.466612468503103,
+        "support": "dtar-hall-floor"
+      },
+      "samples": 90
+    }
+  },
+  "focusedTestCount": 85,
+  "focusedFailures": 0
+}

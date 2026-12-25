@@ -66,6 +66,7 @@ import {installMalinja} from './campus-packs/malinja.mjs';
 import {installCampusHorizon} from './horizon.mjs';
 import {installSetapakEdge} from './setapak-edge.mjs';
 import {DTAR_LIFT} from './teaching-courts/dtar-porch.mjs';
+import {installDtarSouthToe} from './dtar-south-toe.mjs';
 import {installWestGrade} from './west-grade.mjs';
 import {duskNearRoute,duskSun} from './campus-dusk.mjs';
 import {LIBRARY_ANCHOR} from './campus-library.mjs';
@@ -476,6 +477,7 @@ if(terrainAvailable){const vergeTexture=decodedTree?texFrom(decodedTree):new T.T
 await yieldStartup();
 if(terrainAvailable){
  installLibraryLink(T,api,campusGroundHeight);
+ installDtarSouthToe(T,{...api,pavement},campusProfile);
  installTTSSVisit(T,api,campusProfile);installBlockAWalk(T,api,campusProfile);installBlockBWalk(T,api,campusProfile);
  await yieldStartup();
  installRimbaEastLink(T,{...api,pavement},campusProfile);installYumRimbaApproach(T,api,campusProfile);
