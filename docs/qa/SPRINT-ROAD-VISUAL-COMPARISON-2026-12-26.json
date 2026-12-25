@@ -1,0 +1,263 @@
+{
+  "application_before": "1ad2209e7b5e0ff1bd86596c9a830f82968e472d",
+  "application_after": "77be0b64cc4b534923fc69ff37bd77674b3a7129",
+  "qa_sha256_before": "0ce51e6e49b78a5782696e9f6563d6836f8a6b138fe5cc746019abbb78ae785e",
+  "qa_sha256_after": "bbc30657b589eb10f251cf8fd0f91885dffcbc8cf9c84faf2320434b180d6758",
+  "before": {
+    "file": "qa-test-only.html",
+    "viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "poses": [
+      {
+        "id": "east-campus",
+        "pose": {
+          "id": "east-campus",
+          "x": 359.425,
+          "z": -54.650999999999996,
+          "dx": 0.515,
+          "dz": 0.857,
+          "yaw": -2.600487047080385,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 359.425,
+          "z": -54.650999999999996,
+          "y": -2.964939747691778,
+          "support": "ground",
+          "eyeY": -1.284939747691778
+        },
+        "drawCalls": 85,
+        "file": "east-campus.jpg",
+        "pass": true,
+        "sha256": "9f9d8c461ca840d38c71d11fef2d46ccbb64f13a68d1048209f6a14ecc77381e"
+      },
+      {
+        "id": "east-campus-south",
+        "pose": {
+          "id": "east-campus-south",
+          "x": 366.62199999999996,
+          "z": -38.933,
+          "dx": 0.196,
+          "dz": 0.981,
+          "yaw": -2.9443931337295597,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 366.62199999999996,
+          "z": -38.933,
+          "y": -4.054822980846845,
+          "support": "ground",
+          "eyeY": -2.3748229808468455
+        },
+        "drawCalls": 89,
+        "file": "east-campus-south.jpg",
+        "pass": true,
+        "sha256": "145b846a98da7f811fa11893af72bb30e4bb57c6b5cec019972d5d1d9b705f5a"
+      },
+      {
+        "id": "a-dropoff",
+        "pose": {
+          "id": "a-dropoff",
+          "x": -145.52,
+          "z": 50.05,
+          "dx": 0,
+          "dz": 1,
+          "yaw": -3.141592653589793,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": -145.52,
+          "z": 50.05,
+          "y": -2.210720251112559,
+          "support": "ground",
+          "eyeY": -0.530720251112559
+        },
+        "drawCalls": 191,
+        "file": "a-dropoff.jpg",
+        "pass": true,
+        "sha256": "13b66659e1f0705d9e7c4c5910a2fbb943238e6af3dbf5b2b50cb7fdd40ae058"
+      },
+      {
+        "id": "sb-front",
+        "pose": {
+          "id": "sb-front",
+          "x": 252.562,
+          "z": -38.053,
+          "dx": 0.196,
+          "dz": 0.981,
+          "yaw": -2.9443931337295597,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 252.562,
+          "z": -38.053,
+          "y": -3.649102644529951,
+          "support": "ground",
+          "eyeY": -1.9691026445299509
+        },
+        "drawCalls": 148,
+        "file": "sb-front.jpg",
+        "pass": true,
+        "sha256": "f9c2c324312b7ce71e8d06631d530f91524f4dad22897a52fdcb4bbb342e674b"
+      },
+      {
+        "id": "arena-east",
+        "pose": {
+          "id": "arena-east",
+          "x": 53.48,
+          "z": -5.3,
+          "dx": 1,
+          "dz": 0,
+          "yaw": -1.5707963267948966,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 53.48,
+          "z": -5.3,
+          "y": 5.5237457690842815,
+          "support": "ground",
+          "eyeY": 7.203745769084281
+        },
+        "drawCalls": 187,
+        "file": "arena-east.jpg",
+        "pass": true,
+        "sha256": "a67f0a689d4c635f7125c684938b40385624d8bf36475c99e11049fa663198f1"
+      }
+    ],
+    "errors": [],
+    "pass": true
+  },
+  "after": {
+    "file": "qa-test-only.html",
+    "viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "poses": [
+      {
+        "id": "east-campus",
+        "pose": {
+          "id": "east-campus",
+          "x": 359.425,
+          "z": -54.650999999999996,
+          "dx": 0.515,
+          "dz": 0.857,
+          "yaw": -2.600487047080385,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 359.425,
+          "z": -54.650999999999996,
+          "y": -3.078338693326129,
+          "support": "ground",
+          "eyeY": -1.398338693326129
+        },
+        "drawCalls": 85,
+        "file": "east-campus.jpg",
+        "pass": true,
+        "sha256": "d2d1b54ddbb669869113ae61c068c6f47a60efcf6db229a6ac0fe68146940e46"
+      },
+      {
+        "id": "east-campus-south",
+        "pose": {
+          "id": "east-campus-south",
+          "x": 366.62199999999996,
+          "z": -38.933,
+          "dx": 0.196,
+          "dz": 0.981,
+          "yaw": -2.9443931337295597,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 366.62199999999996,
+          "z": -38.933,
+          "y": -4.155379658367231,
+          "support": "ground",
+          "eyeY": -2.475379658367231
+        },
+        "drawCalls": 89,
+        "file": "east-campus-south.jpg",
+        "pass": true,
+        "sha256": "39577c5183f73e3b3368af0f196ed0a79b8e4b74bee581d8a098f4af450cd430"
+      },
+      {
+        "id": "a-dropoff",
+        "pose": {
+          "id": "a-dropoff",
+          "x": -145.52,
+          "z": 50.05,
+          "dx": 0,
+          "dz": 1,
+          "yaw": -3.141592653589793,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": -145.52,
+          "z": 50.05,
+          "y": -2.3499655292336734,
+          "support": "ground",
+          "eyeY": -0.6699655292336735
+        },
+        "drawCalls": 248,
+        "file": "a-dropoff.jpg",
+        "pass": true,
+        "sha256": "d96cc108f8582cf864b009e3a54edc1b41542e9adfee989c93c219f0fa42ee0d"
+      },
+      {
+        "id": "sb-front",
+        "pose": {
+          "id": "sb-front",
+          "x": 252.562,
+          "z": -38.053,
+          "dx": 0.196,
+          "dz": 0.981,
+          "yaw": -2.9443931337295597,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 252.562,
+          "z": -38.053,
+          "y": -3.3069325978565636,
+          "support": "ground",
+          "eyeY": -1.6269325978565636
+        },
+        "drawCalls": 162,
+        "file": "sb-front.jpg",
+        "pass": true,
+        "sha256": "51b0de876afd47e682c75fa9e55db4654de8089ccea7e4a961f88c55acd326b7"
+      },
+      {
+        "id": "arena-east",
+        "pose": {
+          "id": "arena-east",
+          "x": 53.48,
+          "z": -5.3,
+          "dx": 1,
+          "dz": 0,
+          "yaw": -1.5707963267948966,
+          "pitch": -0.09
+        },
+        "position": {
+          "x": 53.48,
+          "z": -5.3,
+          "y": 4.976029285562088,
+          "support": "ground",
+          "eyeY": 6.656029285562088
+        },
+        "drawCalls": 215,
+        "file": "arena-east.jpg",
+        "pass": true,
+        "sha256": "a404967b1b6eecc26a449c45546777cee65f84a2b7a9d84c8155a1389279f4a5"
+      }
+    ],
+    "errors": [],
+    "pass": true
+  },
+  "comparison": {
+    "file": "TARUMT-Road-Actual-Comparison.jpg",
+    "sha256": "e0d23c2d45ee03fe7c8645f439530b06eaeb0b51af0d46152398a121b1adcc70",
+    "method": "Actual WebGL; identical X/Z, yaw, pitch and relative eye height. In-game grade measurement is not a site survey."
+  }
+}

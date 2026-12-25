@@ -7,6 +7,12 @@ const file=path.resolve(process.argv[2]||'release/TAR-UMT-The-Campus-After.html'
 const out=path.resolve(process.argv[3]||'/tmp/yum-service-proof');
 const viewport={width:Number(process.env.YUM_WIDTH)||1000,height:Number(process.env.YUM_HEIGHT)||640},errors=[];
 const screenshots=process.env.YUM_SHOTS!=='0';
+// Synchronous canvas read-back avoids a separate compositor screenshot on software WebGL.
+async function captureCanvas(page,name){
+ const image=await page.evaluate(()=>document.querySelector('#world canvas').toDataURL('image/jpeg',.88));
+ assert(image.startsWith('data:image/jpeg;base64,')&&image.length>4000,'Empty WebGL canvas capture');
+ fs.writeFileSync(path.join(out,name),Buffer.from(image.split(',')[1],'base64'));
+}
 const result={file:path.basename(file),viewport,errors};
 const wait=async(p,fn)=>p.waitForFunction(fn,null,{timeout:180000});
 (async()=>{
@@ -25,7 +31,7 @@ const wait=async(p,fn)=>p.waitForFunction(fn,null,{timeout:180000});
   assert.equal(scene.campusLife.activityStations.filter(a=>a.kind==='queue').length,4);
   assert(scene.campusLife.visibleActors.filter(a=>a.role==='queue').length>=2);
   result.initial={foodService:scene.campusLife.foodService,queue:scene.campusLife.visibleActors.filter(a=>a.role==='queue')};
-  if(screenshots)await page.screenshot({path:path.join(out,'yum-queue-actual.png')});
+  if(screenshots)await captureCanvas(page,'yum-queue-actual.jpg');
   // From a bypass position, walk toward a rendered last-in-line customer.
   const tail=result.initial.queue.filter(a=>a.position===1||a.x>-56.6).at(0);
   assert(tail,'Rear queue customer not rendered in normal afternoon');
@@ -40,7 +46,7 @@ const wait=async(p,fn)=>p.waitForFunction(fn,null,{timeout:180000});
   const escaped=await get();assert(escaped.x>contacted.x+.15,'Player could not back away from queue');
   result.escape=[escaped.x,escaped.z];
   await page.evaluate(({width,height})=>{const q=window.__campus;q.still(-55.48,-9.04,Math.atan2(2.8,1.65),-.02,0,width,height,'yum-rear');q.step(25);},viewport);
-  if(screenshots)await page.screenshot({path:path.join(out,'yum-worker-actual.png')});
+  if(screenshots)await captureCanvas(page,'yum-worker-actual.jpg');
   const after=await page.evaluate(({width,height})=>{const q=window.__campus;q.still(-55.48,-18.46,Math.atan2(2.8,-2.36),-.04,1,width,height,'yum-rear');q.step(25);return q.state();},viewport);
   assert(!after.campusLife.foodService.visible&&!after.campusLife.visibleActors.some(a=>a.role==='queue'));
   result.afterEra={foodService:after.campusLife.foodService,visibleQueue:after.campusLife.visibleActors.filter(a=>a.role==='queue').length};

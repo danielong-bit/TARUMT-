@@ -20,6 +20,10 @@ const poses=[
   page.on('pageerror',e=>result.errors.push(e.message));
   await page.goto(pathToFileURL(file).href+'?qa=1&stills=1&fast=1&lite=1&autostart=1&look=original',{waitUntil:'domcontentloaded',timeout:240000});
   await page.waitForFunction(()=>window.__campus?.still,null,{timeout:240000});
+  if(process.env.ROAD_WALK_INVENTORY){
+   const inventory=await page.evaluate(()=>window.__campus.gradeSeamInputs());
+   fs.writeFileSync(process.env.ROAD_WALK_INVENTORY,JSON.stringify(inventory));
+  }
   for(const pose of poses){
    try{
     const shot=await page.evaluate(({pose,viewport})=>{
