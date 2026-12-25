@@ -27,7 +27,10 @@
         207.5992059669455
       ],
       "headingFocus": true,
+      "keyboardActivation": true,
       "progressPersisted": true,
+      "clearCancelledAndConfirmed": true,
+      "storageWrites": 4,
       "ownerBoundary": true
     },
     {
@@ -55,7 +58,10 @@
         207.5992059669455
       ],
       "headingFocus": true,
+      "keyboardActivation": true,
       "progressPersisted": true,
+      "clearCancelledAndConfirmed": true,
+      "storageWrites": 4,
       "ownerBoundary": true
     },
     {
@@ -83,7 +89,10 @@
         207.5992059669455
       ],
       "headingFocus": true,
+      "keyboardActivation": true,
       "progressPersisted": true,
+      "clearCancelledAndConfirmed": true,
+      "storageWrites": 4,
       "ownerBoundary": true
     }
   ]
