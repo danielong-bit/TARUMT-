@@ -1,0 +1,333 @@
+{
+  "file": "TARUMT-Sprint-07-Review.html",
+  "publicProduction": true,
+  "steps": [
+    {
+      "name": "Offline production map startup",
+      "elapsedMs": 39661,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      }
+    },
+    {
+      "name": "Shuttle timetable hierarchy and mobile layout",
+      "elapsedMs": 580,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      },
+      "rects": [
+        {
+          "x": 24,
+          "y": 318.84375,
+          "width": 218,
+          "height": 188.984375
+        },
+        {
+          "x": 24,
+          "y": 318.53125,
+          "width": 288,
+          "height": 168.59375
+        }
+      ],
+      "next": "Next listed template departure: 07:20",
+      "mode": "historical template, not live ETA"
+    },
+    {
+      "name": "Offline player story and real Library route planner",
+      "elapsedMs": 361,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      },
+      "distance": "208 m \u00b7 About 67 sec in-game"
+    },
+    {
+      "name": "Offline opt-in campus visit journal and mobile sheet",
+      "elapsedMs": 537,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      },
+      "rects": [
+        {
+          "x": 28,
+          "y": 408.734375,
+          "width": 264,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 408.734375,
+          "width": 278,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "name": "Walk from Gate 1",
+      "elapsedMs": 1187,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      }
+    },
+    {
+      "name": "Live Gate 1 visit is recorded only in opt-in journal",
+      "elapsedMs": 7212,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      },
+      "journal": {
+        "version": 1,
+        "enabled": true,
+        "visited": [
+          "gate-1"
+        ]
+      }
+    },
+    {
+      "name": "320px and 390px walking dock is reachable",
+      "elapsedMs": 61,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      },
+      "rects": [
+        [
+          {
+            "id": "oa-guide",
+            "x": 11,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 55
+          },
+          {
+            "id": "oa-back",
+            "x": 56,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 100
+          },
+          {
+            "id": "oa-time",
+            "x": 101,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 145
+          },
+          {
+            "id": "oa-shoot-walk",
+            "x": 11,
+            "y": 59,
+            "w": 44,
+            "h": 44,
+            "right": 55
+          },
+          {
+            "id": "oa-report",
+            "x": 56,
+            "y": 59,
+            "w": 44,
+            "h": 44,
+            "right": 100
+          },
+          {
+            "id": "mute",
+            "x": 244.5,
+            "y": 12,
+            "w": 68.5,
+            "h": 44,
+            "right": 313
+          },
+          {
+            "id": "pause",
+            "x": 263.65625,
+            "y": 61,
+            "w": 49.34375,
+            "h": 44,
+            "right": 313
+          }
+        ],
+        [
+          {
+            "id": "oa-guide",
+            "x": 11,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 55
+          },
+          {
+            "id": "oa-back",
+            "x": 56,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 100
+          },
+          {
+            "id": "oa-time",
+            "x": 101,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 145
+          },
+          {
+            "id": "oa-shoot-walk",
+            "x": 146,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 190
+          },
+          {
+            "id": "oa-report",
+            "x": 191,
+            "y": 14,
+            "w": 44,
+            "h": 44,
+            "right": 235
+          },
+          {
+            "id": "mute",
+            "x": 314.5,
+            "y": 12,
+            "w": 68.5,
+            "h": 44,
+            "right": 383
+          },
+          {
+            "id": "pause",
+            "x": 333.65625,
+            "y": 61,
+            "w": 49.34375,
+            "h": 44,
+            "right": 383
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Menu opens preferences without losing walk",
+      "elapsedMs": 821,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 0.35,
+        "atmosphere": true
+      }
+    },
+    {
+      "name": "Mute and open/resume Places",
+      "elapsedMs": 1064,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Preparing graphics\u2026",
+        "portal": false,
+        "walking": true,
+        "entry": false,
+        "guide": false,
+        "body": ""
+      }
+    },
+    {
+      "name": "Return to campus overview",
+      "elapsedMs": 2490,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      }
+    },
+    {
+      "name": "Actual journal progress, next Library route and pause",
+      "elapsedMs": 819,
+      "state": {
+        "loading": false,
+        "error": false,
+        "status": "Opening campus\u2026",
+        "portal": true,
+        "walking": false,
+        "entry": false,
+        "guide": false,
+        "body": "oa-open"
+      },
+      "distance": "208 m \u00b7 About 67 sec in-game",
+      "journal": {
+        "version": 1,
+        "enabled": false,
+        "visited": [
+          "gate-1"
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "application_review_source": "3e079b7dc80c0051130eb42d7d040efde0ba1e6b",
+  "public_pack_sha256": "b77ef67369b7b0b620ae2af871fe31970ef88bfd0d7658d3c3f8988936da7bb3"
+}
