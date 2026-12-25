@@ -1,28 +1,46 @@
 import {localLoading} from '../loading/loading.mjs';
 import {button,lineLayer,selectOptions,saveFile,inspect} from './tools.mjs';
-import {emptyDraft,readDraft,editGroups,applyDraft,validPosition} from './draft.mjs';
+import {emptyDraft,readDraft,editGroups,applyDraft,draftFingerprint,validPosition} from './draft.mjs';
 import {satelliteControls,satelliteLayer} from './satellite.mjs';
 const key='tarumt-kl-model-v1';
 const count=d=>Object.keys(d.buildings).length+Object.keys(d.roads).length+d.trees.length;
 const round=v=>Math.round(v*10)/10;
 const coord=([x,z])=>({x:round(x),z:round(z)});
-export function prepareDraft(base,plan){
+export function prepareDraft(base,plan,onChange=()=>{}){
  const groups=editGroups(base);
  const load=()=>readDraft(JSON.parse(localStorage.getItem(key)),base,groups);
- let current=emptyDraft();
+ let current=emptyDraft(),origin='initial';
  const packaged=document.querySelector('meta[name="tarumt-draft"]');
  try{
-  current=(packaged?readDraft(JSON.parse(decodeURIComponent(packaged.content)),base,groups):load())??current;
+  const initial=packaged?readDraft(JSON.parse(decodeURIComponent(packaged.content)),base,groups):load();
+  if(initial){current=initial;origin=packaged?'packaged':'local';}
  }catch{}
  applyDraft(plan,base,groups,current);
- return {groups,load,changed:()=>!!count(current),read:()=>current,
-  apply(next){current=next;applyDraft(plan,base,groups,next);}
+ let currentKey=draftFingerprint(current,base,groups),baseline=currentKey,armed=false;
+ const dirty=()=>currentKey!==baseline;
+ // Native leave warning only while actual edits differ from the current
+ // saved/imported baseline. No write occurs without explicit Save locally.
+ const warn=e=>{e.preventDefault();e.returnValue=true;};
+ function sync(){
+  if(dirty()!==armed){
+   armed=dirty();
+   if(armed)window.addEventListener('beforeunload',warn);else window.removeEventListener('beforeunload',warn);
+  }
+  onChange();
+ }
+ function acceptBaseline(source){
+  baseline=currentKey;origin=source;sync();
+ }
+ return {groups,load,changed:()=>!!count(current),read:()=>current,dirty,origin:()=>origin,
+  apply(next){applyDraft(plan,base,groups,next);current=next;currentKey=draftFingerprint(next,base,groups);sync();},
+  acceptBaseline,
+  save(){localStorage.setItem(key,JSON.stringify(current));acceptBaseline('local');}
  };
 }
 const extraNames=['Pool Parking','A ↔ B','B ↔ Rimba','Administration frontage','Yum Yum ↔ C','Rimba South','Rimba West','Rimba East','TTSS','Malinja South','Malinja','Tumbuhan','LRT Walkway'];
 const roadName=(r,i)=>String(i+1).padStart(2,'0')+' · '+(r[3]?.replaceAll('-',' ')??extraNames[i-66])+(r[0]==='walk'?' · Footpath':'');
 export function editorPanel(ctx,compare=false){
- const {panel,el,camera,plan,base,groups,load,read,apply,rebuild}=ctx;
+ const {panel,el,camera,plan,base,groups,load,read,apply,rebuild,dirty,origin,acceptBaseline,save}=ctx;
  const memory=ctx.editorMemory??={undo:[],type:'build',building:'Library',road:0};
  const undo=memory.undo;
  const template=document.querySelector('meta[name="tarumt-template"]');
@@ -39,16 +57,20 @@ export function editorPanel(ctx,compare=false){
  const satellite=satelliteLayer(ctx),line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
  const status=el('edited');
  let type='',building=memory.building,road=memory.road,closed=false,editGeneration=0;
- function feedback(text){status.textContent=text||('Overview draft · '+count(read())+' edits · Walking map unchanged');}
+ function feedback(text){
+  const prefix=dirty()?'Unsaved draft':origin()==='imported'?'Imported draft · Save locally to reopen without the file':'Overview draft';
+  status.textContent=text||(prefix+' · '+count(read())+' edits · Walking map unchanged');
+ }
  function applyChange(data,remember=true){
   const validated=readDraft(data,base,groups);
-  if(!validated){feedback('Location outside campus or incompatible draft');refresh();return;}
-  if(JSON.stringify(validated)===JSON.stringify(read()))return;
+  if(!validated){feedback('Location outside campus or incompatible draft');refresh();return false;}
+  if(JSON.stringify(validated)===JSON.stringify(read()))return true;
   if(remember){undo.push(read());if(undo.length>40)undo.shift();}
   apply(validated);refresh();feedback('Updating overview draft…');
   const generation=++editGeneration;
   rebuild().then(ok=>{if(!closed&&generation===editGeneration)feedback(ok?'':'Unable to update overview. Please try again.');})
    .catch(()=>{if(!closed&&generation===editGeneration)feedback('Unable to update overview. Please try again.');});
+  return true;
  }
  function edit(fn){
   const d=structuredClone(read());fn(d);applyChange(d);
@@ -147,11 +169,11 @@ export function editorPanel(ctx,compare=false){
  });
  el('undo').onclick=()=>{if(undo.length)applyChange(undo.pop(),false);};
  el('save').onclick=()=>{
-  try{localStorage.setItem(key,JSON.stringify(read()));feedback('Saved locally · '+count(read())+' edits');}
+  try{save();feedback('Saved locally · '+count(read())+' edits');}
   catch{feedback('Local storage unavailable. Export the draft instead.');}
  };
  el('load').onclick=()=>{
-  try{const data=load();if(!data)throw Error();applyChange(data);refresh(true);}
+  try{const data=load();if(!data||!applyChange(data))throw Error();acceptBaseline('local');refresh(true);feedback('Loaded saved local draft');}
   catch{feedback('No compatible local draft found');}
  };
  if(template)el('copy').onclick=()=>{
@@ -171,7 +193,7 @@ export function editorPanel(ctx,compare=false){
    localLoading(status,'Loading draft…');
    const data=readDraft(JSON.parse(await source.text()),base,groups);
    if(!data)throw Error();
-   if(!closed){applyChange(data);refresh(true);feedback();}
+   if(!closed&&applyChange(data)){acceptBaseline('imported');refresh(true);feedback();}
   }catch{if(!closed)feedback('Unable to import. Select a draft for this version.');}
   finally{file.value='';}
  };

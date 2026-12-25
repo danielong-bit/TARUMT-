@@ -19,3 +19,17 @@ PLAYWRIGHT_PATH=/path/to/playwright CHROMIUM_PATH=/path/to/chromium node scripts
 ```
 
 For the original source checkout only, copy the same script and run with `OWNER_RESILIENCE_BASELINE=1` to record the pre-fix failures. The full production owner/visitor browser fixture and integrated suite are separate acceptance gates, to be run against the exact packaged candidate by the integration owner.
+
+## Explicit local draft safety
+
+The old editor retained an unsaved draft through tool switches but did not arm a native leave warning. Deliberate reload could therefore discard edits made since the last explicit save silently. The new state tracks the **effective** draft (ignoring reordered sparse keys and redundant no-op offsets), with a baseline from the initial map, explicit local save/load or imported file. Unsaved local edits are labelled in the owner editor and map badge. A browser-native `beforeunload` guard exists only while that effective state differs from the baseline; successful Save locally, Load, import, or Undo to baseline removes it. Import is recoverable from its file and is labelled as imported, not silently persisted. Any new edits to an import re-arm the guard. A failed local-storage save does not mark the draft saved. No server write or autosave occurs, and switching tools in the same Studio does not trigger the warning.
+
+[Real browser evidence](qa/SPRINT-OWNER-DRAFT-RESILIENCE-2026-12-26.json): the actual editor/prepareDraft module in a synthetic plan and camera rendered without GPU. Baseline dirty-warning assertion failed; eight post-change scenarios passed, including genuine Chromium beforeunload dialogs for a deliberate reload and a script-opened fixture window close (both dismissed, edited height retained), real reload after save with restored height, same-navigation panel switch, Undo, import, and simulated storage failure. Browser warning availability still depends on the platform/browser and prior user interaction. This is a safety aid, not a guarantee against mobile process termination or data loss.
+
+Reproduce:
+
+```sh
+PLAYWRIGHT_PATH=/path/to/playwright CHROMIUM_PATH=/path/to/chromium node scripts/owner-draft-resilience-check.cjs
+```
+
+The focused Node regressions (Owner Worker, campus tools, overview approaches, and site) passed 19/19, including a new effective-draft fingerprint test. As with inbox, the integrated production build/browser acceptance remains separate.
