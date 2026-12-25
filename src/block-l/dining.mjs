@@ -23,8 +23,10 @@ function table(k, left, right, z, color, n = 2) {
  k.counts.tables++;
 }
 function run(k, z, spans, color, tabletops) {
- for (const [a, b, n = 1, chairs = 2] of spans) {
+ for (const [a, b, n = 1, chairs = 2, retiredChairDraws = 0] of spans) {
   for (let i = 0; i < n; i++) { const left = a + (b - a) * i / n, right = a + (b - a) * (i + 1) / n; table(k, left, right, z, color, chairs), tabletops.push({ left, right, z }); }
+  // Preserve the random stream for all other chairs and shop furnishings.
+  for (let i = 0; i < retiredChairDraws; i++) k.rand();
   const x = (a + b) / 2; k.solid(x, z, b - a + 0.015, 1.606, 0, { sightMaxY: tile + .86, gradeAnchor: anchor }), k.contact(x, z, b - a + 0.62, 2.15);
  }
 }
@@ -32,7 +34,8 @@ function dining(k) {
  const { box, piece, fan, counts } = k; k.set("salon"); const rows = [-16.84, -14.6, -12.36, -10.12, -7.66, -5.44, -3.2, -0.96, 1.28, 3.52, 9.29, 11.55, 13.81, 16.07], tabletops = [];
  for (const [i, z] of rows.entries()) {
   const spans = [];
-  i < 4 && spans.push([-56.7, -53.65, 2]), i >= 4 && i % 2 === 1 && spans.push([-54.54, -53.27, 1]), (!k.a.highRelief || i !== 5) && spans.push([-53.15, -50.7, 2]), i < 3 && spans.push([-48.82, -46.99, 1, 3]), i >= 4 && i < 10 && (!k.a.highRelief || i > 8) && spans.push([-48.82, -46.42, 2]), run(k, z, spans, laminates[(i * 3 + 2) % laminates.length], tabletops);
+  // Leave a dedicated 2.98 game-unit service lane instead of the former 1.14-unit squeeze.
+  i < 4 && spans.push([-54.86, -53.65, 1, 2, 16]), i >= 4 && i % 2 === 1 && spans.push([-54.54, -53.27, 1]), (!k.a.highRelief || i !== 5) && spans.push([-53.15, -50.7, 2]), i < 3 && spans.push([-48.82, -46.99, 1, 3]), i >= 4 && i < 10 && (!k.a.highRelief || i > 8) && spans.push([-48.82, -46.42, 2]), run(k, z, spans, laminates[(i * 3 + 2) % laminates.length], tabletops);
  }
  for (const z of [-18.4, -14.6, -10.1, -5.53, -1.21, 3.15]) { for (const x of [-52.06, -47.87]) fan(x, 3.19, z, counts.fans + 1); z < -7.01 && fan(-55.85, 3.19, z, counts.fans + 1); }
  for (const z of [9.79, 13.18, 16.98]) for (const x of [-55.01, -51.42]) fan(x, 3.19, z, counts.fans + 1);
@@ -44,7 +47,7 @@ function dining(k) {
  }
  for (const z of [5.23, 7.28])
   k.set("shell"), box(-50, 3.145, z, 1.32, 0.06, 0.134, 8223093, "metal"), k.set("present"), box(-50, 3.105, z, 1.25, 0.036, 0.1, 0xfffef4, "lamp");
- for (const [i, [hint, z]] of [[-55.85, -14.6], [-51.66, -12.36], [-51.65, -7.66], [-53.91, -5.44], [-52.65, -3.2], [-51.42, 1.28], [-47.83, 3.52], [-51.36, 11.55], [-52.65, 16.07]].entries()) {
+ for (const [i, [hint, z]] of [[-54.26, -14.6], [-51.66, -12.36], [-51.65, -7.66], [-53.91, -5.44], [-52.65, -3.2], [-51.42, 1.28], [-47.83, 3.52], [-51.36, 11.55], [-52.65, 16.07]].entries()) {
   const top = tabletops.find((t) => t.z === z && hint >= t.left && hint <= t.right && t.right - t.left >= 0.68); if (!top) continue;
   const x = Math.max(top.left + 0.26, Math.min(top.right - 0.38, hint)), ang = 0.025 + 0.044 * i;
   k.set("present"), piece("round", x, 0.794, z, 0.461, 0.031, 0.305, i % 2 ? 10961960 : 7834224, "poly", ang), piece("drum", x - 0.025, 0.823, z, 0.225, 0.032, 0.225, 15066329, "poly"), piece("cone", x - 0.028, 0.854, z, 0.175, 0.044, 0.185, i % 2 ? 16379868 : 13073191, "poly");

@@ -35,9 +35,15 @@ function stall(k, id, X, Z, width, yaw) {
   shape("drum", u2, 1.044, -1.094, 0.164, 0.176, 0.164, snacks[(id + i) % snacks.length], "poly"), shape("drum", u2, 1.146, -1.094, 0.174, 0.046, 0.174, steel, "metal");
  }
 }
+// Shared stall placement for furniture and operating food-service actors.
+const slots = [-17.39, -14.81, -12.03, -9.35, -6.52];
+export const YUM_SERVICE_STALLS = Object.freeze([
+ ...slots.slice(1).map((end,i)=>[3-i,-58.28,(slots[i]+end)/2,end-slots[i],H]),
+ [4,-59.72,-17.39,2.94,PI],[5,-53.812,-19.575,2.42,0]
+].map(Object.freeze));
 function counters(k) {
- const slots = [-17.39, -14.81, -12.03, -9.35, -6.52]; for (let i = 0; i < 4; i++) stall(k, 3 - i, -58.28, (slots[i] + slots[i + 1]) / 2, slots[i + 1] - slots[i], H);
- stall(k, 4, -59.72, -17.39, 2.94, PI), stall(k, 5, -53.812, -19.575, 2.42, 0), k.set("salon"), k.solid(-59.63, -11.76, 2.72, 9.75), k.box(-60.25, 1.504, -11.695, 1.156, 3.023, 9.938, 12761253, "coat");
+ for (const args of YUM_SERVICE_STALLS) stall(k,...args);
+ k.set("salon"), k.solid(-59.63, -11.76, 2.72, 9.75), k.box(-60.25, 1.504, -11.695, 1.156, 3.023, 9.938, 12761253, "coat");
  for (const [x, z] of [[-56.04, -5.57], [-53.75, 7.601]]) {
   k.box(x, 0.459, z, 1.106, 0.919, 0.564, 6911341, "metal"), k.box(x, 1.198, z - 0.185, 1.07, 0.823, 0.072, 10133136, "metal"), k.box(x, 0.95, z, 1.161, 0.061, 0.617, 12236712, "metal"), k.box(x, 0.99, z, 0.71, 0.027, 0.348, 2238761), k.artFace("sorting", x, 1.337, z - 0.137, 0.457, 0.408, 0, "poster"), k.solid(x, z, 1.162, 0.618), k.set("present");
   for (let i = 0; i < 3; i++) k.piece("round", x - 0.13, 1.0125 + i * 0.019, z, 0.54, 0.018, 0.31, 8874072, "poly");

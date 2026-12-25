@@ -5,6 +5,7 @@ import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} fro
 import {locateActivityStations,stopOnWalk,activityBeat,makeActivityRig,makeActivityProps} from './life-student-activities.mjs';
 import {prepareStudentModel,directionYaw,easeTurn} from './life-student-model.mjs';
 import {buildNow} from './build-stages.mjs';
+import {locateYumQueues,yumQueueScheduled,yumQueueBeat,installYumStaff,resolveYumQueueStep} from './block-l/service-life.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
 // and collision mover to preflight their entire route, never a second terrain map.
 const ROUTES=[
@@ -178,7 +179,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    samples.push({idx,h,route,location:name,clock:phase,speed,stop});
   }
  }
- const stations=locateActivityStations(T,scene,mover);
+ const stations=[...locateActivityStations(T,scene,mover),...locateYumQueues(mover)];
+ const staff=installYumStaff(T,people,mover,lite,reduce);
  for(const place of stations){const idx=serial++;samples.push({idx,h:1.61+(idx%4)*.025,place});}
  const storyActor=samples.find(a=>a.place?.kind==='read'),dateSeat=samples.find(a=>a.place?.kind==='eat');
  let storyState={enabled:false,phase:'library'};
@@ -190,7 +192,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  function tick(t,dt,p,camera,era,options={}){
   const socialOn=enabled&&era<.45&&options.interactionAllowed!==false;
   if(!socialOn)social.reset();
-  if(!enabled){visibleCount=crowd=0;visibleIds=[];visibleActors=[];return 0;}
+  if(!enabled){staff.tick(t,p,era,options.hour,false);visibleCount=crowd=0;visibleIds=[];visibleActors=[];return 0;}
   const fade=1-smooth((era-.05)/.5);people.visible=fade>.5;if(!people.visible)social.reset();visibleCount=0;crowd=0;
   const elapsed=previousAt===null?0:Math.min(.055,Math.max(0,dt));previousAt=t;
   candidates.length=0;
@@ -199,7 +201,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    // Density is deterministic per actor and KL time. It only changes when the
    // selected hour does, not when the camera or walking rig moves.
    cachedHour=options.hour;
-   for(const a of samples)a.scheduled=onCampus(cachedHour,a.idx,a.location??a.place?.kind);
+   for(const a of samples)a.scheduled=a.place?.kind==='queue'?yumQueueScheduled(cachedHour,a.place):onCampus(cachedHour,a.idx,a.location??a.place?.kind);
   }
   if(people.visible)for(const a of samples){
    // Keep a conversation or quest available even outside class hours.
@@ -208,6 +210,9 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     const atDate=storyState.enabled&&!!storyActor&&!!dateSeat&&['lunch','complete'].includes(storyState.phase);
     if(atDate&&a===dateSeat)continue;
     const pos=atDate&&a===storyActor?dateSeat.place:a.place,d=Math.hypot(pos.x-p.x,pos.z-p.z),sep=Math.abs(pos.y-p.y);
+    // Queue occupancy is admitted only when there is room for the player. A guide
+    // jump or opening-hours change must not instantiate a body over their feet.
+    if(pos.kind==='queue'&&sep<.75&&d<.69&&!visibleIds.includes(a.idx))continue;
     if(sep<2.5)crowd+=Math.max(0,1-d/12);
     if(studentProximity(d,sep,radius))candidates.push({a,pos,d,sep,moving:false,pace:0,heading:pos.heading,station:pos});
     continue;
@@ -269,7 +274,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   visibleIds=[];visibleActors=[];
   for(const {a,pos,d,moving,pace,heading,sep,station} of selected){
    const activity=station||a.place;
-   const variant=a.place||a.stop?0:a.idx%variants.length,model=templates.get(variant)||template;
+   const variant=(a.place&&a.place.kind!=='queue')||a.stop?0:a.idx%variants.length,model=templates.get(variant)||template;
    const slot=slots.find(x=>x.idx===a.idx)||slots.find(x=>x.idx===-1&&x.model===model)||slots.find(x=>x.idx===-1);if(!slot||!model)continue;
    const fresh=slot.idx!==a.idx||slot.model!==model||slot.kind!==activity?.kind;slot.idx=a.idx;slot.kind=activity?.kind;
    if(slot.model!==model){free(slot);slot.model=model;slot.avatar=borrow(model);people.add(slot.avatar.wrapper);}
@@ -284,7 +289,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    slot.shadow.position.set(pos.x,pos.y+.029,pos.z);slot.shadow.material.opacity=.59;
    if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(const obj of Object.values(av.tools))obj.visible=false;slot.poseAt=-Infinity;slot.standWeight=0;}
    if(activity&&av.rig?.usable){
-    const beat=activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);action=beat.action;
+    const beat=activity.kind==='queue'?yumQueueBeat(activity,t,reduce):activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);action=beat.action;
     if(engaged){beat.lift=0;beat.look=0;} // lower spoon/book or pause gesture during exchange; remain in seat
     // Pose in measured joint space, at most 12 Hz. Walk mixer remains stopped;
     // static prop follows the bone and no new skeleton is allocated per actor.
@@ -296,7 +301,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     av.action.timeScale=moving&&!reduce?pace*model.walk.duration/(model.stride*s):0;
     if(av.action.timeScale)av.mixer.update(elapsed);
     // Settle naturally at conversational distance instead of freezing one raised foot.
-    const rest=!moving&&(engaged||d<YIELD_NEAR)?1:0;
+    const rest=!moving&&(engaged||d<YIELD_NEAR||activity?.kind==='queue')?1:0;
+    if(activity?.kind==='queue')action=yumQueueBeat(activity,t,reduce).action;
     slot.standWeight=rest+((slot.standWeight||0)-rest)*Math.exp(-8*elapsed);
     av.standRig.apply(slot.standWeight);
    }
@@ -312,8 +318,11 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    camera.getWorldDirection(view);
    social.tick(t,visibleActors,p,view,camera.position.y,mover.openSight||mover.open,options);
   }
+  staff.tick(t,p,era,options.hour,enabled&&people.visible);
   birds.update(reduce?0:t,era,reduce);return crowd;
  }
- return {ready,tick,setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+ return {ready,tick,queueWalkStart(p){
+   return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
+  },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }
