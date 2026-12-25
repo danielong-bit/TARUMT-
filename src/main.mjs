@@ -626,7 +626,7 @@ function currentBusRide(){
  return true;
 }
 function syncBusAction(){
- const boarding=campusBus.canBoard(p),waiting=lifeSwitch.checked&&campusBus.atPlatform(p),bus=campusBus.serviceState();
+ const boarding=campusBus.canBoard(p),waiting=campusBus.atPlatform(p),bus=campusBus.serviceState();
  const show=busControlsAvailable()&&(busRide||boarding||waiting);
  busAction.hidden=!show;busAction.disabled=campusBus.boarding()||!busRide&&!boarding&&(!waiting||bus.requested||bus.held);busSeatAction.hidden=!show||!busRide||campusBus.boarding();if(show&&busRide){const label=busRide.seat===1?'Rear seat · V':'Front seat · V';if(busSeatAction.textContent!==label)busSeatAction.textContent=label;}
  if(show){const label=busRide?(campusBus.boarding()?(campusBus.boardingQueued()?'Boarding queue · Please wait':'Boarding…'):busRide.exitRequested?'Exit requested · U cancel':'Exit at next stop · U'):boarding?'Board TAR UMT bus · U':bus.requested?'Bay 2 · Boarding requested':bus.held?'Bay 2 · Boarding hold':bus.atStop?'Bay 2 · Hold for boarding · U':'Bay 2 · Request boarding · U';if(busAction.textContent!==label)busAction.textContent=label;}
