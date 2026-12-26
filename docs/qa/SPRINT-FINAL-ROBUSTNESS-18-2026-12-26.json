@@ -1,0 +1,859 @@
+{
+  "application_review_source": "1e01b9638097729b7338600bf7aa7b2386c366d3",
+  "public_sha256": "6ec077e6c22a6a5dc7d1a974d9dcab0b67c69ae5a7a45099e10dd2a6ab37d386",
+  "checks": [
+    {
+      "kind": "production actual context loss/recovery",
+      "mode": "startup",
+      "steps": [
+        "actual-loss-and-restore-events-confirmed",
+        "post-restore-actual-render-and-no-premature-reveal",
+        "first-person-entry-after-restoration",
+        "map-return",
+        "resume-walking"
+      ],
+      "trace_sha256": "e956757e458024352a740f7ad48e7f61e1bf0fcf65a944480b73ecdb664e6ec8"
+    },
+    {
+      "kind": "production actual context loss/recovery",
+      "mode": "entry",
+      "steps": [
+        "normal-startup-ready",
+        "actual-loss-and-restore-events-confirmed",
+        "post-restore-actual-render-and-no-premature-reveal",
+        "deliberate-resume-after-restoration",
+        "map-return",
+        "resume-walking"
+      ],
+      "trace_sha256": "23bb5af71820e716e633a6f2ce9eda22682f71cbd4b64b8ad76fd7cf5213b2c7"
+    },
+    {
+      "kind": "production actual context loss/recovery",
+      "mode": "late",
+      "steps": [
+        "actual-loss-and-restore-events-confirmed",
+        "terminal-retry-retained-after-late-restore"
+      ],
+      "trace_sha256": "0a1ea3aa958d4c6682256d19dfe6e5cadf2acbf0ba2483d480fe284de29a08ed"
+    },
+    {
+      "kind": "css-layout-fixture",
+      "name": "player-ui-layout-proof",
+      "results": [
+        {
+          "viewport": {
+            "width": 320,
+            "height": 675
+          },
+          "rects": {
+            "tools": {
+              "id": "oa-walk-tools",
+              "left": 7,
+              "top": 12,
+              "right": 149,
+              "bottom": 109,
+              "w": 142,
+              "h": 97,
+              "visible": true
+            },
+            "controls": [
+              {
+                "id": "oa-guide",
+                "left": 11,
+                "top": 16,
+                "right": 55,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-back",
+                "left": 56,
+                "top": 16,
+                "right": 100,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-time",
+                "left": 101,
+                "top": 16,
+                "right": 145,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-shoot-walk",
+                "left": 11,
+                "top": 61,
+                "right": 55,
+                "bottom": 105,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-report",
+                "left": 56,
+                "top": 61,
+                "right": 100,
+                "bottom": 105,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              }
+            ],
+            "mute": {
+              "id": "mute",
+              "left": 244.5,
+              "top": 12,
+              "right": 313,
+              "bottom": 56,
+              "w": 68.5,
+              "h": 44,
+              "visible": true
+            },
+            "pause": {
+              "id": "pause",
+              "left": 263.65625,
+              "top": 61,
+              "right": 313,
+              "bottom": 105,
+              "w": 49.34375,
+              "h": 44,
+              "visible": true
+            },
+            "help": {
+              "id": "help",
+              "left": 8,
+              "top": 440.75,
+              "right": 312,
+              "bottom": 491,
+              "w": 304,
+              "h": 50.25,
+              "visible": true
+            },
+            "stick": {
+              "id": "stick",
+              "left": 22,
+              "top": 501,
+              "right": 124,
+              "bottom": 603,
+              "w": 102,
+              "h": 102,
+              "visible": true
+            },
+            "story": {
+              "id": "campus-story-hud",
+              "left": 12,
+              "top": 112,
+              "right": 236,
+              "bottom": 202.15625,
+              "w": 224,
+              "h": 90.15625,
+              "visible": true
+            }
+          },
+          "panel": {
+            "top": 243.109375,
+            "bottom": 589,
+            "client": 344,
+            "scroll": 344
+          }
+        },
+        {
+          "viewport": {
+            "width": 360,
+            "height": 780
+          },
+          "rects": {
+            "tools": {
+              "id": "oa-walk-tools",
+              "left": 7,
+              "top": 12,
+              "right": 239,
+              "bottom": 64,
+              "w": 232,
+              "h": 52,
+              "visible": true
+            },
+            "controls": [
+              {
+                "id": "oa-guide",
+                "left": 11,
+                "top": 16,
+                "right": 55,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-back",
+                "left": 56,
+                "top": 16,
+                "right": 100,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-time",
+                "left": 101,
+                "top": 16,
+                "right": 145,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-shoot-walk",
+                "left": 146,
+                "top": 16,
+                "right": 190,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-report",
+                "left": 191,
+                "top": 16,
+                "right": 235,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              }
+            ],
+            "mute": {
+              "id": "mute",
+              "left": 284.5,
+              "top": 12,
+              "right": 353,
+              "bottom": 56,
+              "w": 68.5,
+              "h": 44,
+              "visible": true
+            },
+            "pause": {
+              "id": "pause",
+              "left": 303.65625,
+              "top": 61,
+              "right": 353,
+              "bottom": 105,
+              "w": 49.34375,
+              "h": 44,
+              "visible": true
+            },
+            "help": {
+              "id": "help",
+              "left": 8,
+              "top": 544.75,
+              "right": 352,
+              "bottom": 596,
+              "w": 344,
+              "h": 51.25,
+              "visible": true
+            },
+            "stick": {
+              "id": "stick",
+              "left": 22,
+              "top": 606,
+              "right": 124,
+              "bottom": 708,
+              "w": 102,
+              "h": 102,
+              "visible": true
+            },
+            "story": {
+              "id": "campus-story-hud",
+              "left": 12,
+              "top": 66,
+              "right": 276,
+              "bottom": 140.765625,
+              "w": 264,
+              "h": 74.765625,
+              "visible": true
+            }
+          },
+          "panel": {
+            "top": 348.109375,
+            "bottom": 694,
+            "client": 344,
+            "scroll": 344
+          }
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "tools": {
+              "id": "oa-walk-tools",
+              "left": 7,
+              "top": 12,
+              "right": 239,
+              "bottom": 64,
+              "w": 232,
+              "h": 52,
+              "visible": true
+            },
+            "controls": [
+              {
+                "id": "oa-guide",
+                "left": 11,
+                "top": 16,
+                "right": 55,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-back",
+                "left": 56,
+                "top": 16,
+                "right": 100,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-time",
+                "left": 101,
+                "top": 16,
+                "right": 145,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-shoot-walk",
+                "left": 146,
+                "top": 16,
+                "right": 190,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-report",
+                "left": 191,
+                "top": 16,
+                "right": 235,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              }
+            ],
+            "mute": {
+              "id": "mute",
+              "left": 314.5,
+              "top": 12,
+              "right": 383,
+              "bottom": 56,
+              "w": 68.5,
+              "h": 44,
+              "visible": true
+            },
+            "pause": {
+              "id": "pause",
+              "left": 333.65625,
+              "top": 61,
+              "right": 383,
+              "bottom": 105,
+              "w": 49.34375,
+              "h": 44,
+              "visible": true
+            },
+            "help": {
+              "id": "help",
+              "left": 8,
+              "top": 608.75,
+              "right": 382,
+              "bottom": 660,
+              "w": 374,
+              "h": 51.25,
+              "visible": true
+            },
+            "stick": {
+              "id": "stick",
+              "left": 22,
+              "top": 670,
+              "right": 124,
+              "bottom": 772,
+              "w": 102,
+              "h": 102,
+              "visible": true
+            },
+            "story": {
+              "id": "campus-story-hud",
+              "left": 12,
+              "top": 66,
+              "right": 286.0625,
+              "bottom": 122.578125,
+              "w": 274.0625,
+              "h": 56.578125,
+              "visible": true
+            }
+          },
+          "panel": {
+            "top": 412.109375,
+            "bottom": 758,
+            "client": 344,
+            "scroll": 344
+          }
+        },
+        {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "tools": {
+              "id": "oa-walk-tools",
+              "left": 7,
+              "top": 12,
+              "right": 239,
+              "bottom": 64,
+              "w": 232,
+              "h": 52,
+              "visible": true
+            },
+            "controls": [
+              {
+                "id": "oa-guide",
+                "left": 11,
+                "top": 16,
+                "right": 55,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-back",
+                "left": 56,
+                "top": 16,
+                "right": 100,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-time",
+                "left": 101,
+                "top": 16,
+                "right": 145,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-shoot-walk",
+                "left": 146,
+                "top": 16,
+                "right": 190,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-report",
+                "left": 191,
+                "top": 16,
+                "right": 235,
+                "bottom": 60,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              }
+            ],
+            "mute": {
+              "id": "mute",
+              "left": 768.5,
+              "top": 12,
+              "right": 837,
+              "bottom": 56,
+              "w": 68.5,
+              "h": 44,
+              "visible": true
+            },
+            "pause": {
+              "id": "pause",
+              "left": 787.65625,
+              "top": 61,
+              "right": 837,
+              "bottom": 105,
+              "w": 49.34375,
+              "h": 44,
+              "visible": true
+            },
+            "help": {
+              "id": "help",
+              "left": 198.25,
+              "top": 352.609375,
+              "right": 645.75,
+              "bottom": 384,
+              "w": 447.5,
+              "h": 31.390625,
+              "visible": true
+            },
+            "stick": {
+              "id": "stick",
+              "left": 22,
+              "top": 216,
+              "right": 124,
+              "bottom": 318,
+              "w": 102,
+              "h": 102,
+              "visible": true
+            },
+            "story": {
+              "id": "campus-story-hud",
+              "left": 12,
+              "top": 66,
+              "right": 286.0625,
+              "bottom": 122.578125,
+              "w": 274.0625,
+              "h": 56.578125,
+              "visible": true
+            }
+          },
+          "panel": {
+            "top": 77.50999450683594,
+            "bottom": 304.489990234375,
+            "client": 232,
+            "scroll": 342
+          }
+        },
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "rects": {
+            "tools": {
+              "id": "oa-walk-tools",
+              "left": 12,
+              "top": 12,
+              "right": 403.875,
+              "bottom": 68,
+              "w": 391.875,
+              "h": 56,
+              "visible": true
+            },
+            "controls": [
+              {
+                "id": "oa-guide",
+                "left": 18,
+                "top": 18,
+                "right": 106.265625,
+                "bottom": 62,
+                "w": 88.265625,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-back",
+                "left": 108.265625,
+                "top": 18,
+                "right": 216.34375,
+                "bottom": 62,
+                "w": 108.078125,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-time",
+                "left": 218.34375,
+                "top": 18,
+                "right": 262.34375,
+                "bottom": 62,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-shoot-walk",
+                "left": 264.34375,
+                "top": 18,
+                "right": 308.34375,
+                "bottom": 62,
+                "w": 44,
+                "h": 44,
+                "visible": true
+              },
+              {
+                "id": "oa-report",
+                "left": 310.34375,
+                "top": 18,
+                "right": 397.875,
+                "bottom": 62,
+                "w": 87.53125,
+                "h": 44,
+                "visible": true
+              }
+            ],
+            "mute": {
+              "id": "mute",
+              "left": 1174.6875,
+              "top": 18,
+              "right": 1262,
+              "bottom": 62,
+              "w": 87.3125,
+              "h": 44,
+              "visible": true
+            },
+            "pause": {
+              "id": "pause",
+              "left": 1197.328125,
+              "top": 66,
+              "right": 1262,
+              "bottom": 110,
+              "w": 64.671875,
+              "h": 44,
+              "visible": true
+            },
+            "help": {
+              "id": "help",
+              "left": 351.125,
+              "top": 670.609375,
+              "right": 928.875,
+              "bottom": 702,
+              "w": 577.75,
+              "h": 31.390625,
+              "visible": true
+            },
+            "stick": {
+              "id": "stick",
+              "left": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "w": 0,
+              "h": 0,
+              "visible": false
+            },
+            "story": {
+              "id": "campus-story-hud",
+              "left": 12,
+              "top": 72,
+              "right": 286.0625,
+              "bottom": 128.578125,
+              "w": 274.0625,
+              "h": 56.578125,
+              "visible": true
+            }
+          },
+          "panel": {
+            "top": 283.2677307128906,
+            "bottom": 616.8416748046875,
+            "client": 342,
+            "scroll": 342
+          }
+        }
+      ]
+    },
+    {
+      "kind": "actual-module synthetic-map DOM fixture",
+      "name": "player-discovery-layout-proof",
+      "results": [
+        {
+          "viewport": {
+            "width": 320,
+            "height": 675
+          },
+          "albumRect": {
+            "x": 28,
+            "y": 279.6875,
+            "width": 264,
+            "height": 44
+          },
+          "panelBounds": {
+            "x": 12,
+            "y": 118,
+            "width": 296,
+            "height": 464
+          },
+          "publicLibraryRoute": [
+            "start",
+            "gate-1",
+            "library",
+            false,
+            207.5992059669455
+          ],
+          "ownerOriginalReference": true
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "albumRect": {
+            "x": 28,
+            "y": 279.6875,
+            "width": 278,
+            "height": 44
+          },
+          "panelBounds": {
+            "x": 12,
+            "y": 118,
+            "width": 310,
+            "height": 583.3125
+          },
+          "publicLibraryRoute": [
+            "start",
+            "gate-1",
+            "library",
+            false,
+            207.5992059669455
+          ],
+          "ownerOriginalReference": true
+        },
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "albumRect": {
+            "x": 40,
+            "y": 300.6875,
+            "width": 283,
+            "height": 44
+          },
+          "panelBounds": {
+            "x": 24,
+            "y": 139,
+            "width": 315,
+            "height": 529
+          },
+          "publicLibraryRoute": [
+            "start",
+            "gate-1",
+            "library",
+            false,
+            207.5992059669455
+          ],
+          "ownerOriginalReference": true
+        }
+      ]
+    },
+    {
+      "kind": "actual modules/CSS, synthetic map DOM only, no gameplay/GPU proof",
+      "name": "visit-journal-layout-proof",
+      "results": [
+        {
+          "viewport": {
+            "width": 320,
+            "height": 675
+          },
+          "bounds": {
+            "x": 12,
+            "y": 118,
+            "width": 296,
+            "height": 464
+          },
+          "toggle": {
+            "x": 28,
+            "y": 408.734375,
+            "width": 264,
+            "height": 44
+          },
+          "libraryRoute": [
+            "start",
+            "gate-1",
+            "library",
+            false,
+            207.5992059669455
+          ],
+          "headingFocus": true,
+          "keyboardActivation": true,
+          "progressPersisted": true,
+          "clearCancelledAndConfirmed": true,
+          "storageWrites": 4,
+          "ownerBoundary": true
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "bounds": {
+            "x": 12,
+            "y": 118,
+            "width": 310,
+            "height": 633
+          },
+          "toggle": {
+            "x": 28,
+            "y": 408.734375,
+            "width": 278,
+            "height": 44
+          },
+          "libraryRoute": [
+            "start",
+            "gate-1",
+            "library",
+            false,
+            207.5992059669455
+          ],
+          "headingFocus": true,
+          "keyboardActivation": true,
+          "progressPersisted": true,
+          "clearCancelledAndConfirmed": true,
+          "storageWrites": 4,
+          "ownerBoundary": true
+        },
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "bounds": {
+            "x": 24,
+            "y": 139,
+            "width": 315,
+            "height": 529
+          },
+          "toggle": {
+            "x": 40,
+            "y": 429.734375,
+            "width": 283,
+            "height": 44
+          },
+          "libraryRoute": [
+            "start",
+            "gate-1",
+            "library",
+            false,
+            207.5992059669455
+          ],
+          "headingFocus": true,
+          "keyboardActivation": true,
+          "progressPersisted": true,
+          "clearCancelledAndConfirmed": true,
+          "storageWrites": 4,
+          "ownerBoundary": true
+        }
+      ]
+    }
+  ]
+}
