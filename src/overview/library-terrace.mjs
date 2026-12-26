@@ -59,7 +59,10 @@ export function stairTreads(level,points=librarySteps){
  const [[x,z],[,foot]]=points;
  const start=z+.96,top=level(x,z-.96)+.09;
  const count=10,run=.30,first=foot-count*run;
- const rise=(top-level(x,foot)-.07)/(count+1);
+ // The toe is the eleventh rise, not an additional .07 m lip.
+ // Distribute the existing total height evenly while retaining the marked
+ // foot, ten tread runs, top landing and the east/north connection.
+ const rise=(top-level(x,foot))/(count+1);
  const steps=[[x,z-.96,first,top]];
  for(let i=0;i<count;i++){
   const a=first+i*run;
