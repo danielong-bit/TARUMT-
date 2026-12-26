@@ -1,0 +1,738 @@
+{
+  "application_review_source": "1e01b9638097729b7338600bf7aa7b2386c366d3",
+  "baseline_public_sha256": "6ec077e6c22a6a5dc7d1a974d9dcab0b67c69ae5a7a45099e10dd2a6ab37d386",
+  "experimental_public_sha256": "6f885f7e968147eaf2e5d3ce596c0726dff3b4f2b7a77f7a0d9cc4d175621901",
+  "decision": "hold unshipped, mixed performance evidence, preserve exact Sprint18 application",
+  "actual_visual_pairs": [
+    {
+      "tier": "lite",
+      "file": "library-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 147.5193299533099,
+      "roi_luminance_after": 147.5193299533099,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "b3c8e4a8375694cf6b935df3f02798f9f7c612c6606f91de88f2bfb7eb336d79",
+      "after_hash": "b3c8e4a8375694cf6b935df3f02798f9f7c612c6606f91de88f2bfb7eb336d79"
+    },
+    {
+      "tier": "lite",
+      "file": "citc-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 104.03852586376718,
+      "roi_luminance_after": 104.03852586376718,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "6ac8c37a51ca46ac806eb34917004000b64079cc9afaa9fc096695aff4b48c14",
+      "after_hash": "6ac8c37a51ca46ac806eb34917004000b64079cc9afaa9fc096695aff4b48c14"
+    },
+    {
+      "tier": "lite",
+      "file": "yum-yum-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 96.58828181004156,
+      "roi_luminance_after": 96.58828181004156,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "767911f7d00042a293588365094cacf91239acbc28607548531cc551c21a502e",
+      "after_hash": "767911f7d00042a293588365094cacf91239acbc28607548531cc551c21a502e"
+    },
+    {
+      "tier": "lite",
+      "file": "gate-1-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 73.15738004477134,
+      "roi_luminance_after": 73.15738004477134,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "e84feeb1df8c402fe60badb0f4f02e4418a7f8d17afb9cffde516d9c5727524d",
+      "after_hash": "e84feeb1df8c402fe60badb0f4f02e4418a7f8d17afb9cffde516d9c5727524d"
+    },
+    {
+      "tier": "lite",
+      "file": "arena-sign-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 75.17153570195075,
+      "roi_luminance_after": 75.17153570195075,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "3579129ca53ecdb93bdd36ad94d485e04cd65f855de9c2d2f33065df4e5497d3",
+      "after_hash": "3579129ca53ecdb93bdd36ad94d485e04cd65f855de9c2d2f33065df4e5497d3"
+    },
+    {
+      "tier": "lite",
+      "file": "library-2126.png",
+      "pixels_changed": 246789,
+      "mean_abs_diff": 8.69526953125,
+      "roi_luminance_before": 109.6901167393668,
+      "roi_luminance_after": 98.18271763095618,
+      "delta_pct": -10.490825837803786,
+      "same_pose_support_draws": true,
+      "before_hash": "2eb88ddb6977ee5134f33bf866e55c73755a9d4f4ac35d8dd046c70b48e3af41",
+      "after_hash": "17dc002c3f58e3599678ddcbab684de0d616bf3a282f324121363e628fc17a06"
+    },
+    {
+      "tier": "lite",
+      "file": "citc-2126.png",
+      "pixels_changed": 254020,
+      "mean_abs_diff": 7.8265927734375,
+      "roi_luminance_before": 74.14455728173968,
+      "roi_luminance_after": 65.68937179149344,
+      "delta_pct": -11.403649573518438,
+      "same_pose_support_draws": true,
+      "before_hash": "9843616a922ceb5f7239ff6820c1e52e23100be59b9cb34d5a40f37c83329edb",
+      "after_hash": "c4e77e87d4a367b3053832e271e765494f1dbd18ee2423a01371ae49ecc7c6e7"
+    },
+    {
+      "tier": "lite",
+      "file": "yum-yum-2126.png",
+      "pixels_changed": 199279,
+      "mean_abs_diff": 4.96722265625,
+      "roi_luminance_before": 45.400442835944986,
+      "roi_luminance_after": 39.66394594819315,
+      "delta_pct": -12.635332453651893,
+      "same_pose_support_draws": true,
+      "before_hash": "7b73ec6d55078deb5c523ec79d54f3ea558cfd1f871fa9aa09c1be3d25e307c7",
+      "after_hash": "f38be29fa3fceab0bd9e38ff2e3a5f9c7f7541fd69415ccf8c4981434589df29"
+    },
+    {
+      "tier": "lite",
+      "file": "gate-1-2126.png",
+      "pixels_changed": 160408,
+      "mean_abs_diff": 2.7980732421875,
+      "roi_luminance_before": 50.84945220850655,
+      "roi_luminance_after": 46.897909629677,
+      "delta_pct": -7.771062238048055,
+      "same_pose_support_draws": true,
+      "before_hash": "6ee4475781a6106ea9f07b7c2656d7feabc5b26c90e7a3fb6badd21d85c1b82b",
+      "after_hash": "144b63bd7339b0bd9de9047ca9e212813cb6e9193957a0b4833c6eb133cfafd6"
+    },
+    {
+      "tier": "lite",
+      "file": "arena-sign-2126.png",
+      "pixels_changed": 198518,
+      "mean_abs_diff": 4.4726611328125,
+      "roi_luminance_before": 49.157536509114166,
+      "roi_luminance_after": 43.616166787336105,
+      "delta_pct": -11.272675799672449,
+      "same_pose_support_draws": true,
+      "before_hash": "0a95531e69bb259aae3bbb4005fed9094ffc5829af7db52fe3c036c171245ed2",
+      "after_hash": "eadeda61b9b3258c84125ae2c287bb75c98a9f20129de68bdfd94dafea907219"
+    },
+    {
+      "tier": "lite",
+      "file": "library-return.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 147.5193299533099,
+      "roi_luminance_after": 147.5193299533099,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "b3c8e4a8375694cf6b935df3f02798f9f7c612c6606f91de88f2bfb7eb336d79",
+      "after_hash": "b3c8e4a8375694cf6b935df3f02798f9f7c612c6606f91de88f2bfb7eb336d79"
+    },
+    {
+      "tier": "full",
+      "file": "library-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 153.36778246114486,
+      "roi_luminance_after": 153.36778246114486,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "9bb551ed1acb6cee6103d947e7a312de72f33a2214806044fc2c87a92d2c5a10",
+      "after_hash": "9bb551ed1acb6cee6103d947e7a312de72f33a2214806044fc2c87a92d2c5a10"
+    },
+    {
+      "tier": "full",
+      "file": "citc-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 110.5778856424688,
+      "roi_luminance_after": 110.5778856424688,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "5ecd265347fc9876fdfbd1ef800bd94c330191637bb96e562c657d51fc163136",
+      "after_hash": "5ecd265347fc9876fdfbd1ef800bd94c330191637bb96e562c657d51fc163136"
+    },
+    {
+      "tier": "full",
+      "file": "yum-yum-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 97.31058421746083,
+      "roi_luminance_after": 97.31058421746083,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "62e8db43348f35b5a3966a734d9ee999172b3d2c5472cfabd10a81164be08a6f",
+      "after_hash": "62e8db43348f35b5a3966a734d9ee999172b3d2c5472cfabd10a81164be08a6f"
+    },
+    {
+      "tier": "full",
+      "file": "gate-1-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 73.88494679501117,
+      "roi_luminance_after": 73.88494679501117,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "6c48405c4d5fd6ea65ee7c49426972e723295856780b9f6512589ad1e349bc14",
+      "after_hash": "6c48405c4d5fd6ea65ee7c49426972e723295856780b9f6512589ad1e349bc14"
+    },
+    {
+      "tier": "full",
+      "file": "arena-sign-2026.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 67.67581824112568,
+      "roi_luminance_after": 67.67581824112568,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "5070989e11a1e61f3811a0a5def8c6edaefd5ab2ec0503894caa24a43dca1577",
+      "after_hash": "5070989e11a1e61f3811a0a5def8c6edaefd5ab2ec0503894caa24a43dca1577"
+    },
+    {
+      "tier": "full",
+      "file": "library-2126.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 86.90266984585864,
+      "roi_luminance_after": 86.90266984585864,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "504a355367b000cb65f33536bbfef9a6dc367a752d09b11615b3329900a17e1f",
+      "after_hash": "504a355367b000cb65f33536bbfef9a6dc367a752d09b11615b3329900a17e1f"
+    },
+    {
+      "tier": "full",
+      "file": "citc-2126.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 60.617188834026216,
+      "roi_luminance_after": 60.617188834026216,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "0e6d9ae77341eb59edf988000382f2c4fbd1cf4bde31468697c2aec5f0491eab",
+      "after_hash": "0e6d9ae77341eb59edf988000382f2c4fbd1cf4bde31468697c2aec5f0491eab"
+    },
+    {
+      "tier": "full",
+      "file": "yum-yum-2126.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 35.05345968276303,
+      "roi_luminance_after": 35.05345968276303,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "7adf72142f01bb7ac6255c585b9afcdb19064bd98973509c91df0c9c3ad263ac",
+      "after_hash": "7adf72142f01bb7ac6255c585b9afcdb19064bd98973509c91df0c9c3ad263ac"
+    },
+    {
+      "tier": "full",
+      "file": "gate-1-2126.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 62.731147639270866,
+      "roi_luminance_after": 62.731147639270866,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "f264d5fa93c0d6575a140cd91e53a5e394efa9b0bb7ce276b9eaffff6e796a9d",
+      "after_hash": "f264d5fa93c0d6575a140cd91e53a5e394efa9b0bb7ce276b9eaffff6e796a9d"
+    },
+    {
+      "tier": "full",
+      "file": "arena-sign-2126.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 48.86795828205948,
+      "roi_luminance_after": 48.86795828205948,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "050b0c83746a99d1bbbb0d3ab9a378c8ddd4c47cc294f53eb76f23ce2ef46752",
+      "after_hash": "050b0c83746a99d1bbbb0d3ab9a378c8ddd4c47cc294f53eb76f23ce2ef46752"
+    },
+    {
+      "tier": "full",
+      "file": "library-return.png",
+      "pixels_changed": 0,
+      "mean_abs_diff": 0.0,
+      "roi_luminance_before": 153.36778246114486,
+      "roi_luminance_after": 153.36778246114486,
+      "delta_pct": 0.0,
+      "same_pose_support_draws": true,
+      "before_hash": "9bb551ed1acb6cee6103d947e7a312de72f33a2214806044fc2c87a92d2c5a10",
+      "after_hash": "9bb551ed1acb6cee6103d947e7a312de72f33a2214806044fc2c87a92d2c5a10"
+    }
+  ],
+  "profiles": [
+    {
+      "window_seconds": 8,
+      "run": "base-a",
+      "baseline": true,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.13,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.1,
+          "programCount": 160,
+          "elapsedMs": 645.3000000002794
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.52,
+          "programCount": 160,
+          "elapsedMs": 3881.4000000003725
+        },
+        "presentStationary": {
+          "draw_submission_rate": 1.37,
+          "programCount": 160,
+          "elapsedMs": 8054.299999999814
+        },
+        "presentYaw": {
+          "draw_submission_rate": 2.02,
+          "programCount": 160,
+          "elapsedMs": 8428.100000000093
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.62,
+          "programCount": 161,
+          "elapsedMs": 4818
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.62,
+          "programCount": 177,
+          "elapsedMs": 8059.799999999814
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.77,
+          "programCount": 182,
+          "elapsedMs": 8456.5
+        },
+        "return2026": {
+          "draw_submission_rate": 0.68,
+          "programCount": 184,
+          "elapsedMs": 4387.899999999907
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.61,
+          "programCount": 203,
+          "elapsedMs": 8042.600000000093
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 8,
+      "run": "new-a",
+      "baseline": false,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.13,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.1,
+          "programCount": 160,
+          "elapsedMs": 645.1999999997206
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.49,
+          "programCount": 160,
+          "elapsedMs": 4113.800000000279
+        },
+        "presentStationary": {
+          "draw_submission_rate": 1.24,
+          "programCount": 160,
+          "elapsedMs": 8041.399999999907
+        },
+        "presentYaw": {
+          "draw_submission_rate": 1.89,
+          "programCount": 160,
+          "elapsedMs": 8444.799999999814
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.59,
+          "programCount": 161,
+          "elapsedMs": 5084.100000000093
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.75,
+          "programCount": 182,
+          "elapsedMs": 8044.5
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.89,
+          "programCount": 187,
+          "elapsedMs": 8447
+        },
+        "return2026": {
+          "draw_submission_rate": 0.69,
+          "programCount": 188,
+          "elapsedMs": 4316.800000000279
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.36,
+          "programCount": 203,
+          "elapsedMs": 8047.600000000093
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 8,
+      "run": "new-b",
+      "baseline": false,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.13,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.11,
+          "programCount": 160,
+          "elapsedMs": 643.5
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.45,
+          "programCount": 160,
+          "elapsedMs": 4448.100000000093
+        },
+        "presentStationary": {
+          "draw_submission_rate": 0.87,
+          "programCount": 160,
+          "elapsedMs": 8046.699999999721
+        },
+        "presentYaw": {
+          "draw_submission_rate": 1.89,
+          "programCount": 160,
+          "elapsedMs": 8460
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.58,
+          "programCount": 161,
+          "elapsedMs": 5146.5
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.5,
+          "programCount": 184,
+          "elapsedMs": 8033.5
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.54,
+          "programCount": 190,
+          "elapsedMs": 8430.200000000186
+        },
+        "return2026": {
+          "draw_submission_rate": 0.71,
+          "programCount": 190,
+          "elapsedMs": 4203.899999999907
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.23,
+          "programCount": 203,
+          "elapsedMs": 8071.399999999907
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 8,
+      "run": "base-b",
+      "baseline": true,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.13,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.11,
+          "programCount": 160,
+          "elapsedMs": 644
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.46,
+          "programCount": 160,
+          "elapsedMs": 4333
+        },
+        "presentStationary": {
+          "draw_submission_rate": 1,
+          "programCount": 160,
+          "elapsedMs": 8040
+        },
+        "presentYaw": {
+          "draw_submission_rate": 1.9,
+          "programCount": 160,
+          "elapsedMs": 8431.5
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.44,
+          "programCount": 161,
+          "elapsedMs": 4513.199999999721
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.5,
+          "programCount": 177,
+          "elapsedMs": 8053.5
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.77,
+          "programCount": 180,
+          "elapsedMs": 8471.799999999814
+        },
+        "return2026": {
+          "draw_submission_rate": 1.71,
+          "programCount": 181,
+          "elapsedMs": 4101
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.24,
+          "programCount": 199,
+          "elapsedMs": 8042.700000000186
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 20,
+      "run": "new-long-a",
+      "baseline": false,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.11,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.12,
+          "programCount": 160,
+          "elapsedMs": 641.2999999998137
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.51,
+          "programCount": 160,
+          "elapsedMs": 3946.5
+        },
+        "presentStationary": {
+          "draw_submission_rate": 0.75,
+          "programCount": 183,
+          "elapsedMs": 20055.399999999907
+        },
+        "presentYaw": {
+          "draw_submission_rate": 2.1,
+          "programCount": 186,
+          "elapsedMs": 20436.399999999907
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.41,
+          "programCount": 186,
+          "elapsedMs": 4829.300000000279
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.6,
+          "programCount": 226,
+          "elapsedMs": 20048.19999999972
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.71,
+          "programCount": 226,
+          "elapsedMs": 20445.899999999907
+        },
+        "return2026": {
+          "draw_submission_rate": 1.08,
+          "programCount": 226,
+          "elapsedMs": 2786.2999999998137
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.29,
+          "programCount": 228,
+          "elapsedMs": 20052.5
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 20,
+      "run": "base-long-a",
+      "baseline": true,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.12,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.14,
+          "programCount": 160,
+          "elapsedMs": 637.4000000003725
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.43,
+          "programCount": 160,
+          "elapsedMs": 4675
+        },
+        "presentStationary": {
+          "draw_submission_rate": 1.75,
+          "programCount": 186,
+          "elapsedMs": 20036.600000000093
+        },
+        "presentYaw": {
+          "draw_submission_rate": 2.39,
+          "programCount": 192,
+          "elapsedMs": 20464.600000000093
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.47,
+          "programCount": 192,
+          "elapsedMs": 4296
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.5,
+          "programCount": 226,
+          "elapsedMs": 20055.600000000093
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.71,
+          "programCount": 226,
+          "elapsedMs": 20431.19999999972
+        },
+        "return2026": {
+          "draw_submission_rate": 0.71,
+          "programCount": 226,
+          "elapsedMs": 4218.100000000093
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.24,
+          "programCount": 228,
+          "elapsedMs": 20061.600000000093
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 20,
+      "run": "base-long-b",
+      "baseline": true,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.12,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.11,
+          "programCount": 160,
+          "elapsedMs": 643.8999999999069
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.44,
+          "programCount": 160,
+          "elapsedMs": 4517.299999999814
+        },
+        "presentStationary": {
+          "draw_submission_rate": 1.45,
+          "programCount": 179,
+          "elapsedMs": 20052.899999999907
+        },
+        "presentYaw": {
+          "draw_submission_rate": 2.3,
+          "programCount": 180,
+          "elapsedMs": 20465.700000000186
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.43,
+          "programCount": 184,
+          "elapsedMs": 4629.200000000186
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.6,
+          "programCount": 226,
+          "elapsedMs": 20057.80000000028
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.56,
+          "programCount": 226,
+          "elapsedMs": 20451.799999999814
+        },
+        "return2026": {
+          "draw_submission_rate": 0.95,
+          "programCount": 226,
+          "elapsedMs": 4226.600000000093
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.09,
+          "programCount": 228,
+          "elapsedMs": 20062.100000000093
+        }
+      },
+      "errors": []
+    },
+    {
+      "window_seconds": 20,
+      "run": "new-long-b",
+      "baseline": false,
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.13,
+          "programCount": 160,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.11,
+          "programCount": 160,
+          "elapsedMs": 643.7000000001863
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.47,
+          "programCount": 160,
+          "elapsedMs": 4263.799999999814
+        },
+        "presentStationary": {
+          "draw_submission_rate": 1.69,
+          "programCount": 179,
+          "elapsedMs": 20059.600000000093
+        },
+        "presentYaw": {
+          "draw_submission_rate": 2.45,
+          "programCount": 180,
+          "elapsedMs": 20438.600000000093
+        },
+        "switch2126": {
+          "draw_submission_rate": 0.47,
+          "programCount": 180,
+          "elapsedMs": 4214.399999999907
+        },
+        "futureStationary": {
+          "draw_submission_rate": 0.65,
+          "programCount": 226,
+          "elapsedMs": 20050.600000000093
+        },
+        "futureYaw": {
+          "draw_submission_rate": 1.9,
+          "programCount": 226,
+          "elapsedMs": 20495.399999999907
+        },
+        "return2026": {
+          "draw_submission_rate": 1.32,
+          "programCount": 226,
+          "elapsedMs": 3781.7999999998137
+        },
+        "returnStationary": {
+          "draw_submission_rate": 2.59,
+          "programCount": 228,
+          "elapsedMs": 20056.899999999907
+        }
+      },
+      "errors": []
+    }
+  ]
+}
