@@ -1,0 +1,689 @@
+{
+  "application_review_source": "ce8b1b9a74c46a96c58f31b9de5ede6a6ae990bb",
+  "public_sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+  "actual_public": {
+    "album": {
+      "sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+      "fixed": true,
+      "checks": [
+        {
+          "name": "Direct Campus album entry in More",
+          "ok": true,
+          "value": {
+            "direct": true
+          }
+        },
+        {
+          "name": "Keyboard album entry hands focus to visible album",
+          "ok": true,
+          "value": {
+            "focus": "oa-shoot",
+            "inside": true
+          }
+        },
+        {
+          "name": "Walk capture actually saved to local gallery",
+          "ok": true,
+          "value": {
+            "count": 1
+          }
+        },
+        {
+          "name": "Actual walking screenshot is nonblank",
+          "ok": true,
+          "value": {
+            "width": 304,
+            "height": 658,
+            "colors": 299,
+            "brightness": 93.57161458333333
+          }
+        },
+        {
+          "name": "Local walking photo downloads as JPEG",
+          "ok": true,
+          "value": {
+            "bytes": 64631,
+            "name": "TAR-UMT-photo-1798249184438.jpg"
+          }
+        },
+        {
+          "name": "Delete removes only test local photo",
+          "ok": true,
+          "value": {
+            "count": 0
+          }
+        },
+        {
+          "name": "Map capture saved as independent local photo",
+          "ok": true,
+          "value": {
+            "count": 1
+          }
+        },
+        {
+          "name": "Actual map screenshot is nonblank",
+          "ok": true,
+          "value": {
+            "width": 304,
+            "height": 658,
+            "colors": 300,
+            "brightness": 168.11067708333334
+          }
+        }
+      ],
+      "errors": [],
+      "pass": true
+    },
+    "walk-keys": {
+      "sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+      "fixed": true,
+      "checks": [
+        {
+          "name": "Space toggles focused Sound once",
+          "ok": true,
+          "before": {
+            "focus": "mute",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "mute",
+            "focusVisible": true,
+            "mute": "Unmute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          }
+        },
+        {
+          "name": "Enter toggles focused Sound once",
+          "ok": true,
+          "before": {
+            "focus": "mute",
+            "focusVisible": true,
+            "mute": "Unmute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "mute",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          }
+        },
+        {
+          "name": "Space opens focused walking Menu",
+          "ok": true,
+          "before": {
+            "focus": "pause",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "BODY",
+            "focusVisible": false,
+            "mute": "Mute audio",
+            "paused": true,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          }
+        },
+        {
+          "name": "Enter still opens walking Menu",
+          "ok": true,
+          "before": {
+            "focus": "pause",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "BODY",
+            "focusVisible": false,
+            "mute": "Mute audio",
+            "paused": true,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          }
+        },
+        {
+          "name": "Space opens focused Guide",
+          "ok": true,
+          "before": {
+            "focus": "oa-guide",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "BUTTON",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": true,
+            "portal": false,
+            "loading": false
+          }
+        },
+        {
+          "name": "Enter still opens Guide",
+          "ok": true,
+          "before": {
+            "focus": "oa-guide",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "BUTTON",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": true,
+            "portal": false,
+            "loading": false
+          }
+        },
+        {
+          "name": "Enter still opens Menu after Guide",
+          "ok": true,
+          "before": {
+            "focus": "pause",
+            "focusVisible": true,
+            "mute": "Mute audio",
+            "paused": false,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          },
+          "after": {
+            "focus": "BODY",
+            "focusVisible": false,
+            "mute": "Mute audio",
+            "paused": true,
+            "guide": false,
+            "portal": false,
+            "loading": false
+          }
+        }
+      ],
+      "errors": [],
+      "pass": true
+    },
+    "map-search": {
+      "sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+      "mode": "fixed",
+      "steps": [
+        {
+          "name": "keyboard search Library",
+          "focus": "oa-query",
+          "section": "search",
+          "query": "Library",
+          "title": null,
+          "firstResult": "Library",
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "Enter selects Library",
+          "focus": "oa-walk",
+          "section": "place",
+          "query": "",
+          "title": "Library",
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "next Tab from place details",
+          "focus": "oa-nav-to",
+          "section": "place",
+          "query": "",
+          "title": "Library",
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "Escape closes place",
+          "focus": "oa-stage",
+          "section": null,
+          "query": "",
+          "title": null,
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "Enter with no matching place",
+          "focus": "oa-query",
+          "section": "search",
+          "query": "no matching campus landmark xyzzy",
+          "title": null,
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "Escape closes search",
+          "focus": "oa-stage",
+          "section": null,
+          "query": "",
+          "title": null,
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "Enter on focused Library result button",
+          "focus": "oa-walk",
+          "section": "place",
+          "query": "",
+          "title": "Library",
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "keyboard Close place panel",
+          "focus": "oa-stage",
+          "section": null,
+          "query": "",
+          "title": null,
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "keyboard Plan route to Library",
+          "focus": "oa-from",
+          "section": "nav",
+          "query": "",
+          "title": "Route planner",
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        },
+        {
+          "name": "Escape closes route planner",
+          "focus": "oa-stage",
+          "section": null,
+          "query": "",
+          "title": null,
+          "firstResult": null,
+          "loading": false,
+          "error": false,
+          "map": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "slash focuses search",
+          "ok": true
+        },
+        {
+          "name": "chosen place puts keyboard focus on Walk from here",
+          "ok": true
+        },
+        {
+          "name": "next Tab reaches Plan a route here",
+          "ok": true
+        },
+        {
+          "name": "Escape returns focus to map stage",
+          "ok": true
+        },
+        {
+          "name": "no result does not navigate or drop search focus",
+          "ok": true
+        },
+        {
+          "name": "Escape from search returns to map stage",
+          "ok": true
+        },
+        {
+          "name": "focused result button also transfers to Walk action",
+          "ok": true
+        },
+        {
+          "name": "keyboard Close returns focus to map stage",
+          "ok": true
+        },
+        {
+          "name": "route form focuses its From control",
+          "ok": true
+        },
+        {
+          "name": "route destination remains Library",
+          "ok": true
+        },
+        {
+          "name": "Escape from route returns focus to map stage",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "pass": true,
+      "allChecks": true
+    },
+    "cover": {
+      "sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+      "mode": "fixed",
+      "steps": [
+        {
+          "name": "pause",
+          "focus": "BODY",
+          "inside": null,
+          "places": false,
+          "options": false,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "100"
+        },
+        {
+          "name": "keyboard open options",
+          "focus": "evening",
+          "inside": "options-popover",
+          "places": false,
+          "options": true,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "100"
+        },
+        {
+          "name": "next Tab after keyboard open",
+          "focus": "living-campus",
+          "inside": "options-popover",
+          "places": false,
+          "options": true,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "100"
+        },
+        {
+          "name": "range focused",
+          "focus": "campus-volume",
+          "inside": "options-popover",
+          "places": false,
+          "options": true,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "100"
+        },
+        {
+          "name": "adjust volume by keyboard",
+          "focus": "campus-volume",
+          "inside": "options-popover",
+          "places": false,
+          "options": true,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "95"
+        },
+        {
+          "name": "Escape from focused range",
+          "focus": "options-toggle",
+          "inside": null,
+          "places": false,
+          "options": false,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "95"
+        },
+        {
+          "name": "keyboard open Places",
+          "focus": "enter-campus",
+          "inside": "places-popover",
+          "places": true,
+          "options": false,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "95"
+        },
+        {
+          "name": "next Tab after Places",
+          "focus": "enter-citc-street",
+          "inside": "places-popover",
+          "places": true,
+          "options": false,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "95"
+        },
+        {
+          "name": "Escape from focused place",
+          "focus": "places-toggle",
+          "inside": null,
+          "places": false,
+          "options": false,
+          "entry": true,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "95"
+        },
+        {
+          "name": "resume walking",
+          "focus": "BODY",
+          "inside": null,
+          "places": false,
+          "options": false,
+          "entry": false,
+          "portal": false,
+          "loading": false,
+          "error": false,
+          "curtain": false,
+          "volume": "95"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Options receives keyboard focus",
+          "ok": true
+        },
+        {
+          "name": "next Tab stays in Options",
+          "ok": true
+        },
+        {
+          "name": "range really focused",
+          "ok": true
+        },
+        {
+          "name": "native ArrowLeft changes volume without navigation",
+          "ok": true
+        },
+        {
+          "name": "Escape closes Options and restores the trigger",
+          "ok": true
+        },
+        {
+          "name": "Places receives keyboard focus",
+          "ok": true
+        },
+        {
+          "name": "next Tab stays in Places",
+          "ok": true
+        },
+        {
+          "name": "Escape closes Places and restores the trigger",
+          "ok": true
+        },
+        {
+          "name": "normal keyboard resume succeeds",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "pass": true,
+      "allChecks": true
+    }
+  },
+  "owner_fixtures": {
+    "owner-draft": {
+      "baseline": false,
+      "kind": "actual editor and draft persistence, synthetic plan/camera; real Chromium reload and localStorage",
+      "results": [
+        {
+          "name": "dirty edit arms native warning and same-navigation tool switch retains unsaved selection",
+          "pass": true
+        },
+        {
+          "name": "actual deliberate reload cancellation preserves dirty edits",
+          "pass": true
+        },
+        {
+          "name": "Undo-to-baseline removes warning without writing local storage",
+          "pass": true
+        },
+        {
+          "name": "explicit save removes warning; real reload restores the selected building height",
+          "pass": true
+        },
+        {
+          "name": "new changes and undo compare with saved baseline, not original map",
+          "pass": true
+        },
+        {
+          "name": "imported file becomes recoverable baseline without autosave; further changes arm warning",
+          "pass": true
+        },
+        {
+          "name": "storage failure keeps dirty warning and explicit local save can recover",
+          "pass": true
+        },
+        {
+          "name": "dirty script-opened window has same native leave guard when closed",
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    "owner-inbox": {
+      "kind": "actual ownerPanel/CSS, synthetic request lifecycle",
+      "baseline": false,
+      "results": [
+        {
+          "name": "search during refresh retains latest request and applies filter to new rows",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "owner access denial removes stale private detail and list",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "pending status save locks other status controls and reflects completion",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "failed status save after back navigation remains visible and retryable",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "back focuses the report the keyboard user opened",
+          "width": 320,
+          "pass": true
+        },
+        {
+          "name": "refresh error remains visible when searching cached rows",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "closing and reopening revalidates access without showing cached report summaries",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "older detail response cannot undo a successful pending status update",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "detail refresh locks competing status update, and Back can keep refresh alive",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "authentication redirect and PATCH denial clear private rows even after Back",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "closed detail remains absent until fresh owner-authorized request succeeds",
+          "width": 390,
+          "pass": true
+        },
+        {
+          "name": "small owner inbox has reachable 44px controls and no dialog width overflow",
+          "width": 320,
+          "pass": true
+        }
+      ]
+    }
+  }
+}

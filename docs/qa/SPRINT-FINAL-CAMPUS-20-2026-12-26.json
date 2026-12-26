@@ -1,0 +1,1320 @@
+{
+  "application_review_source": "ce8b1b9a74c46a96c58f31b9de5ede6a6ae990bb",
+  "qa_sha256": "74859357a15281f58cd7e60600fbe6966acc8266b3de0af1e7b00d45dc95247c",
+  "tiers": [
+    {
+      "lite": true,
+      "routes": {
+        "positions": 31,
+        "passed": 31,
+        "routeProof": [
+          {
+            "id": "gate-rimba-citc",
+            "stop": 20,
+            "shot": "gate-rimba-citc-step-20",
+            "x": 2.280675648336228e-13,
+            "z": -6.517286710305825e-13,
+            "y": 0.7873546159640364,
+            "eyeY": 2.4673546159640365,
+            "support": "ground",
+            "steps": 1531,
+            "maxDrift": 1.0700397474556217e-12,
+            "maxRise": 0.06599999964237213,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 32,
+            "shot": "gate-rimba-citc-step-32",
+            "x": -49.74999999999947,
+            "z": -4.500000000000621,
+            "y": -0.718,
+            "eyeY": 0.962,
+            "support": "yum-hall",
+            "steps": 844,
+            "maxDrift": 8.257894159158861e-13,
+            "maxRise": 0.06251319113929993,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 53,
+            "shot": "gate-rimba-citc-step-53",
+            "x": -104.71999999999663,
+            "z": 19.499999999999282,
+            "y": -1.292212544020878,
+            "eyeY": 0.3877874559791219,
+            "support": "ground",
+            "steps": 1360,
+            "maxDrift": 3.4435821612788793e-12,
+            "maxRise": 0.1299999999999999,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 89,
+            "shot": "gate-rimba-citc-step-89",
+            "x": -103.64899999999487,
+            "z": 119.99999999999794,
+            "y": -4.425918775136127,
+            "eyeY": -2.7459187751361274,
+            "support": "citc-exterior",
+            "steps": 3030,
+            "maxDrift": 6.538016424911508e-12,
+            "maxRise": 0.12333202029033874,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 97,
+            "shot": "gate-rimba-citc-step-97",
+            "x": -92.59999999999556,
+            "z": 135.29999999999873,
+            "y": -4.119174209576268,
+            "eyeY": -2.439174209576268,
+            "support": "ground",
+            "steps": 333,
+            "maxDrift": 5.522684588931282e-12,
+            "maxRise": 0.11533953631821614,
+            "ok": true
+          },
+          {
+            "id": "gate-courts-bus",
+            "stop": 2,
+            "shot": "gate-courts-bus-step-2",
+            "x": -37.3113,
+            "z": 61.03521000000065,
+            "y": 0.086,
+            "eyeY": 1.766,
+            "support": "south-court.gate-full",
+            "steps": 513,
+            "maxDrift": 7.820490421797278e-13,
+            "maxRise": 0.086,
+            "ok": true
+          },
+          {
+            "id": "gate-courts-bus",
+            "stop": 14,
+            "shot": "gate-courts-bus-step-14",
+            "x": -78.19999999999943,
+            "z": 66.72000000000054,
+            "y": -2.505000114440918,
+            "eyeY": -0.825000114440918,
+            "support": "ground",
+            "steps": 856,
+            "maxDrift": 9.498975809417745e-13,
+            "maxRise": 0.086,
+            "ok": true
+          },
+          {
+            "id": "gate-courts-bus",
+            "stop": 23,
+            "shot": "gate-courts-bus-step-23",
+            "x": -58.19999999999985,
+            "z": 87.10000000000014,
+            "y": -0.12985384984197634,
+            "eyeY": 1.5501461501580236,
+            "support": "ground",
+            "steps": 672,
+            "maxDrift": 8.080217512445812e-13,
+            "maxRise": 0.08599999999999997,
+            "ok": true
+          },
+          {
+            "id": "gate-library-east",
+            "stop": 43,
+            "shot": "gate-library-east-step-43",
+            "x": -30.999999999999744,
+            "z": -72.07999999999996,
+            "y": 3.988597177549609,
+            "eyeY": 5.668597177549609,
+            "support": "ground",
+            "steps": 2675,
+            "maxDrift": 1.0700397474556217e-12,
+            "maxRise": 0.06599999964237213,
+            "ok": true
+          },
+          {
+            "id": "gate-library-east",
+            "stop": 74,
+            "shot": "gate-library-east-step-74",
+            "x": 2.827290000000133,
+            "z": -104.34186000000206,
+            "y": 2.6661858872461695,
+            "eyeY": 4.346185887246169,
+            "support": "ground",
+            "steps": 2041,
+            "maxDrift": 2.1644466294999787e-12,
+            "maxRise": 0.08456452121612212,
+            "ok": true
+          },
+          {
+            "id": "gate-library-east",
+            "stop": 103,
+            "shot": "gate-library-east-step-103",
+            "x": 88.40913000000027,
+            "z": -135.25714000000087,
+            "y": 4.55723762512207,
+            "eyeY": 6.23723762512207,
+            "support": "ground",
+            "steps": 1286,
+            "maxDrift": 3.1703665233248994e-12,
+            "maxRise": 0.01762107304752014,
+            "ok": true
+          }
+        ],
+        "errors": []
+      },
+      "future": {
+        "positions": 8,
+        "passed": 8,
+        "routeProof": [],
+        "errors": []
+      },
+      "car": {
+        "pass": true,
+        "report_sha256": "54a1aa53f4d4420ff5edfe9a03715cc043bc6be44c784a92184b0b1ea696af21",
+        "result": {
+          "chosen": {
+            "key": "gate-2",
+            "car": {
+              "x": -85.42809295654297,
+              "y": -3.492647647857666,
+              "z": 128.00584411621094,
+              "ux": -0.7256465096881282,
+              "uz": -0.6880676877876459,
+              "fx": 0.6880676877876459,
+              "fz": -0.7256465096881282,
+              "halfW": 1.0210000276565552,
+              "halfL": 2.2869999408721924,
+              "maxY": 1.3990000486373901
+            },
+            "side": -1,
+            "startU": -2.071000027656555,
+            "start": {
+              "x": -83.92527901490998,
+              "y": -3.449670479761005,
+              "z": 129.43083231664875,
+              "support": "ground"
+            },
+            "dx": -0.058051720775050254,
+            "dz": -0.055045415023011676,
+            "count": 26,
+            "staticEnd": {
+              "x": -85.4346237550614,
+              "y": -3.4938311673578637,
+              "z": 127.99965152605031,
+              "u": 0.00899997234360877
+            }
+          },
+          "end": {
+            "x": -84.44774450188547,
+            "y": -3.464596730993875,
+            "z": 128.9354235814416,
+            "u": -1.3510000276565028,
+            "closest": 1.3510000276565028
+          },
+          "escape": {
+            "u": -2.0800000000001706,
+            "x": -83.91874821639155,
+            "z": 129.43702490680937
+          },
+          "lifeOff": {
+            "endU": 0.00899997234360877,
+            "trafficVisible": 0
+          }
+        }
+      },
+      "dtar": {
+        "pass": true,
+        "report_sha256": "e190cd476477148bb179d659a71ab5a01f4a09bf9667d61c1856fdd24cd207dc",
+        "corner": {
+          "teleported": true,
+          "before": {
+            "x": 58.413,
+            "y": 4.6386700733230954,
+            "z": -10.095,
+            "support": "ground"
+          },
+          "after": {
+            "x": 58.462999999999994,
+            "y": 4.845612468503102,
+            "z": -10.095,
+            "support": "dtar-exit-south-step-5"
+          },
+          "next": {
+            "x": 58.462999999999994,
+            "y": 4.970612468503102,
+            "z": -10.145000000000001,
+            "support": "dtar-exit-south-step-4"
+          }
+        },
+        "moves": [
+          {
+            "id": "south-center",
+            "x": 59.97,
+            "z": -9.35,
+            "dz": -0.06,
+            "count": 100,
+            "teleported": true,
+            "start": {
+              "x": 59.97,
+              "y": 4.5914990427787545,
+              "z": -9.35,
+              "support": "ground"
+            },
+            "end": {
+              "x": 59.97,
+              "y": 5.466612468503103,
+              "z": -15.35000000000005,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 59.97,
+              "y": 4.5914990427787545,
+              "z": -9.35,
+              "support": "ground"
+            },
+            "peak": 0.18717248970139533,
+            "maxDrift": 4.973799150320701e-14,
+            "supports": [
+              "ground",
+              "dtar-exit-south-step-5",
+              "dtar-exit-south-step-4",
+              "dtar-exit-south-step-3",
+              "dtar-exit-south-step-2",
+              "dtar-exit-south-step-1",
+              "dtar-exit-south-threshold",
+              "dtar-hall-floor"
+            ]
+          },
+          {
+            "id": "north-center",
+            "x": 59.97,
+            "z": -40.29,
+            "dz": 0.06,
+            "count": 90,
+            "teleported": true,
+            "start": {
+              "x": 59.97,
+              "y": 4.79761266708374,
+              "z": -40.29,
+              "support": "ground"
+            },
+            "end": {
+              "x": 59.97,
+              "y": 5.466612468503103,
+              "z": -34.889999999999795,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 59.97,
+              "y": 4.79761266708374,
+              "z": -40.29,
+              "support": "ground"
+            },
+            "peak": 0.125,
+            "maxDrift": 2.0605739337042905e-13,
+            "supports": [
+              "ground",
+              "dtar-exit-north-step-5",
+              "dtar-exit-north-step-4",
+              "dtar-exit-north-step-3",
+              "dtar-exit-north-step-2",
+              "dtar-exit-north-step-1",
+              "dtar-exit-north-threshold",
+              "dtar-hall-floor"
+            ]
+          },
+          {
+            "id": "south-offset-59.37",
+            "x": 59.37,
+            "z": -8.09,
+            "dz": -0.06,
+            "count": 110,
+            "teleported": true,
+            "start": {
+              "x": 59.37,
+              "y": 4.3837546225888415,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "end": {
+              "x": 59.37,
+              "y": 5.466612468503103,
+              "z": -14.690000000000055,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 59.37,
+              "y": 4.3837546225888415,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "peak": 0.18667170503014763,
+            "maxDrift": 5.5067062021407764e-14,
+            "supports": [
+              "ground",
+              "dtar-exit-south-step-5",
+              "dtar-exit-south-step-4",
+              "dtar-exit-south-step-3",
+              "dtar-exit-south-step-2",
+              "dtar-exit-south-step-1",
+              "dtar-exit-south-threshold",
+              "dtar-hall-floor"
+            ]
+          },
+          {
+            "id": "south-offset-60.57",
+            "x": 60.57,
+            "z": -8.09,
+            "dz": -0.06,
+            "count": 110,
+            "teleported": true,
+            "start": {
+              "x": 60.57,
+              "y": 4.326524481786765,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "end": {
+              "x": 60.57,
+              "y": 5.466612468503103,
+              "z": -14.690000000000055,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 60.57,
+              "y": 4.326524481786765,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "peak": 0.18755342033216404,
+            "maxDrift": 5.5067062021407764e-14,
+            "supports": [
+              "ground",
+              "dtar-exit-south-step-5",
+              "dtar-exit-south-step-4",
+              "dtar-exit-south-step-3",
+              "dtar-exit-south-step-2",
+              "dtar-exit-south-step-1",
+              "dtar-exit-south-threshold",
+              "dtar-hall-floor"
+            ]
+          }
+        ]
+      },
+      "arena": {
+        "pass": true,
+        "report_sha256": "2f1d79b8c97482c60d61dcc7e3c8b5c57daacd021a55b5e9b9e661f221eeb0bf",
+        "frames": [
+          {
+            "name": "east-origin",
+            "roi": {
+              "brightness": 128.98727509470243,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 65
+            }
+          },
+          {
+            "name": "east-reference",
+            "roi": {
+              "brightness": 128.98727509470243,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 65
+            }
+          },
+          {
+            "name": "north-origin",
+            "roi": {
+              "brightness": 132.3855498342906,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 48
+            }
+          },
+          {
+            "name": "north-reference",
+            "roi": {
+              "brightness": 132.3856830019042,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 48
+            }
+          },
+          {
+            "name": "west-origin",
+            "roi": {
+              "brightness": 118.45049124053125,
+              "blackRatio": 0,
+              "greenRatio": 0.2599875710227273,
+              "colors": 88
+            }
+          },
+          {
+            "name": "west-reference",
+            "roi": {
+              "brightness": 118.45050603693277,
+              "blackRatio": 0,
+              "greenRatio": 0.2599875710227273,
+              "colors": 88
+            }
+          },
+          {
+            "name": "south-origin",
+            "roi": {
+              "brightness": 135.07380445076163,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 59
+            }
+          },
+          {
+            "name": "south-reference",
+            "roi": {
+              "brightness": 135.07384883996616,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 59
+            }
+          },
+          {
+            "name": "east-down-origin",
+            "roi": {
+              "brightness": 193.2081409801181,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 31
+            }
+          },
+          {
+            "name": "east-down-reference",
+            "roi": {
+              "brightness": 193.2081409801181,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 31
+            }
+          },
+          {
+            "name": "north-down-origin",
+            "roi": {
+              "brightness": 200.6177645596529,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 30
+            }
+          },
+          {
+            "name": "north-down-reference",
+            "roi": {
+              "brightness": 200.6177793560544,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 30
+            }
+          },
+          {
+            "name": "nearzero-origin",
+            "roi": {
+              "brightness": 128.98727509470243,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 65
+            }
+          },
+          {
+            "name": "regular-east",
+            "roi": {
+              "brightness": 128.18920158618016,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 61
+            }
+          },
+          {
+            "name": "regular-north",
+            "roi": {
+              "brightness": 132.81128669508476,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 49
+            }
+          }
+        ],
+        "walk": {
+          "initial": [
+            -0.012,
+            0.7873546159640364,
+            0
+          ],
+          "final": [
+            -0.012,
+            0.7873546159640364,
+            0
+          ],
+          "maxDrift": 1.734723475976807e-18,
+          "maxRise": 0,
+          "support": "ground"
+        }
+      }
+    },
+    {
+      "lite": false,
+      "routes": {
+        "positions": 31,
+        "passed": 31,
+        "routeProof": [
+          {
+            "id": "gate-rimba-citc",
+            "stop": 20,
+            "shot": "gate-rimba-citc-step-20",
+            "x": 2.280675648336228e-13,
+            "z": -6.517286710305825e-13,
+            "y": 0.7873546159640364,
+            "eyeY": 2.4673546159640365,
+            "support": "ground",
+            "steps": 1531,
+            "maxDrift": 1.0700397474556217e-12,
+            "maxRise": 0.06599999964237213,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 32,
+            "shot": "gate-rimba-citc-step-32",
+            "x": -49.74999999999947,
+            "z": -4.500000000000621,
+            "y": -0.718,
+            "eyeY": 0.962,
+            "support": "yum-hall",
+            "steps": 844,
+            "maxDrift": 8.257894159158861e-13,
+            "maxRise": 0.06599999737739559,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 53,
+            "shot": "gate-rimba-citc-step-53",
+            "x": -104.71999999999663,
+            "z": 19.499999999999282,
+            "y": -1.292212544020878,
+            "eyeY": 0.3877874559791219,
+            "support": "ground",
+            "steps": 1360,
+            "maxDrift": 3.4435821612788793e-12,
+            "maxRise": 0.1299999999999999,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 89,
+            "shot": "gate-rimba-citc-step-89",
+            "x": -103.64899999999487,
+            "z": 119.99999999999794,
+            "y": -4.425918775136127,
+            "eyeY": -2.7459187751361274,
+            "support": "citc-exterior",
+            "steps": 3030,
+            "maxDrift": 6.538016424911508e-12,
+            "maxRise": 0.12258542761713542,
+            "ok": true
+          },
+          {
+            "id": "gate-rimba-citc",
+            "stop": 97,
+            "shot": "gate-rimba-citc-step-97",
+            "x": -92.59999999999556,
+            "z": 135.29999999999873,
+            "y": -4.119174209576268,
+            "eyeY": -2.439174209576268,
+            "support": "ground",
+            "steps": 333,
+            "maxDrift": 5.522684588931282e-12,
+            "maxRise": 0.11533953631821614,
+            "ok": true
+          },
+          {
+            "id": "gate-courts-bus",
+            "stop": 2,
+            "shot": "gate-courts-bus-step-2",
+            "x": -37.3113,
+            "z": 61.03521000000065,
+            "y": 0.086,
+            "eyeY": 1.766,
+            "support": "south-court.gate-full",
+            "steps": 513,
+            "maxDrift": 7.820490421797278e-13,
+            "maxRise": 0.086,
+            "ok": true
+          },
+          {
+            "id": "gate-courts-bus",
+            "stop": 14,
+            "shot": "gate-courts-bus-step-14",
+            "x": -78.19999999999943,
+            "z": 66.72000000000054,
+            "y": -2.505000114440918,
+            "eyeY": -0.825000114440918,
+            "support": "ground",
+            "steps": 856,
+            "maxDrift": 9.498975809417745e-13,
+            "maxRise": 0.086,
+            "ok": true
+          },
+          {
+            "id": "gate-courts-bus",
+            "stop": 23,
+            "shot": "gate-courts-bus-step-23",
+            "x": -58.19999999999985,
+            "z": 87.10000000000014,
+            "y": -0.12985384984197634,
+            "eyeY": 1.5501461501580236,
+            "support": "ground",
+            "steps": 672,
+            "maxDrift": 8.080217512445812e-13,
+            "maxRise": 0.08599999999999997,
+            "ok": true
+          },
+          {
+            "id": "gate-library-east",
+            "stop": 43,
+            "shot": "gate-library-east-step-43",
+            "x": -30.999999999999744,
+            "z": -72.07999999999996,
+            "y": 3.988597177549609,
+            "eyeY": 5.668597177549609,
+            "support": "ground",
+            "steps": 2675,
+            "maxDrift": 1.0700397474556217e-12,
+            "maxRise": 0.06599999964237213,
+            "ok": true
+          },
+          {
+            "id": "gate-library-east",
+            "stop": 74,
+            "shot": "gate-library-east-step-74",
+            "x": 2.827290000000133,
+            "z": -104.34186000000206,
+            "y": 2.6661858872461695,
+            "eyeY": 4.346185887246169,
+            "support": "ground",
+            "steps": 2041,
+            "maxDrift": 2.1644466294999787e-12,
+            "maxRise": 0.08456452121612212,
+            "ok": true
+          },
+          {
+            "id": "gate-library-east",
+            "stop": 103,
+            "shot": "gate-library-east-step-103",
+            "x": 88.40913000000027,
+            "z": -135.25714000000087,
+            "y": 4.55723762512207,
+            "eyeY": 6.23723762512207,
+            "support": "ground",
+            "steps": 1286,
+            "maxDrift": 3.1703665233248994e-12,
+            "maxRise": 0.016342999380298817,
+            "ok": true
+          }
+        ],
+        "errors": []
+      },
+      "future": {
+        "positions": 8,
+        "passed": 8,
+        "routeProof": [],
+        "errors": []
+      },
+      "car": {
+        "pass": true,
+        "report_sha256": "5eb8ee89982a7e5464e9a8e146071011257500d68bb3c9a41a1f60fb76786d44",
+        "result": {
+          "chosen": {
+            "key": "gate-2",
+            "car": {
+              "x": -89.84028625488281,
+              "y": -4.084988117218018,
+              "z": 137.73385620117188,
+              "ux": 0.7462001528230153,
+              "uz": 0.6657216625038639,
+              "fx": -0.6657216625038639,
+              "fz": 0.7462001528230153,
+              "halfW": 1.0210000276565552,
+              "halfL": 2.2869999408721924,
+              "maxY": 1.3990000486373901
+            },
+            "side": -1,
+            "startU": -2.071000027656555,
+            "start": {
+              "x": -91.38566679201661,
+              "y": -4.050172491003516,
+              "z": 136.35514661971482,
+              "support": "ground"
+            },
+            "dx": 0.05969601222584123,
+            "dz": 0.053257733000309115,
+            "count": 26,
+            "staticEnd": {
+              "x": -89.83357047414471,
+              "y": -4.054624308400895,
+              "z": 137.7398476777232,
+              "u": 0.008999972343694613
+            }
+          },
+          "end": {
+            "x": -90.84840268198403,
+            "y": -4.01893384451062,
+            "z": 136.83446621671771,
+            "u": -1.351000027656466,
+            "closest": 1.351000027656466
+          },
+          "escape": {
+            "u": -2.0800000000002457,
+            "x": -91.39238257275471,
+            "z": 136.3491551431635
+          },
+          "lifeOff": {
+            "endU": 0.008999972343694613,
+            "trafficVisible": 0
+          }
+        }
+      },
+      "dtar": {
+        "pass": true,
+        "report_sha256": "c300cc81a167a3821e9515962aba14be1b5d38879fe83d78a3a1882a736ac760",
+        "corner": {
+          "teleported": true,
+          "before": {
+            "x": 58.413,
+            "y": 4.6386700733230954,
+            "z": -10.095,
+            "support": "ground"
+          },
+          "after": {
+            "x": 58.462999999999994,
+            "y": 4.845612468503102,
+            "z": -10.095,
+            "support": "dtar-exit-south-step-5"
+          },
+          "next": {
+            "x": 58.462999999999994,
+            "y": 4.970612468503102,
+            "z": -10.145000000000001,
+            "support": "dtar-exit-south-step-4"
+          }
+        },
+        "moves": [
+          {
+            "id": "south-center",
+            "x": 59.97,
+            "z": -9.35,
+            "dz": -0.06,
+            "count": 100,
+            "teleported": true,
+            "start": {
+              "x": 59.97,
+              "y": 4.5914990427787545,
+              "z": -9.35,
+              "support": "ground"
+            },
+            "end": {
+              "x": 59.97,
+              "y": 5.466612468503103,
+              "z": -15.35000000000005,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 59.97,
+              "y": 4.5914990427787545,
+              "z": -9.35,
+              "support": "ground"
+            },
+            "peak": 0.18717248970139533,
+            "maxDrift": 4.973799150320701e-14,
+            "supports": [
+              "ground",
+              "dtar-exit-south-step-5",
+              "dtar-exit-south-step-4",
+              "dtar-exit-south-step-3",
+              "dtar-exit-south-step-2",
+              "dtar-exit-south-step-1",
+              "dtar-exit-south-threshold",
+              "dtar-hall-floor"
+            ]
+          },
+          {
+            "id": "north-center",
+            "x": 59.97,
+            "z": -40.29,
+            "dz": 0.06,
+            "count": 90,
+            "teleported": true,
+            "start": {
+              "x": 59.97,
+              "y": 4.79761266708374,
+              "z": -40.29,
+              "support": "ground"
+            },
+            "end": {
+              "x": 59.97,
+              "y": 5.466612468503103,
+              "z": -34.889999999999795,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 59.97,
+              "y": 4.79761266708374,
+              "z": -40.29,
+              "support": "ground"
+            },
+            "peak": 0.125,
+            "maxDrift": 2.0605739337042905e-13,
+            "supports": [
+              "ground",
+              "dtar-exit-north-step-5",
+              "dtar-exit-north-step-4",
+              "dtar-exit-north-step-3",
+              "dtar-exit-north-step-2",
+              "dtar-exit-north-step-1",
+              "dtar-exit-north-threshold",
+              "dtar-hall-floor"
+            ]
+          },
+          {
+            "id": "south-offset-59.37",
+            "x": 59.37,
+            "z": -8.09,
+            "dz": -0.06,
+            "count": 110,
+            "teleported": true,
+            "start": {
+              "x": 59.37,
+              "y": 4.374877328057875,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "end": {
+              "x": 59.37,
+              "y": 5.466612468503103,
+              "z": -14.690000000000055,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 59.37,
+              "y": 4.374877328057875,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "peak": 0.18667170503014763,
+            "maxDrift": 5.5067062021407764e-14,
+            "supports": [
+              "ground",
+              "dtar-exit-south-step-5",
+              "dtar-exit-south-step-4",
+              "dtar-exit-south-step-3",
+              "dtar-exit-south-step-2",
+              "dtar-exit-south-step-1",
+              "dtar-exit-south-threshold",
+              "dtar-hall-floor"
+            ]
+          },
+          {
+            "id": "south-offset-60.57",
+            "x": 60.57,
+            "z": -8.09,
+            "dz": -0.06,
+            "count": 110,
+            "teleported": true,
+            "start": {
+              "x": 60.57,
+              "y": 4.324163291514507,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "end": {
+              "x": 60.57,
+              "y": 5.466612468503103,
+              "z": -14.690000000000055,
+              "support": "dtar-hall-floor"
+            },
+            "returned": {
+              "x": 60.57,
+              "y": 4.324163291514507,
+              "z": -8.09,
+              "support": "ground"
+            },
+            "peak": 0.18755342033216404,
+            "maxDrift": 5.5067062021407764e-14,
+            "supports": [
+              "ground",
+              "dtar-exit-south-step-5",
+              "dtar-exit-south-step-4",
+              "dtar-exit-south-step-3",
+              "dtar-exit-south-step-2",
+              "dtar-exit-south-step-1",
+              "dtar-exit-south-threshold",
+              "dtar-hall-floor"
+            ]
+          }
+        ]
+      },
+      "arena": {
+        "pass": true,
+        "report_sha256": "9b4e660f46530b35d821d1cd57d431e7fc1158aa77a0d49fe7e1c2912099a1ce",
+        "frames": [
+          {
+            "name": "east-origin",
+            "roi": {
+              "brightness": 127.09290660510892,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 71
+            }
+          },
+          {
+            "name": "east-reference",
+            "roi": {
+              "brightness": 127.09290660510892,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 71
+            }
+          },
+          {
+            "name": "north-origin",
+            "roi": {
+              "brightness": 130.49711470171258,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 47
+            }
+          },
+          {
+            "name": "north-reference",
+            "roi": {
+              "brightness": 130.49711470171258,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 47
+            }
+          },
+          {
+            "name": "west-origin",
+            "roi": {
+              "brightness": 126.77808357006998,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 74
+            }
+          },
+          {
+            "name": "west-reference",
+            "roi": {
+              "brightness": 126.77808357006998,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 74
+            }
+          },
+          {
+            "name": "south-origin",
+            "roi": {
+              "brightness": 133.03817471589753,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 55
+            }
+          },
+          {
+            "name": "south-reference",
+            "roi": {
+              "brightness": 133.03817471589753,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 55
+            }
+          },
+          {
+            "name": "east-down-origin",
+            "roi": {
+              "brightness": 202.4667524857945,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 28
+            }
+          },
+          {
+            "name": "east-down-reference",
+            "roi": {
+              "brightness": 202.4667524857945,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 28
+            }
+          },
+          {
+            "name": "north-down-origin",
+            "roi": {
+              "brightness": 190.41051136362685,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 30
+            }
+          },
+          {
+            "name": "north-down-reference",
+            "roi": {
+              "brightness": 190.41051136362685,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 30
+            }
+          },
+          {
+            "name": "nearzero-origin",
+            "roi": {
+              "brightness": 127.09290660510892,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 71
+            }
+          },
+          {
+            "name": "regular-east",
+            "roi": {
+              "brightness": 126.23475970643521,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 74
+            }
+          },
+          {
+            "name": "regular-north",
+            "roi": {
+              "brightness": 131.0423620975434,
+              "blackRatio": 0,
+              "greenRatio": 0,
+              "colors": 49
+            }
+          }
+        ],
+        "walk": {
+          "initial": [
+            -0.012,
+            0.7873546159640364,
+            0
+          ],
+          "final": [
+            -0.012,
+            0.7873546159640364,
+            0
+          ],
+          "maxDrift": 1.734723475976807e-18,
+          "maxRise": 0,
+          "support": "ground"
+        }
+      }
+    }
+  ],
+  "yum": {
+    "file": "qa.html",
+    "viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "errors": [],
+    "initial": {
+      "foodService": {
+        "workers": 2,
+        "visible": 2
+      },
+      "queue": [
+        {
+          "id": 46,
+          "x": -56.370000000000005,
+          "y": -0.718,
+          "z": -16.73,
+          "distance": 1.945507645834376,
+          "moving": false,
+          "yielding": false,
+          "role": "queue",
+          "action": "waiting to order",
+          "location": "Yum Yum \u00b7 food queue",
+          "heading": 4.71238898038469,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        {
+          "id": 45,
+          "x": -57.31,
+          "y": -0.718,
+          "z": -16.73,
+          "distance": 2.5182930726982558,
+          "moving": false,
+          "yielding": false,
+          "role": "queue",
+          "action": "placing an order",
+          "location": "Yum Yum \u00b7 food queue",
+          "heading": 4.71238898038469,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        {
+          "id": 48,
+          "x": -56.370000000000005,
+          "y": -0.718,
+          "z": -11.32,
+          "distance": 7.195255381152224,
+          "moving": false,
+          "yielding": false,
+          "role": "queue",
+          "action": "waiting to order",
+          "location": "Yum Yum \u00b7 food queue",
+          "heading": 4.71238898038469,
+          "standWeight": 0,
+          "model": "Yuri"
+        },
+        {
+          "id": 47,
+          "x": -57.31,
+          "y": -0.718,
+          "z": -11.32,
+          "distance": 7.370786932207444,
+          "moving": false,
+          "yielding": false,
+          "role": "queue",
+          "action": "placing an order",
+          "location": "Yum Yum \u00b7 food queue",
+          "heading": 4.71238898038469,
+          "standWeight": 0,
+          "model": "Yuri"
+        }
+      ]
+    },
+    "contact": {
+      "before": [
+        -55.48,
+        -16.73
+      ],
+      "after": [
+        -55.58042325235544,
+        -16.73
+      ],
+      "tail": [
+        -56.370000000000005,
+        -16.73
+      ],
+      "distance": 0.789576747644567
+    },
+    "escape": [
+      -55.21075102822414,
+      -16.73
+    ],
+    "afterEra": {
+      "foodService": {
+        "workers": 2,
+        "visible": 0
+      },
+      "visibleQueue": 0
+    },
+    "pass": true
+  },
+  "main_compat": {
+    "file": "qa.html",
+    "viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "tiers": [
+      {
+        "lite": true,
+        "routes": [
+          {
+            "id": "mini-mart",
+            "pass": true,
+            "steps": 502,
+            "maxRise": 0,
+            "maxDrift": 2.42373459541259e-13,
+            "support": "yum-foyer",
+            "eye": 1.68
+          },
+          {
+            "id": "arena-frontage",
+            "pass": true,
+            "steps": 1382,
+            "maxRise": 0.08826673650639477,
+            "maxDrift": 4.986471270604724e-13,
+            "support": "ground",
+            "eye": 1.68
+          },
+          {
+            "id": "arena-pedestrian-gap",
+            "pass": true,
+            "steps": 230,
+            "maxRise": 0.054999999701976776,
+            "maxDrift": 2.330279581333398e-13,
+            "support": "ground",
+            "eye": 1.68
+          },
+          {
+            "id": "arena-shuttle-gap",
+            "pass": true,
+            "steps": 256,
+            "maxRise": 0.05884384634867462,
+            "maxDrift": 1.6889408021831843e-13,
+            "support": "ground",
+            "eye": 1.6800000000000002
+          }
+        ],
+        "errors": []
+      },
+      {
+        "lite": false,
+        "routes": [
+          {
+            "id": "mini-mart",
+            "pass": true,
+            "steps": 502,
+            "maxRise": 0,
+            "maxDrift": 2.42373459541259e-13,
+            "support": "yum-foyer",
+            "eye": 1.68
+          },
+          {
+            "id": "arena-frontage",
+            "pass": true,
+            "steps": 1382,
+            "maxRise": 0.08313824733759273,
+            "maxDrift": 4.986471270604724e-13,
+            "support": "ground",
+            "eye": 1.68
+          },
+          {
+            "id": "arena-pedestrian-gap",
+            "pass": true,
+            "steps": 230,
+            "maxRise": 0.054999999701976776,
+            "maxDrift": 2.330279581333398e-13,
+            "support": "ground",
+            "eye": 1.68
+          },
+          {
+            "id": "arena-shuttle-gap",
+            "pass": true,
+            "steps": 256,
+            "maxRise": 0.05884384634867462,
+            "maxDrift": 1.6889408021831843e-13,
+            "support": "ground",
+            "eye": 1.6800000000000002
+          }
+        ],
+        "errors": []
+      }
+    ]
+  }
+}
