@@ -12,7 +12,7 @@ body.bus-riding #entry :is(#places-popover,#options-popover){display:none!import
 #campus-bus-seat:focus-visible{outline:3px solid #e3d689;outline-offset:3px}
 
 #campus-bus-action,#campus-bus-seat{
- min-height:44px;max-width:calc(100vw - 28px);font-variant-numeric:tabular-nums;touch-action:manipulation;
+ width:max-content;min-height:44px;max-width:calc(100vw - 28px);font-variant-numeric:tabular-nums;touch-action:manipulation;
 }
 #campus-bus-action:enabled{border-color:#b8eee2;background:#114c4cf5}
 #campus-bus-action:enabled:hover,#campus-bus-seat:hover{background:#16605d}
@@ -23,4 +23,7 @@ body.bus-riding #entry :is(#places-popover,#options-popover){display:none!import
  #campus-bus-action{bottom:calc(74px + env(safe-area-inset-bottom))}
  body.bus-riding #campus-bus-action{bottom:calc(12px + env(safe-area-inset-bottom))}
  body.bus-riding #campus-bus-seat{bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse),(max-width:620px){
+ body:has(#campus-bus-action:not([hidden])) #help{display:none}
 }

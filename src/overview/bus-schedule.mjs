@@ -21,7 +21,7 @@ const titles={
  orientation_friday:'Orientation · Jun 12, 2026',
  study_may:'Study leave · May 4–5, 2026'
 };
-export const BUS_SCHEDULE_OPTIONS=[['today','Use today in Kuala Lumpur'],...Object.entries(titles)];
+export const BUS_SCHEDULE_OPTIONS=[['today','Today · KL'],...Object.entries(titles)];
 const routeIds=Object.keys(data.routeZones);
 const commonRoutes=routeIds.slice(0,4);
 const clockFormat=new Intl.DateTimeFormat('en-GB',{

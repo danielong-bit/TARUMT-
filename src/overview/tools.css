@@ -75,12 +75,17 @@
 @media(max-width:679px){
  #oa-dock{max-width:calc(100% - 16px);gap:0;padding:5px;bottom:calc(9px + env(safe-area-inset-bottom))}
  #oa-dock button{width:max(52px,calc((100vw - 26px)/6));font-size:11px;padding:7px 0}
+ #oa-dock:not(:has(#oa-tool-admin)) button{width:min(78px,calc((100vw - 26px)/5))}
  #oa-dock i{padding:6px}
  #oa-draft{top:calc(var(--bar) + 67px)}
- #campus-portal.oa-tooling #oa-panel{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));max-height:40%;width:calc(100% - 78px);padding:12px}
- #campus-portal.oa-tooling .oa-rail{bottom:calc(96px + env(safe-area-inset-bottom))}
+ #campus-portal.oa-tooling #oa-panel{top:auto;bottom:calc(124px + env(safe-area-inset-bottom));max-height:40%;width:calc(100% - 78px);padding:12px}
+ #campus-portal.oa-tooling .oa-rail{bottom:calc(124px + env(safe-area-inset-bottom))}
  #oa-panel .oa-choice button{font-size:11px}
  #oa-walk-tools button{padding:8px 6px;font-size:11px}
+}
+@media(max-width:679px) and (min-height:581px){
+ /* Leave the action dock clear and show the next departure on tall phones. */
+ #campus-portal.oa-tooling #oa-panel[data-section=bus]{max-height:min(64%,calc(100% - var(--bar) - 192px - env(safe-area-inset-bottom)))}
 }
 @media(max-height:580px){
  #campus-portal.oa-tooling #oa-panel{top:calc(var(--bar) + 58px);bottom:auto;max-height:calc(100% - var(--bar) - 148px);width:274px}

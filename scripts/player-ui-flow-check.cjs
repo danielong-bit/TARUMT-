@@ -58,7 +58,15 @@ const save=()=>fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(repo
   await step('Start at the playable shuttle from the published schedule',async()=>{
    await click('oa-more');await click('oa-bus');
    const ride=page.locator('[data-bus="ride"]');
-   await ride.waitFor();await shot('07-shuttle');
+   await ride.waitFor();
+   for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});
+    const panel=await page.locator('#oa-panel').boundingBox(),dock=await page.locator('#oa-dock').boundingBox();
+    assert(panel.y+panel.height+6<=dock.y,JSON.stringify({width,panel,dock}));
+    const bounds=await ride.boundingBox();
+    assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.height>=44);
+   }
+   await shot('07-shuttle');
    await ride.click();await waitReady('walk');
    const action=page.locator('#campus-bus-action');await action.waitFor();
    assert.match(await action.innerText(),/Board TAR UMT bus|Bay 2|Walk to front door/);
