@@ -53,6 +53,12 @@ test('quiet default decodes only traffic and steps; optional native beds load on
   a.mute(true);assert.equal(gains[0].changes.at(-1),0);
   a.mute(false);await flush();assert.equal(gains[0].changes.at(-1),.35);
   a.preferences({volume:0,atmosphere:false});await flush();assert.equal(gains[0].changes.at(-1),0);
+  const n=sources.length;context.currentTime=2;a.step('tile',false,false);
+  assert.equal(sources.length,n,'At zero master volume skip inaudible footsteps');
+  await new Promise(resolve=>setTimeout(resolve,240));assert.equal(context.state,'suspended');
+  a.preferences({volume:.35,atmosphere:true});await flush();
+  assert.equal(context.state,'running');assert.equal(gains[0].changes.at(-1),.35);
+  assert.equal(requested.length,6,'Restore volume without decoding the recordings again');
  }finally{a.dispose();}
  assert.equal(context.state,'closed');
 });

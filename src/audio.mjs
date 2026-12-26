@@ -5,7 +5,9 @@ export function createAudio(clips={}){
  const page=globalThis.document,buffers={},beds={},pending=new Set(),previous={};
  let ctx,out,timer,disposed=false,muted=false,space={},night=0,rain=0,settings=audioPreferences();
  let last=-1,index=0;
- const quiet=()=>disposed||muted||page?.hidden;
+ // Zero master volume is silent just like mute, but it must not change the
+ // saved mute preference. Suspend the graph and skip one-shots until raised.
+ const quiet=()=>disposed||muted||settings.volume===0||page?.hidden;
  function levels(){
   if(!ctx)return;
   const target=ambientLevels(space,night,rain,settings.atmosphere);
