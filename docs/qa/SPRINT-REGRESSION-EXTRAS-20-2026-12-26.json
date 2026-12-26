@@ -1,0 +1,841 @@
+{
+  "application_review_source": "ce8b1b9a74c46a96c58f31b9de5ede6a6ae990bb",
+  "package_sha256": {
+    "public": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+    "owner": "6ab617ca7a3654366d11ed30d6fa8e53f5a53b332605df7be151bd156a113224",
+    "qa": "74859357a15281f58cd7e60600fbe6966acc8266b3de0af1e7b00d45dc95247c"
+  },
+  "story": {
+    "pass_": true,
+    "checks": [
+      "fresh optional story, no automatic progress",
+      "actual E talks to designated 21-year-old fictional adult",
+      "early invite does not skip required conversation",
+      "study once; repeated choice does not farm rapport",
+      "two topics unlock invitation",
+      "real invitation accepted with clear rendezvous",
+      "actor remains in library view while appointment pending",
+      "real guide arrival outside library range switches appointment to lunch",
+      "actual touch prompt talks to same Yuqing at dining table",
+      "early finish stays in lunch phase",
+      "both lunch topics completed",
+      "full story completed at five rapport and saved locally",
+      "story opt-out preserves progress but removes designated actor and HUD",
+      "opt-in restores completion, not a new forced quest",
+      "Living Campus off gates dialogue without deleting story",
+      "2126 gates the present-era interaction",
+      "return to 2026 keeps story completion",
+      "actual reload restores complete local story"
+    ],
+    "errors": []
+  },
+  "mobile": {
+    "log_sha256": "092fff043fb0007b22f7830a67328618e1d21643d6f31bc0d06026eff05507bd",
+    "exit_code": 0
+  },
+  "bus": {
+    "log_sha256": "ed8d08c43ed024dc784563a3bc1403444daa33122f3eb88f75ecad4c05ee7a59",
+    "exit_code": 0
+  },
+  "context": {
+    "status": "PASS",
+    "mode": "entry",
+    "late": false,
+    "sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+    "steps": [
+      "normal-startup-ready",
+      "actual-loss-and-restore-events-confirmed",
+      "post-restore-actual-render-and-no-premature-reveal",
+      "deliberate-resume-after-restoration",
+      "map-return",
+      "resume-walking"
+    ],
+    "output": "/tmp/tarumt-audio-builds/context-entry.json"
+  },
+  "marked_stair": {
+    "lite": [
+      {
+        "offset": 0,
+        "start": {
+          "x": -39.4,
+          "y": 1.3396642885677859,
+          "z": -41.76,
+          "eye": 1.68,
+          "support": "ground"
+        },
+        "finish": {
+          "x": -39.4,
+          "y": 1.3396642885677859,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "steps": 974,
+        "peakUp": 0.15825877061881122,
+        "peakDown": 0.15825877061881122,
+        "drift": 2.7667862628444393e-13,
+        "support": [
+          "ground",
+          "m-link-step-10",
+          "m-link-step-9",
+          "m-link-step-8",
+          "m-link-step-7",
+          "m-link-step-6",
+          "m-link-step-5",
+          "m-link-step-4",
+          "m-link-step-3",
+          "m-link-step-2",
+          "m-link-step-1",
+          "m-link-step-0",
+          "m-link-east",
+          "m-link-turn",
+          "m-link-north"
+        ],
+        "stages": [
+          {
+            "returning": false,
+            "i": 1,
+            "x": -39.4,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 3.019664288567786,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": false,
+            "i": 2,
+            "x": -39.4,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 3.801928846149309,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": false,
+            "i": 3,
+            "x": -30.45000000000025,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.263223110412123,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": false,
+            "i": 4,
+            "x": -30.45000000000025,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": false,
+            "i": 5,
+            "x": -30.45000000000025,
+            "y": 3.972014221968502,
+            "z": -61.84426696859527,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          },
+          {
+            "returning": true,
+            "i": 1,
+            "x": -30.45000000000025,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": true,
+            "i": 2,
+            "x": -30.45000000000025,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": true,
+            "i": 3,
+            "x": -39.4,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": true,
+            "i": 4,
+            "x": -39.4,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": true,
+            "i": 5,
+            "x": -39.4,
+            "y": 1.3396642885677859,
+            "z": -41.76,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          }
+        ]
+      },
+      {
+        "offset": -0.45,
+        "start": {
+          "x": -39.85,
+          "y": 1.351040906591148,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "finish": {
+          "x": -39.85,
+          "y": 1.351040906591148,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "steps": 988,
+        "peakUp": 0.1563195289399426,
+        "peakDown": 0.1563195289399426,
+        "drift": 1.2789769243681803e-13,
+        "support": [
+          "ground",
+          "m-link-step-10",
+          "m-link-step-9",
+          "m-link-step-8",
+          "m-link-step-7",
+          "m-link-step-6",
+          "m-link-step-5",
+          "m-link-step-4",
+          "m-link-step-3",
+          "m-link-step-2",
+          "m-link-step-1",
+          "m-link-step-0",
+          "m-link-east",
+          "m-link-turn",
+          "m-link-north"
+        ],
+        "stages": [
+          {
+            "returning": false,
+            "i": 1,
+            "x": -39.85,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": false,
+            "i": 2,
+            "x": -39.85,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": false,
+            "i": 3,
+            "x": -30.45000000000004,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": false,
+            "i": 4,
+            "x": -30.45000000000004,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": false,
+            "i": 5,
+            "x": -30.45000000000004,
+            "y": 3.9720142219684917,
+            "z": -61.84426696859527,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          },
+          {
+            "returning": true,
+            "i": 1,
+            "x": -30.45000000000004,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": true,
+            "i": 2,
+            "x": -30.45000000000004,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": true,
+            "i": 3,
+            "x": -39.85,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": true,
+            "i": 4,
+            "x": -39.85,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": true,
+            "i": 5,
+            "x": -39.85,
+            "y": 1.351040906591148,
+            "z": -41.76,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          }
+        ]
+      },
+      {
+        "offset": 0.45,
+        "start": {
+          "x": -38.949999999999996,
+          "y": 1.3277926286192965,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "finish": {
+          "x": -38.949999999999996,
+          "y": 1.3277926286192965,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "steps": 958,
+        "peakUp": 0.16005392712862943,
+        "peakDown": 0.16005392712862943,
+        "drift": 2.1390168887322672e-13,
+        "support": [
+          "ground",
+          "m-link-step-10",
+          "m-link-step-9",
+          "m-link-step-8",
+          "m-link-step-7",
+          "m-link-step-6",
+          "m-link-step-5",
+          "m-link-step-4",
+          "m-link-step-3",
+          "m-link-step-2",
+          "m-link-step-1",
+          "m-link-step-0",
+          "m-link-east",
+          "m-link-turn",
+          "m-link-north"
+        ],
+        "stages": [
+          {
+            "returning": false,
+            "i": 1,
+            "x": -38.949999999999996,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": false,
+            "i": 2,
+            "x": -38.949999999999996,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": false,
+            "i": 3,
+            "x": -30.45000000000018,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": false,
+            "i": 4,
+            "x": -30.45000000000018,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": false,
+            "i": 5,
+            "x": -30.45000000000018,
+            "y": 3.9720142219684984,
+            "z": -61.84426696859527,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          },
+          {
+            "returning": true,
+            "i": 1,
+            "x": -30.45000000000018,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": true,
+            "i": 2,
+            "x": -30.45000000000018,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": true,
+            "i": 3,
+            "x": -38.949999999999996,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": true,
+            "i": 4,
+            "x": -38.949999999999996,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": true,
+            "i": 5,
+            "x": -38.949999999999996,
+            "y": 1.3277926286192965,
+            "z": -41.76,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          }
+        ]
+      }
+    ],
+    "full": [
+      {
+        "offset": 0,
+        "start": {
+          "x": -39.4,
+          "y": 1.3396642885677859,
+          "z": -41.76,
+          "eye": 1.68,
+          "support": "ground"
+        },
+        "finish": {
+          "x": -39.4,
+          "y": 1.3396642885677859,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "steps": 974,
+        "peakUp": 0.15825877061881122,
+        "peakDown": 0.15825877061881122,
+        "drift": 2.7667862628444393e-13,
+        "support": [
+          "ground",
+          "m-link-step-10",
+          "m-link-step-9",
+          "m-link-step-8",
+          "m-link-step-7",
+          "m-link-step-6",
+          "m-link-step-5",
+          "m-link-step-4",
+          "m-link-step-3",
+          "m-link-step-2",
+          "m-link-step-1",
+          "m-link-step-0",
+          "m-link-east",
+          "m-link-turn",
+          "m-link-north"
+        ],
+        "stages": [
+          {
+            "returning": false,
+            "i": 1,
+            "x": -39.4,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 3.019664288567786,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": false,
+            "i": 2,
+            "x": -39.4,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 3.801928846149309,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": false,
+            "i": 3,
+            "x": -30.45000000000025,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.263223110412123,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": false,
+            "i": 4,
+            "x": -30.45000000000025,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": false,
+            "i": 5,
+            "x": -30.45000000000025,
+            "y": 3.9781612912756295,
+            "z": -61.84426696859527,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          },
+          {
+            "returning": true,
+            "i": 1,
+            "x": -30.45000000000025,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": true,
+            "i": 2,
+            "x": -30.45000000000025,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": true,
+            "i": 3,
+            "x": -39.4,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": true,
+            "i": 4,
+            "x": -39.4,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": true,
+            "i": 5,
+            "x": -39.4,
+            "y": 1.3396642885677859,
+            "z": -41.76,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          }
+        ]
+      },
+      {
+        "offset": -0.45,
+        "start": {
+          "x": -39.85,
+          "y": 1.351040906591148,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "finish": {
+          "x": -39.85,
+          "y": 1.351040906591148,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "steps": 988,
+        "peakUp": 0.1563195289399426,
+        "peakDown": 0.1563195289399426,
+        "drift": 1.2789769243681803e-13,
+        "support": [
+          "ground",
+          "m-link-step-10",
+          "m-link-step-9",
+          "m-link-step-8",
+          "m-link-step-7",
+          "m-link-step-6",
+          "m-link-step-5",
+          "m-link-step-4",
+          "m-link-step-3",
+          "m-link-step-2",
+          "m-link-step-1",
+          "m-link-step-0",
+          "m-link-east",
+          "m-link-turn",
+          "m-link-north"
+        ],
+        "stages": [
+          {
+            "returning": false,
+            "i": 1,
+            "x": -39.85,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": false,
+            "i": 2,
+            "x": -39.85,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": false,
+            "i": 3,
+            "x": -30.45000000000004,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": false,
+            "i": 4,
+            "x": -30.45000000000004,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": false,
+            "i": 5,
+            "x": -30.45000000000004,
+            "y": 3.97816129127562,
+            "z": -61.84426696859527,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          },
+          {
+            "returning": true,
+            "i": 1,
+            "x": -30.45000000000004,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": true,
+            "i": 2,
+            "x": -30.45000000000004,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": true,
+            "i": 3,
+            "x": -39.85,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": true,
+            "i": 4,
+            "x": -39.85,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": true,
+            "i": 5,
+            "x": -39.85,
+            "y": 1.351040906591148,
+            "z": -41.76,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          }
+        ]
+      },
+      {
+        "offset": 0.45,
+        "start": {
+          "x": -38.949999999999996,
+          "y": 1.3277926286192965,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "finish": {
+          "x": -38.949999999999996,
+          "y": 1.3277926286192965,
+          "z": -41.76,
+          "eye": 5.4932231104121225,
+          "support": "ground"
+        },
+        "steps": 958,
+        "peakUp": 0.16005392712862943,
+        "peakDown": 0.16005392712862943,
+        "drift": 2.1390168887322672e-13,
+        "support": [
+          "ground",
+          "m-link-step-10",
+          "m-link-step-9",
+          "m-link-step-8",
+          "m-link-step-7",
+          "m-link-step-6",
+          "m-link-step-5",
+          "m-link-step-4",
+          "m-link-step-3",
+          "m-link-step-2",
+          "m-link-step-1",
+          "m-link-step-0",
+          "m-link-east",
+          "m-link-turn",
+          "m-link-north"
+        ],
+        "stages": [
+          {
+            "returning": false,
+            "i": 1,
+            "x": -38.949999999999996,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": false,
+            "i": 2,
+            "x": -38.949999999999996,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": false,
+            "i": 3,
+            "x": -30.45000000000018,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": false,
+            "i": 4,
+            "x": -30.45000000000018,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": false,
+            "i": 5,
+            "x": -30.45000000000018,
+            "y": 3.9781612912756263,
+            "z": -61.84426696859527,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          },
+          {
+            "returning": true,
+            "i": 1,
+            "x": -30.45000000000018,
+            "y": 3.972736366202576,
+            "z": -58.90000000000003,
+            "eye": 5.4932231104121225,
+            "support": "m-link-north"
+          },
+          {
+            "returning": true,
+            "i": 2,
+            "x": -30.45000000000018,
+            "y": 3.813223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-turn"
+          },
+          {
+            "returning": true,
+            "i": 3,
+            "x": -38.949999999999996,
+            "y": 3.583223110412123,
+            "z": -52.1500000000001,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-0"
+          },
+          {
+            "returning": true,
+            "i": 4,
+            "x": -38.949999999999996,
+            "y": 2.1219288461493093,
+            "z": -46.39999999999987,
+            "eye": 5.4932231104121225,
+            "support": "m-link-step-10"
+          },
+          {
+            "returning": true,
+            "i": 5,
+            "x": -38.949999999999996,
+            "y": 1.3277926286192965,
+            "z": -41.76,
+            "eye": 5.4932231104121225,
+            "support": "ground"
+          }
+        ]
+      }
+    ]
+  }
+}
