@@ -57,6 +57,7 @@ import {seStudioSound} from './campus-packs/se-studios.mjs';
 import {MALINJA_WALKS} from './campus-packs/malinja-profile.mjs';
 import {wantsFrame,viewMotionActive} from './frame-policy.mjs';
 import {createManualLookTime} from './manual-look-time.mjs';
+import {walkBoundStages} from './walk-bounds.mjs';
 import {freezeContainerMatrices} from './static-world.mjs';
 import {clearStartupWarmup,prepareStartupView,prepareEraView,warmCampusIdle,drainGpu} from './startup-view.mjs';
 import {retryStartupPreparation,waitForStartupContext,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
@@ -521,6 +522,7 @@ function freezeStaticMatrices(roots){
 }
 freezeStaticMatrices([common,present,after,...updateTrees.groups]);
 freezeContainerMatrices(scene,[common,present,after]);
+const renderInView=await buildInFrames(walkBoundStages(T,[common,present,after]),yieldStartup);
 const updateNightSigns=registerNightSigns(scene);
 const updateMelatiFixturePower=registerMelatiFixturePower(scene);
 let activeNightSignLevel=0;
@@ -1413,7 +1415,9 @@ function cycle(t,prepare=false,preloading=false){
  reflState.defer=sun.shadow.needsUpdate;
  reflState.minInterval=budget.scale<.85?.11:0;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
- if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
+ renderInView(scene,camera,mirror,sun,()=>{
+  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
+ });
  if(!trailer&&blend===target&&eraViewStable())preparedEraViews.mark(target,eraPoseKey());
  if(frame===0)worldEl.classList.remove('preparing');
  if(!preloading&&!entryRevealRequired)portal.reveal();

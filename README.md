@@ -60,7 +60,9 @@ Both flight modes start with the same lighting and era as walking. The initial t
 
 The game draws the campus in Three.js r185. The sky, sun and shadows change with elevation. A shared planar reflection target covers puddles and the wet athletics track. The full desktop path includes exposure, screen-space shading and light shafts. Lite mode keeps the sky and fewer plants and skips the planar reflection and film passes. The user's reduced-motion setting holds the branches, sky and ripples still.
 
-On busy frames the game lowers the internal pixel count in steps. It restores detail after sustained recovery. Append `?native=1` to request fixed resolution at up to 2× pixel ratio or `?lite=1` for the lighter path. The optional 3840×2160 film setting is independent of adaptive resolution.
+The overview draws only the terrain tiles and tree crowns that can enter the camera view. The complete terrain stays available for picking. In first person the renderer also checks the bounds of static objects against the camera, the water reflection and the sun when shadows refresh.
+
+When walking or flying, a sustained run of slow frames lowers the internal pixel count in steps. It restores detail after sustained recovery. Append `?native=1` to request fixed resolution at up to 2× pixel ratio or `?lite=1` for the lighter path. The optional 3840×2160 film setting is independent of adaptive resolution.
 
 ## Loading screen
 

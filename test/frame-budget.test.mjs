@@ -79,3 +79,23 @@ test('nested reflection uses the already updated scene matrices and restores upd
  assert.equal(scene.matrixWorldAutoUpdate,true);
  assert.equal(calls,2);
 });
+
+test('Sustained slow walking gets an early response without chasing hitch frames or rapid resizes',()=>{
+ const q=frameBudget();
+ const feed=(ms,frames)=>Array.from({length:frames},()=>q.sample(ms)).filter(Boolean).length;
+ for(let i=0;i<12;i++){q.sample(90);feed(16,4);}
+ assert.equal(q.scale,1);
+ feed(33,11);assert.equal(q.scale,1);
+ assert(q.sample(33));assert.equal(q.scale,.90);
+ assert.equal(feed(80,22),0);
+ assert.equal(feed(80,8),1);assert.equal(q.scale,.71);
+ assert.equal(feed(16,180),0);assert.equal(q.scale,.71);
+ feed(16,700);assert.equal(q.scale,1);
+
+ const cold=frameBudget();
+ for(let i=0;i<7;i++)assert(!cold.sample(75));
+ assert(cold.sample(75));assert.equal(cold.scale,.8);
+ cold.reset();assert.equal(cold.scale,.8);
+ for(let i=0;i<7;i++)assert(!cold.sample(75));
+ assert(!cold.sample(900));assert(!cold.sample(75));assert.equal(cold.scale,.8);
+});

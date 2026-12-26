@@ -10,7 +10,12 @@ export function baseRatio(width,height,dpr,lite,native=false){
 export function frameBudget(){
  const levels=[1,.90,.80,.71];
  let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
- function reset(){slow=fast=gpuSlow=gpuFast=0;settle=36;}
+ let pressure=0,severe=0,hold=0;
+ function reset(){slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
+ function resize(next){
+  level=next;reset();settle=70;hold=22;
+  return true;
+ }
  return {
   reset,get scale(){return levels[level];},
   // Software rasterizers can spend seconds completing a real GPU fence.
@@ -27,14 +32,22 @@ export function frameBudget(){
   },
   sample(ms){
    if(!(ms>0)||ms>500){reset();return false;}
+   // A cold entry at 15–30 fps used to spend 64 frames at full size,
+   // then another 98 per step. Act on a run of missed frames even while
+   // settling, but ignore isolated upload/GC stalls and resize feedback.
+   if(hold>0)hold--;
+   else if(level<levels.length-1){
+    pressure=ms>=28?pressure+1:Math.max(0,pressure-3);
+    severe=ms>=55?severe+1:0;
+    if(severe>=8)return resize(Math.min(level+2,levels.length-1));
+    if(pressure>=12)return resize(level+1);
+   }
    if(settle>0){settle--;return false;}
    slow=ms>22?slow+1:Math.max(0,slow-2);
    fast=ms<18.4?fast+1:Math.max(0,fast-6);
-   if(slow>=28&&level<levels.length-1)level++;
-   else if(fast>=165&&level>0)level--;
-   else return false;
-   reset();settle=70;
-   return true;
+   if(slow>=28&&level<levels.length-1)return resize(level+1);
+   if(fast>=165&&level>0)return resize(level-1);
+   return false;
   }
  };
 }

@@ -1,3 +1,4 @@
+import {visibleMap} from './visible-map.mjs';
 import {preparedTerrainTexture} from './prepared-terrain-texture.mjs';
 import {buildNow} from '../build-stages.mjs';
 import {installEvening} from '../campus-evening.mjs';
@@ -192,7 +193,8 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  }else terrain=yield* landscapeStages(T,plan,lite,rng,box,(...args)=>plants.push(args),face,streets,outerFace,cityGlow);
  yield;
  const boundary=boundaryMesh(T,terrain,plan,streets);
- scene.add(terrain,boundary.mesh,apron(T,plan.gates[0],lite));
+ const visibility=visibleMap(T,terrain);
+ scene.add(visibility.surface,boundary.mesh,apron(T,plan.gates[0],lite));
  // Keep roof colours independent from the plants rejected by the grass mask.
  seed=13887;
  yield;
@@ -247,6 +249,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
     transform.position.set(x,y,z);transform.scale.set(w,h,d);transform.rotation.y=yaw;transform.updateMatrix();
     mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(tint));
    }
+   if(foliage)visibility.registerTrees(mesh);
    scene.add(mesh);
   }
  }
@@ -282,6 +285,10 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  yield;
  const cars=traffic(T,scene,plan.roads,level,true,lite);
  const students=walkers(T,scene,level,assets,lite);
- function life(time,camera){cars(time,null,true,cityGlow.value,camera);students.update(time,camera,this.hour);}
+ function life(time,camera){
+  visibility.update(camera);
+  cars(time,null,true,cityGlow.value,camera);
+  students.update(time,camera,this.hour);
+ }
  return {scene,terrain,upgrade,boundary,life,startupTextures:[avenues.texture],release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues)};
 }

@@ -109,6 +109,9 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,4));
  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
  const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+ // The ribbon is a single thin sheet. Either winding is visible, but
+ // there is no back surface to composite separately through the front.
+ mesh.material.forceSinglePass=true;
  mesh.name='Campus · dashed perimeter';
  let lastGlow=-1;
  function setGlow(gain){
