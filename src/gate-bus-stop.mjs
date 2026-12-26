@@ -27,7 +27,10 @@ function buildGateBusStop(T, a, q) {
  const cover = b(0, 2.4, 1.18, 2.86, 0.078, 1.41, roof); cover.rotation.x = 0.04, b(0, 2.32, 1.48, 2.58, 0.17, 0.1, steel), b(0, 0.68, 1.46, 1.84, 0.065, 0.37, seat), solid(0, 1.46, 1.84, 0.37);
  const benchGrade = q.at(t, o + 1.46); for (const u of [-0.68, 0.68]) b(u, 0.365, 1.46, 0.066, 0.58, 0.28, steel).userData.gradeAnchor = benchGrade;
  b(1.83, 0.45, 1.36, 0.35, 0.61, 0.34, bin), solid(1.83, 1.36, 0.35, 0.34), b(-1.79, 1.18, 1.34, 0.067, 2.05, 0.067, steel), solid(-1.79, 1.34, 0.085, 0.085), b(-1.79, 1.92, 1.34, 0.68, 0.31, 0.042, steel);
- const fence = mat("KL162 pale galvanized fence", "#929d9a"); for (let j = 0; j <= 4; j++) b(-3.2 + 1.6 * j, 0.605, 2.1, 0.081, 1.35, 0.081, fence); for (let j = 0; j < 4; j++) {
+ // Sink the posts 10 cm into the sloping verge. The Lite terrain chord
+ // sits as much as 6.4 cm below the survey height at the outer corners.
+ const fence = mat("KL162 pale galvanized fence", "#929d9a");
+ for (let j = 0; j <= 4; j++) b(-3.2 + 1.6 * j, 0.59, 2.1, 0.081, 1.38, 0.081, fence); for (let j = 0; j < 4; j++) {
   const u = -2.4 + 1.6 * j; for (const y of [0.27, 1.16]) b(u, y, 2.1, 1.58, 0.039, 0.037, fence); for (let k = -4; k <= 4; k++) b(u + k * 0.156, 0.716, 2.1, 0.016, 0.883, 0.018, fence);
   solid(u, 2.1, 1.6, 0.08);
  }

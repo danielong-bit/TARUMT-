@@ -2,6 +2,7 @@
 // nearside doorway and narrow central aisle. Coordinates are coach-local metres.
 import {makeActivityRig} from './life-student-activities.mjs';
 import {coachRider} from './coach-cabin.mjs';
+import {campusBusPose} from './coach-route.mjs';
 import {coachDoorZ} from './coach-layout.mjs';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=v=>(v=clamp(v))*v*(3-2*v);
@@ -11,12 +12,29 @@ export const coachBoardingSeats=Object.freeze([Object.freeze({x:-.43,z:.24}),Obj
 // then turn back toward the door. Do not walk through the barrier.
 export function coachNpcPath(i){
  const seat=coachBoardingSeats[i%2];
- return [[3.72,.085,i===0?4.17:4.91],[3.58,.085,4.38],[2.53,.085,4.39],[1.83,.027,4.39],[1.70,.027,coachDoorZ+.23],[1.23,.31,coachDoorZ],[.83,.55,coachDoorZ],[.43,.64,coachDoorZ-.13],[0,.681,coachDoorZ-.40],[0,.681,seat.z+.19],[seat.x,.681,seat.z]];
+ return [[3.72,.085,i===0?4.17:3.32],[3.58,.085,4.38],[2.53,.085,4.39],[1.83,.027,4.39],[1.70,.027,coachDoorZ+.23],[1.23,.31,coachDoorZ],[.83,.55,coachDoorZ],[.43,.64,coachDoorZ-.13],[0,.681,coachDoorZ-.40],[0,.681,seat.z+.19],[seat.x,.681,seat.z]];
 }
+const bay=campusBusPose(0);
 export function coachPlayerPath(start){
+ // The coach stops at a slight angle to the straight kerb. Classify the
+ // approach in kerb space so even a start beside a recessed post stays clear.
  const route=[[start.x,start.y,start.z]];
- if(start.x>2.26)route.push([3.46,1.77,4.23],[2.53,1.77,4.39],[1.83,1.71,4.39]);
- route.push([1.70,1.74,coachDoorZ+.23],[1.24,1.98,coachDoorZ],[.82,2.13,coachDoorZ],[.40,2.21,coachDoorZ-.13],[0,2.23,coachDoorZ-.40],[0,2.23,-2.42],[coachRider.x,coachRider.y,coachRider.z]);
+ const x=bay.x+start.x*bay.dz+start.z*bay.dx,z=bay.z-start.x*bay.dx+start.z*bay.dz;
+ const waypoint=(wx,wz,y)=>route.push([(wx-bay.x)*bay.dz-(wz-bay.z)*bay.dx,y,(wx-bay.x)*bay.dx+(wz-bay.z)*bay.dz]);
+ if(z>=73.31&&z<=75.86){
+  // In the opening, first move away from the end post before turning.
+  if(x>-80.12)waypoint(x,74.21,1.77);
+ }else if(x>-79.61){
+  // Clear the short return posts, then walk parallel to the barrier.
+  if(x< -79.04)waypoint(-78.92,z,1.77);
+  waypoint(-78.92,74.21,1.77);
+ }else if(x> -80.15)waypoint(-80.30,z,1.72);
+ if(x>-79.61||x>-80.12&&z>=73.31&&z<=75.86)waypoint(-80.36,74.21,1.71);
+ // Square up before climbing, duck under the overhead rack and only
+ // straighten in the central aisle. Sit down before turning into the row.
+ route.push([1.79,1.72,coachDoorZ],[1.24,1.95,coachDoorZ],[.82,2.03,coachDoorZ],
+  [.43,2.035,coachDoorZ-.13],[0,2.20,coachDoorZ-.40],[0,2.22,-2.20],
+  [0,2.06,-2.43],[coachRider.x,coachRider.y,coachRider.z]);
  return route;
 }
 export function makeCoachPath(points){

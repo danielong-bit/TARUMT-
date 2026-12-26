@@ -590,14 +590,14 @@ const pedestrianPlan=campusPlan({walking:true});
 const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
 await yieldStartup();
-const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent,pavementIndex:drivePavement});
+const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent,pavementIndex:drivePavement,assistBoarding:true});
 // Only the live player movement consults the bus. Static route verification
 // and campus crowds must not bake a transient coach position into their paths.
 const walkingMover={...mover,move:(p,dx,dz,dt)=>mover.move(p,dx,dz,dt,campusBus.walkOpen)};
-const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.hidden=true;document.body.append(busAction);
-const busSeatAction=document.createElement('button');busSeatAction.id='campus-bus-seat';busSeatAction.type='button';busSeatAction.hidden=true;document.body.append(busSeatAction);
+const busAction=document.createElement('button');busAction.id='campus-bus-action';busAction.type='button';busAction.setAttribute('aria-keyshortcuts','U');busAction.hidden=true;document.body.append(busAction);
+const busSeatAction=document.createElement('button');busSeatAction.id='campus-bus-seat';busSeatAction.type='button';busSeatAction.setAttribute('aria-keyshortcuts','V');busSeatAction.hidden=true;document.body.append(busSeatAction);
 function cycleBusSeat(){if(!busRide||paused||campusBus.boarding())return;busRide.seat=busRide.seat===1?0:1;busRide.lookYaw=busRide.seat===1?-.70:.24;busRide.lookPitch=-.07;forceFrame=true;resetShadow();}
-function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);resetShadow();document.body.classList.remove('bus-riding');forceFrame=true;}
+function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);resetShadow();document.body.classList.remove('bus-riding');lifeSwitch.disabled=false;forceFrame=true;}
 function busControlsAvailable(){
  return !paused&&!trailer&&!reel&&!entryRevealRequired&&!entryRevealPending&&!overviewPending&&!eraController.pending&&!eraGraphicsBlocked&&!capturePending&&!portal.active&&!corrections.active&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&flight?.phase!=='air'&&target===0&&blend<.45;
 }
@@ -608,7 +608,7 @@ function requestBusRide(){
  const saved={x:p.x,y:p.y,z:p.z,supportId:p.supportId,bodyHeight:p.bodyHeight,yaw,pitch};
  const probe={};if(!mover.place(probe,{x:saved.x,z:saved.z,y:saved.y,id:saved.supportId,bodyHeight:saved.bodyHeight}))return;
  if(studentDialogue.isOpen())studentDialogue.close('bus');
- busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true,{x:p.x,y:p.y+eye,z:p.z,yaw});resetShadow();document.body.classList.add('bus-riding');
+ busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true,{x:p.x,y:p.y+eye,z:p.z,yaw});resetShadow();document.body.classList.add('bus-riding');lifeSwitch.disabled=true;
  autoWalk=null;route.show(false);clearWalkInput();velX=velZ=0;crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');distance=eyeStep=0;
  const q=campusBus.riderPose();yaw=vyaw=q.yaw;pitch=vpitch=0;forceFrame=true;
 }
@@ -626,15 +626,34 @@ function currentBusRide(){
  return true;
 }
 function syncBusAction(){
- const boarding=campusBus.canBoard(p),waiting=campusBus.atPlatform(p),bus=campusBus.serviceState();
+ const boarding=campusBus.canBoard(p),waiting=campusBus.atPlatform(p);
  const show=busControlsAvailable()&&(busRide||boarding||waiting);
- busAction.hidden=!show;busAction.disabled=campusBus.boarding()||!busRide&&!boarding&&(!waiting||bus.requested||bus.held);busSeatAction.hidden=!show||!busRide||campusBus.boarding();if(show&&busRide){const label=busRide.seat===1?'Rear seat · V':'Front seat · V';if(busSeatAction.textContent!==label)busSeatAction.textContent=label;}
- if(show){const label=busRide?(campusBus.boarding()?(campusBus.boardingQueued()?'Boarding queue · Please wait':'Boarding…'):busRide.exitRequested?'Exit requested · U cancel':'Exit at next stop · U'):boarding?'Board TAR UMT bus · U':bus.requested?'Bay 2 · Boarding requested':bus.held?'Bay 2 · Boarding hold':bus.atStop?'Bay 2 · Hold for boarding · U':'Bay 2 · Request boarding · U';if(busAction.textContent!==label)busAction.textContent=label;}
+ if(busAction.hidden===show)busAction.hidden=!show;
+ const hideSeat=!show||!busRide||campusBus.boarding();
+ if(busSeatAction.hidden!==hideSeat)busSeatAction.hidden=hideSeat;
+ if(!show)return;
+ const bus=campusBus.serviceState();
+ const disabled=campusBus.boarding()||(!busRide&&!boarding&&(!waiting||bus.requested||bus.held));
+ if(busAction.disabled!==disabled)busAction.disabled=disabled;
+ if(!hideSeat){
+  const label=busRide.seat===1?'Rear seat · V':'Front seat · V';
+  if(busSeatAction.textContent!==label)busSeatAction.textContent=label;
+ }
+ let label;
+ if(busRide){
+  if(campusBus.boarding())label=bus.queueSeconds?'Boarding queue · '+bus.queueSeconds+'s':'Boarding…';
+  else if(busRide.exitRequested)label='Exit requested · U cancel';
+  else label=campusBus.canExit()?'Get off here · U':'Exit at next stop · U';
+ }else if(boarding)label='Board TAR UMT bus · U · '+Math.max(1,bus.boardSeconds)+'s';
+ else if(bus.requested)label='Bay 2 · Boarding requested';
+ else if(bus.held)label=bus.boardSeconds?'Walk to front door · '+bus.boardSeconds+'s':'Bay 2 · Doors closing';
+ else label=bus.atStop?'Bay 2 · Hold for boarding · U':'Bay 2 · Request boarding · U';
+ if(busAction.textContent!==label)busAction.textContent=label;
 }
 busAction.onclick=requestBusRide;busSeatAction.onclick=cycleBusSeat;
 
 const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.env.VITE_CAMPUS_CAT_URL});
-const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
+const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{if(busRide){lifeSwitch.checked=true;return;}campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
 const airMover=createVerticalMover({field,colliders:colliders.filter(b=>Number.isFinite(b.minY)&&Number.isFinite(b.maxY)),world:worldV7});
 const tourEnv=$('tour-environment'),envLabel=$('tour-env-label'),envChoices=[...tourEnv.querySelectorAll('[data-env]')];
 const tourWeather=createTourWeather(),tourRain=installTourRain(T,scene,lite);

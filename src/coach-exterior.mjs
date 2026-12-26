@@ -211,9 +211,11 @@ export function addCoachExterior(T,shell,batch,resources,lite){
    // The tapered front lamp pods are built as their own curved geometry below.
    // Rounded arm and black mirror glass, no larger than the previous side appendages.
    
-   rounded(side*1.226,2.18,3.08,.14,.40,.21,pearl);
-   rounded(side*1.226,2.18,2.965,.11,.335,.027,0x445c69);
-   rounded(side*1.226,2.33,2.98,.074,.019,.011,0x92adb9);
+   // Keep the nearside mirror ahead of the open doorway, clear of heads on the stairs.
+   const offset=side>0?.50:0;
+   rounded(side*1.226,2.18,3.08+offset,.14,.40,.21,pearl);
+   rounded(side*1.226,2.18,2.965+offset,.11,.335,.027,0x445c69);
+   rounded(side*1.226,2.33,2.98+offset,.074,.019,.011,0x92adb9);
    // Access-panel seams and recessed grabs, drawn on the real side surface.
    for(const z of [-2.62,-1.52,-.42,.69]){
     const y=.66,lo=z-.415,hi=z+.415,reach=Math.sqrt(coachWheelArchRadius**2-(y-wheelY)**2)+.022;
@@ -310,7 +312,7 @@ export function addCoachExterior(T,shell,batch,resources,lite){
  // Hollow oval pipe outlets, visible inner wall and deliberately recessed end.
  const mirrors=batch(shell,'Shuttle / curved door mirror arms',(_b,_f,a)=>{
   for(const side of [-1,1]){
-   const curve=new T.CatmullRomCurve3([[side*1.10,2.37,3.15],[side*1.26,2.40,3.20],[side*1.31,2.36,3.26],[side*1.29,2.23,3.24]].map(v=>new T.Vector3(...v)));
+   const curve=new T.CatmullRomCurve3([[side*1.10,2.37,3.15],[side*1.26,2.40,side>0?3.41:3.20],[side*1.31,2.36,side>0?3.62:3.26],[side*1.27,2.23,side>0?3.62:3.15]].map(v=>new T.Vector3(...v)));
    const g=new T.TubeGeometry(curve,lite?9:18,.037,lite?6:12,false);a(g,pearl,m.identity());g.dispose();
   }
  },true);mirrors.material=bodyMat;mirrors.receiveShadow=false;
@@ -338,7 +340,7 @@ export function addCoachExterior(T,shell,batch,resources,lite){
  const lamps=batch(shell,'Shuttle / illuminated exterior lenses',(b,f,a)=>{
   for(const side of [-1,1]){
    // Amber marker in the side reflector and solid clear reverse lens.
-   shape(a,smoothBox,0xcfa455,side*1.167,.99,2.94,.021,.061,.13);
+   shape(a,smoothBox,0xcfa455,side*1.167,.99,side>0?2.41:2.94,.021,.061,.13);
    const [x,y,z]=rearPositions(side)[4];shape(a,lensRound,0xd5e0df,x,y,z-.025,.116,.116,.027);
   }
  },true);lamps.material=lensMat;lamps.receiveShadow=false;

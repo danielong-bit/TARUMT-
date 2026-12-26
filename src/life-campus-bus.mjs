@@ -1,5 +1,7 @@
 // A local service circuit on existing asphalt, not a claim about the university timetable.
-import {CatmullRomCurve3,Vector3} from 'three';
+import {Vector3} from 'three';
+import {boardingBay,busCircuitLength,campusBusPose} from './coach-route.mjs';
+export {busCircuitLength,campusBusPose} from './coach-route.mjs';
 import {campusProfile} from './campus-height.mjs';
 import {radius as walkerRadius} from './motion.mjs';
 import {vehiclePavement} from './vehicle-pavement.mjs';
@@ -12,21 +14,7 @@ import {coachRimGeometry} from './coach-rim-cad.mjs';
 import {createCoachPassengers} from './coach-passengers.mjs';
 
 const W=2.34,L=7.72,R=.415,AXLE=2.02;
-const stops=[[ -82.44,69.8 ]];
-// +Z points toward Gate 2. Pull in to the east kerb at Bay 2, move out BEFORE
-// the permanently parked coach in the higher-numbered bays, then return via the
-// existing CITC/TTSS single-lane drive. The join is a driving arc, not a reset.
-const marks=[[-82.44,69.8],[-82.42,73.0],[-83.12,78],[-85.02,84],[-85.06,95],[-84.35,104],[-84.6,110.8],[-85.55,115.05],[-86.86,117.12],[-88.62,118.33],[-90.25,118.21],[-91.65,117.07],[-92.43,115.19],[-92.7,112.97],[-93.35,111.32],[-97.5,104.6],[-100.8,101.55],[-109,101.24],[-117,101.24],[-121,100.4],[-124.15,96.5],[-124.6,93.35],[-122.6,87],[-119.2,77],[-115.75,65.2],[-113.5,61.1],[-109.3,59.48],[-96,59.45],[-90.2,59.48],[-88.00,59.78],[-85.97,60.88],[-84.46,62.53],[-83.62,64.7],[-82.65,67.6]];
-const curve=new CatmullRomCurve3(marks.map(([x,z])=>new Vector3(x,0,z)),true,'centripetal');curve.arcLengthDivisions=marks.length*80;curve.updateArcLengths();
-export const busCircuitLength=curve.getLength();
-const cycle=s=>(s%busCircuitLength+busCircuitLength)%busCircuitLength, vec=new Vector3(),prior=new Vector3(),next=new Vector3();
-export function campusBusPose(s,out={}){
- const len=busCircuitLength;curve.getPointAt(cycle(s)/len,vec);curve.getPointAt(cycle(s-.34)/len,prior);curve.getPointAt(cycle(s+.34)/len,next);
- const ds=Math.hypot(next.x-prior.x,next.z-prior.z);
- out.x=vec.x;out.z=vec.z;out.dx=(next.x-prior.x)/ds;out.dz=(next.z-prior.z)/ds;
- out.yaw=Math.atan2(out.dx,out.dz);return out;
-}
-export const busDimensions=Object.freeze({width:W,length:L,wheelRadius:R,axle:AXLE,stop:stops[0]});
+export const busDimensions=Object.freeze({width:W,length:L,wheelRadius:R,axle:AXLE,stop:boardingBay});
 
 const ROAD_SKIN=.066, HALF_WHEEL_TRACK=1.015, STOP_DWELL=18, REQUEST_DWELL=30;
 const pick=(a,b,w)=>a+(b-a)*w,clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
@@ -163,7 +151,7 @@ b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
  return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,visualMode,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
-export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent,pavementIndex}={}){
+export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent,pavementIndex,assistBoarding=false}={}){
  const root=new T.Group();root.name='TAR UMT / living shuttle';scene.add(root);
  const kit=makeBus(T,root,lite,badgeUrl),pose={},look={},samples=[0,0,0,0];
  const riders=createCoachPassengers(T,kit.interior,{loadStudent,lite,reduce});
@@ -204,11 +192,29 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    wheel.position.y=(Number.isFinite(contact)?contact:samples[i]+R)-y;wheel.rotation.x=angle;
   }
  }
+ function bodyClear(f,x,z,pad=walkerRadius){
+  const u=(x-f.x)*f.dz-(z-f.z)*f.dx,v=(x-f.x)*f.dx+(z-f.z)*f.dz;
+  const a=Math.max(0,Math.abs(u)-W*.5),b=Math.max(0,Math.abs(v)-L*.5);
+  return a*a+b*b>=pad*pad;
+ }
+ // A straight braking cone misses the outside rear corner as it swings
+ // through a turn. Use the very same body as the walking collision test.
+ const sweep={};
+ function crossesWalker(p,travel){
+  if(!p||passenger||travel<=0||Math.abs(p.x-pose.x)>5.6||Math.abs(p.z-pose.z)>5.6||
+     Math.abs((p.y??0)-root.position.y)>3.5)return false;
+  const samples=Math.ceil(travel/.06);
+  for(let k=1;k<=samples;k++){
+   campusBusPose(s+travel*k/samples,sweep);
+   if(!bodyClear(sweep,p.x,p.z,walkerRadius+.025))return true;
+  }
+  return false;
+ }
  function hazard(p){
   if(passenger)return false;
   if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.abs((p.y??0)-root.position.y)>3.5)return false;
   const {x,z,dx,dz}=pose,lateral=Math.abs((p.x-x)*dz-(p.z-z)*dx),ahead=(p.x-x)*dx+(p.z-z)*dz;
-  if(lateral<W*.5+.47&&ahead>-L*.5-.23&&ahead<L*.5+.85+speed*speed/4.3)return Math.max(0,ahead-L*.5-.65);
+  if(lateral<W*.5+.47&&ahead>L*.5-.23&&ahead<L*.5+.85+speed*speed/4.3)return Math.max(0,ahead-L*.5-.65);
   return false;
  }
  function tick(_t,dt,p,_camera,era=0){
@@ -217,12 +223,15 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   if(playerBoard&&dwell<1.1)dwell=1.1;
   const elapsed=clamp(Number.isFinite(dt)?dt:0,0,.15),wasWaiting=dwell>0;let steerTarget=0;
   if(wasWaiting){
+   // Give someone approaching the kerb a full requested visit, once.
+   // Counting from arrival ensures an idle spectator cannot pin the coach.
+   if(assistBoarding&&elapsed>0&&stopSpan<REQUEST_DWELL&&atPlatform(p))requestStop(p);
    stopElapsed+=elapsed;dwell=Math.max(0,dwell-elapsed);speed=0;status='boarding';
    // First open, wait alongside the kerb, then close fully before rolling.
    const doorTarget=Math.min(1,dwell/.82);
    door=doorTarget>door?Math.min(doorTarget,door+elapsed/.78):Math.max(doorTarget,door-elapsed/.82);
   }else{
-   door=0;const blocked=hazard(p),remaining=busCircuitLength-s;
+   door=0;let blocked=hazard(p);const remaining=busCircuitLength-s;
    campusBusPose(s+1.65,look);
    const turn=Math.atan2(look.dx*pose.dz-look.dz*pose.dx,look.dx*pose.dx+look.dz*pose.dz),bend=Math.abs(turn);steerTarget=clamp(turn*1.9,-.48,.48);
    const cornerSpeed=Math.sqrt(1.35*1.65/Math.max(.03,bend));
@@ -230,6 +239,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    const v0=speed;speed=pick(speed,goal,Math.min(1,elapsed*(speed>goal?(blocked!==false?3.3:1.65):.95)/Math.max(.0001,Math.abs(goal-speed))));
    let travel=.5*(v0+speed)*elapsed;
    if(blocked!==false&&travel>=blocked){travel=blocked;speed=0;}
+   if(crossesWalker(p,Math.min(travel,remaining))){travel=0;speed=0;blocked=0;}
    if(travel>=remaining||(blocked===false&&remaining<.009)){travel=remaining;s=0;speed=0;stopsSeen++;stopElapsed=0;stopSpan=stopRequested?REQUEST_DWELL:STOP_DWELL;dwell=stopSpan;stopRequested=false;status='boarding';}
    else{s+=travel;status=blocked!==false?'yielding':'running';}
    total+=travel;angle=(angle+travel/R)%(Math.PI*2);
@@ -264,13 +274,14 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   if(!root.visible||disposed||!enabled)return true;
   if(![x,y,z,bodyHeight].every(Number.isFinite))return false;
   if(y>=root.position.y+3.1||y+bodyHeight<=root.position.y-.30)return true;
-  const u=(x-pose.x)*pose.dz-(z-pose.z)*pose.dx,v=(x-pose.x)*pose.dx+(z-pose.z)*pose.dz;
-  const a=Math.max(0,Math.abs(u)-W*.5),b=Math.max(0,Math.abs(v)-L*.5);
-  return a*a+b*b>=walkerRadius*walkerRadius;
+  return bodyClear(pose,x,z);
  }
  function atPlatform(p){
-  // The approach zone is on the kerb side of the door, not the bus lane.
-  return !!p&&Number.isFinite(p.y)&&Math.abs(p.y-stopY)<1.4&&Math.hypot(p.x+78.8,p.z-72.15)<4;
+  // Stay on the platform side of the coach and hide the prompt when
+  // campus life is off. Include the actual break in the kerb railing.
+  return enabled&&root.visible&&!disposed&&!!p&&Number.isFinite(p.y)&&Math.abs(p.y-stopY)<1.4&&
+   (p.x-stopPose.x)*stopPose.dz-(p.z-stopPose.z)*stopPose.dx>W*.5+walkerRadius-.01&&
+   Math.hypot(p.x+78.8,p.z-72.15)<4;
  }
  function requestStop(p){
   if(passenger||!enabled||!root.visible||!atPlatform(p))return false;
@@ -282,7 +293,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   return true;
  }
  function canBoard(p){
-  if(passenger||!root.visible||status!=='boarding'||door<.8||speed!==0||!p)return false;
+  if(passenger||!root.visible||status!=='boarding'||door<.8||speed!==0||!p||!enabled||disposed)return false;
   const side=(p.x-pose.x)*pose.dz-(p.z-pose.z)*pose.dx;
   root.updateWorldMatrix(true,false);local.set(1.28,.7,coachDoorZ).applyMatrix4(root.matrixWorld);
   return side>W*.5+walkerRadius-.01&&Math.hypot(p.x-local.x,p.z-local.z)<3.3&&Math.abs(p.y-root.position.y)<1.4;
@@ -306,7 +317,11 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   const view=seat===1?coachFrontRider:coachRider;kit.interior.updateWorldMatrix(true,false);local.set(view.x,view.y,view.z).applyMatrix4(kit.interior.matrixWorld);
   return {x:local.x,y:local.y,z:local.z,yaw:pose.yaw+Math.PI};
  }
- return {tick,canBoard,atPlatform,requestStop,walkOpen,serviceState:()=>({requested:stopRequested,atStop:dwell>0,held:dwell>0&&stopSpan===REQUEST_DWELL}),setPassenger,riderPose,boarding:()=>!!playerBoard,boardingQueued:()=>!!playerBoard&&playerBoard.elapsed<playerBoard.delay,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on){status='hidden';stopRequested=false;}},
+ return {tick,canBoard,atPlatform,requestStop,walkOpen,serviceState:()=>({
+   requested:stopRequested,atStop:dwell>0,held:dwell>0&&stopSpan===REQUEST_DWELL,
+   boardSeconds:Math.max(0,Math.ceil(dwell-.82*.8)),
+   queueSeconds:playerBoard?Math.max(0,Math.ceil(playerBoard.delay-playerBoard.elapsed)):0
+  }),setPassenger,riderPose,boarding:()=>!!playerBoard,boardingQueued:()=>!!playerBoard&&playerBoard.elapsed<playerBoard.delay,canExit:()=>passenger&&!playerBoard&&root.visible&&status==='boarding'&&door>.8&&speed===0,enable(on){enabled=!!on;root.visible=enabled&&status!=='hidden';if(!on){status='hidden';stopRequested=false;}},
   stats(){return {passenger,dwell,stopRequested,stopSpan,visual:{cabin:kit.interior.visible,exterior:kit.shell.visible,people:nearPeople||visuallyInside,doorZ:coachDoorZ},occupants:riders.stats(),boarding:!!playerBoard,boardingProgress:playerBoard?clamp((playerBoard.elapsed-playerBoard.delay)/playerBoard.duration,0,1):passenger?1:0,boarders:boarders.stats(),steering,enabled,visible:root.visible&&!disposed,status,x:pose.x,y:root.position.y,z:pose.z,yaw:pose.yaw,speed,distance:s,totalDistance:total,door,wheelAngle:angle,stops:stopsSeen,routeLength:busCircuitLength};},
   dispose(){if(disposed)return;disposed=true;root.visible=false;status='hidden';scene.remove(root);boarders.dispose();riders.dispose();kit.dispose();}
  };
