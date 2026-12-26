@@ -8,6 +8,12 @@ Tour includes routes, weather, a 95-second Gate 1–Arena–DTAR–Library–Yum
 
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 
+## Yum Yum Cafeteria
+
+Search for **YumYum canteen** on the map, choose **Walk from here** and follow the aisle beside TAR Mini Mart to the food stalls and Juiceee kiosk. [See the in-game views and TAR UMT photo references](docs/YUM-YUM.md).
+
+[![View across the Yum Yum dining hall](public/map-previews/yum-yum.webp)](docs/YUM-YUM.md)
+
 ## Previous releases
 
 ### TAR UMT · Living Campus — V17

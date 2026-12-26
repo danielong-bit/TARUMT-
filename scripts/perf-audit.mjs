@@ -52,7 +52,7 @@ check(
   'culling',
   'Block L fan culled upload guard',
   blockLKit.includes('fanMesh.layers.mask === 0'),
-  'skips 63 fan blade uploads while culled',
+  'skips fan blade transform uploads while culled',
 );
 
 const bayuWalk = readSrc('src/bayu-walk.mjs');
