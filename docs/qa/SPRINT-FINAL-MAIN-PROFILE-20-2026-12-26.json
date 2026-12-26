@@ -1,0 +1,321 @@
+{
+  "note": "Production public normal Chromium 640x400 Lite software SwiftShader, 8 second windows, ABBA. Two builds differ in features, not a causal single-change A/B or hardware FPS.",
+  "main": "87ceaef35e30335e9143899438070b4ea088e3e4",
+  "main_public_sha256": "e007c80dee3e8ea9b671a84d9f43ea28442f20b9cb49b823a7a7212529d8e847",
+  "final": "ce8b1b9a74c46a96c58f31b9de5ede6a6ae990bb",
+  "final_public_sha256": "c40d8b5235a478d75465df2e4e67cba564211f93846697cb577b36d1b03ed45f",
+  "profiles": [
+    {
+      "run": "main-a",
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.11,
+          "programCount": 160,
+          "windowMs": 35738,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.02,
+          "programCount": 160,
+          "windowMs": 663.1000000005588,
+          "elapsedMs": 663.1000000005588
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.41,
+          "programCount": 160,
+          "windowMs": 4868.399999999441,
+          "elapsedMs": 4868.399999999441
+        },
+        "dryDayStationary": {
+          "draw_submission_rate": 0.87,
+          "programCount": 160,
+          "windowMs": 8045.0999999996275,
+          "elapsedMs": 8045.0999999996275
+        },
+        "dryDayYaw": {
+          "draw_submission_rate": 1.77,
+          "programCount": 160,
+          "windowMs": 8479.900000000373,
+          "elapsedMs": 8479.900000000373
+        },
+        "switchToWetDusk": {
+          "draw_submission_rate": 0.54,
+          "programCount": 162,
+          "windowMs": 1847.7000000001863,
+          "elapsedMs": 1847.7000000001863
+        },
+        "switchToWetNight": {
+          "draw_submission_rate": 1.63,
+          "programCount": 164,
+          "windowMs": 1835.7999999998137,
+          "elapsedMs": 1835.7999999998137
+        },
+        "wetNightStationary": {
+          "draw_submission_rate": 2.36,
+          "programCount": 194,
+          "windowMs": 8039.200000000186,
+          "elapsedMs": 8039.200000000186
+        },
+        "wetNightYaw": {
+          "draw_submission_rate": 2.95,
+          "programCount": 199,
+          "windowMs": 8488.5,
+          "elapsedMs": 8488.5
+        },
+        "returnToOverview": {
+          "draw_submission_rate": 0,
+          "programCount": 201,
+          "windowMs": 645.9000000003725,
+          "elapsedMs": 645.9000000003725
+        },
+        "overviewStationary": {
+          "draw_submission_rate": 3.85,
+          "programCount": 201,
+          "windowMs": 8042.299999999814,
+          "elapsedMs": 8042.299999999814
+        },
+        "overviewOrbit": {
+          "draw_submission_rate": 5.57,
+          "programCount": 201,
+          "windowMs": 8430.5,
+          "elapsedMs": 8430.5
+        }
+      },
+      "errors": []
+    },
+    {
+      "run": "final-a",
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.11,
+          "programCount": 160,
+          "windowMs": 36477.90000000037,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.11,
+          "programCount": 160,
+          "windowMs": 642.6000000005588,
+          "elapsedMs": 642.6000000005588
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.39,
+          "programCount": 160,
+          "windowMs": 5130.399999999441,
+          "elapsedMs": 5130.399999999441
+        },
+        "dryDayStationary": {
+          "draw_submission_rate": 0.75,
+          "programCount": 160,
+          "windowMs": 8049,
+          "elapsedMs": 8049
+        },
+        "dryDayYaw": {
+          "draw_submission_rate": 2.01,
+          "programCount": 160,
+          "windowMs": 8447.299999999814,
+          "elapsedMs": 8447.299999999814
+        },
+        "switchToWetDusk": {
+          "draw_submission_rate": 0.55,
+          "programCount": 162,
+          "windowMs": 1834.2000000001863,
+          "elapsedMs": 1834.2000000001863
+        },
+        "switchToWetNight": {
+          "draw_submission_rate": 1.63,
+          "programCount": 164,
+          "windowMs": 1839.7999999998137,
+          "elapsedMs": 1839.7999999998137
+        },
+        "wetNightStationary": {
+          "draw_submission_rate": 2.48,
+          "programCount": 193,
+          "windowMs": 8048.9000000003725,
+          "elapsedMs": 8048.9000000003725
+        },
+        "wetNightYaw": {
+          "draw_submission_rate": 2.48,
+          "programCount": 197,
+          "windowMs": 8464.400000000373,
+          "elapsedMs": 8464.400000000373
+        },
+        "returnToOverview": {
+          "draw_submission_rate": 0,
+          "programCount": 199,
+          "windowMs": 520,
+          "elapsedMs": 520
+        },
+        "overviewStationary": {
+          "draw_submission_rate": 3.85,
+          "programCount": 199,
+          "windowMs": 8042,
+          "elapsedMs": 8042
+        },
+        "overviewOrbit": {
+          "draw_submission_rate": 6.16,
+          "programCount": 199,
+          "windowMs": 8443.599999999627,
+          "elapsedMs": 8443.599999999627
+        }
+      },
+      "errors": []
+    },
+    {
+      "run": "final-b",
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.15,
+          "programCount": 160,
+          "windowMs": 33450.40000000037,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.12,
+          "programCount": 160,
+          "windowMs": 641.2999999998137,
+          "elapsedMs": 641.2999999998137
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.48,
+          "programCount": 160,
+          "windowMs": 4132.9000000003725,
+          "elapsedMs": 4132.9000000003725
+        },
+        "dryDayStationary": {
+          "draw_submission_rate": 0.87,
+          "programCount": 160,
+          "windowMs": 8054.4000000003725,
+          "elapsedMs": 8054.4000000003725
+        },
+        "dryDayYaw": {
+          "draw_submission_rate": 1.89,
+          "programCount": 160,
+          "windowMs": 8470.5,
+          "elapsedMs": 8470.5
+        },
+        "switchToWetDusk": {
+          "draw_submission_rate": 0.54,
+          "programCount": 162,
+          "windowMs": 1844.9000000003725,
+          "elapsedMs": 1844.9000000003725
+        },
+        "switchToWetNight": {
+          "draw_submission_rate": 1.05,
+          "programCount": 164,
+          "windowMs": 1900.300000000745,
+          "elapsedMs": 1900.300000000745
+        },
+        "wetNightStationary": {
+          "draw_submission_rate": 1.86,
+          "programCount": 188,
+          "windowMs": 8053.700000000186,
+          "elapsedMs": 8053.700000000186
+        },
+        "wetNightYaw": {
+          "draw_submission_rate": 2.72,
+          "programCount": 193,
+          "windowMs": 8457.599999999627,
+          "elapsedMs": 8457.599999999627
+        },
+        "returnToOverview": {
+          "draw_submission_rate": 1.63,
+          "programCount": 195,
+          "windowMs": 612.8000000007451,
+          "elapsedMs": 612.8000000007451
+        },
+        "overviewStationary": {
+          "draw_submission_rate": 3.85,
+          "programCount": 195,
+          "windowMs": 8043.100000000559,
+          "elapsedMs": 8043.100000000559
+        },
+        "overviewOrbit": {
+          "draw_submission_rate": 6.28,
+          "programCount": 195,
+          "windowMs": 8444.700000000186,
+          "elapsedMs": 8444.700000000186
+        }
+      },
+      "errors": []
+    },
+    {
+      "run": "main-b",
+      "steps": {
+        "startup": {
+          "draw_submission_rate": 0.11,
+          "programCount": 160,
+          "windowMs": 37944,
+          "elapsedMs": null
+        },
+        "overviewDayBeforeEntry": {
+          "draw_submission_rate": 3.1,
+          "programCount": 160,
+          "windowMs": 644.7999999998137,
+          "elapsedMs": 644.7999999998137
+        },
+        "firstPersonEntry": {
+          "draw_submission_rate": 0.65,
+          "programCount": 160,
+          "windowMs": 4600.600000000559,
+          "elapsedMs": 4600.600000000559
+        },
+        "dryDayStationary": {
+          "draw_submission_rate": 0.99,
+          "programCount": 160,
+          "windowMs": 8044.100000000559,
+          "elapsedMs": 8044.100000000559
+        },
+        "dryDayYaw": {
+          "draw_submission_rate": 2.01,
+          "programCount": 160,
+          "windowMs": 8477.199999999255,
+          "elapsedMs": 8477.199999999255
+        },
+        "switchToWetDusk": {
+          "draw_submission_rate": 0.54,
+          "programCount": 162,
+          "windowMs": 1844.5999999996275,
+          "elapsedMs": 1844.5999999996275
+        },
+        "switchToWetNight": {
+          "draw_submission_rate": 1.6,
+          "programCount": 168,
+          "windowMs": 1875,
+          "elapsedMs": 1875
+        },
+        "wetNightStationary": {
+          "draw_submission_rate": 2.73,
+          "programCount": 197,
+          "windowMs": 8057.5999999996275,
+          "elapsedMs": 8057.5999999996275
+        },
+        "wetNightYaw": {
+          "draw_submission_rate": 2.59,
+          "programCount": 201,
+          "windowMs": 8478.700000000186,
+          "elapsedMs": 8478.700000000186
+        },
+        "returnToOverview": {
+          "draw_submission_rate": 0,
+          "programCount": 203,
+          "windowMs": 533.7999999998137,
+          "elapsedMs": 533.7999999998137
+        },
+        "overviewStationary": {
+          "draw_submission_rate": 3.6,
+          "programCount": 203,
+          "windowMs": 8048.4000000003725,
+          "elapsedMs": 8048.4000000003725
+        },
+        "overviewOrbit": {
+          "draw_submission_rate": 6.63,
+          "programCount": 203,
+          "windowMs": 8446,
+          "elapsedMs": 8446
+        }
+      },
+      "errors": []
+    }
+  ]
+}
