@@ -1,0 +1,16 @@
+{
+  "application_review_source": "1e01b9638097729b7338600bf7aa7b2386c366d3",
+  "package_sha256": {
+    "public": "6ec077e6c22a6a5dc7d1a974d9dcab0b67c69ae5a7a45099e10dd2a6ab37d386",
+    "owner": "a16224c0fe4ff13b19f3b9357ea6ffb68b8c6c5a1e2886b588ea0fd7e237dbdb",
+    "qa": "d97b6948c5162015693c49e8c55f24947012be844079e19d9b8ccf7dcc10f412"
+  },
+  "checks": [
+    "PASS: production Worker owner entry, private inbox, search, status update, shared studio tools, editor state, local reports, map return, mobile bounds.",
+    "PASS: owner map to actual walking game, same navigation/session.",
+    "PASS: public build omits Owner Studio; real report capture, local save/reopen and fixture submission succeed."
+  ],
+  "exit_code": 0,
+  "log_sha256": "26c4b94e77d772da39283c3605ecf9608ee38fd0fdab38cdaa840546c89b7833",
+  "note": "Synthetic protected Worker fixture. Initial script observed native dialog hidden before close; final probe observes actual close and next paint, same focus conditions. All 3 production checks passed."
+}
