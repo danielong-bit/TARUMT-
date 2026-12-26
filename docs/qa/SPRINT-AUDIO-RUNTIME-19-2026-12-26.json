@@ -1,0 +1,247 @@
+{
+  "application_review_source": "9cfb7f2c4494162f87f34c0ff6882f41c79bfe78",
+  "file": "public.html",
+  "sha256": "8b42c984d74cfe227d40b4b8c6b32777b7d3943918fb4b1b56e1ef04eff13fae",
+  "checks": [
+    {
+      "name": "no audio context created before entering",
+      "audio": {
+        "decoded": 0,
+        "decodeErrors": 0,
+        "loops": 0,
+        "oneShots": 0,
+        "masterTargets": [],
+        "resumes": 0,
+        "suspends": 0,
+        "contexts": []
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 1,
+        "atmosphere": false
+      },
+      "mute": "Sound on"
+    },
+    {
+      "name": "default only two native clips and one loop",
+      "audio": {
+        "decoded": 2,
+        "decodeErrors": 0,
+        "loops": 1,
+        "oneShots": 0,
+        "masterTargets": [
+          1
+        ],
+        "resumes": 0,
+        "suspends": 0,
+        "contexts": [
+          "running"
+        ]
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 1,
+        "atmosphere": false
+      },
+      "mute": "Sound on"
+    },
+    {
+      "name": "menu mutes and suspends actual context",
+      "audio": {
+        "decoded": 2,
+        "decodeErrors": 0,
+        "loops": 1,
+        "oneShots": 0,
+        "masterTargets": [
+          1,
+          0
+        ],
+        "resumes": 0,
+        "suspends": 1,
+        "contexts": [
+          "suspended"
+        ]
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 1,
+        "atmosphere": false
+      },
+      "mute": "Sound on"
+    },
+    {
+      "name": "optional four beds decode once while pause stays quiet",
+      "audio": {
+        "decoded": 6,
+        "decodeErrors": 0,
+        "loops": 5,
+        "oneShots": 0,
+        "masterTargets": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "resumes": 0,
+        "suspends": 1,
+        "contexts": [
+          "suspended"
+        ]
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 0.35,
+        "atmosphere": true
+      },
+      "mute": "Sound on"
+    },
+    {
+      "name": "resume restores 35% master and no duplicate beds",
+      "audio": {
+        "decoded": 6,
+        "decodeErrors": 0,
+        "loops": 5,
+        "oneShots": 0,
+        "masterTargets": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.35,
+          0.35
+        ],
+        "resumes": 2,
+        "suspends": 1,
+        "contexts": [
+          "running"
+        ]
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 0.35,
+        "atmosphere": true
+      },
+      "mute": "Sound on"
+    },
+    {
+      "name": "manual mute silences and saves preference",
+      "audio": {
+        "decoded": 6,
+        "decodeErrors": 0,
+        "loops": 5,
+        "oneShots": 0,
+        "masterTargets": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.35,
+          0.35,
+          0.35,
+          0
+        ],
+        "resumes": 2,
+        "suspends": 2,
+        "contexts": [
+          "suspended"
+        ]
+      },
+      "prefs": {
+        "muted": true,
+        "volume": 0.35,
+        "atmosphere": true
+      },
+      "mute": "Sound off"
+    },
+    {
+      "name": "actual reload keeps chosen sound settings",
+      "audio": {
+        "decoded": 0,
+        "decodeErrors": 0,
+        "loops": 0,
+        "oneShots": 0,
+        "masterTargets": [],
+        "resumes": 0,
+        "suspends": 0,
+        "contexts": []
+      },
+      "prefs": {
+        "muted": true,
+        "volume": 0.35,
+        "atmosphere": true
+      },
+      "mute": "Sound off"
+    },
+    {
+      "name": "re-enter stays muted with persisted optional beds",
+      "audio": {
+        "decoded": 6,
+        "decodeErrors": 0,
+        "loops": 5,
+        "oneShots": 0,
+        "masterTargets": [
+          0
+        ],
+        "resumes": 0,
+        "suspends": 1,
+        "contexts": [
+          "suspended"
+        ]
+      },
+      "prefs": {
+        "muted": true,
+        "volume": 0.35,
+        "atmosphere": true
+      },
+      "mute": "Sound off"
+    },
+    {
+      "name": "unmute restores remembered 35% without re-decode",
+      "audio": {
+        "decoded": 6,
+        "decodeErrors": 0,
+        "loops": 5,
+        "oneShots": 0,
+        "masterTargets": [
+          0,
+          0,
+          0.35
+        ],
+        "resumes": 1,
+        "suspends": 1,
+        "contexts": [
+          "running"
+        ]
+      },
+      "prefs": {
+        "muted": false,
+        "volume": 0.35,
+        "atmosphere": true
+      },
+      "mute": "Sound on"
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

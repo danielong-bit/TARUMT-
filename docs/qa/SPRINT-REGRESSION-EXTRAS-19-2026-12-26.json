@@ -1,0 +1,42 @@
+{
+  "application_review_source": "9cfb7f2c4494162f87f34c0ff6882f41c79bfe78",
+  "package_sha256": "a41dddfb49eeb6645218b07a5db2d3ec51484034bcacebbc461ada35ae9a27ba",
+  "story": {
+    "pass_": true,
+    "checks": [
+      "fresh optional story, no automatic progress",
+      "actual E talks to designated 21-year-old fictional adult",
+      "early invite does not skip required conversation",
+      "study once; repeated choice does not farm rapport",
+      "two topics unlock invitation",
+      "real invitation accepted with clear rendezvous",
+      "actor remains in library view while appointment pending",
+      "real guide arrival outside library range switches appointment to lunch",
+      "actual touch prompt talks to same Yuqing at dining table",
+      "early finish stays in lunch phase",
+      "both lunch topics completed",
+      "full story completed at five rapport and saved locally",
+      "story opt-out preserves progress but removes designated actor and HUD",
+      "opt-in restores completion, not a new forced quest",
+      "Living Campus off gates dialogue without deleting story",
+      "2126 gates the present-era interaction",
+      "return to 2026 keeps story completion",
+      "actual reload restores complete local story"
+    ],
+    "errors": []
+  },
+  "mobile": {
+    "log_sha256": "092fff043fb0007b22f7830a67328618e1d21643d6f31bc0d06026eff05507bd",
+    "exit_code": 0
+  },
+  "bus": {
+    "log_sha256": "ed8d08c43ed024dc784563a3bc1403444daa33122f3eb88f75ecad4c05ee7a59",
+    "exit_code": 0
+  },
+  "mesh": {
+    "samples_each_tier": 33614,
+    "lite_clearance": 0.053983474734485615,
+    "full_clearance": 0.05541929086185915,
+    "error": 1.0744593303968486e-07
+  }
+}
