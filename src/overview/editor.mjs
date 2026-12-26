@@ -1,3 +1,4 @@
+import {nearbyModel} from './owner-review.mjs';
 import {localLoading} from '../loading/loading.mjs';
 import {button,lineLayer,selectOptions,saveFile,inspect} from './tools.mjs';
 import {emptyDraft,readDraft,editGroups,applyDraft,validPosition} from './draft.mjs';
@@ -38,6 +39,10 @@ export function editorPanel(ctx,compare=false){
   '<small id="oa-edited" role="status"></small>'+button('proof','map','Check building names and positions'));
  const satellite=satelliteLayer(ctx),line=lineLayer(ctx),part=el('part'),range=el('range'),slider=range.querySelector('input'),value=range.querySelector('output');
  const status=el('edited');
+ const marker=document.createElement('span');
+ marker.className='oa-review-pin';marker.hidden=true;marker.textContent='Reported spot';
+ el('stage').append(marker);
+ let report=null;
  let type='',building=memory.building,road=memory.road,closed=false,editGeneration=0;
  function feedback(text){status.textContent=text||('Overview draft · '+count(read())+' edits · Walking map unchanged');}
  function applyChange(data,remember=true){
@@ -120,13 +125,13 @@ export function editorPanel(ctx,compare=false){
   else plan.roads.forEach((r,i)=>r[1].forEach(([x,z])=>near(i,x,z)));
   if(match!==undefined){part.value=match;select(false);}
  }
- function switchTab(mode){
+ function switchTab(mode,focus=true){
   type=memory.type=mode;
   for(const name of ['build','road','tree'])el(name).setAttribute('aria-pressed',name===mode);
   if(mode==='build')selectOptions(part,[...groups.keys()].sort().map(k=>[k,k.replace(/^宿舍 · /,'Hostel · ')]),building);
   else if(mode==='road')selectOptions(part,base.roads.map((r,i)=>[i,roadName(r,i)]),road);
   else selectOptions(part,[['green','Rain tree'],['pink','Pink trumpet tree'],['gold','Golden trumpet tree']]);
-  refresh(true);
+  refresh(focus);
  }
  function select(focus){
   if(type==='build')building=memory.building=part.value;
@@ -137,6 +142,10 @@ export function editorPanel(ctx,compare=false){
  camera.overlay({hidePins:true,tap,paint(project,pose){
   if(type==='road'&&Math.abs(prevZoom-pose.d)>1){prevZoom=pose.d;refresh();}
   satellite.paint(project);line.paint(project);
+  if(report){
+   const [x,y]=project(report.x,report.z);
+   marker.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';
+  }
  }});
  for(const mode of ['build','road','tree'])el(mode).onclick=()=>switchTab(mode);
  part.onchange=()=>select(true);
@@ -180,7 +189,18 @@ export function editorPanel(ctx,compare=false){
  el('reset').onclick=()=>{if(count(read())&&window.confirm('Reset the entire aerial draft? You can undo this before leaving the session.'))applyChange(emptyDraft());};
  switchTab(memory.type);feedback();
  if(compare===true)satellite.open();
- const close=()=>{closed=true;satellite.remove();line.remove();};
+ const close=()=>{closed=true;marker.remove();satellite.remove();line.remove();};
+ close.review=point=>{
+  if(!validPosition(point))return;
+  const near=nearbyModel(plan,groups,point);
+  if(near?.type==='build')building=memory.building=near.key;
+  if(near?.type==='road')road=memory.road=near.key;
+  // Never call tap() here. If the last tool was Trees, that would insert one.
+  switchTab(near?.type??'build',false);
+  const {x,z}=point;report={x,z};marker.hidden=false;
+  camera.frame([[x-25,z-24],[x+25,z+24]]);
+  feedback(near?'Nearby selection · No edits made':'No nearby model · Select a building or road');
+ };
  close.comparison=on=>satellite.setOpen(on);
  close.comparisonOpen=()=>satellite.enabled;
  return close;

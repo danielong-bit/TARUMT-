@@ -29,7 +29,7 @@ import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false}){
+export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false,ownerHome=false}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
@@ -210,13 +210,35 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('story-tour').onclick=()=>storyPanel('tour');
   for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
  }
- let firstAdmin=__OWNER__&&location.pathname==='/admin';
+ let firstAdmin=__OWNER__&&!ownerHome&&location.pathname==='/admin';
+ // The private inbox is a DOM view. Delay the 3D campus until it is
+ // needed. Resolve once for the chosen tool even if the dialog closes
+ // in the same animation frame.
+ let inboxOnly=__OWNER__&&ownerHome;
+ function withCampus(action){
+  if(!inboxOnly)return action();
+  inboxOnly=false;
+  root.classList.remove('oa-owner-landing');
+  show().then(()=>{
+   updateStudioDock();
+   const run=()=>{if(!root.hidden&&!loading.failed)action();};
+   if(loading.visible)document.getElementById('loading-view').addEventListener('close',run,{once:true});
+   else run();
+  }).catch(failStartup);
+ }
+ function openStudio(){
+  if(!__OWNER__)return;
+  const open=()=>{if(!root.hidden&&!loading.failed)admin();};
+  if(loading.visible)document.getElementById('loading-view').addEventListener('close',open,{once:true});
+  else open();
+ }
  function updateStudioDock(){
   if(!__OWNER__||!studioDock)return;
   studioDock.show(studioActive,studioTool);camera?.schedule();
  }
  function studioAction(id){
   if(!__OWNER__)return;
+  if(inboxOnly)return withCampus(()=>studioAction(id));
   if(id==='explore'){
    studioActive=false;studioTool='inbox';dismiss();updateStudioDock();return;
   }
@@ -244,9 +266,13 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    models:()=>studioAction('models'),align:()=>studioAction('align'),
    review:()=>studioAction('review'),metrics:()=>studioAction('metrics'),local:()=>studioAction('local'),
    explore:()=>studioAction('explore'),
-   locate:({x,z})=>{if(section!=='editor')dismiss();camera.locate(x,z);},
-   logout:()=>window.open('/signout-with-chatgpt?returnTo=%2F','_top'),
-   closed:()=>{if(studioTool==='inbox')restoreStudioTool();}
+   locate:({x,z})=>withCampus(()=>{if(section!=='editor')dismiss();camera.locate(x,z);}),
+   edit:view=>withCampus(()=>{studioAction('models');cleanup?.review?.(view);}),
+   logout:()=>{inboxOnly=false;window.open('/signout-with-chatgpt?returnTo=%2F','_top');},
+   closed:()=>{
+    if(inboxOnly)return withCampus(restoreStudioTool);
+    if(camera&&studioTool==='inbox')restoreStudioTool();
+   }
   });
   studio.show();
  }
@@ -448,18 +474,22 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   dismiss();camera.show(spot);
   if(all)camera.home();else if(spot)camera.locate(spot.x,spot.z);else camera.opening();
   el('stage').focus({preventScroll:true});
-  if(firstAdmin){
-   firstAdmin=false;
-   const openStudio=()=>{if(!root.hidden&&!loading.failed)admin();};
-   // Let the actual map frame retire and the opening modal close before
-   // moving focus into the private dashboard.
-   if(loading.visible)document.getElementById('loading-view').addEventListener('close',openStudio,{once:true});
-   else openStudio();
-  }
+  if(firstAdmin){firstAdmin=false;openStudio();}
+ }
+ function failStartup(error){
+  console.error(error);loading.fail('Campus failed to load. Reopen to retry.');bootStart(false);
  }
  root.hidden=!initial;
- if(initial)show(null,false,preload).catch(error=>{console.error(error);loading.fail('Campus failed to load. Reopen to retry.');bootStart(false);});else bootStart(true);
- return {show,boot,reveal,
+ if(__OWNER__&&inboxOnly){
+  document.body.classList.add('oa-open');
+  document.getElementById('entry').inert=true;
+  root.classList.add('oa-owner-landing');
+  loading.begin('studio','Opening Owner Studio…');
+  admin();
+  loading.rendered('studio');
+ }else if(initial)show(null,false,preload).catch(failStartup);
+ else bootStart(true);
+ return {show,boot,reveal,...(__OWNER__?{openStudio}:{}),
   initialEnvironment:()=>({...env}),
   async finishPreload(){
    await show(null);

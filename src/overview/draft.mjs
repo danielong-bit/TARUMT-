@@ -22,6 +22,26 @@ export function editGroups(base){
 }
 const inRange=(n,l,h)=>Number.isFinite(n)&&n>=l&&n<=h;
 export const validPosition=p=>p&&inRange(p.x,-315,382)&&inRange(p.z,-155,224);
+// Pintu 2 acquired a smoother return to the carriageway. Keep all knots
+// explicitly saved by the owner, splitting only the old final spans. This
+// preserves the exact edited polyline and leaves unrelated drafts strict.
+function roadPoints(road,points){
+ const target=road[1].length;
+ if(!Array.isArray(points))return null;
+ const legacy=road[3]==='bus-loop'&&target===56&&(points.length===49||points.length===52);
+ if(points.length!==target&&!legacy)return null;
+ if(!points.every(a=>Array.isArray(a)&&a.length===2&&validPosition({x:a[0],z:a[1]})))return null;
+ const copy=points.map(a=>a.slice());
+ while(copy.length<target){
+  let split=42,max=-1;
+  for(let i=42;i<copy.length;i++){
+   const [x,z]=copy[i],d=Math.hypot(x-copy[i-1][0],z-copy[i-1][1]);
+   if(d>max){max=d;split=i;}
+  }
+  copy.splice(split,0,copy[split].map((v,j)=>(v+copy[split-1][j])/2));
+ }
+ return copy;
+}
 export function readDraft(obj,base,groups){
  const out=emptyDraft();
  const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -32,9 +52,10 @@ export function readDraft(obj,base,groups){
  }
  for(const [id,r] of Object.entries(obj.roads)){
   const road=base.roads[id];
-  if(!/^\d+$/.test(id)||!road||!Array.isArray(r?.points)||r.points.length!==road[1].length||!inRange(r.width,.5,24))return null;
-  if(!r.points.every(a=>Array.isArray(a)&&a.length===2&&validPosition({x:a[0],z:a[1]})))return null;
-  out.roads[id]={width:r.width,points:r.points.map(a=>a.slice())};
+  if(!/^\d+$/.test(id)||!road||!inRange(r?.width,.5,24))return null;
+  const points=roadPoints(road,r.points);
+  if(!points)return null;
+  out.roads[id]={width:r.width,points};
  }
  for(const t of obj.trees){
   if(!validPosition(t)||!['green','pink','gold'].includes(t.type))return null;

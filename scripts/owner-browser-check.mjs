@@ -95,6 +95,22 @@ try{
  await page.screenshot({path:join(shots,'owner-inbox.png')});
  const owner=page.locator('#owner-panel');
  const search=owner.getByRole('searchbox');
+ // Only the inbox is needed for a triage visit. A read must not force
+ // either the aerial editor or the walking scene to initialise.
+ assert.equal(await page.locator('#oa-owner-dock').count(),0);
+ assert.equal(await page.locator('#oa-walk-tools button').count(),0);
+ const back=owner.getByRole('button',{name:'← Back to reports'});
+ const heading=owner.locator('section h2');
+ await owner.getByRole('button',{name:'New 2',exact:true}).click();
+ await owner.locator('.owner-row').first().click();
+ await heading.waitFor();
+ const firstPlace=await heading.textContent();
+ await owner.getByRole('button',{name:'Next report'}).click();
+ await heading.waitFor();assert.notEqual(await heading.textContent(),firstPlace);
+ await owner.getByRole('button',{name:'Previous report'}).click();
+ await heading.waitFor();assert.equal(await heading.textContent(),firstPlace);
+ await back.click();
+ await owner.getByRole('button',{name:'All 2',exact:true}).click();
  await search.fill('Gate 2');
  assert.equal(await owner.locator('.owner-row').count(),1);
  await owner.locator('.owner-row').click();
@@ -177,6 +193,32 @@ try{
  assert.deepEqual(issues,[]);
  await page.screenshot({path:join(shots,'owner-walk.png')});
  console.log('PASS: owner map to actual walking game, same navigation/session.');
+ await page.getByRole('button',{name:'Owner Studio',exact:true}).click();
+ await owner.waitFor();assert.equal(await search.inputValue(),'Gate 2');
+ await owner.locator('.owner-row').click();
+ await owner.getByRole('button',{name:'Edit nearby model'}).click();
+ await page.locator('.oa-review-pin').waitFor();
+ assert.equal(await page.locator('#oa-undo').isEnabled(),true);
+ assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation').length),1);
+ await page.screenshot({path:join(shots,'owner-nearby-model.png')});
+ await dock.getByRole('button',{name:'Inbox',exact:true}).click();
+ await heading.waitFor();assert.equal(await heading.textContent(),'Gate 2');
+ // Delay one save on the local test server. Reopen while the change is
+ // in flight and verify we see the committed state, not an older GET.
+ let unblock;
+ const held=new Promise(resolve=>{unblock=resolve;});
+ await page.route('**/api/corrections?id=*',async route=>{
+  if(route.request().method()==='PATCH')await held;
+  await route.continue();
+ });
+ await owner.getByRole('combobox',{name:'Report status'}).selectOption('Resolved');
+ await page.keyboard.press('Escape');await owner.waitFor({state:'hidden'});
+ await dock.getByRole('button',{name:'Inbox',exact:true}).click();
+ await owner.waitFor();unblock();
+ const status=owner.getByRole('combobox',{name:'Report status'});
+ await status.waitFor();assert.equal(await status.inputValue(),'Resolved');
+ assert.deepEqual(issues,[]);
+ console.log('PASS: direct walk to inbox, nearby edits, preserved undo and close/reopen during save.');
  await context.close();
  const visitor=await browser.newContext({viewport:{width:1100,height:750},reducedMotion:'reduce'});
  const publicPage=await visitor.newPage();publicPage.setDefaultTimeout(90000);
@@ -185,6 +227,7 @@ try{
  await publicPage.locator('#oa-more').waitFor({timeout:240000});
  await waitLoadingReady(publicPage);
  assert.equal(await publicPage.locator('#oa-owner-dock').count(),0);
+ assert.equal(await publicPage.locator('#oa-studio').count(),0);
  await publicPage.locator('#oa-more').click();
  assert.equal(await publicPage.getByRole('button',{name:'Admin login'}).count(),1);
  await publicPage.getByRole('button',{name:'Report map issue'}).click();

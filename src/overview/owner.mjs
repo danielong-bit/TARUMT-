@@ -1,3 +1,4 @@
+import {pendingStatuses} from './owner-review.mjs';
 import {icon} from './icons.mjs';
 import './owner.css';
 
@@ -8,7 +9,7 @@ const actionsList=[
 ];
 const textValue=s=>String(s??'');
 const date=t=>new Date(t).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur',dateStyle:'medium',timeStyle:'short'});
-const actionButton=([key,symbol,title])=>'<button type="button" data-tool="'+key+'">'+icon(symbol)+'<span>'+title+'</span></button>';
+const actionButton=([key,symbol,title])=>'<button type="button" data-tool="'+key+'" aria-label="'+title+'">'+icon(symbol)+'<span>'+title+'</span></button>';
 const summaries=(rows,filter,query)=>{
  const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
  return rows.filter(r=>(filter==='All'||r.state===filter)&&terms.every(t=>[r.place,r.preview,r.state].some(s=>textValue(s).toLocaleLowerCase().includes(t))));
@@ -46,9 +47,8 @@ export function ownerPanel(actions){
  <small>Model edits stay in this device's aerial draft until exported.</small>
  <h3>Inspect</h3>${actionsList.slice(2).map(actionButton).join('')}
  <hr>${actionButton(['explore','walk','Explore campus'])}${actionButton(['logout','arrow','Sign out'])}</aside>
- <main><div class="owner-bar"><div><h2>Visitor reports</h2><p>Review feedback, locate issues and track repairs.</p></div>
+ <main><div class="owner-bar"><h2>Visitor reports</h2>
  <button type="button" class="owner-secondary" id="refresh-inbox">Refresh</button></div>
- <div class="owner-summary"></div>
  <label class="owner-search">${icon('search')}<input type="search" placeholder="Search reports by place or note" aria-label="Search reports" autocomplete="off"></label>
  <nav aria-label="Filter visitor reports"></nav>
  <div class="owner-notice" role="status" aria-live="polite"></div><section aria-label="Visitor reports"></section></main></div>`;
@@ -56,11 +56,18 @@ export function ownerPanel(actions){
  document.body.append(dialog);
  q('#exit-owner').onclick=()=>dialog.close();
 
+ const short={inbox:'Inbox',models:'Models',align:'Align',review:'Plan',metrics:'Stats',local:'Local',explore:'Explore',logout:'Sign out'};
+ for(const btn of dialog.querySelectorAll('aside [data-tool]'))btn.dataset.short=short[btn.dataset.tool];
  const api='/api/corrections';
- let rows=[],filter='All',query='',generation=0,loaded=false,selected=null,saving=false,unreadable=0;
- let controller=null,lastRefresh=0;
+ let rows=[],filter='All',query='',generation=0,loaded=false,selected=null,unreadable=0;
+ let controller=null,lastRefresh=0,lastReport=null,listTop=0;
+ const writes=pendingStatuses();
+ let batch=[],savingCount=0,refreshing=false;
+ function syncRefresh(){
+  q('#refresh-inbox').disabled=savingCount>0||refreshing;
+ }
  function begin(){
-  controller?.abort();
+  controller?.abort();refreshing=false;syncRefresh();
   controller=new AbortController();
   return {token:++generation,signal:controller.signal};
  }
@@ -98,26 +105,29 @@ export function ownerPanel(actions){
   const badge=add(parent,'span',state);badge.className='owner-badge';badge.dataset.state=state;return badge;
  }
  function updateFilters(){
-  const summary=q('.owner-summary');summary.replaceChildren();nav.replaceChildren();
-  for(const state of states){
-   const cell=add(summary,'div','');cell.dataset.state=state;
-   add(cell,'b',rows.filter(r=>r.state===state).length);add(cell,'span',state);
-  }
+  nav.hidden=search.parentElement.hidden=!loaded||selected!==null;
+  if(nav.hidden)return;
+  nav.replaceChildren();
   for(const f of ['All',...states]){
-   const b=add(nav,'button',f+' '+rows.filter(r=>f==='All'||r.state===f).length,()=>{
-    filter=f;list();nav.querySelector('[aria-pressed=true]')?.focus();
+   const count=rows.filter(r=>f==='All'||r.state===f).length;
+   const b=add(nav,'button','',()=>{
+    filter=f;list();nav.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
    });
-   b.setAttribute('aria-pressed',String(filter===f));
+   b.dataset.state=f;b.setAttribute('aria-pressed',String(filter===f));
+   b.setAttribute('aria-label',f+' '+count);
+   add(b,'b',count);add(b,'span',f);
   }
-  nav.hidden=search.parentElement.hidden=summary.hidden=!loaded||selected!==null;
  }
  function list(focus=false){
   begin();selected=null;updateFilters();body.replaceChildren();
   const visible=summaries(rows,filter,query);
+  batch=visible;let returning=null;
   setNotice(loaded?(query||filter!=='All'?visible.length+' of '+rows.length+' reports':
    rows.length+' reports · Updated '+date(lastRefresh)+' MYT')+(unreadable?' · '+unreadable+' unreadable record(s)':''):'');
   for(const row of visible){
-   const btn=add(body,'button','',()=>detail(row));btn.className='owner-row';btn.dataset.report=row.id;
+   const btn=add(body,'button','',()=>{listTop=dialog.scrollTop;detail(row);});
+   btn.className='owner-row';btn.dataset.report=row.id;
+   if(row.id===lastReport)returning=btn;
    const heading=add(btn,'div','');heading.className='owner-row-heading';
    add(heading,'b',row.place||'Campus');stateBadge(heading,row.state);
    add(btn,'p',row.preview||'No description');
@@ -129,15 +139,20 @@ export function ownerPanel(actions){
    add(empty,'p',!loaded?'Refresh to connect to the private inbox.':rows.length?'Try another search or status filter.':'New visitor reports appear here.');
    if(query||filter!=='All')add(empty,'button','Clear filters',()=>{query=search.value='';filter='All';list();search.focus();});
   }
-  if(focus)body.querySelector('button')?.focus();
+  if(focus){
+   dialog.scrollTop=listTop;
+   const target=returning??body.querySelector('button');
+   target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});
+  }
  }
  async function refresh(){
   const previous=selected;
   const {token,signal}=begin();
-  q('#refresh-inbox').disabled=true;
+  refreshing=true;syncRefresh();
   setNotice('Loading reports…');
-  if(!loaded){body.textContent='Loading the private inbox…';nav.hidden=search.parentElement.hidden=q('.owner-summary').hidden=true;}
+  if(!loaded){body.textContent='Loading the private inbox…';nav.hidden=search.parentElement.hidden=true;}
   try{
+   await writes.wait();if(!active(token))return;
    let cursor='',all=[],bad=0;
    const visited=new Set();
    do{
@@ -151,46 +166,62 @@ export function ownerPanel(actions){
    rows=[...new Map(all.map(row=>[row.id,row])).values()].sort((a,b)=>b.date-a.date);
    loaded=true;lastRefresh=Date.now();unreadable=bad;
    const row=previous&&rows.find(r=>r.id===previous);
-   if(row)detail(row);else list();
+   if(row){batch=summaries(rows,filter,query);detail(row);}else list();
   }catch(error){
    if(!active(token))return;
    if(!loaded)list();
    showError(error,'Could not load reports. Try again or use local reports.');
-  }finally{q('#refresh-inbox').disabled=false;}
+  }finally{if(active(token)){refreshing=false;syncRefresh();}}
  }
  async function detail(row){
-  const {token,signal}=begin();selected=row.id;updateFilters();
+  const {token,signal}=begin();lastReport=selected=row.id;updateFilters();
   const path='?id='+encodeURIComponent(row.id);
   body.replaceChildren();setNotice('Opening report…');
   const back=add(body,'button','← Back to reports',()=>list(true));back.className='owner-secondary';
   try{
+   await writes.wait(row.id);if(!active(token))return;
    const {item,state}=await request(path,{signal});
    if(!active(token))return;
    row.state=state;updateFilters();body.replaceChildren();setNotice('');
    const bar=add(body,'div','');bar.className='owner-bar owner-detail-bar';
    const back=add(bar,'button','← Back to reports',()=>list(true));back.className='owner-secondary';
+   const index=batch.findIndex(r=>r.id===row.id);
+   if(index>=0&&batch.length>1){
+    const pager=add(bar,'div','');pager.className='owner-pager';
+    const button=(direction,label,delta)=>{
+     const target=batch[index+delta];
+     const b=add(pager,'button',direction,()=>{if(target)detail(target);});
+     b.setAttribute('aria-label',label);b.title=label;b.disabled=!target;
+    };
+    button('‹','Previous report',-1);
+    add(pager,'span',(index+1)+' / '+batch.length);
+    button('›','Next report',1);
+   }
    const status=add(bar,'label','Status');status.className='owner-state-label';
    const select=add(status,'select','');select.setAttribute('aria-label','Report status');
    for(const s of states)select.add(new Option(s,s,false,s===state));
    select.onchange=async()=>{
-    if(saving)return;
-    saving=true;select.disabled=true;q('#refresh-inbox').disabled=true;
+    if(select.disabled)return;
+    const status=select.value;
+    savingCount++;select.disabled=true;syncRefresh();
     setNotice('Saving status…');
     try{
-     const result=await request(path,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:select.value})});
+     const result=await writes.save(row.id,()=>request(path,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:status})}));
      row.state=result.state;
      if(active(token)){select.value=row.state;updateFilters();setNotice('Status saved','success');}
     }catch(error){
      if(active(token)){select.value=row.state;showError(error,'Status was not saved. Try again.',()=>detail(row));}
     }finally{
-     saving=false;select.disabled=false;q('#refresh-inbox').disabled=false;
+     savingCount--;select.disabled=false;syncRefresh();
      if(dialog.open&&token!==generation&&selected===null)list();
     }
    };
    add(body,'h2',item.place||'Campus');
    add(body,'time',date(row.date)+' MYT · '+item.view.mode+' · X '+item.view.x.toFixed(1)+' / Z '+item.view.z.toFixed(1));
    add(body,'p',item.note);
-   const locate=add(body,'button','View on campus',()=>{dialog.close();actions.locate(item.view);});locate.className='owner-primary';
+   const tools=add(body,'div','');tools.className='owner-location-tools';
+   const locate=add(tools,'button','View on campus',()=>{dialog.close();actions.locate(item.view);});locate.className='owner-primary';
+   add(tools,'button','Edit nearby model',()=>{dialog.close();actions.edit(item.view);}).className='owner-secondary';
    const frame=add(body,'div','');frame.className='owner-shot';
    const shot=add(frame,'img','');shot.alt='Reported location';
    shot.onerror=()=>{frame.classList.add('owner-shot-error');shot.alt='Reported screenshot could not be decoded';};
@@ -200,7 +231,7 @@ export function ownerPanel(actions){
     Object.assign(mark.style,{left:m.u*100+'%',top:m.v*100+'%',width:m.rx*200+'%',height:m.ry*200+'%'});
    }
    if(item.photo){add(body,'h3','Visitor reference photo');const img=add(body,'img','');img.alt='Reference photo';img.src=item.photo;}
-   back.focus();
+   dialog.scrollTop=0;back.focus({preventScroll:true});
   }catch(error){if(active(token))showError(error,'Could not open report. Try again.',()=>detail(row));}
  }
  function go(tool){
@@ -213,11 +244,15 @@ export function ownerPanel(actions){
  for(const btn of dialog.querySelectorAll('[data-tool]'))btn.onclick=()=>go(btn.dataset.tool);
  search.oninput=()=>{query=search.value;list();};
  q('#refresh-inbox').onclick=refresh;
- dialog.addEventListener('close',()=>{controller?.abort();generation++;q('#refresh-inbox').disabled=false;actions.closed?.();});
+ dialog.addEventListener('close',()=>{
+  // Native close events are queued. A rapid reopen owns the new request.
+  if(dialog.open)return;
+  controller?.abort();generation++;refreshing=false;syncRefresh();actions.closed?.();
+ });
  return {show(){
   if(dialog.open)return;
   dialog.showModal();
-  if(!loaded)refresh();else if(selected){const row=rows.find(r=>r.id===selected);if(row)detail(row);else list();}
+  if(!loaded||Date.now()-lastRefresh>60000)refresh();else if(selected){const row=rows.find(r=>r.id===selected);if(row)detail(row);else list();}
   else list();
  },get open(){return dialog.open;}};
 }

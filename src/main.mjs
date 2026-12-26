@@ -239,15 +239,18 @@ function student(schedule){
 }
 if(!initialOverview)fitBuffer();
 if(!initialOverview)loading.begin('world','Opening campus…');
-const preloadInitial=initialOverview&&!qa;
-const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial});
+// An authenticated inbox visit need not compile either walking era.
+// The first real walk still uses the same handoff and renderer fences.
+const ownerHome=__OWNER__&&initialOverview&&!qa&&location.pathname==='/admin';
+const preloadInitial=initialOverview&&!qa&&!ownerHome;
+const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial,ownerHome});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.
 let takeGround;
 function warmGround(){
  if(terrainAvailable)takeGround??=startGround(lite);
 }
-const warmup=initialOverview&&!preloadInitial&&(navigator.hardwareConcurrency??4)>=4
+const warmup=initialOverview&&!preloadInitial&&!ownerHome&&(navigator.hardwareConcurrency??4)>=4
  ?globalThis.requestIdleCallback?.(warmGround):undefined;
 if(!await portal.boot)throw Error('Campus overview preparation failed');
 if(warmup!==undefined)globalThis.cancelIdleCallback?.(warmup);
@@ -1607,6 +1610,10 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','<span>
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
+if(__OWNER__){
+ $('oa-walk-tools').insertAdjacentHTML('beforeend',overviewControl('studio','book','Owner Studio','<span>Studio</span>'));
+ $('oa-studio').onclick=()=>overviewFromWalk(false,true);
+}
 $('oa-report').onclick=correctWalk;
 async function readyForCapture(allowed){
  // Paint the status immediately. Do not submit another GPU frame while the
@@ -1714,7 +1721,7 @@ document.body.append(mapActions);
 $('oa-overview').onclick=overviewFromWalk;
 $('oa-issue').onclick=correctWalk;
 $('oa-issue').hidden=!wasStarted;
-async function overviewFromWalk(all=false){
+async function overviewFromWalk(all=false,openStudio=false){
  if(busRide)return;
  if(disposed||overviewPending||portal.active||entryRevealRequired||entryRevealPending||eraController.pending||eraGraphicsBlocked||capturePending||corrections.active)return;
  overviewPending=true;
@@ -1726,6 +1733,7 @@ async function overviewFromWalk(all=false){
   const allowed=()=>!disposed&&!graphics.lost()&&!eraGraphicsBlocked&&!entryWarmPending&&!entryRevealRequired&&!entryRevealPending;
   if(!allowed()||portal.active||!await stopIdleWarm()||!allowed()||portal.active)return;
   await portal.show(wasStarted?{x:p.x,y:p.y,z:p.z,yaw,h:p.y-campusProfile(p.x,p.z)}:null,all===true,false,()=>readyForCapture(allowed));
+  if(__OWNER__&&openStudio&&portal.active)portal.openStudio();
  }catch(error){console.warn('Campus overview failed',error);showEntryNotice('Campus overview could not open. Please try again.');}
  finally{overviewPending=false;}
 }
