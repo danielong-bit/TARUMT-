@@ -46,18 +46,22 @@ function buildStreet(T, a, gx, gz) {
  }
  for (const s of [-1, 1]) {
   for (let j = 0; j < 17; j++) {
+   if (s>0 && j>=5 && j<14) continue; // flush mouth of the Arena lane
    const z = 4.75 + j * 0.58, x = s * (12.32 + Math.max(0, j - 10) * 0.27); if (b(x, 0.124, z, 0.25, 0.19, 0.575, j % 2 ? dark : curb, -s * 0.03), j % 4 === 0) {
     b(x - s * 0.38, 0.103, z, 0.32, 0.018, 0.44, drain); for (let k = -2; k <= 2; k++) b(x - s * 0.38, 0.117, z + k * 0.07, 0.27, 0.01, 0.016, steel);
    }
   }
-  b(s * 15.62, 0.12, 6.02, 5.65, 0.19, 9.52, green), barrier(s * 15.65, 5.6, 4, 8.6);
+  const end = s>0 ? 7.35 : 10.78;
+  b(s*15.62,.12,(1.26+end)/2,5.65,.19,end-1.26,green);
+  barrier(s*15.65,s>0?4.28:5.6,4,s>0?5.96:8.6);
  }
  a.highRelief === !0 && (buildGateEntryEdges(T, a, gx, gz),buildGateFrontageFence(T,a,gx,gz)); let seed = 486431;
  const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, leaf = new T.IcosahedronGeometry(1, 1), shade = [3622188, 4609076, 5596224, 6450239, 7371335];
  function clusters(n, group, settings) {
   const q = new T.InstancedMesh(leaf, new T.MeshStandardMaterial({ color: 16777215, roughness: 0.97 }), n), dummy = new T.Object3D(); for (let i = 0; i < n; i++) {
    const { x, z, y, sx: sx2, sy, sz: sz2, t } = settings();
-   dummy.position.set(gx + x, y, gz + z), dummy.scale.set(sx2, sy, sz2), dummy.rotation.set(rand() * 2, rand() * P, rand()), dummy.updateMatrix(), q.setMatrixAt(i, dummy.matrix), q.setColorAt(i, new T.Color(shade[t ?? shade.length * rand() | 0]));
+   const plantedZ=x>0 ? 1.5+(z-1.5)*.53 : z;
+   dummy.position.set(gx + x, y, gz + plantedZ), dummy.scale.set(sx2, sy, sz2), dummy.rotation.set(rand() * 2, rand() * P, rand()), dummy.updateMatrix(), q.setMatrixAt(i, dummy.matrix), q.setColorAt(i, new T.Color(shade[t ?? shade.length * rand() | 0]));
   }
   q.castShadow = !0, q.receiveShadow = !0, q.computeBoundingSphere(), group.add(q);
  }

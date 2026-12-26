@@ -71,21 +71,53 @@ export function resolveYumQueueStep(mover,player,before,actors){
 // in the narrow stall, away from the register and the neighbouring vendors.
 export function yumStaffPose(t,phase,reduce=false){
  const clock=reduce?0:t;
- const a=(clock*.92+phase),b=Math.sin(a*2.5);
- return {right:[-.13+.073*Math.cos(a),1.22+.025*b,-.34+.052*Math.sin(a)],
-  left:[.13+.016*Math.sin(a*.8),1.18,-.32],head:-.09-.035*Math.sin(a*.73)};
+ const a=clock*1.46+phase;
+ // Portion, lift above the tray lip, serve onto the plate, then return.
+ // Lift peaks before the horizontal movement to keep the ladle clear.
+ const transfer=smooth((Math.sin(a)+.45)/1.28);
+ const lift=.5+.5*Math.sin(a-.12);
+ return {right:[-.13+.043*Math.sin(a*2)+.193*transfer,1.267+.112*lift,-.336+.041*Math.cos(a)],
+  left:[.166+.012*Math.sin(a*.8),1.209+.009*Math.cos(a),-.318],
+  head:.075+.095*lift,turn:.16*Math.sin(a)-.04};
 }
 export function installYumStaff(T,host,mover,lite,reduce){
  const staff=new T.Group();staff.name='Block L / active food service';host.add(staff);staff.visible=false;
  const geometry={box:new T.BoxGeometry(),sphere:new T.SphereGeometry(1,lite?8:12,8),cyl:new T.CylinderGeometry(1,1,1,8)};
- const color=(c,r=.85)=>new T.MeshStandardMaterial({color:c,roughness:r});
- const mats={skinA:color(0xb58463),skinB:color(0xcba080),hair:color(0x252323),shirtA:color(0xe3e6e2),
-  shirtB:color(0x769797),apronA:color(0x25554b),apronB:color(0x424751),trousers:color(0x292e35),shoe:color(0x1c2329),
-  cap:color(0xe9e5d9),mask:color(0xd3e7df),steel:color(0x77818a,.45),wood:color(0x866a45),eye:color(0x514037)};
- const workers=[];
+ const material=new T.MeshStandardMaterial({roughness:.76});
+ const colors={skinA:0xb58463,skinB:0xcba080,hair:0x252323,shirtA:0xe3e6e2,shirtB:0x769797,
+  apronA:0x25554b,apronB:0x424751,trousers:0x292e35,shoe:0x1c2329,cap:0xe9e5d9,mask:0xd3e7df,
+  steel:0x939fa8,wood:0x935e3d,eye:0x352827,plate:0xf0e8da,rice:0xffebbc,food:0xb25a25};
+ const workers=[],parts=[];
  const up=new T.Vector3(0,1,0),va=new T.Vector3(),vb=new T.Vector3(),v=new T.Vector3();
  function mesh(parent,kind,mat,x,y,z,w,h,d){
-  const m=new T.Mesh(geometry[kind],mats[mat]);m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;
+  const m=new T.Object3D();m.position.set(x,y,z);m.scale.set(w,h,d);
+  parts.push({kind,mat,m,parent});return m;
+ }
+ // Each worker has one batch per primitive, shared colours and a small
+ // local transform hierarchy. Only the six instance buffers update at 12 Hz.
+ function bindParts(worker){
+  const batches=[];
+  for(const [kind,geo] of Object.entries(geometry)){
+   const list=parts.filter(part=>part.kind===kind);
+   const draw=new T.InstancedMesh(geo,material,list.length);
+   draw.name='Yum Yum / '+kind;
+   draw.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   list.forEach(({mat},i)=>draw.setColorAt(i,new T.Color(colors[mat])));
+   worker.add(draw);batches.push({draw,list});
+  }
+  parts.length=0;
+  const local=new T.Matrix4();
+  return {batches,update(){
+   for(const {draw,list} of batches){
+    for(let i=0;i<list.length;i++){
+     const {m,parent}=list[i];m.updateMatrix();
+     draw.setMatrixAt(i,parent===worker?m.matrix:local.multiplyMatrices(parent.matrix,m.matrix));
+    }
+    draw.instanceMatrix.needsUpdate=true;
+    draw.boundingBox=null;
+    draw.boundingSphere=null;
+   }
+  }};
  }
  function link(m,A,B,rad){
   va.fromArray(A);vb.fromArray(B);v.subVectors(vb,va);
@@ -104,12 +136,13 @@ export function installYumStaff(T,host,mover,lite,reduce){
    mesh(worker,'cyl','trousers',s*.091,.413,-.64,.073,.755,.074);
    mesh(worker,'sphere','shoe',s*.092,.075,-.595,.086,.075,.14);
   }
+  mesh(worker,'sphere','trousers',0,.834,-.636,.174,.155,.117);
   mesh(worker,'sphere',shirt,0,1.205,-.62,.201,.314,.124);
   mesh(worker,'box',apron,0,1.185,-.502,.312,.50,.045);
   mesh(worker,'box',apron,0,.888,-.495,.335,.13,.035);
   for(const s of [-1,1])mesh(worker,'box',apron,s*.1,1.462,-.525,.034,.13,.034);
   mesh(worker,'cyl',skin,0,1.525,-.62,.063,.143,.067);
-  const head=new T.Group();head.position.set(0,1.648,-.607);worker.add(head);
+  const head=new T.Group();head.position.set(0,1.648,-.607);
   mesh(head,'sphere',skin,0,0,0,.111,.151,.106);
   mesh(head,'sphere','hair',0,.067,-.031,.114,.099,.097);
   mesh(head,'cyl','cap',0,.124,-.008,.119,.075,.116);
@@ -128,7 +161,12 @@ export function installYumStaff(T,host,mover,lite,reduce){
   }
   const utensil=mesh(worker,'cyl','wood',0,0,0,.011,.18,.011);
   const scoop=mesh(worker,'sphere','steel',0,0,0,.035,.012,.049);
-  worker.visible=false;workers.push({worker,head,arms,utensil,scoop,phase:id*.91});
+  const dish=new T.Group();
+  mesh(dish,'cyl','plate',0,0,0,.109,.024,.109);
+  mesh(dish,'sphere','rice',-.022,.014,0,.056,.029,.057);
+  mesh(dish,'sphere','food',.051,.014,.007,.031,.021,.048);
+  worker.visible=false;
+  workers.push({worker,head,arms,utensil,scoop,dish,phase:id*.91,render:bindParts(worker)});
  }
  let last=-Infinity,on=false;
  function tick(t,p,era,hour,enabled=true){
@@ -140,17 +178,19 @@ export function installYumStaff(T,host,mover,lite,reduce){
   for(const w of workers){
    const pose=yumStaffPose(t,w.phase,reduce);
    w.worker.visible=true;
-   w.head.rotation.x=pose.head;
+   w.head.rotation.set(pose.head,pose.turn,0);w.head.updateMatrix();
+   w.dish.position.fromArray(pose.left);
+   w.dish.position.y+=.041;w.dish.position.z+=.074;w.dish.updateMatrix();
    for(const a of w.arms){
     const wrist=a.s<0?pose.right:pose.left,shoulder=[a.s*.188,1.42,-.62],elbow=[a.s*.205,1.18,-.5];
     link(a.sleeve,shoulder,elbow,.058);link(a.forearm,elbow,wrist,.038);
     a.hand.position.fromArray(wrist);
    }
-   const [x,y,z]=pose.right,end=[x,y-.082,z+.105];
-   link(w.utensil,pose.right,end,.012);w.scoop.position.fromArray(end);
+   const [x,y,z]=pose.right,end=[x,y-.074,z+.105];
+   link(w.utensil,pose.right,end,.012);w.scoop.position.fromArray(end);w.render.update();
   }
  }
  return {tick,hide(){staff.visible=false;on=false;},stats:()=>({workers:workers.length,visible:staff.visible?workers.length:0}),dispose(){
-  staff.removeFromParent();for(const g of Object.values(geometry))g.dispose();for(const m of Object.values(mats))m.dispose();
+  staff.removeFromParent();for(const g of Object.values(geometry))g.dispose();for(const w of workers)for(const {draw} of w.render.batches)draw.dispose();material.dispose();
  }};
 }

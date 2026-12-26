@@ -131,12 +131,20 @@ try{
   await page.keyboard.press('Tab');s=await record('statistics next Tab');check('next Tab stays in statistics',s.insideStats);
   await keyboard(dockProbe.getByRole('button',{name:'Plan',exact:true}));await page.locator('dialog[open] #oa-dismiss').waitFor();
   s=await record('plan from dock');check('plan receives native modal focus',s.focus==='oa-dismiss');
+  // A hidden native dialog may precede its asynchronous close callback.
+  await page.evaluate(()=>{const d=document.querySelector('dialog[open] #oa-dismiss').closest('dialog');window.__ownerPlanCloseTrace=[];const note=stage=>window.__ownerPlanCloseTrace.push({stage,focus:document.activeElement?.id||document.activeElement?.tagName,tool:document.activeElement?.dataset?.tool??null});d.addEventListener('close',()=>{note('close');requestAnimationFrame(()=>note('paint'));},{once:true});});
   await page.keyboard.press('Escape');await page.locator('dialog[open] #oa-dismiss').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.__ownerPlanCloseTrace?.some(e=>e.stage==='paint'));
+  probe.planCloseTraces??=[];probe.planCloseTraces.push(await page.evaluate(()=>window.__ownerPlanCloseTrace));
   s=await record('close plan from dock');check('plan close returns to dock Plan',s.insideDock&&s.tool==='review');
   await keyboard(dockProbe.getByRole('button',{name:'Inbox',exact:true}));await owner.waitFor();
   await keyboard(owner.getByRole('button',{name:'Campus plan',exact:true}));await page.locator('dialog[open] #oa-dismiss').waitFor();
   s=await record('plan from owner modal');check('plan from modal gets native focus',s.focus==='oa-dismiss');
+  // A hidden native dialog may precede its asynchronous close callback.
+  await page.evaluate(()=>{const d=document.querySelector('dialog[open] #oa-dismiss').closest('dialog');window.__ownerPlanCloseTrace=[];const note=stage=>window.__ownerPlanCloseTrace.push({stage,focus:document.activeElement?.id||document.activeElement?.tagName,tool:document.activeElement?.dataset?.tool??null});d.addEventListener('close',()=>{note('close');requestAnimationFrame(()=>note('paint'));},{once:true});});
   await page.keyboard.press('Escape');await page.locator('dialog[open] #oa-dismiss').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.__ownerPlanCloseTrace?.some(e=>e.stage==='paint'));
+  probe.planCloseTraces??=[];probe.planCloseTraces.push(await page.evaluate(()=>window.__ownerPlanCloseTrace));
   s=await record('close plan from modal');check('plan from modal closes to dock Plan',s.insideDock&&s.tool==='review');
   await keyboard(dockProbe.getByRole('button',{name:'Inbox',exact:true}));await owner.waitFor();
   await keyboard(owner.getByRole('button',{name:'Local reports',exact:true}));await page.locator('dialog[open] #oa-feedback-close').waitFor();

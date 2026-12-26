@@ -8,7 +8,9 @@ function buildGateEntryEdges(T, a, gx, gz) {
    const c = new Float32Array(g.attributes.position.count * 3); for (let j = 0; j < c.length; j += 3) rgb.toArray(c, j); g.setAttribute("color", new T.BufferAttribute(c, 3)), parts.push(g);
   }; const anchor = gatePoint(gx + side * 15.62, gz + 6.02, a.withCampusAxes ? gateAngle : 0, [gx, gz]), units = [], beds = [], pts = [
    [13.83, 5.22], [13.83, 6.02], [13.83, 6.82], [13.83, 7.62], [13.91, 8.38], [14.11, 9.04], [14.52, 9.52], [15.11, 9.72], [15.83, 9.72], [16.55, 9.72], [17.29, 9.72]
-  ]; for (let i = 1; i < pts.length; i++) {
+  ];
+  if(side>0)for(const p of pts)p[1]-=2.5;
+  for (let i = 1; i < pts.length; i++) {
    const [x, z] = pts[i - 1], [X, Z] = pts[i], d = Math.hypot(X - x, Z - z), yaw = Math.atan2(X - x, Z - z), w = 0.18;
    part((x + X) / 2, 0.197, (z + Z) / 2, w, 0.234, d - 0.01, i % 2 ? "#dfd9c8" : "#414547", yaw), part((x + X) / 2, 0.311, (z + Z) / 2, w - 0.029, 0.017, d - 0.018, i % 2 ? "#e7dfcb" : "#4e5050", yaw), part((x + X) / 2 + Math.cos(yaw) * 0.162, 0.231, (z + Z) / 2 - Math.sin(yaw) * 0.162, 0.16, 0.06, d - 0.023, i % 2 ? "#746d57" : "#6d6754", yaw, beds);
   }

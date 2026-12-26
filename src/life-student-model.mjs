@@ -79,3 +79,34 @@ export async function prepareStudentModel(T,url,reference){
 }
 export function directionYaw(dx,dz,dir=1){return Math.atan2(dx*dir,dz*dir);}
 export function easeTurn(from,to,dt){const delta=Math.atan2(Math.sin(to-from),Math.cos(to-from));return from+delta*(1-Math.exp(-9*Math.max(0,dt)));}
+
+// Offline guests can share one rig. Give each queue position its own fabric
+// colour without loading more GLBs or duplicating a texture or skeleton.
+// A pooled avatar going back to a story or walking role regains its outfit.
+export function makeLunchWardrobe(){
+ const tones=[[1,1,1],[.12,.84,1.52],[.72,.30,.64],[.16,.39,1.87]];
+ const outfits=new Map(),original=new WeakMap();
+ return {
+  dress(root,place){
+   const tone=place?(place.stall===1?2:0)+place.position:0;
+   root.traverse(o=>{
+    if(!o.isMesh||!/^dress(Back)?$/.test(o.material?.name))return;
+    if(!original.has(o))original.set(o,o.material);
+    const base=original.get(o);
+    if(!tone){o.material=base;return;}
+    if(!outfits.has(base))outfits.set(base,new Map());
+    const colors=outfits.get(base);
+    if(!colors.has(tone)){
+     const m=base.clone(),[r,g,b]=tones[tone];
+     m.color.r*=r;m.color.g*=g;m.color.b*=b;
+     colors.set(tone,m);
+    }
+    o.material=colors.get(tone);
+   });
+  },
+  dispose(){
+   for(const colors of outfits.values())for(const m of colors.values())m.dispose();
+   outfits.clear();
+  }
+ };
+}

@@ -175,7 +175,7 @@ export function* buildArenaStages(THREE, host) {
  const angle = 0.246, xm = 8.23, zm = 43.39, entry = apron?.delta(xm, zm) ?? 0, frontage = material("street-side parking apron", 5658967, 768, 320, (g, w, h) => {
   g.fillStyle = "#4b4f4e", g.fillRect(0, 0, w, h); for (let j = 0; j < 17e3; j++)
    g.fillStyle = j % 2 ? "#575b58" : "#444845", g.fillRect(j * 223 % w, (j * 67 + (j / w | 0) * 13) % h, j % 4 === 0 ? 2 : 1, 1);
-  g.fillStyle = "#c49b47"; for (const u of [105, 290, 490, 675]) g.fillRect(u, 10, 7, h - 29);
+  // The apron now feeds the one-way lane. Its markings follow the kerb in gate coordinates.
  }), parkPoint = (u, v) => {
   const x = xm + u * cos(angle) + v * sin(angle), z = zm - u * sin(angle) + v * cos(angle); return [x, (apron?.delta(x, z) ?? 0) + 0.065, z];
  }; for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {

@@ -18,6 +18,7 @@ const YUM_YUM_ROUTES = Object.freeze({
  "bus-approach": [[-40.1, 33.29], [-42.38, 29.66], [-44.76, 24.58], [-44.85, 19.73], [-43.65, 19.24], [-43.66, 17.36], [-50.01, 17.36], [-49.75, 6.16]],
  "map-to-hall": [[threshold.x, threshold.z], [-47.08, 17.34], [-50.01, 17.34], [-49.75, 6.16], [-49.75, -19.04]], ...pocketRoutes,
  "map-to-roadside": [[threshold.x, threshold.z], ...pocketRoutes["coffee-store-to-yum"].slice(0, 3).reverse(), ...pocketRoutes["roadside-ramp"].slice(0, -1).reverse()],
+ "mini-mart": [[-43.7,12.38],[-47.105,12.38],[-47.105,8.91],[-44.89,8.91],[-47.105,8.91],[-47.105,10.406],[-44.89,10.406]],
  "shop-to-coffee": [[-43.65, 19.24], [-43.51, 12.38], [-46.81, 12.38], [-45.41, 13.16], [-45.41, 17.35], [-50.01, 17.35]]
 }), YUM_YUM_VIEWS = Object.freeze([
  ...pocketViews, ["led", threshold.x, threshold.z, threshold.yaw, threshold.pitch, threshold.supportId], ["dining", -49.75, 3.24, 0.088, -0.096, "yum-hall"],

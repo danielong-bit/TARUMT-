@@ -78,7 +78,7 @@ function createArt(T, lite) {
  }), panel("welcome", 998, 508, 508, 86, (w, h) => {
   rect(0, 0, w, h, "#f8f6de"), rect(0, 9, w, 61, "#079072"), rect(0, 77, w, 6, "#19a484"), text("W E L C O M E", w / 2, 40, 32, "#ffffff", 800);
  }), panel("store", 998, 600, 508, 75, (w, h) => {
-  rect(0, 0, w, h, "#dcc29e"), text("CONVENIENCE STORE", w / 2, h * 0.55, 64, "#352430", 400, w - 30);
+  rect(0, 0, w, h, "#126957"), text("CONVENIENCE STORE", w / 2, h * 0.52, 43, "#fffdf2", 800, w - 30);
  }), panel("hallSign", 720, 1821, 596, 86, (w, h) => {
   rect(0, 0, w, h, "#f6f5ef"), rect(0, h - 5, w, 5, "#1f618d");
   text("YUM YUM", w / 2, h * 0.5, 40, "#1c364f", 800, w - 40);
@@ -89,6 +89,22 @@ function createArt(T, lite) {
  }), panel("label", 1518, 544, 526, 130, (w, h) => {
   rect(0, 0, w, h, "#244d45"), text("YUM YUM", w * 0.5, h * 0.52, 64, "#f5ecd9", 800, w - 48);
  });
+ // Reuse the small former waste-bin poster slot. Eight illustrated fronts
+ // share the menu atlas, including in the standalone file.
+ const packets = ["CILI","JAGUNG","PANDAN","SUSU","KOKO","MADU","KARI","GARAM"];
+ const wraps = ["#c53523","#ea9523","#188163","#274783","#693523","#e1b55b","#d95d16","#187f98"];
+ packets.forEach((flavour,i)=>panel("snack"+i,1392+(i%4)*77,1489+Math.floor(i/4)*154,72,148,(w,h)=>{
+  gradient(w,h,[[0,wraps[i]],[.36,"#fff2cf"],[.68,wraps[i]],[1,wraps[i]]]);
+  for(const y of [5,10,138,143])line(1,y,w-1,y,"#ffffff70",1.5);
+  ellipse(36,48,33,21,wraps[i]);
+  text(flavour,36,48,16,"#fffbe8",900,58);
+  for(let j=0;j<4;j++){
+   const cx=19+j*11,cy=96+12*Math.sin(j*2.1);
+   ellipse(cx,cy+3,13,11,"#763718"); ellipse(cx,cy,12,10,"#f4bb61");
+   line(cx-7,cy,cx+5,cy-4,"#ffdc92",3);
+  }
+  rect(12,124,48,3,"#fff1c0");
+ }));
  function plate(x, y, r, seed) {
   ellipse(x, y + 4, r, r * 0.79, "#5b34286c"), ellipse(x, y, r, r * 0.79, "#fff9ec"), ellipse(x, y, r * 0.84, r * 0.64, "#eee4cb"), ellipse(x - r * 0.28, y, r * 0.4, r * 0.46, "#fffefa");
   for (let i = 0; i < 22; i++) {
@@ -184,12 +200,6 @@ function createArt(T, lite) {
   rect(0, 0, w, h, "#f0c312"), text("CAUTION", 102, 55, 29, "#382821", 900, 182), text("!", 102, 158, 97, "#372222", 900), text("WET FLOOR", 102, 244, 24, "#382821", 900);
  }), panel("dfm", 931, 1489, 448, 242, (w, h) => {
   rect(0, 0, w, h, "#263c4c"), text("D F M", 224, 115, 113, "#ffffff", 650, 402);
- }), panel("bin", 1392, 1489, 305, 307, (w, h) => {
-  rect(0, 0, w, h, "#fefcf3"); for (let i = 0; i < 4; i++) {
-   const x = 82 + 142 * (i % 2), y = 83 + 139 * Math.floor(i * 0.5), col = i % 3 ? "#0e9673" : "#168aa4";
-   ellipse(x, y, 54, 54, col), line(x - 22, y - 16, x + 22, y - 16, "#f7fff9", 7), line(x - 22, y + 21, x + 22, y + 21, "#f7fff9", 6);
-   for (let k = 0; k < 3; k++) line(x - 16 + k * 16, y - 17, x - 14 + k * 14, y + 21, "#f7fff9", 6);
-  }
  }), panel("off", 1704, 1489, 336, 211, (w, h) => {
   gradient(w, h, [[0, "#18222c"], [0.49, "#2a3544"], [1, "#17252f"]]), grid(w, h, 6);
  }), panel("estates",720,1920,1290,118,(w,h)=>{

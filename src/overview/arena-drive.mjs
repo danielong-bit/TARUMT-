@@ -1,5 +1,6 @@
+import {overviewFence,crossingBars} from '../arena-frontage-plan.mjs';
 import {gateLocal as gate} from '../campus-packs/campus-road-plan.mjs';
-import {bayCount,bayPoint,bayDepth,pagar,promenade} from './arena-access.mjs';
+import {bayCount,bayPoint,bayDepth,promenade} from './arena-access.mjs';
 import {groundedCompact} from '../campus-packs/parked-compact-pose.mjs';
 import {buildArenaMark} from '../arena-mark.mjs';
 
@@ -21,15 +22,15 @@ export function paintDrive(g,line){
  for(const [i] of parked)line([bayPoint(i+.56,.37),bayPoint(i+.56,3.16)],1.77,'#2532326b');
  // Short white approach bar and a turn arrow, then a clear throat at the gate.
  line([gate(13,8.04),gate(13,11.45)],.18,ivory);
- for(const u of [17,36]){
+ for(const [u,v,end] of crossingBars)line([gate(u,v),gate(end,v)],.294,ivory);
+ for(const u of [17,38.21]){
   line([gate(u+1.5,9.75),gate(u-1.24,9.75)],.23,ivory);
   line([gate(u-.35,9.15),gate(u-1.29,9.75),gate(u-.35,10.35)],.23,ivory);
  }
- for(let i=1;i<pagar.length;i++){
-  const a=pagar[i-1],b=pagar[i];
-  line([a,b],.84,'#b7b5a6');
+ for(const run of overviewFence){
+  line(run,.84,'#b7b5a6');
+  line(run,.58,'#48594a');
  }
- line(pagar,.58,'#48594a');
  // Keep the sign in grass, between the pedestrian approach and forecourt.
  strip([[8.35,-5.1],[17,.92],[13.22,4.83],[8.35,4.03]].map(p=>gate(...p)),'#95ac59');
 }
@@ -51,7 +52,7 @@ function edges(points,pitch,emit){
   const len=Math.hypot(dx,dz),n=Math.ceil(len/pitch),yaw=Math.atan2(-dz,dx);
   for(let j=0;j<n;j++){
    const at=t=>[a[0]+dx*(j+t)/n,a[1]+dz*(j+t)/n];
-   emit(at,len/n,yaw,j);
+   emit(at,len/n,yaw,j===n-1&&i===points.length-1);
   }
  }
 }
@@ -65,14 +66,16 @@ export function* arenaDrive(T,scene,box,face,level,gateYaw){
   });
  }
  kerb([gate(8.22,3.96),gate(8.58,6.47),gate(9.06,7.19),gate(9.84,7.57),gate(14.31,7.57),gate(14.31,4.75),gate(22.5,4.75),bayPoint(0,bayDepth),bayPoint(bayCount,bayDepth)]);
- kerb(pagar.map(([x,z],i)=>[x-(i===0?.32:.23),z-.59]));
+ for(const run of overviewFence)kerb(run.map(([x,z],i)=>[x-(i===0?.32:.23),z-.59]));
  // Concrete piers and vertical metal bars keep the public road separate.
- edges(pagar,2.78,(at,len,yaw)=>{
+ for(const run of overviewFence)edges(run,2.78,(at,len,yaw,last)=>{
   function put(t,y,w,h,d,col){
    const [x,z]=at(t);
    box(x,level(x,z)+y,z,w,h,d,col,yaw);
   }
-  put(0,.89,.34,2.24,.36,stone);put(0,2.03,.44,.11,.45,ivory);
+  for(const t of last?[0,1]:[0]){
+   put(t,.89,.34,2.24,.36,stone);put(t,2.03,.44,.11,.45,ivory);
+  }
   put(.5,.09,len,.76,.24,'#bcbeb4');
   for(const h of [.54,1.77])put(.5,h,len,.07,.084,charcoal);
   for(let j=1;j<11;j++)put(j/11,1.16,.048,1.26,.05,'#56666b');

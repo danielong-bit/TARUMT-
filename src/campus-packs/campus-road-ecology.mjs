@@ -8,6 +8,10 @@ const reserved = [
 function hardscape(x, z, r, verge) {
  const u = (x - G[0]) * c - (z - G[1]) * s, v = (x - G[0]) * s + (z - G[1]) * c; if (verge) {
   const roots = Math.max(1.92, 3 * r);
+  // Two actual planted pockets beside the Arena sign and the shortened
+  // Gate 1 island. A generic road-edge search used to plant in the driveway.
+  if (u>15.25 && u<16.9 && v>3 && v<5.06 || u>19.6 && u<20.66 && v>4.3 && v<5.04) return false;
+  if (u>11 && u<46 && v+roots>7.4) return true;
   if (u < -82 || u > 38 || Math.abs(u) < 18.45 + r || v + 0.045 * u > 14.68 - 1.06 - roots || x > 3.94 - roots && x < 13.84 + roots && z > 42.99 - roots && z < 49.06 + roots) return !0;
  }
  return Math.abs(u) < 14.65 + r && v >= -9 - r && v <= 16.4 + r || Math.abs(u) < 44.2 + r && v > 33.8 - u * 0.045 - r && v < 46.4 - u * 0.045 + r || u < -12.37 + r && u > -26.7 - r && v > -1 - r && v < 15.9 + r || Math.hypot(x, Math.max(0, Math.abs(z) - 12.5)) < 31 + r || x > -41 - r && x < -12 + r && z > 29 - r && z < 50 + r || x > -15 - r && x < 16 + r && z > 36 - r && z < 47 + r ? !0 : reserved.some(([u2, v2, w, d]) => Math.abs(x - u2) < w + r && Math.abs(z - v2) < d + r);

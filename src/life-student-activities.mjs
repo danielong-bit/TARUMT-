@@ -1,3 +1,4 @@
+import {fingerHinges} from "./life-student-fingers.mjs";
 // Present-day routines anchored to the actual scene: read the chairs and trays
 // Block L already drew, including its seeded seat offsets and final terrain lift.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -111,9 +112,9 @@ export function makeActivityRig(T,avatar){
  }
  const chain=s=>[get('arm '+s+' shoulder 2'),get('arm '+s+' elbow'),get('arm '+s+' wrist')];
  const arms=[chain('left'),chain('right')],legs=['left','right'].map(s=>['thigh','knee','ankle','toe'].map(n=>get('leg '+s+' '+n)));
- const fingers=[1,2,3,4,5].map(i=>['a','b','c'].map(j=>get('arm right finger '+i+' '+j)));
  const lapFingers=['left','right'].map(side=>[1,2,3,4,5].map(i=>{const a=get('arm '+side+' finger '+i+' a'),b=a?.children.find(n=>n.isBone),c=b?.children.find(n=>n.isBone);return [a,b,c];}));
- const armRest=[...new Set([...arms.flat(),...fingers.flatMap(c=>c.slice(0,2)),...lapFingers.flatMap(h=>h.flatMap(c=>c.slice(0,2)))].filter(Boolean))].map(b=>[b,b.quaternion.clone()]);
+ const fingers=lapFingers[1],hinges=fingerHinges(T,pivot);
+ const armRest=[...new Set([...arms.flat(),...lapFingers.flat(2)].filter(Boolean))].map(b=>[b,b.quaternion.clone()]);
  const handFrom=new T.Matrix4(),handTo=new T.Matrix4(),handQ=new T.Quaternion(),handGoalQ=new T.Quaternion(),handParentQ=new T.Quaternion();
  const handCentre=V(),handForward=V(),handAcross=V(),handUp=V(),handTargetForward=V(),handTargetAcross=V(),handTargetUp=V(),handWrist=V(),handPink=V(),lap=V();
  function lapHand(i){
@@ -208,6 +209,19 @@ export function makeActivityRig(T,avatar){
   }else{
    aim(l[0],l[1],.17,-1,.1);aim(l[1],l[2],-.12,-.74,.29);
    aim(r[0],r[1],-.27,-1,.10+.16*v);aim(r[1],r[2],.21,-.48+1.14*v,.57);
+  }
+  // Soft release at the counter. The index leads an order gesture while
+  // ring and little fingers fold in. Both hands breathe at slightly offset
+  // phases. Restore all joints from armRest before each sample, including tips.
+  if(k==='queue'||k==='read'||k==='talk'||k==='wait'){
+   const phase=beat.handPhase??0;
+   for(const {bone,axis,factor,digit,joint,side,sign} of hinges){
+    const order=k==='queue'&&!station.position&&side==='right'?v:0;
+    const rest=k==='queue'?.055:.145;
+    const ripple=.044*Math.sin(phase+sign*1.1-digit*.27-joint*.13);
+    const grip=digit===1?-.073:digit===0?.024:.072+.038*digit;
+    bone.rotateOnAxis(axis,factor*(rest+ripple+order*grip));
+   }
   }
   if(k==='eat'&&fingers.flat().every(Boolean)){
    // Turn the palm inward and curl the actual phalanges around the utensil;
