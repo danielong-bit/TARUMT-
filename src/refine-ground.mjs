@@ -1,4 +1,4 @@
-function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects = [], area = [-324, -153, 383, 204], tolerance = lite ? 0.034 : 0.026, minSpan = 0.09, stats = null, vertexLimit = null, compact = false }) {
+function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects = [], area = [-324, -153, 383, 204], tolerance = lite ? 0.034 : 0.026, minSpan = 0.09, stats = null, vertexLimit = null, compact = false, reserve = 0 }) {
  if (![datum, tolerance, minSpan, ...area].every(Number.isFinite) || tolerance <= 0 || minSpan <= 0 || area[0] >= area[2] || area[1] >= area[3]) throw Error("Invalid ground refinement");
  const initial = pos.length / 3, faces = idx.length / 3, limit = vertexLimit ?? (lite ? 65500 : 95e3), left = area[0], top = area[1], right = area[2], bottom = area[3], short = minSpan ** 2, inside = (i) => pos[3 * i] >= left && pos[3 * i] <= right && pos[3 * i + 2] >= top && pos[3 * i + 2] <= bottom, keep = [], near = [], exam = [], cached = /* @__PURE__ */ new Map(), midY = /* @__PURE__ */ new Map(), spatial = (i, j) => (pos[3 * i] - pos[3 * j]) ** 2 + (pos[3 * i + 2] - pos[3 * j + 2]) ** 2, radix = 1048576, key = (i, j) => i < j ? i * radix + j : j * radix + i;
  let samples = 0, rounds = 0, capped = !1; const cutEdges = cutRects.map((r) => [r.x - r.w / 2, r.x + r.w / 2, r.z - r.d / 2, r.z + r.d / 2]);
@@ -43,7 +43,27 @@ function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects =
     mid === void 0 && (mid = sample((pos[p] + pos[q]) / 2, (pos[p + 2] + pos[q + 2]) / 2), midY.set(code, mid)), Math.abs(mid - (pos[p + 1] + pos[q + 1]) / 2) < 0.05 && mids.delete(code);
    }
   }
-  if (!mids.size) break; if (pos.length / 3 + mids.size > limit) { capped = !0; break; }
+  if (!mids.size) break;
+  if (capped || pos.length / 3 + mids.size > limit - reserve) {
+   capped=true;
+   // A full city round may not fit after inserting the interior cut axes.
+   // Spend the remaining vertices on the largest measured errors first.
+   // Every marked edge still splits both of its neighbours, including at
+   // material boundaries. Keep the separate DTAR allowance in reserve.
+   const room=limit-reserve-pos.length/3;
+   if(!reserve || room<1 || rounds>=4)break;
+   const active=[];
+   for(const code of mids.keys()){
+    const i=Math.floor(code/radix),j=code-i*radix,h=midY.get(code);
+    if(h===undefined)continue;
+    const error=Math.abs(h-(pos[i*3+1]+pos[j*3+1])*.5);
+    if(error>Math.max(tolerance,.075))active.push({code,error});
+   }
+   if(!active.length)break;
+   if(active.length>room)active.sort((a,b)=>b.error-a.error);
+   mids.clear();
+   for(let i=0;i<Math.min(room,active.length);i++)mids.set(active[i].code,-1);
+  }
   for (const code of mids.keys()) {
    const i = Math.floor(code / radix), j = code - i * radix, p = i * 3, q = j * 3, x = (pos[p] + pos[q]) / 2, z = (pos[p + 2] + pos[q + 2]) / 2; let y = midY.get(code);
    y === void 0 && (y = sample(x, z)), mids.set(code, pos.length / 3), pos.push(x, y, z), uv.push((uv[2 * i] + uv[2 * j]) / 2, (uv[2 * i + 1] + uv[2 * j + 1]) / 2);

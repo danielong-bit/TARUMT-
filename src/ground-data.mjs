@@ -18,7 +18,7 @@ export function groundData(profile, { bounds = [-750, -750, 750, 750], near = [-
   const x = (xx[i] + xx[i + 1]) / 2, z = (zz[j] + zz[j + 1]) / 2; if (cutRects.some((r) => Math.abs(x - r.x) < r.w * 0.5 && Math.abs(z - r.z) < r.d * 0.5)) continue;
   const a = i + j * xx.length, b = a + xx.length; idx.push(a, b, a + 1, a + 1, b, b + 1);
  }
- let refinedIdx = adaptiveGround ? refineGround({ pos, idx, uv, rgb, profile, datum, cutRects, lite: step >= 4.5, stats: groundStats }) : idx;
+ let refinedIdx = adaptiveGround ? refineGround({ pos, idx, uv, rgb, profile, datum, cutRects, lite: step >= 4.5, stats: groundStats, reserve:512 }) : idx;
  // Reserve a small independent budget at the head of the DTAR east approach.
  // Use the same profile and conforming splitter; don't insert city-wide axes.
  if(adaptiveGround) {
