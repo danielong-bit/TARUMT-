@@ -37,15 +37,34 @@ function frontPocket(k) {
   const X = s.east - i * d, x2 = X - d, y = drop * (1 - (i + 1) / s.count);
   horizontal(x2, X, s.north, s.south, y, 13090478, "ceramic", 1.45), horizontal(X - 0.056, X - 0.015, s.north + 0.095, s.south - 0.095, y + 3e-3, strip, "metal"), box((x2 + X) / 2, y - 0.097, (s.north + s.south) / 2, d, 0.187, s.south - s.north, curb, "coat"), panel([[X, y, s.south], [X, y, s.north], [X, y + drop / s.count, s.north], [X, y + drop / s.count, s.south]], 12627606, "coat"), support("yum-front-stair-" + (i + 1), x2, X, s.north, s.south, y, { stair: !0, priority: 10 }), counts.risers++;
  }
- for (let i = 0; i < 32; i++) {
-  const c = [-49.23, 35e-4, -3.68], p = (t) => [c[0] + Math.cos(t) * 2.73, c[1], c[2] + Math.sin(t) * 2.73], d2 = 2 * Math.PI / 32;
-  panel([c, p((i + 1) * d2), p(i * d2)], i % 2 ? 14209729 : 14011834, "ceramic", [0, 0, 0.9, 1]);
+ // Slice the inlay into chords. Each strip and its two cut ends share
+ // the hall's world-space UVs so the grout continues across the circle.
+ const cx = -49.23, cz = -3.68, radius = 2.73, level = .0035, span = 2.4, sand = 0xdcd2bc;
+ for (const side of [-1, 1]) for (let i = 0; i < 10; i++) {
+  const a = i * Math.PI / 20, b = (i + 1) * Math.PI / 20;
+  const wide = radius * Math.cos(a), narrow = radius * Math.cos(b);
+  const z = cz + side * radius * Math.sin(a), end = cz + side * radius * Math.sin(b);
+  if (i < 9) horizontal(cx - narrow, cx + narrow, Math.min(z, end), Math.max(z, end), level, sand, "ceramic", span);
+  for (const sign of [-1, 1]) {
+   const x = cx + sign * wide, inner = cx + sign * narrow;
+   panel([[x,level,z], [inner,level,z], [inner,level,end]], sand, "ceramic", [x/span, -z/span, inner/span, -end/span]);
+  }
  }
+ const frame = 0x30383b, trim = 0x8c9595;
  for (const [x2, z2] of [[-47.87, -5.2], [-47.88, -2.12], [-52.02, -5.25]]) {
-  piece("drum", x2, 0.758, z2, 1.35, 0.069, 1.35, 12038816, "poly"), piece("drum", x2, 0.375, z2, 0.155, 0.73, 0.155, 4610644, "metal"), piece("drum", x2, 0.037, z2, 0.66, 0.074, 0.66, 5004883, "metal");
+  piece("drum", x2, .758, z2, 1.35, .069, 1.35, 0xe5d8bb, "poly");
+  piece("drum", x2, .729, z2, 1.36, .021, 1.36, trim, "metal");
+  piece("drum", x2, .69, z2, .42, .064, .42, frame, "metal");
+  piece("drum", x2, .375, z2, .155, .65, .155, frame, "metal");
+  piece("drum", x2, .037, z2, .66, .074, .66, frame, "metal");
+  k.contact?.(x2, z2, 1.54, 1.54, .007);
   for (let i = 0; i < 4; i++) {
    const t = (i + 0.5) * Math.PI / 2, xx = x2 + Math.cos(t) * 0.88, zz = z2 + Math.sin(t) * 0.88;
-   piece("drum", xx, 0.455, zz, 0.39, 0.055, 0.39, 3827036, "poly"), piece("drum", xx, 0.22, zz, 0.054, 0.45, 0.054, 4212810, "metal");
+   piece("drum", xx, .455, zz, .39, .055, .39, 0x21458d, "poly");
+   piece("drum", xx, .412, zz, .32, .035, .32, frame, "metal");
+   piece("drum", xx, .22, zz, .076, .4, .076, trim, "metal");
+   piece("drum", xx, .022, zz, .237, .044, .237, frame, "metal");
+   k.contact?.(xx, zz, .52, .52, .007);
   }
   solid(x2, z2, 1.95, 1.78);
  }

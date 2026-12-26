@@ -21,11 +21,21 @@ function flooring(k) {
  function part(id, x0, x1, z0, z1) { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; support(id, x0, x1, z0, z1), box(x, -0.123, z, x1 - x0, 0.23, z1 - z0, 11842473, "coat"); }
  for (const slab of yumFloorParts(k.a.highRelief)) part(...slab);
  for (const [x0, x1, z0, z1, style, tint] of [
-  [-61.36, -56.75, -23.35, -20.07, "ceramic"], [-61.36, -56.75, -20.07, -6.41, "checker"], [-56.75, -45.81, -23.35, -6.41, "ceramic"], [-57.03, -45.81, -6.41, 7.15, "ceramic"],
+  // The checkerboard follows the serving counter round the corner.
+  // All tile edges use the same 300 mm grid, including the plain infill.
+  [-61.36, -45.81, -23.35, -19.5, "ceramic"],
+  [-61.36, -58.2, -19.5, -6.41, "ceramic"],
+  [-58.2, -55.8, -19.5, -6.41, "checker"],
+  [-55.8, -52.5, -19.5, -17.7, "checker"],
+  [-55.8, -52.5, -17.7, -6.41, "ceramic"],
+  [-52.5, -45.81, -19.5, -6.41, "ceramic"],
+  [-57.03, -55.8, -6.41, 4.8, "checker"],
+  [-55.8, -45.81, -6.41, 4.8, "ceramic"],
+  [-57.03, -45.81, 4.8, 7.15, "ceramic"],
   [-57.03, -48.8, 7.15, 20.44, "ceramic"], [-48.8, -44.13, 7.15, 11.19, "ceramic"], [-45.81, -43.2, -13.47, 7.15, "pavers"], [-43.2, -40.79, -13.47, 7.15, "ceramic", 16048336],
   [-44.13, -40.79, 7.15, 11.19, "pavers"], [-48.8, -40.79, 11.19, 20.44, "pavers"]
  ]) for (const rect of k.a.highRelief ? subtractEntryFloor(x0, x1, z0, z1) : [[x0, x1, z0, z1]])
-  horizontal(...rect, 0, tint ?? (style === "pavers" ? 16381421 : 0xf4f5f1), style, style === "pavers" ? 1.99 : 2.42);
+  horizontal(...rect, 0, tint ?? (style === "pavers" ? 16381421 : 0xe7e5de), style, style === "pavers" ? 1.99 : 2.4);
  for (const [x, z, w, d] of [
   [-48.92, 15.8, 0.22, 9.22], [-55.2, 18.87, 3.52, 0.18], [-52.16, 17.65, 6.35, 0.19], [-55.24, 7.11, 3.51, 0.17], [-46.15, 0.87, 0.18, 12.57], [-46.15, -9.99, 0.18, 6.94], [-46.03, 11.11, 5.52, 0.13]
  ])
@@ -33,29 +43,32 @@ function flooring(k) {
 }
 function pier(k, x, z, h = 3.2, size = 0.368, inside = !0) {
  const { box, contact, solid } = k;
- const split = 1.62, s = size + 0.041;
- box(x, (h + split) * 0.5, z, size, h - split, size, inside ? 0xf2efe8 : cream, "column");
- box(x, split * 0.5, z, s, split, s, inside ? 0xa49b91 : 0x9c958d, "column");
- box(x, 0.053, z, s + 0.018, 0.106, s + 0.018, 0x6f6963, "poly");
- box(x, split, z, s + 6e-3, 0.022, s + 6e-3, 0xd8d3ca, "poly");
- contact(x, z, size + 0.59, size + 0.6), solid(x, z, s + 0.018, s + 0.018);
+ const s = size + 0.041;
+ // Continuous glazed piers in the hall and two-tone posts on the apron.
+ if (inside) {
+  box(x, h / 2, z, s, h, s, 0xc8b9a7, "column");
+  box(x, 0.064, z, s+.018, .128, s+.018, 0x79726d, "poly");
+  if (x === -53.41) {
+   const side = s / 2 + .003;
+   const flyer = z < -8 || z > 8 ? "lunchPoster" : "bluePoster";
+   k.artFace(flyer, x + side, 1.61, z, .253, .398, H);
+   k.artFace(flyer, x, 1.61, z - side, .253, .398, PI);
+  }
+ } else {
+  const split = 1.62;
+  box(x, (h+split)/2, z, size, h-split, size, cream, "column");
+  box(x, split/2, z, s, split, s, 0x9c958d, "column");
+  box(x, .053, z, s+.018, .106, s+.018, 0x6f6963, "poly");
+  box(x, split, z, s+.006, .022, s+.006, 0xd8d3ca, "poly");
+ }
+ contact(x, z, size + 0.59, size + 0.6);
+ solid(x, z, s + 0.018, s + 0.018);
 }
 function ceiling(k, x0, x1, z0, z1, y = 3.19) {
- const { horizontal, box } = k, step = 0.6;
- // Structural ceiling slab preserves overhead raycast headroom and blocks sky leaks.
- box((x0 + x1) / 2, y + 0.066, (z0 + z1) / 2, x1 - x0, 0.119, z1 - z0, 0xc3c9cc, "paint");
- // Crisp 600mm acoustic drop-ceiling grid (1 quad per bay instead of hundreds of tile quads).
- horizontal(x0, x1, z0, z1, y, 0xe3e6e7, "ceramic", step * 8, 1);
- // Scattered pale sky-blue & muted mint-green accent tiles matching Photo 2.
- const xStart = Math.ceil(x0 / step), xEnd = Math.floor(x1 / step);
- const zStart = Math.ceil(z0 / step), zEnd = Math.floor(z1 / step);
- const accents = [0x8eaac4, 0xc1d5cf, 0x9db8ce, 0xcbdad5];
- for (let i = xStart; i < xEnd; i++) for (let j = zStart; j < zEnd; j++) {
-  const hash = ((i * 167 + j * 43 + i * j * 61) % 37 + 37) % 37;
-  if (hash > 3) continue;
-  const tx = i * step, tz = j * step;
-  horizontal(tx + 0.012, tx + step - 0.012, tz + 0.012, tz + step - 0.012, y - 0.002, accents[hash], "coat", 1, 0.985);
- }
+ // Keep the solid above the finish. The map carries the entire tile pattern
+ // so seams and coloured cells share one plane even on the long hall view.
+ k.box((x0+x1)/2, y+.066, (z0+z1)/2, x1-x0, .119, z1-z0, 0xc3c9cc, "paint");
+ k.horizontal(x0, x1, z0, z1, y, 0xffffff, "acoustic", .6 * 8);
 }
 function ridge(k, x0, x1, z0, z1, y, rise, c = roofRed) {
  const { panel, box, bar } = k, x = (x1 + x0) * 0.5, z = (z1 + z0) * 0.5, r = y + rise, L = z1 - z0; for (const side of [-1, 1]) {
@@ -103,7 +116,16 @@ function northernService(k) {
   const x = -55.41 + i * 2.29;
   box(x, 1.771, -21.935, 2.136, 1.29, 0.12, 6979711, "metal"), box(x, 1.61, -22.02, 0.063, 1.74, 0.06, 14078405, "metal"), box(x, 1.38, -22.02, 2.146, 0.068, 0.06, 15195598, "metal");
  }
- box(-50.02, 2.248, -20.921, 5.14, 0.978, 0.096, 3419435, "metal"), k.set("present"), artFace("yum", -50.02, 2.248, -20.861, 5, 0.928, 0, "screen"), k.set("after"), artFace("yum", -50.02, 2.248, -20.869, 5, 0.928, 0, "poster", 9667686), k.set("shell");
+ // Illuminated tile sign on the end wall. Preserve the dark face when
+ // power drops out in the abandoned era.
+ const sx = -49.86, sy = 2.25, w = 3.86, h = 1.13;
+ box(sx, sy, -20.899, w+.106, h+.106, .166, 0x1b2123, "metal");
+ k.set("present");
+ artFace("yum", sx, sy, -20.81, w, h, 0, "screen");
+ k.set("after");
+ artFace("yum", sx, sy, -20.811, w, h, 0, "poster", 0x77716a);
+ k.set("shell");
+ box(-49.237, .075, -20.944, 6.74, .15, .062, 0x817a72, "metal");
  for (let i = 0; i < 6; i++) {
   const x = -60.34 + i * 2.439;
   box(x, 3.614, -23.3, 2.32, 0.75, 0.113, 7634038, "metal"), box(x, 3.713, -23.4, 2.31, 0.094, 0.084, cream, "metal"), box(x, 3.614, -23.41, 0.055, 0.745, 0.075, cream, "metal");
@@ -121,22 +143,44 @@ function spine(k) {
  for (const z of [-20.67, -16.84, -12.36, -7.66, -2.32, 1.28, 4.82]) pier(k, z < -12 ? -46.51 : -45.96, z, 3.79, 0.275);
  for (const z of [-16.84, -12.36, -7.66, -3.2, 1.28, 9.29, 13.81]) pier(k, -53.41, z, 3.22, 0.343); for (const z of [-5.92, -1.14, 3.92, 9.61, 14.08, 18.72]) pier(k, -56.82, z, 3.936, 0.29, !1);
  for (const [z, w] of [[-3.53, 4.34], [1.33, 4.5], [11.84, 4.09], [16.46, 4.2]]) lattice(k, -56.81, z, w, 1.18);
- // Photo 2 signature decorative hanging potted-plant wall across the west daylight windows.
- // Bay 1 starts clear of the north masonry wall (z <= -4.49) and pier (-1.14); all bays stay inside pier collars.
+ // Open west windows. Twin suspension wires run from the soffit through
+ // each pot's rim, leaving a view through the foliage from both sides.
  const potColors = [0xf0c419, 0xd6352e, 0x5aa83c, 0xf3d13d, 0x3c8e3c, 0xc82d28];
+ const greens = [0x38773b, 0x7eb646, 0x419645, 0x6eae37, 0x2f7735, 0x92be54];
+ const px = -56.71, rail = 3.15, firstRim = 1.51;
+ function planter(y, z, color, turn) {
+  // A tapered body and flared lip share one double-sided panel batch.
+  const ring = (level, radius) => [[-1,-1],[-1,1],[1,1],[1,-1]].map(
+   ([dx,dz]) => [px + dx * radius, level, z + dz * radius]);
+  const base = ring(y - .14, .066), shoulder = ring(y - .023, .095), rim = ring(y, .104);
+  k.panel([...base].reverse(), color, "paint", undefined, .65);
+  k.panel(rim, 0x392b1c);
+  for (let i = 0; i < 4; i++) {
+   const next = (i + 1) % 4;
+   k.panel([base[i], base[next], shoulder[next], shoulder[i]], color, "paint", undefined, [.62,.62,.94,.94]);
+   k.panel([shoulder[i], shoulder[next], rim[next], rim[i]], color, "paint", undefined, [1,1,1.26,1.26]);
+  }
+  // Alternate tall inner leaves and broader leaves spilling over the lip.
+  for (let i = 0; i < greens.length; i++) {
+   const angle = turn + i * PI / 3, dx = Math.cos(angle), dz = Math.sin(angle);
+   const reach = i % 2 ? .073 : .145, rise = i % 2 ? .157 : .076;
+   const leaf = (r, h, s) => [px + dx * r - dz * s, y + h, z + dz * r + dx * s];
+   k.panel([leaf(0,0,0), leaf(reach*.53,rise*.74,-.037), leaf(reach,rise,0),
+    leaf(reach*.53,rise*.74,.037)], greens[i], "paint", undefined, [.45,.87,1.3,1]);
+  }
+ }
  for (const [z, w] of [[-2.9, 3.16], [1.33, 4.5], [11.84, 4.09], [16.4, 4.24]]) {
   k.set("shell");
-  artFace("plantWall", -56.69, 2.09, z, w - 0.14, 1.76, H, "poster");
-  box(-56.71, 3.01, z, 0.08, 0.08, w - 0.08, 0xe8e5dc, "coat");
-  // Thin 3D instanced yellow/green/red hanging pots + green shoots in front of the daylight window bay.
+  box(px, rail, z, .08, .08, w - .08, 0xe8e5dc, "coat");
   k.set("salon");
   const cols = Math.max(3, Math.round(w / (k.lite ? 1.0 : 0.54))), rows = k.lite ? 2 : 3;
   for (let c = 0; c < cols; c++) {
    const pz = z - (w - 0.44) * 0.5 + (c + 0.5) * (w - 0.44) / cols;
+   for (const side of [-1,1])
+    box(px, (rail + firstRim) / 2, pz + side * .095, .009, rail - firstRim, .009, 0x5d6157, "metal");
    for (let r = 0; r < rows; r++) {
-    const py = 1.44 + r * (k.lite ? 0.68 : 0.46), pCol = potColors[(c * 3 + r * 5) % potColors.length];
-    k.box(-56.62, py, pz, 0.085, 0.11, 0.125, pCol, "poly");
-    k.lite || k.box(-56.6, py + 0.085, pz, 0.09, 0.065, 0.115, r % 2 ? 0x4b9338 : 0x62aa3f, "poly", c * 0.5, 0.18);
+    const py = firstRim + r * (k.lite ? .68 : .46);
+    planter(py, pz, potColors[(c * 3 + r * 5) % potColors.length], c * 1.37 + r * 2.3);
    }
   }
  }
@@ -151,7 +195,7 @@ function spine(k) {
   box(x, 3.44, z, 0.126, 0.437, d, 6379861, "metal"); for (let i = 0; i < 4; i++) box(x - 0.048, 3.27 + i * 0.104, z, 0.241, 0.026, d, 12431264, "metal");
   box(x, 3.811, z, 0.284, 0.236, d, cream, "coat");
  }
- ceiling(k, -60.96, -45.86, -20.92, -6.41), ceiling(k, -56.82, -45.86, -6.41, 4.82), ceiling(k, -56.82, -48.78, 7.75, 18.72), ridge(k, -57.184, -45.739, -6.54, 4.91, 3.96, 0.71), ridge(k, -57.184, -48.985, 7.59, 19.15, 3.96, 0.61, oxide), ridge(k, -48.61, -44.38, 7.66, 10.77, 3.8, 0.41), ridge(k, -53.27, -49.12, 4.81, 7.81, 4.232, 0.295, oxide);
+ ceiling(k, -60.96, -45.86, -20.92, -6.41), ceiling(k, -56.82, -45.86, -6.41, 7.75), ceiling(k, -56.82, -48.78, 7.75, 18.72), ridge(k, -57.184, -45.739, -6.54, 4.91, 3.96, 0.71), ridge(k, -57.184, -48.985, 7.59, 19.15, 3.96, 0.61, oxide), ridge(k, -48.61, -44.38, 7.66, 10.77, 3.8, 0.41), ridge(k, -53.27, -49.12, 4.81, 7.81, 4.232, 0.295, oxide);
  for (const x of [-56.8, -52.72, -49.21, -46.11]) {
   box(x, 3.27, 6.32, 0.145, 0.183, 3.12, 14473418, "metal"); for (let j = 0; j < 3; j++) bar([x, 3.36, 4.79 + j], [x, 3.86, 5.67 + j], 0.052, steel);
  }

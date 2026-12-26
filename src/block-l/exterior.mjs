@@ -13,16 +13,19 @@ function upper(k){
  for(const z of [-16.84,-12.36,-7.66,-2.32,1.28,4.82]){
   box(-46.51,4.395,z,.26,1.21,.26,white,"coat");
  }
- box(-46.29,4.57,-4.1,.16,.86,31.2,white,"coat");
+ // Set the low perimeter beam and its cladding behind the LED corner.
+ // The higher brickwork still overhangs the shop as before.
+ const south = 10.85, north = -19.7;
+ box(-46.29,4.57,(north+south)/2,.16,.86,south-north,white,"coat");
  box(-56.71,4.57,-4.1,.16,.86,31.2,white,"coat");
- box(-51.55,4.75,11.45,10.1,.5,.1,white,"coat");
+ box(-51.55,4.75,south-.05,10.1,.5,.1,white,"coat");
  for(const z of [-18,-12,-6,0,6,11])box(-46.25,7.91,z,.15,.5,.16,white,"metal");
  box(-51.55,5.09,-4.1,10.5,.18,31.2,white,"coat");
  // Photo 1 left/east facade: red-brown horizontal brick band + cream upper storey + white grid clerestory.
  box(-51.55,5.52,-4.1,10.5,.68,31.2,0xb86d4c,"clay");
  box(-51.55,6.76,-4.1,10.5,1.8,31.2,0xf2efe4,"coat");
  // Pale grey/olive corrugated cladding strip above the right terrace green awning (2cm proud of beam).
- panel([[-46.19,4.16,-4.8],[-46.19,4.16,11.4],[-46.19,4.96,11.4],[-46.19,4.96,-4.8]],0xb4bba8,"rib",[0,0,10,1]);
+ panel([[-46.19,4.16,-4.8],[-46.19,4.16,south],[-46.19,4.96,south],[-46.19,4.96,-4.8]],0xb4bba8,"rib",[0,0,10,1]);
  for(let i=0;i<10;i++){
   const z=-18.14+3.12*i;
   box(x+.04,6.44,z,.08,1.17,2.78,dark,"metal");

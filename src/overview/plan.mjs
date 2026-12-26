@@ -110,7 +110,7 @@ export function campusPlan({walking=false}={}){
  place('Bayu Walk','TAR UMT Arena','sport',walking?0:arena.x,walking?0:arena.z,SKY.roof,'arena-roof','track-bend','体育馆 屋顶跑道 空中球场 Sky Field');
  place('Library','Library','book',...LIBRARY_ANCHOR,13,'library','library','Perpustakaan Lee San Choon');
  place('DTAR','Dewan Tunku Abdul Rahman','hall',hall.x,hall.z,9,'dtar','dtar','Dewan Tunku Abdul Rahman Block T 大礼堂');
- place('Yum Yum','Yum Yum Cafeteria','food',-53.38,-3.06,5,'yum-yum','yum-yum','Block L 餐厅');
+ place('Yum Yum','Yum Yum Cafeteria','food',-53.38,-3.06,5,'yum-yum','yum-yum','Block L 餐厅 Yum Yum Canteen Juiceee TAR Mini Mart');
  place('The Rimba','The Rimba','park',-112.9,10.6,6,'rimba','rimba','花园 雨林');
  place('Swimming Pool','Swimming Pool','sport',pools[0].x,pools[0].z,7,'swimming-pool');
  place('Block A','Administration Block A','office',-117.4,47.9,13,'block-a','','DSA FOAS FOCS 办公楼');

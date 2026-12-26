@@ -1,11 +1,19 @@
 import { PI } from "./kit.mjs";
 import { anchor, tile } from "./placement.mjs";
-const black = 0x1d2024, laminates = [0xe8cc30, 0xabbac4, 0xe7ece6, 0xebd13c, 0x9eb0bc, 0xc0d2c5, 0xe6e9e4, 0xedd23b], blue = [0x1544a8, 0x1b4fb8, 0x12388c, 0x2058c4, 0x17409b, 0x0f327a];
+// Looking from the rear towards the shops, bands of orange, yellow, green
+// and turquoise cross the hall. Keep each bank of joined tops one colour.
+const black = 0x1d2024;
+const laminates = [0xf07134, 0xffd32c, 0x8aca30, 0x2cb7bf];
+const shells = [0x1544a8, 0x1b4fb8, 0x12388c, 0x2058c4, 0x17409b, 0x0f327a, 0x183d98, 0x194eb1, 0x2c2425, 0x362e32, 0x201e23, 0xd4d5d0];
 function chair(k, x, z, sign, yaw, color) {
- const { box, piece, lite } = k, a = yaw + (sign < 0 ? PI : 0), c = Math.cos(a), s = Math.sin(a), at = (xx, zz) => [x + xx * c + zz * s, z - xx * s + zz * c], [xb, zb] = at(0, 0.162);
- piece("round", x, 0.438, z, 0.427, 0.057, 0.395, color, "poly", a), piece("back", xb, 0.621, zb, 0.489, 0.412, 0.119, color, "poly", a); for (const side of [-1, 1]) {
-  for (const d of [-1, 1]) { const [xp, zp] = at(side * 0.161, d * 0.145); box(xp, 0.205, zp, 0.021, 0.418, 0.021, black, "metal", a, d * 0.052, -side * 0.059); }
-  if (!lite) { const [xx, zz] = at(side * 0.158, 0); box(xx, 0.388, zz, 0.023, 0.024, 0.338, black, "metal", a); }
+ const { box, piece } = k, a = yaw + (sign < 0 ? PI : 0), c = Math.cos(a), s = Math.sin(a);
+ const at = (xx, zz) => [x + xx * c + zz * s, z - xx * s + zz * c];
+ const [xb, zb] = at(0, 0.152);
+ piece("round", x, 0.438, z, 0.427, 0.057, 0.395, color, "poly", a);
+ piece("back", xb, 0.621, zb, 0.489, 0.412, 0.119, color, "poly", a);
+ for (const side of [-1, 1]) for (const d of [-1, 1]) {
+  const [xp, zp] = at(side * 0.164, d * 0.145);
+  box(xp, 0.211, zp, 0.038, 0.419, 0.035, color, "poly", a, -d * 0.08, side * 0.085);
  }
  k.counts.chairs++;
 }
@@ -16,8 +24,8 @@ function table(k, left, right, z, color, n = 2) {
  }
  box(x, 0.141, z, w - 0.2, 0.043, 0.031, black, "metal"); for (let i = 0; i < n; i++) {
   const seat = left + (i + 0.5) * w / n; for (const sign of [-1, 1]) {
-   const heading = (rand() - 0.5) * 0.21, offset = 0.543 + 0.061 * rand(), choice = Math.floor(rand() * blue.length);
-   chair(k, seat + (rand() - 0.5) * 0.048, z + sign * offset, sign, heading, blue[choice]);
+   const heading = (rand() - 0.5) * 0.21, offset = 0.543 + 0.061 * rand(), choice = Math.floor(rand() * shells.length);
+   chair(k, seat + (rand() - 0.5) * 0.048, z + sign * offset, sign, heading, shells[choice]);
   }
  }
  k.counts.tables++;
@@ -35,18 +43,40 @@ function dining(k) {
  for (const [i, z] of rows.entries()) {
   const spans = [];
   // Leave a dedicated 2.98 game-unit service lane instead of the former 1.14-unit squeeze.
-  i < 4 && spans.push([-54.86, -53.65, 1, 2, 16]), i >= 4 && i % 2 === 1 && spans.push([-54.54, -53.27, 1]), (!k.a.highRelief || i !== 5) && spans.push([-53.15, -50.7, 2]), i < 3 && spans.push([-48.82, -46.99, 1, 3]), i >= 4 && i < 10 && (!k.a.highRelief || i > 8) && spans.push([-48.82, -46.42, 2]), run(k, z, spans, laminates[(i * 3 + 2) % laminates.length], tabletops);
+  if (i < 4) spans.push([-54.86, -53.65, 1, 2, 16]);
+  if (i >= 4 && i % 2 === 1) spans.push([-54.54, -53.27, 1]);
+  if (!k.a.highRelief || i !== 5) spans.push([-53.15, -50.7, 2]);
+  if (i < 3) spans.push([-48.82, -46.99, 1, 3]);
+  if (i >= 4 && i < 10 && (!k.a.highRelief || i > 8)) spans.push([-48.82, -46.42, 2]);
+  run(k, z, spans, laminates[Math.floor(i / 2) % laminates.length], tabletops);
  }
- for (const z of [-18.4, -14.6, -10.1, -5.53, -1.21, 3.15]) { for (const x of [-52.06, -47.87]) fan(x, 3.19, z, counts.fans + 1); z < -7.01 && fan(-55.85, 3.19, z, counts.fans + 1); }
- for (const z of [9.79, 13.18, 16.98]) for (const x of [-55.01, -51.42]) fan(x, 3.19, z, counts.fans + 1);
- // Clean recessed round white LED downlights across the flat acoustic drop-ceiling (Photo 2).
- for (let i = 0; i < 12; i++) {
-  const z = -19.72 + i * 3.12, xs = z < -6 ? [-57.08, -54.2, -50.5, -46.95] : [-55.25, -51.8, -47.9];
-  for (const x of xs)
-   k.set("salon"), piece("drum", x, 3.182, z, 0.21, 0.024, 0.21, 0x9ca3a8, "metal"), k.set("present"), piece("drum", x, 3.166, z, 0.165, 0.016, 0.165, 0xfffef8, "lamp"), counts.lights++;
+ // Fixtures sit at centres of 600 mm ceiling tiles. Beyond the crosswalk
+ // the hall narrows on the east side, leaving a separate roof over the shop.
+ for (const z of [-18.3, -14.1, -9.9, -5.7, -1.5, 2.7, 9.9, 13.5, 17.1]) {
+  const xs = z < 7.75 ? [-55.5, -51.9, -47.7] : [-54.9, -51.3];
+  for (const x of xs) {
+   fan(x, 3.19, z, counts.fans + 1);
+   piece("cone", x, 2.968, z, 0.202, 0.123, 0.202, 0x525355, "metal");
+  }
  }
- for (const z of [5.23, 7.28])
-  k.set("shell"), box(-50, 3.145, z, 1.32, 0.06, 0.134, 8223093, "metal"), k.set("present"), box(-50, 3.105, z, 1.25, 0.036, 0.1, 0xfffef4, "lamp");
+ for (const z of [-19.5, -16.5, -13.5, -10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 8.7, 11.7, 14.7, 17.7]) {
+  const xs = z < -6.41 ? [-57.3, -54.3, -50.1, -46.5] :
+   z < 7.75 ? [-54.3, -50.1, -46.5] : [-55.5, -53.1, -50.1];
+  for (const x of xs) {
+   if (z === -19.5 && x < -53) continue; // Stalls have their own bulkhead lighting.
+   k.set("salon");
+   piece("drum", x, 3.182, z, 0.21, 0.024, 0.21, 0x9ca3a8, "metal");
+   k.set("present");
+   piece("drum", x, 3.166, z, 0.165, 0.016, 0.165, 0xfffef8, "lamp");
+   counts.lights++;
+  }
+ }
+ for (const z of [5.7, 6.9]) {
+  k.set("shell");
+  box(-50.4, 3.165, z, 1.18, 0.05, 0.23, 0x7d7975, "metal");
+  k.set("present");
+  box(-50.4, 3.135, z, 1.12, 0.02, 0.18, 0xfffef4, "lamp");
+ }
  for (const [i, [hint, z]] of [[-54.26, -14.6], [-51.66, -12.36], [-51.65, -7.66], [-53.91, -5.44], [-52.65, -3.2], [-51.42, 1.28], [-47.83, 3.52], [-51.36, 11.55], [-52.65, 16.07]].entries()) {
   const top = tabletops.find((t) => t.z === z && hint >= t.left && hint <= t.right && t.right - t.left >= 0.68); if (!top) continue;
   const x = Math.max(top.left + 0.26, Math.min(top.right - 0.38, hint)), ang = 0.025 + 0.044 * i;

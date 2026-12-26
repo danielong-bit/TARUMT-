@@ -1,4 +1,4 @@
-import { anchor, tile } from "./placement.mjs";
+import { anchor, tile, top } from "./placement.mjs";
 import { createArt, wallMaps } from "./surfaces.mjs";
 const PI = Math.PI, H = PI * 0.5, clamp01 = (x) => Math.max(0, Math.min(1, x));
 function rounded(T, lite) {
@@ -14,10 +14,21 @@ function geo(T, p, uv, idx, rgb) {
  return g.setAttribute("position", new T.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)), g.setIndex(idx), g.computeVertexNormals(), rgb && g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3)), g;
 }
 function chairBack(T, lite) {
- const p = [], uv = [], idx = [], num = lite ? 10 : 14, half = num / 2, bands = [0, 0.075, 0.5, 0.62, 1]; for (let j = 0; j < bands.length; j++) for (let i = 0; i <= num; i++) {
-  const u = i / num * 2 - 1, v = bands[j], width = 0.426 + 0.055 * Math.min(1, v * 2) - 0.015 * v, y = v * (0.962 - 0.083 * u * u - 0.133 * Math.pow(Math.abs(u), 8)) - 0.46 + 0.045 * u * u;
-  if (p.push(u * width, y, 0.27 * v + 0.24 - 0.96 * u * u), uv.push(u * 0.5 + 0.5, v), !j || !i || j === 2 && Math.abs(i - half) <= 3 && i % 2 === 0) continue;
-  const a = (j - 1) * (num + 1) + i - 1, b = a + num + 1; idx.push(a, a + 1, b, b, a + 1, b + 1);
+ // Moulded chair in the DSA hall photograph. Cut the two windows and
+ // perforated centre rib before curving the shared shell around the seat.
+ const contour = (points, side = 1) => points.map(([x, y]) => new T.Vector2(side * x, y));
+ const edge = [[.39, -.46], [.43, .26], [.42, .36], [.39, .42], [.33, .46], [.19, .48]];
+ const outline = [...contour(edge), new T.Vector2(0, .49), ...contour(edge, -1).reverse(), new T.Vector2(0, -.46)];
+ const opening = [[.117, -.32], [.265, -.32], [.316, -.285], [.333, -.22],
+  [.344, .092], [.319, .166], [.257, .202], [.102, .219], [.088, .193]];
+ const holes = [contour(opening), contour(opening, -1)];
+ if (!lite) for (const side of [-1, 1]) for (const y of [-.235, -.07, .095]) {
+  holes.push(contour([[.02, y], [.046, y], [.046, y + .1], [.02, y + .1]], side));
+ }
+ const p = [], uv = [], idx = T.ShapeUtils.triangulateShape(outline, holes).flat();
+ for (const { x, y } of [...outline, ...holes.flat()]) {
+  p.push(x, y, .205 + .34 * y - 3.1 * x * x);
+  uv.push(x + .5, y + .5);
  }
  return geo(T, p, uv, idx);
 }
@@ -46,19 +57,47 @@ const marker = "#include <lights_fragment_maps>", indirect = `
  float yySky=1.-smoothstep(.2,4.05,abs(yyP.x+45.93));
  float yyTop=clamp((yyY-.2)*.32,0.,1.);
  float yyLane=.5+.5*cos(yyP.x*1.666+4.2)*cos(yyP.z*1.545);
- float yyShop=(1.-smoothstep(.45,2.6,abs(yyP.x+58.2)))*(1.-smoothstep(-5.3,-4.4,yyP.z));
+ // Diffuse spill from the service windows, with a cooler open side.
+ float yyWestPass=1.-smoothstep(.55,3.15,abs(yyP.x+58.2));
+ yyWestPass*=smoothstep(-19.,-17.,yyP.z)*(1.-smoothstep(-6.6,-4.8,yyP.z));
+ float yyNorthPass=(1.-smoothstep(.5,3.,abs(yyP.z+19.6)))*(1.-smoothstep(-52.7,-51.,yyP.x));
+ float yyShop=max(yyWestPass,yyNorthPass);
  float yyLed=(1.-smoothstep(1.,6.,length(yyP.xz-vec2(-47.,12.6))))*(1.-smoothstep(3.8,5.5,yyP.y));
- vec3 yyWarm=vec3(1.,.937,.795)*(1.04+.53*yyLane*yyTop+.38*yyShop);
+ vec3 yyWarm=vec3(1.,.952,.846)*(.58+.47*yyLane*yyTop+1.3*yyShop);
  vec3 yySpill=vec3(.47,.30,.65)*yyLed;
- irradiance+=yyMask*(vec3(.115,.159,.20)*(.33+yySky)+yyWarm*yyPower)+yySpill*yyPower;
+ irradiance+=yyMask*(vec3(.15,.21,.28)*(.33+yySky)+yyWarm*yyPower)+yySpill*yyPower;
+ // The nearest recessed light gives the lacquer a soft moving glint.
+ // Project the reflected eye ray onto the 3.19 m ceiling above the slab.
+ #ifdef YUM_LAMINATE
+  vec3 yyRay=reflect(-geometryViewDir,geometryNormal)*mat3(viewMatrix);
+  if(yyRay.y>.10 && yyMask>0. && yyPower>0.){
+   vec2 yyCeil=yyP.xz+yyRay.xz*((yyCeilingY-yyY)/yyRay.y);
+   bool yySouth=yyCeil.y>7.75;
+   vec2 yyD=abs(yyCeil-vec2(-50.1,yySouth?8.7:-19.5));
+   yyD.y=abs(mod(yyD.y+1.5,3.)-1.5);
+   if(yySouth){
+    yyD.x=min(yyD.x,min(abs(yyCeil.x+53.1),abs(yyCeil.x+55.5)));
+   }else{
+    yyD.x=min(yyD.x,abs(yyCeil.x+46.5));
+    if(yyCeil.y>-18.) yyD.x=min(yyD.x,abs(yyCeil.x+54.3));
+    if(yyCeil.y>-18. && yyCeil.y<-6.41) yyD.x=min(yyD.x,abs(yyCeil.x+57.3));
+   }
+   float yyHit=smoothstep(-20.5,-19.5,yyCeil.y)*(1.-smoothstep(4.5,5.1,yyCeil.y)+smoothstep(8.,8.7,yyCeil.y));
+   yyHit*=1.-smoothstep(17.7,18.4,yyCeil.y);
+   float yyFalloff=dot(yyD,yyD);
+   float yyGlint=.30*exp(-20.*yyFalloff)+.056*exp(-2.*yyFalloff);
+   reflectedLight.indirectSpecular+=vec3(1.,.96,.89)*yyGlint*yyHit*yyMask*yyPower;
+  }
+ #endif
 #endif
 `;
-function lighting(m, power) {
+function lighting(m, power, laminate) {
+ if (laminate) m.defines = { ...m.defines, YUM_LAMINATE: 1, yyCeilingY: (top + tile + 3.19).toFixed(3) };
  const old = m.onBeforeCompile; m.onBeforeCompile = function(shader, renderer) {
     old.call(this, shader, renderer), shader.fragmentShader.includes(marker) && (shader.uniforms.yyPower = power, shader.fragmentShader = `uniform float yyPower;
 ` + shader.fragmentShader.replace(marker, marker + `
 ` + indirect));
- }, m.customProgramCacheKey = () => "block-l-indirect-v7";
+ }, m.customProgramCacheKey = () => "block-l-indirect-v8";
 }
 function kit(T, a) {
  const lite = !!a.lite, power = { value: 1 }, art = createArt(T, lite), maps = wallMaps(T, lite), counts = { tables: 0, chairs: 0, stalls: 0, fans: 0, shopItems: 0, risers: 0, draws: 0, triangles: 0, instances: 0, lights: 0 };
@@ -85,6 +124,8 @@ function kit(T, a) {
     m = standard({ map: maps.coat, roughness: 0.76 }); break;
    case "column":
     m = standard({ map: maps.column, roughness: 0.6 }); break;
+   case "acoustic":
+    m = standard({ map: maps.acoustic, roughness: 0.92 }); break;
    case "ceramic":
     m = standard({ map: maps.ceramic, roughness: 0.5 }); break;
    case "checker":
@@ -112,7 +153,7 @@ function kit(T, a) {
    default:
     m = standard();
   }
-  return m.isMeshStandardMaterial && kind !== "rain" && lighting(m, power), m.name = "Block L / " + kind, materials.set(kind, m), m;
+  return m.isMeshStandardMaterial && kind !== "rain" && lighting(m, power, kind === "poly"), m.name = "Block L / " + kind, materials.set(kind, m), m;
  }
  const shapes = {
   crown: new T.IcosahedronGeometry(.5, lite ? 0 : 1), box: new T.BoxGeometry(), round: rounded(T, lite), back: chairBack(T, lite), plane: new T.PlaneGeometry(), drum: new T.CylinderGeometry(0.5, 0.5, 1, lite ? 8 : 12),
