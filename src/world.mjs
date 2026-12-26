@@ -17,7 +17,7 @@ import { PARKED_COACH_LIFT } from './campus-packs/campus-road-cars.mjs';
 import { buildGate } from "./gate.mjs";
 import { buildStreet } from "./street.mjs";
 const map = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], landmarks = [
- ["Gate 1", 671, 793], ["South courts", 566, 826], ["Bus Stops 1\u20135", 497, 862], ["TAR UMT Arena", 725, 625], ["Pickleball & Futsal", 865, 662], ["Bus Stop LRT Wangsa Maju", 815, 746],
+ ["Gate 1", 671, 793], ["South courts", 566, 826], ["Bus Stops 1\u20135", 497, 862], ["TAR UMT Arena", 725, 625], ["Pickleball & Futsal", 865, 662],
  ["DTAR \xB7 Block T", 874, 552], ["Yum Yum \xB7 Block L", 568, 616], ["Block C", 464, 624], ["The Rimba", 396, 659], ["Block B", 396, 716], ["Block A", 376, 757], ["Block H \xB7 CPUS", 263, 723],
  ["Red Bricks \xB7 Block G", 182, 606], ["DK 1\u20138", 278, 518], ["DK A", 477, 513], ["Block D", 385, 510], ["Block M", 566, 496], ["Library", 568, 413], ["Bangunan Tun Tan Siew Sin", 285, 850],
  ["CITC \xB7 FM Caf\xE9", 361, 986], ["Club House", 935, 407], ["Swimming Pool", 933, 348], ["Sports Complex \xB7 UA", 943, 281], ["Fern House", 1061, 315], ["TAR UMT Hostel", 1479, 246],
@@ -136,22 +136,6 @@ export function* buildWorldStages(T, a) {
  yield;
  installPickleballRoof(T, a, map, courts);
  a.scene.userData.campusBusArcade = !0;
- yield;
- {
-  const [x, z] = map(806, 734); box(x, 2.55, z, 4.4, 0.16, 1.38, red), box(x, 0.48, z, 3, 0.13, 0.45, concrete), block(x, z, 3, 0.45); for (const side of [-1, 1])
-   box(x + side * 1.06, 0.19, z, 0.2, 0.47, 0.34, concrete), box(x + side * 1.93, 1.225, z - 0.48, 0.1, 2.54, 0.11, steel), block(x + side * 1.93, z - 0.48, 0.1, 0.11);
-  // One shared texture, two front faces. Readable from the kerb and the
-  // drop-off without showing mirrored lettering through the shelter.
-  const board=sign("LRT WANGSA MAJU", x, 2.32, z + .72, 3.8, .34, { background: "#41555c",aspect:8.8 });
-  if(board?.isMesh){
-   board.material.side=T.FrontSide;
-   board.userData.gradeAnchor=[x,z];
-   const back=board.clone();
-   back.position.z-=.035;
-   back.rotation.y=Math.PI;
-   board.parent?.add(back);
-  }
- }
  yield;
  function bus(x, z, yaw = 0, insetChassis = false) {
   const begin = [present.children.length, after.children.length];

@@ -37,7 +37,7 @@ import {southCourtFootprints} from '../south-courts.mjs';
 import {yumFloorParts} from '../block-l/building.mjs';
 
 // Legacy-language aliases are searchable; only the English titles are rendered.
-const formerTitles={'Library':'图书馆','Dewan Tunku Abdul Rahman':'东姑阿都拉曼礼堂','Yum Yum Cafeteria':'Yum Yum 食堂','Swimming Pool':'游泳池','Administration Block A':'行政楼 A','Sports Complex':'体育中心','Basketball & Volleyball':'篮球与排球场','Red Bricks Cafeteria':'红砖食堂','Student Hostels':'学生宿舍','FAFB · Block SA':'商学院 SA','Tun Tan Siew Sin Building':'敦陈修信楼','CITC · Cyber Centre':'资讯中心','Pickleball & Futsal':'匹克球场','Gate 1 · Main Entrance':'1 号门 · 正门','Teaching Block M':'教学楼 M','Teaching Block C':'教学楼 C','Teaching Block D':'教学楼 D','Teaching Block B':'教学楼 B','Pre-University Block H':'预科楼 H','Lecture Halls 1–8':'阶梯教室 1–8','Lecture Hall A':'阶梯教室 A','Architecture Exhibition · SE':'建筑展厅 SE','VTAR College':'VTAR 学院','Club House':'会所','Fern House':'蕨园','Bus Stops 1–5':'巴士站 1–5','Wangsa Maju LRT Shuttle Stop':'旺沙玛珠接驳站','Taman Melati LRT Station':'美拉蒂轻快铁站','Taman Bunga Raya':'大红花花园','CECE Childcare Centre':'幼儿园 CECE'};
+const formerTitles={'Library':'图书馆','Dewan Tunku Abdul Rahman':'东姑阿都拉曼礼堂','Yum Yum Cafeteria':'Yum Yum 食堂','Swimming Pool':'游泳池','Administration Block A':'行政楼 A','Sports Complex':'体育中心','Basketball & Volleyball':'篮球与排球场','Red Bricks Cafeteria':'红砖食堂','Student Hostels':'学生宿舍','FAFB · Block SA':'商学院 SA','Tun Tan Siew Sin Building':'敦陈修信楼','CITC · Cyber Centre':'资讯中心','Pickleball & Futsal':'匹克球场','Gate 1 · Main Entrance':'1 号门 · 正门','Teaching Block M':'教学楼 M','Teaching Block C':'教学楼 C','Teaching Block D':'教学楼 D','Teaching Block B':'教学楼 B','Pre-University Block H':'预科楼 H','Lecture Halls 1–8':'阶梯教室 1–8','Lecture Hall A':'阶梯教室 A','Architecture Exhibition · SE':'建筑展厅 SE','VTAR College':'VTAR 学院','Club House':'会所','Fern House':'蕨园','Bus Stops 1–5':'巴士站 1–5','Taman Melati LRT Station':'美拉蒂轻快铁站','Taman Bunga Raya':'大红花花园','CECE Childcare Centre':'幼儿园 CECE'};
 
 export function campusPlan({walking=false}={}){
  const index=createRoadIndex({recurve:true});
@@ -137,7 +137,6 @@ export function campusPlan({walking=false}={}){
  place('Club House','Club House','home',62.7,-73.4,7);
  place('Fern House','Fern House','park',114,-105,5);
  place('Bus Stops 1–5','Bus Stops 1–5','bus',-77.52,80.58,3);
- place('Bus Stop LRT Wangsa Maju','Wangsa Maju LRT Shuttle Stop','bus',30.6,41.14,3);
  place('Taman Melati','Taman Melati LRT Station','bus',-286.1,-115.3,6,'melati','','LRT');
  place('Jalan Malinja','Jalan Malinja','gate',-158,168,2,'malinja-start');
  place('Taman Bunga Raya','Taman Bunga Raya','home',-86.92,148.25,4,'malinja','','TBR');

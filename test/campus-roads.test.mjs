@@ -116,13 +116,10 @@ test("road plan: unique, complete, dimensions finite, no pavement through the se
  }
  {
   const [x, z] = mapRoad(806, 734), curb = mapRoad(816, 746), at = [x, z + 0.87], part = (u, v, w) => scene.children.find((o) => o.isMesh && Math.hypot(o.position.x - x - u, o.position.z - z - v) < 1e-3 && Math.abs(o.scale.x - w) < 1e-3), seat = part(0, 0, 3), roof = part(0, 0, 4.4);
-  assert(seat && roof && !openAt(x, z, colliders)); for (const side of [-1, 1])
-   for (const [u, v, w, supported] of [[side * 1.06, 0, 0.2, seat], [side * 1.93, -0.48, 0.1, roof]]) {
-    const base = part(u, v, w);
-    assert(base && base.position.y - base.scale.y * 0.5 <= -0.032), assert(base.position.y + base.scale.y * 0.5 >= supported.position.y - supported.scale.y * 0.5 - 1e-6), assert(!openAt(x + u, z + v, colliders));
-   }
+  assert(!seat && !roof && openAt(x, z, colliders), "obsolete Arena shelter or bench");
+  for(const sign of [-1,1])assert(openAt(x+sign*1.93,z-.48,colliders),"former shelter post blocks the apron");
   const top = new T.Raycaster(new T.Vector3(curb[0], 0.95, curb[1]), new T.Vector3(0, -1, 0), 0, 1.02).intersectObjects(scene.children, !0)[0];
-  assert(top && top.point.y < 0.18 && top.point.y > 0.04, "Wangsa curb still obstructed"), auditPath([curb, [32, 41.18], [31.9, at[1]], at], colliders, "Wangsa boarding point to seat");
+  assert(top && top.point.y < 0.18 && top.point.y > 0.04, "Arena sidewalk obstructed"), auditPath([curb, [32, 41.18], [31.9, at[1]], at], colliders, "Arena sidewalk to court crossing");
  }
  let samples = 0; for (const x of [-24.23, -23.5, -15.38, -15.15, -14.94, -14.55]) {
   const initial = gatePoint(x, 80), last = gatePoint(x, 46); samples += auditPath([initial, last], colliders, "Gate 1 x=" + x, 0.11); const p = { x: initial[0], z: initial[1] };

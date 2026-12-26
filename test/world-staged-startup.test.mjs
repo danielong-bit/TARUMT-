@@ -38,7 +38,7 @@ test('world construction scheduled at every yield preserves exact geometry/mater
   const sync=fixture(await gate(),lite),syncResult=buildWorld(T,sync.api),expected=snapshot(sync,syncResult);
   const staged=fixture(await gate(),lite),iterator=buildWorldStages(T,staged.api);let step,yields=0;
   do{step=iterator.next();if(!step.done){yields++;await new Promise(resolve=>setImmediate(resolve));}}while(!step.done);
-  assert.equal(yields,17,'nine existing yields plus eight completed installer/vehicle boundaries');
+  assert.equal(yields,16,'completed installer and vehicle boundaries after removing the Arena shelter');
   assert(expected.meshes>100&&expected.blocks>50&&expected.rngCalls>100,'must exercise real campus construction');
   assert.deepEqual(snapshot(staged,step.value),expected,`mode ${lite?'lite':'full'}`);
  }

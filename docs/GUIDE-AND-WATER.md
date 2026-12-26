@@ -30,8 +30,7 @@ and rejects discontinuities. It does not run in the frame loop.
 At Gate 1, enable evening light and turn slowly over the puddle. The former
 50 ms minimum interval (120 ms during era changes) could hold a stale view
 across several display frames. Motion and era changes now refresh the
-projected view every rendered frame. Animated blossoms at the entrance
-also trigger updates while standing still. Static views elsewhere can
+projected view every rendered frame. Static views can
 reuse the previous reflection for up to 90 ms. Each refresh costs a second
 scene draw, so actual frame rates depend on the GPU.
 

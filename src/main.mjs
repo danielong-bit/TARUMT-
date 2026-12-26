@@ -24,7 +24,7 @@ import {registerNightSigns,nightSignLevel} from './campus-night-signs.mjs';
 import {BOOM_PIVOT,LEFT_PIVOT,wantsGateBoomOpen,gateBoomAngle} from './gate1-boom.mjs';
 import {gateBoomFinalShadow} from './gate1-boom-shadow.mjs';
 import {fitRain,standLights} from './last-light.mjs';
-import {eveningSky,floweringGate} from './afterglow.mjs';
+import {eveningSky} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
 import {fitCanvas,frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from './frame-budget.mjs';
@@ -125,7 +125,6 @@ import {bindGraphicsRecovery,discardLostShadowTargets} from './graphics-recovery
 import {campusCameraFov} from './camera-view.mjs';
 import {moteMap} from './mote-mask.mjs';
 import {canInstallCumulus,hasCumulus,installCumulus,removeCumulus} from './v7-cumulus.mjs';
-import branchAtlas from './assets/tabebuia.webp';
 import {campusSwatches,decodeImage,loadGateMark} from './campus-raster.mjs';
 import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
 import {splitRenderCells} from './render-cells.mjs';
@@ -415,7 +414,7 @@ const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign
 
 const assetsReady=Promise.all([
  campusSwatches(),loadGateMark(),loadCampusGate(gateGLB),
- decodeImage(treeAtlas),decodeImage(branchAtlas),
+ decodeImage(treeAtlas),
  Promise.all(Object.entries(atlas).map(async([k,src])=>[k,await decodeImage(src)]))
 ]);
 if(!qa&&film){
@@ -427,7 +426,7 @@ if(!qa&&film){
 }
 const samples=fastCapture?(query.has('lean')?4:8):isSoftwareGl?4:native?16:8;
 
-const [surfaceInputs,gateMark,gateVisual,decodedTree,decodedBranch,rasterRows]=await assetsReady;
+const [surfaceInputs,gateMark,gateVisual,decodedTree,rasterRows]=await assetsReady;
 for(const [k,img] of rasterRows)if(img)decodedAtlas[k]=img;
 setCampusSwatches(surfaceInputs);api.gateMark=gateMark;api.gateVisual=gateVisual;api.lite=lite;
 await yieldStartup('Loading buildings…');
@@ -837,7 +836,6 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!$('guide-dialog').open)changeWalkLight();
 });
 await yieldStartup();
-const flowerTick=floweringGate(T,scene,treeAnchors.crowns,campusProfile,lite,reduce,arena,decodedBranch,native&&!lite&&!isSoftwareGl);
 skyU.detailed={value:0};skyU.evening={value:1};skyU.clock={value:0};
 
 const afterglowSkyBlend=blendTourAfterglowShader(eveningSky);
@@ -1267,8 +1265,6 @@ function cycle(t,prepare=false,preloading=false){
  route.update(p,vyaw,time,paused||airborne||trailer);
  const duskSkyMix=wx?wx.dusk*(.46+.44*wx.cloud+.14*wx.mist)*(1-wx.night):0;
  skyU.evening.value=glow?1:Math.min(1,Math.max(tourAfterglow,duskSkyMix));skyU.clock.value=reduce?0:time;
- const blossomOn=glowSwitch.checked||glow||tourAfterglow>.16;
- flowerTick(blossomOn,time,p,blend,{night:wx?.night??0,dusk:glow?1:wx?.dusk??0,rain:wx?.rain??0});
  if(glow){
   fog.color.copy(afterglowFogBase).lerp(colors.aHi,blend*.46);fog.density=.0087+.005*blend;
   if(roof>0){fog.color.lerp(roofMist,roof*.62);fog.density*=1-.25*roof;}
@@ -1350,8 +1346,6 @@ function cycle(t,prepare=false,preloading=false){
    if(water)mirror.position.set(water.x,water.y,water.z);
    mirror.scale.set(atLibrary?water.w/6.7:inside?1.14:1,atLibrary?water.d/2.92:inside?1:1.39,1);
   }
-  // Even a stationary viewer sees moving petals reflected under the Gate 1 trees.
-  if(blossomOn&&!reduce&&water&&(water===streetMirror||water===gateMirror))reflForceOnce=true;
   mirror.visible=!sports?.above&&!!water&&(glow||blend>.04||(wx?.wet??0)>.04)&&(atLibrary||inside||Math.hypot(p.x-water.x,p.z-water.z)<32);
   let nextMirrorOpacity=Math.max(glow?.66+.34*blend:blend,(wx?.wet??0)*.78)*(atLibrary?.53:inside?.72:.91);
   if(mirror.visible){

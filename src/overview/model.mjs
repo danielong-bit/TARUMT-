@@ -117,7 +117,7 @@ function court(box,x,z,y,w,d,color,edge='#639478'){
 }
 function* amenities(plan,box,face){
  yield* sportsOverviewDetails(plan,box,face,ground);
- // Continuous roof over the five numbered bus bays and the LRT link.
+ // Continuous roof over the five numbered bus bays.
  for(const offset of busBayOffsets){
   const [x,z]=busBayFrame(0,offset),y=ground(x,z);
   box(x,y+3.3,z,3.5,.22,7.4,'#647f86');

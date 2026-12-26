@@ -1,6 +1,7 @@
 // Short cross-sections between the fixed Arena slab, DTAR landing and
 // court bench. The DEM knows the hillside, but cannot resolve either kerb.
 import {smooth} from './grade-field.mjs';
+import {gateAngle,gateCenter} from './gate-alignment.mjs';
 import {COURT_BENCH} from './arena-court-grade.mjs';
 
 // Constant middle grade with a tangent run-in and run-out. A full
@@ -43,4 +44,15 @@ export function arenaApproachGrade(x,z,y,arena,hall){
   return y+(section-y)*smooth((x-22)/2.25);
  }
  return y;
+}
+
+// Blend the three parking spaces into the drop-off lane. Keep the
+// transition up to Bayu Walk behind the wheels, under the colonnade.
+const c=Math.cos(gateAngle),s=Math.sin(gateAngle);
+export function arenaParkingGrade(x,z,y){
+ if(x<8||x>27||z<26||z>44)return y;
+ const dx=x-gateCenter[0],dz=z-gateCenter[1],u=dx*c-dz*s,v=dx*s+dz*c;
+ const weight=smooth((u-33)/3)*smooth((48-u)/2.7)*smooth((v+.55)/3.3)*smooth((8.4-v)/2);
+ const apron=.134*smooth((u-37)/10);
+ return y+(apron-y)*weight;
 }

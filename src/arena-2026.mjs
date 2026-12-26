@@ -1,3 +1,4 @@
+import {entranceRoofs,entranceBays} from './arena-forecourt.mjs';
 import { gateLocal } from "./campus-packs/campus-road-plan.mjs";
 import { crossingBars } from "./arena-frontage-plan.mjs";
 import { sportKit } from "./sports-kit.mjs";
@@ -44,18 +45,9 @@ function crown(T, k) {
  for (let j = 0; j < 34; j++) { const z = -14.8 + j * 0.879, h = 1.3 + 3.13 * (0.5 + 0.5 * sin(j * 12.74)); panel(wild, 20.216, H + 6.194 - h / 2, z, 1.72, h, -PI / 2, growth); }
 }
 function portico(T, k) {
- const { root, B, quad, path, H, apron, material, api, panel, growth, wild, brick } = k, glass = new T.MeshStandardMaterial({ name: "Arena / cool laminated glass", color: 5478293, transparent: !0, depthWrite: !1, side: T.DoubleSide, opacity: 0.55, roughness: 0.17, metalness: 0.29 }), f = sportKit(T, root, "Arena \xB7 entrance joinery"), { box, beam } = f, [cx, cz, a] = path(17, 28.68), pt = (u, y, v) => [cx + cos(a) * u + sin(a) * v, y, cz - sin(a) * u + cos(a) * v], obj = (u, y, v, w, h, d, c, angle = 0) => box(...pt(u, y, v), w, h, d, c, a, 0, angle), steel = 8951701, ink = 3161921;
- for (let i = -4; i <= 4; i++) {
-  let u = i * 1.36;
-  if (beam(pt(u, 3.46, -1.34), pt(u, 3.23, 4.3), 0.086, steel, 0.134), i % 2 === 0 && (beam(pt(u, 5.52, -0.48), pt(u, 3.246, 4.08), 0.042, steel), obj(u, 3.265, 4.095, 0.132, 0.142, 0.136, ink)), i === 4) break;
-  for (let j = 0; j < 4; j++) {
-   const p = (x2, z2) => pt(x2, 3.52 - 0.041 * z2, z2), v = -1.29 + j * 1.38; quad(glass, p(u + 0.024, v), p(u + 1.337, v), p(u + 1.337, v + 1.35), p(u + 0.024, v + 1.35));
-  }
- }
- for (let j = 0; j < 5; j++) obj(0, 3.486 - j * 0.056, -1.3 + j * 1.38, 10.97, 0.074, 0.082, steel); obj(0, 3.216, 4.27, 11.09, 0.193, 0.15, ink), obj(0, 3.21, -1.19, 10.99, 0.37, 0.29, 12935729);
- const lens = f.finish("drop-off canopy lens", { emissive: 16763275, emissiveIntensity: 0.42 }); lens.userData.sportShadow = !0;
- for (const u of [-3.69, 0, 3.69]) box(...pt(u, 3.13, 0.85), 2.06, 0.044, 0.098, 16773074, a, 0, 0, lens);
- root.userData.updatePorticoLenses = (blend) => { lens.emissiveIntensity = 0.42 * (1 - blend); }; const paving = material("drop-off paving", 12170665, 256, 256, (g, w, h) => {
+ const { root, B, quad, path, H, apron, material, api, panel, growth, wild, brick } = k, glass = new T.MeshStandardMaterial({ name: "Arena / cool laminated glass", color: 5478293, transparent: !0, depthWrite: !1, side: T.DoubleSide, opacity: 0.55, roughness: 0.17, metalness: 0.29 }), f = sportKit(T, root, "Arena \xB7 entrance joinery"), [cx, cz, a] = path(17, 28.68);
+ entranceRoofs(k,f,glass);
+ const paving = material("drop-off paving", 12170665, 256, 256, (g, w, h) => {
   g.fillStyle = "#b4afa1", g.fillRect(0, 0, w, h); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++)
    g.fillStyle = ["#c2bcab", "#c4bfaf", "#c8c0ad", "#bbb8ac"][(i + 3 * j) % 4], g.fillRect(i * 64 + 0.5, j * 64 + 0.5, 63, 63);
  }), road = material("Arena side road", 5527641, 256, 256, (g, w, h) => {
@@ -63,9 +55,9 @@ function portico(T, k) {
    g.fillStyle = j % 2 ? "#616164" : "#424447", g.fillRect(j * 191 % 256, (j * 73 + (j / 256 | 0) * 11) % 256, 1, 1);
  }), paint = material("parking enamel", 15000276), kerb = material("black kerb", 2369322), edging = material("brick edge", 12412742);
  for (const m of [paint, kerb, paving, edging, glass]) m.userData.bayuTrim = !0;
- const local = (u, v) => { const [x2, , z2] = pt(u, 0, v); return [x2, z2]; }, world = (x2, z2) => [x2, z2], drive = (u, z2) => [cx + (u + sin(a) * (z2 - cz)) / cos(a), z2];
- function patch(m, u, v, w, d, depth = 0.068, frame = local) {
-  const spacing = frame === drive ? 0.32 : frame === world ? 0.38 : 1.35, n = Math.ceil(w / spacing), b = Math.ceil(d / spacing);
+ const world = (x2, z2) => [x2, z2], drive = (u, z2) => [cx + (u + sin(a) * (z2 - cz)) / cos(a), z2];
+ function patch(m, u, v, w, d, depth, frame) {
+  const spacing = !apron ? Infinity : frame === world ? .38 : .32, n = Math.max(1, Math.ceil(w / spacing)), b = Math.max(1, Math.ceil(d / spacing));
   function q(i, j) { const [x2, z2] = frame(u + w * (i / n - 0.5), v + d * (j / b - 0.5)); return [x2, (apron?.delta(x2, z2) ?? 0) + depth, z2]; }
   function toe(A, B2) { const foot = ([x2, y, z2]) => [x2, y - 0.24, z2]; quad(m, A, B2, foot(B2), foot(A)); }
   for (let i = 0; i < n; i++) for (let j = 0; j < b; j++) {
@@ -73,10 +65,11 @@ function portico(T, k) {
    quad(m, A, B2, C, D, i * w / n / 2, (i + 1) * w / n / 2, j * d / b / 2, (j + 1) * d / b / 2), m === road && (i || toe(D, A), i === n - 1 && toe(B2, C), j || toe(A, B2), j === b - 1 && toe(C, D));
   }
  }
- patch(paving, -1, 1.96, 11.5, 2.94), patch(edging, -6.61, 2.47, 0.25, 1.72, 0.076), patch(road, -1, 5.31, 11.5, 3.92, 0.071);
- // The portico now has a dropped crossing instead of parking lines across the moving lane.
+ // A flush, tiled threshold under the entrance roof, continuous with Bayu Walk.
+ patch(paving,34.72,5.86,2.44,4.36,.068,gateLocal);
+ patch(edging,35.81,6.43,.19,2.83,.079,gateLocal);
+ entranceBays(T,k,f,patch,road,paint);
  for (const [u,v,end] of crossingBars) patch(paint, (u+end)/2, v, end-u, .294, .098, gateLocal);
- patch(paint, -1.15, 3.57, 10.42, 0.119, 0.09);
  patch(road, 8.265, 34.13, 7.03, 3.98, 0.083, drive);
  for (let j = 0; j < 11; j++) patch(j % 2 ? kerb : paint, 21.63 + j * 0.759, 32.26, 0.756, 0.185, 0.103, world);
  for (let j = 0; j < 4; j++) patch(paint, 23.92 + j * 0.39, 34.11, 0.18, 3.16, 0.098, world); for (let j = 0; j < 3; j++) patch(paint, 26.13 + j * 1.44, 34.13, 0.78, 0.075, 0.098, world);

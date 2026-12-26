@@ -221,14 +221,14 @@ function init(){
     const b=el.getBoundingClientRect(),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,h=document.elementFromPoint(x,y);return {label:el.dataset.place,x,y,visible:!el.hidden&&b.width>0&&b.height>0&&x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&el.contains(h)};
    }));
    report.busPinCandidates=pins;save();
-   const pin=pins.find(p=>p.visible&&p.label.includes('Wangsa Maju'))||pins.find(p=>p.visible);
+   const pin=pins.find(p=>p.visible&&p.label.includes('Bus Stops'))||pins.find(p=>p.visible);
    if(pin){
     await step('clickBusMarker',()=>page.mouse.click(pin.x,pin.y),()=>window.__perfProbe.getState().panel==='place',150);
     report.openedBusMarker=pin.label;save();
    }else{
     // Honest fallback navigation when the map's label culling hides every
     // transport pin. Never treat this as a direct map-marker click.
-    await step('findBusPlaceBySearch',()=>page.locator('#oa-query').fill('Wangsa Maju'),()=>window.__perfProbe.getState().panel==='search',150);
+    await step('findBusPlaceBySearch',()=>page.locator('#oa-query').fill('Bus Stops'),()=>window.__perfProbe.getState().panel==='search',150);
     await step('chooseBusSearchResult',()=>page.locator('#oa-panel .oa-result').first().click({timeout:Math.min(remaining(),10000)}),()=>window.__perfProbe.getState().panel==='place',150);
     report.openedBusMarker=null;report.busSearchFallback=true;save();
    }

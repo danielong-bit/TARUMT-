@@ -179,7 +179,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    control('mark','edit','Report a map issue','Report map issue'));
   if(img)campusImage(el('panel').querySelector('.oa-view'),img);
   if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
-  if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus',p.title.includes('Wangsa Maju')?'wangsaMaju':undefined);
+  if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus');
   el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
  }
  function search(){

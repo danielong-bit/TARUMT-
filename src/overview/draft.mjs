@@ -59,7 +59,8 @@ export function readDraft(obj,base,groups){
  }
  for(const t of obj.trees){
   if(!validPosition(t)||!['green','pink','gold'].includes(t.type))return null;
-  out.trees.push({x:t.x,z:t.z,type:t.type});
+  // Keep tree positions when importing older landscape drafts.
+  out.trees.push({x:t.x,z:t.z,type:t.type==='pink'?'green':t.type});
  }
  return out;
 }

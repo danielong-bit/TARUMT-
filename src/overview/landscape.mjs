@@ -234,7 +234,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   const k=4*(Math.floor((z-top)*c.height/d)*c.width+Math.floor((x-left)*c.width/w));
   return data[k]>206&&data[k]<231&&data[k+1]>214&&data[k+2]>207&&data[k+2]<233;
  }
- function plant(x,z,r,blossom=false,outer=false){
+ function plant(x,z,r,outer=false){
   const u=(x+19.04)*.848-(z-53.38)*.53,v=(x+19.04)*.53+(z-53.38)*.848;
   if(Math.abs(u)<11.5+r&&v> -8&&v<38)return;
   if(u>5-r&&u<60+r&&v> -9&&v<15.3+r)return;
@@ -257,7 +257,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   cells.get(key).push([x,z,r]);
   const random=localRandom(Math.imul(Math.round(x*73+z*2001),2246822519));
   if(outer)r*=.68;
-  const palette=outer?silver:blossom?['#f59eac','#f9b2b7','#ed8997']:green;
+  const palette=outer?silver:green;
   const y=ground(x,z),height=r*(1.35+random()*.48),tint=palette[Math.floor(random()*palette.length)];
   g.globalAlpha=outer?.38:.93;
   shade(x,z,r*1.08);shade(x+.67*r,z+.49*r,r*1.41,r*1.34);
@@ -266,7 +266,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   tree(x,y+height,z,r,r*(.93+random()*.31),r*(.9+random()*.15),tint,random()*6);
  }
  // Space plantings by distance along the entire street, including curves.
- function avenue(pts,width,step,outer=false,flower=false){
+ function avenue(pts,width,step,outer=false){
   let next=step*.45;
   for(let i=1;i<pts.length;i++){
    const [x,z]=pts[i-1],dx=pts[i][0]-x,dz=pts[i][1]-z,len=Math.hypot(dx,dz);
@@ -274,7 +274,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
    for(;next<len;next+=step)for(const side of [-1,1]){
     const l=side*(width*.5+(outer?2.9:3.18));
     plant(x+(dx*next+dz*l)/len,z+(dz*next-dx*l)/len,
-     (outer?1.46:1.55)+rng()*.47,flower&&side===1,outer);
+     (outer?1.46:1.55)+rng()*.47,outer);
    }
    next-=len;
   }
@@ -283,13 +283,13 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  for(const [kind,pts,width,id] of roads){
   yield;
   if(kind==='road'||/gate1-arena|library-south|east-campus/.test(id)){
-   avenue(pts,width,3.78,false,/gate1-to-library|red-bricks-front|library-south|a-dropoff/.test(id));
+   avenue(pts,width,3.78);
   }
  }
  for(let j=0;j<11;j++){
-  plant(-104+j*3.7,15.9,1.66,true);
-  plant(-28.6,19-j*3.9,1.53,true);
-  plant(-73-j*3.8,-58.6,1.81,true);
+  plant(-104+j*3.7,15.9,1.66);
+  plant(-28.6,19-j*3.9,1.53);
+  plant(-73-j*3.8,-58.6,1.81);
  }
  // Small groves leave open lawns between the avenues.
  for(let i=0;i<730;i++){
@@ -307,7 +307,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   if((i&31)===0)yield;
   const x=left+15+rng()*(w-30),z=top+15+rng()*(d-30);
   if(!outside(x,z))continue;
-  for(let j=0;j<4;j++)plant(x+rng()*11,z+rng()*11,1.8+rng()*1.66,false,true);
+  for(let j=0;j<4;j++)plant(x+rng()*11,z+rng()*11,1.8+rng()*1.66,true);
  }
  for(const side of [-1,1])for(let j=0;j<(side===1?3:23);j++){
   const [x,z]=gateLocal(side*8.7,3.4+j*.47);
@@ -317,7 +317,7 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
   const y=ground(x,z),r=type==='green'?2.4:1.85;
   shade(x,z,r*1.65);
   box(x,y+1.5,z,.28,3.4,.28,'#705540');
-  tree(x,y+3.45,z,r,r*1.13,r,({green:'#377750',pink:'#f8a2af',gold:'#e1b945'})[type]);
+  tree(x,y+3.45,z,r,r*1.13,r,({green:'#377750',gold:'#e1b945'})[type]);
  }
  // Finer random variation in grass, paving and asphalt, with stable mip levels.
  yield;

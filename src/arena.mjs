@@ -35,9 +35,9 @@ export function* buildArenaStages(THREE, host) {
  yield;
  function vineMap(over) {
   return material(over ? "wild creepers" : "curtains of vines", 6850359, 1024, 256, (g, w, h) => {
-   const palette = over ? ["#465227", "#58612d", "#333f1d", "#81913a", "#94a342", "#768b33"] : ["#344931", "#4c6133", "#5f7339", "#697b42", "#778748", "#7d8d4d", "#919c59"];
+   const palette = over ? ["#465227", "#58612d", "#333f1d", "#81913a", "#94a342", "#768b33"] : ["#496530", "#647e38", "#829a40", "#97ae49", "#aec659", "#c3d469", "#d9e78d"];
    for (let k = 0; k < 320; k++) {
-    const start = rnd() * w, s = rnd() * 7, max = over ? 0.18 + 0.55 * rnd() + 0.13 * sin(start * 0.025) + 0.13 * cos(start * 0.07) : 0.752 + 0.206 * rnd() + 0.033 * sin(start * 0.036) + 0.052 * cos(start * 0.087), end = Math.min(0.995, max) * h;
+    const start = rnd() * w, s = rnd() * 7, max = over ? 0.18 + 0.55 * rnd() + 0.13 * sin(start * 0.025) + 0.13 * cos(start * 0.07) : 0.58 + 0.31 * rnd() + 0.08 * sin(start * 0.036) + 0.093 * cos(start * 0.087), end = Math.min(0.995, max) * h;
     g.strokeStyle = "#354722", g.lineWidth = 1.4, g.beginPath(), g.moveTo(start, 0), g.lineTo(start + 3 * sin(s + end * 0.06), end), g.stroke(); const tone = Math.floor(rnd() * (palette.length - 2));
     for (let y = 0; y < end; y += 6 + rnd() * 5) {
      const x = start + 4 * sin(s + y * 0.052), side = rnd() < 0.5 ? -1 : 1;
@@ -50,6 +50,14 @@ export function* buildArenaStages(THREE, host) {
   g.fillStyle = "rgba(71,86,86,.85)"; for (let i = 0; i < 8; i++)
    g.fillRect(i * 16, 0, 1, w), g.fillRect(0, i * 16, h, 1);
  }, 0.32), floor = bayuPaving(T); floor.color.set("#e4e3e1"), floor.roughness = 0.555;
+ // Fine balusters behind the trailing plants share one cutout surface.
+ const rails=material("balcony balusters",0x495255,512,128,(g,w,h)=>{
+  for(let x=0;x<w;x+=16){
+   g.fillStyle="#3c4445";g.fillRect(x,0,4,h);
+   g.fillStyle="#879190";g.fillRect(x,0,1,h);
+  }
+ },.38);
+ rails.userData.bayuTrim=true;
  const shadow = material("recesses", 4474691), slab = material("balcony slab", 12236460), soffit = fairConcrete(T), steel = zinc; soffit.color.set("#eae6de");
  yield;
  const surfaces = /* @__PURE__ */ new Map(), instances = /* @__PURE__ */ new Map(), temp = new T.Object3D(), cuboid = new T.BoxGeometry(), column = new T.CylinderGeometry(0.5, 0.5, 1, 14), bush = new T.IcosahedronGeometry(0.5, 0), sleeve = new T.CylinderGeometry(0.5, 0.5, 1, 14, 1, !0);
@@ -101,11 +109,12 @@ export function* buildArenaStages(THREE, host) {
   const y = bottom + dy * row; skin(soffit, -1, y - 0.22, 26.35, y - 0.22), skin(slab, 26.35, y - 0.22, 26.35, y + 0.16), skin(slab, 26.35, y + 0.16, -1, y + 0.16); for (let i = 14; i < 42; i += 4) {
    const a = y - 0.22, b = y + 0.16; triangle(soffit, bayuEdge(i, a), bayuEdge(i + 2, a), bayuEdge(i + 4, a)), triangle(slab, bayuEdge(i + 4, b), bayuEdge(i + 2, b), bayuEdge(i, b));
   }
+  skin(rails,26.31,y+.16,26.31,y+1.03);
   skin(timber, 21, y + 0.17, 21, y + 2.84, 0.84, row * 0.37, root, (i) => !clearEnd(i)), skin(shadow, 26.2, y + 0.15, 26.2, y + 0.67), skin(steel, 26.28, y + 0.98, 26.28, y + 1.053), skin(steel, 26.28, y + 0.77, 26.28, y + 0.809), skin(steel, 26.28, y + 0.85, 26.28, y + 0.888);
   for (let i = 0; i < N; i++) { const [x, z, a] = path(i, apron ? apron.rim(i, 26.28, y) : 26.28); B(x, y + 0.76, z, 0.058, 0.58, 0.06, 14475739, a, 0, 0, root, zinc); }
   if (row > 0) for (let i = 0; i < 64; i++) {
    if (i === 12 || i >= 40 && i <= 48 || i > 23 && i < 31 && i % 3 === 0) continue; const [x, z, a] = path(i, 26.62), w = i >= 56 || i >= 24 && i <= 32 ? 2.44 : 2.82;
-   B(x, y + 0.57, z, w, 0.235, 0.365, 4081713, a), panel(vines, x + 0.19 * sin(a), y - 0.469, z + 0.19 * cos(a), w, 2.42, a), panel(vines, x + 0.26 * sin(a), y - 0.339, z + 0.26 * cos(a), w * 0.945, 2.21, a + 0.036);
+   B(x, y + 0.57, z, w, 0.235, 0.365, 4081713, a), panel(vines, x + 0.19 * sin(a), y - 0.469, z + 0.19 * cos(a), w, 2.42, a), panel(vines, x + 0.26 * sin(a), y - 0.339, z + 0.26 * cos(a), w * 0.965, 2.14 + .21*sin(i*2.1+row*3.8), a + 0.036);
   }
   skin( wild, 26.96, y - (row === 0 ? 4.13 : 2.57), 26.71, y + 0.74, 0.185, row * 0.3, growth, (i) => (i * 19 + row * 5) % 13 < 10 && !clearEnd(i) && !(row === 0 && [27, 28, 59, 60].includes(i)) );
  }

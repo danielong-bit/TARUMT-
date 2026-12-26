@@ -1,4 +1,4 @@
-import {arenaApproachGrade} from './arena-approach-grade.mjs';
+import {arenaApproachGrade,arenaParkingGrade} from './arena-approach-grade.mjs';
 import {vehicleRoadGrade} from "./vehicle-road-grade.mjs";
 import {createRoadTransitions} from "./road-transition-grade.mjs";
 import { cpusBGrade } from "./cpus-block-b.mjs";
@@ -106,7 +106,7 @@ function combinedGrade(x, z, y) {
  const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y);
  if(!terrainAvailable)return h;
  const surface=malinjaHeight(x,z,busApron(x,z,dtarDriveGrade(x,z,h)),malinjaBase);
- return arenaApproachGrade(x,z,surface,yumArenaLevel,hallDatum);
+ return arenaParkingGrade(x,z,arenaApproachGrade(x,z,surface,yumArenaLevel,hallDatum));
 }
 const rawVehicleGrade=(x,z)=>combinedGrade(x,z,field.profile(x,z));
 const baselineProfile = (x,z) => {const y=rawVehicleGrade(x,z);return terrainAvailable?vehicleRoadGrade(x,z,y):y;};

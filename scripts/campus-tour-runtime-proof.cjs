@@ -141,7 +141,8 @@ async function main(){
     assert(!/[\u3400-\u9fff]/.test(a.text),'Bus panel must be English-only');assert(a.links.includes(expected.source)&&a.links.includes(BUS_SOURCE)&&a.links.includes(BUS_ROUTE_SOURCE)&&a.links.includes(BUS_SERVICE_SOURCE),'Official timetable links missing');
     if(shots)await page.screenshot({path:path.join(out,'bus-dec25-more-panel.png')});
     await page.locator('#oa-close').click();
-    const pin=page.locator('#oa-pins button[data-place="Bus Stop LRT Wangsa Maju"]');assert.equal(await pin.count(),1,'Wangsa Maju bus marker missing');
+    assert.equal(await page.locator('#oa-pins button[data-place="Bus Stop LRT Wangsa Maju"]').count(),0);
+    const pin=page.locator('#oa-pins button[data-place="Bus Stops 1–5"]');assert.equal(await pin.count(),1,'Bus bays marker missing');
     // A marker can be outside the current map view after returning from the
     // roof. Activate its existing click handler (rather than faking panel DOM).
     const visible=await pin.isVisible();await pin.evaluate(p=>p.click());await page.locator('#oa-bus-times').click();const b=await busPanel();

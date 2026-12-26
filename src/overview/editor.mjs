@@ -130,7 +130,7 @@ export function editorPanel(ctx,compare=false){
   for(const name of ['build','road','tree'])el(name).setAttribute('aria-pressed',name===mode);
   if(mode==='build')selectOptions(part,[...groups.keys()].sort().map(k=>[k,k.replace(/^宿舍 · /,'Hostel · ')]),building);
   else if(mode==='road')selectOptions(part,base.roads.map((r,i)=>[i,roadName(r,i)]),road);
-  else selectOptions(part,[['green','Rain tree'],['pink','Pink trumpet tree'],['gold','Golden trumpet tree']]);
+  else selectOptions(part,[['green','Rain tree'],['gold','Golden trumpet tree']]);
   refresh(focus);
  }
  function select(focus){

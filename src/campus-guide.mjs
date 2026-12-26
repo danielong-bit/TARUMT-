@@ -71,7 +71,7 @@ function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, 
   const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); return e;
  }, add=(tag,attrs,content)=>{const e=create(tag,attrs);if(content!==undefined)e.textContent=content;svg.append(e);return e;}, permitted = travel?.nodes.filter((node) => travel.ready(node.key)) ?? [], places = stops.map((s) => ({ ...s, visits: [] })); let next = places.reduce((n, s) => Math.max(n, s.id + 1), 0);
  for(const {name,p} of landmarks){
-  if(!/^(Bus Stops|Bus Stop LRT|Fern House)/.test(name)||!p?.every(Number.isFinite)||places.some(s=>s.label===name))continue;
+  if(!/^(Bus Stops|Fern House)/.test(name)||!p?.every(Number.isFinite)||places.some(s=>s.label===name))continue;
   places.push({id:next++,label:name,p,detail:'Game landmark · map only',visits:[]});
  }
  for(const s of officialMapLandmarks(landmarks, roads)){

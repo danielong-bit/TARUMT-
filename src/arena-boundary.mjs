@@ -56,13 +56,27 @@ export function buildArenaBoundary(T,a,bend){
   }
  }
  // Face incoming traffic from the end of the island, outside the lane.
- const sign=gate(13.56,7.02),yaw=.559-Math.PI/2;
+ const sign=gate(13.56,7.02),yaw=.559-1.24;
+ // Low reflective barrier across the island tip, clear of the one-way lane.
+ for(const [u,v] of [[14.42,7.01],[18.82,7.07],[20.12,7.07]]){
+  const foot=gate(u,v);
+  piece(foot,.55,.086,1.1,.086,slate,.559);
+  piece(foot,.12,.19,.17,.19,steel,.559);
+  for(const y of [.4,.84])piece(foot,y,.091,.21,.091,cap,.559);
+  a.block(...foot,.1,.1,0,{minY:0,maxY:1.1});
+ }
+ const red=0xd53632;
+ piece(gate(13.53,7.02),.25,1.2,.27,.45,red,.559);
+ piece(gate(13.53,7.02),.49,1.15,.31,.29,red,.559);
+ for(const u of [13.16,13.9])piece(gate(u,7.17),.5,.16,.16,.016,cap,.559);
+ a.block(...gate(13.53,7.02),1.2,.46,.559,{minY:0,maxY:2.41});
+ for(let i=0;i<8;i++)piece(gate(17.65+i*.701,7.33),.136,.693,.16,.16,i%2?slate:ivory,.559);
  piece(sign,.865,.07,1.76,.07,steel,yaw);
  for(const y of [.34,.72,1.1])piece(sign,y,.079,.182,.079,cap,yaw);
- const disc=new T.Mesh(new T.CylinderGeometry(.364,.364,.061,24),new T.MeshStandardMaterial({color:0xc63432,roughness:.7}));
+ const disc=new T.Mesh(new T.CylinderGeometry(.435,.435,.061,32),new T.MeshStandardMaterial({color:0xc63432,roughness:.7}));
  disc.name='Arena exterior / no entry';disc.position.set(sign[0],1.967,sign[1]);
  disc.rotation.set(Math.PI/2,yaw,0,'YXZ');a.scene.add(disc);
- piece([sign[0]+.035*Math.sin(yaw),sign[1]+.035*Math.cos(yaw)],1.967,.522,.11,.013,cap,yaw);
+ piece([sign[0]+.035*Math.sin(yaw),sign[1]+.035*Math.cos(yaw)],1.967,.65,.137,.013,cap,yaw);
  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.81}),parts.length);
  mesh.name='Arena exterior / pagar and kerb';
  parts.forEach(([matrix,tint],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.set(tint));});

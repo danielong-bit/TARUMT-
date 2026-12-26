@@ -1,22 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import module from 'node:module';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED_WEATHER_HASH = '7a0a67ba5bee376902db553b57a11021d32437b915d245d0b5673a0fbbdc0e21';
-
-// Allow importing src/afterglow.mjs (which imports tabebuia.webp) inside plain Node.
-module.registerHooks({
-  load(url, context, nextLoad) {
-    if (url.endsWith('.webp')) {
-      return { format: 'module', shortCircuit: true, source: 'export default "";' };
-    }
-    return nextLoad(url, context);
-  },
-});
 
 const readSrc = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const results = [];
@@ -138,19 +127,16 @@ check(
   'keeps frameBudget and wantsFrame intact',
 );
 
-const afterglow = readSrc('src/afterglow.mjs');
 check(
   'anim',
-  'Afterglow resting petals shifted to init',
-  afterglow.includes('if (i % 3 === 0)') && afterglow.includes('moving.push('),
-  'writes 417 static resting petals once at startup',
+  'Afterglow is sky-only',
+  !/floweringGate|flowerTick|blossomOn|tabebuia/.test(mainSrc) && !/InstancedMesh/.test(readSrc('src/afterglow.mjs')),
+  'no gate or roof particle updates',
 );
 
 // 2. Live micro-benchmarks & deterministic parity checks
 const T = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')).href);
 const { weatherMap } = await import(pathToFileURL(path.join(ROOT, 'src/age.mjs')).href);
-const { floweringGate } = await import(pathToFileURL(path.join(ROOT, 'src/afterglow.mjs')).href);
-const { reclaimStand } = await import(pathToFileURL(path.join(ROOT, 'src/last-light.mjs')).href);
 const { installDebris } = await import(pathToFileURL(path.join(ROOT, 'src/detail.mjs')).href);
 const { installCumulus, removeCumulus } = await import(pathToFileURL(path.join(ROOT, 'src/v7-cumulus.mjs')).href);
 
@@ -166,51 +152,6 @@ check(
   wmHash === EXPECTED_WEATHER_HASH && wmMs < 120,
   `${wmMs.toFixed(1)} ms (< 120 ms), sha256=${wmHash.slice(0, 12)}...`,
 );
-
-// floweringGate steady-state speed + resting-petal immutability
-{
-  const scene = new T.Scene();
-  const dummyArena = new T.Group();
-  const crowns = Array.from({ length: 12 }, (_, i) => [0, -25 + i * 2, 4, 62 + (i % 3) * 2, 1.0]);
-  const tick = floweringGate(T, scene, crowns, () => 0, false, false, dummyArena, { width: 1, height: 1 });
-  let swarm = null;
-  scene.traverse((o) => { if (o.isInstancedMesh && o.count === 1250) swarm = o; });
-  const gatePos = { x: -19, y: 0, z: 63 };
-  tick(true, 0.5, gatePos, 0, null);
-  const restBefore = Float32Array.from(swarm.instanceMatrix.array.slice(0, 16));
-  const t0 = performance.now();
-  for (let i = 0; i < 600; i++) tick(true, 0.5 + (i + 1) / 60, gatePos, 0, null);
-  const fgMs = performance.now() - t0;
-  let restDrift = 0;
-  for (let i = 0; i < 16; i++) restDrift = Math.max(restDrift, Math.abs(swarm.instanceMatrix.array[i] - restBefore[i]));
-  check(
-    'bench',
-    'floweringGate 600 frames',
-    restDrift === 0 && fgMs < 180,
-    `${fgMs.toFixed(1)} ms (< 180 ms), resting drift=${restDrift}`,
-  );
-}
-
-// reclaimStand steady-state speed + settled-petal immutability
-{
-  const dummyArena = new T.Group();
-  const tick = reclaimStand(T, dummyArena, new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial(), new T.CircleGeometry(1, 8), false, false);
-  let drift = null;
-  dummyArena.traverse((o) => { if (o.isInstancedMesh && o.count === 515) drift = o; });
-  tick(true, 0.5, 1.0);
-  const settledBefore = Float32Array.from(drift.instanceMatrix.array.slice(0, 16));
-  const t0 = performance.now();
-  for (let i = 0; i < 600; i++) tick(true, 0.5 + (i + 1) / 60, 1.0);
-  const rsMs = performance.now() - t0;
-  let settledDrift = 0;
-  for (let i = 0; i < 16; i++) settledDrift = Math.max(settledDrift, Math.abs(drift.instanceMatrix.array[i] - settledBefore[i]));
-  check(
-    'bench',
-    'reclaimStand 600 frames',
-    settledDrift === 0 && rsMs < 180,
-    `${rsMs.toFixed(1)} ms (< 180 ms), settled drift=${settledDrift}`,
-  );
-}
 
 // installDebris steady-state zero redundant writes
 {

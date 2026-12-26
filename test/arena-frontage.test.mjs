@@ -29,7 +29,7 @@ function walk(path,colliders){
  }
 }
 
-test('Overview and street fence have the Arena crossing, Wangsa Maju and KL162 gaps',()=>{
+test('Overview and street fence have the Arena crossing, court access and KL162 gaps',()=>{
  for(const runs of [overviewFence,walkingFence(bend)]){
   assert.equal(runs.length,4);
   for(let i=1;i<runs.length;i++){
@@ -71,4 +71,61 @@ for(const lite of [true,false])test('Arena drive has real asphalt, pedestrian po
  walk(frontageWalk,boxes);
  walk([gate(34.54,13.1),gate(34.54,6.2)],boxes);
  walk([[31.9,41.2],[31.9,37.93],[27.54,37.93]],boxes);
+});
+
+test('Covered cars sit in marked bays between the columns, away from the pedestrian crossing',async()=>{
+ const {arenaBays,baySurface}=await import('../src/arena-forecourt.mjs');
+ const {CAR_SPECS}=await import('../src/campus-packs/campus-road-cars.mjs');
+ const scene=new T.Group(),boxes=[];
+ const arena=buildArena(T,{scene,present:new T.Group(),after:new T.Group(),highRelief:true,support(){},
+  block(x,z,w,d,yaw,range){
+   // The ground-level grid must exclude the Sky Field perimeter overhead.
+   if((range?.minY??0)<1.76)boxes.push({x,z,w,d,yaw});
+  }});
+ arena.position.y=grade(0,0);
+ scene.updateMatrixWorld(true);
+ const paving=arena.getObjectByName('Arena / Arena side road');
+ const glass=arena.getObjectByName('Arena / cool laminated glass');
+ const cars=arena.getObjectByName('Arena / covered parking');
+ const pos=cars.geometry.attributes.position,colors=cars.geometry.attributes.color;
+ assert([...pos.array,...colors.array].every(Number.isFinite));
+ const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,8);
+ for(const {u,v,variant} of arenaBays){
+  const [x,z]=gate(u,v),y=grade(x,z);
+  assert(!openAt(x,z,boxes));
+  ray.ray.origin.set(x,y+7,z);
+  const roof=ray.intersectObject(glass,false)[0],car=ray.intersectObject(cars,false)[0];
+  assert(roof&&car&&roof.point.y>car.point.y+1.5);
+  const [W,L]=CAR_SPECS[variant];
+  for(const side of [-1,1])for(const end of [-1,1]){
+   const [X,Z]=gate(u+side*(W-.0585),v+end*L*.64);
+   ray.ray.origin.set(X,y+1,Z);
+   const road=ray.intersectObject(paving,false)[0];
+   assert(road&&Math.abs(road.point.y-grade(X,Z)-baySurface)<.004);
+   let gap=Infinity;
+   for(let i=0;i<pos.count;i++){
+    const dx=pos.getX(i)-X,dz=pos.getZ(i)-Z;
+    if(Math.hypot(dx,dz)<.22)gap=Math.min(gap,pos.getY(i)+arena.position.y-grade(pos.getX(i),pos.getZ(i))-baySurface);
+   }
+   assert(Math.abs(gap)<.004,'wheel to paving gap '+gap);
+  }
+ }
+ walk([gate(34.54,9.82),gate(34.54,5.61),gate(33.13,5.38),gate(33.13,1.34)],boxes);
+ walk([gate(35,1.3),gate(45,1.3)],boxes);
+});
+
+test('Arena has no Wangsa Maju stop in either guide and old pink trees load as rain trees',async()=>{
+ const {campusPlan}=await import('../src/overview/plan.mjs');
+ const {emptyDraft,readDraft,editGroups}=await import('../src/overview/draft.mjs');
+ const {landmarks}=await import('../src/world.mjs');
+ assert(!landmarks.some(({name})=>/Wangsa Maju/i.test(name)));
+ for(const walking of [true,false]){
+  const plan=campusPlan({walking});
+  assert(!plan.places.some(p=>/Wangsa Maju/i.test(p.label+p.title+p.keywords)));
+  assert(plan.places.some(p=>p.label==='Bus Stops 1–5'&&p.kind==='bus'));
+  assert(plan.places.some(p=>p.title==='Taman Melati LRT Station'));
+  const draft=emptyDraft();
+  draft.trees.push({x:8,z:45,type:'pink'});
+  assert.deepEqual(readDraft(draft,plan,editGroups(plan)).trees,[{x:8,z:45,type:'green'}]);
+ }
 });

@@ -2,8 +2,7 @@ import {gateLocal as gate} from './campus-packs/campus-road-plan.mjs';
 import {publicGateWalkPoint} from './gate-bus-stop.mjs';
 
 // Gate u increases eastwards, v faces Jalan Malinja. Both scales use this
-// one-way axis. The close model has the full-sized Arena plinth, waiting
-// shelter and portico. The final turn must meet its actual paved throat.
+// one-way axis. The walking view fits the full-size plinth and portico.
 export const driveWidth=4.2, axis=9.75;
 export const drive=[
  gate(0,axis),gate(12,axis),gate(23,axis),gate(40.7,axis),
@@ -13,18 +12,18 @@ export const pagar=[
  gate(11.25,13.38),gate(34,12.95),gate(40,12.98),gate(43,13.35),
  gate(45,14.2),[27.7,41.44],[31,40.62],[35.25,40.36],[44,40.97],[54,41.95]
 ];
-export const arenaExit=[33.24,35.84],shuttleExit=[30.25,33.46];
+export const arenaExit=[33.24,35.84],courtExit=[30.25,33.46];
 export const crossingBars=Array.from({length:5},(_,i)=>[33.58,8.61+i*.59,35.52]);
-const [west,east]=arenaExit,[stopWest,stopEast]=shuttleExit;
+const [west,east]=arenaExit,[courtWest,courtEast]=courtExit;
 export const overviewFence=[
  [pagar[0],gate(west,12.97)],
- [gate(east,12.96),...pagar.slice(2,6),[stopWest,40.81]],
- [[stopEast,40.46],pagar[7],[39.35,40.65]],
+ [gate(east,12.96),...pagar.slice(2,6),[courtWest,40.81]],
+ [[courtEast,40.46],pagar[7],[39.35,40.65]],
  [[45.85,41.15],pagar.at(-1)]
 ];
 
 // Run behind the 2.12 m public sidewalk. Leave the two real pedestrian
-// portals, the KL162 boarding apron and the inner shuttle stop clear.
+// portals and the KL162 boarding apron clear.
 export const frontageFenceRuns=[[10.6,16.1],[22.4,29.4]],frontageFenceOffset=10.81;
 export function walkingFence(bend){
  const verge=u=>gate(u,13.31-.045*u);
@@ -34,14 +33,14 @@ export function walkingFence(bend){
  const rail=t=>bend.at(t,frontageFenceOffset);
  return [
   [verge(12.76),verge(west)],
-  [verge(east),verge(38),...[1.5,3,4.5,6,7,8].map(at),[stopWest,end[1]-.042]],
+  [verge(east),verge(38),...[1.5,3,4.5,6,7,8].map(at),[courtWest,end[1]-.042]],
   [rail(a),rail(13.3),rail(b)],
   [c,24.7,27,d].map(rail)
  ];
 }
 
 // u, building side and public side. Keep a kerb beyond the asphalt, taper
-// past the sign and meet the portico before the LRT shelter's west post.
+// past the sign and meet the portico at the Gate 6 bend.
 const half=driveWidth/2;
 export const driveSections=[
  [13.91,axis-half,axis+half],[18.6,axis-half,axis+half],[23,axis-half,axis+half],
@@ -62,12 +61,20 @@ export function drawArenaDrive(w){
   w.top([gate(u,a),gate(u,b),gate(U,B),gate(U,A)],.078,asphalt);
  }
  // Paved edge to the sign and the two flush pedestrian thresholds.
+ strip(13.92,7.25,18.35,7.66);
  strip(18.35,5.02,23.91,7.72);
+ strip(20.95,.46,23.91,5.02);
+ strip(23.91,1.82,26.53,6.16);
+ strip(26.53,3.44,west,6.66);
  strip(23.91,6.16,26.53,7.72);
  strip(west,5.81,east,12.97);
+ // Fillet the return to the service lane around the end of the bays.
+ w.top([gate(44,10.68),gate(45.72,9.31),gate(46.65,8.47),[25.4,37.3]],.078,asphalt);
+ w.top([[24.93,35.65],[25.4,37.3],[29.96,37.98],[30.22,35.81]],.078,asphalt);
+ w.top([gate(44,10.68),[25.4,37.3],[25.25,38.53],[24.24,40.1]],.055,0xbcb5a4);
  w.top([[30,41.1],[33.7,41.1],[33.7,37.19],[30,37.19]],.055,0xbcb5a4);
  w.top([[25.25,36.1],[30,36.1],[30,38.53],[25.25,38.53]],.055,0xbcb5a4);
- // Mark the flush crossing from the court ramp to the stop.
+ // Mark the flush crossing from the court ramp to the sidewalk.
  for(let i=0;i<7;i++){
   const z=33.87+i*.54;
   w.line([30.9,z],[32.86,z-.28],.235,.091,mark);
