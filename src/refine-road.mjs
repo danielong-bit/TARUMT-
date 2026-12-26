@@ -34,12 +34,15 @@ export function* roadStages(T, { roots, grade, heights, lite = !1, tolerance = l
   for (let t = 0; t < 2; t++) u.push(fr((u[2 * i + t] + u[2 * j + t]) * 0.5)); return point(b, n), b.cache.set(code, n), added++, n;
  }
  const d2 = (a, b) => (xs[a] - xs[b]) ** 2 + (zs[a] - zs[b]) ** 2, key = (a, b) => a < b ? a * 1048576 + b : b * 1048576 + a;
+ // Interpolate bevels as carefully as the bed on the steep, narrow
+ // outside of the DTAR walk. Shared marks keep both kerb faces conforming.
+ const bankTolerance=(x,z,normal)=>x>22&&x<28&&z>-38&&z<-28?Math.min(.008,normal):normal;
  function wrong(i, j, length) {
   // At the west apron seam a narrow change in slope can fall between
   // the midpoint probes on the long kerb strips.
   if(length>Math.max(lower,.36)&&Math.abs((xs[i]+xs[j])*.5+42)<2&&Math.abs((zs[i]+zs[j])*.5-22)<3)return true;
   if (length <= lower) return !1; if (length > upper) return !0; const code = key(i, j), stored = edgeError.get(code); if (stored !== void 0) return stored;
-  const a = xs[i], b = zs[i], c = xs[j], d = zs[j], u = ys[i], v = ys[j]; samples++; const mid = height((a + c) * 0.5, (b + d) * 0.5), limit = road[i] && road[j] ? roadLimit : tolerance;
+  const a = xs[i], b = zs[i], c = xs[j], d = zs[j], u = ys[i], v = ys[j]; samples++; const mid = height((a + c) * 0.5, (b + d) * 0.5), limit = bankTolerance((a+c)/2,(b+d)/2,road[i] && road[j] ? roadLimit : tolerance);
   let yes = Math.abs(mid - (u + v) * 0.5) > limit; if (!yes && length > 1.25) {
    samples += 2; const x = height(0.75 * a + 0.25 * c, 0.75 * b + 0.25 * d), z = height(0.25 * a + 0.75 * c, 0.25 * b + 0.75 * d);
    yes = Math.abs(x - (0.75 * u + 0.25 * v)) > limit || Math.abs(z - (0.25 * u + 0.75 * v)) > limit;
@@ -49,7 +52,7 @@ export function* roadStages(T, { roots, grade, heights, lite = !1, tolerance = l
  function check(mark, i, j, k) {
   const a = d2(i, j), b = d2(j, k), c = d2(k, i), long = Math.max(a, b, c); if (long <= lower) return; const A = wrong(i, j, a), B = wrong(j, k, b), C = wrong(k, i, c); if (!A && !B && !C) {
    const area = Math.abs((xs[j] - xs[i]) * (zs[k] - zs[i]) - (xs[k] - xs[i]) * (zs[j] - zs[i])); if (area < 0.034 || area < 6e-3 * long) return; samples++;
-   const m = height((xs[i] + xs[j] + xs[k]) / 3, (zs[i] + zs[j] + zs[k]) / 3), limit = road[i] && road[j] && road[k] ? roadLimit : tolerance;
+   const m = height((xs[i] + xs[j] + xs[k]) / 3, (zs[i] + zs[j] + zs[k]) / 3), limit = bankTolerance((xs[i]+xs[j]+xs[k])/3,(zs[i]+zs[j]+zs[k])/3,road[i] && road[j] && road[k] ? roadLimit : tolerance);
    if (Math.abs(m - (ys[i] + ys[j] + ys[k]) / 3) <= limit) return;
   }
   (A || a === long) && mark.add(key(i, j)), (B || b === long) && mark.add(key(j, k)), (C || c === long) && mark.add(key(k, i));

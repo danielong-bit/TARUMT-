@@ -28,7 +28,19 @@ function portico(x,z,y,arena){
  return y+(surface-y)*w;
 }
 
-export function arenaApproachGrade(x,z,y,arena){
+export function arenaApproachGrade(x,z,y,arena,hall){
  if(x>17.6&&x<73&&z>25.94&&z<56)return portico(x,z,y,arena);
+ if(x>22&&x<29&&z>-38.8&&z<-27){
+  // Loft the upper footway between the existing north drive and the
+  // covered hall ramp. Keep the west toe on the lower Arena slab.
+  const north=hall-.82*smooth((29-x)/7);
+  const t=Math.max(0,Math.min(1,(x-18.7)/9.8));
+  const south=arena+(hall-arena)*(.76*t+.24*smooth(t));
+  const toe=23.25+.22*(z+32);
+  const bank=arena+(hall-arena)*smooth((x-toe)/3.85);
+  const landing=north+(bank-north)*smooth((z+38.8)/6.45);
+  const section=landing+(south-landing)*smooth((z+32.25)/5.25);
+  return y+(section-y)*smooth((x-22)/2.25);
+ }
  return y;
 }

@@ -66,7 +66,12 @@ export function drawArenaDrive(w){
  strip(23.91,6.16,26.53,7.72);
  strip(west,5.81,east,12.97);
  w.top([[30,41.1],[33.7,41.1],[33.7,37.19],[30,37.19]],.055,0xbcb5a4);
- w.top([[25.25,37.35],[30,37.35],[30,39.12],[25.25,39.12]],.055,0xbcb5a4);
+ w.top([[25.25,36.1],[30,36.1],[30,38.53],[25.25,38.53]],.055,0xbcb5a4);
+ // Mark the flush crossing from the court ramp to the stop.
+ for(let i=0;i<7;i++){
+  const z=33.87+i*.54;
+  w.line([30.9,z],[32.86,z-.28],.235,.091,mark);
+ }
  w.line(gate(14.12,7.93),gate(14.12,11.37),.16,.093,mark);
  for(const u of [16.96,38.21]){
   const v=u<20?axis:9.47;

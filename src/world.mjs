@@ -140,7 +140,17 @@ export function* buildWorldStages(T, a) {
  {
   const [x, z] = map(806, 734); box(x, 2.55, z, 4.4, 0.16, 1.38, red), box(x, 0.48, z, 3, 0.13, 0.45, concrete), block(x, z, 3, 0.45); for (const side of [-1, 1])
    box(x + side * 1.06, 0.19, z, 0.2, 0.47, 0.34, concrete), box(x + side * 1.93, 1.225, z - 0.48, 0.1, 2.54, 0.11, steel), block(x + side * 1.93, z - 0.48, 0.1, 0.11);
-  sign("LRT WANGSA MAJU", x, 2.32, z + 0.72, 3.8, 0.34, { background: "#41555c" });
+  // One shared texture, two front faces. Readable from the kerb and the
+  // drop-off without showing mirrored lettering through the shelter.
+  const board=sign("LRT WANGSA MAJU", x, 2.32, z + .72, 3.8, .34, { background: "#41555c",aspect:8.8 });
+  if(board?.isMesh){
+   board.material.side=T.FrontSide;
+   board.userData.gradeAnchor=[x,z];
+   const back=board.clone();
+   back.position.z-=.035;
+   back.rotation.y=Math.PI;
+   board.parent?.add(back);
+  }
  }
  yield;
  function bus(x, z, yaw = 0, insetChassis = false) {

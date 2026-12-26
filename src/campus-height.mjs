@@ -91,6 +91,7 @@ function dtarDriveGrade(x, z, y) {
  const bank = Math.min(Math.max(0, y - grade), .42 * Math.max(0, x - 74));
  return y + (grade + bank * hillside - y) * weight;
 }
+const hallDatum=field.padLevel('dtar');
 function combinedGrade(x, z, y) {
  terrainAvailable && (y = yumApproachGrade(x, z, y, field.profile)), terrainAvailable && (y = blockLFrontageGrade(x, z, blockLRoadDatum(x, z, rimbaLink(x, z, y)), yumArenaLevel)), terrainAvailable && (y = blockAWalkGrade(x, z, y, field.profile)), terrainAvailable && (y = cpusBGrade(x, z, y, field.profile));
  // Blend the Arena shoulder into the level Gate 1 box junction along
@@ -105,7 +106,7 @@ function combinedGrade(x, z, y) {
  const h = hallApproach(x, z, terrainAvailable ? arenaCourtHeight(x, z, eastTerraceHeight(x, z, y)) : y);
  if(!terrainAvailable)return h;
  const surface=malinjaHeight(x,z,busApron(x,z,dtarDriveGrade(x,z,h)),malinjaBase);
- return arenaApproachGrade(x,z,surface,yumArenaLevel);
+ return arenaApproachGrade(x,z,surface,yumArenaLevel,hallDatum);
 }
 const rawVehicleGrade=(x,z)=>combinedGrade(x,z,field.profile(x,z));
 const baselineProfile = (x,z) => {const y=rawVehicleGrade(x,z);return terrainAvailable?vehicleRoadGrade(x,z,y):y;};

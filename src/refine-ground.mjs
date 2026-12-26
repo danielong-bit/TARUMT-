@@ -57,7 +57,7 @@ function refineGround({ pos, idx, uv, rgb, profile, datum, lite = !1, cutRects =
     const i=Math.floor(code/radix),j=code-i*radix,h=midY.get(code);
     if(h===undefined)continue;
     const error=Math.abs(h-(pos[i*3+1]+pos[j*3+1])*.5);
-    if(error>Math.max(tolerance,.075))active.push({code,error});
+    if(error>Math.max(tolerance,.055))active.push({code,error});
    }
    if(!active.length)break;
    if(active.length>room)active.sort((a,b)=>b.error-a.error);

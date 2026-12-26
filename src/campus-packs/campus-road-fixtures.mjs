@@ -106,6 +106,35 @@ function signs(w, a) {
   const a1 = pt(f(-0.16, 0.052), 1.68), b = pt(f(0.16, 0.052), 1.68), c = pt(f(0.078, 0.052), 1.793), d = pt(f(-0.078, 0.052), 1.793); w.face([a1, b, c, d], 2436396, 1);
  }
 }
+// Use the road writer so the rail follows the very same graded vertices as
+// the walk. Keep the inside free, including the southern court crossover.
+function guardRail(w,a,route,start,end,offset,pairs){
+ const edge=0xd1cabd,steel=0x566269,cap=0xa9b4b6;
+ for(let i=0;i<pairs;i++){
+  const lo=start+(end-start)*i/pairs,hi=start+(end-start)*(i+1)/pairs;
+  const [x,z]=route.at(lo,offset),[X,Z]=route.at(hi,offset);
+  const length=Math.hypot(X-x,Z-z),yaw=Math.atan2(z-Z,X-x),f=frame([x,z],yaw);
+  w.box(f,length/2,0,.103,length,.156,.213,edge);
+  w.box(f,length/2,0,1.045,length+.012,.064,.067,cap);
+  for(const h of [.46,.745])w.box(f,length/2,0,h,length,.033,.036,steel);
+  w.post(f,0,0,.13,.066,.066,.923,steel,1,false);
+  if(i===pairs-1)w.post(f,length,0,.13,.066,.066,.923,steel,1,false);
+  a.block?.((x+X)/2,(z+Z)/2,length+.054,.156,yaw,{minY:-.12,maxY:1.1});
+ }
+}
+function approachRails(w,a,index){
+ if(!w.graded)return;
+ const east=index.byId.get('arena-east'),walk=index.byId.get('east-gate-volley');
+ const upper=east.nearest([26.04,-35.86]).t,lower=east.nearest([28.89,-26.86]).t;
+ guardRail(w,a,east,upper,lower,-.89,8);
+ const start=walk.nearest([31.64,28.6]).t,end=walk.nearest([31.75,32.93]).t;
+ for(const side of [-1,1])guardRail(w,a,walk,start,end,side*1.125,5);
+ // Non-slip inserts. Leave the branching walk to both courts clear.
+ for(let j=0;j<=11;j++){
+  const t=start+(end-start)*j/11;
+  w.line(walk.at(t,-1.015),walk.at(t,1.015),.052,.071,j===0||j===11?0xd6b66d:0xc9c2b4);
+ }
+}
 function dtarFrontage(w, a) {
  // Cast-in-place panels with a continuous coping and a raised planting bed.
  const wall = frame([27, -45.23]), concrete = 0xb8b2a6;
@@ -135,5 +164,5 @@ function dtarFrontage(w, a) {
   for (const side of [-1, 1]) w.post(f, x, side * 1.97, -.12, .135, .135, 3.54, steel, 1, !w.lite);
  }
 }
-function createRoadFixtures(w, a, index) { roofLink(w), dtarFrontage(w, a), melati(w, a), markers(w, a, index), signs(w, a); }
+function createRoadFixtures(w, a, index) { roofLink(w), dtarFrontage(w, a), approachRails(w,a,index), melati(w, a), markers(w, a, index), signs(w, a); }
 export { createRoadFixtures };
