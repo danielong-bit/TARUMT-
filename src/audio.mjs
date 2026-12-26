@@ -4,12 +4,13 @@ const contacts=[.27,1.16,2.11,3.18,4.09,5.04];
 export function createAudio(clips={}){
  const page=globalThis.document,buffers={},beds={},pending=new Set(),previous={};
  let ctx,out,timer,disposed=false,muted=false,space={},night=0,rain=0,settings=audioPreferences();
- let last=-1,index=0;
+ let last=-1,index=0,lastDoor=-Infinity;
  const quiet=()=>disposed||muted||page?.hidden;
  function levels(){
   if(!ctx)return;
   const target=ambientLevels(space,night,rain,settings.atmosphere);
-  for(const [name,level] of Object.entries(beds)){
+  for(const name in beds){
+   const level=beds[name];
    const volume=target[name]??0;
    if(Math.abs((previous[name]??-1)-volume)<.002)continue;
    previous[name]=volume;level.gain.setTargetAtTime(volume,ctx.currentTime,.55);
@@ -31,7 +32,7 @@ export function createAudio(clips={}){
   }catch{/* optional audio must never block entry */}finally{pending.delete(name);}
  }
  function optionalBeds(){
-  if(settings.atmosphere)for(const name of ['day','night','rain','train'])load(name,clips[name]);
+  if(settings.atmosphere)for(const name of ['day','night','rain','train','map'])load(name,clips[name]);
  }
  async function sync(){
   if(!ctx||disposed)return false;
@@ -81,9 +82,24 @@ export function createAudio(clips={}){
   disposed=true;clearTimeout(timer);page?.removeEventListener('visibilitychange',sync);
   ctx?.close().catch(()=>{});
  }
- return {start,step,position(q){space=q||{};levels();},
-  environment(n,r){night=n;rain=r;levels();},
+ // A walking frame updates position and weather together. Most steps
+ // share the same acoustic zone, so only mix changed inputs.
+ function position(q={},n=night,r=rain){
+  const roof=q?.roof,train=q?.train;
+  if(roof===space.roof&&train===space.train&&n===night&&r===rain)return;
+  space.roof=roof;space.train=train;night=n;rain=r;levels();
+ }
+ function arrivalCue(){
+  if(!settings.atmosphere||settings.muted||!settings.volume||!ctx||ctx.currentTime-lastDoor<4)return false;
+  if(!play('map',.14,0,1.50))return false;
+  lastDoor=ctx.currentTime;return true;
+ }
+ return {start,step,position,
+  environment(n,r){position(space,n,r);},
   preferences(value){settings=audioPreferences(value);optionalBeds();levels();sync();},
   mute(on){muted=on;sync();},
+  // The native map accent doubles as an optional door-ready cue.
+  // One shot on the rising edge, never queued for a later audio unlock.
+  arrivalCue,
   mapCue:()=>false,dispose};
 }

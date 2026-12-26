@@ -49,3 +49,22 @@ body:has(.student-dialogue-panel:not([hidden])) #help {visibility:hidden}
 @media(max-width:365px) and (pointer:coarse){
  #campus-portal #oa-brand:not(.oa-owner-brand) ~ .oa-tools button{height:39px;width:32px}
 }
+
+.oa-shuttle-game{display:grid;gap:6px;background:var(--paper-soft);border-radius:12px;padding:10px;margin-bottom:12px}
+#campus-portal .oa-shuttle-game button{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;min-height:44px;border-radius:9px;color:#fff;background:#126967;font-weight:650}
+#campus-story-hud:has(#campus-story-map:not([hidden])){padding-right:42px}
+#campus-story-map{position:absolute;inset:0;display:flex;align-items:center;justify-content:end;width:100%;height:100%;border:0;border-radius:inherit;padding-right:13px;pointer-events:auto;background:transparent;color:#f4dfaa;font:600 19px system-ui;cursor:pointer}
+#campus-story-map[hidden]{display:none}
+#campus-story-map:focus-visible{outline:3px solid #ffe298}
+#campus-story-map kbd{font:600 12px system-ui;border:1px solid #e7d6aa80;border-radius:5px;padding:2px 6px}
+#campus-story-map svg{display:none}
+@media(pointer:coarse){#campus-story-map kbd{display:none}#campus-story-map svg{display:block}}
+#campus-story-map:hover{background:#ffffff0b}
+@media (max-width:680px),(pointer:coarse){
+ #oa-walk-tools:has(#oa-walk-studio){grid-template-columns:repeat(6,44px)}
+}
+@media(max-width:375px){
+ #oa-walk-tools:has(#oa-walk-studio){grid-template-columns:repeat(5,44px)}
+ #oa-walk-tools #oa-walk-studio{position:absolute;top:55px;right:0;background:#102e47;color:white;border-radius:10px}
+ body:has(#oa-walk-studio) #campus-story-hud{top:calc(max(12px,env(safe-area-inset-top)) + 106px)}
+}

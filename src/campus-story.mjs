@@ -98,3 +98,11 @@ export function makeCampusStory(storage){
   setEnabled(v){if(state.enabled!==!!v){state.enabled=!!v;save();}},
   reset(){const enabled=state.enabled;state=fresh();state.enabled=enabled;save();}};
 }
+
+// The guide selects a verified arrival, leaving the actual jump to the player.
+export function storyVisit(state){
+ if(!state?.enabled)return null;
+ if(state.phase==='library')return 'library';
+ if(state.phase==='pending'||state.phase==='lunch')return 'yum-yum';
+ return null;
+}

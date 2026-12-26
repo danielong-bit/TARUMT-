@@ -55,6 +55,16 @@ const save=()=>fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(repo
    await page.locator('#guide-dialog form button').click();await waitReady('walk');
   });
   await step('Return to campus overview',async()=>{await click('oa-back');await waitReady('map');await shot('06-overview-return');});
+  await step('Start at the playable shuttle from the published schedule',async()=>{
+   await click('oa-more');await click('oa-bus');
+   const ride=page.locator('[data-bus="ride"]');
+   await ride.waitFor();await shot('07-shuttle');
+   await ride.click();await waitReady('walk');
+   const action=page.locator('#campus-bus-action');await action.waitFor();
+   assert.match(await action.innerText(),/Board TAR UMT bus|Bay 2|Walk to front door/);
+   assert.equal(await visible('oa-walk-studio'),false);
+   await shot('08-platform');
+  });
   assert.deepEqual(report.errors,[]);report.pass=true;
  }catch(e){report.pass=false;report.failure=e.stack||e.message;console.error(e.message);await shot('failure').catch(()=>{});process.exitCode=1;}
  finally{save();await browser.close();}

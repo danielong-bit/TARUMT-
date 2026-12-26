@@ -170,9 +170,14 @@ function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, 
  for (const btn of regionButtons) btn.addEventListener("click", () => { const want = btn.dataset.guideRegion; want !== shown && revealArrival(setRegion(want)); });
  return dialog.addEventListener("close", () => {
   atlas.closed();!jumped && !dialog.open && onClose?.();
- }), { open() {
+ }), { open(visitKey=null) {
   if (dialog.open) return; jumped = !1, notice.hidden = !0, notice.textContent = "", last.hidden = !travel?.hasPrevious(); const nearest = setRegion(region(reader()[0]));
-  dialog.showModal(), atlas.opened(), dialog.scrollTop = list.scrollTop = body.scrollTop = 0, revealArrival(nearest);
+  dialog.showModal(), atlas.opened(), dialog.scrollTop = list.scrollTop = body.scrollTop = 0;
+  const requested=visitKey&&groups.find(g=>g.visitRows.has(visitKey));
+  if(requested){
+   setRegion(region(requested.stop.p[0]));
+   atlas.focusVisit(visitKey);
+  }else revealArrival(nearest);
  }, render,resume };
 }
 export { GUIDE_MINI, closeToGuidePin, escapePath, guideLandmarks, guideMarker, guidingStops, mapHeading, mountGuide, nearestGuideStop, projectPoint };

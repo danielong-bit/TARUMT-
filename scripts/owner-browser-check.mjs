@@ -227,7 +227,7 @@ try{
  await publicPage.locator('#oa-more').waitFor({timeout:240000});
  await waitLoadingReady(publicPage);
  assert.equal(await publicPage.locator('#oa-owner-dock').count(),0);
- assert.equal(await publicPage.locator('#oa-studio').count(),0);
+ assert.equal(await publicPage.locator('#oa-walk-studio').count(),0);
  await publicPage.locator('#oa-more').click();
  assert.equal(await publicPage.getByRole('button',{name:'Admin login'}).count(),1);
  await publicPage.getByRole('button',{name:'Report map issue'}).click();

@@ -17,6 +17,9 @@ function routeMeaning(row){
 export function busSchedulePanel(ctx,target){
  const {panel}=ctx;
  const box=panel('bus','Campus shuttle timetable',
+  (ctx.start?'<div class="oa-shuttle-game"><small>In game · Campus loop</small>'+
+   (ctx.canRide?.()===false?'<p>Turn on Living campus to ride.</p>':
+    '<button type="button" data-bus="ride">Start at Bus Stop 2 <span aria-hidden="true">→</span></button>')+'</div>':'')+
   '<label>Timetable<select data-bus="schedule" aria-label="Published timetable"></select></label>'+
   '<label>Route<select data-bus="route" aria-label="Shuttle route"></select></label>'+
   '<label>Direction<select data-bus="direction" aria-label="Travel direction"></select></label>'+
@@ -31,6 +34,8 @@ export function busSchedulePanel(ctx,target){
   '<a href="'+BUS_ROUTE_SOURCE+'" target="_blank" rel="noopener noreferrer">DSA route maps ↗</a>'+
   '<a href="'+BUS_SERVICE_SOURCE+'" target="_blank" rel="noopener noreferrer">DSA service policy ↗</a></div>');
  const get=name=>box.querySelector('[data-bus="'+name+'"]');
+ const ride=get('ride');
+ if(ride)ride.onclick=()=>ctx.start('bus-bay-2');
  const selection=get('schedule'),route=get('route'),direction=get('direction');
  selectOptions(selection,BUS_SCHEDULE_OPTIONS,'today');
  selectOptions(direction,[['outbound','From campus'],['inbound','To campus']],'outbound');

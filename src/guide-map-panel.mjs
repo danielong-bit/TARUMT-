@@ -125,5 +125,17 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  });
  dialog.addEventListener('cancel',e=>{if(!reference.hidden){e.preventDefault();showReference(false);}else if(!card.hidden){e.preventDefault();hideCard(true);}else if(!drawer.hidden){e.preventDefault();showDrawer(false);}else if(!about.hidden){e.preventDefault();showHelp(false);}});
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(dialog.open)writeView();}).observe(svg);
- return {attach,setRegion,opened(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');toggle(index,drawer,false);toggle(help,about,false);hideCard();onOpen?.();writeView();},closed(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');clearTimeout(hover);hideCard();}};
+ function focusVisit(key){
+  const group=groups.find(g=>g.stop.visits.some(n=>n.key===key));
+  if(!group)return false;
+
+  view=clampView(frames[district],{k:2.25,cx:group.x,cy:group.y});
+  writeView();showCard(group);
+  const node=group.stop.visits.find(n=>n.key===key);
+  if(activeNode!==node)choose(group,node);
+  // Focus Close, so a second Enter cannot accidentally teleport.
+  cardClose.focus({preventScroll:true});
+  return true;
+ }
+ return {attach,setRegion,focusVisit,opened(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');toggle(index,drawer,false);toggle(help,about,false);hideCard();onOpen?.();writeView();},closed(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');clearTimeout(hover);hideCard();}};
 }

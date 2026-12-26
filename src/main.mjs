@@ -6,7 +6,7 @@ import {evening,installEvening} from './campus-evening.mjs';
 import {installCampusLife,prepareCampusLifeRoutes} from './campus-life.mjs';
 import {installStudentDialogue} from './life-student-dialogue.mjs';
 import './life-student-dialogue.css';
-import {makeCampusStory,isStoryActor,storyIntent} from './campus-story.mjs';
+import {makeCampusStory,isStoryActor,storyIntent,storyVisit} from './campus-story.mjs';
 import './campus-story.css';
 import './bus-ride.css';
 import busBadgeUrl from './assets/gate-tar-umt.webp?inline';
@@ -110,6 +110,7 @@ import steps from './assets/sound/steps.mp3?inline';
 import dayAudio from './assets/sound/day.mp3?inline';
 import nightAudio from './assets/sound/night.mp3?inline';
 import rainAudio from './assets/sound/rain.mp3?inline';
+import mapAudio from './assets/sound/map.mp3?inline';
 import trainAudio from './assets/sound/train.mp3?inline';
 import {loadAudioPreferences,storeAudioPreferences} from './player-audio-settings.mjs';
 import {createAudio} from './audio.mjs';
@@ -577,7 +578,7 @@ if(mirror&&!native)cacheReflection(T,mirror,()=>{
 const lightStand=standLights(T,arena);
 let audioStorage;try{audioStorage=globalThis.localStorage;}catch{}
 let playerAudio=loadAudioPreferences(audioStorage);
-const sound=createAudio({cars,steps,day:dayAudio,night:nightAudio,rain:rainAudio,train:trainAudio});
+const sound=createAudio({cars,steps,day:dayAudio,night:nightAudio,rain:rainAudio,train:trainAudio,map:mapAudio});
 sound.preferences(playerAudio);const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
@@ -628,9 +629,13 @@ function currentBusRide(){
  const desired=q.yaw+(campusBus.boarding()?0:busRide.lookYaw),d=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));yaw+=d;vyaw=yaw;pitch=vpitch=campusBus.boarding()?-.06:busRide.lookPitch;ey=eye;
  return true;
 }
+let boardPrompt=false;
 function syncBusAction(){
  const boarding=campusBus.canBoard(p),waiting=campusBus.atPlatform(p);
  const show=busControlsAvailable()&&(busRide||boarding||waiting);
+ const ready=!!(show&&boarding);
+ if(ready&&!boardPrompt)sound.arrivalCue();
+ boardPrompt=ready;
  if(busAction.hidden===show)busAction.hidden=!show;
  const hideSeat=!show||!busRide||campusBus.boarding();
  if(busSeatAction.hidden!==hideSeat)busSeatAction.hidden=hideSeat;
@@ -741,7 +746,10 @@ function syncStory(){
  if(appliedStoryRevision===story.revision())return;
  appliedStoryRevision=story.revision();const state=story.snapshot();metStudent=state.met;campusLife.setStoryState(state);storySwitch.checked=state.enabled;
  $('campus-story-title').textContent=('Campus story · ')+story.stage()[storyLang];
- $('campus-story-objective').textContent=story.objective(storyLang);
+ const destination=storyVisit(state);
+ $('campus-story-objective').textContent=story.objective(storyLang).replace(' · G Map','');
+ const button=$('campus-story-map');button.hidden=!destination;
+ if(destination)button.setAttribute('aria-label','Show '+(destination==='library'?'Library':'Yum Yum')+' on map');
  $('story-menu-objective').textContent=state.enabled?story.objective(storyLang):'Story is off. Turn it on to start.';
 }
 syncStory();
@@ -1086,6 +1094,9 @@ addEventListener('keydown',e=>{const {code}=e;
  if(code==='KeyU'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')&&busControlsAvailable()&&!busAction.hidden&&!busAction.disabled){e.preventDefault();requestBusRide();return;}
  if(busRide&&!paused&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyM'&&!e.repeat)$('mute').click();else if(code==='KeyV'&&!e.repeat){e.preventDefault();cycleBusSeat();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
+  if(code==='KeyJ'&&!paused&&!e.shiftKey&&!storyHud.hidden&&!$('campus-story-map').hidden){
+   e.preventDefault();openGuide(storyVisit(story.snapshot()));return;
+  }
   if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
@@ -1216,8 +1227,8 @@ function cycle(t,prepare=false,preloading=false){
  const sports=airborne&&!overTourDeck?null:sportsAt(p);
  skyU.roofLight.value=wx?0:T.MathUtils.smoothstep(p.y,15,21)*(.92-.55*blend);
  if(!paused&&!trailer){
-  sound.position(soundSpace=sports?.sound??citcSound(p.supportId,seStudioSound(p.supportId,campusPositionSound(p.x,p.z,vyaw,blend,trainXY[0],trainXY[1]))));
-  if(playerAudio.atmosphere)sound.environment(weather?.night??0,weather?.rain??0);
+  soundSpace=sports?.sound??citcSound(p.supportId,seStudioSound(p.supportId,campusPositionSound(p.x,p.z,vyaw,blend,trainXY[0],trainXY[1])));
+  sound.position(soundSpace,weather?.night??0,weather?.rain??0);
  }
  // Match the accelerated game speeds (3.12 / 5 units per second) to
  // roughly two walking or three running footfalls per second.
@@ -1597,13 +1608,14 @@ if(terrainAvailable&&!qa){
  const schedule=window.requestIdleCallback||(fn=>setTimeout(fn,250));
  schedule(()=>ensureGuideRelief(),{timeout:2000});
 }
-function openGuide(){
- if(busRide||entryRevealRequired||entryRevealPending||paused)return;sound.mapCue();setPause(true);$('entry').hidden=true;guide.open();
+function openGuide(visitKey=null){
+ if(busRide||entryRevealRequired||entryRevealPending||paused)return;sound.mapCue();setPause(true);$('entry').hidden=true;guide.open(typeof visitKey==='string'?visitKey:null);
  ensureGuideRelief();
 }
 // Respond to a real touch even if the joystick just ended a drag.
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
+$('campus-story-map').onclick=()=>openGuide(storyVisit(story.snapshot()));
 $('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','<span>Places</span>')+
  overviewControl('back','layers','Overview · B','<span>Overview</span>')+overviewControl('time','moon','Lighting · L')+
  overviewControl('shoot-walk','photo','Save to campus album')+overviewControl('report','edit','Report issue · F','<span>Report</span>');
@@ -1611,8 +1623,8 @@ $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=overviewFromWalk;
 if(__OWNER__){
- $('oa-walk-tools').insertAdjacentHTML('beforeend',overviewControl('studio','book','Owner Studio','<span>Studio</span>'));
- $('oa-studio').onclick=()=>overviewFromWalk(false,true);
+ $('oa-walk-tools').insertAdjacentHTML('beforeend',overviewControl('walk-studio','book','Owner Studio','<span>Studio</span>'));
+ $('oa-walk-studio').onclick=()=>overviewFromWalk(false,true);
 }
 $('oa-report').onclick=correctWalk;
 async function readyForCapture(allowed){

@@ -115,4 +115,4 @@
 #campus-portal .oa-review-pin{position:absolute;top:0;left:0;pointer-events:none;z-index:3;padding:6px 10px;margin-top:-12px;
  border-radius:8px;background:#af342b;color:#fff;font:650 12px/1.2 system-ui;box-shadow:0 2px 10px #1129453d;white-space:nowrap}
 #campus-portal .oa-review-pin::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top:12px solid #af342b}
-@media(max-width:680px){#oa-walk-tools #oa-studio{padding:8px 6px}#oa-walk-tools #oa-studio span{display:none}#oa-walk-tools #oa-studio svg{display:block}}
+@media(max-width:680px){#oa-walk-tools #oa-walk-studio{padding:8px 6px}#oa-walk-tools #oa-walk-studio span{display:none}#oa-walk-tools #oa-walk-studio svg{display:block}}

@@ -394,7 +394,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
    // place in place to keep its existing pin. Snapshot the latter as well.
    return requestRebuild({...plan,places:plan.places.map(place=>({...place}))});
   }
-  ctx={T,el,panel,plan,base,camera,renderer,root,env,start,previews,light:lighting,rebuild,checkMap,...draft};
+  ctx={T,el,panel,plan,base,camera,renderer,root,env,start,canRide:()=>game?.storyStatus?.().living??true,previews,light:lighting,rebuild,checkMap,...draft};
   for(const b of el('dock').children)b.onclick=()=>tool(b.dataset.tool);
   el('home').onclick=home;
   el('brand').onclick=()=>{dismiss();camera.opening();};
