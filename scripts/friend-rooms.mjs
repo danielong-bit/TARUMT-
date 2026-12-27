@@ -127,10 +127,10 @@ function atStop({pose},stage){
 }
 function broadcast(room,message){
  const json=JSON.stringify(message);
- for(const ws of room.players.keys())send(ws,json);
+ for(const {ws} of room.members)if(ws)send(ws,json);
 }
 export function attachFriendRooms(server,{
- shared=false,origin=process.env.CAMPUS_PUBLIC_ORIGIN,
+ shared=false,origin=process.env.CAMPUS_PUBLIC_ORIGIN,resumeMs=30_000,
  ice=process.env.CAMPUS_ICE_SERVERS,turnSecret=process.env.CAMPUS_TURN_SECRET
 }={}){
  const publicOrigin=origin&&new URL(origin).origin;
@@ -153,12 +153,12 @@ export function attachFriendRooms(server,{
  function flush(room,full=true){
   clearTimeout(room.timer);room.timer=null;
   room.lastTick=performance.now();
-  const players=[...room.players.values()],stage=room.stage;
+  const players=Array.from(room.members,m=>m.player),stage=room.stage;
   const here=players.filter(p=>atStop(p,stage));
   let snapshot,delta,retry=false;
-  for(const ws of room.players.keys()){
+  for(const {ws} of room.members){
+   if(ws?.readyState!==WebSocket.OPEN)continue;
    const client=clients.get(ws);
-   if(ws.readyState!==WebSocket.OPEN)continue;
    if(!full&&ws.bufferedAmount>softLimit){
     // Don't build a queue of stale positions on a slow mobile link.
     // Restore a complete baseline once the socket drains, even if the
@@ -182,10 +182,24 @@ export function attachFriendRooms(server,{
   if(retry)queueMoves(room);
  }
 
+ function remove(room,member){
+  clearTimeout(member.timer);
+  room.members.delete(member);
+  if(room.members.size)flush(room);
+  else{clearTimeout(room.timer);rooms.delete(room.code);}
+ }
+
+ // Keep credentials, transports and limits off the public player object.
+ // Only a client that opted in can reclaim its own slot after a network loss.
+ function newMember(player,reconnect){
+  return {player,ticket:reconnect?randomBytes(24).toString('base64url'):undefined,
+   chat:limit(5,1),voice:limit(10,3),sdp:limit(12,2),ice:limit(75,10),lastWave:0};
+ }
+
  function connect(ws){
   const now=Date.now();
-  let room,player,lastWave=0;
-  const allowUpdate=limit(100,40),allowChat=limit(5,1),allowVoice=limit(10,3),allowSDP=limit(12,2),allowICE=limit(75,10);
+  let room,member,player;
+  const allowUpdate=limit(100,40);
   const client={alive:true,last:now,expires:now+10_000};
   // The heartbeat interval is longer than the first-message deadline.
   const deadline=setTimeout(()=>reject(ws,'Session expired. Please reconnect.'),10_000);
@@ -193,15 +207,50 @@ export function attachFriendRooms(server,{
   clients.set(ws,client);
   ws.on('error',()=>ws.terminate());
   ws.on('pong',()=>{client.alive=true;});
-  ws.on('close',()=>{
+  ws.on('close',code=>{
    clearTimeout(deadline);clients.delete(ws);
-   if(!room||draining)return;
-   room.players.delete(ws);
-   if(room.players.size)flush(room);
-   else{clearTimeout(room.timer);rooms.delete(room.code);}
+   if(draining||member?.ws!==ws)return;
+   // Code 4000 is a browser reporting a lost network. A deliberate leave,
+   // an expired room, policy rejection or a server restart has no grace.
+   const wait=Math.min(resumeMs,room.expires-Date.now());
+   if(!member.ticket||wait<=0||(code!==1006&&code!==4000))return remove(room,member);
+   member.ws=null;
+   member.until=Date.now()+wait;
+   Object.assign(player,{pose:null,mic:false,listening:false,reconnecting:true});
+   member.timer=setTimeout(()=>remove(room,member),wait);
+   member.timer.unref();
+   flush(room);
   });
 
+  function welcome(msg){
+   clearTimeout(deadline);
+   client.compact=msg.sync===movementProtocol;
+   client.expires=room.expires;
+   member.ws=ws;
+   const iceServers=playerIce(servers,turnSecret,player,room.expires);
+   send(ws,JSON.stringify({type:'welcome',id:player.id,code:room.code,iceServers,ticket:member.ticket}));
+   flush(room);
+  }
+
+  function resume(msg,time){
+   const found=rooms.get(msg.code);
+   const slot=typeof msg.ticket==='string'&&found&&[...found.members].find(m=>m.ticket===msg.ticket);
+   if(!slot||time>=found.expires||(!slot.ws&&time>=slot.until)){
+    return reject(ws,'Could not restore your place. Rejoin using the room code.');
+   }
+   // Wi-Fi can still look connected to the server after a phone has moved
+   // to mobile data. Replace the old transport without creating a second avatar.
+   room=found;member=slot;player=member.player;
+   clearTimeout(member.timer);
+   const old=member.ws;
+   delete player.reconnecting;
+   Object.assign(player,{pose:null,mic:false,listening:false});
+   welcome(msg);
+   old?.close(4001,'Connection replaced');
+  }
+
   function enter(msg,time){
+   if(msg.type==='resume')return resume(msg,time);
    const name=typeof msg.name==='string'?msg.name.trim().normalize('NFC'):'';
    if(!/^[\p{L}\p{N}\p{M} _-]{1,16}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){
     return reject(ws,'Use 1–16 letters or numbers. Spaces, underscores and hyphens are OK.');
@@ -209,33 +258,29 @@ export function attachFriendRooms(server,{
    if(msg.type==='create'){
     if(rooms.size>=maxRooms)return reject(ws,'All rooms are busy. Please try later.');
     const code=newCode(rooms);
-    room={code,players:new Map(),moves:new Set(),lastTick:0,stage:0,expires:time+roomMs};
+    room={code,members:new Set(),moves:new Set(),lastTick:0,stage:0,expires:time+roomMs};
     rooms.set(code,room);
    }else if(msg.type==='join'){
     const code=typeof msg.code==='string'?msg.code.trim().toUpperCase():'';
     const found=rooms.get(code);
     if(!found||found.expires<=time)return reject(ws,'Room not found. Check the code or ask for a new invitation.');
-    if(found.players.size>=maxPlayers)return reject(ws,'Room full. Up to 6 friends can play together.');
-    if([...found.players.values()].some(p=>p.name.toLowerCase()===name.toLowerCase())){
+    if(found.members.size>=maxPlayers)return reject(ws,'Room full. Up to 6 friends can play together.');
+    if([...found.members].some(m=>m.player.name.toLowerCase()===name.toLowerCase())){
      return reject(ws,'That nickname is taken in this room. Pick another.');
     }
     room=found;
    }else return reject(ws,'Create or join a room first.');
-   const used=new Set([...room.players.values()].map(p=>p.color));
+   const used=new Set(Array.from(room.members,m=>m.player.color));
    let color=0;
    while(used.has(color))color++;
    player={id:randomUUID(),name,color,pose:null,mic:false,listening:false};
-   clearTimeout(deadline);
-   client.compact=msg.sync===movementProtocol;
-   room.players.set(ws,player);
-   client.expires=room.expires;
-   const iceServers=playerIce(servers,turnSecret,player,room.expires);
-   send(ws,JSON.stringify({type:'welcome',id:player.id,code:room.code,iceServers}));
-   flush(room);
+   member=newMember(player,msg.reconnect===true);
+   room.members.add(member);
+   welcome(msg);
   }
 
   ws.on('message',(data,binary)=>{
-   if(ws.readyState!==WebSocket.OPEN)return;
+   if(ws.readyState!==WebSocket.OPEN||(member&&member.ws!==ws))return;
    const time=Date.now();
    client.last=time;
    if(!allowUpdate(time))return reject(ws,'Too many updates. Please rejoin.');
@@ -247,6 +292,9 @@ export function attachFriendRooms(server,{
    if(data.length>4096&&msg.type!=='signal')return reject(ws,'Message too large.');
    if(!room)return enter(msg,time);
    switch(msg.type){
+    case 'ping':
+     send(ws,'{"type":"pong"}');
+     break;
     case 'pose':{
      const pose=poseOf(msg.pose);
      if(pose===undefined)return reject(ws,'Invalid player position.');
@@ -254,16 +302,16 @@ export function attachFriendRooms(server,{
      // must not clear a checkpoint for the remaining players.
      if(unchanged(player.pose,pose))break;
      player.pose=pose;
-     if(room.players.size>=2&&atStop(player,room.stage)&&[...room.players.values()].every(p=>atStop(p,room.stage))){
+     if(room.members.size>=2&&atStop(player,room.stage)&&[...room.members].every(m=>atStop(m.player,room.stage))){
       room.stage++;flush(room);
      }else queueMoves(room,player);
      break;
     }
     case 'wave':
-     if(time-lastWave>=1000){lastWave=time;broadcast(room,{type:'wave',id:player.id});}
+     if(time-member.lastWave>=1000){member.lastWave=time;broadcast(room,{type:'wave',id:player.id});}
      break;
     case 'chat':{
-     if(!allowChat(time))return warn(ws,'Please wait a moment before sending another message.');
+     if(!member.chat(time))return warn(ws,'Please wait a moment before sending another message.');
      if(!singleLine(msg.text))return warn(ws,'Use a single line for your message.');
      const text=msg.text.trim();
      if(!text||Array.from(text).length>280)return warn(ws,'Enter a message of up to 280 characters.');
@@ -277,7 +325,7 @@ export function attachFriendRooms(server,{
       return warn(ws,'Invalid voice settings.');
      }
      if(player.mic===enabled&&player.listening===listening)break;
-     if(listening&&!allowVoice(time))return reject(ws,'Too many voice changes. Please rejoin.');
+     if(listening&&!member.voice(time))return reject(ws,'Too many voice changes. Please rejoin.');
      // A quick leave/rejoin must tear down old WebRTC peers on both ends.
      // Never coalesce consent transitions into the movement tick.
      player.mic=enabled;
@@ -288,11 +336,11 @@ export function attachFriendRooms(server,{
     case 'signal':{
      const signal=signalOf(msg,player.id);
      if(!signal)return warn(ws,'Invalid voice signal.');
-     const permitted=signal.description?allowSDP:allowICE;
+     const permitted=signal.description?member.sdp:member.ice;
      if(!permitted(time))return warn(ws,'Too many voice updates.');
      // Late ICE after leaving voice or a stale peer ID can be silently dropped.
-     if(player.listening)for(const [peer,p] of room.players){
-      if(p.id===msg.to&&p.listening)send(peer,JSON.stringify(signal));
+     if(player.listening)for(const {ws:peer,player:p} of room.members){
+      if(peer&&p.id===msg.to&&p.listening)send(peer,JSON.stringify(signal));
      }
      break;
     }
@@ -311,7 +359,8 @@ export function attachFriendRooms(server,{
    return;
   }
   if(!allowed(req,publicOrigin))return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
-  if(clients.size>=maxRooms*maxPlayers)return socket.end('HTTP/1.1 503 Busy\r\nConnection: close\r\n\r\n');
+  // Leave a little handshake capacity for a phone replacing a stale socket.
+  if(clients.size>=maxRooms*maxPlayers+12)return socket.end('HTTP/1.1 503 Busy\r\nConnection: close\r\n\r\n');
   wss.handleUpgrade(req,socket,head,connect);
  }
  server.on('upgrade',upgrade);
@@ -331,7 +380,10 @@ export function attachFriendRooms(server,{
   draining=true;
   clearInterval(heartbeat);
   server.off('upgrade',upgrade);
-  for(const room of rooms.values())clearTimeout(room.timer);
+  for(const room of rooms.values()){
+   clearTimeout(room.timer);
+   for(const m of room.members)clearTimeout(m.timer);
+  }
   rooms.clear();
   for(const ws of clients.keys())ws.close(1012,'Server restarting');
   wss.close();

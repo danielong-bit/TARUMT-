@@ -1,6 +1,6 @@
 # Explore TAR UMT with friends
 
-Open the same hosted campus site on both devices. Rooms need the campus server. Downloaded HTML and static sites such as GitHub Pages support solo exploration.
+Open the [live TAR UMT campus](https://tarumt-campus.onrender.com/) on both devices. The first visit after an idle period can take longer while the free Singapore service wakes up. Rooms need the campus server. Downloaded HTML and static sites such as GitHub Pages support solo exploration.
 
 ## Meet at Gate 1
 
@@ -10,6 +10,12 @@ Open the same hosted campus site on both devices. Rooms need the campus server. 
 4. Select **Walk from Gate 1** or **Auto walk** to reach **Library**, then head to **Yum Yum**. Bring at least two players. Wait at each stop until everyone in the room is within six in-game metres of the arrival point.
 
 Rooms hold up to six players. Rejoin by code while a friend is still there. Chat history is not replayed. The server handles messages in transit. Only send information you would share with the whole room. Rooms disappear when empty, after two hours or on server restart.
+
+### Switching between Wi-Fi and mobile data
+
+Keep the game tab open. When a connection drops, the game tries to reconnect for up to 30 seconds. The server holds the player's nickname, colour and checkpoint during that window. Friends see **Reconnecting…** and the walk waits for the missing player. On return, the game shares the latest position and leaves voice off. Review any draft before pressing **Send**. Messages sent by others during the outage will not be replayed.
+
+A private reconnect ticket exists only in the open page and server memory. Only the room code goes in an invite. Leaving the room normally releases the slot immediately. Refreshing or closing the page loses the ticket. After a lost connection, wait for the reservation to expire if your nickname is still in use. A server restart clears all reservations and rooms.
 
 ### Find a place
 
@@ -113,6 +119,17 @@ CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --walk
 ```
 
 This opens the packaged game in two isolated touch-enabled profiles and uses Chromium's synthetic audio input. It measures audio from the **remote** stream in both directions, checks silence after mute and tests recovery. Use `--meet` for a shorter check of both avatars at Gate 1. The optional `--walk` runs both auto walks and waits for the shared checkpoints. Direct local voice is the default for this check. Supply `CAMPUS_ICE_SERVERS` and your test TURN settings if the browser cannot make direct connections. Keep `CAMPUS_PUBLIC_ORIGIN` unset for this local check.
+
+### Check a running HTTPS deployment
+
+Run these only against your own host. The first command checks HTTPS, model delivery, WSS, two players, chat and a checkpoint. It disconnects one player and checks that the same player returns with voice off. The second command also checks the invitation link, draft preservation and the audio received after manually turning the mic back on.
+
+```sh
+node scripts/qa/friends-https.mjs https://your-campus-host.example
+CAMPUS_TEST_ORIGIN=https://your-campus-host.example CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --reconnect --meet
+```
+
+On two phones, start one on Wi-Fi and the other on mobile data. Join the same room, exchange messages, then test each mic separately. Switch off Wi-Fi on the first phone during the walk. If the connection drops, check that the original nickname and checkpoint return and voice stays off. Tap **Turn mic on** to resume. Some network pairs need a TURN relay even when chat and movement work.
 
 ### Repeat the server benchmark
 

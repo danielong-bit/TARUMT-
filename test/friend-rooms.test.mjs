@@ -349,3 +349,112 @@ test('an overloaded connection resumes at the last stop even without new motion'
  assert.deepEqual(catchup.players[1].pose,at('library').pose);
  assert.ok(!a.inbox.some(m=>m.type==='moves'));
 });
+
+async function phone(connect,name,code){
+ const c=await connect();
+ c.send({type:code?'join':'create',name,code,sync:movementProtocol,reconnect:true});
+ return Object.assign(c,await c.next('welcome'));
+}
+async function resume(connect,{code,ticket}){
+ const c=await connect();
+ c.send({type:'resume',code,ticket,sync:movementProtocol});
+ return Object.assign(c,await c.next('welcome'));
+}
+
+test('a full party holds the disconnected slot, mutes it and resumes the same walk without replay',async t=>{
+ const {connect,player}=await setup(t);
+ const a=await phone(connect,'Ali'),b=await phone(connect,'小明',a.code);
+ assert.ok(a.ticket&&b.ticket&&a.ticket!==b.ticket);
+ const rest=await Promise.all(['C','D','E','F'].map(name=>player(name,a.code)));
+ const full=await a.next('state',s=>s.players.length===6);
+ assert.ok(!JSON.stringify(full).includes(b.ticket));
+ for(const p of [a,b,...rest])p.send(at('gate-1'));
+ await a.next('state',s=>s.stage===1);
+ b.send({type:'mic',enabled:true});
+ await a.next('state',s=>s.players[1]?.mic);
+ b.ws.terminate();
+ const waiting=await a.next('state',s=>s.players[1]?.reconnecting);
+ assert.equal(waiting.players.length,6);
+ assert.deepEqual(waiting.players[1],{id:b.id,name:'小明',color:1,mic:false,listening:false,pose:null,reconnecting:true});
+ const extra=await connect();
+ extra.send({type:'join',code:a.code,name:'Other'});
+ assert.match((await extra.next('error')).message,/full/);
+ for(const p of [a,...rest])p.send(at('library'));
+ await a.next('moves',m=>m.arrived.length===5);
+ a.send({type:'chat',text:'Only for those connected'});
+ await a.next('chat');
+ const back=await resume(connect,b);
+ assert.equal(back.id,b.id);
+ const state=await back.next('state');
+ assert.equal(state.stage,1);
+ assert.equal(state.players.length,6);
+ assert.equal(state.players[1].color,1);
+ assert.equal(state.players[1].mic,false);
+ assert.equal(state.players[1].listening,false);
+ assert.ok(!state.players[1].reconnecting);
+ assert.ok(!back.inbox.some(m=>m.type==='chat'));
+ back.send(at('library'));
+ await a.next('state',s=>s.stage===2);
+ back.send({type:'chat',text:'Back!'});
+ assert.equal((await a.next('chat')).id,b.id);
+});
+
+test('resume keeps the ticket private and rejects a nickname, a public ID, a foreign ticket and a ticket after leave',async t=>{
+ const {connect,player}=await setup(t);
+ const a=await phone(connect,'Phone');
+ const b=await player('Other',a.code),stranger=await phone(connect,'Someone');
+ assert.equal(b.ticket,undefined);
+ const secret=a.ticket;
+ const known=await b.next('state',s=>s.players.length===2);
+ assert.ok(!JSON.stringify(known).includes(secret));
+ a.ws.close(4000);
+ await b.next('state',s=>s.players.some(p=>p.reconnecting));
+ const fake=await connect();
+ fake.send({type:'join',code:a.code,name:'phone'});
+ assert.match((await fake.next('error')).message,/taken/);
+ for(const ticket of [undefined,null,{},a.id,stranger.ticket]){
+  const c=await connect();
+  c.send({type:'resume',code:a.code,ticket,name:'Phone'});
+  assert.match((await c.next('error')).message,/restore/);
+ }
+ const back=await resume(connect,a);
+ await back.close();
+ await b.next('state',s=>s.players.length===1);
+ const late=await connect();
+ late.send({type:'resume',code:a.code,ticket:secret});
+ assert.match((await late.next('error')).message,/restore/);
+});
+
+test('a phone can replace a live socket, keeping its identity and chat cooldown without duplicate players',async t=>{
+ const {connect,player}=await setup(t);
+ const a=await phone(connect,'Phone'),b=await player('Friend',a.code);
+ for(let i=0;i<5;i++)a.send({type:'chat',text:'Message '+i});
+ await b.next('chat',m=>m.text==='Message 4');
+ const oldClosed=once(a.ws,'close');
+ const fresh=await resume(connect,a);
+ assert.equal((await oldClosed)[0],4001);
+ assert.equal(fresh.id,a.id);
+ const state=await fresh.next('state');
+ assert.deepEqual(state.players.map(p=>p.id),[a.id,b.id]);
+ fresh.send({type:'chat',text:'Too soon'});
+ assert.match((await fresh.next('error')).message,/wait/);
+ fresh.send({type:'ping'});await fresh.next('pong');
+ fresh.send(at('gate-1'));
+ await b.next('state',s=>s.players[0]?.pose!=null);
+});
+
+test('after a short interruption the last player can return, then the empty reservation expires',async t=>{
+ const {connect}=await setup(t,{resumeMs:300});
+ const a=await phone(connect,'Phone');
+ a.ws.terminate();await once(a.ws,'close');
+ const restored=await resume(connect,a);
+ assert.equal(restored.id,a.id);
+ restored.ws.terminate();await once(restored.ws,'close');
+ await new Promise(resolve=>setTimeout(resolve,500));
+ const late=await connect();
+ late.send({type:'resume',code:a.code,ticket:a.ticket});
+ assert.match((await late.next('error')).message,/restore/);
+ const other=await connect();
+ other.send({type:'join',code:a.code,name:'Next'});
+ assert.match((await other.next('error')).message,/not found/);
+});
