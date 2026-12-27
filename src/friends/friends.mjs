@@ -40,19 +40,31 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   const b=mapButton();if(!b)return;
   b.classList.toggle('connected',!!user);b.classList.toggle('new-message',!!unread);
   text(b.querySelector('span'),reconnecting?'Retrying':user?(user.campus?'Public · ':'Room · ')+Math.max(state.players.length,1):'Friends');
-  b.setAttribute('aria-label',user?'Open friend room':'Play with friends');
+  b.setAttribute('aria-label',user?'Open friend room'+unreadLabel():'Play with friends');
+ }
+ function unreadLabel(){
+  return unread?', '+unread+' unread message'+(unread===1?'':'s'):'';
+ }
+ function updateUnread(){
+  caption('chat',unread?'Chat ('+unread+')':'Chat');
+  for(const id of ['messages','chat'])el(id).classList.toggle('new-message',unread>0);
+  el('messages').setAttribute('aria-label','Room chat'+unreadLabel());
+  mapLabel();
+ }
+ function readingChat(){
+  return dialog.open&&chat&&!document.hidden;
+ }
+ function readVisibleChat(){
+  if(!readingChat())return;
+  unread=0;el('log').scrollTop=el('log').scrollHeight;
+  updateUnread();
  }
  function tab(wantChat){
   chat=wantChat;
   show('roster',!chat);show('chat-view',chat);
   el('party').setAttribute('aria-pressed',String(!chat));el('chat').setAttribute('aria-pressed',String(chat));
-  if(chat){
-   unread=0;el('log').scrollTop=el('log').scrollHeight;
-   el('text').focus({preventScroll:true});
-  }
-  caption('chat',unread?'Chat ('+unread+')':'Chat');
-  el('messages').classList.toggle('new-message',unread>0);
-  mapLabel();
+  if(chat){readVisibleChat();el('text').focus({preventScroll:true});}
+  else updateUnread();
   dialog.scrollTop=0;
  }
  function open(wantChat=false){
@@ -75,15 +87,19 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
    document.activeElement.scrollIntoView({block:'nearest'});
   }
  }
- function voiceState({on,listening,pending,blocked,connected,total,failed,viaServer,canRelay,joined}){
+ function voiceState({on,speaking=false,listening,pending,blocked,connected,total,failed,viaServer,canRelay,joined}){
+  const active=!!on&&!pending&&speaking;
+  const label=pending?'Cancel mic':active?'Speaking · Mute':on?'Mic on · Mute':'Turn mic on';
+  for(const b of [el('talk'),el('mic'),mute])b.classList.toggle('speaking',active);
+  el('talk').title=label;el('talk').setAttribute('aria-label',label);
+  text(mute.querySelector('span'),active?'Speaking · Mute':'Mic on · Mute');
+  // Local level changes do not rebuild the icons or reopen voice options.
   const key=[on,listening,pending,blocked,connected,total,failed,viaServer,canRelay,joined].join('/');
-  if(lastVoice===key)return;
+  if(lastVoice===key){caption('mic',label);return;}
   lastVoice=key;
   mute.hidden=!on;
-  const label=pending?'Cancel mic':on?'Mic on · Mute':'Turn mic on';
   el('mic').innerHTML=icon(on?'mic':'muted')+'<span>'+label+'</span>';
   el('talk').innerHTML=icon(on?'mic':'muted');
-  el('talk').title=label;el('talk').setAttribute('aria-label',label);
   for(const id of ['mic','talk'])el(id).setAttribute('aria-pressed',String(on));
   caption('listen',listening?'Leave voice':'Listen');
   const publicRoom=!!user?.campus;
@@ -187,10 +203,10 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   name.textContent=own?'You':msg.name;name.style.color=colors[msg.color];
   body.textContent=msg.text;row.append(name,body);log.append(row);
   if(log.children.length>80)log.firstChild.remove();
-  if(dialog.open&&chat)log.scrollTop=log.scrollHeight;
+  if(readingChat())log.scrollTop=log.scrollHeight;
   else if(!own){
    unread=Math.min(99,unread+1);
-   el('messages').classList.add('new-message');caption('chat','Chat ('+unread+')');mapLabel();
+   updateUnread();
    if(!dialog.open)notice(msg.name+' · '+msg.text);
   }
  }
@@ -228,6 +244,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(user&&reason)mode(!user.campus,user.code);
   muted.clear();spawn=false;
   user=null;room=null;voice=null;state=empty();lastStage=0;lastVoice='';lastList='';
+  voiceState({on:false,listening:false});
   avatars?.clear();avatars=null;hud.hidden=true;mute.hidden=true;show('near',false);show('toast',false);
   el('log').replaceChildren();el('text').value='';el('number').textContent='';
   el('connect').disabled=false;el('public').disabled=false;el('switch').disabled=false;show('share-tip',false);
@@ -289,6 +306,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
  function sendWave(){room?.send({type:'wave'});}
  window.visualViewport?.addEventListener('resize',fitDialog);
  window.visualViewport?.addEventListener('scroll',fitDialog);
+ document.addEventListener('visibilitychange',readVisibleChat);
  dialog.addEventListener('keydown',e=>e.stopPropagation());
  dialog.addEventListener('close',()=>{if(room&&!user)room.end();});
  el('close').onclick=el('solo').onclick=()=>dialog.close();
@@ -339,6 +357,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   dispose(){
    window.visualViewport?.removeEventListener('resize',fitDialog);
    window.visualViewport?.removeEventListener('scroll',fitDialog);
+   document.removeEventListener('visibilitychange',readVisibleChat);
    room?.end();dialog.remove();hud.remove();mute.remove();
   }
  };

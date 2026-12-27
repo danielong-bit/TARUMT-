@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {roomVoice} from '../src/friends/voice.mjs';
 import {inviteCode} from '../src/friends/room.mjs';
+import {micActivity} from '../src/friends/mic-activity.mjs';
 
 function client(t,getUserMedia,{secure=true}={}){
  const messages=[],notices=[],updates=[];
@@ -22,6 +23,50 @@ function microphone(){
  const stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
  return {track,stream};
 }
+
+test('local mic feedback ignores low noise, bridges syllables and clears when capture stops',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const changes=[],meter=micActivity(on=>changes.push(on));
+ const samples=level=>meter.sample(new Float32Array(600).fill(level));
+ samples(0);samples(.004);samples(-.009);
+ assert.deepEqual(changes,[]);
+ samples(-.06);samples(.04);samples(0);
+ t.mock.timers.tick(150);
+ samples(.009);
+ t.mock.timers.tick(150);
+ assert.deepEqual(changes,[true]);
+ t.mock.timers.tick(100);
+ assert.deepEqual(changes,[true,false]);
+ samples(.05);meter.stop();samples(.05);t.mock.timers.tick(300);
+ assert.deepEqual(changes,[true,false,true,false]);
+});
+
+test('a direct call meters the original mic locally and emits no extra room updates',async t=>{
+ t.mock.timers.enable({apis:['setInterval','setTimeout']});
+ const {stream,track}=microphone();
+ const {voice,messages}=client(t,async()=>stream);
+ let level=0,disconnected=false,closed=false;
+ window.AudioContext=class {
+  state='running';
+  createAnalyser(){return {getFloatTimeDomainData(data){data.fill(level);}};}
+  createMediaStreamSource(source){
+   assert.equal(source,stream);
+   return {connect(){},disconnect(){disconnected=true;}};
+  }
+  async resume(){}
+  async close(){closed=true;}
+ };
+ await voice.toggleMic();
+ const count=messages.length;
+ t.mock.timers.tick(50);assert.equal(voice.model().speaking,false);
+ level=.04;t.mock.timers.tick(50);assert.equal(voice.model().speaking,true);
+ level=0;t.mock.timers.tick(300);assert.equal(voice.model().speaking,false);
+ assert.equal(voice.model().on,true);assert.equal(messages.length,count);
+ level=.25;t.mock.timers.tick(50);track.onended();
+ assert.ok(closed&&disconnected);
+ assert.equal(voice.model().speaking,false);
+ assert.equal(voice.model().on,false);
+});
 
 test('an invitation can fill the code field without joining',()=>{
  assert.equal(inviteCode('#room=taru2mt3'),'TARU2MT3');

@@ -10,6 +10,8 @@ There is no sign-in or student verification. Anyone can join. The server puts yo
 
 Tap the **Campus** button to see your group or open **Chat**. **Mute** next to a player hides their new messages, voice and waves for you. It does not hide your own messages from them. The setting lasts while you both remain in the group, including a successful reconnect. **Leave room** exits multiplayer.
 
+When a new message arrives outside the visible conversation, a red dot appears on the chat bubble, the **Chat** tab and the overview's friends button. Open **Chat** to clear it. Reading the player list leaves it unread. You will not get a dot for your own messages.
+
 Public groups disable direct calls to avoid exchanging network addresses with strangers. For public voice, choose **Use server audio**, then **Turn mic on** to speak. Any other player who joins server audio in the group can listen. Do not share personal information.
 
 ## Meet friends in a private room
@@ -34,6 +36,8 @@ Try `Main Library`, `圖書館`, `Perpustakaan`, `Pintu 1`, `Block L` or `cantee
 ## Use voice by choice
 
 Voice starts off. In a private room choose **Listen** to hear friends without sharing audio. If the browser blocks playback, tap **Play audio**. Choose **Turn mic on** and approve browser access to speak. **Mic on · Mute** stops capture while you keep listening. **Leave voice** keeps you in the game. **Leave room** also disconnects voice.
+
+The teal mic means capture is on. A mint ring pulses around it when your mic picks up sound. Inside the room, the button reads **Speaking · Mute**. With reduced motion enabled, the ring stays still while speaking. This indicator measures your local input, including when you are alone. Check the connected count to see whether anyone else has joined voice. The meter sends no audio or activity data of its own.
 
 Phone voice requires HTTPS. Direct calls use WebRTC. The campus server relays connection information and browsers exchange audio directly or through TURN. Peers and connectivity services can learn network addresses. Opt in only with trusted friends. Text chat works without a microphone.
 
@@ -99,6 +103,8 @@ Keep the Node port private. Other proxies must forward upgrades at `/api/friends
 
 Allow `/campus-assets/*` in any path allowlist. Keep the `Link`, `ETag`, `Cache-Control` and `Vary` response headers intact. The shared host preloads the student model once and gives it a content-specific URL. Unrelated updates can reuse it. A matching HTML validator returns HTTP 304. A missing model or a different source file leaves the model embedded. The local corrections server and downloaded HTML always keep the embedded version.
 
+The shared host also serves sound clips and map previews on demand, with a separate cache entry for each file. The small Gate 1 banner stays in the page. The first view still waits for the 2026 walking scene and the map frame. The game can prepare 2126 graphics during idle time and finishes that work when the player switches eras.
+
 Set the host's HTTP health check to `GET /healthz`. It returns a small status response without room codes, identities or traffic information. During a managed restart the server asks connected browsers to close with WebSocket code 1012. All rooms are temporary. Players need a new invite after a restart.
 
 ### Map reports
@@ -131,9 +137,12 @@ Run `npm test` for routing, room isolation, checkpoint, permissions and other re
 ```sh
 CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --walk
 CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --public --reconnect
+CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-feedback.cjs --public --era
 ```
 
 This opens the packaged game in two isolated touch-enabled profiles and uses Chromium's synthetic audio input. It measures audio from the **remote** stream in both directions, checks silence after mute and tests recovery. Use `--meet` for a shorter check of both avatars at Gate 1. The optional `--walk` runs both auto walks and waits for the shared checkpoints. Direct local voice is the default for this check. Supply `CAMPUS_ICE_SERVERS` and your test TURN settings if the browser cannot make direct connections. Keep `CAMPUS_PUBLIC_ORIGIN` unset for this local check.
+
+The separate `friends-feedback.cjs` check uses one touch-enabled browser and a second chat connection. It alternates a synthetic microphone between silence and sound, checks the pulse and unread indicators, and optionally checks switching to 2126 and back plus the original map. Omit `--public` to exercise the direct microphone path in a private room.
 
 ### Check a running HTTPS deployment
 
@@ -166,6 +175,6 @@ The standard run uses ten six-player rooms. Each round runs 24 steps and waits u
 | One player moving per room | 1,851,360 B | 107,220 B | 94.2% |
 | Six players moving per room | 1,859,460 B | 362,700 B | 80.5% |
 
-The hosted build transferred 11,736,489 bytes on a first gzip request, including 6,374,129 bytes for the model. With a warm cache and an unchanged build, the HTML response was 304 with no body and Chromium reused the model without requesting it again. A cold load still needs the full download.
+The hosted build transferred 10,232,191 bytes for the initial gzip page and model, down from 11,739,733 bytes at `63cf5e0` (12.8% less). The student model accounts for 6,374,129 bytes in both measurements. These figures exclude optional assets requested later. With a warm cache and an unchanged build, the HTML response was 304 with no body and Chromium could reuse the model. Download savings and time spent preparing 3D graphics vary independently.
 
 The game requests `moves-v1` on connection. Entry, departure, voice changes and new checkpoints still send a complete room state. Movement updates carry only changed slots and the players at the current stop. The server checks arrivals with the original coordinates before rounding positions for display. When a browser falls behind, the server skips stale movement frames and sends the latest complete state when the socket drains. Sustained congestion can disconnect that browser. Older browsers running the previous game still receive full snapshots.

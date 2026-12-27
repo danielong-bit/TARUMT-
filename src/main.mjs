@@ -1672,12 +1672,12 @@ async function stopIdleWarm(){
  }
  return false;
 }
-async function prepareCurrentEra(to,stopped,{startup=false}={}){
+async function prepareCurrentEra(to,stopped){
  let result;
  try{
   result=await prepareWetPatchMaterials(wetPatches,()=>prepareEraView(T,renderer,scene,camera,!!film,{
    present,after,presentRoots:[updateTrees.groups[0]],afterRoots:[updateTrees.groups[1],debrisLayer,dust],
-   to,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain],isStopped:stopped,...(startup?{fenceTimeoutMs:STARTUP_FENCE_TIMEOUT_MS}:{})
+   to,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain],isStopped:stopped
   }));
  }catch(error){
   console.warn('Era graphics preparation:',error);
@@ -1687,7 +1687,7 @@ async function prepareCurrentEra(to,stopped,{startup=false}={}){
  // The helper already attempts cancellation-independent cleanup.
  if(!result.drained&&!disposed&&!graphics.lost()){
   loading.progress('Finishing graphics…');
-  result.drained=await drainGpu(renderer.getContext(),startup?{timeoutMs:STARTUP_FENCE_TIMEOUT_MS}:{});
+  result.drained=await drainGpu(renderer.getContext());
   if(!result.drained&&!graphics.lost()){
    eraGraphicsBlocked=true;
    loading.fail('Graphics preparation timed out. Reload to retry.');
@@ -1995,8 +1995,8 @@ portal.ready({
 });
 if(preloadInitial){
  performance.mark('campus-walking-geometry-ready');
- // Keep the original loading screen visible until current-generation shaders,
- // both era preparations and the actual walking render have completed.
+ // All map arrivals start in 2026. Prepare that view and wait for its actual
+ // render. Idle warmup and the normal era controller handle 2126 on demand.
  try{
   const env=portal.initialEnvironment();
   setWalkLight(env.hour,env.weather,env.sync);fitBuffer();
@@ -2012,12 +2012,6 @@ if(preloadInitial){
    if(!walk.ready)return walk;
    if(graphicsEpoch!==epoch)return {ready:false,reason:'context-lost'};
    performance.mark('campus-walking-shaders-ready');
-   loading.progress('Preparing 2126 campus graphics…');
-   await afterPaint();
-   const era=await prepareCurrentEra(1,()=>disposed||graphics.lost(),{startup:true});
-   if(!era.ready)return era;
-   if(graphicsEpoch!==epoch)return {ready:false,reason:'context-lost'};
-   performance.mark('campus-initial-era-shaders-ready');
    if(disposed||graphics.lost())return {ready:false,reason:'context-lost'};
    loading.progress('Completing scene rendering…');
    await afterPaint();

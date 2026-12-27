@@ -1,14 +1,16 @@
 import {serverAudio} from './relay.mjs';
+import {micActivity,watchDirectMic} from './mic-activity.mjs';
 
 // Joining a game never creates a peer, speaker or microphone. Server audio
 // is a separate opt-in and never inherits a track from a direct call.
 export function roomVoice({id,publicRoom=false,iceServers,send,sendAudio,changed,notice}){
  const peers=new Map(),blocked=new Set();
  let members=[],listening=false,track=null,pending=false,closed=false,generation=0,relay=null;
+ let activity,unwatch,speaking=false;
  const supported=!!(sendAudio&&window.isSecureContext&&window.AudioContext&&window.AudioWorkletNode);
  function model(){
   const joined=members.filter(p=>p.id!==id&&p.listening&&p.relay).length;
-  return {listening,on:!!track,pending,blocked:relay?relay.blocked:blocked.size>0,
+  return {listening,on:!!track,speaking,pending,blocked:relay?relay.blocked:blocked.size>0,
    viaServer:!!relay,canRelay:supported&&!relay,joined,
    total:relay?joined:peers.size,failed:[...peers.values()].some(p=>p.failed),
    connected:relay?joined:[...peers.values()].filter(p=>p.pc.connectionState==='connected').length};
@@ -121,8 +123,10 @@ export function roomVoice({id,publicRoom=false,iceServers,send,sendAudio,changed
  }
  function stop(){
   generation++;pending=false;
+  unwatch?.();unwatch=null;
   relay?.stop();
   if(track){track.onended=null;track.stop();track=null;}
+  activity?.stop();activity=null;
   for(const {sender} of peers.values())sender?.replaceTrack(null).catch(()=>{});
  }
  function leave(){
@@ -149,10 +153,14 @@ export function roomVoice({id,publicRoom=false,iceServers,send,sendAudio,changed
    track=stream.getAudioTracks()[0];
    if(!track)throw Error('No audio track');
    track.onended=()=>{stop();announce();notice('Microphone disconnected.');};
+   activity=micActivity(active=>{
+    speaking=active;
+    if(!closed&&request===generation)update();
+   });
    if(relay){
-    await relay.capture(stream);
+    await relay.capture(stream,activity.sample);
     if(request!==generation||closed)return;
-   }
+   }else unwatch=watchDirectMic(stream,activity.sample);
    for(const {sender} of peers.values())sender?.replaceTrack(track).catch(()=>notice('Mic unavailable. Rejoin voice to retry.'));
   }catch(err){
    if(request!==generation||closed)return;

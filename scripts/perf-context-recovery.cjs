@@ -38,7 +38,7 @@ function install({mode,delay}){
  const mark=name=>performance.getEntriesByName(name,'mark').at(-1)?.startTime??-1;
  const shouldInject=()=>{
   if(!armed||injected||unsupported)return false;
-  if(mode==='startup'){const era=mark('campus-initial-era-shaders-ready');return era>=0&&lastDrawAt>=era&&mark('campus-walking-frame-submitted-and-warmup-drained')<0;}
+  if(mode==='startup'){const walk=mark('campus-walking-shaders-ready');return walk>=0&&lastDrawAt>=walk&&mark('campus-walking-frame-submitted-and-warmup-drained')<0;}
   return state().walk&&drawSerial>armedSerial&&lastDrawAt>=armedAt;
  };
  if(proto){
@@ -52,7 +52,7 @@ function install({mode,delay}){
    if(relevant&&shouldInject()){
     extension=this.getExtension('WEBGL_lose_context');
     if(!extension){unsupported=true;event('extension-unavailable');}
-    else{injected=true;event('inject',{mode,lastDrawAt,eraMark:mark('campus-initial-era-shaders-ready'),...state()});extension.loseContext();}
+    else{injected=true;event('inject',{mode,lastDrawAt,walkMark:mark('campus-walking-shaders-ready'),...state()});extension.loseContext();}
    }
    const fence=origFence.apply(this,args);
    if(relevant&&fence){const f={t:now(),epoch,drawSerial,lastDrawAt,complete:null,deleted:null,overview:state().overview};syncs.set(fence,f);fences.push(f);}
@@ -118,10 +118,10 @@ function install({mode,delay}){
   let confirmed;
   const post=trace.fences.filter(f=>f.epoch===restore[0].epoch&&f.complete!==null&&f.t>=restore[0].t&&f.drawSerial>restore[0].drawSerial&&f.lastDrawAt>=restore[0].t);
   if(mode==='startup'){
-   const era=trace.marks.filter(m=>m.name==='campus-initial-era-shaders-ready'&&m.t>=restore[0].t).at(-1);
+   const walk=trace.marks.filter(m=>m.name==='campus-walking-shaders-ready'&&m.t>=restore[0].t).at(-1);
    const drained=trace.marks.filter(m=>m.name==='campus-walking-frame-submitted-and-warmup-drained'&&m.t>=restore[0].t).at(-1);
-   assert.ok(era&&drained,'new generation needs actual era warmup and walking-frame completion marks');
-   confirmed=post.find(f=>f.lastDrawAt>=era.t&&f.complete<=drained.t);
+   assert.ok(walk&&drained,'new generation needs actual walking shader warmup and walking-frame completion marks');
+   confirmed=post.find(f=>f.lastDrawAt>=walk.t&&f.complete<=drained.t);
    assert.ok(confirmed,'walking fence really completed in restored generation before drained mark');
    const mapFence=post.find(f=>f.lastDrawAt>=drained.t);
    assert.ok(mapFence,'actual map render completed after restored walking preparation');

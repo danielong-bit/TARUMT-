@@ -64,7 +64,7 @@ export function serverAudio({sendAudio,update}){
   source?.disconnect();source=null;
   if(node){node.port.onmessage=null;node.port.close();node.disconnect();node=null;}
  }
- async function capture(stream){
+ async function capture(stream,onSamples){
   stop();
   const current=version;
   if(!worklet){
@@ -76,7 +76,9 @@ export function serverAudio({sendAudio,update}){
   source=context.createMediaStreamSource(stream);
   node=new AudioWorkletNode(context,'campus-voice',{channelCount:1,channelCountMode:'explicit',numberOfOutputs:0});
   node.port.onmessage=({data})=>{
-   if(closed||current!==version||!playing.size||context.currentTime-data.time>.25)return;
+   if(closed||current!==version||context.currentTime-data.time>.25)return;
+   onSamples?.(data.block);
+   if(!playing.size)return;
    const frame=encodeFrame(data.block);
    if(frame)sendAudio(frame);
   };

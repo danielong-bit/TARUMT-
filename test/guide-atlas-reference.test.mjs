@@ -18,7 +18,8 @@ test('original map is an optional separate view that zooms, fits, closes and res
  const n=()=>node('div');let arrivals=0;
  const atlas=atlasTools({dialog,svg,list,head,top,mapPane,body,last:n(),note:n(),disclaimer:n(),credits:n(),playerNote:n(),notice:n(),dom:node,create:(tag)=>node(tag),frames:{west:[0,0,100,100],east:[100,0,100,100]},groups:[],arrive:()=>arrivals++,referenceUrl:'./map-previews/official-campus-map.webp'});
  const ref=find(body,'atlas-reference'),button=find(top,'atlas-ref-toggle'),scroll=find(ref,'atlas-reference-scroll'),img=scroll.children[0];
- assert(ref.hidden);button.click();assert(!ref.hidden);assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(img.src,'./map-previews/official-campus-map.webp');
+ assert(ref.hidden);assert.equal(img.src,undefined);
+ button.click();assert(!ref.hidden);assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(img.src,'./map-previews/official-campus-map.webp');
  const buttons=find(ref,'atlas-reference-buttons'),plus=buttons.children[1],fit=buttons.children[2];
  plus.click();assert.equal(img.style.width,'140%');assert.equal(img.classList.contains('fit'),false);fit.click();assert.equal(img.style.width,'100%');assert(img.classList.contains('fit'));
  let cancelled=false;dialog.fire('cancel',{preventDefault(){cancelled=true;}});assert(cancelled);assert(ref.hidden);button.click();atlas.closed();assert(ref.hidden);assert.equal(arrivals,0);

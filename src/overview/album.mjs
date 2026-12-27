@@ -24,8 +24,9 @@ export async function takePhoto(source){
  try{await archive('put',shot,'photos');return true;}
  catch{save(shot.url,shot.id);return false;}
 }
+const hostedPreview=url=>/^\/campus-assets\/preview-[\w-]{43}\.webp$/.test(url);
 function save(url,name){
- const a=document.createElement('a');a.download='TAR-UMT-'+name+(url.startsWith('data:image/webp')?'.webp':'.jpg');
+ const a=document.createElement('a');a.download='TAR-UMT-'+name+(url.startsWith('data:image/webp')||hostedPreview(url)?'.webp':'.jpg');
  a.href=url;a.click();
 }
 export function albumPanel(ctx){
@@ -33,7 +34,7 @@ export function albumPanel(ctx){
  const box=panel('album','Campus album',button('shoot','photo','Capture current view')+'<small>Game screenshots · Saved locally</small><div class="oa-gallery"></div>');
  const gallery=box.querySelector('.oa-gallery'),note=box.querySelector('small');
  let closed=false,generation=0;
- const stock=Object.entries(previews).filter(([k,url])=>k!=='official-campus-map'&&url.startsWith('data:image/')).map(([id,url])=>({
+ const stock=Object.entries(previews).filter(([k,url])=>k!=='official-campus-map'&&(url.startsWith('data:image/')||hostedPreview(url))).map(([id,url])=>({
   id,url,title:names[id]??plan.places.find(p=>p.preview===id)?.title??id
  }));
  camera.overlay({hidePins:true,tap(){}});

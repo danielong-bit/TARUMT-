@@ -12,6 +12,31 @@ async function host(t,html=page,dir=null,student){
  return {server,url:'http://127.0.0.1:'+server.address().port};
 }
 
+test('hosted previews and sounds are requested separately, preserve exact bytes and stay embedded offline',async t=>{
+ const pic=Buffer.from('campus preview'),clip=Buffer.from('footsteps');
+ const preview='data:image/webp;base64,'+pic.toString('base64');
+ const audio='data:audio/mpeg;base64,'+clip.toString('base64');
+ const source=page.replace('Campus',JSON.stringify(['library|'+preview,'gate-1|'+preview,preview,audio,'official-campus-map|'+preview]));
+ const shared=await host(t,source),local=await host(t,source,'inbox');
+ const values=async url=>JSON.parse((await (await fetch(url)).text()).split('<body>')[1].split('</body>')[0]);
+ const [library,gate,other,sound,map]=await values(shared.url);
+ const path=library.split('|')[1];
+ assert.match(path,/^\/campus-assets\/preview-[\w-]{43}\.webp$/);
+ assert.equal(map,'official-campus-map|'+path);
+ assert.match(sound,/^\/campus-assets\/sound-[\w-]{43}\.mp3$/);
+ assert.equal(gate,'gate-1|'+preview);assert.equal(other,preview);
+ for(const [url,content,type] of [[path,pic,'image/webp'],[sound,clip,'audio/mpeg']]){
+  const response=await fetch(shared.url+url);
+  assert.equal(response.headers.get('content-type'),type);
+  assert.match(response.headers.get('cache-control'),/immutable/);
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),content);
+  assert.equal((await fetch(shared.url+url,{headers:{'If-None-Match':response.headers.get('etag')}})).status,304);
+  assert.equal((await fetch(shared.url+url+'-other')).status,404);
+  assert.equal((await fetch(local.url+url)).status,404);
+ }
+ assert.deepEqual(await values(local.url),['library|'+preview,gate,other,audio,'official-campus-map|'+preview]);
+});
+
 test('game revalidation covers both encodings and all routes, but changes on update or feature change',async t=>{
  const {url}=await host(t);
  const first=await fetch(url,{headers:{'Accept-Encoding':'gzip'}});

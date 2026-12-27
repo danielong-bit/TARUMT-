@@ -47,6 +47,23 @@ function resource(bytes,type,cache){
  return {bytes,type,cache,hash,tag:'"'+hash+'"',zipped:gzipSync(bytes,{level:4})};
 }
 
+// Only split the packed build's named map previews and ambient clips.
+// The shared host serves the original bytes by content hash. No file path
+// supplied by a visitor is ever resolved on disk.
+function splitMedia(page,assets){
+ const media=/"(?:([a-z0-9-]{1,64}\|)data:image\/webp|data:audio\/mpeg);base64,([A-Za-z0-9+/]+={0,2})"/g;
+ return page.replace(media,(original,key,data)=>{
+  // Friends uses this small banner immediately, even before a walk starts.
+  if(key==='gate-1|')return original;
+  const bytes=Buffer.from(data,'base64');
+  if(!bytes.length||bytes.toString('base64')!==data)return original;
+  const asset=resource(bytes,key?'image/webp':'audio/mpeg','private, max-age=31536000, immutable');
+  const url='/campus-assets/'+(key?'preview-':'sound-')+asset.hash+(key?'.webp':'.mp3');
+  assets.set(url,asset);
+  return JSON.stringify((key||'')+url);
+ });
+}
+
 function respond(req,res,asset){
  res.setHeader('Vary','Accept-Encoding');
  const chosen=encoding(req.headers['accept-encoding']);
@@ -69,16 +86,19 @@ export function campusServer(page,directory,student){
  // Strip that marker as well as disabling the route on a shared server.
  const inbox=directory===null?'':'<meta name="campus-inbox" content="enabled">';
  page=page.replace(/<meta name="campus-inbox"[^>]*>/g,'');
- let model,modelPath;
+ const assets=new Map();
+ let modelPath;
  if(directory===null&&student?.length){
   const embedded='"data:model/gltf-binary;base64,'+student.toString('base64')+'"';
   const index=page.indexOf(embedded);
   if(index!==-1){
-   model=resource(student,'model/gltf-binary','private, max-age=31536000, immutable');
+   const model=resource(student,'model/gltf-binary','private, max-age=31536000, immutable');
    modelPath='/campus-assets/student-'+model.hash+'.glb';
+   assets.set(modelPath,model);
    page=page.slice(0,index)+'"'+modelPath+'"'+page.slice(index+embedded.length);
   }
  }
+ if(directory===null)page=splitMedia(page,assets);
  const html=resource(Buffer.from(page.replace('<head>','<head>'+friendsMeta+inbox)),
   'text/html; charset=utf-8','private, no-cache');
  const server=createServer(async(req,res)=>{
@@ -92,9 +112,9 @@ export function campusServer(page,directory,student){
    res.setHeader('Content-Type','application/json');
    return res.end('{"ok":true}');
   }
-  if(read&&model&&path===modelPath)return respond(req,res,model);
+  if(read&&assets.has(path))return respond(req,res,assets.get(path));
   if(read&&['/','/index.html','/play/','/play/index.html'].includes(path)){
-   if(model)res.setHeader('Link','<'+modelPath+'>; rel=preload; as=fetch; crossorigin');
+   if(modelPath)res.setHeader('Link','<'+modelPath+'>; rel=preload; as=fetch; crossorigin');
    return respond(req,res,html);
   }
   const reply=(code,received=false)=>res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify({received}));

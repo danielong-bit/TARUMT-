@@ -21,9 +21,9 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  const refTitle=dom('div','atlas-reference-title');refTitle.append(dom('span','atlas-card-kicker','TAR UMT · OFFICIAL REFERENCE'),dom('h3',null,'Original campus map'));
  const refFit=button('Fit','Fit official map'),refPlus=button('+','Zoom official map in'),refMinus=button('−','Zoom official map out'),refClose=button('Close','Close official map'),refButtons=dom('div','atlas-reference-buttons');
  refButtons.append(refMinus,refPlus,refFit,refClose);refHead.append(refTitle,refButtons);refScroll.append(refImage);reference.append(refHead,refScroll,dom('p','atlas-reference-note','Official schematic supplied by the player · July 2026. Use the game atlas to teleport.'));
- if(referenceUrl){refButton.setAttribute('aria-expanded','false');campusImage(refImage,referenceUrl);body.append(reference);}
+ if(referenceUrl){refButton.setAttribute('aria-expanded','false');body.append(reference);}
  function setRefZoom(k){refZoom=Math.min(3,Math.max(1,k));refImage.style.width=(refZoom*100)+'%';refImage.classList.toggle('fit',refZoom===1);refPlus.disabled=refZoom>=3;refMinus.disabled=refZoom<=1;}
- function showReference(show){reference.hidden=!show;refButton.setAttribute('aria-expanded',String(show));if(show){hideCard();toggle(index,drawer,false);toggle(help,about,false);setRefZoom(1);refScroll.scrollTop=refScroll.scrollLeft=0;refClose.focus();}else refButton.focus();}
+ function showReference(show){reference.hidden=!show;refButton.setAttribute('aria-expanded',String(show));if(show){if(!refImage.src)campusImage(refImage,referenceUrl);hideCard();toggle(index,drawer,false);toggle(help,about,false);setRefZoom(1);refScroll.scrollTop=refScroll.scrollLeft=0;refClose.focus();}else refButton.focus();}
  refButton.addEventListener('click',()=>showReference(reference.hidden));refClose.addEventListener('click',()=>showReference(false));refFit.addEventListener('click',()=>setRefZoom(1));refPlus.addEventListener('click',()=>setRefZoom(refZoom*1.4));refMinus.addEventListener('click',()=>setRefZoom(refZoom/1.4));
  const drawer=dom('section','atlas-drawer'),about=dom('section','atlas-about'),card=dom('section','atlas-card');
  const property=(b,p,id)=>{p.hidden=true;p.id=id;b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');};

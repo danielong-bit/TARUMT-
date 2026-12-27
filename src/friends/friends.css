@@ -120,8 +120,29 @@
 #friends-hud #fr-open svg:last-child{margin-left:auto;width:15px}
 .fr-controls{display:flex}
 #friends-hud #fr-talk[aria-pressed=true]{color:white;background:#0a7970}
-#friends-hud #fr-messages{position:relative}
-#oa-friends.new-message::after,#fr-messages.new-message::after{content:'';position:absolute;right:6px;top:4px;width:9px;height:9px;background:#ffbf44;border-radius:50%;border:2px solid #034950}
+#friends-hud :is(#fr-talk,#fr-messages),#friend-room #fr-chat{position:relative}
+#friends-hud #fr-talk.speaking,#friend-room #fr-mic.speaking,#fr-mute.speaking{
+ background:#00654f;color:white;box-shadow:inset 0 0 0 2px #68ffc1;
+}
+#fr-talk.speaking::after{
+ content:'';position:absolute;pointer-events:none;
+ width:26px;height:26px;border:2px solid #86ffce;border-radius:50%;
+}
+@keyframes friend-mic-pulse{
+ from{transform:scale(.8);opacity:1}
+ to{transform:scale(1.38);opacity:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #fr-talk.speaking::after{animation:friend-mic-pulse .75s ease-out infinite}
+ #fr-mic.speaking svg,#fr-mute.speaking svg{animation:friend-mic-beat .75s ease-in-out infinite alternate}
+}
+@keyframes friend-mic-beat{to{transform:scale(1.24);color:#86ffce}}
+#oa-friends.new-message::after,#fr-messages.new-message::after,#fr-chat.new-message::after{
+ content:'';position:absolute;pointer-events:none;right:3px;top:2px;width:10px;height:10px;
+ box-sizing:content-box;background:#ff2548;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px #041e3480;
+}
+#fr-messages.new-message::after{left:calc(50% + 3px);top:calc(50% - 18px)}
+#fr-chat.new-message::after{width:8px;height:8px;right:2px}
 #fr-toast{position:absolute;top:calc(100% + 6px);left:0;width:100%;background:#092638ed;border-radius:11px;padding:10px;font-size:12px;overflow-wrap:anywhere;max-height:90px;overflow:hidden}
 .friend-tag{position:fixed;pointer-events:none;z-index:3;color:white;transform:translate(-50%,-100%);background:var(--player);
  box-shadow:0 2px 5px #10202d33;border:1px solid #ffffffa8;border-radius:16px;padding:4px 10px;max-width:144px;

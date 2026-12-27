@@ -16,6 +16,8 @@ Search for **Main Library**, **图书馆**, **Perpustakaan**, **Pintu 6**, **DK 
 
 Tap **Friends → Join public campus** to meet other players at Gate 1. Leave the nickname blank to play as a guest. No room code or sign-up is needed. Each group has up to six players. Public audio goes through the game server by choice. Use **Mute** beside a name to hide that player's new chat, waves and voice.
 
+A red dot marks unread chat until you open the conversation. A teal microphone is on. When your device picks up sound, a mint ring pulses around the mic and the room button reads **Speaking · Mute**. The ring stays still with reduced motion enabled.
+
 To stay with specific friends, tap **Friends → Create private room → Copy invite**. Send the invite privately, choose nicknames and meet at Gate 1. The free service can take a moment to wake. After a network interruption keep the tab open for up to 30 seconds. Rejoin voice before turning the microphone back on.
 
 Two to six players can walk to the Library and Yum Yum, see each other, wave and use room chat. **Listen** and **Turn mic on** are optional. If direct voice fails, both players can select **Server audio → Use server audio** and then turn the mic back on. This forwards audio through the game server without recording. Phone voice requires HTTPS.
