@@ -14,22 +14,22 @@ export function mountPanel(image){
   </header>
   <div class="fr-body">
    <section id="fr-offline" hidden>
-    <h3>Open the shared game link</h3>
-    <p>This is a standalone copy. Join from your friend’s campus server link to share a walk, text and voice.</p>
-    <p>Hosting the game? Run <code>npm run friends</code> from the project. Open the same server address on both devices. Use HTTPS for voice.</p>
+    <h3>Open a shared campus link</h3>
+    <p>Standalone offline copy. Open your friend’s campus server link for shared walks, chat, and voice.</p>
+    <p>Hosting? Run <code>npm run friends</code> and share the same HTTPS server link.</p>
     ${button('solo','Continue solo','walk','fr-main')}
    </section>
    <form id="fr-entry" hidden>
-    <p id="fr-intro">Meet other players at Gate 1 or start a private walk with friends.</p>
+    <p id="fr-intro">Meet at Gate 1 or start a private room.</p>
     <label>Nickname<input id="fr-name" placeholder="Optional for public campus" autocapitalize="words" autocomplete="off" maxlength="32" required></label>
     ${button('public','Join public campus','friends','fr-main')}
-    <p class="fr-muted" id="fr-public-note">No code needed. Anyone can join. Up to 6 players per group. Mic off by default.</p>
+    <p class="fr-muted" id="fr-public-note">Up to 6 players · Mic off by default.</p>
     <div id="fr-invite-field" hidden>
-     <label>Room code<input id="fr-code" placeholder="8 characters" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label>
+     <label>Room code<input id="fr-code" placeholder="8-character code or link" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label>
     </div>
     <button type="submit" id="fr-connect">${icon('friends')}<span>Create private room</span></button>
     ${button('switch','Join with a code')}
-    <p class="fr-muted">Use a nickname, never your student ID. Share private codes only with friends.</p>
+    <p class="fr-muted">Use a nickname (never your student ID).</p>
    </form>
    <section id="fr-room" hidden>
     <div class="fr-tabs">
@@ -69,7 +69,7 @@ export function mountPanel(image){
      <p class="fr-muted" id="fr-voice-info"></p>
      <details id="fr-backup" hidden>
       <summary>Server audio</summary>
-      <p id="fr-audio-note">The game server forwards your voice to other server audio listeners here without recording it. Your mic starts off.</p>
+      <p id="fr-audio-note">Relays live voice through the server without recording. Mic starts off.</p>
       ${button('relay','Use server audio')}
      </details>
     </div>

@@ -2,6 +2,7 @@ import {defineConfig} from 'vite';
 import {resolve} from 'node:path';
 import {attachFriendRooms,friendsMeta} from './scripts/friend-rooms.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
 
 // The same assets must also work in the single-file play/index.html build.
 const path=new URL('./public/map-previews/',import.meta.url);
@@ -10,6 +11,19 @@ const previews=readdirSync(path).filter(file=>file.endsWith('.webp')).map(file=>
 );
 export default defineConfig({
  plugins:[{
+  name:'tar-umt-gz-glb',
+  enforce:'pre',
+  resolveId(source,importer){
+   if(!source.endsWith('.glb?gz'))return null;
+   const file=source.slice(0,-3);
+   return '\0gz-glb:'+resolve(importer?resolve(importer,'..'):process.cwd(),file);
+  },
+  load(id){
+   if(!id.startsWith('\0gz-glb:'))return null;
+   const gz=gzipSync(readFileSync(id.slice(8)),{level:9}).toString('base64');
+   return 'export default '+JSON.stringify('data:application/gzip;base64,'+gz)+';';
+  }
+ },{
   name:'tar-umt-opening',
   transformIndexHtml(html){
    const inline=file=>readFileSync(new URL('./src/loading/'+file,import.meta.url),'utf8');
@@ -51,5 +65,6 @@ export default defineConfig({
   __QA__:JSON.stringify(process.env.TAR_QA==='1'),
   __CAMPUS_PREVIEWS__:JSON.stringify(previews)
  },
+ esbuild:{legalComments:'none'},
  build:{target:'es2022',assetsInlineLimit:2000000,cssCodeSplit:false,rollupOptions:{output:{inlineDynamicImports:true}}}
 });

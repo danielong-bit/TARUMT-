@@ -6,16 +6,36 @@ export function buildNow(stages){
  return step.value;
 }
 
-export async function buildInFrames(stages,pause){
+export async function buildInFrames(stages,pause,budgetMs=10){
  let start=performance.now();
  for(;;){
   const step=stages.next();
   if(step.done)return step.value;
-  if(performance.now()-start>=6){
+  if(performance.now()-start>=budgetMs){
    await pause();
    start=performance.now();
   }
  }
+}
+
+// Avoid nested setTimeout(0) 4 ms browser clamping after rAF while still
+// deferring continuation to a macrotask after paint commit.
+let channel,queue=[];
+function nextMacrotask(fn){
+ if(typeof window==='undefined'||typeof MessageChannel!=='function'||typeof requestAnimationFrame!=='function'){
+  setTimeout(fn,0);
+  return;
+ }
+ if(!channel){
+  channel=new MessageChannel();
+  channel.port1.unref?.();channel.port2.unref?.();
+  channel.port1.onmessage=()=>{
+   const batch=queue;queue=[];
+   for(let i=0;i<batch.length;i++)batch[i]();
+  };
+ }
+ queue.push(fn);
+ if(queue.length===1)channel.port2.postMessage(null);
 }
 
 // A high-priority scheduler.yield() continuation can run before the next
@@ -28,7 +48,7 @@ export function afterPaint(){
   function resume(){
    cancelAnimationFrame(id);
    document.removeEventListener('visibilitychange',resume);
-   setTimeout(resolve,0);
+   nextMacrotask(resolve);
   }
   document.addEventListener('visibilitychange',resume,{once:true});
  });
@@ -36,13 +56,13 @@ export function afterPaint(){
 
 // Short tasks may share a frame. Longer batches must give the compositor
 // a turn even when this browser implements scheduler.yield().
-export function framePause(){
+export function framePause(budgetMs=12){
  let start=performance.now();
  return async function pause(force=false){
-  if(force||performance.now()-start>=9){
+  if(force||performance.now()-start>=budgetMs){
    await afterPaint();
    start=performance.now();
   }else if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
-  else await new Promise(resolve=>setTimeout(resolve,0));
+  else await new Promise(resolve=>nextMacrotask(resolve));
  };
 }

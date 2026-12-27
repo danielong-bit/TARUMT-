@@ -37,8 +37,8 @@ export function friendAvatars({T,scene,camera,model,reduce}){
    }
   });
   scene.add(av.wrapper);
-  return {tag,av,scale,stand,remove(){
-   tag.remove();av.wrapper.removeFromParent();av.clear();
+  return {tag,av,scale,stand,waveTimer:0,remove(){
+   clearTimeout(this.waveTimer);tag.remove();av.wrapper.removeFromParent();av.clear();
    for(const mat of fabric)mat.dispose();
   }};
  }
@@ -88,8 +88,10 @@ export function friendAvatars({T,scene,camera,model,reduce}){
   return near;
  }
  return {sync,render,clear,wave(id){
-  const tag=actors.get(id)?.tag;
-  if(!tag)return;
-  tag.classList.add('waving');setTimeout(()=>tag.classList.remove('waving'),2500);
+  const actor=actors.get(id);
+  if(!actor)return;
+  clearTimeout(actor.waveTimer);
+  actor.tag.classList.add('waving');
+  actor.waveTimer=setTimeout(()=>actor.tag.classList.remove('waving'),2500);
  }};
 }

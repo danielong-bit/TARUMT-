@@ -26,7 +26,7 @@ const map = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], landmarks = [
 ].map(([name, x, y]) => ({ name, p: map(x, y) })).concat([{ name: "Gate 3 \xB7 Red Bricks", p: GATE3 }, { name: "Taman Melati covered approach", p: MELATI_START }]);
 function buildWorld(...args){return buildNow(buildWorldStages(...args));}
 export function* buildWorldStages(T, a) {
- const { scene, after, present, box, mat, block, sign, flat, canvasMat, rng } = a, gray = mat("paving", "#716f65"), dark = mat("asphalt", "#555951"), curb = mat("curb", "#b4ac97"), paint = mat("chalk", "#eee4c7"), concrete = mat("cement", "#c9c0aa"), cream = mat("cream", "#ded3b8"), red = mat("red oxide", "#733d33"), roof = mat("roof", "#734038"), moss = mat("moss", "#5d603a"), green = mat("grass", "#797e45"), steel = mat("steel", "#3a433c"), rust = mat("rust", "#633d2f"), window = mat("fumed glass", "#3d5651"), metal = mat("rail", "#878d78"), board = mat("school bus ivory", "#c7b587"), plastic = mat("canteen chair", "#3f584e"), rgb = mat("court", "#b16b4d"), blue = mat("blue court", "#647e7c"), brick = canvasMat("brick", "#87604c", (c, w, h) => {
+ const { scene, after, present, box, mat, block, sign, flat, canvasMat, rng } = a, curb = mat("curb", "#b4ac97"), concrete = mat("cement", "#c9c0aa"), cream = mat("cream", "#ded3b8"), roof = mat("roof", "#734038"), moss = mat("moss", "#5d603a"), green = mat("grass", "#797e45"), steel = mat("steel", "#3a433c"), rust = mat("rust", "#633d2f"), window = mat("fumed glass", "#3d5651"), metal = mat("rail", "#878d78"), board = mat("school bus ivory", "#c7b587"), brick = canvasMat("brick", "#87604c", (c, w, h) => {
   for (let y = 0; y < h; y += 16)
    for (let x = -32; x < w; x += 53) { const l = 28 + rng() * 16; c.fillStyle = "hsl(" + Math.round(14 + rng() * 12) + ",27%," + l + "%)", c.fillRect(x + (y % 32 ? 27 : 0), y, 51, 14); }
  }, [3, 2]), tile = canvasMat("walk tile", "#817e6c", (c, w, h) => {
@@ -62,30 +62,28 @@ export function* buildWorldStages(T, a) {
  bld("DK A", 477, 510, 14, 15, 5.8, { peak: !0, hillside: "DK A" }), (() => {
   // DK A geometric triangular mural accents on south/upper facade (0 rng calls, 0 colliders).
   const [dx, dz] = map(477, 510), zS = dz + 7.5;
-  const mW = mat("dk-a mural white", "#f4f1ea"), mS = mat("dk-a mural sage", "#7f8e68"), mT = mat("dk-a mural terracotta", "#c4623d"), mC = mat("dk-a mural charcoal", "#3b4046");
-  const tri = (pts, zOff, m) => {
-   const sh = new T.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
-   const o = new T.Mesh(new T.ShapeGeometry(sh), m);
-   o.position.set(dx, 0, zS + zOff), o.receiveShadow = !0, o.userData.gradeAnchor = [dx, dz], o.name = "DK A geometric mural", scene.add(o);
-  };
-  tri([[-6.95, 3.89], [6.95, 3.89], [6.95, 5.79], [-6.95, 5.79]], 0.23, mW);
-  tri([[-6.95, 3.89], [0.6, 3.89], [-3.6, 5.79], [-6.95, 5.79]], 0.242, mS);
-  tri([[-2.2, 3.89], [4.9, 3.89], [1.1, 5.79]], 0.252, mT);
-  tri([[2.4, 5.79], [6.95, 4.15], [6.95, 5.79]], 0.262, mC);
-  tri([[-4.4, 3.89], [-1.4, 3.89], [-2.9, 5.15]], 0.27, mW);
-  tri([[4.2, 3.89], [6.95, 3.89], [6.95, 4.72]], 0.272, mS);
-  tri([[-6.95, 4.82], [-5.3, 5.79], [-6.95, 5.79]], 0.276, mC);
-  tri([[-6.95, 0.95], [-6.08, 0.95], [-6.08, 2.84], [-6.95, 2.84]], 0.04, mT);
-  tri([[-6.95, 0.95], [-6.08, 0.95], [-6.95, 2.2]], 0.052, mS);
-  tri([[5.6, 0.95], [6.95, 0.95], [6.95, 2.84], [5.6, 2.84]], 0.04, mC);
-  tri([[5.6, 2.84], [6.95, 1.55], [6.95, 2.84]], 0.052, mW);
+  const ms = [mat("dk-a mural white", "#f4f1ea"), mat("dk-a mural sage", "#7f8e68"), mat("dk-a mural terracotta", "#c4623d"), mat("dk-a mural charcoal", "#3b4046")];
+  for (const [zOff, mi, pts] of [
+   [.23, 0, [[-6.95, 3.89], [6.95, 3.89], [6.95, 5.79], [-6.95, 5.79]]], [.242, 1, [[-6.95, 3.89], [.6, 3.89], [-3.6, 5.79], [-6.95, 5.79]]],
+   [.252, 2, [[-2.2, 3.89], [4.9, 3.89], [1.1, 5.79]]], [.262, 3, [[2.4, 5.79], [6.95, 4.15], [6.95, 5.79]]],
+   [.27, 0, [[-4.4, 3.89], [-1.4, 3.89], [-2.9, 5.15]]], [.272, 1, [[4.2, 3.89], [6.95, 3.89], [6.95, 4.72]]],
+   [.276, 3, [[-6.95, 4.82], [-5.3, 5.79], [-6.95, 5.79]]], [.04, 2, [[-6.95, .95], [-6.08, .95], [-6.08, 2.84], [-6.95, 2.84]]],
+   [.052, 1, [[-6.95, .95], [-6.08, .95], [-6.95, 2.2]]], [.04, 3, [[5.6, .95], [6.95, .95], [6.95, 2.84], [5.6, 2.84]]],
+   [.052, 0, [[5.6, 2.84], [6.95, 1.55], [6.95, 2.84]]]
+  ]) {
+   const sh = new T.Shape(); pts.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); sh.closePath();
+   const o = new T.Mesh(new T.ShapeGeometry(sh), ms[mi]);
+   o.position.set(dx, 0, zS + zOff); o.receiveShadow = true; o.userData.gradeAnchor = [dx, dz]; o.name = "DK A geometric mural"; scene.add(o);
+  }
  })(), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0, hillside: "P" }), bld("DK B", 205, 487, 10, 10, 5.4, { hillside: "DK B" });
  yield;
  for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0, hillside: "Club House" });
  for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a); installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
  yield;
- bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" }); for (const [j, x, z, h] of [[0, -108, -157, 53], [1, -135, -177, 61], [2, -95, -174, 66], [3, -155, -165, 50]]) {
-  const first = scene.children.length, creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
+ bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" });
+ const creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
+ for (const [j, x, z, h] of [[0, -108, -157, 53], [1, -135, -177, 61], [2, -95, -174, 66], [3, -155, -165, 50]]) {
+  const first = scene.children.length;
   box(x, h / 2, z, 19, h, 15, creamTower), box(x, h + 0.35, z, 19.8, 0.7, 15.8, wall); for (let row = 0; row < Math.round(h / 2.9) - 1; row++) {
    const y = 2.5 + row * 2.9; for (let col = 0; col < 7; col++) {
     const xx = x + (col - 3) * 2.44;
@@ -103,23 +101,6 @@ export function* buildWorldStages(T, a) {
  }
  yield;
  a.highRelief ? fitRimbaEastCanopy(a, { roof, concrete, steel }) : covered([423.5, 624], [393, 629]), a.highRelief ? rimbaWalk(T, a, { roof, concrete, steel }) : covered([371, 630], [371, 700]), a.highRelief ? fitWestShelters(a, { roof, concrete, steel }, map) : (covered([365, 700], [272, 701]), covered([252, 570], [332, 570]), covered([337, 573], [337, 641]));
- function canteen(label, px, py, w, d, shade) {
-  const [x, z] = map(px, py); flat(x, z, w, d, tile, 0.068), box(x, 3.65, z, w + 0.8, 0.17, d + 0.65, shade), box(x, 3.83, z, w + 0.9, 0.18, d + 0.75, shade);
-  for (let j = -w * 0.5 + 1; j <= w * 0.5; j += 4) for (const s of [-1, 1])
-   box(x + j, 1.78, z + s * (d * 0.5 - 0.35), 0.31, 3.56, 0.31, concrete), block(x + j, z + s * (d * 0.5 - 0.35), 0.33, 0.33);
-  if (box(x, 1.6, z - d * 0.5 + 0.5, w, 3.2, 1, brick), block(x, z - d * 0.5 + 0.5, w, 1), label.startsWith("YUM")) {
-   const fascia = mat("canteen green", "#3d5141"); box(x, 3.56, z + d * 0.5 + 0.36, w + 0.78, 0.54, 0.12, fascia), box(x, 3.91, z, w + 0.82, 0.24, d + 0.71, roof);
-   for (let i = 0; i < 6; i++) box(x, 4.05 + i * 0.18, z, (w + 0.85) * (1 - i * 0.149), 0.19, d * (0.98 - i * 0.095), roof);
-  } else
-   for (let i = 0; i < 6; i++) box(x, 4.04 + i * 0.25, z, (w + 0.83) * (1 - i * 0.16), 0.25, d + 0.82, roof);
-  sign(label, x, 3.5, z + d * 0.5 + 0.43, Math.min(w - 1, label.length * 0.52), 0.51, { background: "#3d5141", color: "#f8db92" }); for (let j = -w * 0.5 + 2; j < w * 0.5 - 1; j += 4) {
-   box(x + j, 1.68, z - d * 0.5 + 1.1, 2.8, 1.6, 0.26, metal); for (let s = 0; s < 8; s++) box(x + j, 1.04 + s * 0.16, z - d * 0.5 + 1.26, 2.8, 0.022, 0.025, steel);
-   box(x + j, 0.8, z - 0.9, 1.45, 0.1, 0.9, plastic), box(x + j, 0.39, z - 0.9, 0.13, 0.8, 0.13, steel); for (const s of [-1, 1])
-    box(x + j + s * 0.97, 0.47, z - 0.9, 0.48, 0.11, 0.5, shade), box(x + j + s * 0.97, 0.22, z - 0.9, 0.15, 0.45, 0.16, steel);
-   const c = box(x + j + 0.7, 0.525, z - 0.75, 0.58, 0.04, 0.075, paint); c.material = paint; const damage = box(x + j + 1.1, 0.16, z + 1.5, 0.51, 0.15, 0.52, rust, rng() * 3);
-   damage.rotation.x = 0.72, after.add(damage);
-  }
- }
  yield;
  const campusYum = buildYumYum(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
  yield;
@@ -137,6 +118,7 @@ export function* buildWorldStages(T, a) {
  installPickleballRoof(T, a, map, courts);
  a.scene.userData.campusBusArcade = !0;
  yield;
+ const tireGeo = new T.CylinderGeometry(0.43, 0.43, 0.22, 12);
  function bus(x, z, yaw = 0, insetChassis = false) {
   const begin = [present.children.length, after.children.length];
   for (const host of [present, after]) {
@@ -145,7 +127,7 @@ export function* buildWorldStages(T, a) {
    host.add(chassis);
   }
   for (const s of [-1, 1]) for (const dz of [-2.6, 2.8]) {
-   const tire = new T.Mesh(new T.CylinderGeometry(0.43, 0.43, 0.22, 12), steel);
+   const tire = new T.Mesh(tireGeo, steel);
    tire.rotation.z = Math.PI / 2, tire.position.set(x + s * 1.2, 0.46+PARKED_COACH_LIFT, z + dz), after.add(tire), present.add(tire.clone());
   }
   const add = (px, py, pz, w, h, d, m) => { after.add(box(px, py+PARKED_COACH_LIFT, pz, w, h, d, m)), present.add(box(px, py+PARKED_COACH_LIFT, pz, w, h, d, m === rust ? cream : m)); };
@@ -182,11 +164,12 @@ export function* buildWorldStages(T, a) {
   return body;
  }
  const activeTrain = train(present, cream); activeTrain.userData.dynamic = !0; train(after, rust); const courtLamp = [608, a.highRelief === !0 ? 826 : 815]; a.highRelief === !0 && block(...map(...courtLamp), 0.09, 0.09);
- const lamps = []; for (const [px, py] of [[512, 858], courtLamp, [673, 736], [635, 567], [543, 544], [430, 541], [308, 609], [806, 748], [917, 713], [947, 755], [1315, 461]]) {
-  const [x, z] = map(px, py); box(x, 2.62, z, 0.09, 5.3, 0.09, steel), box(x + 0.45, 5.18, z, 0.96, 0.11, 0.27, steel), box(x + 0.62, 5.13, z, 0.45, 0.035, 0.23, cream), lamps.push([x, z]);
+ for (const [px, py] of [[512, 858], courtLamp, [673, 736], [635, 567], [543, 544], [430, 541], [308, 609], [806, 748], [917, 713], [947, 755], [1315, 461]]) {
+  const [x, z] = map(px, py); box(x, 2.62, z, 0.09, 5.3, 0.09, steel), box(x + 0.45, 5.18, z, 0.96, 0.11, 0.27, steel), box(x + 0.62, 5.13, z, 0.45, 0.035, 0.23, cream);
  }
+ const hillGeo = new T.SphereGeometry(1, 20, 12);
  for (const [px, py] of [[-120, 50], [1026, -80]]) {
-  const [x, z] = map(px, py), h = new T.Mesh(new T.SphereGeometry(1, 20, 12), moss); h.scale.set(32 + rng() * 27, 13 + rng() * 21, 29 + rng() * 18), h.position.set(x, -4, z), scene.add(h);
+  const [x, z] = map(px, py), h = new T.Mesh(hillGeo, moss); h.scale.set(32 + rng() * 27, 13 + rng() * 21, 29 + rng() * 18), h.position.set(x, -4, z), scene.add(h);
  }
  return {
   teaching, zones: [...teaching.zones, ...campusYum.zones, ...heritage.zones], tick(t) { campusYum.tick(t), activeTrain.position.z = 85 - Math.abs(t * 9 % 340 - 170); },

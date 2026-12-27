@@ -7,8 +7,8 @@ import './friends.css';
 const el=id=>document.getElementById('fr-'+id);
 const enabled=()=>!!document.querySelector('meta[name="campus-friends"][content="enabled"]');
 const show=(id,on)=>{el(id).hidden=!on;};
-function text(node,value){if(node.textContent!==value)node.textContent=value;}
-function caption(id,value){text(el(id).querySelector('span'),value);}
+const text=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
+const caption=(id,value)=>text(el(id).querySelector('span'),value);
 const empty=()=>({players:[],stage:0,arrived:[]});
 
 export function installFriends({T,scene,camera,getModel,reduce,image,release,travel,onStage,requestFrame}){
@@ -30,20 +30,18 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   joining=join;show('invite-field',join);el('code').required=join;
   if(code)el('code').value=code;
   show('public',!join);show('public-note',!join);
-  el('name').placeholder=join?'What should friends call you?':'Optional for public campus';
-  text(el('intro'),join?'Enter a private room code to meet your friends.':'Meet other players at Gate 1 or start a private walk with friends.');
+  el('name').placeholder=join?'Your nickname':'Optional for public campus';
+  text(el('intro'),join?'Enter an 8-character room code or paste an invite link.':'Meet at Gate 1 or start a private room.');
   el('connect').classList.toggle('fr-main',join);
   caption('connect',join?'Join room':'Create private room');
   caption('switch',join?'Create a new room':'Join with a code');
  }
+ const unreadLabel=()=>unread?', '+unread+' unread message'+(unread===1?'':'s'):'';
  function mapLabel(){
   const b=mapButton();if(!b)return;
   b.classList.toggle('connected',!!user);b.classList.toggle('new-message',!!unread);
   text(b.querySelector('span'),reconnecting?'Retrying':user?(user.campus?'Public · ':'Room · ')+Math.max(state.players.length,1):'Friends');
   b.setAttribute('aria-label',user?'Open friend room'+unreadLabel():'Play with friends');
- }
- function unreadLabel(){
-  return unread?', '+unread+' unread message'+(unread===1?'':'s'):'';
  }
  function updateUnread(){
   caption('chat',unread?'Chat ('+unread+')':'Chat');
@@ -51,9 +49,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   el('messages').setAttribute('aria-label','Room chat'+unreadLabel());
   mapLabel();
  }
- function readingChat(){
-  return dialog.open&&chat&&!document.hidden;
- }
+ const readingChat=()=>dialog.open&&chat&&!document.hidden;
  function readVisibleChat(){
   if(!readingChat())return;
   unread=0;el('log').scrollTop=el('log').scrollHeight;
@@ -76,7 +72,9 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(user){tab(wantChat);render();}
   else if(enabled())(joining?el('name'):el('public')).focus({preventScroll:true});
  }
- // Mobile keyboards shrink the visual viewport on iOS and Android.
+ function clearViewportFit(){
+  dialog.style.removeProperty('max-height');dialog.style.removeProperty('top');dialog.style.removeProperty('bottom');
+ }
  function fitDialog(){
   const view=window.visualViewport;
   if(!view||!dialog.open||view.scale!==1)return;
@@ -93,7 +91,6 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   for(const b of [el('talk'),el('mic'),mute])b.classList.toggle('speaking',active);
   el('talk').title=label;el('talk').setAttribute('aria-label',label);
   text(mute.querySelector('span'),active?'Speaking · Mute':'Mic on · Mute');
-  // Local level changes do not rebuild the icons or reopen voice options.
   const key=[on,listening,pending,blocked,connected,total,failed,viaServer,canRelay,joined].join('/');
   if(lastVoice===key){caption('mic',label);return;}
   lastVoice=key;
@@ -110,15 +107,15 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(!canRelay)offer.open=false;
   else if(publicRoom||failed||joined)offer.open=true;
   text(offer.querySelector('summary'),joined?'Friends are using server audio':'Server audio');
-  text(el('voice-info'),!window.isSecureContext?'Voice needs HTTPS or localhost. Text chat works here.':
-   publicRoom&&!viaServer?(canRelay?'Public voice is optional. Anyone in this group can listen.':'Voice unavailable here. Chat still works.'):
-   !listening?'Voice is optional. A direct audio connection can share your IP with room members.':
-   (pending?'Waiting for microphone access':on?'Mic on':'Listening · Mic off')+
+  text(el('voice-info'),!window.isSecureContext?'Voice needs HTTPS or localhost.':
+   publicRoom&&!viaServer?(canRelay?'Optional voice · Anyone here can listen.':'Voice unavailable here.'):
+   !listening?'Optional direct voice (shares IP with room).':
+   (pending?'Waiting for microphone…':on?'Mic on':'Listening · Mic off')+
    (viaServer?' · Server audio':'')+
    (connected?' · '+connected+' connected':'')+
-   (failed?' · Direct call failed. '+(canRelay?'Try server audio.':'Rejoin voice or use chat.'):
-    !total?(viaServer?' · Waiting for friends to switch':' · Waiting for friends to join voice'):connected<total?' · Connecting…':''));
-  if(failed&&!dialog.open)notice(canRelay?'Direct call failed. Open Friends for server audio.':'Voice connection failed. Rejoin voice or use chat.');
+   (failed?' · Direct call failed. '+(canRelay?'Try server audio.':'Rejoin or use chat.'):
+    !total?(viaServer?' · Waiting for others to switch':' · Waiting for friends in voice'):connected<total?' · Connecting…':''));
+  if(failed&&!dialog.open)notice(canRelay?'Direct call failed. Open Friends for server audio.':'Voice failed. Rejoin or use chat.');
  }
  function peerStatus(peer){
   if(peer.reconnecting)return 'Reconnecting…';
@@ -173,15 +170,15 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   text(el('count'),(user.campus?'PUBLIC CAMPUS':'IN THIS ROOM')+' · '+total+'/6');
   if(user.campus){
    text(el('goal'),'Explore together');
-   text(el('next'),total===1?'You’re first here. New players can join while you explore.':'Mute hides a player’s new messages, waves and voice for you.');
+   text(el('next'),total===1?'First here — others can join anytime.':'Mute hides chat, waves, and voice for you.');
    caption('walk','Meet at Gate 1');show('follow',false);
    roster();return;
   }
   text(el('goal'),goal?'Meet at '+goal.name:'Walk complete!');
-  text(el('next'),!goal?'You reached all three stops together. Play again or keep exploring.':
-   players.some(p=>p.reconnecting)?'Waiting for a friend to reconnect. Stay at the stop.':
-   total<2?'Invite a friend to start the walk. Everyone needs to reach each stop together in 2026.':
-   (arrived.includes(user.id)?'You’re here. Wait for your friends. ':'')+arrived.length+' of '+total+' here · Stay within 6 m of the stop in 2026.');
+  text(el('next'),!goal?'All three stops reached. Play again or keep exploring.':
+   players.some(p=>p.reconnecting)?'Waiting for a friend to reconnect.':
+   total<2?'Invite a friend to start (all meet at each stop in 2026).':
+   (arrived.includes(user.id)?'You’re here. ':'')+arrived.length+' of '+total+' here · Within 6 m in 2026.');
   el('progress').querySelectorAll('div').forEach((node,i)=>{
    node.className=i===stage?'current':i<stage?'passed':'';
    text(node.firstChild,i<stage?'✓':String(i+1));
@@ -198,12 +195,13 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
    return;
   }
   const log=el('log'),own=msg.id===user.id;
+  const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<48;
   const row=document.createElement('div');row.className=own?'mine':'';
   const name=document.createElement('b'),body=document.createElement('span');
   name.textContent=own?'You':msg.name;name.style.color=colors[msg.color];
   body.textContent=msg.text;row.append(name,body);log.append(row);
   if(log.children.length>80)log.firstChild.remove();
-  if(readingChat())log.scrollTop=log.scrollHeight;
+  if(readingChat()){if(own||nearBottom)log.scrollTop=log.scrollHeight;}
   else if(!own){
    unread=Math.min(99,unread+1);
    updateUnread();
@@ -226,7 +224,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(spawn){
    spawn=false;dialog.close();
    if(!me)travel(0,false);
-   notice('Public campus '+user.campus+' · Open the room for chat and voice.');
+   notice('Public campus '+user.campus+' · Open Friends for chat & voice.');
   }
  }
  function network(waiting){
@@ -235,7 +233,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(waiting){
    voice=null;lastVoice='';mute.hidden=true;
    voiceState({on:false,listening:false});
-   text(el('voice-info'),'Reconnecting for up to 30 seconds. Mic off. Unsent text stays here.');
+   text(el('voice-info'),'Reconnecting (up to 30s). Mic off.');
    avatars?.clear();show('near',false);render();
   }
  }
@@ -253,9 +251,15 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(reason){open();notice(reason);}
   else dialog.close();
  }
+ function extractCode(raw){
+  const trimmed=raw.trim();
+  const hashIdx=trimmed.indexOf('#');
+  const fromLink=hashIdx>=0?inviteCode(trimmed.slice(hashIdx)):'';
+  return fromLink||trimmed.replace(/[\s-]+/g,'').toUpperCase();
+ }
  function join(event,publicRoom=false){
   event.preventDefault();if(room)return;
-  const name=el('name').value.trim(),code=el('code').value.trim().toUpperCase();
+  const name=el('name').value.trim(),code=extractCode(el('code').value);
   if(!name&&!publicRoom)return notice('Enter a nickname to play.');
   if(joining&&!inviteCode('#room='+encodeURIComponent(code)))return notice('Enter the 8-character room code.');
   notice();el('connect').disabled=true;el('public').disabled=true;el('switch').disabled=true;caption(publicRoom?'public':'connect','Connecting…');
@@ -278,7 +282,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
      reset(reason);
     }
    });
-  }catch{reset('This server could not open a friend room.');}
+  }catch{reset('Could not open a friend room.');}
  }
  async function copy(){
   if(!user||sharing)return;
@@ -288,9 +292,9 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   const tip=el('share-tip');
   try{
    await navigator.clipboard.writeText(local?user.code:link.href);
-   tip.textContent=local?'Code copied. On another phone use the server’s network address, not localhost.':'Invite copied. Share privately with friends.';
+   tip.textContent=local?'Code copied (use LAN address on another device).':'Invite link copied.';
   }catch{
-   tip.textContent=local?'Share the code with friends on the same campus server.':link.href;
+   tip.textContent=local?'Share this code on the same campus server.':link.href;
   }finally{sharing=false;}
   if(user)show('share-tip',true);
  }
@@ -303,12 +307,18 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   const code=inviteCode(location.hash);
   if((code||location.hash==='#public')&&!user&&enabled()){mode(!!code,code);open();}
  }
- function sendWave(){room?.send({type:'wave'});}
+ const sendWave=()=>{room?.send({type:'wave'});};
  window.visualViewport?.addEventListener('resize',fitDialog);
  window.visualViewport?.addEventListener('scroll',fitDialog);
  document.addEventListener('visibilitychange',readVisibleChat);
  dialog.addEventListener('keydown',e=>e.stopPropagation());
- dialog.addEventListener('close',()=>{if(room&&!user)room.end();});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ dialog.addEventListener('close',()=>{clearViewportFit();if(room&&!user)room.end();});
+ el('code').addEventListener('paste',e=>{
+  const pasted=e.clipboardData?.getData('text');
+  const parsed=pasted?extractCode(pasted):'';
+  if(parsed&&parsed.length===8){e.preventDefault();el('code').value=parsed;}
+ });
  el('close').onclick=el('solo').onclick=()=>dialog.close();
  el('switch').onclick=()=>{mode(!joining);notice();(joining?el('code'):el('name')).focus();};
  el('entry').onsubmit=join;
@@ -333,7 +343,8 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(!room.send({type:'chat',text:value}))return;
   el('text').value='';el('text').focus();
  };
- document.addEventListener('click',e=>{if(e.target.closest?.('#oa-friends'))open();});
+ const onDocClick=e=>{if(e.target.closest?.('#oa-friends'))open();};
+ document.addEventListener('click',onDocClick);
  window.addEventListener('hashchange',invite);
  if(inviteCode(location.hash)||location.hash==='#public'){
   const loader=document.getElementById('loading-view');
@@ -355,9 +366,12 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   },
   away(){me=null;hud.hidden=true;room?.publish(null);avatars?.render(null,0);},
   dispose(){
+   clearTimeout(toastTimer);
    window.visualViewport?.removeEventListener('resize',fitDialog);
    window.visualViewport?.removeEventListener('scroll',fitDialog);
    document.removeEventListener('visibilitychange',readVisibleChat);
+   document.removeEventListener('click',onDocClick);
+   window.removeEventListener('hashchange',invite);
    room?.end();dialog.remove();hud.remove();mute.remove();
   }
  };

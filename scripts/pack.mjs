@@ -11,11 +11,14 @@ html=html.replace(moduleTag,'').replace(themeTag,'')
  .replace('<section id="campus-portal"',themeTag+'\n<section id="campus-portal"')
  .replace('</body>',moduleTag+'</body>');
 assert(html.indexOf('<dialog id="loading-view"')>0 && html.indexOf('</dialog>')<html.indexOf(themeTag));
-// Keep the unmodified shell, without live UI state or browser photos, for local draft export.
-const template=html.replace(/<script type="module"[^>]+src="[^"]+"><\/script>/,'<!--game-->')
- .replace(/<link rel="stylesheet"[^>]+href="[^"]+">/,'<!--theme-->');
-assert(template.includes('<!--game-->')&&template.includes('<!--theme-->'));
-html=html.replace('</head>',()=>'<meta name="tarumt-template" content="'+encodeURIComponent(template)+'"></head>');
+// Keep the unmodified shell for local owner draft export only; player builds omit
+// the 151 KB percent-encoded <head> template so the loading dialog paints sooner.
+if (process.env.TAR_OWNER === "1") {
+ const template = html.replace(/<script type="module"[^>]+src="[^"]+"><\/script>/, '<!--game-->')
+  .replace(/<link rel="stylesheet"[^>]+href="[^"]+">/, '<!--theme-->');
+ assert(template.includes('<!--game-->') && template.includes('<!--theme-->'));
+ html = html.replace('</head>', () => '<meta name="tarumt-template" content="' + encodeURIComponent(template) + '"></head>');
+}
 const scripts = [...html.matchAll(/<script type="module"[^>]+src="([^"]+)"><\/script>/g)]; assert.equal(scripts.length, 1, "Expected one offline module entry"); for (const [tag, file] of scripts) {
  const js = await readFile(new URL(file, dir), "utf8"); html = html.replace(tag, () => '<script type="module">' + js.replace(/<\/script/ig, "<\\/script") + "<\/script>");
 }

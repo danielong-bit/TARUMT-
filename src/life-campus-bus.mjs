@@ -166,11 +166,12 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
  for(const [r,axial] of tyreProfile)if(r>=R-.12)for(let i=0;i<segments;i++){
   const a=i*Math.PI*2/segments;radial.push([r*Math.sin(a),r*Math.cos(a),-axial]);
  }
+ const patchH=new Float64Array(radial.length),patchDv=new Float64Array(radial.length),patchDu=new Float64Array(radial.length);
  let s=busCircuitLength-8.8,speed=1.8,door=0,angle=0,dwell=0,stopElapsed=0,stopSpan=STOP_DWELL,stopRequested=false,stopsSeen=0,total=0,enabled=true,disposed=false,lastS=-1,status='running',passenger=false,steering=0,playerBoard=null;
  function height(x,z){const h=grade(x,z),ref=Number.isFinite(h)?h:0;return pavement(x,z,ref)??ref+ROAD_SKIN;}
  const stopPose=campusBusPose(0),stopY=[-1,1].flatMap(side=>[-1,1].map(front=>height(stopPose.x+stopPose.dz*side*HALF_WHEEL_TRACK+stopPose.dx*front*AXLE,stopPose.z-stopPose.dx*side*HALF_WHEEL_TRACK+stopPose.dz*front*AXLE))).reduce((a,b)=>a+b,0)*.25;
  const boarders=createCoachBoarders(T,scene,root,kit.interior,{loadStudent,lite,reduce,stop:{...stopPose,y:stopY}});
- function updatePose(){
+ function updatePose(nearContact=true){
   campusBusPose(s,pose);const {x,z,dx,dz}=pose;
   let k=0;
   for(const side of [-1,1])for(const front of [-1,1]){
@@ -179,17 +180,26 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   const y=(samples[0]+samples[1]+samples[2]+samples[3])*.25;root.position.set(x,y,z);root.rotation.y=pose.yaw;
   kit.shell.rotation.x=-Math.atan2((samples[1]+samples[3]-samples[0]-samples[2])*.5,2*AXLE);
   kit.shell.rotation.z=Math.atan2((samples[2]+samples[3]-samples[0]-samples[1])*.5,2*HALF_WHEEL_TRACK);kit.interior.rotation.copy(kit.shell.rotation);
-  const cs=Math.cos(angle),sn=Math.sin(angle);
-  for(let i=0;i<4;i++){
-   const wheel=kit.wheels[i],cx=x+dz*wheel.position.x+dx*wheel.position.z,cz=z-dx*wheel.position.x+dz*wheel.position.z;
-   let contact=-Infinity;
-   for(const [rawY,rawZ,du] of radial){
-    const h=rawY*cs-rawZ*sn;if(h>-R+.12)continue;
-    const dv=rawY*sn+rawZ*cs;
-    const X=cx+dz*du+dx*dv,Z=cz-dx*du+dz*dv,top=pavement(X,Z,samples[i]);
-    if(top!==null)contact=Math.max(contact,top-h);
+  let patchCount=0;
+  if(nearContact){
+   const cs=Math.cos(angle),sn=Math.sin(angle),cut=-R+.12;
+   for(let j=0;j<radial.length;j++){
+    const pt=radial[j],h=pt[0]*cs-pt[1]*sn;
+    if(h>cut)continue;
+    patchH[patchCount]=h;patchDv[patchCount]=pt[0]*sn+pt[1]*cs;patchDu[patchCount]=pt[2];patchCount++;
    }
-   wheel.position.y=(Number.isFinite(contact)?contact:samples[i]+R)-y;wheel.rotation.x=angle;
+  }
+  for(let i=0;i<4;i++){
+   const wheel=kit.wheels[i];
+   let contact=-Infinity;
+   if(patchCount){
+    const cx=x+dz*wheel.position.x+dx*wheel.position.z,cz=z-dx*wheel.position.x+dz*wheel.position.z,ref=samples[i];
+    for(let j=0;j<patchCount;j++){
+     const du=patchDu[j],dv=patchDv[j],top=pavement(cx+dz*du+dx*dv,cz-dx*du+dz*dv,ref);
+     if(top!==null){const c=top-patchH[j];if(c>contact)contact=c;}
+    }
+   }
+   wheel.position.y=(contact>-Infinity?contact:samples[i]+R)-y;wheel.rotation.x=angle;
   }
  }
  function bodyClear(f,x,z,pad=walkerRadius){
@@ -244,7 +254,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    else{s+=travel;status=blocked!==false?'yielding':'running';}
    total+=travel;angle=(angle+travel/R)%(Math.PI*2);
   }
-  if(s!==lastS){updatePose();lastS=s;}
+  if(s!==lastS){updatePose(!p||passenger||Math.hypot(p.x-pose.x,p.z-pose.z)<65);lastS=s;}
   for(let i=0;i<2;i++){
    const sign=i===0?-1:1,leaf=kit.doors[i];
    leaf.position.x=1.19-.085*door;leaf.position.z=coachDoorZ+sign*(.237+.22*door);
@@ -263,7 +273,9 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   }
   if(!playerBoard){const d=p?Math.hypot(p.x-pose.x,p.z-pose.z):0,near=d<(lite?25:40),people=d<(lite?16:25);showCabin(passenger,near||passenger,people||passenger);}
   boarders.update(elapsed,stopsSeen,door,passenger,root.visible,p);
-  steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;kit.cabinDetails.update(speed,door,reduce);kit.exteriorDetails.update(speed,door);riders.tick(_t,steering);return speed;
+  steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;
+  if(kit.interior.visible){kit.cabinDetails.update(speed,door,reduce);riders.tick(_t,steering);}
+  kit.exteriorDetails.update(speed,door);return speed;
  }
  updatePose();
  const local=new Vector3();

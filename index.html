@@ -14,6 +14,7 @@
     <path d="M-13-10 14 0-8 1Z" fill="#65cce5"/>
    </g>
   </svg></div>
+  <div class="kl-progress" aria-hidden="true"><i></i></div>
   <div id="loading-status" role="status" aria-live="polite">Opening campus…</div>
  </div>
  <!--campus-sky-->
@@ -97,7 +98,7 @@
 <div class="tour-telemetry"><span><small title="Height above the Gate 1 landing point">Altitude</small><span class="tour-value" id="arena-tour-height">0.0</span> <em>m</em></span><span><small>Speed</small><span class="tour-value" id="arena-tour-speed">0.0</span> <em>m/s</em></span></div>
 </aside><aside id="gate-direction" hidden><b>Gate 1 Main Entrance</b> · Enter through the opening beside the glass guardhouse</aside><aside id="help" aria-label="Game controls" hidden>
   <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span><span><kbd>E</kbd> Talk</span><span><kbd>F</kbd> Report</span><span><kbd>Esc</kbd> Menu</span></div>
-  <div class="touch-controls"><span>Left joystick: Walk</span><span>Drag: Look</span><span><b>Map</b> Campus guide</span><span><b>Shift</b> Switch era</span></div>
+  <div class="touch-controls"><span>Stick: Walk</span><span>Drag: Look</span><span><b>Shift</b> Era</span><span><b>Crouch</b> Lower</span></div>
 </aside>
 <section id="entry" data-cover-state="loading">
   <header class="cover-mark">
@@ -127,8 +128,8 @@
         <label class="apple-switch"><span>Afterglow</span><input type="checkbox" id="evening" checked><i aria-hidden="true"></i></label>
         <label class="apple-switch"><span>Living campus</span><input type="checkbox" id="living-campus" checked><i aria-hidden="true"></i></label>
         <label class="apple-switch"><span>Campus story · First Lunch</span><input type="checkbox" id="campus-story" checked><i aria-hidden="true"></i></label>
-        <p id="story-menu-objective" class="player-settings-note" role="status"></p><button id="story-reset" type="button">Reset story progress</button>
-        <label class="apple-switch"><span>Campus ambience (optional)</span><input type="checkbox" id="campus-atmosphere"><i aria-hidden="true"></i></label>
+        <p id="story-menu-objective" class="player-settings-note" role="status"></p><button id="story-reset" type="button">Reset story</button>
+        <label class="apple-switch"><span>Campus ambience</span><input type="checkbox" id="campus-atmosphere"><i aria-hidden="true"></i></label>
         <label class="player-volume" for="campus-volume"><span>Sound volume <output id="campus-volume-value" for="campus-volume">100%</output></span><input type="range" min="0" max="100" step="5" value="100" id="campus-volume"></label>
         <button id="sky-mode" class="apple-switch-btn" type="button" role="switch" aria-pressed="false" hidden><span>Detailed Clouds</span><i aria-hidden="true"></i></button>
         <label class="apple-switch"><span>4K Film</span><input type="checkbox" id="film-4k"><i aria-hidden="true"></i></label>
