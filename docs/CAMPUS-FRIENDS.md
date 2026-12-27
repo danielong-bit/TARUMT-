@@ -2,9 +2,19 @@
 
 Open the [live TAR UMT campus](https://tarumt-campus.onrender.com/) on both devices. The first visit after an idle period can take longer while the free Singapore service wakes up. Rooms need the campus server. Downloaded HTML and static sites such as GitHub Pages support solo exploration.
 
-## Meet at Gate 1
+## Join without a code
 
-1. Open **Friends**, choose a nickname and select **Create room**. The game does not verify TAR UMT student membership or use university single sign-on.
+Open the [public campus entrance](https://tarumt-campus.onrender.com/#public) or tap **Friends** in the game. Choose **Join public campus**. Nicknames are optional and duplicates receive a number. From the map you start at Gate 1. If you are already walking, you stay where you are.
+
+There is no sign-in or student verification. Anyone can join. The server puts you with other online players and starts a new group when six seats are occupied. Friends who need the same group should choose a private room. The public campus is for free exploration. Public arrivals never advance a private walk.
+
+Tap the **Campus** button to see your group or open **Chat**. **Mute** next to a player hides their new messages, voice and waves for you. It does not hide your own messages from them. The setting lasts while you both remain in the group, including a successful reconnect. **Leave room** exits multiplayer.
+
+Public groups disable direct calls to avoid exchanging network addresses with strangers. For public voice, choose **Use server audio**, then **Turn mic on** to speak. Any other player who joins server audio in the group can listen. Do not share personal information.
+
+## Meet friends in a private room
+
+1. Open **Friends**, choose a nickname and select **Create private room**. The game does not verify TAR UMT student membership or use university single sign-on.
 2. Choose **Copy invite** and send it privately. A friend can also open **Friends** → **Join with a code**, enter a different nickname and the eight-character code, then choose **Join room**. Anyone with the code can join while there is space.
 3. Each player should choose **Meet at Gate 1** in **2026**. Look for nearby name tags, wave and send a message.
 4. Select **Walk from Gate 1** or **Auto walk** to reach **Library**, then head to **Yum Yum**. Bring at least two players. Wait at each stop until everyone in the room is within six in-game metres of the arrival point.
@@ -23,7 +33,7 @@ Try `Main Library`, `圖書館`, `Perpustakaan`, `Pintu 1`, `Block L` or `cantee
 
 ## Use voice by choice
 
-Voice starts off. Choose **Listen** to hear friends without sharing audio. If the browser blocks playback, tap **Play audio**. Choose **Turn mic on** and approve browser access to speak. **Mute** stops capture while you keep listening. **Leave voice** keeps you in the game. **Leave room** also disconnects voice.
+Voice starts off. In a private room choose **Listen** to hear friends without sharing audio. If the browser blocks playback, tap **Play audio**. Choose **Turn mic on** and approve browser access to speak. **Mic on · Mute** stops capture while you keep listening. **Leave voice** keeps you in the game. **Leave room** also disconnects voice.
 
 Phone voice requires HTTPS. Direct calls use WebRTC. The campus server relays connection information and browsers exchange audio directly or through TURN. Peers and connectivity services can learn network addresses. Opt in only with trusted friends. Text chat works without a microphone.
 
@@ -120,11 +130,14 @@ Run `npm test` for routing, room isolation, checkpoint, permissions and other re
 
 ```sh
 CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --walk
+CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --public --reconnect
 ```
 
 This opens the packaged game in two isolated touch-enabled profiles and uses Chromium's synthetic audio input. It measures audio from the **remote** stream in both directions, checks silence after mute and tests recovery. Use `--meet` for a shorter check of both avatars at Gate 1. The optional `--walk` runs both auto walks and waits for the shared checkpoints. Direct local voice is the default for this check. Supply `CAMPUS_ICE_SERVERS` and your test TURN settings if the browser cannot make direct connections. Keep `CAMPUS_PUBLIC_ORIGIN` unset for this local check.
 
 ### Check a running HTTPS deployment
+
+Use `--public` for the no-code entrance. On localhost it also checks individual mute, room chat and server audio. On a remote host the public check only joins and leaves so it sends no test messages or speech to visitors. Run this two-player check while the public campus is empty.
 
 Run these only against your own host. The first command checks HTTPS, model delivery, WSS, two players, chat and a checkpoint. It disconnects one player and checks that the same player returns with voice off. The second command also checks the invitation link, draft preservation and the audio received after manually turning the mic back on.
 

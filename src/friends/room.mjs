@@ -21,7 +21,7 @@ export function connectRoom(hello,events){
  url.protocol=location.protocol==='https:'?'wss:':'ws:';
  let ws,user,voice,state,lastSent=0,lastReceived=0,pingAt=0,prev=null,pose=null;
  let ended=false,ready=false,deadline,retry,until=0,attempt=0;
- const disconnected='Disconnected. Rejoin using your room code.';
+ const disconnected=hello.type==='public'?'Disconnected. Join the public campus again.':'Disconnected. Rejoin using your room code.';
  function send(data){
   if(!ready||ws?.readyState!==WebSocket.OPEN)return false;
   ws.send(JSON.stringify(data));return true;
@@ -88,7 +88,7 @@ export function connectRoom(hello,events){
   deadline=setTimeout(()=>user?lost():end('No response. Check the campus server and try again.'),timeout);
   socket.onopen=()=>{
    if(socket!==ws)return;
-   const entry=user?{type:'resume',code:user.code,ticket:user.ticket}:{...hello,reconnect:true};
+   const entry=user?{type:'resume',code:user.code,campus:user.campus,ticket:user.ticket}:{...hello,reconnect:true};
    socket.send(JSON.stringify({...entry,sync:movementProtocol,audio:audioProtocol}));
   };
   socket.onmessage=({data})=>{
@@ -102,11 +102,11 @@ export function connectRoom(hello,events){
    }else if(msg.type==='welcome'){
     clearTimeout(deadline);
     const resumed=!!user;
-    if(resumed&&(msg.id!==user.id||msg.code!==user.code))return end(disconnected);
+    if(resumed&&(msg.id!==user.id||msg.code!==user.code||msg.campus!==user.campus))return end(disconnected);
     user=msg;ready=true;state=null;prev=null;lastSent=0;until=0;attempt=0;
-    voice=roomVoice({id:user.id,iceServers:msg.iceServers,send,changed:events.voice,notice:events.notice,
+    voice=roomVoice({id:user.id,publicRoom:!!msg.campus,iceServers:msg.iceServers,send,changed:events.voice,notice:events.notice,
      sendAudio:msg.audio===audioProtocol?sendAudio:undefined});
-    events.welcome({id:user.id,code:user.code},voice,resumed);
+    events.welcome({id:user.id,code:user.code,campus:msg.campus,muted:msg.muted},voice,resumed);
     publish(pose);
    }else if(msg.type==='state'){
     state=msg;

@@ -536,3 +536,66 @@ test('an audio burst drops late speech without evicting the mobile player or los
  assert.ok(packets>0&&packets<28);
  assert.equal(a.ws.readyState,WebSocket.OPEN);
 });
+
+async function enterPublic(connect,name=''){
+ const c=await connect();
+ c.send({type:'public',name,sync:movementProtocol,reconnect:true,audio:audioProtocol});
+ return Object.assign(c,await c.next('welcome'));
+}
+
+test('one tap pairs guests at the public campus, fills six slots and keeps private parties separate',async t=>{
+ const {connect,player}=await setup(t,{ice:JSON.stringify([{urls:'turn:relay.example.org'}])});
+ const friends=await player('Friends');
+ const a=await enterPublic(connect),b=await enterPublic(connect);
+ assert.equal(a.code,undefined);
+ assert.equal(a.iceServers,undefined);
+ assert.equal(a.campus,1);
+ assert.equal(b.campus,a.campus);
+ const initial=await a.next('state',m=>m.players.length===2);
+ assert.deepEqual(initial.players.map(p=>p.name),['Guest','Guest 2']);
+ assert.ok(initial.players.every(p=>!p.listening&&!p.mic));
+ const group=await Promise.all(['Ann','ann','林小明','Eve'].map(name=>enterPublic(connect,name)));
+ const full=await a.next('state',m=>m.players.length===6);
+ assert.equal(new Set(full.players.map(p=>p.name.toLowerCase())).size,6);
+ const seventh=await enterPublic(connect,'New');
+ assert.notEqual(seventh.campus,a.campus);
+ assert.equal((await seventh.next('state')).players.length,1);
+ for(const c of [a,b,...group])c.send(at('gate-1'));
+ await a.next('moves');
+ a.send({type:'chat',text:'Gate'});
+ await b.next('chat');
+ for(const p of [friends,seventh]){
+  p.send({type:'wave'});await p.next('wave');
+  assert.ok(!p.inbox.some(m=>m.type==='chat'||m.type==='moves'||m.stage>0||m.players?.length>1));
+ }
+ await b.close();
+ await a.next('state',m=>m.players.length===5&&!m.players.some(p=>p.id===b.id));
+ assert.equal((await enterPublic(connect,'Fresh')).campus,a.campus);
+});
+
+test('public rooms require server voice and retain personal mute after reconnect',async t=>{
+ const {connect}=await setup(t);
+ const a=await enterPublic(connect,'A'),b=await enterPublic(connect,'B'),c=await enterPublic(connect,'C');
+ b.send({type:'mic',enabled:true});
+ assert.match((await b.next('error')).message,/server audio/);
+ b.send({type:'signal',to:a.id,description:{type:'offer',sdp:'v=0'}});
+ assert.match((await b.next('error')).message,/disabled/);
+ a.send(serverMic);b.send(serverMic);c.send({...serverMic,enabled:false});
+ await a.next('state',s=>s.players.length===3&&s.players.every(p=>p.relay));
+ a.send({type:'mute',enabled:true,id:b.id});a.send({type:'ping'});await a.next('pong');
+ b.send({type:'chat',text:'hello'});b.ws.send(Buffer.alloc(audioBytes,45));b.send({type:'wave'});
+ for(const type of ['chat','audio','wave'])await c.next(type);
+ c.send({type:'chat',text:'other'});await a.next('chat',m=>m.id===c.id);
+ assert.ok(!a.inbox.some(m=>m.type==='chat'||m.type==='audio'||m.type==='wave'||m.type==='signal'));
+ a.ws.close(4000);await b.next('state',m=>m.players[0].reconnecting);
+ const back=await connect();
+ back.send({type:'resume',campus:a.campus,ticket:a.ticket,audio:audioProtocol});
+ const welcome=await back.next('welcome');
+ assert.equal(welcome.campus,a.campus);
+ assert.equal(welcome.id,a.id);
+ assert.deepEqual(welcome.muted,[b.id]);
+ assert.ok(!(await back.next('state')).players[0].listening);
+ back.send({type:'mute',id:b.id,enabled:false});back.send({type:'ping'});await back.next('pong');
+ b.send({type:'chat',text:'unmuted'});
+ assert.equal((await back.next('chat')).text,'unmuted');
+});

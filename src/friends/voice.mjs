@@ -2,7 +2,7 @@ import {serverAudio} from './relay.mjs';
 
 // Joining a game never creates a peer, speaker or microphone. Server audio
 // is a separate opt-in and never inherits a track from a direct call.
-export function roomVoice({id,iceServers,send,sendAudio,changed,notice}){
+export function roomVoice({id,publicRoom=false,iceServers,send,sendAudio,changed,notice}){
  const peers=new Map(),blocked=new Set();
  let members=[],listening=false,track=null,pending=false,closed=false,generation=0,relay=null;
  const supported=!!(sendAudio&&window.isSecureContext&&window.AudioContext&&window.AudioWorkletNode);
@@ -111,6 +111,7 @@ export function roomVoice({id,iceServers,send,sendAudio,changed,notice}){
  function listen(){
   if(closed)return false;
   if(relay){relay.play();return true;}
+  if(publicRoom)return false;
   if(!window.isSecureContext||!window.RTCPeerConnection){
    notice('Voice needs a secure HTTPS game link or localhost and a browser with WebRTC. Chat is still available.');
    return false;
@@ -164,7 +165,7 @@ export function roomVoice({id,iceServers,send,sendAudio,changed,notice}){
   sync,listen,leave,toggleMic,model,useServer,
   play:()=>{relay?.play();for(const audio of blocked)play(audio);},
   audio(frame){relay?.receive(frame);},
-  signal(msg){if(listening&&!relay&&msg.from!==id)add(msg.from)?.receive(msg);},
+  signal(msg){if(!publicRoom&&listening&&!relay&&msg.from!==id)add(msg.from)?.receive(msg);},
   dispose(){closed=true;leave();}
  };
 }

@@ -20,21 +20,23 @@ export function mountPanel(image){
     ${button('solo','Continue solo','walk','fr-main')}
    </section>
    <form id="fr-entry" hidden>
-    <p>Meet at Gate 1, find the Library and head to Yum Yum together. Invite up to five friends.</p>
-    <label>Nickname<input id="fr-name" placeholder="What should friends call you?" autocapitalize="words" autocomplete="nickname" maxlength="32" required></label>
+    <p id="fr-intro">Meet other players at Gate 1 or start a private walk with friends.</p>
+    <label>Nickname<input id="fr-name" placeholder="Optional for public campus" autocapitalize="words" autocomplete="off" maxlength="32" required></label>
+    ${button('public','Join public campus','friends','fr-main')}
+    <p class="fr-muted" id="fr-public-note">No code needed. Anyone can join. Up to 6 players per group. Mic off by default.</p>
     <div id="fr-invite-field" hidden>
      <label>Room code<input id="fr-code" placeholder="8 characters" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label>
     </div>
-    <button type="submit" class="fr-main" id="fr-connect">${icon('friends')}<span>Create room</span></button>
+    <button type="submit" id="fr-connect">${icon('friends')}<span>Create private room</span></button>
     ${button('switch','Join with a code')}
-    <p class="fr-muted">Anyone with the code can join. Use a nickname, never a student ID. Mic starts off.</p>
+    <p class="fr-muted">Use a nickname, never your student ID. Share private codes only with friends.</p>
    </form>
    <section id="fr-room" hidden>
     <div class="fr-tabs">
      ${button('party','Room','friends')}${button('chat','Chat','chat')}
     </div>
     <div id="fr-roster">
-     <div class="fr-code-line">
+     <div class="fr-code-line" id="fr-code-line">
       <div><div class="fr-kicker">ROOM CODE</div><output id="fr-number"></output></div>
       ${button('copy','Copy invite','copy')}
      </div>
@@ -59,7 +61,7 @@ export function mountPanel(image){
      </form>
     </div>
     <div class="fr-voice">
-     <div class="fr-voice-row">
+     <div class="fr-voice-row" id="fr-voice-row">
       ${button('mic','Turn mic on','muted')}
       ${button('listen','Listen')}
       ${button('play-audio','Play audio')}
@@ -67,7 +69,7 @@ export function mountPanel(image){
      <p class="fr-muted" id="fr-voice-info"></p>
      <details id="fr-backup" hidden>
       <summary>Server audio</summary>
-      <p id="fr-audio-note">Both friends must switch. The game server forwards your voice without recording it. Your mic starts off.</p>
+      <p id="fr-audio-note">The game server forwards your voice to other server audio listeners here without recording it. Your mic starts off.</p>
       ${button('relay','Use server audio')}
      </details>
     </div>

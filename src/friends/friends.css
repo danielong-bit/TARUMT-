@@ -61,6 +61,7 @@
 #friend-room button:disabled{opacity:.55}
 #friend-room button.fr-main,#friend-room #fr-mic[aria-pressed=true]{background:var(--marine);color:white}
 #friend-room #fr-switch{margin-top:-7px;background:none}
+#friend-room #fr-public-note{margin-top:-6px;padding-bottom:14px;border-bottom:1px solid #e1e9ec}
 #friend-room #fr-switch:hover{text-decoration:underline}
 #friend-room svg,#friends-hud svg{width:19px;height:19px;flex:none}
 #friend-room #fr-alert{position:sticky;bottom:0;margin-top:9px;padding:10px;background:#fef1d6;color:#5c3908;font-size:13px;border-radius:10px;overflow-wrap:anywhere}
@@ -87,6 +88,8 @@
 #fr-people li b{width:26px;height:26px;border-radius:50%;color:white;display:grid;place-items:center;flex:none}
 #fr-people li strong{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 #fr-people li span{color:var(--grey);margin-left:auto;font-size:12px;text-align:right;flex:none}
+#friend-room .fr-silence{font-size:13px;min-height:38px;margin:2px 0;flex:none;padding:0 9px}
+#friend-room .fr-silence[aria-pressed=true]{background:#ffe9dc;color:#7f3322}
 #fr-log{height:clamp(120px,30dvh,290px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:9px;padding:4px 0 8px}
 #fr-log:empty::before{content:'Only people in this room see your messages.';font-size:13px;color:var(--grey);text-align:center;margin:auto 20px}
 #fr-log div{display:grid;gap:3px;max-width:84%;align-self:flex-start}

@@ -45,8 +45,9 @@ async function check(){
   await once(server,'listening');
   origin='http://127.0.0.1:'+server.address().port;
  }
+ const publicRoom=process.argv.includes('--public');
  const reconnect=process.argv.includes('--reconnect');
- const relay=process.argv.includes('--server-audio');
+ const relay=publicRoom||process.argv.includes('--server-audio');
  const errors=[],traffic=new Map();
  let browser;
  try{
@@ -72,7 +73,7 @@ async function check(){
    });
    p.setDefaultTimeout(120000);
    p.on('pageerror',error=>errors.push(error.message));
-   await p.goto(origin,{waitUntil:'commit'});
+   await p.goto(origin+(publicRoom&&width===390?'/#public':''),{waitUntil:'commit'});
    await p.locator('#oa-query').waitFor({timeout:600000});
    await p.locator('#loading-view').waitFor({state:'hidden',timeout:600000});
    assert.equal(await p.evaluate(()=>window.isSecureContext),true);
@@ -82,17 +83,45 @@ async function check(){
   const both=fn=>Promise.all([a,b].map(fn));
   const expectText=(p,selector,s,timeout=60000)=>p.waitForFunction(([selector,s])=>
    document.querySelector(selector)?.textContent.includes(s),[selector,s],{timeout});
-  await a.tap('#oa-friends');await a.fill('#fr-name','Dan');await a.tap('#fr-connect');
-  await expectText(a,'#fr-people','Dan');
-  const code=await a.textContent('#fr-number');
-  if(reconnect){
-   await b.goto(origin+'/#room='+code,{waitUntil:'commit'});
-   await b.waitForFunction(code=>document.querySelector('#fr-code').value===code,code);
+  let code='';
+  if(publicRoom){
+   await a.waitForSelector('#fr-public');
+   await b.tap('#oa-friends');
+   await both(p=>p.tap('#fr-public'));
+   await both(p=>p.waitForSelector('#fr-open'));
+   await both(p=>expectText(p,'#fr-open','Campus '));
+   await both(p=>p.waitForSelector('.friend-tag:not([hidden])'));
+   await both(p=>p.tap('#fr-open'));
+   await both(p=>expectText(p,'#fr-count','2/6'));
+   assert.equal(await a.textContent('#fr-title'),await b.textContent('#fr-title'));
+   for(const p of [a,b]){
+    assert.ok(await p.locator('#fr-code-line').isHidden());
+    assert.ok(await p.locator('#fr-mic').isHidden());
+    assert.ok(await p.locator('#fr-relay').isVisible());
+   }
+   console.log('No code, two guests, shared campus, visible avatars and voice off passed');
+   // On a live public campus never send test chat or speech to visitors.
+   if(!server&&!['localhost','127.0.0.1'].includes(new URL(origin).hostname)){
+    await both(p=>p.tap('#fr-leave'));
+    assert.deepEqual(errors,[]);
+    return;
+   }
+   await a.tap('.fr-silence');await b.tap('#fr-chat');
+   await b.fill('#fr-text','Muted text');await b.tap('#fr-send');await expectText(b,'#fr-log','Muted text');
+   await a.tap('.fr-silence');await b.tap('#fr-party');
   }else{
-   await b.tap('#oa-friends');await b.tap('#fr-switch');await b.fill('#fr-code',code);
+   await a.tap('#oa-friends');await a.fill('#fr-name','Dan');await a.tap('#fr-connect');
+   await expectText(a,'#fr-people','Dan');
+   code=await a.textContent('#fr-number');
+   if(reconnect){
+    await b.goto(origin+'/#room='+code,{waitUntil:'commit'});
+    await b.waitForFunction(code=>document.querySelector('#fr-code').value===code,code);
+   }else{
+    await b.tap('#oa-friends');await b.tap('#fr-switch');await b.fill('#fr-code',code);
+   }
+   await b.fill('#fr-name','阿明');await b.tap('#fr-connect');
+   await expectText(a,'#fr-people','阿明');await expectText(b,'#fr-people','Dan');
   }
-  await b.fill('#fr-name','阿明');await b.tap('#fr-connect');
-  await expectText(a,'#fr-people','阿明');await expectText(b,'#fr-people','Dan');
   await both(async p=>{
    assert.equal(await p.locator('audio[data-friend]').count(),0);
    await p.tap('#fr-chat');
@@ -101,6 +130,7 @@ async function check(){
    await from.fill('#fr-text',msg);await from.tap('#fr-send');await expectText(to,'#fr-log',msg);
   }
   console.log('Two isolated players exchanged room messages');
+  if(publicRoom)assert.ok(!(await a.textContent('#fr-log')).includes('Muted text'));
   if(relay)await both(p=>p.evaluate(()=>{
    // Tap the actual remote playback mix before the speaker. Do not change
    // capture, networking, decoding or the browser's normal output.
@@ -119,7 +149,7 @@ async function check(){
    await expectText(p,'#fr-voice-info','Server audio');
    assert.equal(await p.getAttribute('#fr-mic','aria-pressed'),'false');
   }
-  await a.tap('#fr-mic');await b.tap('#fr-listen');
+  if(!publicRoom){await a.tap('#fr-mic');await b.tap('#fr-listen');}
   if(relay){
    if(process.argv.includes('--wait-for-failure'))await both(p=>expectText(p,'#fr-voice-info','Direct call failed'));
    await serverVoice(a);await serverVoice(b);
@@ -160,7 +190,7 @@ async function check(){
    if(relay)await serverVoice(b);
    await b.tap('#fr-mic');await both(p=>expectText(p,'#fr-voice-info','1 connected'));
    assert.ok((await both(receivedAudio)).every(peak=>peak>.003));
-   console.log('Invite, offline, same player, unsent draft, manual mic restart and two-way audio passed');
+   console.log('Offline, same player, unsent draft, manual mic restart and two-way audio passed');
   }
   for(const {socketUrls} of traffic.values()){
    assert.ok(socketUrls.length>0);
@@ -171,7 +201,7 @@ async function check(){
    await p.tap('#fr-party');
   });
   const walking=process.argv.includes('--walk');
-  if(walking||process.argv.includes('--meet')){
+  if(!publicRoom&&(walking||process.argv.includes('--meet'))){
    await both(p=>p.tap('#fr-walk'));
    for(const next of ['Library','Yum Yum','Walk complete']){
     await both(p=>expectText(p,'#fr-open',next,1200000));
