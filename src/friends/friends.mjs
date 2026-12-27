@@ -70,8 +70,8 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
    document.activeElement.scrollIntoView({block:'nearest'});
   }
  }
- function voiceState({on,listening,pending,blocked,connected,total,failed}){
-  const key=[on,listening,pending,blocked,connected,total,failed].join('/');
+ function voiceState({on,listening,pending,blocked,connected,total,failed,viaServer,canRelay,joined}){
+  const key=[on,listening,pending,blocked,connected,total,failed,viaServer,canRelay,joined].join('/');
   if(lastVoice===key)return;
   lastVoice=key;
   mute.hidden=!on;
@@ -82,13 +82,19 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   for(const id of ['mic','talk'])el(id).setAttribute('aria-pressed',String(on));
   caption('listen',listening?'Leave voice':'Listen');
   show('play-audio',blocked);
+  show('backup',!!canRelay);
+  const offer=el('backup');
+  if(!canRelay)offer.open=false;
+  else if(failed||joined)offer.open=true;
+  text(offer.querySelector('summary'),joined?'Friends are using server audio':'Server audio');
   text(el('voice-info'),!window.isSecureContext?'Voice needs HTTPS or localhost. Text chat works here.':
    !listening?'Voice is optional. A direct audio connection can share your IP with room members.':
    (pending?'Waiting for microphone access':on?'Mic on':'Listening · Mic off')+
+   (viaServer?' · Server audio':'')+
    (connected?' · '+connected+' connected':'')+
-   (failed?' · Voice connection failed. Leave voice and retry, or use chat.':
-    !total?' · Waiting for friends to join voice':connected<total?' · Connecting…':''));
-  if(failed&&!dialog.open)notice('Voice connection failed. Rejoin voice or use chat.');
+   (failed?' · Direct call failed. '+(canRelay?'Try server audio.':'Rejoin voice or use chat.'):
+    !total?(viaServer?' · Waiting for friends to switch':' · Waiting for friends to join voice'):connected<total?' · Connecting…':''));
+  if(failed&&!dialog.open)notice(canRelay?'Direct call failed. Open Friends for server audio.':'Voice connection failed. Rejoin voice or use chat.');
  }
  function peerStatus(peer){
   if(peer.reconnecting)return 'Reconnecting…';
@@ -100,7 +106,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
  }
  function roster(){
   const lines=state.players.map(peer=>({peer,status:peerStatus(peer)}));
-  const key=lines.map(({peer:p,status})=>[p.id,status,p.mic,p.listening].join('/')).join('|');
+  const key=lines.map(({peer:p,status})=>[p.id,status,p.mic,p.listening,p.relay].join('/')).join('|');
   if(lastList===key)return;
   lastList=key;
   const list=el('people');list.replaceChildren();
@@ -110,7 +116,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
    token.textContent=Array.from(peer.name)[0].toUpperCase();
    const name=document.createElement('strong');name.textContent=peer.name+(peer.id===user.id?' (you)':'');
    const meta=document.createElement('span');
-   meta.textContent=(peer.mic?'Mic on · ':peer.listening?'Listening · ':'')+status;
+   meta.textContent=(peer.relay?(peer.mic?'Server mic · ':'Server audio · '):peer.mic?'Mic on · ':peer.listening?'Listening · ':'')+status;
    row.append(token,name,meta);list.append(row);
   }
  }
@@ -256,6 +262,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
  el('listen').onclick=()=>{notice();if(voice?.model().listening)voice.leave();else voice?.listen();};
  mute.onclick=el('mic').onclick=el('talk').onclick=()=>{notice();voice?.toggleMic();};
  el('play-audio').onclick=()=>voice?.play();
+ el('relay').onclick=()=>{notice();voice?.useServer();};
  el('compose').onsubmit=e=>{
   e.preventDefault();const value=el('text').value.trim();
   if(!value||!user)return;

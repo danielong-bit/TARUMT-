@@ -1,14 +1,21 @@
-// Room signaling travels over the existing socket. Media goes between
-// opted-in listeners; no peer or microphone is created by joining the game.
-export function roomVoice({id,iceServers,send,changed,notice}){
+import {serverAudio} from './relay.mjs';
+
+// Joining a game never creates a peer, speaker or microphone. Server audio
+// is a separate opt-in and never inherits a track from a direct call.
+export function roomVoice({id,iceServers,send,sendAudio,changed,notice}){
  const peers=new Map(),blocked=new Set();
- let members=[],listening=false,track=null,pending=false,closed=false,generation=0;
- const model=()=>({listening,on:!!track,pending,blocked:blocked.size>0,
-  total:peers.size,failed:[...peers.values()].some(p=>p.failed),
-  connected:[...peers.values()].filter(p=>p.pc.connectionState==='connected').length});
+ let members=[],listening=false,track=null,pending=false,closed=false,generation=0,relay=null;
+ const supported=!!(sendAudio&&window.isSecureContext&&window.AudioContext&&window.AudioWorkletNode);
+ function model(){
+  const joined=members.filter(p=>p.id!==id&&p.listening&&p.relay).length;
+  return {listening,on:!!track,pending,blocked:relay?relay.blocked:blocked.size>0,
+   viaServer:!!relay,canRelay:supported&&!relay,joined,
+   total:relay?joined:peers.size,failed:[...peers.values()].some(p=>p.failed),
+   connected:relay?joined:[...peers.values()].filter(p=>p.pc.connectionState==='connected').length};
+ }
  const update=()=>changed(model());
  function announce(){
-  send({type:'mic',enabled:!!track,listening});
+  send({type:'mic',enabled:!!track,listening,...(relay&&{relay:true})});
   update();
  }
  function drop(other){
@@ -94,14 +101,16 @@ export function roomVoice({id,iceServers,send,changed,notice}){
  }
  function sync(players){
   members=players;
-  if(!listening)return;
-  const otherIds=new Set(players.filter(p=>p.id!==id&&p.listening).map(p=>p.id));
+  if(!listening)return update();
+  if(relay){relay.sync(members.filter(p=>p.id!==id));return update();}
+  const otherIds=new Set(players.filter(p=>p.id!==id&&p.listening&&!p.relay).map(p=>p.id));
   for(const other of peers.keys())if(!otherIds.has(other))drop(other);
   for(const other of otherIds)if(listening&&!peers.has(other))add(other);
   update();
  }
  function listen(){
   if(closed)return false;
+  if(relay){relay.play();return true;}
   if(!window.isSecureContext||!window.RTCPeerConnection){
    notice('Voice needs a secure HTTPS game link or localhost and a browser with WebRTC. Chat is still available.');
    return false;
@@ -111,13 +120,23 @@ export function roomVoice({id,iceServers,send,changed,notice}){
  }
  function stop(){
   generation++;pending=false;
+  relay?.stop();
   if(track){track.onended=null;track.stop();track=null;}
   for(const {sender} of peers.values())sender?.replaceTrack(null).catch(()=>{});
  }
  function leave(){
   stop();listening=false;
+  relay?.close();relay=null;
   for(const other of peers.keys())drop(other);
   if(!closed)announce();
+ }
+ function useServer(){
+  if(closed||relay||!supported)return;
+  leave();
+  try{relay=serverAudio({sendAudio,update});}
+  catch{notice('Server audio is unavailable in this browser. You can still chat.');return;}
+  listening=true;
+  sync(members);announce();
  }
  async function toggleMic(){
   if(track||pending){stop();announce();return;}
@@ -129,17 +148,23 @@ export function roomVoice({id,iceServers,send,changed,notice}){
    track=stream.getAudioTracks()[0];
    if(!track)throw Error('No audio track');
    track.onended=()=>{stop();announce();notice('Microphone disconnected.');};
+   if(relay){
+    await relay.capture(stream);
+    if(request!==generation||closed)return;
+   }
    for(const {sender} of peers.values())sender?.replaceTrack(track).catch(()=>notice('Mic unavailable. Rejoin voice to retry.'));
   }catch(err){
    if(request!==generation||closed)return;
+   stop();
    notice(err.name==='NotAllowedError'?'Allow microphone access in browser settings to talk. You can still listen.':'No microphone available. You can listen or use chat.');
   }
   pending=false;announce();
  }
  return {
-  sync,listen,leave,toggleMic,model,
-  play:()=>{for(const audio of blocked)play(audio);},
-  signal(msg){if(listening&&msg.from!==id)add(msg.from)?.receive(msg);},
+  sync,listen,leave,toggleMic,model,useServer,
+  play:()=>{relay?.play();for(const audio of blocked)play(audio);},
+  audio(frame){relay?.receive(frame);},
+  signal(msg){if(listening&&!relay&&msg.from!==id)add(msg.from)?.receive(msg);},
   dispose(){closed=true;leave();}
  };
 }

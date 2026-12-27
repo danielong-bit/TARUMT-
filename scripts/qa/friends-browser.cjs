@@ -1,5 +1,5 @@
 // Run with Playwright and Chromium. Uses the real release, server and WebRTC.
-// CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs [--meet | --walk] [--reconnect]
+// CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs [--meet | --walk] [--reconnect] [--server-audio]
 // Set CAMPUS_TEST_ORIGIN to check your HTTPS deployment instead of localhost.
 // On a restricted network supply a working test relay via CAMPUS_ICE_SERVERS.
 const {chromium}=require('playwright');
@@ -9,12 +9,15 @@ const assert=require('node:assert/strict');
 async function receivedAudio(page){
  return page.evaluate(async()=>{
   const audio=document.querySelector('audio[data-friend]');
-  if(!audio?.srcObject||audio.paused)throw Error('Remote audio is unavailable');
-  const context=new AudioContext();
+  let analyser=window.campusTestMeter;
+  if(!analyser&&(!audio?.srcObject||audio.paused))throw Error('Remote audio is unavailable');
+  const context=analyser?null:new AudioContext();
   try{
-   await context.resume();
-   const source=context.createMediaStreamSource(audio.srcObject);
-   const analyser=context.createAnalyser();source.connect(analyser);
+   if(context){
+    await context.resume();
+    const source=context.createMediaStreamSource(audio.srcObject);
+    analyser=context.createAnalyser();source.connect(analyser);
+   }
    const samples=new Float32Array(analyser.fftSize);
    let peak=0;
    for(let i=0;i<90&&peak<.003;i++){
@@ -23,7 +26,7 @@ async function receivedAudio(page){
     peak=Math.max(peak,...samples);
    }
    return peak;
-  }finally{await context.close();}
+  }finally{await context?.close();}
  });
 }
 
@@ -43,6 +46,7 @@ async function check(){
   origin='http://127.0.0.1:'+server.address().port;
  }
  const reconnect=process.argv.includes('--reconnect');
+ const relay=process.argv.includes('--server-audio');
  const errors=[],traffic=new Map();
  let browser;
  try{
@@ -51,7 +55,7 @@ async function check(){
     '--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   async function phone(width,height){
    const p=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-   const received={moves:0,stages:new Set(),models:0,ids:[],socketUrls:[]};
+   const received={moves:0,stages:new Set(),models:0,ids:[],socketUrls:[],audio:0};
    p.on('response',r=>{
     if(r.url().includes('/campus-assets/student-')&&r.ok())received.models++;
    });
@@ -59,6 +63,7 @@ async function check(){
    p.on('websocket',socket=>{
     received.socketUrls.push(socket.url());
     socket.on('framereceived',({payload})=>{
+     if(Buffer.isBuffer(payload)){received.audio++;return;}
      const data=JSON.parse(payload);
      if(data.type==='moves')received.moves++;
      if(data.type==='state')received.stages.add(data.stage);
@@ -96,7 +101,30 @@ async function check(){
    await from.fill('#fr-text',msg);await from.tap('#fr-send');await expectText(to,'#fr-log',msg);
   }
   console.log('Two isolated players exchanged room messages');
+  if(relay)await both(p=>p.evaluate(()=>{
+   // Tap the actual remote playback mix before the speaker. Do not change
+   // capture, networking, decoding or the browser's normal output.
+   const connect=GainNode.prototype.connect;
+   GainNode.prototype.connect=function(target,...rest){
+    if(target===this.context.destination){
+     window.campusTestMeter=this.context.createAnalyser();
+     connect.call(this,window.campusTestMeter);
+    }
+    return connect.call(this,target,...rest);
+   };
+  }));
+  async function serverVoice(p){
+   if(!(await p.locator('#fr-relay').isVisible()))await p.tap('#fr-backup summary');
+   await p.tap('#fr-relay');
+   await expectText(p,'#fr-voice-info','Server audio');
+   assert.equal(await p.getAttribute('#fr-mic','aria-pressed'),'false');
+  }
   await a.tap('#fr-mic');await b.tap('#fr-listen');
+  if(relay){
+   if(process.argv.includes('--wait-for-failure'))await both(p=>expectText(p,'#fr-voice-info','Direct call failed'));
+   await serverVoice(a);await serverVoice(b);
+   await a.tap('#fr-mic');
+  }
   await both(p=>expectText(p,'#fr-voice-info','1 connected'));
   assert.match(await b.textContent('#fr-voice-info'),/Mic off/);
   assert.ok(await receivedAudio(b)>.003);
@@ -108,7 +136,8 @@ async function check(){
   assert.ok(quiet<.003);
   await a.tap('#fr-mic');await b.waitForTimeout(800);
   assert.ok(await receivedAudio(b)>.003);
-  console.log('Two-way remote audio peaks',peaks,'muted peak',quiet);
+  if(relay)assert.ok([...traffic.values()].every(c=>c.audio>0));
+  console.log(relay?'Server audio':'WebRTC','two-way remote peaks',peaks,'muted peak',quiet);
   if(reconnect){
    const draft='Back on campus';
    await b.fill('#fr-text',draft);
@@ -128,6 +157,7 @@ async function check(){
    await a.tap('#fr-chat');
    assert.ok(!(await a.textContent('#fr-log')).includes(draft));
    await b.tap('#fr-send');await expectText(a,'#fr-log',draft);
+   if(relay)await serverVoice(b);
    await b.tap('#fr-mic');await both(p=>expectText(p,'#fr-voice-info','1 connected'));
    assert.ok((await both(receivedAudio)).every(peak=>peak>.003));
    console.log('Invite, offline, same player, unsent draft, manual mic restart and two-way audio passed');

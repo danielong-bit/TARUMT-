@@ -92,3 +92,16 @@ test('closing an active connection stops the mic and releases the track',async t
  assert.equal(voice.model().listening,false);
  assert.equal(voice.model().on,false);
 });
+
+test('50 ms mono voice frames are bounded, suppress silence and preserve speech levels',async()=>{
+ const {encodeFrame,decodeFrame,audioBytes,rate,samples}=await import('../src/friends/relay.mjs');
+ const silent=new Float32Array(samples),output=new Float32Array(samples);
+ assert.equal(samples/rate,.05);
+ assert.equal(encodeFrame(silent),null);
+ const input=Float32Array.from(silent,(_,i)=>2*i/(samples-1)-1);
+ const frame=encodeFrame(input);
+ assert.equal(frame.length,audioBytes);assert.equal(frame[0],0);
+ decodeFrame(frame,output);
+ assert.ok(output.every((sample,i)=>Math.abs(sample-input[i])<.025));
+ frame.fill(0);decodeFrame(frame,output);assert.ok(output.every(s=>s===-1));
+});

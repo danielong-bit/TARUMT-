@@ -65,6 +65,11 @@ export function mountPanel(image){
       ${button('play-audio','Play audio')}
      </div>
      <p class="fr-muted" id="fr-voice-info"></p>
+     <details id="fr-backup" hidden>
+      <summary>Server audio</summary>
+      <p id="fr-audio-note">Both friends must switch. The game server forwards your voice without recording it. Your mic starts off.</p>
+      ${button('relay','Use server audio')}
+     </details>
     </div>
     <div class="fr-foot">${button('greet','Wave','wave')}${button('leave','Leave room')}</div>
    </section>

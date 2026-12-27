@@ -25,7 +25,11 @@ Try `Main Library`, `圖書館`, `Perpustakaan`, `Pintu 1`, `Block L` or `cantee
 
 Voice starts off. Choose **Listen** to hear friends without sharing audio. If the browser blocks playback, tap **Play audio**. Choose **Turn mic on** and approve browser access to speak. **Mute** stops capture while you keep listening. **Leave voice** keeps you in the game. **Leave room** also disconnects voice.
 
-Voice needs WebRTC and HTTPS or localhost. The campus server relays connection information. Browsers exchange audio directly or through TURN. Peers and connectivity services can learn network addresses. Opt in only with trusted friends. Text chat works without a microphone.
+Phone voice requires HTTPS. Direct calls use WebRTC. The campus server relays connection information and browsers exchange audio directly or through TURN. Peers and connectivity services can learn network addresses. Opt in only with trusted friends. Text chat works without a microphone.
+
+If a direct call fails, open **Server audio** and have everyone who wants to talk choose **Use server audio**. Switching stops the old microphone. Tap **Turn mic on** again to speak, or leave it off to listen. Only room members in the same voice mode hear one another. Choose **Leave voice** to disconnect before trying a direct call again.
+
+Server audio requires a browser with Web Audio and AudioWorklet. The existing encrypted game socket carries short speech packets to the game server. The server can access the audio and forwards it live to other server-audio listeners in that room. There is no recording or replay. Switching is always manual. After a reconnect, voice stays off until you choose it again.
 
 ## Run locally
 
@@ -93,7 +97,7 @@ Both hosted examples disable `POST /api/corrections`. Use **Save locally** in th
 
 ## Voice across different networks
 
-Browsers use Google STUN by default when opted-in voice peers connect. Set `CAMPUS_ICE_SERVERS='[]'` to disable external ICE servers. Restrictive networks may require a separate TURN relay for audio.
+Browsers use Google STUN by default when opted-in WebRTC peers connect. Set `CAMPUS_ICE_SERVERS='[]'` to disable external ICE servers. Restrictive networks may require TURN for WebRTC. The separate **Server audio** option uses the existing WSS connection without a TURN service. Budget around 12 kB/s per active speaker per listener, plus transport overhead, for this mode. Silence and backlogged speech packets may be dropped. No speech is sent when there are no other server-audio listeners.
 
 For a coturn deployment with TURN REST authentication, enable `use-auth-secret` and set `static-auth-secret` on the relay. Supply that same secret privately to the Node process as `CAMPUS_TURN_SECRET`. The following example assumes a reachable relay with a valid certificate.
 
@@ -127,9 +131,10 @@ Run these only against your own host. The first command checks HTTPS, model deli
 ```sh
 node scripts/qa/friends-https.mjs https://your-campus-host.example
 CAMPUS_TEST_ORIGIN=https://your-campus-host.example CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --reconnect --meet
+CAMPUS_TEST_ORIGIN=https://your-campus-host.example CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --reconnect --meet --server-audio
 ```
 
-On two phones, start one on Wi-Fi and the other on mobile data. Join the same room, exchange messages, then test each mic separately. Switch off Wi-Fi on the first phone during the walk. If the connection drops, check that the original nickname and checkpoint return and voice stays off. Tap **Turn mic on** to resume. Some network pairs need a TURN relay even when chat and movement work.
+The third command checks the live playback mix in both directions after switching to server audio. On two phones, start one on Wi-Fi and the other on mobile data. Join the same room, exchange messages, then test each mic separately. Switch off Wi-Fi on the first phone during the walk. If the connection drops, check that the original nickname and checkpoint return and voice stays off. Choose your voice mode again and tap **Turn mic on** to resume.
 
 ### Repeat the server benchmark
 

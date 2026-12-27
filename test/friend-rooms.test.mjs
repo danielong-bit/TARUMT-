@@ -7,6 +7,7 @@ import {WebSocket} from 'ws';
 import {campusServer} from '../scripts/serve-campus.mjs';
 import {attachFriendRooms,friendsMeta} from '../scripts/friend-rooms.mjs';
 import {movementProtocol,applyMoves} from '../src/friends/moves.mjs';
+import {audioProtocol,audioBytes} from '../src/friends/relay.mjs';
 import {graph} from '../src/overview/path-data.mjs';
 
 const page='<html><head></head></html>';
@@ -25,7 +26,7 @@ async function setup(t,options){
  async function connect(origin=root,headers={}){
   const ws=new WebSocket(url,{origin,headers}),inbox=[];
   clients.add(ws);
-  ws.on('message',data=>inbox.push(JSON.parse(data.toString())));
+  ws.on('message',(data,binary)=>inbox.push(binary?{type:'audio',data}:JSON.parse(data.toString())));
   await once(ws,'open');
   async function next(type,match=()=>true){
    const signal=AbortSignal.timeout(15_000);
@@ -352,7 +353,7 @@ test('an overloaded connection resumes at the last stop even without new motion'
 
 async function phone(connect,name,code){
  const c=await connect();
- c.send({type:code?'join':'create',name,code,sync:movementProtocol,reconnect:true});
+ c.send({type:code?'join':'create',name,code,sync:movementProtocol,reconnect:true,audio:audioProtocol});
  return Object.assign(c,await c.next('welcome'));
 }
 async function resume(connect,{code,ticket}){
@@ -457,4 +458,81 @@ test('after a short interruption the last player can return, then the empty rese
  const other=await connect();
  other.send({type:'join',code:a.code,name:'Next'});
  assert.match((await other.next('error')).message,/not found/);
+});
+
+const serverMic={type:'mic',listening:true,enabled:true,relay:true};
+const heard=(p,slot)=>p.next('state',s=>s.players[slot]?.relay);
+
+test('server audio needs two opt-ins, stamps the sender and stays separate from WebRTC and other rooms',async t=>{
+ const {connect,player}=await setup(t);
+ const a=await phone(connect,'A'),b=await phone(connect,'B',a.code);
+ const direct=await player('D',a.code),quiet=await phone(connect,'Q',a.code),other=await phone(connect,'C');
+ assert.equal(a.audio,audioProtocol);assert.equal(direct.audio,undefined);
+ direct.send(serverMic);
+ assert.match((await direct.next('error')).message,/voice settings/);
+ direct.send({type:'mic',enabled:true});
+ await a.next('state',s=>s.players[2]?.mic);
+ a.send(serverMic);b.send({...serverMic,enabled:false});other.send(serverMic);
+ await a.next('state',s=>s.players[0]?.relay&&s.players[1]?.relay);
+ await heard(other,0);
+ const frame=Buffer.alloc(audioBytes,93);frame[0]=5;
+ a.ws.send(frame);
+ const packet=(await b.next('audio')).data;
+ assert.equal(packet[0],0);
+ assert.deepEqual(packet.subarray(1),frame.subarray(1));
+ const description={type:'offer',sdp:'v=0\r\n'};
+ a.send({type:'signal',to:direct.id,description});
+ direct.send({type:'signal',to:a.id,description});
+ direct.send({type:'wave'});
+ for(const p of [a,b,direct,quiet])await p.next('wave');
+ other.send({type:'wave'});await other.next('wave');
+ for(const p of [a,b,direct,quiet,other])assert.ok(!p.inbox.some(m=>m.type==='audio'||m.type==='signal'));
+ b.send({type:'mic',enabled:false});
+ await a.next('state',s=>s.players[0]?.relay&&s.players[1]&&!s.players[1].listening&&s.players[2]?.mic);
+ a.ws.send(frame);
+ a.send({type:'chat',text:'after leaving'});
+ await b.next('chat');
+ assert.ok(!b.inbox.some(m=>m.type==='audio'));
+});
+
+test('listen-only, direct and malformed audio are never accepted as server voice',async t=>{
+ const {connect}=await setup(t);
+ const a=await phone(connect,'A');
+ a.send(serverMic);await heard(a,0);
+ for(const [i,settings] of [null,{...serverMic,enabled:false},{type:'mic',enabled:true},serverMic].entries()){
+  const b=await phone(connect,'B'+i,a.code);
+  if(settings)b.send(settings);
+  b.ws.send(Buffer.alloc(audioBytes+(i===3?1:0)));
+  assert.match((await b.next('error')).message,/audio packet/);
+ }
+ assert.ok(!a.inbox.some(m=>m.type==='audio'));
+});
+
+test('server audio needs fresh consent after a network change',async t=>{
+ const {connect}=await setup(t);
+ const a=await phone(connect,'A'),b=await phone(connect,'B',a.code);
+ a.send(serverMic);b.send(serverMic);
+ await a.next('state',s=>s.players[0]?.relay&&s.players[1]?.relay);
+ b.ws.close(4000);
+ const offline=await a.next('state',s=>s.players[1]?.reconnecting);
+ assert.equal(offline.players[1].relay,undefined);
+ const back=await resume(connect,b);
+ const fresh=(await back.next('state')).players[1];
+ assert.ok(!fresh.mic&&!fresh.listening&&!fresh.relay);
+ a.ws.send(Buffer.alloc(audioBytes));
+ a.send({type:'wave'});await back.next('wave');
+ assert.ok(!back.inbox.some(m=>m.type==='audio'));
+});
+
+test('an audio burst drops late speech without evicting the mobile player or losing text',async t=>{
+ const {connect}=await setup(t);
+ const a=await phone(connect,'A'),b=await phone(connect,'B',a.code);
+ a.send(serverMic);b.send({...serverMic,enabled:false});
+ await a.next('state',s=>s.players[0]?.relay&&s.players[1]?.relay);
+ for(let i=0;i<28;i++)a.ws.send(Buffer.alloc(audioBytes,83));
+ a.send({type:'chat',text:'Still here'});
+ await b.next('chat',m=>m.text==='Still here');
+ const packets=b.inbox.filter(m=>m.type==='audio').length;
+ assert.ok(packets>0&&packets<28);
+ assert.equal(a.ws.readyState,WebSocket.OPEN);
 });

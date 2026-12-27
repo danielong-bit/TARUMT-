@@ -1,4 +1,5 @@
 import {movementProtocol,applyMoves} from './moves.mjs';
+import {audioProtocol} from './relay.mjs';
 import {roomVoice} from './voice.mjs';
 
 export const stops=[
@@ -24,6 +25,9 @@ export function connectRoom(hello,events){
  function send(data){
   if(!ready||ws?.readyState!==WebSocket.OPEN)return false;
   ws.send(JSON.stringify(data));return true;
+ }
+ function sendAudio(frame){
+  if(ready&&ws?.readyState===WebSocket.OPEN&&ws.bufferedAmount<4096)ws.send(frame);
  }
  function publish(next){
   pose=next;
@@ -80,16 +84,18 @@ export function connectRoom(hello,events){
   let socket,reason='';
   try{socket=ws=new WebSocket(url);}
   catch{queueMicrotask(lost);return;}
+  socket.binaryType='arraybuffer';
   deadline=setTimeout(()=>user?lost():end('No response. Check the campus server and try again.'),timeout);
   socket.onopen=()=>{
    if(socket!==ws)return;
    const entry=user?{type:'resume',code:user.code,ticket:user.ticket}:{...hello,reconnect:true};
-   socket.send(JSON.stringify({...entry,sync:movementProtocol}));
+   socket.send(JSON.stringify({...entry,sync:movementProtocol,audio:audioProtocol}));
   };
   socket.onmessage=({data})=>{
    if(socket!==ws)return;
-   const msg=JSON.parse(data);
    lastReceived=performance.now();pingAt=0;
+   if(data instanceof ArrayBuffer){voice?.audio(new Uint8Array(data));return;}
+   const msg=JSON.parse(data);
    if(msg.type==='error'){
     if(!ready)reason=msg.message;
     events.notice(msg.message);
@@ -98,7 +104,8 @@ export function connectRoom(hello,events){
     const resumed=!!user;
     if(resumed&&(msg.id!==user.id||msg.code!==user.code))return end(disconnected);
     user=msg;ready=true;state=null;prev=null;lastSent=0;until=0;attempt=0;
-    voice=roomVoice({id:user.id,iceServers:msg.iceServers,send,changed:events.voice,notice:events.notice});
+    voice=roomVoice({id:user.id,iceServers:msg.iceServers,send,changed:events.voice,notice:events.notice,
+     sendAudio:msg.audio===audioProtocol?sendAudio:undefined});
     events.welcome({id:user.id,code:user.code},voice,resumed);
     publish(pose);
    }else if(msg.type==='state'){

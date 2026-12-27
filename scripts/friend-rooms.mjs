@@ -3,6 +3,7 @@
 import {createHmac,randomBytes,randomUUID} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
 import {moveRow,movementProtocol} from '../src/friends/moves.mjs';
+import {audioProtocol,audioBytes} from '../src/friends/relay.mjs';
 import {graph} from '../src/overview/path-data.mjs';
 
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -87,7 +88,7 @@ function playerIce(servers,secret,player,expires){
 }
 
 // Only relay the two browser .toJSON() shapes. The socket supplies the sender
-// identity. WebRTC media never passes through this signaling endpoint.
+// identity. Direct WebRTC media never passes through this signaling endpoint.
 function signalOf(msg,from){
  if(typeof msg.to!=='string'||msg.to===from)return;
  if(only(msg,['type','to','description'])){
@@ -193,7 +194,7 @@ export function attachFriendRooms(server,{
  // Only a client that opted in can reclaim its own slot after a network loss.
  function newMember(player,reconnect){
   return {player,ticket:reconnect?randomBytes(24).toString('base64url'):undefined,
-   chat:limit(5,1),voice:limit(10,3),sdp:limit(12,2),ice:limit(75,10),lastWave:0};
+   chat:limit(5,1),voice:limit(10,3),audio:limit(10,21),sdp:limit(12,2),ice:limit(75,10),lastWave:0};
  }
 
  function connect(ws){
@@ -216,6 +217,7 @@ export function attachFriendRooms(server,{
    if(!member.ticket||wait<=0||(code!==1006&&code!==4000))return remove(room,member);
    member.ws=null;
    member.until=Date.now()+wait;
+   delete player.relay;
    Object.assign(player,{pose:null,mic:false,listening:false,reconnecting:true});
    member.timer=setTimeout(()=>remove(room,member),wait);
    member.timer.unref();
@@ -225,10 +227,11 @@ export function attachFriendRooms(server,{
   function welcome(msg){
    clearTimeout(deadline);
    client.compact=msg.sync===movementProtocol;
+   client.audio=msg.audio===audioProtocol?audioProtocol:undefined;
    client.expires=room.expires;
    member.ws=ws;
    const iceServers=playerIce(servers,turnSecret,player,room.expires);
-   send(ws,JSON.stringify({type:'welcome',id:player.id,code:room.code,iceServers,ticket:member.ticket}));
+   send(ws,JSON.stringify({type:'welcome',id:player.id,code:room.code,iceServers,ticket:member.ticket,audio:client.audio}));
    flush(room);
   }
 
@@ -244,6 +247,7 @@ export function attachFriendRooms(server,{
    clearTimeout(member.timer);
    const old=member.ws;
    delete player.reconnecting;
+   delete player.relay;
    Object.assign(player,{pose:null,mic:false,listening:false});
    welcome(msg);
    old?.close(4001,'Connection replaced');
@@ -283,9 +287,24 @@ export function attachFriendRooms(server,{
    if(ws.readyState!==WebSocket.OPEN||(member&&member.ws!==ws))return;
    const time=Date.now();
    client.last=time;
-   if(!allowUpdate(time))return reject(ws,'Too many updates. Please rejoin.');
    if(time>=client.expires)return reject(ws,'Session expired. Please reconnect.');
-   if(binary)return reject(ws,'Expected a text message.');
+   if(binary){
+    // Never buffer a recording or send audio to a direct WebRTC listener.
+    // Both ends must have explicitly joined server audio in this room.
+    if(!player?.relay||!player.mic||data.length!==audioBytes)return reject(ws,'Unexpected audio packet.');
+    // A mobile transport may deliver a short backlog all at once. Drop
+    // excess speech, charging sustained overruns to the existing flood limit.
+    if(!member.audio(time)){
+     if(!allowUpdate(time))return reject(ws,'Too many audio packets. Please rejoin.');
+     return;
+    }
+    data[0]=player.color;
+    for(const {ws:peer,player:p} of room.members){
+     if(peer!==ws&&peer?.readyState===WebSocket.OPEN&&p.listening&&p.relay&&peer.bufferedAmount<4096)peer.send(data);
+    }
+    return;
+   }
+   if(!allowUpdate(time))return reject(ws,'Too many updates. Please rejoin.');
    let msg;
    try{msg=JSON.parse(data.toString());}catch{return reject(ws,'Invalid message.');}
    if(!msg||typeof msg.type!=='string')return reject(ws,'Invalid message.');
@@ -320,16 +339,18 @@ export function attachFriendRooms(server,{
      break;
     }
     case 'mic':{
-     const {enabled,listening=enabled}=msg;
-     if(typeof enabled!=='boolean'||typeof listening!=='boolean'||enabled&&!listening){
+     const {enabled,listening=enabled,relay=false}=msg;
+     if(typeof enabled!=='boolean'||typeof listening!=='boolean'||enabled&&!listening||
+      typeof relay!=='boolean'||relay&&(!listening||!client.audio)){
       return warn(ws,'Invalid voice settings.');
      }
-     if(player.mic===enabled&&player.listening===listening)break;
+     if(player.mic===enabled&&player.listening===listening&&!!player.relay===relay)break;
      if(listening&&!member.voice(time))return reject(ws,'Too many voice changes. Please rejoin.');
      // A quick leave/rejoin must tear down old WebRTC peers on both ends.
      // Never coalesce consent transitions into the movement tick.
      player.mic=enabled;
      player.listening=listening;
+     if(relay)player.relay=true;else delete player.relay;
      flush(room);
      break;
     }
@@ -339,8 +360,8 @@ export function attachFriendRooms(server,{
      const permitted=signal.description?member.sdp:member.ice;
      if(!permitted(time))return warn(ws,'Too many voice updates.');
      // Late ICE after leaving voice or a stale peer ID can be silently dropped.
-     if(player.listening)for(const {ws:peer,player:p} of room.members){
-      if(peer&&p.id===msg.to&&p.listening)send(peer,JSON.stringify(signal));
+     if(player.listening&&!player.relay)for(const {ws:peer,player:p} of room.members){
+      if(peer&&p.id===msg.to&&p.listening&&!p.relay)send(peer,JSON.stringify(signal));
      }
      break;
     }

@@ -16,7 +16,9 @@ Search for **Main Library**, **图书馆**, **Perpustakaan**, **Pintu 6**, **DK 
 
 Open the live link on both phones. Tap **Friends → Create room → Copy invite**. Send the invite privately, choose nicknames and meet at Gate 1. The free service can take a moment to wake. After a network interruption keep the tab open for up to 30 seconds. Tap **Turn mic on** again to resume speaking.
 
-Use Node 22.12+ and run `npm ci` then `npm run friends` on one host. Open the same server address on both devices. Tap **Friends → Create room**, send the invite privately, then meet at **Gate 1**. Two to six players can walk to the Library and Yum Yum, see each other, wave and use room chat. **Listen** and **Turn mic on** are optional. Phone voice requires HTTPS and may need a TURN relay.
+Two to six players can walk to the Library and Yum Yum, see each other, wave and use room chat. **Listen** and **Turn mic on** are optional. If direct voice fails, both players can select **Server audio → Use server audio** and then turn the mic back on. This forwards audio through the game server without recording. Phone voice requires HTTPS.
+
+For self-hosting, use Node 22.12+ and run `npm ci` then `npm run friends` on one host. Open the same server address on both devices.
 
 Anyone with the code can join. Student identity is not verified. A downloaded HTML file or a static hosting service can only run the solo experience.
 

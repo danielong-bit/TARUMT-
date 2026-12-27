@@ -100,6 +100,9 @@
 .fr-voice{border-top:1px solid #e1e9ec;padding-top:12px}
 .fr-voice-row{flex-wrap:wrap;margin-bottom:7px}
 .fr-voice-row button{flex:auto}
+#fr-backup{margin-top:6px;font-size:14px}
+#fr-backup summary{color:var(--marine);font-weight:650;cursor:pointer;padding:8px 0}
+#friend-room #fr-relay{width:100%;margin-top:8px}
 #friend-room .fr-foot button{background:transparent;padding:0}
 #friend-room #fr-leave{color:#ac3e34}
 .fr-foot{margin-top:5px}
