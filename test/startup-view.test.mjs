@@ -197,6 +197,48 @@ function softwareFixture(){
  return {scene,camera,renderer,gl,old,bindings,compiled,uploaded,fences:()=>fences};
 }
 
+test('software startup collapses repeated props but preserves material identity and layout',async()=>{
+ const {scene,camera,renderer,compiled}=softwareFixture();
+ const geo=new T.BoxGeometry(),shared=new T.MeshStandardMaterial(),separate=shared.clone();
+ for(let i=0;i<150;i++){
+  const prop=new T.Mesh(geo,shared);prop.position.z=-5;scene.add(prop);
+ }
+ const receiver=new T.Mesh(geo,shared);receiver.receiveShadow=true;receiver.position.z=-5;
+ const instance=new T.InstancedMesh(geo,shared,1);instance.position.z=-5;
+ const clone=new T.Mesh(geo,separate);clone.position.z=-5;scene.add(receiver,instance,clone);
+ await prepareStartupView(T,renderer,scene,camera,true,{software:true,walking:true});
+ assert.equal(compiled.filter(o=>o.m===shared&&!o.instanced).length,2);
+ assert.equal(compiled.filter(o=>o.m===shared&&o.instanced).length,1);
+ assert.equal(compiled.filter(o=>o.m===separate).length,1);
+});
+
+test('software startup keeps off-camera cutout shadows and defers their colour until visible',async()=>{
+ const {scene,camera,renderer,compiled}=softwareFixture();
+ renderer.shadowMap.enabled=true;
+ const light=new T.DirectionalLight();light.position.set(0,12,10);light.castShadow=true;scene.add(light,light.target);
+ Object.assign(light.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.1,far:60});light.shadow.camera.updateProjectionMatrix();
+ const alpha=new T.Texture({width:2,height:2});
+ const outside=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({alphaMap:alpha,alphaTest:.3}));
+ outside.position.set(10,0,-4);outside.castShadow=true;scene.add(outside);
+ const prepare=()=>prepareStartupView(T,renderer,scene,camera,true,{software:true,walking:true});
+ await prepare();
+ assert.ok(!compiled.some(o=>o.m===outside.material));
+ assert.ok(compiled.some(o=>o.m.isMeshDepthMaterial&&o.m.alphaMap===alpha));
+ camera.lookAt(outside.position);await prepare();
+ assert.ok(compiled.some(o=>o.m===outside.material));
+});
+
+test('a visible mirror warms the reflected view on its own linear target',async()=>{
+ const {scene,camera,renderer,compiled}=softwareFixture();
+ const mirror=new T.Mesh(new T.PlaneGeometry(4,4));mirror.position.z=-4;
+ const behind=new T.Mesh(new T.BoxGeometry());behind.position.z=3;scene.add(mirror,behind);
+ const prepare=()=>prepareStartupView(T,renderer,scene,camera,false,{software:true,walking:true,reflection:mirror});
+ mirror.visible=false;await prepare();assert.ok(!compiled.some(o=>o.m===behind.material));
+ mirror.visible=true;await prepare();
+ assert.ok(compiled.some(o=>o.m===mirror.material&&!o.target));
+ assert.ok(compiled.some(o=>o.m===behind.material&&o.target));
+});
+
 test('software warm reentry skips only ready material bindings; unchanged lighting uniforms need no GPU fence',async()=>{
  const {scene,camera,renderer,gl,bindings,compiled,uploaded,fences,old}=softwareFixture();
  const geo=new T.BoxGeometry(),map=new T.Texture({width:1,height:1}),envMap=new T.CubeTexture(Array(6).fill({width:1,height:1}));

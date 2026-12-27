@@ -290,7 +290,9 @@ async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPain
   program.getAttributes?.();
   seen.add(program);
   settled++;
-  if(!software||performance.now()-start>=6){await yieldFrame();start=performance.now();}
+  // Keep the idle job interruptible between queries. During startup, a
+  // batch of already-linked programs can share the same frame budget.
+  if(beforeQuery||performance.now()-start>=(software?6:4)){await yieldFrame();start=performance.now();}
  }
  return settled;
 }
@@ -324,17 +326,27 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
  const previous=renderer.getRenderTarget(),pause=framePause();
  const lightScene=lighting?.scene??scene;
  let known;
- if(lighting){
+ if(lighting&&bindingContext===null){
   const cache=warmState(renderer).compiled,key=lighting.key+'|'+(target?'linear':'display')+'|'+depth;
   known=cache.get(key);if(!known){known=new Set();cache.set(key,known);}
   objects=objects.filter(o=>materialKeys(o).some(k=>!known.has(k)));
  }
  const bindingScope=bindingContext===null?null:JSON.stringify([bindingContext,!!target,target?.texture?.colorSpace,!!target?.isXRRenderTarget,depth]);
- if(skipBindings&&bindingScope!==null){
-  const missing=[];
+ if(bindingScope!==null){
+  // Keep each material's own uniforms and vertex layouts. Thousands of
+  // repeated campus props can still share a single binding per layout.
+  const missing=[],seen=new Map();
   for(let i=0;i<objects.length;i++){
    if(stopped())return 0;
-   if(!bindingReady(renderer,objects[i],bindingScope))missing.push(objects[i]);
+   const object=objects[i];
+   let fresh=false;
+   for(const material of materialsOf(object)){
+    let keys=seen.get(material);
+    if(!keys)seen.set(material,keys=new Set());
+    const key=bindingKey(object,material);
+    if(!keys.has(key)){keys.add(key);fresh=true;}
+   }
+   if(fresh&&(!skipBindings||!bindingReady(renderer,object,bindingScope)))missing.push(object);
    if((i&63)===63)await pause();
   }
   objects=missing;
@@ -632,12 +644,15 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    // hidden maps are still rendered normally and warmed by the idle path.
    if(software){
     const skipBindings=state.softwareReady.has(scene),bindingContext=softwareContext(renderer,scene,camera);
-    const options={stopped,bindingContext,skipBindings};
-    let work=await compileSlices(T,renderer,scene,camera,view.children,target,options);
+    const lighting=compileLighting(T,renderer,scene,camera);
+    const options={stopped,bindingContext,skipBindings,lighting};
+    // Match the two camera frusta. An object outside both can still cast
+    // a shadow, but its colour shader can wait for the idle pass.
+    const reflected=walking?reflectionObjects(T,camera,reflection,near,view.children):[];
+    const main=offscreen&&reflected.length?[...new Set([...view.children,...reflected])]:view.children;
+    let work=await compileSlices(T,renderer,scene,camera,main,target,options);
     if(walking&&!stopped()){
-     const additional=representativeMeshes([...view.children,...near]);
-     work+=await compileSlices(T,renderer,scene,camera,additional,target,options);
-     if(reflection&&!offscreen)work+=await compileSlices(T,renderer,scene,camera,additional,shadowTarget,options);
+     if(reflected.length&&!offscreen)work+=await compileSlices(T,renderer,scene,camera,reflected,shadowTarget,options);
      const depth=await shadowViews(T,renderer,scene,camera,near,false,stopped);
      work+=await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{...options,depth:true});
     }

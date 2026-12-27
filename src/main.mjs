@@ -255,9 +255,16 @@ let takeGround;
 function warmGround(){
  if(terrainAvailable)takeGround??=startGround(lite);
 }
+const parallelStartup=preloadInitial&&(navigator.hardwareConcurrency??4)>=4;
 const warmup=initialOverview&&!preloadInitial&&!ownerHome&&(navigator.hardwareConcurrency??4)>=4
  ?globalThis.requestIdleCallback?.(warmGround):undefined;
-if(!await portal.boot)throw Error('Campus overview preparation failed');
+// The initial overview holds the loading dialog and owns the renderer.
+// Independent CPU geometry can be built while its worker and GPU run.
+// Other entry modes keep the original sequencing (including owner tools).
+async function waitForOverview(){
+ if(!await portal.boot)throw Error('Campus overview preparation failed');
+}
+if(!parallelStartup)await waitForOverview();
 if(warmup!==undefined)globalThis.cancelIdleCallback?.(warmup);
 warmGround();
 const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
@@ -422,13 +429,6 @@ const assetsReady=Promise.all([
  decodeImage(treeAtlas),
  Promise.all(Object.entries(atlas).map(async([k,src])=>[k,await decodeImage(src)]))
 ]);
-if(!qa&&film){
- await yieldStartup();
- // The software path otherwise compiles four entirely new postprocess
- // programs during its first gameplay frame, along with the world.
- film.prepare();
- await yieldStartup();
-}
 const samples=fastCapture?(query.has('lean')?4:8):isSoftwareGl?4:native?16:8;
 
 const [surfaceInputs,gateMark,gateVisual,decodedTree,rasterRows]=await assetsReady;
@@ -440,6 +440,13 @@ await yieldStartup();
 const arena=await buildInFrames(buildArenaStages(T,api),yieldStartup);
 await yieldStartup('Loading streets…');
 const campusZones=[...(world.zones??[]),...await buildInFrames(applyCampusPacksStages(T,api,{map,landmarks,lite,dem:terrainAvailable}),yieldStartup)];
+// First use of the shared GL context by the walking scene. The map must
+// have finished linking and uploading before film touches render targets.
+if(parallelStartup)await waitForOverview();
+if(!qa&&film){
+ await yieldStartup();
+ film.prepare();
+}
 await yieldStartup();
 const westGrade=installWestGrade(T,api);campusZones.unshift(...westGrade.zones);
 await yieldStartup();
