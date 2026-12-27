@@ -1,3 +1,4 @@
+import {buildNow} from './build-stages.mjs';
 // Keep architecture visible across the quad. Interior fittings and small
 // rail/furniture batches do not need the same range as a building shell.
 function viewRange(o,r,lite){
@@ -6,8 +7,11 @@ function viewRange(o,r,lite){
  return 10+(fine?Math.min(range,26+r):range)*(lite?.78:1);
 }
 function viewCells(T, roots, lite) {
- const bins = /* @__PURE__ */ new Map(), largeList = [], ball = new T.Sphere(); for (const root of roots)
-  root.updateMatrixWorld(!0), root.traverse((o) => {
+ return buildNow(viewCellStages(T,roots,lite));
+}
+export function* viewCellStages(T,roots,lite){
+ const bins = /* @__PURE__ */ new Map(), largeList = [], ball = new T.Sphere();
+ function register(o){
    if (!o.isMesh || o.isSkinnedMesh || o.layers.mask !== 1 || !o.frustumCulled || !o.geometry?.attributes?.position) return; const src = o.isInstancedMesh ? o : o.geometry;
    if (src.boundingSphere || src.computeBoundingSphere(), ball.copy(src.boundingSphere).applyMatrix4(o.matrixWorld), !Number.isFinite(ball.radius)) return;
    if (ball.radius > 62) {
@@ -20,7 +24,22 @@ function viewCells(T, roots, lite) {
    if (!bin) { bin = { x, z, dist, pad, list: [], on: !0 }; bins.set(key, bin); }
    else if (pad > bin.pad) bin.pad = pad;
    bin.list.push(o);
-  });
+ }
+ // Preserve Three's depth-first order while spreading sphere computation
+ // over startup frames. No scene mutations during registration.
+ const stack=[];
+ let seen=0;
+ for(const root of roots){
+  root.updateMatrixWorld(true);
+  yield;
+  stack.push(root);
+  while(stack.length){
+   const o=stack.pop();
+   register(o);
+   for(let i=o.children.length-1;i>=0;i--)stack.push(o.children[i]);
+   if(++seen%64===0)yield;
+  }
+ }
  const binList = [...bins.values()];
  let px = 1 / 0, pz = 1 / 0, lastFogR = -1; return (x, z, density = 0) => {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return;

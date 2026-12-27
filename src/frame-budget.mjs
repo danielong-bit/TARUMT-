@@ -1,3 +1,4 @@
+import {buildNow} from './build-stages.mjs';
 import {makeTriangleClipReject} from './clip-visibility.mjs';
 // Keep the game's light, shadow and cloud presets intact when the GPU is busy.
 // Change drawing-buffer size in infrequent steps, never the CSS size or camera.
@@ -10,17 +11,17 @@ export function baseRatio(width,height,dpr,lite,native=false){
 export function frameBudget(){
  const levels=[1,.90,.80,.71];
  let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
- let pressure=0,severe=0,hold=0,heavy=0,frames=0,missed=0,elapsed=0;
+ let pressure=0,severe=0,hold=0,heavy=0,overloaded=false,frames=0,missed=0,elapsed=0;
  function reset(){frames=missed=elapsed=slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
  function resize(next){
   level=next;reset();settle=70;hold=22;
   return true;
  }
  return {
-  reset(){reset();heavy=0;},
+  reset(){reset();heavy=0;overloaded=false;},
   get scale(){return levels[level];},
   get tier(){return level;},
-  get heavy(){return heavy>=12;},
+  get heavy(){return overloaded;},
   // Software rasterizers can spend seconds completing a real GPU fence.
   // Normal frame-time sampling rejects long tab suspensions; use confirmed
   // completed fence durations instead, with a separate hysteresis.
@@ -38,6 +39,9 @@ export function frameBudget(){
    // Track sustained >33 ms contention even at the floor DPR tier so callers
    // can relax secondary post-fx & reflection cadence without breaking DPR contract.
    heavy=ms>=33?Math.min(40,heavy+1):ms<24?Math.max(0,heavy-2):Math.max(0,heavy-1);
+   // Use separate enter/exit thresholds so one good frame near 30 fps
+   // cannot repeatedly flip reflection cadence and film strength.
+   overloaded=heavy>=(overloaded?5:12);
    // A cold entry at 15–30 fps used to spend 64 frames at full size,
    // then another 98 per step. Act on a run of missed frames even while
    // settling, but ignore isolated upload/GC stalls and resize feedback.
@@ -70,6 +74,9 @@ export function frameBudget(){
 // Small index buffers share the vertex attributes. Keep boundary triangles
 // whole and bound them using all three vertices, including cuts and ramps.
 export function tileTerrain(T,scene,size=120){
+ return buildNow(tileTerrainStages(T,scene,size));
+}
+export function* tileTerrainStages(T,scene,size=120){
  const src=scene.getObjectByName('V7 · terrain mesh');
  const g=src?.geometry;
  if(!g?.index||!src.parent)return 0;
@@ -81,6 +88,7 @@ export function tileTerrain(T,scene,size=120){
  for(const surface of sources){
   const geo=surface.geometry,p=geo.attributes.position,idx=geo.index.array,bins=new Map(),v=new T.Vector3();
   for(let i=0;i<idx.length;i+=3){
+   if(i&&i%6144===0)yield;
    const a=idx[i],b=idx[i+1],c=idx[i+2];
    const x=Math.round((p.getX(a)+p.getX(b)+p.getX(c))/(size*3));
    const z=Math.round((p.getZ(a)+p.getZ(b)+p.getZ(c))/(size*3));
@@ -89,6 +97,7 @@ export function tileTerrain(T,scene,size=120){
    chunk.index.push(a,b,c);
    for(let j=i;j<i+3;j++)chunk.box.expandByPoint(v.fromBufferAttribute(p,idx[j]));
   }
+  yield;
   for(const [key,{index,box}] of bins){
    const tile=new T.BufferGeometry();
    for(const [name,attribute] of Object.entries(geo.attributes))tile.setAttribute(name,attribute);
@@ -96,6 +105,7 @@ export function tileTerrain(T,scene,size=120){
    const mesh=new T.Mesh(tile,surface.material);mesh.name=surface===src?'Ground / '+key:surface.name+' / '+key;
    if(surface.userData.parkingMask)mesh.userData.parkingMask=surface.userData.parkingMask;
    mesh.receiveShadow=surface.receiveShadow;mesh.castShadow=surface.castShadow;group.add(mesh);count++;
+   if(count%8===0)yield;
   }
  }
  src.parent.add(group);src.removeFromParent();

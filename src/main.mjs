@@ -27,10 +27,10 @@ import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
-import {fitCanvas,frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from './frame-budget.mjs';
+import {fitCanvas,frameBudget,baseRatio,tileTerrainStages,terrainRange,cacheReflection} from './frame-budget.mjs';
 import {MALINJA_YUM,routeCompass} from './malinja-route.mjs';
 import treeAtlas from './assets/rain-tree.webp?inline';
-import {viewCells} from './visibility.mjs';
+import {viewCellStages} from './visibility.mjs';
 import {VTAR_VIEW} from './vtar-visit.mjs';
 import {GATE7_VIEW} from './east-gate7-entry.mjs';
 import {installYumRimbaSide,YUM_RIMBA_SIDE_PATH} from './yum-rimba-side.mjs';
@@ -126,7 +126,7 @@ import {moteMap} from './mote-mask.mjs';
 import {canInstallCumulus,hasCumulus,installCumulus,removeCumulus} from './v7-cumulus.mjs';
 import {campusSwatches,decodeImage,loadGateMark} from './campus-raster.mjs';
 import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
-import {splitRenderCells} from './render-cells.mjs';
+import {renderCellStages} from './render-cells.mjs';
 import {stageStaticMeshBatches} from './static-batching.mjs';
 import {createCinematic} from './cinematic.mjs';
 import {cameraFilm} from './film.mjs';
@@ -548,14 +548,14 @@ await buildInFrames(batchStaticMeshes(after),yieldStartup);
 await buildInFrames(batchStaticMeshes(present),yieldStartup);
 const treeAnchors=rainwood(T,common,after,campusProfile);
 await yieldStartup();
-const renderCells=splitRenderCells(T,scene);
+const renderCells=await buildInFrames(renderCellStages(T,scene),yieldStartup);
 await yieldStartup();
-renderCells.terrain=tileTerrain(T,scene);
+renderCells.terrain=await buildInFrames(tileTerrainStages(T,scene),yieldStartup);
 const updateTerrain=terrainRange(scene);
 await yieldStartup();
 const updateTrees=reclaim(T,scene,treeAnchors,campusProfile,lite,reduce,decodedTree);
 await yieldStartup();
-const updateVisibility=viewCells(T,[common,present,after,...updateTrees.groups],lite);
+const updateVisibility=await buildInFrames(viewCellStages(T,[common,present,after,...updateTrees.groups],lite),yieldStartup);
 if(terrainAvailable)installSetapakEdge(T,scene,{grade:campusProfile,lite});
 await yieldStartup();
 const baked=lite?null:createSpatialFill(T,common,irradiance,.41);
@@ -1176,7 +1176,7 @@ stick.addEventListener('pointerdown',e=>{if(paused||studentDialogue.isOpen()||st
 stick.addEventListener('pointermove',e=>{if(stickID===e.pointerId)steer(e);});
 onEv(stick,['pointerup','pointercancel','lostpointercapture'],e=>{if(stickID===e.pointerId)resetStick();});
 onEv(window,['pointerup','pointercancel'],e=>{if(e.pointerId===drag?.id)drag=null;if(e.pointerId===stickID)resetStick();});
-addEventListener('resize',()=>{stickRect=null;if(reel||portal.active)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitBuffer();film?.reset();forceFrame=true;});
+addEventListener('resize',()=>{stickRect=null;if(reel||portal.active)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitOnDraw=true;film?.reset();forceFrame=true;});
 const has=(...seq)=>seq.some(k=>keys.has(k));
 let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1,lastPresentVis=true,lastAfterVis=false,wasFadingEra=false;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
 function flightGround(x,z,commit){
@@ -1565,7 +1565,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   const dur=now-pendingStart;
   lastGpuEnd=now;
   lastGpuMs=dur;
-  if(isSoftwareGl&&!qa&&!lastFencePaused&&!native&&!reel&&!trailer&&!document.hidden&&budget.sampleGpu(dur)){fitBuffer();forceFrame=true;}
+  if(isSoftwareGl&&!qa&&!lastFencePaused&&!native&&!reel&&!trailer&&!document.hidden&&budget.sampleGpu(dur)){fitOnDraw=true;forceFrame=true;}
   if(lastFencePaused){
    lastMenuRenderEnd=now;
    lastMenuRenderMs=dur;
