@@ -4,6 +4,26 @@ import { gateHomeFinishes } from "./gate-homes.mjs";
 import { buildGateEntryEdges } from "./gate-entry-edge.mjs";
 import { buildGateWayfinding } from "./gate-wayfinding.mjs";
 import { buildGateFrontageFence } from "./gate-frontage-fence.mjs";
+
+// A run contains one colour of the alternating kerb. Retain all six faces,
+// the stone-local UVs and separate vertices so grading can bend each stone.
+// The caller supplies the same yaw and unit-stone scale as a single box.
+function kerbRun(T,box,n){
+ const g=new T.BufferGeometry(),vertices=box.attributes.position.count;
+ for(const [name,attr] of Object.entries(box.attributes)){
+  const data=new Float32Array(n*attr.array.length);
+  for(let i=0;i<n;i++){
+   const start=i*attr.array.length;
+   data.set(attr.array,start);
+   if(name==='position')for(let j=0;j<vertices;j++)data[start+j*3]+=2*i-(n-1);
+  }
+  g.setAttribute(name,new T.BufferAttribute(data,attr.itemSize));
+ }
+ const src=box.index.array,index=new Uint16Array(n*src.length);
+ for(let i=0;i<n;i++)for(let j=0;j<src.length;j++)index[i*src.length+j]=src[j]+vertices*i;
+ g.setIndex(new T.BufferAttribute(index,1));
+ return g;
+}
 function buildStreet(T, a, gx, gz) {
  const { scene, present, after, box, flat, mat, block } = a, P = Math.PI, asphalt = mat("gate asphalt", "#565954"), drain = mat("street drain", "#383c38"), curb = mat("street curb concrete", "#bfbfb4"), dark = mat("street kerb dark", "#333733"), yellow = mat("street junction paint", "#cda744"), white = mat("street lane paint", "#c5c3b8"), tile = mat("street sidewalk", "#a3a095"), copper = mat("terracotta roof", "#a67a6a"), green = mat("street verge", "#727c3d"), olive = mat("street hedge", "#5a683c"), black = mat("street rail", "#323837"), steel = mat("street galvanized metal", "#919690"), skew = 0.045, kerbGuide = (u, opposite = !1) => (opposite ? 34 : 16) - u * skew, kerbFront = (u, opposite = !1) => kerbGuide(u, opposite) + (opposite ? 1 : -1) * 0.14, o = (x, z) => [gx + x, gz + z], pave = (x, z, w, d, m, y = 0.096) => flat(...o(x, z), w, d, m, y), b = (x, y, z, w, h, d, m, angle = 0) => box(gx + x, y, gz + z, w, h, d, m, angle), barrier = (x, z, w, d) => block(...o(x, z), w, d);
  function line(x, z, xx, zz, w, m, y = 0.11) { const d = Math.hypot(xx - x, zz - z), q = b((x + xx) / 2, y, (z + zz) / 2, w, 8e-3, d, m, Math.atan2(xx - x, zz - z)); return q.receiveShadow = !0, q; }
@@ -30,12 +50,19 @@ function buildStreet(T, a, gx, gz) {
  a.scene.userData.campusMalinjaRecurve = !0, streetBed(0.076, asphalt); const dashShape = new T.BoxGeometry(1, 1, 1, 1, 1, 6); for (let i = -85; i < 34.6; i += 7.8) {
   if (i > -16 && i < 16) continue; const f = (x) => 26 - x * skew, dash = line(i, f(i), i + 3.4, f(i + 3.4), 0.104, white, 0.084); dash.geometry = dashShape, dash.userData.gradeSurface = !0;
  }
+ const kerbs=new Map(),unitStone=new T.BoxGeometry();
  for (const [lo, hi] of [[-82, -14.03], [14.03, 38]]) {
   const edge = (x) => kerbGuide(x), far2 = (x) => kerbGuide(x, !0), mid = (lo + hi) / 2, d = hi - lo, count = Math.ceil(d / 0.61), yaw = Math.atan(skew), length = Math.hypot(d, d * skew), footwayShape = new T.BoxGeometry(1, 1, 1, Math.ceil(count / 2), 1, 2);
   for (const [f, s] of [[edge, -1], [far2, 1]]) {
    const slab = b(mid, 0.0175, f(mid) + s * 1.32, length, 0.275, 2.12, tile, yaw); slab.geometry = footwayShape, slab.userData.gradeSurface = !0, slab.castShadow = slab.receiveShadow = !1;
-   for (let i = 0; i < count; i++) {
-    const x = lo + (i + 0.5) * d / count, stone = b(x, 0.0575, f(x) + s * 0.27, length / count, 0.275, 0.26, i % 2 ? curb : dark, yaw); stone.userData.gradeSurface = !0;
+   // Keep the batches under ten metres for local visibility and shadows.
+   for(let first=0;first<count;first+=16)for(let color=0;color<2;color++){
+    const i=first+color,n=Math.ceil((Math.min(count,first+16)-i)/2);
+    if(!n)continue;
+    if(!kerbs.has(n))kerbs.set(n,kerbRun(T,unitStone,n));
+    const x=lo+(i+n-.5)*d/count;
+    const stone=b(x,.0575,f(x)+s*.27,length/count,.275,.26,color?curb:dark,yaw);
+    stone.geometry=kerbs.get(n);stone.userData.gradeSurface=true;
    }
   }
  }

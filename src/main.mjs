@@ -248,7 +248,9 @@ if(!initialOverview)loading.begin('world','Opening campus…');
 // The first real walk still uses the same handoff and renderer fences.
 const ownerHome=__OWNER__&&initialOverview&&!qa&&location.pathname==='/admin';
 const preloadInitial=initialOverview&&!qa&&!ownerHome;
-const portal=portalUI({T,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial,ownerHome});
+let gateSource;
+const getGate=()=>gateSource??=loadCampusGate(gateGLB);
+const portal=portalUI({T,getGate,renderer,loading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:preloadInitial,ownerHome});
 // Warm only the terrain worker while the visitor is browsing. Defer
 // textures and walking objects until an actual entry request.
 let takeGround;
@@ -425,7 +427,7 @@ const api={scene:common,present,after,mat,box,flat,block,support,terrainCut,sign
 },rng};
 
 const assetsReady=Promise.all([
- campusSwatches(),loadGateMark(),loadCampusGate(gateGLB),
+ campusSwatches(),loadGateMark(),getGate(),
  decodeImage(treeAtlas),
  Promise.all(Object.entries(atlas).map(async([k,src])=>[k,await decodeImage(src)]))
 ]);
@@ -440,13 +442,6 @@ await yieldStartup();
 const arena=await buildInFrames(buildArenaStages(T,api),yieldStartup);
 await yieldStartup('Loading streets…');
 const campusZones=[...(world.zones??[]),...await buildInFrames(applyCampusPacksStages(T,api,{map,landmarks,lite,dem:terrainAvailable}),yieldStartup)];
-// First use of the shared GL context by the walking scene. The map must
-// have finished linking and uploading before film touches render targets.
-if(parallelStartup)await waitForOverview();
-if(!qa&&film){
- await yieldStartup();
- film.prepare();
-}
 await yieldStartup();
 const westGrade=installWestGrade(T,api);campusZones.unshift(...westGrade.zones);
 await yieldStartup();
@@ -534,6 +529,13 @@ function freezeStaticMatrices(roots){
 freezeStaticMatrices([common,present,after,...updateTrees.groups]);
 freezeContainerMatrices(scene,[common,present,after]);
 const renderInView=await buildInFrames(walkBoundStages(T,[common,present,after]),yieldStartup);
+// Grading, batching and static bounds only need CPU data. Let them run
+// during map preparation, but hand off GL before touching film targets.
+if(parallelStartup)await waitForOverview();
+if(!qa&&film){
+ await yieldStartup();
+ film.prepare();
+}
 const updateNightSigns=registerNightSigns(scene);
 const updateMelatiFixturePower=registerMelatiFixturePower(scene);
 let activeNightSignLevel=0;

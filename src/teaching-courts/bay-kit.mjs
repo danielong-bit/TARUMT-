@@ -1,17 +1,48 @@
 import { makeSurfaces, sequence } from "./surfaces.mjs";
 const sides = [-1, 1], tau = Math.PI * 2, sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], plus = (p, q) => [p[0] + q[0], p[1] + q[1], p[2] + q[2]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], vec = (a, k) => [a[0] * k, a[1] * k, a[2] * k], unit = (p) => vec(p, 1 / Math.sqrt(dot(p, p))), axis = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, fromTo = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], sideAxes = { E: [0, 0, -1], W: [0, 0, 1], N: [-1, 0, 0], S: [1, 0, 0], U: [1, 0, 0], D: [1, 0, 0] };
+// Accumulate directly in the renderer's attribute formats. All geometric
+// calculations still use doubles until the final vertex is written.
 function makeBuffer(T) {
- const pts = [], normals = [], colors = [], uv = [], index = [];
- function add(p, c, rect, shade = 1) {
-  const start = pts.length / 3, n = unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))); if (!Number.isFinite(n[0])) throw Error("Degenerate teaching face at " + p[0]);
-  for (let i = 0; i < p.length; i++) { const k = Array.isArray(shade) ? shade[i] : shade; pts.push(...p[i]), normals.push(...n), colors.push(c[0] * k, c[1] * k, c[2] * k); }
-  const [x, y, X, Y] = rect ?? [0, 0, 1, 1]; uv.push(x, y, X, y, X, Y), index.push(start, start + 1, start + 2), p.length === 4 && (uv.push(x, Y), index.push(start, start + 2, start + 3));
+ let capacity=128,count=0,used=0;
+ let pts=new Float32Array(capacity*3),normals=new Float32Array(capacity*3);
+ let colors=new Float32Array(capacity*3),uv=new Float32Array(capacity*2);
+ let index=new Uint32Array(capacity*2);
+ function grow(a){
+  const next=new a.constructor(a.length*2);
+  next.set(a);
+  return next;
  }
- function finish() {
-  const g = new T.BufferGeometry();
-  return g.setAttribute("position", new T.Float32BufferAttribute(pts, 3)), g.setAttribute("normal", new T.Float32BufferAttribute(normals, 3)), g.setAttribute("color", new T.Float32BufferAttribute(colors, 3)), g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)), g.setIndex(index), g.computeBoundingBox(), g.computeBoundingSphere(), g;
+ function add(p,c,rect,shade=1){
+  if(count+p.length>capacity){
+   capacity*=2;
+   pts=grow(pts);normals=grow(normals);colors=grow(colors);uv=grow(uv);index=grow(index);
+  }
+  const start=count,n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));
+  if(!Number.isFinite(n[0]))throw Error("Degenerate teaching face at "+p[0]);
+  const multi=Array.isArray(shade);
+  for(let i=0;i<p.length;i++){
+   const v=p[i],k=multi?shade[i]:shade,j=count*3;
+   pts[j]=v[0];pts[j+1]=v[1];pts[j+2]=v[2];
+   normals[j]=n[0];normals[j+1]=n[1];normals[j+2]=n[2];
+   colors[j]=c[0]*k;colors[j+1]=c[1]*k;colors[j+2]=c[2]*k;
+   uv[count*2]=rect?rect[i===1||i===2?2:0]:+(i===1||i===2);
+   uv[count*2+1]=rect?rect[i<2?1:3]:+(i>=2);
+   count++;
+  }
+  index[used++]=start;index[used++]=start+1;index[used++]=start+2;
+  if(p.length===4){index[used++]=start;index[used++]=start+2;index[used++]=start+3;}
  }
- return { add, finish };
+ function finish(){
+  const g=new T.BufferGeometry();
+  for(const [key,data,size] of [['position',pts,3],['normal',normals,3],['color',colors,3],['uv',uv,2]]){
+   g.setAttribute(key,new T.BufferAttribute(data.slice(0,count*size),size));
+  }
+  const ids=count>65535?index.slice(0,used):new Uint16Array(index.subarray(0,used));
+  g.setIndex(new T.BufferAttribute(ids,1));
+  g.computeBoundingBox();g.computeBoundingSphere();
+  return g;
+ }
+ return {add,finish};
 }
 function workshop(T, a, context = {}) {
  const mats = makeSurfaces(T, !!a.lite), prototypes = /* @__PURE__ */ new Map(), meshList = [], limits = [], notes = [], solids = [], stats = { districts: 0, colliders: 0, batches: 0, instances: 0, triangles: 0, positions: 0 };

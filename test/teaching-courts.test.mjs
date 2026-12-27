@@ -7,6 +7,7 @@ import { buildArena } from "../src/arena.mjs";
 import { openAt, moveOnGrid } from "../src/motion.mjs";
 import { lectureMap } from "../src/teaching-courts/lecture.mjs";
 import { installTeachingCourts } from "../src/teaching-courts/index.mjs";
+import { workshop } from "../src/teaching-courts/bay-kit.mjs";
 const walks = JSON.parse(readFileSync(new URL("./teaching-walks.json", import.meta.url), "utf8")).walks, eyes = JSON.parse(readFileSync(new URL("./teaching-eyes.json", import.meta.url), "utf8")).eyes;
 function make(lite = !1) {
  const scene = new T.Group(), present = new T.Group(), after = new T.Group(), cube = new T.BoxGeometry(), m = new T.MeshStandardMaterial(), blocks = [];
@@ -16,6 +17,21 @@ function make(lite = !1) {
  }, sign: () => {
  } }, blocks };
 }
+test('teaching batches preserve triangle and quad data across buffer growth and index promotion',()=>{
+ const {a}=make(),district=workshop(T,a).district('test',[0,0]);
+ const face=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]];
+ district.face(face.slice(0,3),'#ffffff','paint','scene',.5);
+ for(let i=0;i<16384;i++)district.face(face,'#ffffff','paint','scene',[.25,.5,.75,1],[.25,0,.75,1]);
+ district.finish();
+ const {index,attributes}=a.scene.children[0].geometry;
+ assert.equal(attributes.position.count,65539);
+ assert.ok(index.array instanceof Uint32Array);
+ assert.deepEqual([...index.array.slice(0,3)],[0,1,2]);
+ assert.deepEqual([...index.array.slice(-6)],[65535,65536,65537,65535,65537,65538]);
+ assert.deepEqual([...attributes.uv.array.slice(-8)],[.25,0,.75,0,.75,1,.25,1]);
+ assert.deepEqual([...attributes.color.array.slice(-12)],[.25,.25,.25,.5,.5,.5,.75,.75,.75,1,1,1]);
+ assert.equal(attributes.normal.getZ(65538),1);
+});
 test("teaching routes: open segments AND exact movement through both ends", () => {
  const { a, blocks } = make(); buildWorld(T, a), buildArena(T, a); for (const [id, x, z] of eyes) assert.equal(openAt(x, z, blocks), !0, id + " invalid proof position");
  for (const route of walks) for (const rev of [!1, !0]) {

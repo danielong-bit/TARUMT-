@@ -3,8 +3,7 @@ import {campusImage,paintLoading} from '../loading/loading.mjs';
 import {handoff} from './handoff.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
 import {openArrivalLane} from './frontage.mjs';
-import {gatePlacement,loadCampusGate} from '../gate-model.mjs';
-import gateFile from '../assets/gate1-blender.glb?inline';
+import {gatePlacement} from '../gate-model.mjs';
 import crestFile from '../assets/gate-tar-umt.webp?inline';
 import {campusPlan,categories,filterPlaces} from './plan.mjs';
 import {modelStages} from './model.mjs';
@@ -29,7 +28,7 @@ import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false,ownerHome=false}){
+export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false,ownerHome=false}){
  const root=document.getElementById('campus-portal');
  const el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
@@ -376,6 +375,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   if(__OWNER__)studioDock=ownerWorkspace(root,studioAction);
   const pause=framePause();
   plan=campusPlan();
+  // Pin layout needs the DOM, while the landscape only needs the plan.
+  // Start the worker before the two layout yields. Its fallback is null.
+  const landscape=prepareOverviewLandscape(plan,lite,districtRoads());
   await pause();
   const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan):{changed:()=>false};
   const badge=()=>el('draft').hidden=!draft.changed();
@@ -389,14 +391,18 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   // Decode in parallel with the map. Warm the final gate in the same
   // pass so the first interaction never has to compile its materials.
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img;};
-  const entranceReady=Promise.allSettled([loadCampusGate(gateFile),image(crestFile)]);
+  const entranceReady=Promise.allSettled([getGate(),image(crestFile)]);
   loading.progress('Preparing campus terrain map…','map');
-  let prepared=await prepareOverviewLandscape(plan,lite,districtRoads());
+  let prepared=await landscape;
   loading.progress('Building campus overview…','map');
   model=await buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize),pause);prepared=null;
   const [gate,crest]=await entranceReady;
   if(gate.value){
-   const entrance=openArrivalLane(T,gate.value);
+   // Parse the GLB once. The overview moves cones and can dispose its
+   // meshes during edits, so it needs independent geometry buffers.
+   const copy=gate.value.clone();
+   copy.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone();});
+   const entrance=openArrivalLane(T,copy);
    assets.entrance=()=>gatePlacement(entrance,0,0,lite,crest.value);
    model.upgrade(assets);
   }

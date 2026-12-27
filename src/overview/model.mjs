@@ -169,9 +169,23 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  let seed=3433;
  const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const blocks=[],plants=[],verts=[],colors=[],color=new T.Color();
+ // Repeated windows, railings and walls share a small palette. Parse
+ // immutable CSS colours once per map, keeping mutable colours live.
+ const palette=new Map();
+ function linear(tint){
+  if(typeof tint!=='string')return color.set(tint);
+  let value=palette.get(tint);
+  if(!value)palette.set(tint,value=new T.Color(tint));
+  return value;
+ }
  function face(a,b,c,d,tint){
-  color.set(tint);
-  for(const p of d?[a,b,c,c,d,a]:[a,b,c]){verts.push(...p);colors.push(color.r,color.g,color.b);}
+  const {r,g,b:blue}=linear(tint);
+  verts.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+  colors.push(r,g,blue,r,g,blue,r,g,blue);
+  if(d){
+   verts.push(c[0],c[1],c[2],d[0],d[1],d[2],a[0],a[1],a[2]);
+   colors.push(r,g,blue,r,g,blue,r,g,blue);
+  }
  }
  const box=(...args)=>blocks.push(args);
  const streets=districtRoads();
@@ -240,14 +254,16 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
    if(!cells.has(key))cells.set(key,[]);
    cells.get(key).push(row);
   }
-  const transform=new T.Object3D();
+  const matrix=new T.Matrix4(),position=new T.Vector3(),scale=new T.Vector3();
+  const rotation=new T.Quaternion(),up=new T.Vector3(0,1,0);
   for(const rows of cells.values()){
    yield;
    const mesh=new T.InstancedMesh(geo,material,rows.length);
    for(const [i,[x,y,z,w,h,d,tint,yaw=0]] of rows.entries()){
     if((i&255)===0)yield;
-    transform.position.set(x,y,z);transform.scale.set(w,h,d);transform.rotation.y=yaw;transform.updateMatrix();
-    mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(tint));
+    if(yaw===0)matrix.makeScale(w,h,d).setPosition(x,y,z);
+    else matrix.compose(position.set(x,y,z),rotation.setFromAxisAngle(up,yaw),scale.set(w,h,d));
+    mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,linear(tint));
    }
    if(foliage)visibility.registerTrees(mesh);
    scene.add(mesh);

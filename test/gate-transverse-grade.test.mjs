@@ -22,6 +22,20 @@ function frontage(lite) {
 }
 for (const lite of [!0, !1]) {
  const { scene, mover, top, slabs, curbs, paint, road } = frontage(lite); test("Gate 1: both shoulders follow the sloping street in both directions, lite=" + lite, () => {
+  const runs=curbs.filter(o=>o.userData.gradeSurface),box=new T.BoxGeometry();
+  assert.ok(runs.length<=40,'keep the two kerb colours in short runs');
+  for(const name of ['street curb concrete','street kerb dark']){
+   const group=runs.filter(o=>o.material.name===name);
+   let stones=0;
+   for(const {geometry:g} of group){
+    const n=g.index.count/box.index.count;
+    assert.ok(Number.isInteger(n)&&n>0&&n<=8);
+    const uv=box.attributes.uv.array;
+    for(let i=0;i<n;i++)assert.deepEqual(g.attributes.uv.array.subarray(i*uv.length,(i+1)*uv.length),uv);
+    stones+=n;
+   }
+   assert.equal(stones,152,name);
+  }
   for (const [a, b] of [[-81.9, -14.13], [14.13, 37.9]]) for (const v of [14.68, 35.32]) {
    const p = {}, [x, z] = at(a, v), steps = Math.ceil((b - a) / 0.08); assert(mover.place(p, { x, z, id: "ground" })); for (const dir of [1, -1]) for (let i = 0; i <= steps; i++) {
     const u = dir === 1 ? a + i * (b - a) / steps : b - i * (b - a) / steps, [tx, tz] = at(u, v);
