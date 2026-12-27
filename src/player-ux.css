@@ -86,3 +86,22 @@ body:has(.student-dialogue-panel:not([hidden])) #help {visibility:hidden}
  #oa-walk-tools:not(:has(#oa-walk-studio)){grid-template-columns:repeat(5,41px)}
  #oa-walk-tools button:is(#oa-guide,#oa-back,#oa-report,#oa-shoot-walk,#oa-time){width:41px;min-width:41px}
 }
+
+/* Touch controls, help and the boarding action occupy the bottom of the view.
+   Keep the brief location title legible during a walking arrival. */
+@media (max-width:820px) and (min-height:521px), (pointer:coarse) and (min-height:521px) {
+ body:not(.bus-riding) #campus-bus-action {
+  bottom:calc(max(12px,env(safe-area-inset-bottom)) + 172px)
+ }
+ body:not(.tour-airborne,.tour-landed) #zone-caption {
+  bottom:calc(max(12px,env(safe-area-inset-bottom)) + 232px);
+  left:max(12px,env(safe-area-inset-left));max-width:calc(100vw - 24px);
+  padding:9px 14px 11px;background:#072435dc;border:1px solid #ffffff35;
+  border-radius:14px;text-shadow:none
+ }
+ body:not(.tour-airborne,.tour-landed) #zone-caption-name {
+  margin-top:3px;letter-spacing:0;font:650 clamp(16px,4.2vw,20px)/1.25 system-ui,sans-serif
+ }
+ body:not(.tour-airborne,.tour-landed) #zone-caption-meta {font-size:10px;color:#a5e6de}
+ body:not(.tour-airborne,.tour-landed) #zone-caption i {display:none}
+}
