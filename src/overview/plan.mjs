@@ -35,6 +35,7 @@ import {guideStrokes,yumEntryStrokes,gateFrontageStrokes} from '../guide-paths.m
 import {arenaEastCourtFootprints} from '../arena-east-courts.mjs';
 import {southCourtFootprints} from '../south-courts.mjs';
 import {yumFloorParts} from '../block-l/building.mjs';
+import {numberPlaces,numberedResult,searchKey,searchShortcuts} from './place-search.mjs';
 
 // Legacy-language aliases are searchable; only the English titles are rendered.
 const formerTitles={'Library':'图书馆','Dewan Tunku Abdul Rahman':'东姑阿都拉曼礼堂','Yum Yum Cafeteria':'Yum Yum 食堂','Swimming Pool':'游泳池','Administration Block A':'行政楼 A','Sports Complex':'体育中心','Basketball & Volleyball':'篮球与排球场','Red Bricks Cafeteria':'红砖食堂','Student Hostels':'学生宿舍','FAFB · Block SA':'商学院 SA','Tun Tan Siew Sin Building':'敦陈修信楼','CITC · Cyber Centre':'资讯中心','Pickleball & Futsal':'匹克球场','Gate 1 · Main Entrance':'1 号门 · 正门','Teaching Block M':'教学楼 M','Teaching Block C':'教学楼 C','Teaching Block D':'教学楼 D','Teaching Block B':'教学楼 B','Pre-University Block H':'预科楼 H','Lecture Halls 1–8':'阶梯教室 1–8','Lecture Hall A':'阶梯教室 A','Architecture Exhibition · SE':'建筑展厅 SE','VTAR College':'VTAR 学院','Club House':'会所','Fern House':'蕨园','Bus Stops 1–5':'巴士站 1–5','Taman Melati LRT Station':'美拉蒂轻快铁站','Taman Bunga Raya':'大红花花园','CECE Childcare Centre':'幼儿园 CECE'};
@@ -108,7 +109,7 @@ export function campusPlan({walking=false}={}){
  wing('Fern House',114,-105,12,7,4,'metal');
  const pools=poolCuts(),courts=[...arenaEastCourtFootprints(mapRoad),...southCourtFootprints(mapRoad)];
  place('Bayu Walk','TAR UMT Arena','sport',walking?0:arena.x,walking?0:arena.z,SKY.roof,'arena-roof','track-bend','体育馆 屋顶跑道 空中球场 Sky Field');
- place('Library','Library','book',...LIBRARY_ANCHOR,13,'library','library','Perpustakaan Lee San Choon');
+ place('Library','Library','book',...LIBRARY_ANCHOR,13,'library','library','Main Library 圖書館 Perpustakaan Lee San Choon');
  place('DTAR','Dewan Tunku Abdul Rahman','hall',hall.x,hall.z,9,'dtar','dtar','Dewan Tunku Abdul Rahman Block T 大礼堂');
  place('Yum Yum','Yum Yum Cafeteria','food',-53.38,-3.06,5,'yum-yum','yum-yum','Block L 餐厅 Yum Yum Canteen Juiceee TAR Mini Mart');
  place('The Rimba','The Rimba','park',-112.9,10.6,6,'rimba','rimba','花园 雨林');
@@ -122,7 +123,7 @@ export function campusPlan({walking=false}={}){
  place('Tun Tan Siew Sin','Tun Tan Siew Sin Building','office',...TTSS_ANCHOR,17.5,'ttss','','TTSS DACE DISO');
  place('CITC','CITC · Cyber Centre','office',...citcInset(-124.5,118.8),11,'citc','citc','电脑中心 Centre for Information and Communications Technology Cyber Centre');
  place('Pickleball & Futsal','Pickleball & Futsal','sport',47.6,12.58,7,'','','五人足球');
- place('Gate 1','Gate 1 · Main Entrance','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance');
+ place('Gate 1','Gate 1 · Main Entrance','gate',...gates[0].p,6.7,'gate-1','gate-1','正门 Main Entrance Main Gate Pintu Utama');
  const se=wings.find(w=>w.name==='SE');
  for(const [label,title,x,z,h,key] of [
   ['Block M','Teaching Block M',walking?-54:-54.9,walking?-44:-42.65,walking?12:10.4,''],['Block C','Teaching Block C',-88.5,-.3,11,'block-c'],
@@ -148,18 +149,21 @@ export function campusPlan({walking=false}={}){
  for(const [label,px,pz] of LEGACY_MAP_BUILDINGS){
   if(!places.some(p=>p.label===label))place(label,'Teaching Block '+label.slice(-1),'study',...mapRoad(px,pz),heights[label]);
  }
+ numberPlaces(places,wings);
  return {index,roads,wings,pools,courts,places,gates};
 }
 
 
 export const categories={study:'Teaching buildings',book:'Library',office:'Administration & services',hall:'Halls',sport:'Sports facilities',food:'Food & dining',park:'Gardens',gate:'Entrances',bus:'Transport',home:'Residential areas'};
 const categorySearchAliases={study:'教学楼',book:'图书馆',office:'行政与服务',hall:'礼堂',sport:'运动设施',food:'餐饮',park:'花园',gate:'出入口',bus:'交通',home:'生活区'};
-const matchKey=value=>value.toLowerCase().replace(/[\s–\-·号]/g,'');
 export function filterPlaces(places,query){
- const k=matchKey(query);
+ const k=searchKey(query);
+ const numbered=numberedResult(places,k);
+ if(numbered)return [numbered];
  const score=p=>[p.label,p.title,p.keywords,categories[p.kind],p.arrival,categorySearchAliases[p.kind]].reduce((best,s,i)=>{
-  const name=matchKey(s);
+  const name=searchKey(s);
   return Math.min(best,name===k?0:name.startsWith(k)?1+i:name.includes(k)?8+i:99);
  },99);
- return places.filter(p=>score(p)<99).sort((a,b)=>score(a)-score(b));
+ const ranked=places.map(p=>({p,rank:score(p)})).filter(row=>row.rank<99).sort((a,b)=>a.rank-b.rank);
+ return [...ranked.map(row=>row.p),...searchShortcuts(k)];
 }

@@ -1,0 +1,104 @@
+// Run with Playwright and Chromium. Uses the real release, server and WebRTC.
+// CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs [--walk]
+// On a restricted network supply a working test relay via CAMPUS_ICE_SERVERS.
+const {chromium}=require('playwright');
+const {readFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const {once}=require('node:events');
+const assert=require('node:assert/strict');
+
+async function receivedAudio(page){
+ return page.evaluate(async()=>{
+  const audio=document.querySelector('audio[data-friend]');
+  if(!audio?.srcObject||audio.paused)throw Error('Remote audio is unavailable');
+  const context=new AudioContext();
+  try{
+   await context.resume();
+   const source=context.createMediaStreamSource(audio.srcObject);
+   const analyser=context.createAnalyser();source.connect(analyser);
+   const samples=new Float32Array(analyser.fftSize);
+   let peak=0;
+   for(let i=0;i<90&&peak<.003;i++){
+    await new Promise(r=>setTimeout(r,40));
+    analyser.getFloatTimeDomainData(samples);
+    peak=Math.max(peak,...samples);
+   }
+   return peak;
+  }finally{await context.close();}
+ });
+}
+
+async function check(){
+ const {campusServer}=await import('../serve-campus.mjs');
+ const release=readFileSync(resolve(__dirname,'../../play/index.html'),'utf8');
+ // No external STUN calls during local tests unless explicitly configured.
+ process.env.CAMPUS_ICE_SERVERS??='[]';
+ const server=campusServer(release,null).listen(0,'127.0.0.1');
+ await once(server,'listening');
+ const origin='http://127.0.0.1:'+server.address().port;
+ const errors=[];
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+   args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',
+    '--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  async function phone(width,height){
+   const p=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+   p.setDefaultTimeout(120000);
+   p.on('pageerror',error=>errors.push(error.message));
+   await p.goto(origin,{waitUntil:'commit'});
+   await p.locator('#oa-query').waitFor({timeout:600000});
+   await p.locator('#loading-view').waitFor({state:'hidden',timeout:600000});
+   await p.tap('#oa-friends');
+   return p;
+  }
+  const [a,b]=await Promise.all([phone(390,844),phone(328,650)]);
+  const both=fn=>Promise.all([a,b].map(fn));
+  const expectText=(p,selector,s,timeout=60000)=>p.waitForFunction(([selector,s])=>
+   document.querySelector(selector)?.textContent.includes(s),[selector,s],{timeout});
+  await a.fill('#fr-name','Dan');await a.tap('#fr-connect');
+  await expectText(a,'#fr-people','Dan');
+  await b.tap('#fr-switch');await b.fill('#fr-name','阿明');
+  await b.fill('#fr-code',await a.textContent('#fr-number'));await b.tap('#fr-connect');
+  await expectText(a,'#fr-people','阿明');await expectText(b,'#fr-people','Dan');
+  await both(async p=>{
+   assert.equal(await p.locator('audio[data-friend]').count(),0);
+   await p.tap('#fr-chat');
+  });
+  for(const [from,to,msg] of [[a,b,'Meet at Gate 1?'],[b,a,'好，一起去图书馆 <3']]){
+   await from.fill('#fr-text',msg);await from.tap('#fr-send');await expectText(to,'#fr-log',msg);
+  }
+  console.log('Two isolated players exchanged room messages');
+  await a.tap('#fr-mic');await b.tap('#fr-listen');
+  await both(p=>expectText(p,'#fr-voice-info','1 connected'));
+  assert.match(await b.textContent('#fr-voice-info'),/Mic off/);
+  assert.ok(await receivedAudio(b)>.003);
+  await b.tap('#fr-mic');
+  const peaks=await both(receivedAudio);
+  assert.ok(peaks.every(peak=>peak>.003));
+  await a.tap('#fr-mic');await b.waitForTimeout(1800);
+  const quiet=await receivedAudio(b);
+  assert.ok(quiet<.003);
+  await a.tap('#fr-mic');await b.waitForTimeout(800);
+  assert.ok(await receivedAudio(b)>.003);
+  console.log('Two-way remote audio peaks',peaks,'muted peak',quiet);
+  await both(async p=>{
+   await p.tap('#fr-listen');await p.locator('audio[data-friend]').waitFor({state:'detached'});
+   await p.tap('#fr-party');
+  });
+  if(process.argv.includes('--walk')){
+   await both(p=>p.tap('#fr-walk'));
+   for(const next of ['Library','Yum Yum','Walk complete']){
+    await both(p=>expectText(p,'#fr-open',next,1200000));
+    console.log('Shared status on both clients',next);
+    await both(p=>p.tap('#fr-open'));
+    if(next!=='Walk complete')await both(p=>p.tap('#fr-follow'));
+   }
+  }
+  await b.tap('#fr-leave');await expectText(a,'#fr-count','1/6');
+  await a.tap('#fr-leave');
+  assert.deepEqual(errors,[]);
+  console.log('Room closed without browser errors');
+ }finally{await browser?.close();server.close();}
+}
+check().catch(error=>{console.error(error);process.exitCode=1;});

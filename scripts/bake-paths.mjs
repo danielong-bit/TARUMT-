@@ -8,7 +8,9 @@ import {campusPlan} from '../src/overview/plan.mjs';
 import {MALINJA_YUM} from '../src/malinja-route.mjs';
 
 export function bakePaths(mover,nodes){
- const plan=campusPlan(),points=[],edges=[],stops={},cells=new Map();
+ // The overview simplifies the Arena bend. The walking layer has the
+ // drop-off junction beyond the rail where a player can actually turn.
+ const plan=campusPlan({walking:true}),points=[],edges=[],stops={},cells=new Map();
  const length=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const cell=(x,z)=>Math.floor(x/6)*256+Math.floor(z/6);
  function add(x,z,cost,id,key){
@@ -27,6 +29,9 @@ export function bakePaths(mover,nodes){
  // The Block D gallery is above a second walkable surface in the same X/Z cell.
  for(const x of [-116,-112,-109,-107.8])add(x,-35.59,1,'d108-gallery');
  add(-107.8,-38.34,1,'d108-landing');
+ // Bias the north turn 25 cm inside the junction before sampling the roads.
+ // The exact intersection falls on a paving seam that blocks short final steps.
+ add(1.02,-54.15,1,'ground');
  for(const [kind,pts] of [['walk',MALINJA_YUM],['walk',MALINJA_ROUTE],...[...gateTransits.walks,...walks.slice(0,4),...routes].map(r=>['walk',r.points]),...plan.roads].sort(([a],[b])=>b.localeCompare(a))){
   for(let i=1;i<pts.length;i++){
    const [x,z]=pts[i-1],dx=pts[i][0]-x,dz=pts[i][1]-z;

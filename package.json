@@ -11,6 +11,7 @@
     "perf:check": "node scripts/perf-audit.mjs",
     "dev": "vite --host 127.0.0.1",
     "serve": "node scripts/serve-campus.mjs",
+    "friends": "node scripts/serve-campus.mjs --host 0.0.0.0 --no-inbox",
     "build": "vite build",
     "pack": "node scripts/pack.mjs"
   },
@@ -21,6 +22,7 @@
   "dependencies": {
     "mp4-muxer": "^5.2.2",
     "three": "^0.185.0",
-    "vite": "^7.1.12"
+    "vite": "^7.1.12",
+    "ws": "^8.23.4"
   }
 }

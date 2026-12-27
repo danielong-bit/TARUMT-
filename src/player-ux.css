@@ -68,3 +68,21 @@ body:has(.student-dialogue-panel:not([hidden])) #help {visibility:hidden}
  #oa-walk-tools #oa-walk-studio{position:absolute;top:55px;right:0;background:#102e47;color:white;border-radius:10px}
  body:has(#oa-walk-studio) #campus-story-hud{top:calc(max(12px,env(safe-area-inset-top)) + 106px)}
 }
+
+/* 320 px still fits the five walking actions and the separate sound switch.
+   Keep icons visible when their text is collapsed. */
+@media (max-width:620px),(pointer:coarse){
+ #oa-walk-tools button svg{display:block}
+ #oa-walk-tools:not(:has(#oa-walk-studio)){grid-template-columns:repeat(5,44px)}
+ #malinja-hint:not([hidden]){top:calc(max(10px,env(safe-area-inset-top)) + 56px);max-width:calc(100vw - 105px)}
+ #malinja-hint span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #oa-minimap{top:calc(max(10px,env(safe-area-inset-top)) + 107px)}
+}
+@media(max-width:460px){
+ #malinja-hint:not([hidden]){left:max(8px,env(safe-area-inset-left));transform:none}
+ body:has(#oa-walk-studio) #malinja-hint:not([hidden]){max-width:calc(100vw - 152px)}
+}
+@media(max-width:325px){
+ #oa-walk-tools:not(:has(#oa-walk-studio)){grid-template-columns:repeat(5,41px)}
+ #oa-walk-tools button:is(#oa-guide,#oa-back,#oa-report,#oa-shoot-walk,#oa-time){width:41px;min-width:41px}
+}

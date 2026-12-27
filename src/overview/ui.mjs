@@ -17,6 +17,7 @@ export function setupUI(root){
   <label>${icon('search')}<input id="oa-query" placeholder="Search places" aria-label="Search buildings and places" autocomplete="off"><kbd>/</kbd>${control('clear','close','Clear search')}</label>
   ${control('layers','layers','Map layers')}
  </div>
+ ${control('friends','friends','Play with friends','<span>Friends</span>')}
  <aside id="oa-panel" hidden></aside>
  <button id="oa-compass" title="Face north" aria-label="Face north"><span>N</span><i></i></button>
  <div class="oa-rail">

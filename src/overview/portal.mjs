@@ -165,22 +165,55 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   loading.rendered('world');
   finishCurtain('world');
  }
+ function addPin(p,group){
+  const pin=document.createElement('button');
+  pin.className='oa-pin oa-'+p.kind;pin.title=p.label;pin.dataset.place=p.label;
+  pin.innerHTML=chip(p)+'<b>'+p.title+'</b>';pin.onclick=()=>choose(p);
+  pins.set(p,pin);group.append(pin);
+  return pin;
+ }
  function choose(p){
-  dismiss();current=p;camera.focus(p);
+  if(p.action==='shuttle')return tool('bus',p.route);
+  dismiss();
+  if(p.action==='student'){
+   panel('student','Orientation & class timetable',
+    '<p>Registered KL students can check the orientation schedule in Student Intranet one week before orientation. Class timetables are published 1–3 days before programmes start.</p>'+
+    '<p>Check your venue and room number there, then search this map for the building.</p>'+
+    '<div class="oa-links"><a href="https://www.tarc.edu.my/loginSelect.jsp" target="_blank" rel="noopener noreferrer">Student Intranet Login ↗</a>'+
+    '<a href="https://www.tarc.edu.my/admissions/new-student/general-information/" target="_blank" rel="noopener noreferrer">Official new student information ↗</a></div>'+
+    button('student-bus','bus','Campus shuttle timetable'));
+   el('student-bus').onclick=()=>tool('bus');return;
+  }
+  current=p;
+  if(p.detail){
+   // Only one numbered marker is needed, even when changing the query.
+   const pin=addPin(p,el('pins'));p.width=pin.offsetWidth;pin.hidden=true;
+   cleanup=()=>{pin.remove();pins.delete(p);current=null;camera.clear();};
+  }
+  camera.focus(p);
   const img=previews[p.preview];
-  const walkable=!!p.arrival;
-  const nearest=walkable?p:plan.places.filter(q=>q.arrival&&q.arrival!=='arena-roof').sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
-  panel('place',chip(p)+p.title,
+  const nearest=p.start||p.arrival?null:plan.places.filter(q=>q.arrival&&q.arrival!=='arena-roof').sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
+  const walk=p.walk??(nearest?'Walk from nearby '+nearest.title:p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here');
+  const destination=p.route||p.arrival;
+  const box=panel('place',chip(p)+p.title,
    (img?'<img class="oa-view" alt="In-game view">':'')+
-   '<p>'+p.label+' · '+categories[p.kind]+'</p>'+
-   control('walk','walk','Enter walking mode',walkable?p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here':'Walk from nearby '+nearest.title)+
-   (walkable?button('nav-to','path','Plan a route here'):'')+
+   '<p>'+(p.detail||p.label+' · '+categories[p.kind])+'</p>'+
+   (p.details?'<div class="oa-choice" role="group" aria-label="Choose a number"></div>':'')+
+   control('walk','walk',walk,walk)+
+   (destination?button('nav-to','path',p.route?'Route to DK walkway':'Plan a route here'):'')+
    (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):'')+
    control('mark','edit','Report a map issue','Report map issue'));
-  if(img)campusImage(el('panel').querySelector('.oa-view'),img);
-  if(walkable)el('nav-to').onclick=()=>tool('nav',p.arrival);
+  if(p.details){
+   const group=box.querySelector('.oa-choice');
+   p.details.forEach((place,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=i+1;
+    b.title=place.title;b.setAttribute('aria-label',place.title);b.onclick=()=>choose(place);group.append(b);
+   });
+  }
+  if(img)campusImage(box.querySelector('.oa-view'),img);
+  if(destination)el('nav-to').onclick=()=>tool('nav',destination);
   if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus');
-  el('walk').onclick=()=>start(nearest.arrival);el('mark').onclick=report;
+  el('walk').onclick=()=>start(p.start||p.arrival||nearest.arrival);el('mark').onclick=report;
  }
  function search(){
   endTool();
@@ -348,12 +381,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   const badge=()=>el('draft').hidden=!draft.changed();
   badge();
   const group=document.createDocumentFragment();
-  for(const p of plan.places){
-   const pin=document.createElement('button');
-   pin.className='oa-pin oa-'+p.kind;pin.title=p.label;pin.dataset.place=p.label;
-   pin.innerHTML=chip(p)+'<b>'+p.title+'</b>';pin.onclick=()=>choose(p);
-   pins.set(p,pin);group.append(pin);
-  }
+  for(const p of plan.places)addPin(p,group);
   el('pins').append(group);
   await pause();
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
@@ -374,6 +402,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   }
   await pause();
   camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,failed:message=>loading.fail(message),progress:message=>loading.progress(message,'map'),rendered:()=>{
+   if(el('query').disabled)el('query').disabled=false;
    loading.rendered('map');finishCurtain('map');
   }});
   const requestRebuild=rebuildQueue({
@@ -400,7 +429,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   el('brand').onclick=()=>{dismiss();camera.opening();};
   el('start').onclick=()=>start(lastSpot?'resume':'gate-1');
   el('query').onfocus=el('query').oninput=search;
-  el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)el('panel').querySelector('button')?.click();};
+  el('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();el('panel').querySelector('button.oa-result')?.click();}};
   el('clear').onclick=()=>{dismiss();el('query').focus();};
   el('layers').onclick=layers;el('tour').onclick=tour;el('more').onclick=more;
   for(const id of ['auto','day','dusk','night'])el(id).onclick=()=>{
@@ -443,6 +472,9 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
  },30000);
  async function show(spot,all=false,holdForPreload=false,beforeDraw=null){
   discardCurtain();
+  // Returning from a room can expose the previous map for a frame while
+  // the renderer drains. Don't accept text that dismiss() would erase.
+  if(camera)el('query').disabled=true;
   lastSpot=spot;root.hidden=false;document.body.classList.add('oa-open');document.getElementById('entry').inert=true;
   loading.begin('map','Opening campus…',{delay:camera?200:0});
   // The shared renderer may need to upload or relink on the first map
@@ -489,7 +521,7 @@ export function portalUI({T,renderer,loading,previews,lite,touch,reduce,software
   loading.rendered('studio');
  }else if(initial)show(null,false,preload).catch(failStartup);
  else bootStart(true);
- return {show,boot,reveal,...(__OWNER__?{openStudio}:{}),
+ return {show,boot,reveal,beginWalk(action){dismiss();start(action);},...(__OWNER__?{openStudio}:{}),
   initialEnvironment:()=>({...env}),
   async finishPreload(){
    await show(null);

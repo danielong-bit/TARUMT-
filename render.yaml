@@ -1,0 +1,12 @@
+# Optional single-instance host for the checked-in release and WebSocket rooms.
+services:
+  - type: web
+    name: tarumt-campus
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run friends
+    envVars:
+      - key: NODE_VERSION
+        value: ">=22.12.0 <25"

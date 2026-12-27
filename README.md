@@ -8,6 +8,22 @@ Tour includes routes, weather, a 95-second Gate 1–Arena–DTAR–Library–Yum
 
 Run `npm run serve` to serve the packaged website with its private corrections inbox on `http://127.0.0.1:3000/`. Static and offline copies save reports in the browser and support JSON export. Use `?classic=1` for the original entry.
 
+## Find your first class or meet a friend
+
+Search for **Main Library**, **图书馆**, **Perpustakaan**, **Pintu 6**, **DK 2**, **Bus Stop 2** or **Block L** and press Enter. For a walking route, select **Plan a route here**, choose your starting point and start auto walk. Search for **Wangsa Maju** to open that shuttle timetable. **Orientation** links to the official student information.
+
+[**Play with friends on phones or computers**](docs/CAMPUS-FRIENDS.md) · [Host the game on HTTPS](docs/CAMPUS-FRIENDS.md#host-on-https)
+
+Use Node 22.12+ and run `npm ci` then `npm run friends` on one host. Open the same server address on both devices. Tap **Friends → Create room**, send the invite privately, then meet at **Gate 1**. Two to six players can walk to the Library and Yum Yum, see each other, wave and use room chat. **Listen** and **Turn mic on** are optional. Phone voice requires HTTPS and may need a TURN relay.
+
+Anyone with the code can join. Student identity is not verified. A downloaded HTML file or a static hosting service can only run the solo experience.
+
+<p>
+  <img src="docs/qa/campus-friends/gate-1.png" alt="Two players meet at Gate 1" height="376">
+  <img src="docs/qa/campus-friends/chat.png" alt="Room chat with one voice connection" height="376">
+  <img src="docs/qa/campus-friends/complete.png" alt="The group reaches all three stops" height="376">
+</p>
+
 ## Yum Yum Cafeteria
 
 Search for **YumYum canteen** on the map, choose **Walk from here** and follow the aisle beside TAR Mini Mart to the food stalls and Juiceee kiosk. [See the in-game views and TAR UMT photo references](docs/YUM-YUM.md).
@@ -44,6 +60,7 @@ Both pictures are eye-height captures from the playable scene with the interface
 | --- | --- |
 | WASD or arrows · hold Shift | Walk · run |
 | Mouse or drag | Look |
+| V · K | Open Friends · room chat while walking |
 | N | Show or hide the walking directions to Yum Yum |
 | B · F | Aerial overview · report an issue in Owner Studio |
 | G | Campus map, marked walking route and travel points |

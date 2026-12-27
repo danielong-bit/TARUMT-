@@ -1,0 +1,292 @@
+// One in-memory room directory per campus server. Only an invited socket
+// receives a room snapshot. No chat history or persistent player data.
+import {createHmac,randomBytes,randomUUID} from 'node:crypto';
+import {WebSocket,WebSocketServer} from 'ws';
+import {graph} from '../src/overview/path-data.mjs';
+
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const maxRooms=100,maxPlayers=6;
+const targets=['gate-1','library','yum-yum'].map(key=>graph.rows[graph.stops[key]]);
+const idleMs=15*60_000,roomMs=2*60*60_000;
+export const friendsMeta='<meta name="campus-friends" content="enabled">';
+
+function newCode(rooms){
+ let code;
+ do{code=Array.from(randomBytes(8),b=>alphabet[b&31]).join('');}while(rooms.has(code));
+ return code;
+}
+
+function allowed(req,publicOrigin){
+ const {origin,host}=req.headers;
+ if(!origin||origin==='null'||!host||req.headers['sec-fetch-site']==='cross-site')return false;
+ // Only the operator can override the external host. Never infer it from
+ // X-Forwarded-Host, which a client can supply on an exposed Node port.
+ if(publicOrigin)return origin===publicOrigin;
+ const tls=req.socket.encrypted||req.headers['x-forwarded-proto']==='https';
+ try{return origin===new URL((tls?'https://':'http://')+host).origin;}
+ catch{return false;}
+}
+
+function send(ws,json){
+ if(ws.readyState!==WebSocket.OPEN)return;
+ if(ws.bufferedAmount>128*1024){ws.terminate();return;}
+ ws.send(json);
+}
+function warn(ws,message){
+ send(ws,JSON.stringify({type:'error',message}));
+}
+function reject(ws,message){
+ warn(ws,message);
+ ws.close(1008);
+}
+
+// A token bucket leaves space for a burst of ICE candidates on initial join.
+function limit(burst,perSecond){
+ let balance=burst,last=Date.now();
+ return now=>{
+  balance=Math.min(burst,balance+(now-last)*perSecond/1000);
+  last=now;
+  if(balance<1)return false;
+  balance--;
+  return true;
+ };
+}
+
+const singleLine=s=>typeof s==='string'&&!/[\p{Cc}\p{Cs}\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(s);
+const only=(record,allowed)=>record&&typeof record==='object'&&!Array.isArray(record)&&
+ Object.keys(record).every(key=>allowed.includes(key));
+
+function readIceServers(config){
+ // Absence lets the opt-in client use its STUN default. Explicit [] means
+ // direct-only voice without third-party ICE services.
+ if(!config)return;
+ // ICE credentials, when configured, are visible to room members. Never log
+ // the environment value or echo a parse error that could include secrets.
+ try{
+  const list=JSON.parse(config);
+  if(Array.isArray(list)&&list.length<=8&&list.every(item=>{
+   if(!only(item,['urls','username','credential']))return false;
+   const urls=Array.isArray(item.urls)?item.urls:[item.urls];
+   return urls.length>0&&urls.length<=8&&urls.every(s=>singleLine(s)&&s.length<=512&&/^(?:turn|stun)s?:[^\s@]+$/i.test(s))&&
+    [item.username,item.credential].every(s=>s===undefined||singleLine(s)&&s.length<=512);
+  }))return list;
+ }catch{}
+ throw Error('CAMPUS_ICE_SERVERS must be a JSON array of STUN or TURN servers.');
+}
+
+function playerIce(servers,secret,player,expires){
+ if(!secret||!servers?.length)return servers;
+ // coturn's shared-secret REST format. The ephemeral password is scoped to
+ // a random player ID and expires one minute after the room times out.
+ const username=(Math.ceil(expires/1000)+60)+':'+player.id;
+ const credential=createHmac('sha1',secret).update(username).digest('base64');
+ return servers.map(({urls})=>[].concat(urls).some(s=>/^turns?:/i.test(s))?
+  {urls,username,credential}:{urls});
+}
+
+// Only relay the two browser .toJSON() shapes. The socket supplies the sender
+// identity. WebRTC media never passes through this signaling endpoint.
+function signalOf(msg,from){
+ if(typeof msg.to!=='string'||msg.to===from)return;
+ if(only(msg,['type','to','description'])){
+  const d=msg.description;
+  if(only(d,['type','sdp'])&&['offer','answer'].includes(d.type)&&
+   typeof d.sdp==='string'&&d.sdp.length>0&&d.sdp.length<=16384&&!d.sdp.includes('\0')){
+   return {type:'signal',from,description:d};
+  }
+ }else if(only(msg,['type','to','candidate'])){
+  const c=msg.candidate;
+  if(only(c,['candidate','sdpMid','sdpMLineIndex','usernameFragment'])&&
+   singleLine(c.candidate)&&c.candidate.length<=2048&&
+   [c.sdpMid,c.usernameFragment].every(s=>s==null||singleLine(s)&&s.length<=256)&&
+   (c.sdpMLineIndex==null||Number.isInteger(c.sdpMLineIndex)&&c.sdpMLineIndex>=0&&c.sdpMLineIndex<=65535)){
+   return {type:'signal',from,candidate:c};
+  }
+ }
+}
+
+function poseOf(raw){
+ if(raw===null)return null;
+ if(!raw||typeof raw!=='object')return;
+ const {x,y,z,yaw,moving,era}=raw;
+ if(![x,y,z,yaw].every(Number.isFinite)||Math.abs(x)>512||Math.abs(z)>512||Math.abs(y)>256||
+    typeof moving!=='boolean'||(era!==2026&&era!==2126))return;
+ // Do not relay any additional properties supplied by a client.
+ return {x,y,z,yaw:yaw%(2*Math.PI),moving,era};
+}
+function unchanged(a,b){
+ return a===b||a&&b&&a.x===b.x&&a.y===b.y&&a.z===b.z&&a.yaw===b.yaw&&a.moving===b.moving&&a.era===b.era;
+}
+
+function atStop({pose},stage){
+ if(!targets[stage]||pose?.era!==2026)return false;
+ const [x,z]=targets[stage];
+ return Math.hypot(x-pose.x,z-pose.z)<=6;
+}
+function broadcast(room,message){
+ const json=JSON.stringify(message);
+ for(const ws of room.players.keys())send(ws,json);
+}
+function queueState(room){
+ // Coalesce the whole party's movement into at most ten snapshots per second.
+ if(room.timer)return;
+ room.timer=setTimeout(()=>{
+  room.timer=null;
+  const players=[...room.players.values()],stage=room.stage;
+  const arrived=players.filter(p=>atStop(p,stage)).map(p=>p.id);
+  broadcast(room,{type:'state',players,stage,arrived});
+ },100);
+}
+
+export function attachFriendRooms(server,{
+ shared=false,origin=process.env.CAMPUS_PUBLIC_ORIGIN,
+ ice=process.env.CAMPUS_ICE_SERVERS,turnSecret=process.env.CAMPUS_TURN_SECRET
+}={}){
+ const publicOrigin=origin&&new URL(origin).origin;
+ if(publicOrigin&&!/^https?:\/\//.test(publicOrigin))throw Error('CAMPUS_PUBLIC_ORIGIN must be an HTTP(S) origin.');
+ const servers=readIceServers(ice);
+ const rooms=new Map(),clients=new Map();
+ const wss=new WebSocketServer({noServer:true,clientTracking:false,maxPayload:20*1024,maxFragments:16,
+  maxBufferedChunks:64,closeTimeout:3000,perMessageDeflate:false});
+
+ function connect(ws){
+  const now=Date.now();
+  let room,player,lastWave=0;
+  const allowUpdate=limit(100,40),allowChat=limit(5,1),allowSDP=limit(12,2),allowICE=limit(75,10);
+  const client={alive:true,last:now,expires:now+10_000};
+  clients.set(ws,client);
+  ws.on('error',()=>ws.terminate());
+  ws.on('pong',()=>{client.alive=true;});
+  ws.on('close',()=>{
+   clients.delete(ws);
+   if(!room)return;
+   room.players.delete(ws);
+   if(room.players.size)queueState(room);
+   else{clearTimeout(room.timer);rooms.delete(room.code);}
+  });
+
+  function enter(msg,time){
+   const name=typeof msg.name==='string'?msg.name.trim().normalize('NFC'):'';
+   if(!/^[\p{L}\p{N}\p{M} _-]{1,16}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){
+    return reject(ws,'Use 1–16 letters or numbers. Spaces, underscores and hyphens are OK.');
+   }
+   if(msg.type==='create'){
+    if(rooms.size>=maxRooms)return reject(ws,'All rooms are busy. Please try later.');
+    const code=newCode(rooms);
+    room={code,players:new Map(),stage:0,expires:time+roomMs};
+    rooms.set(code,room);
+   }else if(msg.type==='join'){
+    const code=typeof msg.code==='string'?msg.code.trim().toUpperCase():'';
+    const found=rooms.get(code);
+    if(!found||found.expires<=time)return reject(ws,'Room not found. Check the code or ask for a new invitation.');
+    if(found.players.size>=maxPlayers)return reject(ws,'Room full. Up to 6 friends can play together.');
+    if([...found.players.values()].some(p=>p.name.toLowerCase()===name.toLowerCase())){
+     return reject(ws,'That nickname is taken in this room. Pick another.');
+    }
+    room=found;
+   }else return reject(ws,'Create or join a room first.');
+   const used=new Set([...room.players.values()].map(p=>p.color));
+   let color=0;
+   while(used.has(color))color++;
+   player={id:randomUUID(),name,color,pose:null,mic:false,listening:false};
+   room.players.set(ws,player);
+   client.expires=room.expires;
+   const iceServers=playerIce(servers,turnSecret,player,room.expires);
+   send(ws,JSON.stringify({type:'welcome',id:player.id,code:room.code,iceServers}));
+   queueState(room);
+  }
+
+  ws.on('message',(data,binary)=>{
+   if(ws.readyState!==WebSocket.OPEN)return;
+   const time=Date.now();
+   client.last=time;
+   if(!allowUpdate(time))return reject(ws,'Too many updates. Please rejoin.');
+   if(time>=client.expires)return reject(ws,'Session expired. Please reconnect.');
+   if(binary)return reject(ws,'Expected a text message.');
+   let msg;
+   try{msg=JSON.parse(data.toString());}catch{return reject(ws,'Invalid message.');}
+   if(!msg||typeof msg.type!=='string')return reject(ws,'Invalid message.');
+   if(data.length>4096&&msg.type!=='signal')return reject(ws,'Message too large.');
+   if(!room)return enter(msg,time);
+   switch(msg.type){
+    case 'pose':{
+     const pose=poseOf(msg.pose);
+     if(pose===undefined)return reject(ws,'Invalid player position.');
+     // Heartbeats repeat the last pose. A departure followed by a heartbeat
+     // must not clear a checkpoint for the remaining players.
+     if(unchanged(player.pose,pose))break;
+     player.pose=pose;
+     if(room.players.size>=2&&[...room.players.values()].every(p=>atStop(p,room.stage)))room.stage++;
+     queueState(room);
+     break;
+    }
+    case 'wave':
+     if(time-lastWave>=1000){lastWave=time;broadcast(room,{type:'wave',id:player.id});}
+     break;
+    case 'chat':{
+     if(!allowChat(time))return warn(ws,'Please wait a moment before sending another message.');
+     if(!singleLine(msg.text))return warn(ws,'Use a single line for your message.');
+     const text=msg.text.trim();
+     if(!text||Array.from(text).length>280)return warn(ws,'Enter a message of up to 280 characters.');
+     const {id,name,color}=player;
+     broadcast(room,{type:'chat',id,name,color,text});
+     break;
+    }
+    case 'mic':{
+     const {enabled,listening=enabled}=msg;
+     if(typeof enabled!=='boolean'||typeof listening!=='boolean'||enabled&&!listening){
+      return warn(ws,'Invalid voice settings.');
+     }
+     player.mic=enabled;
+     player.listening=listening;
+     queueState(room);
+     break;
+    }
+    case 'signal':{
+     const signal=signalOf(msg,player.id);
+     if(!signal)return warn(ws,'Invalid voice signal.');
+     const permitted=signal.description?allowSDP:allowICE;
+     if(!permitted(time))return warn(ws,'Too many voice updates.');
+     // Late ICE after leaving voice or a stale peer ID can be silently dropped.
+     if(player.listening)for(const [peer,p] of room.players){
+      if(p.id===msg.to&&p.listening)send(peer,JSON.stringify(signal));
+     }
+     break;
+    }
+    case 'restart':
+     if(room.stage===targets.length){room.stage=0;queueState(room);}
+     break;
+    default:reject(ws,'Unknown room action.');
+   }
+  });
+ }
+
+ function upgrade(req,socket,head){
+  // A development server also owns Vite's HMR upgrade listener.
+  if(req.url!=='/api/friends'){
+   if(!shared)socket.destroy();
+   return;
+  }
+  if(!allowed(req,publicOrigin))return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+  if(clients.size>=maxRooms*maxPlayers)return socket.end('HTTP/1.1 503 Busy\r\nConnection: close\r\n\r\n');
+  wss.handleUpgrade(req,socket,head,connect);
+ }
+ server.on('upgrade',upgrade);
+ const heartbeat=setInterval(()=>{
+  const now=Date.now();
+  for(const [ws,c] of clients){
+   if(ws.readyState!==WebSocket.OPEN)continue;
+   if(!c.alive){ws.terminate();continue;}
+   if(now>=c.expires||now-c.last>idleMs){reject(ws,'Session expired. Please reconnect.');continue;}
+   c.alive=false;
+   ws.ping();
+  }
+ },15_000);
+ heartbeat.unref();
+ server.once('close',()=>{
+  clearInterval(heartbeat);
+  server.off('upgrade',upgrade);
+  for(const ws of clients.keys())ws.terminate();
+  wss.close();
+ });
+}

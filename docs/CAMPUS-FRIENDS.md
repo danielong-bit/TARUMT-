@@ -1,0 +1,109 @@
+# Explore TAR UMT with friends
+
+Open the same hosted campus site on both devices. Rooms need the campus server. Downloaded HTML and static sites such as GitHub Pages support solo exploration.
+
+## Meet at Gate 1
+
+1. Open **Friends**, choose a nickname and select **Create room**. The game does not verify TAR UMT student membership or use university single sign-on.
+2. Choose **Copy invite** and send it privately. A friend can also open **Friends** → **Join with a code**, enter a different nickname and the eight-character code, then choose **Join room**. Anyone with the code can join while there is space.
+3. Each player should choose **Meet at Gate 1** in **2026**. Look for nearby name tags, wave and send a message.
+4. Select **Walk from Gate 1** or **Auto walk** to reach **Library**, then head to **Yum Yum**. Bring at least two players. Wait at each stop until everyone in the room is within six in-game metres of the arrival point.
+
+Rooms hold up to six players. Rejoin by code while a friend is still there. Chat history is not replayed. The server handles messages in transit. Only send information you would share with the whole room. Rooms disappear when empty, after two hours or on server restart.
+
+### Find a place
+
+Try `Main Library`, `圖書館`, `Perpustakaan`, `Pintu 1`, `Block L` or `canteen`. Numbered searches pinpoint DK 1–8 and Bus Stops 1–5. DK 2 and DK 6 have modeled rooms. Directions lead to the shared DK walkway. Bus walks start at the Stop 2 kerb. Search `Wangsa Maju` for the published shuttle timetable, or `orientation` for Student Intranet guidance.
+
+## Use voice by choice
+
+Voice starts off. Choose **Listen** to hear friends without sharing audio. If the browser blocks playback, tap **Play audio**. Choose **Turn mic on** and approve browser access to speak. **Mute** stops capture while you keep listening. **Leave voice** keeps you in the game. **Leave room** also disconnects voice.
+
+Voice needs WebRTC and HTTPS or localhost. The campus server relays connection information. Browsers exchange audio directly or through TURN. Peers and connectivity services can learn network addresses. Opt in only with trusted friends. Text chat works without a microphone.
+
+## Run locally
+
+Use Node.js 22.12 or newer and start in the repository root.
+
+```sh
+npm ci
+npm run serve
+```
+
+Open `http://127.0.0.1:3000/` in two browser profiles. The server reads `play/index.html` at startup. For development use `npm run dev` and the Vite URL it prints. Keep Vite private.
+
+To refresh the packaged game after editing the source, stop the server and build with `TAR_OWNER` and `TAR_QA` unset.
+
+```sh
+npm run build
+npm run pack
+cp release/TAR-UMT-The-Campus-After.html play/index.html
+npm run serve
+```
+
+For a short test on trusted Wi-Fi, use `npm run friends`. On the phone, open the computer's LAN address, such as `http://192.168.1.20:3000/`. Restrict the port to your test network. This command disables report submissions. Plain LAN HTTP supports the game and chat. Use HTTPS for phone voice and clipboard access.
+
+## Host on HTTPS
+
+Run **one** persistent Node process. Rooms live in that process's memory. A static host cannot relay the room's WebSocket traffic.
+
+### Managed Node host
+
+The optional [Render blueprint](../render.yaml) starts the checked-in game on a single web service in Singapore. In the hosting dashboard, create a Blueprint from your repository, review the plan and deploy. Use the assigned HTTPS URL on both phones. The free service may take time to wake up. A restart clears all rooms. For cross-network voice, add the [TURN configuration](#voice-across-different-networks) through private environment settings.
+
+### Self-host with Caddy
+
+Point your domain at Caddy, allow ports 80 and 443 and replace `campus.example.org` below. Run Node as an unprivileged user.
+
+```sh
+CAMPUS_PUBLIC_ORIGIN=https://campus.example.org npm run serve -- --host 127.0.0.1 --port 3000 --no-inbox
+```
+
+This Caddyfile enables HTTPS and WebSocket upgrades for the game.
+
+```caddyfile
+campus.example.org {
+    @campus path / /index.html /play/ /play/index.html /api/friends
+    handle @campus {
+        reverse_proxy 127.0.0.1:3000
+    }
+    handle {
+        respond 404
+    }
+}
+```
+
+Keep the Node port private. Other proxies must forward upgrades at `/api/friends`, preserve the browser's `Origin` and pass the original `Host` and `X-Forwarded-Proto: https`. Set `CAMPUS_PUBLIC_ORIGIN` to the browser's exact origin, including any non-default port. Apply connection limits at the proxy. If access must be restricted to students, protect both the page and socket with your institution's access controls.
+
+### Map reports
+
+Both hosted examples disable `POST /api/corrections`. Use **Save locally** in this setup. To accept reports, remove `--no-inbox`, permit only that POST endpoint for authorized users, enforce upload and rate limits, and store the private inbox outside the web root. Set `CAMPUS_INBOX` or `--inbox` to change the default `~/.tarumt/corrections`. Reports can contain screenshots, locations and attached photos. Never expose the inbox as a web directory.
+
+## Voice across different networks
+
+Browsers use Google STUN by default when opted-in voice peers connect. Set `CAMPUS_ICE_SERVERS='[]'` to disable external ICE servers. Restrictive networks may require a separate TURN relay for audio.
+
+For a coturn deployment with TURN REST authentication, enable `use-auth-secret` and set `static-auth-secret` on the relay. Supply that same secret privately to the Node process as `CAMPUS_TURN_SECRET`. The following example assumes a reachable relay with a valid certificate.
+
+```sh
+export CAMPUS_ICE_SERVERS='[{"urls":"turns:relay.example.org:5349?transport=tcp"}]'
+```
+
+Restart the server after changing its environment. Players receive temporary relay credentials. Room members can read credentials supplied directly in `CAMPUS_ICE_SERVERS`. Keep secrets out of the JSON, client and repository. Set relay quotas.
+
+## Check before inviting a group
+
+- On two devices, create and join a room, then verify movement, waves and text in both directions. A third browser in a different room should see none of these.
+- Meet at all three stops. Confirm both screens advance together and neither advances while one player is absent.
+- Try listening first with the mic off. Verify speech in both directions, then mute and leave voice. Repeat across Wi-Fi and mobile data to check relay coverage.
+- Leave the room on both devices and check that the expired code no longer works.
+
+### Repeat the two-browser check
+
+Run `npm test` for routing, room isolation, checkpoint, permissions and other regression checks. For the optional browser check, make Playwright and Chromium available on your test machine. Run from the repository root with the normal public `play/index.html` build.
+
+```sh
+CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --walk
+```
+
+This opens the packaged game in two isolated touch-enabled profiles and uses Chromium's synthetic audio input. It measures audio from the **remote** stream in both directions, checks silence after mute and tests recovery. The optional `--walk` runs both auto walks and waits for the shared checkpoints. Direct local voice is the default for this check. Supply `CAMPUS_ICE_SERVERS` and your test TURN settings if the browser cannot make direct connections. Keep `CAMPUS_PUBLIC_ORIGIN` unset for this local check.

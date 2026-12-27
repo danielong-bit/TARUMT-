@@ -64,20 +64,29 @@ export function directions(path,x,z,yaw){
 
 // Always walk with the live mover. Manual input or an obstacle hands control back.
 export function follow(path,mover){
- let next=1;
+ // Variable render times can leave a millimetre-long step at a paving seam:
+ // the slope check then rejects a walk that succeeded at a steady frame rate.
+ // Carry fractional ticks instead of changing the mover or skipping collisions.
+ const hz=120,tick=1/hz,turn=1-Math.exp(-tick*7);
+ let next=1,ticks=0;
  return (p,dt,yaw)=>{
-  let amount=dt*3.12;
   const points=path.points;
-  while(amount>0&&next<points.length){
-   const [x,z]=points[next],dx=x-p.x,dz=z-p.z,len=Math.hypot(dx,dz);
-   if(len<.003){next++;continue;}
-   const move=Math.min(amount,len);
-   mover.move(p,dx*move/len,dz*move/len,dt);
-   const delta=Math.atan2(-dx,-dz)-yaw;
-   yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*7));
-   if(Math.hypot(p.x-x,p.z-z)>len-move+.004)return null;
-   amount-=move;
-   if(move===len)next++;
+  ticks+=dt*hz;
+  // Decimal frame times can leave a full tick represented as 0.999999999999.
+  while(ticks>=1-1e-9&&next<points.length){
+   ticks--;
+   let amount=tick*3.12;
+   while(amount>0&&next<points.length){
+    const [x,z]=points[next],dx=x-p.x,dz=z-p.z,len=Math.hypot(dx,dz);
+    if(len<.003){next++;continue;}
+    const move=Math.min(amount,len);
+    mover.move(p,dx*move/len,dz*move/len,tick);
+    const delta=Math.atan2(-dx,-dz)-yaw;
+    yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*turn;
+    if(Math.hypot(p.x-x,p.z-z)>len-move+.004)return null;
+    amount-=move;
+    if(move===len)next++;
+   }
   }
   return next===points.length?null:yaw;
  };

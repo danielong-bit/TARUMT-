@@ -1,4 +1,6 @@
 import {defineConfig} from 'vite';
+import {resolve} from 'node:path';
+import {attachFriendRooms,friendsMeta} from './scripts/friend-rooms.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 
 // The same assets must also work in the single-file play/index.html build.
@@ -20,6 +22,26 @@ export default defineConfig({
     .replace('<!--campus-horizon-->',()=>inline('skyline.svg'))
     .replace('<!--campus-shuttle-->',()=>inline('shuttle.svg'))
     .replace('<!--campus-kerb-->',()=>inline('kerb.svg'));
+  }
+ },{
+  name:'tar-umt-friends',apply:'serve',
+  configureServer(server){
+   if(server.httpServer)attachFriendRooms(server.httpServer,{shared:true});
+  },
+  transformIndexHtml(html,ctx){
+   if(ctx.server?.httpServer)return html.replace('<head>','<head>'+friendsMeta);
+  },
+  configurePreviewServer(server){
+   attachFriendRooms(server.httpServer);
+   // Preview serves dist files directly, without an HTML transform. Inject the
+   // capability only in served responses, never in the downloadable build.
+   const path=resolve(server.config.root,server.config.build.outDir,'index.html');
+   server.middlewares.use((req,res,next)=>{
+    if(!['GET','HEAD'].includes(req.method)||!['/','/index.html'].includes(req.url.split('?')[0]))return next();
+    const html=readFileSync(path,'utf8').replace('<head>','<head>'+friendsMeta);
+    res.setHeader('Content-Type','text/html; charset=utf-8');
+    res.end(html);
+   });
   }
  }],
  base:'./',assetsInclude:['**/*.glb'],

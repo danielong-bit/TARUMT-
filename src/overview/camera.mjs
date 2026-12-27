@@ -79,7 +79,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
    const landing=atHome==='opening';
    const hide=landing?!['gate-1','arena-roof','library','dtar','rimba'].includes(p.arrival):
     pose.d>195&&!primary.has(p.arrival);
-   if((hide||selected&&pose.d<160)&&p!==selected||selected===p&&panel.dataset.section==='place'&&!panel.hidden){
+   if((hide||selected&&pose.d<160)&&p!==selected||selected===p&&!p.detail&&panel.dataset.section==='place'&&!panel.hidden){
     pin.hidden=true;continue;
    }
    const alpha=opacity(p);
@@ -214,6 +214,12 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   atHome=false;selected=p;
   // Keep the chosen roof clear of the left inspector and mobile sheet.
   const mobile=innerWidth<680,dx=mobile?0:-12,dz=mobile?-3:0;
+  if(p.detail){
+   // Keep the numbered roof or shelter in view above the mobile sheet.
+   const sheet=mobile&&innerHeight>520,u=sheet?0:-11,v=sheet?5:0;
+   fly({x:p.x+u*Math.cos(pose.a)+v*Math.sin(pose.a),z:p.z-u*Math.sin(pose.a)+v*Math.cos(pose.a),t:.91,d:78,height:p.h});
+   return;
+  }
   if(p.arrival==='gate-1'){
    const a=plan.gates[0].bearing-(mobile?0:.079),offset=mobile?0:-4;
    flatten(false);
