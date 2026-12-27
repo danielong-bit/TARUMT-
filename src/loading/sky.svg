@@ -1,0 +1,75 @@
+<!-- The frame grows from the edges so the mark stays in open sky. -->
+<div class="kl-sky" aria-hidden="true">
+ <svg class="kl-air" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <g id="kl-cirrus">
+    <path d="M0 41Q21 35 54 35Q73 20 89 25Q109 2 136 12Q165-3 190 16Q226 9 243 25Q272 26 293 34L369 41Z" fill="#fff9ef"/>
+    <path d="M15 42L106 38Q143 34 158 27Q197 24 219 34L306 39L343 42Z" fill="#f8dee0"/>
+    <path d="M54 48h137l-29 4H24ZM238 47h151l-41 4h-84Z" fill="#fffaf2"/>
+   </g>
+  </defs>
+  <g class="kl-breeze">
+   <use href="#kl-cirrus" x="7%" y="13%"/>
+   <use href="#kl-cirrus" x="72%" y="23%"/>
+   <use href="#kl-cloud" x="57%" y="5%"/>
+   <use href="#kl-cloud" x="-5%" y="32%"/>
+   <use href="#kl-cloud" x="86%" y="48%"/>
+  </g>
+  <g class="kl-sky-birds" fill="#51698c" opacity=".74">
+   <use href="#kl-swift" x="61%" y="14%"/>
+   <use href="#kl-swift" x="64%" y="11%"/>
+  </g>
+ </svg>
+ <svg class="kl-bough" viewBox="0 0 450 280" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <path id="kl-leaf" d="M0 0Q21-12 47 6Q29 16 0 0Z"/>
+   <g id="kl-twig">
+    <path d="M0 0Q63 6 100 42Q53 8 0 3Z"/>
+    <use href="#kl-leaf" transform="translate(9 2) rotate(45)"/>
+    <use href="#kl-leaf" transform="translate(18 3) rotate(-30) scale(1.1)"/>
+    <use href="#kl-leaf" transform="translate(33 8) rotate(57) scale(.92)"/>
+    <use href="#kl-leaf" transform="translate(47 13) rotate(-22)"/>
+    <use href="#kl-leaf" transform="translate(61 19) rotate(54) scale(.88)"/>
+    <use href="#kl-leaf" transform="translate(78 29) rotate(-17) scale(.92)"/>
+    <use href="#kl-leaf" transform="translate(92 36) rotate(28) scale(.86)"/>
+   </g>
+   <g id="kl-spray">
+    <use href="#kl-twig" transform="rotate(32)"/>
+    <use href="#kl-twig" transform="rotate(-9)"/>
+    <use href="#kl-twig" transform="translate(11 2) rotate(-50) scale(.73)"/>
+   </g>
+  </defs>
+  <g fill="#658597">
+   <use href="#kl-spray" transform="translate(235 -16) rotate(-14) scale(1.4 .92)"/>
+   <use href="#kl-spray" transform="translate(73 46) rotate(-3) scale(1.17)"/>
+   <use href="#kl-twig" transform="translate(-13 126) rotate(21) scale(1.14)"/>
+  </g>
+  <g fill="#38596f">
+   <path d="M-4-6H325L205 30 100 81 55 91-5 160Z"/>
+   <use href="#kl-spray" transform="translate(183 5) rotate(-17)"/>
+   <use href="#kl-spray" transform="translate(213 24) rotate(-18) scale(.78)"/>
+   <use href="#kl-spray" transform="translate(64 46) rotate(32) scale(1.15)"/>
+   <use href="#kl-spray" transform="translate(5 98) rotate(55)"/>
+  </g>
+  <g fill="#1c384f">
+   <path d="M-5-4H283Q161 51 117 46Q71 43 48 78L101 62 129 32 113 64 186 57 99 74 48 92 0 156Z"/>
+   <use href="#kl-spray" transform="translate(86 -13) scale(1.1)"/>
+   <use href="#kl-twig" transform="translate(197 20) rotate(-29)"/>
+   <use href="#kl-spray" transform="translate(-8 64) rotate(30)"/>
+   <use href="#kl-twig" transform="translate(10 112) rotate(59) scale(.94)"/>
+   <use href="#kl-twig" transform="translate(100 69) rotate(-23) scale(.69)"/>
+  </g>
+ </svg>
+ <svg class="kl-fronds" viewBox="0 0 420 290" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <g id="kl-pinna">
+    <path d="M0 0Q100-50 242 52Q110-61 0-10Z"/>
+    <path d="M0-6Q29 23 41 99L42 76 46 93Q44 50 27 0Q57 26 72 95L73 74 81 110Q79 50 56-7Q89 34 102 106L102 89 108 98Q107 43 84-3Q125 50 133 118L134 102 140 120Q138 47 116 4Q157 55 161 127L162 97 168 115Q169 64 146 14Q177 48 190 124L191 104 196 113Q193 64 175 24Q206 62 218 117Q217 73 199 36Q228 65 239 106Q237 75 220 47L253 89 242 52Q99-56 0-6Z"/>
+   </g>
+  </defs>
+  <use href="#kl-pinna" fill="#658598" transform="translate(430 -15) scale(-1.56 .9) rotate(-3)"/>
+  <use href="#kl-pinna" fill="#3b5e74" transform="translate(432 -6) scale(-1.32 1.24) rotate(13)"/>
+  <use href="#kl-pinna" fill="#25455a" transform="translate(432 -19) scale(-1.32 1.05) rotate(-13)"/>
+  <use href="#kl-pinna" fill="#193449" transform="translate(450 -3) scale(-1 1.05) rotate(40)"/>
+ </svg>
+</div>

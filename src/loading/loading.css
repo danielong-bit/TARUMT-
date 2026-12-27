@@ -1,6 +1,6 @@
 /* The streaming page can paint this scene before Three or the theme arrive. */
 #loading-view {
- --land:min(43vh,62vw);
+ --land:min(43vh,72vw);
  /* Keep the cat above the home indicator on edge-to-edge phones. */
  --ledge:max(0px,env(safe-area-inset-bottom,0px) - var(--land)*.04);
  position:fixed;inset:0;z-index:1000;margin:0;padding:0;border:0;box-sizing:border-box;outline:none;
@@ -14,18 +14,12 @@
  position:absolute;display:grid;justify-items:center;z-index:1;outline:none;
  top:calc(50% - var(--land)*.405 - var(--ledge)/2);left:50%;transform:translate(-50%,-50%);
 }
-#loading-view .kl-mark{display:block;width:min(498px,86vw,89vh);height:auto}
+#loading-view .kl-mark{display:block;width:min(416px,76vw,75vh);height:auto}
 #loading-view strong {
- display:flex;align-items:center;gap:13px;margin-top:clamp(12px,2.8vh,26px);
- color:#173c60;font:650 clamp(16px,2.35vh,21px)/1.35 system-ui,sans-serif;
- letter-spacing:.015em;white-space:nowrap;animation:kl-caption .58s ease-out 1.44s both;
+ margin-top:clamp(10px,2.2vh,20px);
+ color:#254660;font:550 clamp(14px,2.1vh,18px)/1.35 system-ui,sans-serif;
+ letter-spacing:.025em;white-space:nowrap;animation:kl-caption .58s ease-out 1.44s both;
 }
-#loading-view strong::before,#loading-view strong::after{
- content:"";width:min(10vw,46px);height:7px;
- background:linear-gradient(90deg,transparent,#d9a545) left center / calc(100% - 6px) 1px no-repeat,
- radial-gradient(closest-side,#d9a545 80%,transparent) right center / 6px 6px no-repeat;
-}
-#loading-view strong::after{transform:scaleX(-1)}
 #loading-view .kl-loading-line{
  display:block;width:min(60vw,248px);height:auto;margin-top:clamp(7px,1.8vh,17px);
  animation:kl-notice .36s ease-out .35s both;
@@ -38,7 +32,7 @@
  }
 }
 #loading-status {
- margin-top:0;color:#416280;font-size:14px;max-width:min(88vw,420px);
+ margin-top:0;color:#506981;font-size:13px;max-width:min(88vw,420px);
  letter-spacing:.015em;animation:kl-notice .35s ease-out 1.44s both;
 }
 #loading-view button{
@@ -84,6 +78,27 @@
 @media(max-height:490px){.kl-line-wrap{width:min(46vw,50vh);margin-top:4px}}
 @media(prefers-reduced-motion:reduce){.kl-line-wrap{animation:none}.kl-motion-plane{display:none}.kl-loading-line.kl-composited .kl-plane{visibility:visible}}
 
+.kl-sky{
+ position:absolute;inset:0;pointer-events:none;overflow:hidden;
+ background:radial-gradient(ellipse 55% 45% at 50% 33%,#fffffff5,transparent),
+ linear-gradient(#a5c4e9,#dce8fb 30%,#f0f2fa 54%,#ffebd9 77%);
+}
+.kl-air,.kl-bough,.kl-fronds{position:absolute;top:0;display:block}
+.kl-air{left:0;opacity:.78}
+.kl-bough{left:0;width:min(30vw,53vh)}
+.kl-fronds{right:0;width:min(26vw,47vh)}
+.kl-breeze{opacity:.8}
+@media(min-aspect-ratio:1/1){.kl-sky-birds{display:none}}
+@media(max-aspect-ratio:1/1){
+ .kl-bough{width:46vw}
+ .kl-fronds{width:39vw}
+ .kl-air{width:175%;left:-44%;height:65%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .kl-breeze{animation:kl-breeze 32s ease-in-out infinite alternate}
+ @keyframes kl-breeze{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+}
+
 /* Both landscape layers share a 420-unit vertical scale. Crop the outer
    trees on narrow screens without moving the stop or stretching the coach. */
 .kl-scene{
@@ -96,7 +111,7 @@
 }
 .kl-shuttle{
  position:absolute;bottom:11.43%;left:50%;width:calc(var(--land)*180/420);
- transform:translateX(-135%);
+ --park:-155%;transform:translateX(var(--park));
 }
 .kl-shuttle svg{display:block;width:100%;height:auto;overflow:visible}
 .kl-brake{opacity:0}
@@ -126,8 +141,8 @@
 }
 @keyframes kl-drive {
  0%{transform:translateX(calc(-50vw - 159%));animation-timing-function:cubic-bezier(.33,.42,.67,1)}
- 37%{transform:translateX(-135%)}
- 54%{transform:translateX(-135%);animation-timing-function:cubic-bezier(.35,0,.67,.64)}
+ 37%{transform:translateX(var(--park))}
+ 54%{transform:translateX(var(--park));animation-timing-function:cubic-bezier(.35,0,.67,.64)}
  100%{transform:translateX(calc(50vw + 26%))}
 }
 @keyframes kl-turn{
@@ -157,11 +172,11 @@
 @keyframes kl-caption{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes kl-notice{from{opacity:0}to{opacity:1}}
 @media(max-aspect-ratio:1/1){
- .kl-library{transform:translate(114px,32px) scale(.9)}
- .kl-arena{transform:translate(27px,32px) scale(.9)}
+ .kl-library{transform:translate(42px,32px) scale(.9)}
+ .kl-arena{transform:translate(100px,32px) scale(.9)}
 }
 @media(max-height:490px){
- #loading-view .kl-mark{width:min(65vh,64vw)}
+ #loading-view .kl-mark{width:min(57vh,62vw)}
  #loading-view .kl-loading-line{margin-top:4px;width:min(46vw,50vh)}
  #loading-status{margin-top:0;font-size:12px}
  #loading-view[data-error] .kl-mark{width:42vh}

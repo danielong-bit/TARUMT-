@@ -15,8 +15,10 @@ test('the KL scene and the emblem can share one offline document without SVG ID 
   ids.add(id);
  }
  for(const [,id] of intro.matchAll(/(?: href="|url\()#([^")]+)/g))assert.ok(ids.has(id),'missing '+id);
- const scene=intro.slice(intro.indexOf('<div class="kl-scene"'));
- for(const name of ['kl-skyline','kl-body','kl-kerb','kl-cat','kl-heart'])assert.ok(scene.includes('class="'+name+'"'),name);
+ const scene=intro.slice(intro.indexOf('<div class="kl-sky"'));
+ for(const name of ['kl-bough','kl-fronds','kl-skyline','kl-gate','kl-body','kl-kerb','kl-cat','kl-heart'])assert.ok(scene.includes('class="'+name+'"'),name);
+ assert.match(scene,/<title>TAR UMT · Gate 1<\/title>/);
+ assert.match(scene,/<use href="#kl-source"/,'reuse the embedded artwork on the guardhouse');
  assert.doesNotMatch(scene,/<(?:img|image|script|foreignObject)\b| href="(?!#)|url\((?!#)|<!--campus-/);
 });
 

@@ -23,13 +23,16 @@
    <stop stop-color="#444467"/><stop offset=".48" stop-color="#705678"/><stop offset="1" stop-color="#ebae85"/>
   </linearGradient>
   <linearGradient id="kl-booth">
-   <stop stop-color="#15314f"/><stop offset=".46" stop-color="#49788b"/><stop offset=".6" stop-color="#568998"/><stop offset="1" stop-color="#24324f"/>
+   <stop stop-color="#15314f"/><stop offset=".46" stop-color="#2a5761"/><stop offset=".6" stop-color="#38676b"/><stop offset="1" stop-color="#24324f"/>
   </linearGradient>
   <linearGradient id="kl-road" x2="0" y2="1">
    <stop stop-color="#232a49"/><stop offset=".17" stop-color="#414065"/><stop offset="1" stop-color="#1b2440"/>
   </linearGradient>
-  <linearGradient id="kl-wet">
-   <stop stop-color="#ff9873" stop-opacity="0"/><stop offset=".47" stop-color="#ffbb82"/><stop offset=".59" stop-color="#ffe4a2"/><stop offset="1" stop-color="#ff9873" stop-opacity="0"/>
+  <linearGradient id="kl-avenue" x2="0" y2="1">
+   <stop stop-color="#866379"/><stop offset=".55" stop-color="#ffd197"/><stop offset="1" stop-color="#a87b74"/>
+  </linearGradient>
+  <linearGradient id="kl-soffit" x2="0" y2="1">
+   <stop stop-color="#413a50"/><stop offset=".62" stop-color="#715365"/><stop offset="1" stop-color="#f4ae69"/>
   </linearGradient>
   <pattern id="kl-rooms" width="27" height="23" patternUnits="userSpaceOnUse">
    <path d="M1 1h4v3H1zm12 0h4v3h-4zm6 7h4v3h-4zM7 15h4v3H7zM0 15h4v3H0Z" fill="#f7d2a8"/>
@@ -58,7 +61,7 @@
   <path id="kl-swift" d="M-10 0Q-5-1 0 4Q4-2 11-3Q5-4 0 1Q-7-3-10 0Z"/>
   <g id="kl-lamp">
    <path d="M-2 1h4l1 105h-6ZM0 7Q2-9 19-7h7v3H12Q3-2 2 8Z" fill="#1d2943"/>
-   <circle cx="23" cy="-4" r="36" fill="url(#kl-glow)"/>
+   <circle cx="23" cy="-4" r="25" fill="url(#kl-glow)"/>
    <path d="M18-4h9" stroke="#fff8bc" stroke-width="3" stroke-linecap="round"/>
    <path fill="#ffd490" opacity=".09" d="M17-3h9l44 107h-89Z"/>
   </g>
@@ -67,7 +70,7 @@
    <path d="M-12 1h24v8h-24Z" fill="#414269"/>
   </g>
   <g id="kl-halo">
-   <ellipse cy="4" rx="49" ry="41" fill="url(#kl-flood)"/>
+   <ellipse cy="4" rx="29" ry="24" fill="url(#kl-flood)"/>
    <path d="M-11 2h22v6h-22Z" fill="#fff"/>
   </g>
   <g id="kl-branch">
@@ -108,11 +111,11 @@
   </pattern>
  </defs>
 
- <!-- Dusk over Setapak. Leave the original university artwork on white. -->
+ <!-- Dusk over Setapak. Continue the sky behind the distant city. -->
  <path d="M-520 0h2640v420H-520Z" fill="url(#kl-sky)"/>
  <g class="kl-setting">
-  <ellipse fill="url(#kl-aura)" cx="692" cy="156" rx="242" ry="135"/>
-  <circle cx="692" cy="156" r="49" fill="#fff7d0"/>
+  <ellipse fill="url(#kl-aura)" cx="672" cy="146" rx="227" ry="124"/>
+  <circle cx="672" cy="146" r="43" fill="#fff7d0"/>
  </g>
  <g class="kl-clouds" opacity=".61">
   <use href="#kl-cloud" x="252" y="101"/><use href="#kl-cloud" transform="translate(484 164) scale(1.5 .56)"/>
@@ -125,16 +128,16 @@
   <use href="#kl-swift" x="773" y="89"/><use href="#kl-swift" transform="translate(799 104) scale(.8)"/>
   <use href="#kl-swift" transform="translate(820 80) scale(.63)"/>
  </g>
- <path d="M-520 214l277-60 190 20 139-31 85 22 58-5 79 30 90-6 71 33 66-21 82-8 47-14 49 9 42-14 32 9 51-24 24 4 69 34 112-11 94-23 111 23 88-39 63 10 83 39 128-39 83 31 207-7 213 11v145H-520Z" fill="#c49cac" opacity=".52"/>
- <g fill="#af93a8" opacity=".65">
+ <path d="M-520 214l277-60 190 20 139-31 85 22 58-5 79 30 90-6 71 33 66-21 82-8 47-14 49 9 42-14 32 9 51-24 24 4 69 34 112-11 94-23 111 23 88-39 63 10 83 39 128-39 83 31 207-7 213 11v145H-520Z" fill="#c49cac" opacity=".33"/>
+ <g fill="#af93a8" opacity=".38">
   <use href="#kl-city" x="-460" y="6"/><use href="#kl-city" x="-160" y="-5"/>
   <use href="#kl-city" x="140" y="10"/><use href="#kl-city" x="440" y="25"/>
   <use href="#kl-city" x="740"/><use href="#kl-city" x="1040" y="24"/>
   <use href="#kl-city" x="1340" y="3"/><use href="#kl-city" x="1640" y="14"/><use href="#kl-city" x="1940" y="-9"/>
  </g>
- <g fill="url(#kl-highrise)" stroke="#817d9f" stroke-width="1.5">
+ <g fill="url(#kl-highrise)" opacity=".74" stroke="#817d9f" stroke-width="1.5">
   <!-- Menara Kuala Lumpur and Merdeka 118 -->
-  <g transform="translate(573 31)">
+  <g transform="translate(559 38)">
    <path d="M0 74V23m-2 48V43h4v29M-5 74V63H5v11M-6 216l3-111-11-12-4-15 9-6H9l9 6-4 15-11 12 3 111Z"/>
    <path d="M-16 79h32m-31 5h30m-29 5h28m-26 5h24m-20 5H9M0 111v75" stroke="#ffe9c6" stroke-width="2.2"/>
    <circle class="kl-beacon" cy="23" r="2" fill="#ff856f" stroke="none"/>
@@ -144,11 +147,11 @@
    <path d="M-16 91l21 18 8-57-17 47 11 35-25 30m39-6L5 109l12 7" fill="none" stroke="#ffd9bd"/>
   </g>
  </g>
- <g transform="translate(1033 30)">
+ <g transform="translate(1026 42)" opacity=".8">
   <path d="M-23 105h46v7h-46Zm-5 36-3-1 19-29h24l19 29-3 1-18-28h-20Z" fill="#8485a9"/>
   <use href="#kl-tower" x="-39"/><use href="#kl-tower" x="39"/>
  </g>
- <g fill="#78799b">
+ <g fill="#78799b" opacity=".55">
   <use href="#kl-city" x="-525" y="35"/><use href="#kl-city" x="-225" y="59"/>
   <use href="#kl-city" x="75" y="39"/><use href="#kl-city" x="375" y="46"/>
   <use href="#kl-city" x="675" y="57"/><use href="#kl-city" x="975" y="36"/>
@@ -159,11 +162,6 @@
  <!-- Tree line and covered walk behind the Gate 1 forecourt. -->
  <path d="M-520 283h2640v53H-520Z" fill="#28384c"/>
  <path d="M250 281h1100v49H250Z" fill="url(#kl-porch)"/>
- <path d="M187 311H612m352 0h530" stroke="#8791ac" stroke-width="36" stroke-dasharray="4 16"/>
- <path d="M623 319q180-18 355 0v14H623Z" fill="#bc8f91"/>
- <path d="M546 287h500" stroke="#14283c" stroke-width="7"/>
- <path d="M546 287h500" stroke="#ffcf82" stroke-width="3" stroke-dasharray="22 18"/>
- <path d="M550 291h494" stroke="#566077" stroke-width="36" stroke-dasharray="4 36" transform="translate(0 17)"/>
 
  <!-- Main Library, its brick wings and deep, lit entrance. -->
  <g class="kl-library">
@@ -220,7 +218,7 @@
   </g>
   <path fill="url(#kl-porch)" d="M1080 325v-49q184-26 405 0v49Z"/>
   <path d="M1066 273q200-28 431 0" fill="none" stroke="#b6afbc" stroke-width="6"/>
-  <text x="1284" y="300" text-anchor="middle" fill="#ffa457" font-size="34" font-weight="800" font-family="system-ui,sans-serif" letter-spacing="-2">arena</text>
+  <text x="1284" y="300" text-anchor="middle" fill="#ffa457" font-size="28" font-weight="800" font-family="system-ui,sans-serif" letter-spacing="-2">arena</text>
  </g>
 
  <g>
@@ -230,65 +228,77 @@
   <use href="#kl-rain-tree" transform="translate(84 328) scale(1.56 1.32)"/>
   <use href="#kl-palm" transform="translate(190 331) scale(.94 1.32)"/>
   <use href="#kl-rain-tree" transform="translate(219 330) scale(.7 .62)"/>
-  <use href="#kl-palm" transform="translate(495 332) scale(.91 1.11)"/>
-  <use href="#kl-rain-tree" transform="translate(565 332) scale(.92 .83)"/>
-  <use href="#kl-palm" transform="translate(617 331) scale(.7 .8)"/>
-  <use href="#kl-rain-tree" transform="translate(1033 332) scale(1.03 .88)"/>
-  <use href="#kl-palm" transform="translate(1114 330) scale(-.95 1.23)"/>
-  <use href="#kl-rain-tree" transform="translate(1169 331) scale(.56 .57)"/>
+  <use href="#kl-palm" transform="translate(524 332) scale(.81 1.02)"/>
+  <use href="#kl-rain-tree" transform="translate(1084 331) scale(1.08 1.04)"/>
   <use href="#kl-palm" transform="translate(1444 333) scale(1.18 1.18)"/>
   <use href="#kl-rain-tree" transform="translate(1560 330) scale(-1.59 1.47)"/>
   <use href="#kl-palm" transform="translate(1652 332) scale(-1.8 1.58)"/>
   <use href="#kl-rain-tree" transform="translate(1773 332) scale(-1.23 1.28)"/>
   <use href="#kl-rain-tree" transform="translate(1983 332) scale(2 1.44)"/>
  </g>
- <path d="M-520 303H664v27H-520ZM936 303h1184v27H936Z" fill="url(#kl-fence)"/>
- <path d="M-520 304H664m272 0h1184" stroke="#f6c599" stroke-width="3"/>
- <path d="M-520 331v-21q16-3 40-4t93 1 119-4 131 7 67-5 83 5 57-3 83 3 117 2 92-6 87 3 90 1 90-5 18 2v24Zm1460 0v-18q28-9 67-4t109 2 88-3 68-1 122 4 70-3 70 1 93 4 94-4 108 2 125 1 80-4 120 3v20Z" fill="#182e44"/>
+ <path d="M-520 303H605v27H-520ZM995 303h1125v27H995Z" fill="url(#kl-fence)"/>
+ <path d="M-520 304H605m390 0h1125" stroke="#f6c599" stroke-width="3"/>
+ <use href="#kl-rain-tree" transform="translate(574 330) scale(.78 .68)"/>
+ <path fill="#192d43" d="M-520 331v-20q35-9 76-3t89-1 93 2 120 1 109-4 94 1 106 1 80 2 112-1 117-3 129 3v22ZM995 331v-20q37-10 120-4t94 0 79 2 99 1 104-2 106-2 113 3 103-1 122 1 93-1 92 1v22Z"/>
 
- <!-- Oval entrance canopy, glass guardhouse, open barrier and both lanes. -->
- <g>
-  <path d="M651 252v74m298-74v74M678 256v65m244-65v65" stroke="#263149" stroke-width="5"/>
-  <path d="M679 263v54m244-54v54" stroke="#e9b184" stroke-width="1.8"/>
-  <ellipse cx="800" cy="246" rx="166" ry="18" fill="#282f4c"/>
-  <ellipse cx="800" cy="252" rx="162" ry="15" fill="#705570"/>
-  <ellipse cx="800" cy="255" rx="157" ry="11" fill="#c48873"/>
-  <path d="M634 245q160-13 332 0v6q-164 16-332 0Z" fill="#273148"/>
-  <path d="M634 246q166 16 332 0" fill="none" stroke="#f7d69a" stroke-width="2"/>
-  <path d="M663 257h274" stroke="#ffe6a6" stroke-dasharray="6 5" stroke-width="2"/>
-  <g class="kl-porch-light">
-   <ellipse cx="706" cy="262" rx="59" ry="42" fill="url(#kl-glow)"/>
-   <ellipse cx="894" cy="262" rx="59" ry="42" fill="url(#kl-glow)"/>
-   <path d="M699 262h14m174 0h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+ <!-- Gate 1. The canopy carries the same name as the walking scene.
+      The booth reuses the original crest and wordmark in the opening. -->
+ <g class="kl-gate" transform="translate(120 49.5) scale(.85)">
+  <title>TAR UMT · Gate 1</title>
+  <!-- Shaded drives recede to the campus behind the two barriers. -->
+  <path fill="#384c60" d="M568 213h464v118H568Z"/>
+  <path fill="url(#kl-avenue)" d="M581 214h438v113H581Z"/>
+  <g id="kl-driveway">
+   <path d="M582 227l53 27v45l-53 19Z" fill="#536278"/>
+   <path d="M582 239l54 21m-54-1 54 10m-54 9 54 1" stroke="#eaa576" stroke-width="3"/>
+   <path d="M741 296v-36h-58v-9h-37v45" fill="#907f95"/>
+   <path d="M650 259h30m-30 9h53m-53 9h53" stroke="#ffdaab" stroke-width="3" stroke-dasharray="6 4"/>
+   <path fill="#b58781" d="M568 331l76-40h48l71 40Z"/>
+   <path fill="#755e70" d="M591 331l57-40h41l47 40Z"/>
+   <path fill="#ffcf92" d="M655 331l12-39 2 0-8 39Z"/>
+   <use href="#kl-rain-tree" transform="translate(616 306) scale(.5 .55)"/>
+   <use href="#kl-rain-tree" transform="translate(731 298) scale(-.42 .46)"/>
+   <path d="M582 317q0-28 55-22Z M754 320q-5-29-63-26Z" fill="#233d4f"/>
+   <path d="M575 212h12v114h-12Zm29 24h8v94h-8Z" fill="#162639"/>
+   <path d="M587 230v95m23-83v65" stroke="#dd9962" stroke-width="2"/>
+   <path fill="#26334b" d="M568 321h26v10h-26Z"/>
   </g>
-  <path d="M769 260h62l-3 66h-56Z" fill="url(#kl-booth)" stroke="#13263f" stroke-width="3"/>
-  <path d="M778 264v60m11-60v60m22-60v60m11-60v60" stroke="#112b46" stroke-width="2.7"/>
-  <path d="M770 288h59" stroke="#f5d498" stroke-width="3"/>
-  <path d="M765 290h70m-73 37h76" stroke="#202d47" stroke-width="6"/>
-  <rect x="768" y="252" width="64" height="16" rx="3" fill="#192b43"/>
-  <text x="800" y="264" font-size="11.5" text-anchor="middle" fill="#fff4cd" font-weight="700" font-family="system-ui,sans-serif" letter-spacing="1">PINTU 1</text>
-  <path d="M754 320h7v-22h-7Zm85 0h7v-22h-7Z" fill="#db6441"/>
-  <path d="M757 300l-17-28m102 28h62" stroke="white" stroke-width="3.7"/>
-  <path d="M757 300l-17-28m102 28h62" stroke="#d9493d" stroke-width="3.7" stroke-dasharray="7 6"/>
+  <use href="#kl-driveway" transform="translate(1600) scale(-1 1)"/>
+  <!-- Shallow metal canopy and the recessed light strip below its edge. -->
+  <path d="M550 206Q800 179 1050 206C1045 256 555 256 550 206Z" fill="#202f40"/>
+  <path d="M559 213Q800 196 1041 213C1014 250 586 250 559 213Z" fill="url(#kl-soffit)"/>
+  <path d="M594 225Q800 251 1006 225" fill="none" stroke="#fbce8f" stroke-width="1.5"/>
+  <path d="M548 201Q800 162 1052 201v16Q800 185 548 217Z" fill="#1b2b3e"/>
+  <path d="M548 201Q800 162 1052 201" stroke="#736580" stroke-width="3" fill="none"/>
+  <path d="M548 200Q800 161 1052 200" stroke="#f5b889" stroke-width="1.6" fill="none"/>
+  <path id="kl-rim" d="M564 212Q800 180 1036 212" fill="none"/>
+  <text fill="#e6e3db" font-family="system-ui,sans-serif" font-size="11.7" font-weight="600" letter-spacing=".6" text-anchor="middle"><textPath href="#kl-rim" startOffset="50%">UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN</textPath></text>
+  <g class="kl-porch-light">
+   <ellipse cx="649" cy="222" rx="34" ry="21" fill="url(#kl-glow)"/>
+   <ellipse cx="951" cy="222" rx="34" ry="21" fill="url(#kl-glow)"/>
+   <path d="M641 222h16m286 0h16" stroke="#fff3cc" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- The guardhouse logo uses the artwork already embedded above. -->
+  <path d="M752 221h96l-4 106h-88Z" fill="url(#kl-booth)" stroke="#162939" stroke-width="4"/>
+  <path d="M757 267l88-26v9l-88 30Zm1 13 86-26v3l-86 28Z" fill="#b4d9ce" opacity=".16"/>
+  <path d="M764 239l2 87m10-87 1 87m11-87v87m24-87v87m12-87-1 87m13-87-2 87" stroke="#142d3a" stroke-width="3"/>
+  <path d="M747 328h106M751 283h98" stroke="#182a36" stroke-width="7"/>
+  <path d="M752 280h96" stroke="#6e9491" stroke-width="1.5"/>
+  <path d="M743 215h114v27H743Z" fill="#102231"/>
+  <use href="#kl-source" transform="translate(755 216) scale(.126)"/>
+  <path d="M740 214h120m-117 28h114" stroke="#364955" stroke-width="3"/>
+  <path d="M730 321h8v-25h-8Zm132 0h8v-25h-8Z" fill="#c96349"/>
+  <path d="M734 299l-38-63m170 63h106" stroke="#eee6d6" stroke-width="4"/>
+  <path d="M734 299l-38-63m170 63h106" stroke="#d75843" stroke-width="4" stroke-dasharray="10 9"/>
  </g>
-
- <!-- Reflections on Jalan Malinja and painted kerb. -->
+ <!-- Keep the road quiet beneath the moving shuttle. -->
  <path d="M-520 330H2120v90H-520Z" fill="url(#kl-road)"/>
- <path d="M-520 333H661m282 0h1177" stroke="#ebac92" stroke-width="2.5"/>
- <path d="M-520 337H661m282 0h1177" stroke="#d5c6bc" opacity=".52" stroke-dasharray="18 18" stroke-width="4"/>
- <path d="M-520 345h2640m0 34H-520" stroke="#fecc8f" stroke-width="1.8" stroke-dasharray="50 38" opacity=".56"/>
- <path d="M-520 366H2120" stroke="#ada5c1" opacity=".55" stroke-width="1.4"/>
- <g fill="url(#kl-wet)" opacity=".55">
-  <path id="kl-shimmer" d="M6 331h74v4H6zm18 7h72v2H24zm-21 4h109v2H3zm15 5h65v4H18zm-19 9h110v3H-1zm20 7h75v2H19zm15 6h80v3H34zM3 375h78v2H3Z"/>
-  <use href="#kl-shimmer" x="236"/><use href="#kl-shimmer" x="528"/><use href="#kl-shimmer" x="645"/><use href="#kl-shimmer" x="838"/>
-  <use href="#kl-shimmer" x="960"/><use href="#kl-shimmer" x="1290"/><use href="#kl-shimmer" x="1454"/>
- </g>
+ <path d="M-520 332H604m392 0h1124" stroke="#d49c80" stroke-width="3"/>
+ <path d="M604 331h392" stroke="#efbe87" stroke-width="2" opacity=".72"/>
+ <path d="M-520 357h2640" stroke="#e2c3a6" stroke-width="2" stroke-dasharray="52 64" opacity=".43"/>
+ <path d="M-520 380H2120" stroke="#dba579" stroke-width="2" opacity=".62"/>
  <g>
   <use href="#kl-lamp" x="-168" y="223"/><use href="#kl-lamp" x="60" y="225"/>
-  <use href="#kl-lamp" x="276" y="225"/><use href="#kl-lamp" x="577" y="225"/>
-  <use href="#kl-lamp" transform="translate(1023 225) scale(-1 1)"/>
-  <use href="#kl-lamp" transform="translate(1360 225) scale(-1 1)"/>
-  <use href="#kl-lamp" transform="translate(1519 225) scale(-1 1)"/>
   <use href="#kl-lamp" x="1775" y="225"/><use href="#kl-lamp" x="2013" y="225"/>
  </g>
 </svg>
