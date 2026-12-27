@@ -5,6 +5,7 @@ import {campusFrame,entranceFrame} from './framing.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {clearStartupWarmup,prepareStartupView,drainGpu} from '../startup-view.mjs';
 import {retryStartupPreparation,waitForStartupContext,waitForViewHandoff,STARTUP_FENCE_TIMEOUT_MS} from '../startup-readiness.mjs';
+import {overviewRatio} from '../smooth.mjs';
 import {fitCanvas} from '../frame-budget.mjs';
 import {fadeLabel} from './proof.mjs';
 import {overviewFence} from './gpu-fence.mjs';
@@ -14,7 +15,7 @@ const primary=new Set(['gate-1','library','arena-roof','dtar','rimba','sa','host
 const landingPins=new Set(['gate-1','arena-roof','library','dtar','rimba']);
 const tier2Pins=new Set(['library','arena-roof','dtar','hostel','sa']);
 
-export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,rendered,failed=()=>{},progress=()=>{}}){
+export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,software,choose,dismiss,rendered,failed=()=>{},progress=()=>{}}){
  const find=id=>root.querySelector('#oa-'+id),stage=find('stage'),compass=find('compass'),mode=find('flat'),header=root.querySelector('header');
  const panelEl=find('panel'),studioDockEl=find('owner-dock'),pinsEl=find('pins'),markerEl=find('here');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
@@ -30,12 +31,11 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
  const markLayout=()=>{layoutDirty=true;};
  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(markLayout);for(const n of [header,panelEl,studioDockEl])if(n)ro.observe(n);}
  if(typeof MutationObserver==='function'){const mo=new MutationObserver(markLayout);for(const n of [panelEl,studioDockEl])if(n)mo.observe(n,{attributes:true,attributeFilter:['hidden','data-section']});}
- const baseDpr=()=>Math.min(software?.78:1.75,Math.max(1,devicePixelRatio),Math.sqrt(3250000/(innerWidth*innerHeight)));
- const targetDpr=()=>software||!interacting?baseDpr():Math.min(baseDpr(),innerWidth*innerHeight>1400000?.9:1);
+ const targetDpr=()=>overviewRatio(innerWidth,innerHeight,devicePixelRatio,{software,smooth,interacting});
  const applyFit=(force=false)=>{const r=targetDpr();if(!force&&!software&&Math.abs(r-appliedRatio)<.01)return;appliedRatio=r;fitCanvas(renderer,innerWidth,innerHeight,r);};
- const settle=()=>{clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(transition||pointerMap.size)return settle();interacting=false;if(active&&!held&&!contextLost){applyFit();schedule();}},150);};
+ const settle=()=>{clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(transition||pointerMap.size)return settle();interacting=false;if(active&&!held&&!contextLost){applyFit();schedule();}},smooth?300:150);};
  const beginInteract=()=>{
-  if(software||reduce)return;
+  if(software)return;
   if(!interacting){interacting=true;applyFit();}
   settle();
  };
@@ -138,7 +138,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
   overlay?.afterDraw?.();
   if(!firstDrawRequired&&!gpu.submitted()){if(gpu.failure)mapFenceFailed();return false;}
   if(Math.abs(pose.a-lastCompassA)>=1e-3){compass.style.transform='rotate('+pose.a+'rad)';lastCompassA=pose.a;}
-  if(!approaching&&(!lifeOnly||overlay||transition)){arrange();overlay?.paint?.(project,pose);}
+  if(!approaching&&(!lifeOnly||overlay||transition||layoutDirty)){arrange();overlay?.paint?.(project,pose);}
   lifeOnly=false;
   if(firstDrawRequired){
    const gl=renderer.getContext(),epoch=contextEpoch;
@@ -149,7 +149,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,software,choo
     .finally(()=>{firstDrawPending=null;if(active&&!held&&!contextLost&&!mapGraphicsFailed)schedule();});
   }else rendered();
   clearTimeout(refresh);
-  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching&&!interacting)refresh=setTimeout(()=>{if(!frame&&!document.hidden&&!interacting){schedule();lifeOnly=true;}},software?240:21);
+  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching&&!interacting)refresh=setTimeout(()=>{if(!frame&&!document.hidden&&!interacting){schedule();lifeOnly=true;}},software?240:smooth?48:21);
   return true;
  }
  function tick(now){

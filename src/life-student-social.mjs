@@ -131,7 +131,11 @@ export function makeStandRig(T,avatar,clip){
   }
   poses.set(clip,pose);
  }
- const joints=pose.flatMap(k=>{const b=avatar.pivot.getObjectByName(k.name);return b?[{...k,b,backup:b[k.prop].clone()}]:[];});
+ // Collect the first matching node once, in getObjectByName traversal order.
+ // The authored stance can address several tracks on the same joint.
+ const nodes=new Map();
+ avatar.pivot.traverse(b=>{if(!nodes.has(b.name))nodes.set(b.name,b);});
+ const joints=pose.flatMap(k=>{const b=nodes.get(k.name);return b?[{...k,b,backup:b[k.prop].clone()}]:[];});
  let applied=false;
  return {restore(){if(applied)for(const j of joints)j.b[j.prop].copy(j.backup);applied=false;},
   apply(w){if(w<.001)return;for(const j of joints){

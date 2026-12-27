@@ -10,8 +10,8 @@ export function baseRatio(width,height,dpr,lite,native=false){
 export function frameBudget(){
  const levels=[1,.90,.80,.71];
  let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
- let pressure=0,severe=0,hold=0,heavy=0;
- function reset(){slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
+ let pressure=0,severe=0,hold=0,heavy=0,frames=0,missed=0,elapsed=0;
+ function reset(){frames=missed=elapsed=slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
  function resize(next){
   level=next;reset();settle=70;hold=22;
   return true;
@@ -47,6 +47,14 @@ export function frameBudget(){
     severe=ms>=55?severe+1:0;
     if(severe>=8)return resize(Math.min(level+2,levels.length-1));
     if(pressure>=12)return resize(level+1);
+    // A missed refresh alternating with a good one never builds up
+    // consecutive pressure. Bound the contribution of any single stall.
+    frames++;elapsed+=Math.min(1000/30,ms);
+    if(ms>22)missed++;
+    if(frames===24){
+     if(missed>=10&&elapsed>22*frames)return resize(level+1);
+     frames=missed=elapsed=0;
+    }
    }
    if(settle>0){settle--;return false;}
    slow=ms>22?slow+1:Math.max(0,slow-2);

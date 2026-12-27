@@ -36,10 +36,19 @@ export function entrancePaint(rect){
 }
 export function terrainLevel(terrain){
  const {width,height,widthSegments:nx,heightSegments:nz}=terrain.geometry.parameters,p=terrain.geometry.attributes.position;
- return (x,z)=>{
+ const level=(x,z)=>{
   const u=(x-p.getX(0))*nx/width,v=(z-p.getZ(0))*nz/height,i=Math.floor(u),j=Math.floor(v),k=j*(nx+1)+i,a=u-i,b=v-j;
   return a+b<1?p.getY(k)*(1-a-b)+p.getY(k+1)*a+p.getY(k+nx+1)*b:p.getY(k+nx+2)*(a+b-1)+p.getY(k+1)*(1-b)+p.getY(k+nx+1)*(1-a);
  };
+ // The terrain is fixed after grading. A convex interpolation on each
+ // triangle cannot leave the range of its vertices. Only traffic needs
+ // these bounds, so other consumers do not scan the whole grid.
+ level.heightBounds=()=>{
+  const geo=terrain.geometry;
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  return geo.boundingBox;
+ };
+ return level;
 }
 export function boundaryMesh(T,terrain,plan,streets=[]){
  const level=terrainLevel(terrain),roads=plan.roads.filter(([k])=>k==='road');

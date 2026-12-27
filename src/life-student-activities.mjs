@@ -90,12 +90,30 @@ export function makeActivityRig(T,avatar){
  const get=n=>bone.get(key(n)),V=()=>new T.Vector3();
  const va=V(),vb=V(),d=V(),target=V(),cor=new T.Quaternion(),par=new T.Quaternion(),inv=new T.Quaternion(),wr=new T.Quaternion();
  function clear(){pivot.position.copy(base);for(const [o,p,q,s] of rest){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s);} }
- function pos(o,out){o.getWorldPosition(out);return wrapper.worldToLocal(out);}
+ // Each IK sample reads the same spine and arm chains dozens of times.
+ // Update ancestors once per pose, then invalidate just the branch rotated
+ // by the solver. The next sample starts fresh even after a mixer or bus move.
+ const sampled=new Map(),toLocal=new T.Matrix4(),translation=V(),scale=V();
+ let sample=0;
+ function world(o){
+  if(o!==wrapper&&sampled.get(o)!==sample){
+   world(o.parent);
+   o.updateWorldMatrix(false,false);
+   sampled.set(o,sample);
+  }
+  return o.matrixWorld;
+ }
+ function changed(o){
+  if(sampled.get(o)!==sample)return;
+  sampled.set(o,0);
+  for(const child of o.children)changed(child);
+ }
+ function pos(o,out){return out.setFromMatrixPosition(world(o)).applyMatrix4(toLocal);}
  function aim(b,e,x,y,z){
-  if(!b||!e)return; b.getWorldPosition(va);e.getWorldPosition(vb);
+  if(!b||!e)return;va.setFromMatrixPosition(world(b));vb.setFromMatrixPosition(world(e));
   d.copy(vb).sub(va).normalize();target.set(x,y,z).normalize().applyQuaternion(wr);
-  cor.setFromUnitVectors(d,target);b.parent.getWorldQuaternion(par);
-  cor.premultiply(inv.copy(par).invert()).multiply(par); b.quaternion.premultiply(cor);
+  cor.setFromUnitVectors(d,target);b.parent.matrixWorld.decompose(translation,par,scale);
+  cor.premultiply(inv.copy(par).invert()).multiply(par);b.quaternion.premultiply(cor);changed(b);
  }
  // Analytic two-link solve. The pole points out from the ribs, so lifting
  // the spoon bends the elbow instead of twisting the forearm through the chest.
@@ -113,7 +131,7 @@ export function makeActivityRig(T,avatar){
  const chain=s=>[get('arm '+s+' shoulder 2'),get('arm '+s+' elbow'),get('arm '+s+' wrist')];
  const arms=[chain('left'),chain('right')],legs=['left','right'].map(s=>['thigh','knee','ankle','toe'].map(n=>get('leg '+s+' '+n)));
  const lapFingers=['left','right'].map(side=>[1,2,3,4,5].map(i=>{const a=get('arm '+side+' finger '+i+' a'),b=a?.children.find(n=>n.isBone),c=b?.children.find(n=>n.isBone);return [a,b,c];}));
- const fingers=lapFingers[1],hinges=fingerHinges(T,pivot);
+ const fingers=lapFingers[1],hinges=fingerHinges(T,pivot),completeHand=lapFingers.map(f=>f.flat().every(Boolean));
  const armRest=[...new Set([...arms.flat(),...lapFingers.flat(2)].filter(Boolean))].map(b=>[b,b.quaternion.clone()]);
  const handFrom=new T.Matrix4(),handTo=new T.Matrix4(),handQ=new T.Quaternion(),handGoalQ=new T.Quaternion(),handParentQ=new T.Quaternion();
  const handCentre=V(),handForward=V(),handAcross=V(),handUp=V(),handTargetForward=V(),handTargetAcross=V(),handTargetUp=V(),handWrist=V(),handPink=V(),lap=V();
@@ -122,23 +140,23 @@ export function makeActivityRig(T,avatar){
   pos(legs[i][0],lap);pos(legs[i][1],handCentre);lap.lerp(handCentre,.53);lap.x+=sign*.016;lap.y+=.092;
   solveArm(arm,lap,sign*.52,-.85,.03);
   alignHand(i,0,-.10,1,-sign,0,0);
-  if(!f.flat().every(Boolean))return;
+  if(!completeHand[i])return;
   for(let j=1;j<5;j++){const [a,b,c]=f[j],spread=(j-2)*.022*sign;aim(a,b,spread,-.14-j*.015,1);aim(b,c,spread*.7,-.28-j*.017,1);}
   const [a,b,c]=f[0];aim(a,b,-sign*.48,-.14,.88);aim(b,c,-sign*.22,-.24,.94);
  }
  function alignHand(i,fx,fy,fz,ax,ay,az){
-  const arm=arms[i],f=lapFingers[i];if(!f.flat().every(Boolean))return;
+  const arm=arms[i],f=lapFingers[i];if(!completeHand[i])return;
   // Turn the palm, not just the forearm: source basis uses real metacarpal
   // roots; thumb side points toward the torso and the fingers toward the knee.
-  arm[2].getWorldPosition(handWrist);f[2][0].getWorldPosition(handCentre);
+  handWrist.setFromMatrixPosition(world(arm[2]));handCentre.setFromMatrixPosition(world(f[2][0]));
   handForward.copy(handCentre).sub(handWrist).normalize();
-  f[1][0].getWorldPosition(handAcross);f[4][0].getWorldPosition(handPink);handAcross.sub(handPink).addScaledVector(handForward,-handAcross.dot(handForward)).normalize();
+  handAcross.setFromMatrixPosition(world(f[1][0]));handPink.setFromMatrixPosition(world(f[4][0]));handAcross.sub(handPink).addScaledVector(handForward,-handAcross.dot(handForward)).normalize();
   handUp.crossVectors(handForward,handAcross).normalize();handAcross.crossVectors(handUp,handForward).normalize();
   handTargetForward.set(fx,fy,fz).normalize().applyQuaternion(wr);
   handTargetAcross.set(ax,ay,az).applyQuaternion(wr);handTargetAcross.addScaledVector(handTargetForward,-handTargetAcross.dot(handTargetForward)).normalize();handTargetUp.crossVectors(handTargetForward,handTargetAcross).normalize();
   handFrom.makeBasis(handAcross,handUp,handForward);handTo.makeBasis(handTargetAcross,handTargetUp,handTargetForward);
   handQ.setFromRotationMatrix(handFrom);handGoalQ.setFromRotationMatrix(handTo).multiply(handQ.invert());
-  arm[2].parent.getWorldQuaternion(handParentQ);handGoalQ.premultiply(handQ.copy(handParentQ).invert()).multiply(handParentQ);arm[2].quaternion.premultiply(handGoalQ);
+  arm[2].parent.matrixWorld.decompose(translation,handParentQ,scale);handGoalQ.premultiply(handQ.copy(handParentQ).invert()).multiply(handParentQ);arm[2].quaternion.premultiply(handGoalQ);changed(arm[2]);
  }
  function driveHand(i,station,steer){
   const sign=i===0?1:-1,f=lapFingers[i],wheel=station.wheel,r=station.radius??.18;
@@ -147,7 +165,7 @@ export function makeActivityRig(T,avatar){
   lap.set(wheel.x+a*ca,wheel.y+a*sa*.79,wheel.z-a*sa*.61-.065);
   solveArm(arms[i],lap,sign*.52,-.76,.06);
   alignHand(i,sign*.12,.08,1,0,1,0);
-  if(!f.flat().every(Boolean))return;
+  if(!completeHand[i])return;
   for(let j=1;j<5;j++){const [a,b,c]=f[j];aim(a,b,sign*.24,-.03,1);aim(b,c,-sign*.58,-.18,.75);}
   const [th,kn,tip]=f[0];aim(th,kn,-sign*.42,-.28,.82);aim(kn,tip,-sign*.38,-.28,.86);
  }
@@ -156,10 +174,10 @@ export function makeActivityRig(T,avatar){
  let kind=null;
  const usable=!!(head&&spine&&arms.flat().every(Boolean)&&legs.flat().every(Boolean));
  function enter(station){
-  clear();kind=station.kind;wrapper.getWorldQuaternion(wr);
+  clear();kind=station.kind;
   if(kind==='eat'||kind==='ride'||kind==='drive'){
-   const thigh=legs[0][0],hip=pos(thigh,va);pivot.position.y+=(station.seat+.081)/wrapper.scale.y-hip.y;
-   const hips=get('root hips');if(hips){const ctr=pos(hips,va);pivot.position.z+=.025/wrapper.scale.z-ctr.z;pivot.position.x-=ctr.x;}
+   const thigh=legs[0][0],hip=pos(thigh,va);pivot.position.y+=(station.seat+.081)/wrapper.scale.y-hip.y;changed(pivot);
+   const hips=get('root hips');if(hips){const ctr=pos(hips,va);pivot.position.z+=.025/wrapper.scale.z-ctr.z;pivot.position.x-=ctr.x;changed(pivot);}
    legs.forEach(([th,k,ank,toe],i)=>{
     aim(th,k,i?-.10:.10,-.16,1);aim(k,ank,i?-.03:.03,-1,-.09);aim(ank,toe,0,-.60,1);
    });
@@ -168,7 +186,9 @@ export function makeActivityRig(T,avatar){
   }
  }
  function pose(station,beat,prop){
-  if(!usable)return false;if(kind!==station.kind)enter(station);wrapper.getWorldQuaternion(wr);
+  if(!usable)return false;
+  wrapper.getWorldQuaternion(wr);toLocal.copy(wrapper.matrixWorld).invert();sample++;
+  if(kind!==station.kind){enter(station);sample++;}
   const k=station.kind,v=beat.lift;
   spine.quaternion.copy(spineRest);spine.rotateX((k==='eat'?.085:k==='read'?.045:0)+beat.breath);
   head.quaternion.copy(headRest);head.rotateX((k==='read'?.13:k==='eat'?.085:0)-v*.045);head.rotateY(beat.look);
@@ -176,7 +196,7 @@ export function makeActivityRig(T,avatar){
   const [l,r]=arms;
   if(k==='eat'){
    aim(l[0],l[1],.18,-1,.18);aim(l[1],l[2],-.21,.04,1);
-   plate.set(station.tray.x-.025,station.tray.y+.12,station.tray.z);wrapper.worldToLocal(plate);plate.z-=.10;
+   plate.set(station.tray.x-.025,station.tray.y+.12,station.tray.z).applyMatrix4(toLocal);plate.z-=.10;
    pos(get('head neck upper'),mouth);mouth.x-=.045;mouth.y+=.012;mouth.z+=.164;
    plate.lerp(mouth,v);solveArm(r,plate,-1,-.45,.05);
   }else if(k==='ride'){
@@ -199,7 +219,7 @@ export function makeActivityRig(T,avatar){
    for(let i=0;i<arms.length;i++){
     const sign=i===0?1:-1,raise=i===0?check:order,f=lapFingers[i],fy=-1+.60*raise,fz=.16+.70*raise;
     alignHand(i,0,fy,fz,0,0,sign);
-    if(!f.flat().every(Boolean))continue;
+    if(!completeHand[i])continue;
     for(let j=1;j<5;j++){
      const [a,b,c]=f[j],spread=(j-2.5)*.024;
      aim(a,b,sign*(-.06+spread),fy,fz);aim(b,c,sign*(-.26+spread),fy*.91,fz+.08);
@@ -223,7 +243,7 @@ export function makeActivityRig(T,avatar){
     bone.rotateOnAxis(axis,factor*(rest+ripple+order*grip));
    }
   }
-  if(k==='eat'&&fingers.flat().every(Boolean)){
+  if(k==='eat'&&completeHand[1]){
    // Turn the palm inward and curl the actual phalanges around the utensil;
    // a prop dropped at the wrist floats beside the otherwise open fingers.
    aim(r[2],fingers[2][0],.34+.31*v,-.28+.30*v,1-.86*v);

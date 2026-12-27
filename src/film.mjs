@@ -7,7 +7,9 @@ function cameraFilm(T, renderer, camera, { lite } = {}) {
  let history = [new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: !1 }), new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: !1 })], i = 0, initialized = !1;
  const bloomOpts = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !1, stencilBuffer: !1 };
  const bloomA = new T.WebGLRenderTarget(1, 1, bloomOpts), bloomB = new T.WebGLRenderTarget(1, 1, bloomOpts);
- const fxHalf = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !1, stencilBuffer: !1 });
+ // Only AO and shaft brightness are consumed. EXT_color_buffer_float,
+ // checked above, makes RG16F renderable without two unused channels.
+ const fxHalf = new T.WebGLRenderTarget(1, 1, { ...bloomOpts, format: T.RGFormat });
  const fxPass = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
   colorTex: { value: rt.texture }, dep: { value: rt.depthTexture }, size: { value: new T.Vector2(1, 1) }, zRange: { value: new T.Vector2(camera.near, camera.far) },
   sunUV: { value: new T.Vector3() }, sw: { value: 0 }, power: { value: 1 }
@@ -68,10 +70,17 @@ void main(){
  vec3 c=(hot(vUv+vec2(-h.x,-h.y))+hot(vUv+vec2(h.x,-h.y))+hot(vUv+vec2(-h.x,h.y))+hot(vUv+vec2(h.x,h.y)))*.25;
  gl_FragColor=vec4(sane(c),1.);
 }` }), bloomBlur = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
-  tex: { value: bloomA.texture }, dir: { value: new T.Vector2(1, 0) }
+  tex: { value: bloomA.texture }, dir: { value: new T.Vector2(1, 0) }, compact: { value: false }
  }, fragmentShader: `
-varying vec2 vUv;uniform sampler2D tex;uniform vec2 dir;
+varying vec2 vUv;uniform sampler2D tex;uniform vec2 dir;uniform bool compact;
 void main(){
+ if(compact){
+  // Linear sampling spreads the two side taps over adjacent texels.
+  vec3 c=texture2D(tex,vUv).rgb*.4;
+  c+=(texture2D(tex,vUv+dir).rgb+texture2D(tex,vUv-dir).rgb)*.3;
+  gl_FragColor=vec4(c,1.);
+  return;
+ }
  vec3 c=texture2D(tex,vUv).rgb*.22;
  c+=(texture2D(tex,clamp(vUv+dir,vec2(.001),vec2(.999))).rgb+texture2D(tex,clamp(vUv-dir,vec2(.001),vec2(.999))).rgb)*.19;
  c+=(texture2D(tex,clamp(vUv+dir*2.,vec2(.001),vec2(.999))).rgb+texture2D(tex,clamp(vUv-dir*2.,vec2(.001),vec2(.999))).rgb)*.13;
@@ -149,15 +158,23 @@ void main(){
  gl_FragColor=vec4(aces(sane(color)),1.);
  #include <colorspace_fragment>
 }` }), sz = new T.Vector2();
- let meterFrame = 0;
- function resize() {
+ let meterFrame = 0, divisor = 0, bScale = 1;
+ function resize(tier) {
   renderer.getDrawingBufferSize(sz);
-  if (rt.width !== sz.x || rt.height !== sz.y) {
+  // Follow the settled drawing-buffer tier, not individual slow frames.
+  // Keep the full scene, metering history and final grade independent.
+  const next = tier >= 2 ? 4 : tier >= 1 ? 3 : 2;
+  if (rt.width !== sz.x || rt.height !== sz.y || next !== divisor) {
+   divisor = next;
    rt.setSize(sz.x, sz.y), composite.uniforms.size.value.copy(sz);
-   const bw = Math.max(1, sz.x >> 1), bh = Math.max(1, sz.y >> 1);
+   const bw = Math.max(1, Math.floor(sz.x / divisor)), bh = Math.max(1, Math.floor(sz.y / divisor));
    bloomA.setSize(bw, bh), bloomB.setSize(bw, bh), fxHalf.setSize(bw, bh);
    fxPass.uniforms.size.value.copy(sz);
-   bloomExtract.uniforms.px.value.set(1 / Math.max(1, sz.x), 1 / Math.max(1, sz.y));
+   bloomExtract.uniforms.px.value.set(.5 * divisor / Math.max(1, sz.x), .5 * divisor / Math.max(1, sz.y));
+   bloomBlur.uniforms.compact.value = divisor > 2;
+   // Approximately preserve screen-space blur variance. The original
+   // kernel's second moment is 2.68, the compact one's is 0.60.
+   bScale = Math.max(.85, sz.y / 900) * (divisor > 2 ? (2 / divisor) * Math.sqrt(2.68 / .60) : 1);
   }
  }
  return {
@@ -185,8 +202,11 @@ void main(){
     renderer.setRenderTarget(prior);
    }
   },
-  render(scene, { dt, blend, light, grade, fast = !1, power = 1 } = {}) {
-   resize(), renderer.setRenderTarget(rt), renderer.clear(), renderer.render(scene, camera);
+  render(scene, { dt, blend, light, grade, fast = !1, power = 1, tier = 0 } = {}) {
+   resize(tier);
+   renderer.setRenderTarget(rt);
+   if (!renderer.autoClear || !renderer.autoClearColor || !renderer.autoClearDepth) renderer.clear();
+   renderer.render(scene, camera);
    const u = composite.uniforms, fu = fxPass.uniforms;
    if (grade) {
     u.evening.value = 0;
@@ -215,7 +235,6 @@ void main(){
    fu.sw.value = gs > .001 ? Math.max(u.gradeShafts.value, u.evening.value) : 0;
    fu.power.value = pwr;
    surface.material = fxPass, renderer.setRenderTarget(fxHalf), renderer.render(screen, ortho);
-   const bScale = Math.max(.85, sz.y / 900);
    surface.material = bloomExtract, renderer.setRenderTarget(bloomA), renderer.render(screen, ortho);
    bloomBlur.uniforms.tex.value = bloomA.texture, bloomBlur.uniforms.dir.value.set(bScale / bloomA.width, 0), surface.material = bloomBlur, renderer.setRenderTarget(bloomB), renderer.render(screen, ortho);
    bloomBlur.uniforms.tex.value = bloomB.texture, bloomBlur.uniforms.dir.value.set(0, bScale / bloomB.height), surface.material = bloomBlur, renderer.setRenderTarget(bloomA), renderer.render(screen, ortho);

@@ -158,7 +158,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const bin=pool.get(model);if(bin?.length)return bin.pop();
   const avatar=model.instantiate(),tools=props.instantiate(),toolList=Object.values(tools);
   for(let i=0;i<toolList.length;i++){toolList[i].visible=false;avatar.wrapper.add(toolList[i]);}
-  return {...avatar,tools,toolList,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:model===template?makeActivityRig(T,avatar):null};
+  return {...avatar,tools,toolList,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:null};
  }
  function free(slot){
   if(!slot.avatar)return;const av=slot.avatar;
@@ -311,14 +311,19 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    av.wrapper.rotation.y=slot.yaw;av.wrapper.scale.setScalar(s);av.wrapper.position.set(pos.x,pos.y+(a.place?0:.025),pos.z);
    slot.shadow.position.set(pos.x,pos.y+.029,pos.z);slot.shadow.material.opacity=.59;
    if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(let j=0;j<av.toolList.length;j++)av.toolList[j].visible=false;slot.poseAt=-Infinity;slot.standWeight=0;}
-   if(activity&&av.rig?.usable){
+   // Walking students need no activity IK setup. Capture the rest pose
+   // only on first use, after the mixer and social overlays have stopped.
+   if(activity&&model===template&&!av.rig)av.rig=makeActivityRig(T,av);
+   const posing=activity&&av.rig?.usable;
+   let sampled=false;
+   if(posing){
     const beat=activity.kind==='queue'?yumQueueBeat(activity,t,reduce):activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);action=beat.action;
     if(engaged){beat.lift=0;beat.look=0;} // lower spoon/book or pause gesture during exchange; remain in seat
     // Pose in measured joint space, at most 12 Hz. Walk mixer remains stopped;
     // static prop follows the bone and no new skeleton is allocated per actor.
     if(fresh||t-slot.poseAt>=(reduce?0.5:1/12)){
      beat.handPhase=reduce?0:t*1.67+a.idx*1.26;
-     const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;
+     const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;sampled=true;
     }
    }else{
     if(fresh){av.action.reset().play();av.action.time=(a.idx*.137)%model.walk.duration;av.mixer.update(0);}
@@ -335,6 +340,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     av.socialRig.apply(look,reduce?0:attention.flinch,reduce?0:attention.nod);
     action=attention.talking?'speaking with you':'startled';
    }
+   av.wrapper.cacheActivityPose?.(posing&&!engaged,sampled);
    av.wrapper.visible=slot.shadow.visible=true;visibleCount++;visibleIds.push(a.idx);visibleSet.add(a.idx);
    visibleActors.push({id:a.idx,storyId:storyState.enabled&&a===storyActor?STORY_ID:undefined,storyAge:storyState.enabled&&a===storyActor?STORY_AGE:undefined,x:pos.x,y:pos.y,z:pos.z,distance:d,moving,yielding:!!a.yieldFeet,role:activity?.kind||'walk',action,location:activity?.label||a.location,heading:slot.yaw,standWeight:slot.standWeight||0,model:variants[templates.has(variant)?variant:0].label});
   }

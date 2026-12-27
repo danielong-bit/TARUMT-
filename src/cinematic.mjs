@@ -10,12 +10,14 @@ const output = "#include <opaque_fragment>", haze = (
 
   // A very thin humid layer over the ground, not an opaque sheet of fog.
   // The existing scene fog still owns all distant visibility.
-  float airMidY = cameraPosition.y + airDirection.y * (0.5 * airReach);
-  float airLow = 1.0 - smoothstep(0.55, 2.9, airMidY);
-  float airMist = uCampusEra * airLow * smoothstep(1.5, 28.0, airReach);
-  outgoingLight = mix(outgoingLight, vec3(0.36, 0.40, 0.365), 0.009 * airMist);
+  if (uCampusEra > 0.0) {
+    float airMidY = cameraPosition.y + airDirection.y * (0.5 * airReach);
+    float airLow = 1.0 - smoothstep(0.55, 2.9, airMidY);
+    float airMist = uCampusEra * airLow * smoothstep(1.5, 28.0, airReach);
+    outgoingLight = mix(outgoingLight, vec3(0.36, 0.40, 0.365), 0.009 * airMist);
+  }
 `
-), shafts = (taps) => (
+), shafts = (taps, adaptive) => (
  /* glsl */
   `
 #if defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -26,7 +28,8 @@ const output = "#include <opaque_fragment>", haze = (
   float airLit = 0.0;
   float airMinY = min(cameraPosition.y, cameraPosition.y + airDirection.y * airReach);
   if (uAirScale > 0.0 && airMinY < 9.0) {
-    float airStep = airReach / float(airTaps);
+    int liveTaps = ${adaptive ? 'uCampusTier >= 2 ? 2 : (uCampusTier == 1 ? min(airTaps, 4) : airTaps)' : 'airTaps'};
+    float airStep = airReach / float(liveTaps);
     vec3 airUV = (uCampusSunMatrix * vec4(cameraPosition, 1.0)).xyz;
     vec3 airDelta = mat3(uCampusSunMatrix) * (airDirection * airStep);
     airUV.z += directionalLightShadows[0].shadowBias;
@@ -35,6 +38,7 @@ const output = "#include <opaque_fragment>", haze = (
     airUV += airOffset * airDelta;
     float airY = cameraPosition.y + airDirection.y * airStep * airOffset;
     for (int s = 0; s < airTaps; ++s) {
+      ${adaptive ? 'if (s >= liveTaps) break;' : ''}
       float airDensity = 1.0 - smoothstep(1.3, 9.0, airY);
       if (airDensity > 0.0) airLit += texture(directionalShadowMap[0], airUV) * airDensity;
       airUV += airDelta;
@@ -59,25 +63,55 @@ function compactLamps(source) {
  const original=source.slice(start,end);
  const loop=original.replace('#pragma unroll_loop_start','').replace('#pragma unroll_loop_end','')
   .replace(/#if [^\n]*UNROLLED_LOOP_INDEX[\s\S]*?#endif/,'')
-  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );',
-   'getPointLightInfo( pointLight, geometryPosition, directLight ); if (!directLight.visible) continue;');
+  // Three's attenuation is zero outside a positive cutoff. Skip the pow()
+  // and normalization there, keeping unlimited lamps and all shadow code.
+  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `
+    if (pointLight.color == vec3(0.0)) continue;
+    if (pointLight.distance > 0.0 && length(pointLight.position - geometryPosition) > pointLight.distance) continue;
+    getPointLightInfo( pointLight, geometryPosition, directLight );
+    if (!directLight.visible) continue;`);
  return source.slice(0,start)+'#if NUM_POINT_LIGHT_SHADOWS > 0\n'+original+'#else\n'+loop+'#endif\n'+source.slice(end);
 }
-function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
+// r185's linear sampler2DShadow already compares and filters four depths
+// per lookup. Keep the stock five-sample disk at native quality. Under load
+// retain that sampler, the original frustum checks, bias and light intensity.
+// Never patch cube-map, variance or basic shadows.
+function adaptivePCF(source) {
+ const start = source?.indexOf('float getShadow( sampler2DShadow shadowMap,');
+ if (!(start >= 0)) return null;
+ const point = source.indexOf('vec2 texelSize =', start);
+ if (point < 0 || point >= source.indexOf('return mix( 1.0, shadow, shadowIntensity );', start)) return null;
+ return source.slice(0, point) + `
+  if (uCampusTier >= 2) {
+    return mix(1.0, texture(shadowMap, shadowCoord.xyz), shadowIntensity);
+  }
+  if (uCampusTier == 1) {
+    vec2 stepUV = (0.7 * shadowRadius) / shadowMapSize;
+    float filtered = texture(shadowMap, shadowCoord.xyz + vec3(0., stepUV.y, 0.))
+      + texture(shadowMap, shadowCoord.xyz + vec3(stepUV * vec2(.8660254,-.5), 0.))
+      + texture(shadowMap, shadowCoord.xyz + vec3(stepUV * vec2(-.8660254,-.5), 0.));
+    return mix(1.0, filtered / 3.0, shadowIntensity);
+  }
+  ` + source.slice(point);
+}
+function createCinematic(T, { scene, sun, lite = !1, samples = 16, adaptive = false }) {
  const lights=compactLamps(T.ShaderChunk?.lights_fragment_begin);
+ const shadows=adaptive && adaptivePCF(T.ShaderChunk?.shadowmap_pars_fragment);
  const full = !lite && sun?.isDirectionalLight && sun.castShadow, taps = samples === 4 ? 4 : samples === 8 ? 8 : 16, uniforms = { uCampusEra: { value: 0 } };
+ if(adaptive)uniforms.uCampusTier = { value: 0 };
  full && (uniforms.uTwilight = { value: 0 }), full && (uniforms.uAirScale = { value: 1 }), full && (uniforms.uAgeTex = { value: weatherMap(T) }), full && (uniforms.uCampusSunMatrix = { value: sun.shadow.matrix });
-  const code = haze + (full ? shafts(taps) : "") + `
+  const code = haze + (full ? shafts(taps, adaptive) : "") + `
 }
 `, declarations = `uniform float uCampusEra;
-` + (full ? `uniform float uTwilight; uniform float uAirScale; uniform sampler2D uAgeTex; uniform mat4 uCampusSunMatrix;
+` + (adaptive ? 'uniform int uCampusTier;\n' : '') + (full ? `uniform float uTwilight; uniform float uAirScale; uniform sampler2D uAgeTex; uniform mat4 uCampusSunMatrix;
 ` : ""), saved = /* @__PURE__ */ new Map();
  function patch(m) {
   if (!m || saved.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) return;
-  const compile = m.onBeforeCompile, cache = m.customProgramCacheKey, key = cache.call(m) + "|campus-air-v1-" + (full ? "sun" + taps : "mist");
+  const compile = m.onBeforeCompile, cache = m.customProgramCacheKey, key = cache.call(m) + "|campus-air-v1-" + (full ? "sun" + taps : "mist") + (adaptive ? "-adaptive" : "");
   saved.set(m, { compile, cache }), m.onBeforeCompile = function(shader, renderer) {
       compile.call(this, shader, renderer);
       if(lights)shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lights);
+      if(shadows && shader.fragmentShader.includes(output))shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',shadows);
       shader.fragmentShader.includes(output) && (Object.assign(shader.uniforms, uniforms), full && m.isMeshStandardMaterial && !/^Monsoon/.test(m.name) && (shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_fragment>", patina + `
 #include <lights_physical_fragment>`)), shader.fragmentShader = declarations + shader.fragmentShader.replace(output, code + output));
   }, m.customProgramCacheKey = () => key, m.needsUpdate = !0;
@@ -87,7 +121,15 @@ function createCinematic(T, { scene, sun, lite = !1, samples = 16 }) {
   o.isMesh && (Array.isArray(o.material) ? o.material.forEach(patch) : patch(o.material));
  }), {
   grain: uniforms.uAgeTex?.value, materialCount: saved.size,
-  update(era, evening = !1, night = 0) { daylight=1-night; if(full)uniforms.uAirScale.value=daylight; full && (uniforms.uTwilight.value = Number(evening)), uniforms.uCampusEra.value = T.MathUtils.clamp(era, 0, 1); },
+  update(era, evening = !1, night = 0, tier = 0) {
+   if(adaptive)uniforms.uCampusTier.value = tier;
+   daylight=1-night;
+   if(full){
+    uniforms.uAirScale.value=daylight;
+    uniforms.uTwilight.value=Number(evening);
+   }
+   uniforms.uCampusEra.value=T.MathUtils.clamp(era,0,1);
+  },
   setShafts(on) { full && (uniforms.uAirScale.value = on ? daylight : 0); },
   dispose() { for (const [m, { compile, cache }] of saved) m.onBeforeCompile = compile, m.customProgramCacheKey = cache, m.needsUpdate = !0; uniforms.uAgeTex?.value.dispose(), saved.clear(); }
  };

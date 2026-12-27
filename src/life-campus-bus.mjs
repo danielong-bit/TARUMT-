@@ -1,5 +1,5 @@
 // A local service circuit on existing asphalt, not a claim about the university timetable.
-import {Vector3} from 'three';
+import {Group,Vector3} from 'three';
 import {boardingBay,busCircuitLength,campusBusPose} from './coach-route.mjs';
 export {busCircuitLength,campusBusPose} from './coach-route.mjs';
 import {campusProfile} from './campus-height.mjs';
@@ -20,6 +20,17 @@ const ROAD_SKIN=.066, HALF_WHEEL_TRACK=1.015, STOP_DWELL=18, REQUEST_DWELL=30;
 const pick=(a,b,w)=>a+(b-a)*w,clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const tyreProfile=[[.24,-.105],[.29,-.123],[.345,-.132],[.388,-.126],[.409,-.105],[R,-.073],[R,.073],[.409,.105],[.388,.126],[.345,.132],[.29,.123],[.24,.105],[.24,-.105]];
 const tyreSegments=lite=>lite?20:40;
+// Three traverses invisible groups when updating world matrices. The
+// exterior, distant cabin and inactive era can sleep independently. Always
+// refresh the full subtree on wake, including the moving instrument pivots.
+class CoachGroup extends Group {
+ #sleeping=false;
+ updateMatrixWorld(force){
+  if(!this.visible){this.#sleeping=true;return;}
+  super.updateMatrixWorld(force||this.#sleeping);
+  this.#sleeping=false;
+ }
+}
 // A single colored geometry for the shell, separate small moving subassemblies.
 // White coach, dark continuous glazing and purple sweeps: international guide p.23.
 function makeBus(T,root,lite,badgeUrl){
@@ -40,7 +51,7 @@ function makeBus(T,root,lite,badgeUrl){
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(indices);if(smooth&&normals.length===xyz.length)g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));else g.computeVertexNormals();g.computeBoundingSphere();
   const mesh=new T.Mesh(g,mat);mesh.name=name;host.add(mesh);mesh.receiveShadow=true;resources.push(g);return mesh;
  }
- const shell=new T.Group();root.add(shell);shell.rotation.order='ZXY';
+ const shell=new CoachGroup();root.add(shell);shell.rotation.order='ZXY';
  const pearl=0xe6e7df,lip=0xc6c7c1,ink=0x161c20,glass=0x142e3e;
  const xs=1.16,zf=3.85,zr=-3.85;
  const exteriorKit=addCoachExterior(T,shell,batch,resources,lite);
@@ -77,7 +88,7 @@ b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
   }
  });sideGlass.material=exteriorSideMat;sideGlass.renderOrder=4;sideGlass.receiveShadow=false;
  // Same furnished cabin visible through real outside glass whenever the observer is near.
- const interior=new T.Group();interior.name='Shuttle / passenger cabin';root.add(interior);interior.visible=true;interior.rotation.order='ZXY';
+ const interior=new CoachGroup();interior.name='Shuttle / passenger cabin';root.add(interior);interior.visible=true;interior.rotation.order='ZXY';
  const cabinKit=buildCoachCabin(T,interior,batch,resources,lite);
  const interiorOnly=['Shuttle / panoramic cabin glass','Shuttle / subtle glazing reflections','Shuttle / cabin door leaves','Shuttle / windshield seals and wipers'].map(n=>interior.getObjectByName(n)).filter(Boolean);
  // Nearside entry has a real glazed door, dark frame and steps (not a black painted slab).
@@ -147,15 +158,22 @@ b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
    resources.push(tex,labelMat,front,sideGeo,rearGeo,st,sm,sg);
   }
  }
+ // The door, needle and steering pivots animate as groups. Their mesh
+ // children keep constant local transforms. Tyres are direct root children
+ // and passenger rigs are added later, so both retain normal updates.
+ for(const part of [shell,interior])part.traverse(o=>{
+  if(o.isMesh){o.updateMatrix();o.matrixAutoUpdate=false;}
+ });
  rect.dispose();wheelShape.dispose();rimPos.dispose();rimNeg.dispose();sidewall.dispose();rimLip.dispose();hub.dispose();holes.dispose();nut.dispose();groove.dispose();
  return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,visualMode,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
 export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent,pavementIndex,assistBoarding=false}={}){
- const root=new T.Group();root.name='TAR UMT / living shuttle';scene.add(root);
+ const root=new CoachGroup();root.name='TAR UMT / living shuttle';scene.add(root);
  const kit=makeBus(T,root,lite,badgeUrl),pose={},look={},samples=[0,0,0,0];
  const riders=createCoachPassengers(T,kit.interior,{loadStudent,lite,reduce});
  let visuallyInside=false,nearCabin=true,nearPeople=true;
+ let lastDoor=-1,lastCabinDoor=-1,lastCabinSpeed=-1;
  function showCabin(inside,near=true,people=near){if(inside===visuallyInside&&near===nearCabin&&people===nearPeople)return;visuallyInside=inside;nearCabin=near;nearPeople=people;kit.visualMode(inside,near);riders.setVisible(inside||people);}
  riders.setVisible(true);
  // Query only the existing circuit's rendered carriageway. If no road mesh is
@@ -255,11 +273,12 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    total+=travel;angle=(angle+travel/R)%(Math.PI*2);
   }
   if(s!==lastS){updatePose(!p||passenger||Math.hypot(p.x-pose.x,p.z-pose.z)<65);lastS=s;}
-  for(let i=0;i<2;i++){
+  if(lastDoor!==door)for(let i=0;i<2;i++){
    const sign=i===0?-1:1,leaf=kit.doors[i];
    leaf.position.x=1.19-.085*door;leaf.position.z=coachDoorZ+sign*(.237+.22*door);
    leaf.rotation.y=-sign*door*(reduce?.72:1.17);
   }
+  lastDoor=door;
   if(playerBoard){
    playerBoard.elapsed+=elapsed;
    const progress=clamp((playerBoard.elapsed-playerBoard.delay)/playerBoard.duration,0,1),q=playerBoard.path.sample(progress);
@@ -274,7 +293,12 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   if(!playerBoard){const d=p?Math.hypot(p.x-pose.x,p.z-pose.z):0,near=d<(lite?25:40),people=d<(lite?16:25);showCabin(passenger,near||passenger,people||passenger);}
   boarders.update(elapsed,stopsSeen,door,passenger,root.visible,p);
   steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;
-  if(kit.interior.visible){kit.cabinDetails.update(speed,door,reduce);riders.tick(_t,steering);}
+  if(kit.interior.visible){
+   if(lastCabinSpeed!==speed||lastCabinDoor!==door){
+    kit.cabinDetails.update(speed,door,reduce);lastCabinSpeed=speed;lastCabinDoor=door;
+   }
+   riders.tick(_t,steering);
+  }
   kit.exteriorDetails.update(speed,door);return speed;
  }
  updatePose();

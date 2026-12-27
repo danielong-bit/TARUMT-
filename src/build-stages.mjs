@@ -11,7 +11,9 @@ export async function buildInFrames(stages,pause,budgetMs=10){
  for(;;){
   const step=stages.next();
   if(step.done)return step.value;
-  if(performance.now()-start>=budgetMs){
+  // Respect work already spent in other generators in the same frame.
+  const now=performance.now();
+  if(now-start>=budgetMs||pause.due?.(now)){
    await pause();
    start=performance.now();
   }
@@ -56,13 +58,16 @@ export function afterPaint(){
 
 // Short tasks may share a frame. Longer batches must give the compositor
 // a turn even when this browser implements scheduler.yield().
-export function framePause(budgetMs=12){
+export function framePause(budgetMs=7){
  let start=performance.now();
- return async function pause(force=false){
-  if(force||performance.now()-start>=budgetMs){
+ function pauseDue(now){return now-start>=budgetMs;}
+ async function pause(force=false){
+  if(force||pauseDue(performance.now())){
    await afterPaint();
    start=performance.now();
   }else if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
   else await new Promise(resolve=>nextMacrotask(resolve));
- };
+ }
+ pause.due=pauseDue;
+ return pause;
 }

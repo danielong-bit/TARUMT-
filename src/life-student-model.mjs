@@ -1,5 +1,6 @@
 // Real supplied Yuri model; the authored gait stays intact, except for removing
 // the forward root translation because the campus movement system owns position.
+import {Group} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {withRelaxedWalkFingers} from './life-student-fingers.mjs';
@@ -38,14 +39,106 @@ export function transferCompatibleWalk(T,reference,target){
  if(tracks.length<10)throw Error('Additional student has insufficient compatible motion tracks');
  return new T.AnimationClip('Transferred Walk',reference.walk.duration,tracks);
 }
-// SkeletonUtils clones skeletons but deliberately shares vertex geometry,
-// textures and materials. Each avatar's skeleton owns its bone texture after
-// a WebGL draw. Dispose these on retirement instead of retaining GPU buffers;
-// the template still owns the shared art assets.
+// The stock GLB contains two-key tracks for every scale and all but one
+// translation. Most simply restate the bind transform with exporter noise.
+// Limit pruning to that case. Keep the full source clip for bounds, pose
+// transfer and standing, and keep every real key on the same mixer clock.
+export function studentPlayback(T,model,walk){
+ const bones=new Map();
+ model.traverse(o=>{if(o.isBone)bones.set(o.name,bones.has(o.name)?null:o);});
+ const tracks=walk.tracks.filter(track=>{
+  if(track.times.length!==2)return true;
+  const interpolation=track.getInterpolation();
+  if(interpolation!==T.InterpolateLinear&&interpolation!==T.InterpolateDiscrete)return true;
+  const split=track.name.lastIndexOf('.'),prop=track.name.slice(split+1);
+  if(prop!=='position'&&prop!=='quaternion'&&prop!=='scale')return true;
+  const bone=bones.get(track.name.slice(0,split));if(!bone)return true;
+  const rest=bone[prop].toArray();
+  return track.values.length!==2*rest.length||
+   !track.values.every((v,i)=>Math.abs(v-rest[i%rest.length])<=5e-7);
+ });
+ return tracks.length===walk.tracks.length?walk:new T.AnimationClip(walk.name,walk.duration,tracks,walk.blendMode);
+}
+
+// All ten parts of one Yuri avatar bind to one skin. Cloning a skeleton
+// per mesh multiplies its matrix calculations and bone texture uploads by
+// ten. Preserve the source's skin sharing, but only within this one clone.
+export function cloneStudentRig(model){
+ const base=model.clone(),copies=new Map(),skins=new Map();
+ function pair(source,target){
+  if(source.isBone)copies.set(source,target);
+  for(let i=0;i<source.children.length;i++)pair(source.children[i],target.children[i]);
+ }
+ pair(model,base);
+ base.traverse(mesh=>{
+  if(!mesh.isSkinnedMesh)return;
+  const source=mesh.skeleton;
+  let skin=skins.get(source);
+  if(!skin){
+   skin=source.clone();
+   skin.bones=source.bones.map(bone=>copies.get(bone));
+   skins.set(source,skin);
+  }
+  mesh.bind(skin,mesh.bindMatrix);
+ });
+ return base;
+}
+
+// Each avatar owns its bone textures, while the template owns shared art.
 export function disposeStudentSkeletons(root){
  const skeletons=new Set();
  root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)skeletons.add(o.skeleton);});
  for(const skeleton of skeletons)skeleton.dispose();
+}
+// Three's scene-wide matrix pass visits invisible objects too. Leave pooled
+// students attached for material preparation and disposal, but avoid walking
+// hundreds of bones behind a hidden seat group or an inactive timeline.
+// Explicit updateWorldMatrix calls from pose solvers remain available.
+export class StudentGroup extends Group {
+ #sleeping=false;
+ #heldWorld=null;
+ #valid=false;
+ // Only stationary activity actors opt in. Their joints, pivot and props
+ // change together on an IK sample. Do not assume a rendered frame between
+ // ticks: the dirty state survives until the entire skeleton is updated.
+ cacheActivityPose(hold,changed){
+  if(!hold)this.#heldWorld=null;
+  else this.#heldWorld??=this.matrixWorld.clone();
+  if(!hold||changed)this.#valid=false;
+ }
+ updateMatrixWorld(force){
+  for(let node=this;node;node=node.parent){
+   if(!node.visible){this.#sleeping=true;return;}
+  }
+  if(this.#heldWorld){
+   if(this.#valid&&!this.#sleeping){
+    this.updateWorldMatrix(false,false,true);
+    if(this.#heldWorld.equals(this.matrixWorld))return;
+   }
+   super.updateMatrixWorld(true);
+   this.#heldWorld.copy(this.matrixWorld);
+   this.#valid=true;
+  }else super.updateMatrixWorld(force||this.#sleeping);
+  this.#sleeping=false;
+ }
+}
+// The campus rig uses in-place motion. Its ten skins share an envelope
+// around the whole student, including reach, seated poses and gait. Never
+// reuse a tight one-frame skinned bound or reskin every vertex per frame.
+// Three tests each camera independently (including reflections and shadows).
+export function setStudentBounds(T,model,bounds){
+ const envelope=bounds.getBoundingSphere(new T.Sphere());
+ envelope.radius*=2.5;
+ const inverse=new T.Matrix4();
+ model.traverse(o=>{
+  if(!o.isSkinnedMesh||o.bindMode!==T.AttachedBindMode)return;
+  const determinant=o.matrixWorld.determinant();
+  if(!Number.isFinite(determinant)||Math.abs(determinant)<1e-10)return;
+  const sphere=envelope.clone().applyMatrix4(inverse.copy(o.matrixWorld).invert());
+  if(!Number.isFinite(sphere.radius)||sphere.radius<=0)return;
+  o.boundingSphere=sphere;
+  o.frustumCulled=true;
+ });
 }
 export async function prepareStudentModel(T,url,reference){
  const asset=await new GLTFLoader().loadAsync(url);
@@ -55,6 +148,7 @@ export async function prepareStudentModel(T,url,reference){
  if(!clip&&!reference)throw Error('Student GLB is missing its authored Walk animation');
  const motion=clip?inPlaceWalk(clip):{walk:transferCompatibleWalk(T,reference,model),stride:reference.stride};
  const stride=motion.stride,walk=withRelaxedWalkFingers(T,model,motion.walk);
+ const playback=reference?walk:studentPlayback(T,model,walk);
  const mixer=new T.AnimationMixer(model);mixer.clipAction(walk).play();mixer.setTime(0);
  model.updateMatrixWorld(true);
  const bounds=new T.Box3().setFromObject(model,true);
@@ -62,11 +156,13 @@ export async function prepareStudentModel(T,url,reference){
  if(!Number.isFinite(size.y)||size.y<.1)throw Error('Invalid student dimensions');
  mixer.stopAllAction();mixer.uncacheRoot(model);
  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.isSkinnedMesh)o.frustumCulled=false;}});
+ // Extra user-supplied rigs can have different travel and bind transforms.
+ if(!reference)setStudentBounds(T,model,bounds);
  return {model,walk,stride,motionSource:clip?'authored':'compatible-rig transfer',originalHeight:size.y,center,foot:bounds.min.y,
   instantiate(){
-   const wrapper=new T.Group(),base=clone(model),pivot=new T.Group();
+   const wrapper=new StudentGroup(),base=reference?clone(model):cloneStudentRig(model),pivot=new T.Group();
    pivot.position.set(-center.x,-bounds.min.y,-center.z);pivot.add(base);wrapper.add(pivot);
-   const mixer=new T.AnimationMixer(base),action=mixer.clipAction(walk);action.play();
+   const mixer=new T.AnimationMixer(base),action=mixer.clipAction(playback);action.play();
    return {wrapper,mixer,action,pivot,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);disposeStudentSkeletons(base);}};
   },
   dispose(){

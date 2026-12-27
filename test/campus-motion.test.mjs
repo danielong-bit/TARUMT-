@@ -66,10 +66,17 @@ test('Cars and students move, and fewer walkers appear at night',()=>{
  const students=walkers(T,scene,level,{},false);
  students.update(0,cam,8);
  const people=scene.children.at(-1),n=people.count,poses=people.instanceMatrix.array.slice();
+ const colors=people.instanceColor.array.slice(),version=people.instanceColor.version;
  students.update(1,cam,8);
  assert.notDeepEqual(people.instanceMatrix.array,poses);
+ assert.equal(people.instanceColor.version,version,'unchanged roster keeps the previous colour buffer');
  students.update(1,cam,1);
  assert(people.count>0&&people.count<n*.15);
+ assert.deepEqual(people.instanceMatrix.updateRanges,[{start:0,count:people.count*16}]);
+ assert.ok(people.instanceColor.version>version);
+ students.update(2,cam,8);
+ assert.equal(people.count,n);
+ assert.deepEqual(people.instanceColor.array,colors,'restore the original outfits after compacting the night roster');
 });
 
 test('Opening weather leaves Afterglow alone until an explicit time choice',async()=>{

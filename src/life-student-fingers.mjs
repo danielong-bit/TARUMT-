@@ -33,8 +33,12 @@ export function fingerHinges(T,model){
  const hinges=[];
  const bones=new Map();
  model.traverse(o=>{if(o.isBone)bones.set(key(o.name),o);});
- model.updateMatrixWorld(true);
- const pos=b=>b.getWorldPosition(new T.Vector3());
+ // This pass reads one immutable bind pose. Refresh the hierarchy once,
+ // including any moving parent, then sample joints without walking back
+ // through every wrist, arm and spine for each finger segment.
+ model.updateWorldMatrix(true,true,true);
+ const pos=b=>new T.Vector3().setFromMatrixPosition(b.matrixWorld);
+ const origin=new T.Vector3(),scale=new T.Vector3();
  const v=new T.Vector3(),axis=new T.Vector3(),inverse=new T.Quaternion();
  for(const [side,sign] of [['left',1],['right',-1]]){
   const wrist=bones.get('arm'+side+'wrist');
@@ -62,7 +66,8 @@ export function fingerHinges(T,model){
     if(v.lengthSq()<1e-8)continue;
     axis.copy(v.normalize()).cross(normal);
     if(axis.lengthSq()<1e-4)continue;
-    axis.normalize().applyQuaternion(bone.getWorldQuaternion(inverse).invert());
+    bone.matrixWorld.decompose(origin,inverse,scale);
+    axis.normalize().applyQuaternion(inverse.invert());
     const factor=FINGER_SCALE[digit]*JOINT_SCALE[joint];
     hinges.push({bone,axis:axis.clone(),factor,digit,joint,side,sign});
    }
