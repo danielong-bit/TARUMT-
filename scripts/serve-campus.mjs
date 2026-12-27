@@ -96,6 +96,11 @@ export function campusServer(page,directory,student){
    modelPath='/campus-assets/student-'+model.hash+'.glb';
    assets.set(modelPath,model);
    page=page.slice(0,index)+'"'+modelPath+'"'+page.slice(index+embedded.length);
+   // The packed module includes the whole campus. Let it transfer first,
+   // then overlap the student download with scene construction.
+   const end=page.lastIndexOf('</body>');
+   const preload='<link rel="preload" href="'+modelPath+'" as="fetch" crossorigin>';
+   if(end!==-1)page=page.slice(0,end)+preload+page.slice(end);
   }
  }
  if(directory===null)page=splitMedia(page,assets);
@@ -114,7 +119,7 @@ export function campusServer(page,directory,student){
   }
   if(read&&assets.has(path))return respond(req,res,assets.get(path));
   if(read&&['/','/index.html','/play/','/play/index.html'].includes(path)){
-   if(modelPath)res.setHeader('Link','<'+modelPath+'>; rel=preload; as=fetch; crossorigin');
+   if(modelPath)res.setHeader('Link','<'+modelPath+'>; rel=related; type="model/gltf-binary"');
    return respond(req,res,html);
   }
   const reply=(code,received=false)=>res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify({received}));

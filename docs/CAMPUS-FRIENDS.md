@@ -101,7 +101,7 @@ Keep the Node port private. Other proxies must forward upgrades at `/api/friends
 
 ### Cache and restarts
 
-Allow `/campus-assets/*` in any path allowlist. Keep the `Link`, `ETag`, `Cache-Control` and `Vary` response headers intact. The shared host preloads the student model once and gives it a content-specific URL. Unrelated updates can reuse it. A matching HTML validator returns HTTP 304. A missing model or a different source file leaves the model embedded. The local corrections server and downloaded HTML always keep the embedded version.
+Allow `/campus-assets/*` in any path allowlist. Keep the `Link`, `ETag`, `Cache-Control` and `Vary` response headers intact. The shared host identifies the student model with a `rel=related` header. The preload tag follows the packed game script so the model downloads while the game prepares the scene. A content-specific URL lets the browser reuse the model across unrelated updates. A matching HTML validator returns HTTP 304. A missing model or a different source file leaves the model embedded. The local corrections server and downloaded HTML always keep the embedded version.
 
 The shared host also serves sound clips and map previews on demand, with a separate cache entry for each file. The small Gate 1 banner stays in the page. The first view still waits for the 2026 walking scene and the map frame. The game can prepare 2126 graphics during idle time and finishes that work when the player switches eras.
 
@@ -175,6 +175,6 @@ The standard run uses ten six-player rooms. Each round runs 24 steps and waits u
 | One player moving per room | 1,851,360 B | 107,220 B | 94.2% |
 | Six players moving per room | 1,859,460 B | 362,700 B | 80.5% |
 
-The hosted build transferred 10,232,191 bytes for the initial gzip page and model, down from 11,739,733 bytes at `63cf5e0` (12.8% less). The student model accounts for 6,374,129 bytes in both measurements. These figures exclude optional assets requested later. With a warm cache and an unchanged build, the HTML response was 304 with no body and Chromium could reuse the model. Download savings and time spent preparing 3D graphics vary independently.
+The hosted build transferred 7,323,580 bytes for the initial gzip page and model, down from 10,232,191 bytes at `abb7c98` (28.4% less). The student model accounts for 3,465,358 bytes, down from 6,374,129. These figures exclude optional assets requested later. With a warm cache and an unchanged build, the HTML response was 304 with no body and Chromium could reuse the model. See the [student model checks and Gate 1 timings](STUDENT-STARTUP.md) for the render comparison and variability across cold starts.
 
 The game requests `moves-v1` on connection. Entry, departure, voice changes and new checkpoints still send a complete room state. Movement updates carry only changed slots and the players at the current stop. The server checks arrivals with the original coordinates before rounding positions for display. When a browser falls behind, the server skips stale movement frames and sends the latest complete state when the socket drains. Sustained congestion can disconnect that browser. Older browsers running the previous game still receive full snapshots.

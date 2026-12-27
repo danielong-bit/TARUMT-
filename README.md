@@ -22,7 +22,7 @@ To stay with specific friends, tap **Friends → Create private room → Copy in
 
 Two to six players can walk to the Library and Yum Yum, see each other, wave and use room chat. **Listen** and **Turn mic on** are optional. If direct voice fails, both players can select **Server audio → Use server audio** and then turn the mic back on. This forwards audio through the game server without recording. Phone voice requires HTTPS.
 
-For self-hosting, use Node 22.12+ and run `npm ci` then `npm run friends` on one host. Open the same server address on both devices.
+For self-hosting, use Node 22.12+ and run `npm ci` then `npm run friends` on one host. Open the same server address on both devices. See the [student model and startup comparison](docs/STUDENT-STARTUP.md) for download sizes and playtest results.
 
 Anyone with the code can join. Student identity is not verified. A downloaded HTML file or a static hosting service can only run the solo experience.
 

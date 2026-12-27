@@ -114,11 +114,13 @@ test('only the matching student asset is served separately and keeps its URL acr
  const {url}=await host(t,html,null,model);
  const root=await fetch(url);
  const link=root.headers.get('link');
- assert.match(link,/^<\/campus-assets\/student-[\w-]+\.glb>; rel=preload; as=fetch; crossorigin$/);
+ assert.match(link,/^<\/campus-assets\/student-[\w-]+\.glb>; rel=related; type="model\/gltf-binary"$/);
  const path=link.slice(1,link.indexOf('>'));
  const body=await root.text();
  assert.equal(body.includes(embedded),false);
  assert.ok(body.includes(JSON.stringify(path)));
+ const preload='<link rel="preload" href="'+path+'" as="fetch" crossorigin>';
+ assert.ok(body.indexOf(preload)>body.lastIndexOf('</script>'));
  const asset=await fetch(url+path);
  assert.equal(asset.headers.get('content-type'),'model/gltf-binary');
  assert.match(asset.headers.get('cache-control'),/immutable/);

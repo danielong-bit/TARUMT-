@@ -47,7 +47,7 @@ try{
  assert.equal(page.status,200);
  assert.match(page.headers.get('permissions-policy')||'',/microphone=\(self\)/);
  const model=page.headers.get('link')?.match(/^<(\/campus-assets\/student-[\w-]+\.glb)>/i);
- assert.ok(model,'Hosted student model missing from preloads');
+ assert.ok(model,'Hosted student model missing from Link header');
  const asset=await fetch(origin+model[1],{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(30_000)});
  assert.equal(asset.status,200);
  assert.match(asset.headers.get('content-type')||'',/model\/gltf-binary/);
