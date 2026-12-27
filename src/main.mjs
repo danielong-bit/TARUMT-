@@ -208,7 +208,8 @@ if(!qa&&softwareCanvas)await paintLoading();
 renderer.debug.checkShaderErrors=!!qa;
 const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
 function fitBuffer(){
- const ratio=isSoftwareGl?Math.max(.55,.78*budget.scale):baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native)*budget.scale;
+ const base=isSoftwareGl?Math.max(.55,.78*budget.scale):baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native)*budget.scale;
+ const ratio=budget.heavy&&!isSoftwareGl&&!native?Math.max(.62,base*.9):base;
  fitCanvas(renderer,innerWidth,innerHeight,ratio);
 }
 let fitOnDraw=false;
@@ -607,7 +608,7 @@ if(mirror&&gateMirror&&streetMirror){
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
-const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0};let reflForceOnce=false;
+const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false;
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
  const forceNow=trailer||graphics.lost()||reflForceOnce;reflForceOnce=false;
  reflState.time=time;reflState.blend=blend;
@@ -1431,11 +1432,15 @@ function cycle(t,prepare=false,preloading=false){
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
  // Snapshot before Three clears shadow.needsUpdate in its shadow pass.
+ const movingView=walked>.002||Math.abs(yaw-vyaw)>.002||Math.abs(pitch-vpitch)>.002||drag!==null;
+ if(sun.shadow.needsUpdate&&!isSoftwareGl&&budget.heavy&&movingView&&time-lastShadowTime<.28)sun.shadow.needsUpdate=false;
  reflState.defer=sun.shadow.needsUpdate;
- reflState.minInterval=budget.scale<.85?.11:0;
+ reflState.minInterval=budget.heavy?.14:budget.tier>=2?.12:budget.scale<.85?.11:0;
+ reflState.moveInterval=movingView&&!isSoftwareGl?(budget.heavy?.14:budget.tier>=2?.11:.055):0;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
+ const filmPower=budget.heavy?0.58:budget.tier>=3?0.78:1;
  renderInView(scene,camera,mirror,sun,()=>{
-  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast')});else renderer.render(scene,camera);
+  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower});else renderer.render(scene,camera);
  });
  if(!trailer&&blend===target&&eraViewStable()){
   if(target!==lastMarkedEra||eraPoseChanged()){lastMarkedEra=target;preparedEraViews.mark(target,eraPoseKey());}
@@ -1660,9 +1665,22 @@ function startIdleWarm(){
  if(qa||disposed||graphics.lost()||reel||idleWarmTask||eraGraphicsBlocked)return;
  const epoch=++idleWarmEpoch;
  const task=warmCampusIdle(T,renderer,scene,camera,!!film,{
-  software:isSoftwareGl,priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],
+  software:isSoftwareGl,idleMs:isSoftwareGl?120:850,skipShadowPrecompile:!isSoftwareGl,batchSize:isSoftwareGl?4:2,
+  priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],
   isStopped:()=>disposed||graphics.lost()||epoch!==idleWarmEpoch,
   isBusy:()=>portal.active||overviewPending||entryRevealRequired||entryRevealPending||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||!paused&&(!!busRide||keys.size>0||drag!==null||lookBusy()||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')
+ }).catch(()=>{});
+ idleWarmTask=task;
+ task.finally(()=>{if(idleWarmTask===task)idleWarmTask=null;});
+}
+function startOverviewTrickleWarm(){
+ if(qa||disposed||graphics.lost()||reel||idleWarmTask||eraGraphicsBlocked||!portal.active||isSoftwareGl)return;
+ const epoch=++idleWarmEpoch;
+ const task=warmCampusIdle(T,renderer,scene,camera,!!film,{
+  software:false,idleMs:500,skipShadowPrecompile:true,batchSize:1,
+  priorityRoots:[present,common,after,updateTrees.groups[1],debrisLayer,dust],
+  isStopped:()=>disposed||graphics.lost()||epoch!==idleWarmEpoch||!portal.active,
+  isBusy:()=>overviewPending||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||!portal.active
  }).catch(()=>{});
  idleWarmTask=task;
  task.finally(()=>{if(idleWarmTask===task)idleWarmTask=null;});
@@ -2014,7 +2032,10 @@ performance.mark('campus-walking-geometry-ready');
 // block overview reveal or the first walking frame on actor GLB parsing.
 if(!qa&&!disposed){
  overviewShown.then(()=>{
-  if(!disposed)campusLife.prepareModel().then(()=>{performance.mark('campus-actors-ready');forceFrame=true;}).catch(()=>{});
+  if(!disposed){
+   campusLife.prepareModel().then(()=>{performance.mark('campus-actors-ready');forceFrame=true;}).catch(()=>{});
+   if(portal.active&&!isSoftwareGl)startOverviewTrickleWarm();
+  }
  });
 }
 

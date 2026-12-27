@@ -7,6 +7,50 @@ function cameraFilm(T, renderer, camera, { lite } = {}) {
  let history = [new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: !1 }), new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: !1 })], i = 0, initialized = !1;
  const bloomOpts = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !1, stencilBuffer: !1 };
  const bloomA = new T.WebGLRenderTarget(1, 1, bloomOpts), bloomB = new T.WebGLRenderTarget(1, 1, bloomOpts);
+ const fxHalf = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !1, stencilBuffer: !1 });
+ const fxPass = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
+  colorTex: { value: rt.texture }, dep: { value: rt.depthTexture }, size: { value: new T.Vector2(1, 1) }, zRange: { value: new T.Vector2(camera.near, camera.far) },
+  sunUV: { value: new T.Vector3() }, sw: { value: 0 }, power: { value: 1 }
+ }, fragmentShader: `
+varying vec2 vUv;uniform sampler2D colorTex,dep;uniform vec2 size,zRange;uniform vec3 sunUV;uniform float sw,power;
+float depth(vec2 uv){float n=zRange.x,f=zRange.y;float z=texture2D(dep,uv).r;return n*f/max(.00001,f-z*(f-n));}
+vec3 sane(vec3 c){return vec3((c.r>0.&&c.r<65000.)?min(c.r,16.):0.,(c.g>0.&&c.g<65000.)?min(c.g,16.):0.,(c.b>0.&&c.b<65000.)?min(c.b,16.):0.);}
+void main(){
+ vec2 px=1./size;
+ float z=depth(vUv),ao=0.;
+ // Opposite-sided samples reject a constant depth slope, to retain planar paving.
+ float rad=clamp(58./max(2.,z),1.4,13.0)*max(1.,size.y/1100.);
+ if(z<76.){
+  int taps=power<.65?2:4;
+  for(int j=0;j<4;j++){
+   if(j>=taps)break;
+   float a=(float(j)+.5)*.785398;vec2 d=vec2(cos(a),sin(a))*rad*px;
+   float q=depth(vUv+d),r=depth(vUv-d),t=min(q,r);
+   float diff=max(0.,z-t);
+   float local=.021+z*.0062;
+   float bend=max(0.,z-(q+r)*.5);
+   ao+=smoothstep(local,local*4.,diff)*smoothstep(local*.14,local*.99,bend)*(1.-smoothstep(.36,1.4,diff));
+  }
+ }
+ float aoFactor=1.-min(.31,ao*(power<.65?.182:.091))*power;
+ float rays=0.;
+ if(sunUV.z>0.&&sw>.01){
+  vec2 delta=sunUV.xy-vUv;
+  float rayMask=exp(-3.6*length(delta))*smoothstep(1.,8.,z);
+  if(rayMask>.004){
+   int steps=power<.65?6:12;
+   float stepW=power<.65?2.:1.;
+   for(int i=0;i<12;i++){
+    if(i>=steps)break;
+    vec2 probe=vUv+delta*((float(i)+.5)/float(steps));
+    float openSky=smoothstep(150.,420.,depth(probe));
+    if(openSky>0.0)rays+=openSky*min(1.,sane(texture2D(colorTex,probe).rgb).r*.7);
+   }
+   rays*=stepW*.0035*sw*sunUV.z*rayMask;
+  }
+ }
+ gl_FragColor=vec4(aoFactor,rays,0.,1.);
+}` });
  const bloomExtract = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
   colorTex: { value: rt.texture }, px: { value: new T.Vector2(1, 1) }
  }, fragmentShader: `
@@ -52,23 +96,15 @@ void main(){
  float f=mix(1.-exp(-min(dt,.08)*1.86),1.,fresh);
  gl_FragColor=vec4(mix(prior,dest,f),0.,0.,1.);
 }` }), composite = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
-  colorTex: { value: rt.texture }, dep: { value: rt.depthTexture }, meterTex: { value: null }, bloomTex: { value: bloomA.texture }, size: { value: new T.Vector2() }, sunUV: { value: new T.Vector3() },
+  colorTex: { value: rt.texture }, fxTex: { value: fxHalf.texture }, meterTex: { value: null }, bloomTex: { value: bloomA.texture }, size: { value: new T.Vector2() },
   evening: { value: 0 }, gradeStrength: { value: 0 }, gradeWarmth: { value: 1 }, gradeNight: { value: 0 }, gradeShafts: { value: 0 }, gradeClarity: { value: 0 },
-  zRange: { value: new T.Vector2(camera.near, camera.far) }, blend: { value: 0 }, power: { value: 1 }
+  blend: { value: 0 }, power: { value: 1 }
   }, fragmentShader: `
-varying vec2 vUv;uniform sampler2D colorTex,dep,meterTex,bloomTex;uniform vec2 size,zRange;uniform float blend,power,evening,gradeStrength,gradeWarmth,gradeNight,gradeShafts,gradeClarity;uniform vec3 sunUV;
-float depth(vec2 uv){float n=zRange.x,f=zRange.y;float z=texture2D(dep,uv).r;return n*f/max(.00001,f-z*(f-n));}
+varying vec2 vUv;uniform sampler2D colorTex,fxTex,meterTex,bloomTex;uniform vec2 size;uniform float blend,power,evening,gradeStrength,gradeWarmth,gradeNight,gradeShafts,gradeClarity;
 bool ok1(float v){return v>=0.&&v<65000.;}
 bool ok3(vec3 c){return ok1(c.r)&&ok1(c.g)&&ok1(c.b);}
 vec3 sane(vec3 c){return vec3((c.r>0.&&c.r<65000.)?min(c.r,16.):0.,(c.g>0.&&c.g<65000.)?min(c.g,16.):0.,(c.b>0.&&c.b<65000.)?min(c.b,16.):0.);}
 vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
-vec3 hot(vec2 p){
- vec3 c=sane(texture2D(colorTex,clamp(p,vec2(.001),vec2(.999))).rgb);
- float luma=dot(c,vec3(.2126,.7152,.0722));
- float peak=max(c.r,max(c.g,c.b));
- float energy=max(luma,peak*.80);
- return c*smoothstep(.92,2.35,energy);
-}
 void main(){
  vec2 lens=vUv-.5;
  vec2 uv=clamp(.5+lens*(1.0+.016*dot(lens,lens)),vec2(.0002),vec2(.9998)),px=1./size;
@@ -84,21 +120,8 @@ void main(){
   vec3 n3=texture2D(colorTex,clamp(uv-vec2(0.,px.y),vec2(.0002),vec2(.9998))).rgb;if(ok3(n3)){acc+=min(n3,vec3(16.));wt+=1.;}
   color=wt>0.?acc/wt:vec3(0.);
  }
- float z=depth(uv),ao=0.;
- // Opposite-sided samples reject a constant depth slope, to retain planar paving.
- float rad=clamp(58./max(2.,z),1.4,13.0)*max(1.,size.y/1100.);
- if(z<76.){
-  for(int j=0;j<4;j++){
-   if(j>1&&power<.75)break;
-   float a=(float(j)+.5)*.785398;vec2 d=vec2(cos(a),sin(a))*rad*px;
-   float q=depth(uv+d),r=depth(uv-d),t=min(q,r);
-   float diff=max(0.,z-t);
-   float local=.021+z*.0062;
-   float bend=max(0.,z-(q+r)*.5);
-   ao+=smoothstep(local,local*4.,diff)*smoothstep(local*.14,local*.99,bend)*(1.-smoothstep(.36,1.4,diff));
-  }
- }
- color*=1.-min(.31,ao*.091)*power;
+ vec2 fx=texture2D(fxTex,uv).rg;
+ color*=ok1(fx.x)?clamp(fx.x,0.6,1.0):1.0;
  vec3 bloom=sane(texture2D(bloomTex,uv).rgb*0.407);
  color+=bloom*(1.0+.65*gradeNight)*power;
  float gs=max(gradeStrength,evening);
@@ -116,21 +139,7 @@ void main(){
      graded=mix(graded,dehazed,gradeClarity);
    }
    color=mix(color,graded,gs);
-   // Sample toward the projected sun. Occluding roofs and branches cut the beams.
-   float sw=max(gradeShafts,evening);
-   if(sunUV.z>0.&&sw>.01){
-     vec2 delta=sunUV.xy-uv;
-     float rayMask=exp(-3.6*length(delta))*smoothstep(1.,8.,z);
-     if(rayMask>.004){
-       float rays=0.;
-       for(int i=0;i<12;i++){
-         vec2 probe=uv+delta*((float(i)+.5)/12.);
-         float openSky=smoothstep(150.,420.,depth(probe));
-         if(openSky>0.0)rays+=openSky*min(1.,sane(texture2D(colorTex,probe).rgb).r*.7);
-       }
-       color+=vec3(1.,.57,.30)*rays*.0035*sw*sunUV.z*rayMask;
-     }
-   }
+   if(ok1(fx.y)&&fx.y>0.0)color+=vec3(1.,.57,.30)*fx.y;
  }
  float rawExp=texture2D(meterTex,vec2(.5)).x;
  float exposure=(rawExp>=.77&&rawExp<=1.29)?rawExp:1.;
@@ -140,18 +149,20 @@ void main(){
  gl_FragColor=vec4(aces(sane(color)),1.);
  #include <colorspace_fragment>
 }` }), sz = new T.Vector2();
+ let meterFrame = 0;
  function resize() {
   renderer.getDrawingBufferSize(sz);
   if (rt.width !== sz.x || rt.height !== sz.y) {
    rt.setSize(sz.x, sz.y), composite.uniforms.size.value.copy(sz);
    const bw = Math.max(1, sz.x >> 1), bh = Math.max(1, sz.y >> 1);
-   bloomA.setSize(bw, bh), bloomB.setSize(bw, bh);
+   bloomA.setSize(bw, bh), bloomB.setSize(bw, bh), fxHalf.setSize(bw, bh);
+   fxPass.uniforms.size.value.copy(sz);
    bloomExtract.uniforms.px.value.set(1 / Math.max(1, sz.x), 1 / Math.max(1, sz.y));
   }
  }
  return {
   prepare(){
-   // Both full-screen passes and half-res bloom are independent of campus meshes.
+   // Both full-screen passes and half-res bloom/AO/shafts are independent of campus meshes.
    const prior=renderer.getRenderTarget(), priorMaterial=surface.material;
    try{
     surface.material=bloomExtract;
@@ -159,6 +170,9 @@ void main(){
     renderer.compile(screen,ortho);
     surface.material=bloomBlur;
     renderer.setRenderTarget(bloomB);
+    renderer.compile(screen,ortho);
+    surface.material=fxPass;
+    renderer.setRenderTarget(fxHalf);
     renderer.compile(screen,ortho);
     surface.material=meter;
     renderer.setRenderTarget(history[0]);
@@ -171,9 +185,9 @@ void main(){
     renderer.setRenderTarget(prior);
    }
   },
-  render(scene, { dt, blend, light, grade, fast = !1 } = {}) {
+  render(scene, { dt, blend, light, grade, fast = !1, power = 1 } = {}) {
    resize(), renderer.setRenderTarget(rt), renderer.clear(), renderer.render(scene, camera);
-   const u = composite.uniforms;
+   const u = composite.uniforms, fu = fxPass.uniforms;
    if (grade) {
     u.evening.value = 0;
     u.gradeStrength.value = grade.strength ?? 0;
@@ -189,20 +203,28 @@ void main(){
     u.gradeShafts.value = +!!light;
     u.gradeClarity.value = 0;
    }
-   const uv = u.sunUV.value;
+   const pwr = fast ? 0.54 : Math.max(0.45, Math.min(1, power));
+   const uv = fu.sunUV.value;
    if (light) {
     uv.copy(light).transformDirection(camera.matrixWorldInverse);
     uv.z < -0.12 ? (uv.applyMatrix4(camera.projectionMatrix).multiplyScalar(0.5).addScalar(0.5), uv.z = 1 - T.MathUtils.smoothstep(Math.max(Math.abs(uv.x - 0.5), Math.abs(uv.y - 0.5)), 0.42, 0.5)) : uv.z = 0;
    } else {
     uv.z = 0;
    }
+   const gs = Math.max(u.gradeStrength.value, u.evening.value);
+   fu.sw.value = gs > .001 ? Math.max(u.gradeShafts.value, u.evening.value) : 0;
+   fu.power.value = pwr;
+   surface.material = fxPass, renderer.setRenderTarget(fxHalf), renderer.render(screen, ortho);
    const bScale = Math.max(.85, sz.y / 900);
    surface.material = bloomExtract, renderer.setRenderTarget(bloomA), renderer.render(screen, ortho);
    bloomBlur.uniforms.tex.value = bloomA.texture, bloomBlur.uniforms.dir.value.set(bScale / bloomA.width, 0), surface.material = bloomBlur, renderer.setRenderTarget(bloomB), renderer.render(screen, ortho);
    bloomBlur.uniforms.tex.value = bloomB.texture, bloomBlur.uniforms.dir.value.set(0, bScale / bloomB.height), surface.material = bloomBlur, renderer.setRenderTarget(bloomA), renderer.render(screen, ortho);
-   const next = 1 - i;
-   meter.uniforms.prev.value = history[i].texture, meter.uniforms.dt.value = dt || 1 / 60, meter.uniforms.fresh.value = initialized ? 0 : 1, surface.material = meter, renderer.setRenderTarget(history[next]), renderer.render(screen, ortho), i = next, initialized = !0, u.meterTex.value = history[i].texture, u.bloomTex.value = bloomA.texture, u.blend.value = blend || 0, u.power.value = fast ? 0.54 : 1, surface.material = composite, renderer.setRenderTarget(null), renderer.render(screen, ortho);
-  }, reset() { initialized = !1; }, dispose() { rt.dispose(), bloomA.dispose(), bloomB.dispose(), history.forEach((s) => s.dispose()), bloomExtract.dispose(), bloomBlur.dispose(), meter.dispose(), composite.dispose(), vertex.dispose(); }
+   if (!initialized || (meterFrame++ & 3) === 0) {
+    const next = 1 - i;
+    meter.uniforms.prev.value = history[i].texture, meter.uniforms.dt.value = Math.min(0.08, (dt || 1 / 60) * (initialized ? 4 : 1)), meter.uniforms.fresh.value = initialized ? 0 : 1, surface.material = meter, renderer.setRenderTarget(history[next]), renderer.render(screen, ortho), i = next, initialized = !0;
+   }
+   u.meterTex.value = history[i].texture, u.bloomTex.value = bloomA.texture, u.fxTex.value = fxHalf.texture, u.blend.value = blend || 0, u.power.value = pwr, surface.material = composite, renderer.setRenderTarget(null), renderer.render(screen, ortho);
+  }, reset() { initialized = !1; meterFrame = 0; }, dispose() { rt.dispose(), fxHalf.dispose(), bloomA.dispose(), bloomB.dispose(), history.forEach((s) => s.dispose()), bloomExtract.dispose(), bloomBlur.dispose(), fxPass.dispose(), meter.dispose(), composite.dispose(), vertex.dispose(); }
  };
 }
 export { cameraFilm };

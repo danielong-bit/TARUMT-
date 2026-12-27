@@ -780,16 +780,30 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
 }
 
 // Progressively warm remaining campus textures and unique shader variants during
-// idle time so first teleports and era switches do not hitch on GPU upload/link.
-export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { isStopped = () => false, isBusy = () => false, software = false, priorityRoots = [] } = {}) {
+// sustained idle time so teleports and era switches do not stall active walking
+// on Windows ANGLE/D3D11 FXC shader links.
+export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { isStopped = () => false, isBusy = () => false, software = false, priorityRoots = [], idleMs = software ? 120 : 800, skipShadowPrecompile = !software, batchSize = software ? 4 : 2 } = {}) {
  const gl = renderer.getContext();
  if (isStopped() || gl.isContextLost()) return;
  const wait = (ms) => software ? new Promise(resolve => setTimeout(resolve, ms)) : waitIdle(ms);
  const halted=()=>isStopped()||gl.isContextLost();
- const quiet=async()=>{while(isBusy()&&!halted())await wait(120);return !halted();};
+ const pauseBetween=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
+ const waitSustainedIdle=async()=>{
+  let idleSince=0;
+  while(!halted()){
+   if(isBusy()){idleSince=0;await pauseBetween(180);continue;}
+   const now=performance.now();
+   if(!idleSince){idleSince=now;}
+   const left=idleMs-(now-idleSince);
+   if(left<=0)return true;
+   await pauseBetween(Math.min(180,Math.max(24,left)));
+  }
+  return false;
+ };
+ const quiet=async()=>{while(isBusy()&&!halted())await wait(140);return !halted();};
  // Recheck after the delay, not before it. A user can start turning while
  // the idle timer is pending or while the previous upload fence retires.
- const permit=async()=>{await wait(software?90:24);return quiet();};
+ const permit=async()=>{await wait(software?90:60);return quiet();};
 
  const pendingMaps = [], mapSeen = new Set();
  const pendingMeshes = [], shaderSeen = new Set();
@@ -821,27 +835,30 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
    }
   }
  };
+ // Wait for sustained idle before even starting the background traversal.
+ if(!await waitSustainedIdle())return;
  // Don't traverse the whole campus in the same task as the first walk.
  const visited=new Set();
  const stack=[scene,...priorityRoots.slice().reverse()].filter(Boolean);
  while(stack.length){
-  await wait(software?40:12);
+  await wait(software?40:16);
   if(halted())return;
-  if(isBusy()){await new Promise(resolve=>setTimeout(resolve,120));continue;}
+  if(isBusy()){if(!await waitSustainedIdle())return;continue;}
   const start=performance.now();
   do{
    const object=stack.pop();
    if(visited.has(object))continue;
    visited.add(object);collect(object);
    for(let k=object.children.length-1;k>=0;k--)stack.push(object.children[k]);
-  }while(stack.length&&performance.now()-start<5);
+  }while(stack.length&&performance.now()-start<4);
  }
  if (renderer.initTexture && pendingMaps.length) {
   let idx = 0;
+  const maxBytes = software ? 2*1024*1024 : 1536*1024;
   while (idx < pendingMaps.length) {
-   await wait(software ? 40 : 12);
+   await wait(software ? 40 : 48);
    if (halted()) return;
-   if (isBusy()) { await new Promise(resolve => setTimeout(resolve, 120)); continue; }
+   if (isBusy()) { if(!await waitSustainedIdle())return; continue; }
    const sliceStart = performance.now();
    let queued=0;
    while (idx < pendingMaps.length) {
@@ -851,7 +868,7 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
      rememberUpload(renderer,map);
      queued+=textureBytes(map);
     }
-    if (queued>=(software?2*1024*1024:6*1024*1024)||performance.now() - sliceStart > 5) break;
+    if (queued>=maxBytes||performance.now() - sliceStart > 4) break;
    }
    if(queued)await drainGpu(gl);
   }
@@ -861,12 +878,14 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
   const target = offscreen ? new T.WebGLRenderTarget(1, 1) : null;
   const idleLights = renderer.info?.programs ? visibleLights(scene, camera) : null;
   const idleScene = idleLights ? buildLightScene(T, scene, idleLights) : scene;
-  const step = software ? 6 : 8;
+  // On hardware ANGLE/D3D11, compiling 8 meshes synchronously can block for 1-5s;
+  // trickle 1-2 unique variants per sustained idle slice so frames stay smooth.
+  const step = Math.max(1, batchSize);
   try {
    for (let i = 0; i < pendingMeshes.length; i += step) {
-    await wait(software ? 60 : 16);
+    await wait(software ? 60 : 80);
     if (halted()) return;
-    if (!await quiet()) return;
+    if (isBusy() && !await waitSustainedIdle()) return;
     const slice = pendingMeshes.slice(i, i + step);
     const masks = slice.map(o => o.layers.mask);
     const vis = slice.map(o => o.visible);
@@ -886,15 +905,15 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
      await settlePrograms(renderer,gl,halted,permit,software,quiet);
     }
    }
-   // Re-prime the same directional shadow variants for the hidden era and
-   // destinations, asynchronously, not during the first scene switch.
-   if(renderer.info?.programs&&renderer.shadowMap?.enabled){
+   // Shadow depth variants are cheap on demand during real shadow passes; skip
+   // precompiling them in the live walking loop on hardware to avoid FXC hitches.
+   if(!skipShadowPrecompile&&renderer.info?.programs&&renderer.shadowMap?.enabled){
     const shadowTarget=target??new T.WebGLRenderTarget(1,1);
     const shadowLighting={scene:idleScene,key:'idle'};
     try{
      for(let i=0;i<pendingMeshes.length;i+=step){
-      await wait(software?60:16);
-      if(!await quiet())return;
+      await wait(software?60:80);
+      if(!await waitSustainedIdle())return;
       const depth=await shadowViews(T,renderer,scene,camera,pendingMeshes.slice(i,i+step),true,halted,idleLights);
       if(!isBusy()&&depth.views.length){
        await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{depth:true,stopped:halted,lighting:shadowLighting});

@@ -1,9 +1,9 @@
 // Keep architecture visible across the quad. Interior fittings and small
 // rail/furniture batches do not need the same range as a building shell.
 function viewRange(o,r,lite){
- const fine=/interiors|interior detail|near fixtures|furniture|study pods|lab desks/i.test((o.parent?.name??'')+' '+o.name+' '+(o.material?.name??''));
+ const fine=/interiors|interior detail|near fixtures|furniture|study pods|lab desks|dining|stall|counter|utensil|menu|chair|table|bench|screen/i.test((o.parent?.name??'')+' '+o.name+' '+(o.material?.name??''));
  const range=r<.55?32:r<2?49:r<7?74:r<19?111:r<32?148:199;
- return 10+(fine?Math.min(range,34+r):range)*(lite?.78:1);
+ return 10+(fine?Math.min(range,26+r):range)*(lite?.78:1);
 }
 function viewCells(T, roots, lite) {
  const bins = /* @__PURE__ */ new Map(), largeList = [], ball = new T.Sphere(); for (const root of roots)

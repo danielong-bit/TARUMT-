@@ -43,10 +43,16 @@ function workshop(Three,a,ctx={}){
   const batches=new Map(),insts=new Map(),rand=sequence(seed),[ox,oz]=origin;stats.districts++;
   const batch=(kind=P,era="scene")=>{const k=era+"|"+kind;return batches.get(k)??(batches.set(k,makeBuffer(Three)),batches.get(k));};
   const dec=(kind,era,o)=>{
-   o.name=label+" / "+kind+(era==="scene"?"":" / "+era);o.position.set(ox,0,oz);
+   o.name=label+" / "+kind+(era==="scene"?"":" / "+era);
    o.castShadow=!["glass","shadow","fine","glow","signs","leaf"].includes(kind);o.receiveShadow=!["glow","shadow"].includes(kind);
    if(kind==="shadow")o.renderOrder=1;else if(kind===G)o.renderOrder=2;
-   (a[era]||a.scene).add(o);meshes.push(o);stats.batches++;stats.triangles+=o.geometry.index.count/3*(o.count||1);stats.positions+=o.geometry.attributes.position.count;return o;
+   const par=a[era]||a.scene;
+   if((kind==="shadow"||kind==="fine")&&!/^(DTAR|West Garden)\b/.test(label)){
+    const lod=new Three.LOD(),far=kind==="shadow"?(a.lite?55:75):(a.lite?48:68);
+    lod.name=o.name+" / lod";lod.position.set(ox,0,oz);o.position.set(0,0,0);
+    lod.addLevel(o,0);lod.addLevel(new Three.Group(),far,.1);par.add(lod);
+   }else{o.position.set(ox,0,oz);par.add(o);}
+   meshes.push(o);stats.batches++;stats.triangles+=o.geometry.index.count/3*(o.count||1);stats.positions+=o.geometry.attributes.position.count;return o;
   };
   const face=(pts,c,kind=P,era="scene",sh=1,uv)=>batch(kind,era).add(pts,mats.color(c),uv,sh);
   const placard=(x,y,z,u,v,c,kind=P,era="scene",uv,sh=1)=>{

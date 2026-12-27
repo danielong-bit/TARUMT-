@@ -10,14 +10,17 @@ export function baseRatio(width,height,dpr,lite,native=false){
 export function frameBudget(){
  const levels=[1,.90,.80,.71];
  let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
- let pressure=0,severe=0,hold=0;
+ let pressure=0,severe=0,hold=0,heavy=0;
  function reset(){slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
  function resize(next){
   level=next;reset();settle=70;hold=22;
   return true;
  }
  return {
-  reset,get scale(){return levels[level];},
+  reset(){reset();heavy=0;},
+  get scale(){return levels[level];},
+  get tier(){return level;},
+  get heavy(){return heavy>=12;},
   // Software rasterizers can spend seconds completing a real GPU fence.
   // Normal frame-time sampling rejects long tab suspensions; use confirmed
   // completed fence durations instead, with a separate hysteresis.
@@ -32,6 +35,9 @@ export function frameBudget(){
   },
   sample(ms){
    if(!(ms>0)||ms>500){reset();return false;}
+   // Track sustained >33 ms contention even at the floor DPR tier so callers
+   // can relax secondary post-fx & reflection cadence without breaking DPR contract.
+   heavy=ms>=33?Math.min(40,heavy+1):ms<24?Math.max(0,heavy-2):Math.max(0,heavy-1);
    // A cold entry at 15–30 fps used to spend 64 frames at full size,
    // then another 98 per step. Act on a run of missed frames even while
    // settling, but ignore isolated upload/GC stalls and resize feedback.
@@ -119,13 +125,17 @@ export function cacheReflection(T,mirror,readState,hooks){
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
  mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
   if(clipped?.(geometry??mirror.geometry,camera,mirror.matrixWorld))return;
-  const {time,blend,light,force,defer=false,minInterval=0}=readState();
+  const {time,blend,light,force,defer=false,minInterval=0,moveInterval=0}=readState();
   const sameContext=stamp>-Infinity&&lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position);
   if(!force&&sameContext&&time>=stamp){
+   const dt=time-stamp;
+   // While moving/turning under GPU pressure, allow brief reuse (caller-controlled
+   // moveInterval) and snap back to a crisp exact refresh as soon as settled.
+   if(moveInterval>0&&dt<moveInterval)return;
    // A stale texture also has a stale projective matrix. Never hold it
    // across a change of view, even on a shadow update or an era fade.
    const interval=Math.min(.14,Math.max(.09,minInterval,defer?.125:0));
-   if(time-stamp<interval&&lastBlend===blend&&eye.equals(camera.position)&&
+   if(dt<interval&&lastBlend===blend&&eye.equals(camera.position)&&
      rot.equals(camera.quaternion)&&projection.equals(camera.projectionMatrix))return;
   }
   hooks?.beforeDraw?.();

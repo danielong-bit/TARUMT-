@@ -65,7 +65,7 @@ function kit(T,a){
  const root=(h,l)=>{const q=new T.Group();q.name="Block L / "+l;q.position.y=tile;q.userData.gradeAnchor=[...anchor];(h??a.scene).add(q);return q;};
  const base=root(a.scene,"Yum Yum Cafeteria"),now=root(a.present,PR),then=root(a.after,AF);
  const cull=(par,nm,far)=>{const lod=new T.LOD(),inn=new T.Group();lod.name="Block L / "+nm;inn.name=lod.name+" / contents";lod.position.set(-51.3,1,0);inn.position.set(51.3,-1,0);lod.addLevel(inn,0);lod.addLevel(new T.Group(),far,.1);par.add(lod);return inn;};
- const roots={shell:base,salon:cull(base,"dining room",lite?48:61),detail:cull(base,"close details",lite?30:42),present:cull(now,"open counters",lite?51:65),after:cull(then,"rain traces",lite?46:58)};
+ const roots={shell:base,salon:cull(base,"dining room",lite?44:54),detail:cull(base,"close details",lite?28:36),present:cull(now,"open counters",lite?44:54),after:cull(then,"rain traces",lite?40:50)};
  const mats=new Map(),ms={
   metal:[0,{roughness:.45,metalness:.18}],poly:[0,{roughness:.32,metalness:.035}],coat:[0,{map:maps.coat,roughness:.76}],column:[0,{map:maps.column,roughness:.6}],
   acoustic:[0,{map:maps.acoustic,roughness:.92}],ceramic:[0,{map:maps.ceramic,roughness:.5}],checker:[0,{map:maps.checker,roughness:.52}],pavers:[0,{map:maps.pavers,roughness:.66}],

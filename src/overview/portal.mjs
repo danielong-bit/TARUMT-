@@ -69,11 +69,6 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  }
  const report=()=>corrections.open({capture:camera.capture,place:current?.label});
  const discardCurtain=()=>{curtain?.remove();curtain=curtainScene=null;};
- function showCurtain(scene,label){
-  discardCurtain();if(loading.visible)return;
-  curtain=document.createElement('div');curtain.className='oa-curtain';curtain.setAttribute('role','status');
-  curtain.setAttribute('aria-label',label);curtainScene=scene;document.body.append(curtain);
- }
  function finishCurtain(scene){
   if(!curtain||curtainScene!==scene)return;
   const cap=curtain;curtain=curtainScene=null;cap.classList.add('oa-arrived');
@@ -101,7 +96,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   },
   enter(action){
    if(!game.enter(action,env))return false;
-   loading.begin('world','Preparing graphics…',{delay:200});showCurtain('world','Preparing graphics');
+   discardCurtain();loading.begin('world','Preparing graphics…',{delay:0});
    endTool();camera.hide();setOpen(false);game.fit();return true;
   },
   change(state){
@@ -296,7 +291,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  setInterval(()=>{if(camera&&!root.hidden&&env.sync&&section!=='weather'&&env.hour!==klHour())lighting('auto');},30000);
  async function show(spot,all=false,holdForPreload=false,beforeDraw=null){
   discardCurtain();if(camera)el('query').disabled=true;lastSpot=spot;setOpen(true);
-  loading.begin('map','Opening campus…',{delay:camera?200:0});showCurtain('map','Opening campus');await paintLoading();
+  loading.begin('map','Opening campus…',{delay:0});await paintLoading();
   if(beforeDraw&&!await beforeDraw()){loading.cancel();discardCurtain();setOpen(false);return;}
   if(!camera){await init();loading.progress('Preparing map graphics…','map');const r=await camera.prepare();if(!r.ready)throw Error('Map graphics preparation: '+r.reason);}
   if(holdForPreload){loading.begin('world','Loading walking scene…');bootStart(true);return;}
