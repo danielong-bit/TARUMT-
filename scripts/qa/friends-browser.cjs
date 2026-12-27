@@ -1,9 +1,7 @@
 // Run with Playwright and Chromium. Uses the real release, server and WebRTC.
-// CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs [--walk]
+// CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs [--meet | --walk]
 // On a restricted network supply a working test relay via CAMPUS_ICE_SERVERS.
 const {chromium}=require('playwright');
-const {readFileSync}=require('node:fs');
-const {resolve}=require('node:path');
 const {once}=require('node:events');
 const assert=require('node:assert/strict');
 
@@ -29,14 +27,13 @@ async function receivedAudio(page){
 }
 
 async function check(){
- const {campusServer}=await import('../serve-campus.mjs');
- const release=readFileSync(resolve(__dirname,'../../play/index.html'),'utf8');
+ const {releaseServer}=await import('../serve-campus.mjs');
  // No external STUN calls during local tests unless explicitly configured.
  process.env.CAMPUS_ICE_SERVERS??='[]';
- const server=campusServer(release,null).listen(0,'127.0.0.1');
+ const server=(await releaseServer(null)).listen(0,'127.0.0.1');
  await once(server,'listening');
  const origin='http://127.0.0.1:'+server.address().port;
- const errors=[];
+ const errors=[],traffic=new Map();
  let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
@@ -44,6 +41,16 @@ async function check(){
     '--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   async function phone(width,height){
    const p=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+   const received={moves:0,stages:new Set(),models:0};
+   p.on('response',r=>{
+    if(r.url().includes('/campus-assets/student-')&&r.ok())received.models++;
+   });
+   traffic.set(p,received);
+   p.on('websocket',socket=>socket.on('framereceived',({payload})=>{
+    const data=JSON.parse(payload);
+    if(data.type==='moves')received.moves++;
+    if(data.type==='state')received.stages.add(data.stage);
+   }));
    p.setDefaultTimeout(120000);
    p.on('pageerror',error=>errors.push(error.message));
    await p.goto(origin,{waitUntil:'commit'});
@@ -86,19 +93,29 @@ async function check(){
    await p.tap('#fr-listen');await p.locator('audio[data-friend]').waitFor({state:'detached'});
    await p.tap('#fr-party');
   });
-  if(process.argv.includes('--walk')){
+  const walking=process.argv.includes('--walk');
+  if(walking||process.argv.includes('--meet')){
    await both(p=>p.tap('#fr-walk'));
    for(const next of ['Library','Yum Yum','Walk complete']){
     await both(p=>expectText(p,'#fr-open',next,1200000));
-    console.log('Shared status on both clients',next);
+    console.log('Shared status on both clients',next,'movement frames',
+     [...traffic.values()].map(client=>client.moves));
+    if(next==='Library')await both(p=>p.waitForSelector('.friend-tag:not([hidden])'));
     await both(p=>p.tap('#fr-open'));
+    if(!walking)break;
     if(next!=='Walk complete')await both(p=>p.tap('#fr-follow'));
+   }
+   for(const client of traffic.values()){
+    assert.equal(client.models,1);
+    // Both spawns can arrive in a single full checkpoint update at Gate 1.
+    if(walking)assert.ok(client.moves>0);
+    assert.deepEqual([...client.stages],walking?[0,1,2,3]:[0,1]);
    }
   }
   await b.tap('#fr-leave');await expectText(a,'#fr-count','1/6');
   await a.tap('#fr-leave');
   assert.deepEqual(errors,[]);
   console.log('Room closed without browser errors');
- }finally{await browser?.close();server.close();}
+ }finally{await browser?.close();server.shutdown();}
 }
 check().catch(error=>{console.error(error);process.exitCode=1;});

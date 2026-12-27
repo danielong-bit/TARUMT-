@@ -63,7 +63,7 @@ This Caddyfile enables HTTPS and WebSocket upgrades for the game.
 
 ```caddyfile
 campus.example.org {
-    @campus path / /index.html /play/ /play/index.html /api/friends
+    @campus path / /index.html /play/ /play/index.html /api/friends /campus-assets/* /healthz
     handle @campus {
         reverse_proxy 127.0.0.1:3000
     }
@@ -74,6 +74,12 @@ campus.example.org {
 ```
 
 Keep the Node port private. Other proxies must forward upgrades at `/api/friends`, preserve the browser's `Origin` and pass the original `Host` and `X-Forwarded-Proto: https`. Set `CAMPUS_PUBLIC_ORIGIN` to the browser's exact origin, including any non-default port. Apply connection limits at the proxy. If access must be restricted to students, protect both the page and socket with your institution's access controls.
+
+### Cache and restarts
+
+Allow `/campus-assets/*` in any path allowlist. Keep the `Link`, `ETag`, `Cache-Control` and `Vary` response headers intact. The shared host preloads the student model once and gives it a content-specific URL. Unrelated updates can reuse it. A matching HTML validator returns HTTP 304. A missing model or a different source file leaves the model embedded. The local corrections server and downloaded HTML always keep the embedded version.
+
+Set the host's HTTP health check to `GET /healthz`. It returns a small status response without room codes, identities or traffic information. During a managed restart the server asks connected browsers to close with WebSocket code 1012. All rooms are temporary. Players need a new invite after a restart.
 
 ### Map reports
 
@@ -106,4 +112,25 @@ Run `npm test` for routing, room isolation, checkpoint, permissions and other re
 CHROMIUM_PATH=/path/to/chromium node scripts/qa/friends-browser.cjs --walk
 ```
 
-This opens the packaged game in two isolated touch-enabled profiles and uses Chromium's synthetic audio input. It measures audio from the **remote** stream in both directions, checks silence after mute and tests recovery. The optional `--walk` runs both auto walks and waits for the shared checkpoints. Direct local voice is the default for this check. Supply `CAMPUS_ICE_SERVERS` and your test TURN settings if the browser cannot make direct connections. Keep `CAMPUS_PUBLIC_ORIGIN` unset for this local check.
+This opens the packaged game in two isolated touch-enabled profiles and uses Chromium's synthetic audio input. It measures audio from the **remote** stream in both directions, checks silence after mute and tests recovery. Use `--meet` for a shorter check of both avatars at Gate 1. The optional `--walk` runs both auto walks and waits for the shared checkpoints. Direct local voice is the default for this check. Supply `CAMPUS_ICE_SERVERS` and your test TURN settings if the browser cannot make direct connections. Keep `CAMPUS_PUBLIC_ORIGIN` unset for this local check.
+
+### Repeat the server benchmark
+
+From the repository root after `npm ci`, run the commands below individually. Each starts and closes its own loopback server. No external account, relay or microphone is needed.
+
+```sh
+node scripts/qa/friends-benchmark.mjs
+node scripts/qa/friends-benchmark.mjs --legacy
+node scripts/qa/friends-benchmark.mjs --capacity
+```
+
+The standard run uses ten six-player rooms. Each round runs 24 steps and waits until every participant has the correct positions. The first round moves one player per room and the next moves all six. The `--legacy` flag requests full snapshots on the same server. The optional `--capacity` check opens 100 rooms with 600 local connections and requires enough file descriptors. These short checks measure application payloads. They exclude transport overhead and audio media and do not predict production capacity.
+
+| Movement over 24 steps, 60 clients | Full snapshots on dd6f00d | Compact updates | Reduction |
+| --- | ---: | ---: | ---: |
+| One player moving per room | 1,851,360 B | 107,220 B | 94.2% |
+| Six players moving per room | 1,859,460 B | 362,700 B | 80.5% |
+
+The hosted build transferred 11,736,489 bytes on a first gzip request, including 6,374,129 bytes for the model. With a warm cache and an unchanged build, the HTML response was 304 with no body and Chromium reused the model without requesting it again. A cold load still needs the full download.
+
+The game requests `moves-v1` on connection. Entry, departure, voice changes and new checkpoints still send a complete room state. Movement updates carry only changed slots and the players at the current stop. The server checks arrivals with the original coordinates before rounding positions for display. When a browser falls behind, the server skips stale movement frames and sends the latest complete state when the socket drains. Sustained congestion can disconnect that browser. Older browsers running the previous game still receive full snapshots.

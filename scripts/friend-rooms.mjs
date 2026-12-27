@@ -2,10 +2,12 @@
 // receives a room snapshot. No chat history or persistent player data.
 import {createHmac,randomBytes,randomUUID} from 'node:crypto';
 import {WebSocket,WebSocketServer} from 'ws';
+import {moveRow,movementProtocol} from '../src/friends/moves.mjs';
 import {graph} from '../src/overview/path-data.mjs';
 
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const maxRooms=100,maxPlayers=6;
+const tickMs=100,softLimit=16*1024,hardLimit=128*1024;
 const targets=['gate-1','library','yum-yum'].map(key=>graph.rows[graph.stops[key]]);
 const idleMs=15*60_000,roomMs=2*60*60_000;
 export const friendsMeta='<meta name="campus-friends" content="enabled">';
@@ -29,7 +31,7 @@ function allowed(req,publicOrigin){
 
 function send(ws,json){
  if(ws.readyState!==WebSocket.OPEN)return;
- if(ws.bufferedAmount>128*1024){ws.terminate();return;}
+ if(ws.bufferedAmount>hardLimit){ws.terminate();return;}
  ws.send(json);
 }
 function warn(ws,message){
@@ -127,17 +129,6 @@ function broadcast(room,message){
  const json=JSON.stringify(message);
  for(const ws of room.players.keys())send(ws,json);
 }
-function queueState(room){
- // Coalesce the whole party's movement into at most ten snapshots per second.
- if(room.timer)return;
- room.timer=setTimeout(()=>{
-  room.timer=null;
-  const players=[...room.players.values()],stage=room.stage;
-  const arrived=players.filter(p=>atStop(p,stage)).map(p=>p.id);
-  broadcast(room,{type:'state',players,stage,arrived});
- },100);
-}
-
 export function attachFriendRooms(server,{
  shared=false,origin=process.env.CAMPUS_PUBLIC_ORIGIN,
  ice=process.env.CAMPUS_ICE_SERVERS,turnSecret=process.env.CAMPUS_TURN_SECRET
@@ -146,22 +137,67 @@ export function attachFriendRooms(server,{
  if(publicOrigin&&!/^https?:\/\//.test(publicOrigin))throw Error('CAMPUS_PUBLIC_ORIGIN must be an HTTP(S) origin.');
  const servers=readIceServers(ice);
  const rooms=new Map(),clients=new Map();
+ let draining=false;
  const wss=new WebSocketServer({noServer:true,clientTracking:false,maxPayload:20*1024,maxFragments:16,
   maxBufferedChunks:64,closeTimeout:3000,perMessageDeflate:false});
+
+ // Merge a burst into one update. After idle time, don't add a whole
+ // extra tick of latency. Only moving rooms own timers.
+ function queueMoves(room,player){
+  if(player)room.moves.add(player);
+  if(room.timer)return;
+  const wait=Math.max(12,room.lastTick+tickMs-performance.now());
+  room.timer=setTimeout(()=>flush(room,false),wait);
+ }
+
+ function flush(room,full=true){
+  clearTimeout(room.timer);room.timer=null;
+  room.lastTick=performance.now();
+  const players=[...room.players.values()],stage=room.stage;
+  const here=players.filter(p=>atStop(p,stage));
+  let snapshot,delta,retry=false;
+  for(const ws of room.players.keys()){
+   const client=clients.get(ws);
+   if(ws.readyState!==WebSocket.OPEN)continue;
+   if(!full&&ws.bufferedAmount>softLimit){
+    // Don't build a queue of stale positions on a slow mobile link.
+    // Restore a complete baseline once the socket drains, even if the
+    // last moving player has stopped by then.
+    client.behind??=room.lastTick;
+    if(ws.bufferedAmount>hardLimit||room.lastTick-client.behind>5000)ws.terminate();
+    else retry=true;
+    continue;
+   }
+   if(!full&&!room.moves.size&&client.behind==null)continue;
+   if(full||!client.compact||client.behind!=null){
+    snapshot??=JSON.stringify({type:'state',players,stage,arrived:here.map(p=>p.id)});
+    send(ws,snapshot);
+    client.behind=null;
+   }else{
+    delta??=JSON.stringify({type:'moves',moves:Array.from(room.moves,moveRow),arrived:here.map(p=>p.color)});
+    send(ws,delta);
+   }
+  }
+  room.moves.clear();
+  if(retry)queueMoves(room);
+ }
 
  function connect(ws){
   const now=Date.now();
   let room,player,lastWave=0;
-  const allowUpdate=limit(100,40),allowChat=limit(5,1),allowSDP=limit(12,2),allowICE=limit(75,10);
+  const allowUpdate=limit(100,40),allowChat=limit(5,1),allowVoice=limit(10,3),allowSDP=limit(12,2),allowICE=limit(75,10);
   const client={alive:true,last:now,expires:now+10_000};
+  // The heartbeat interval is longer than the first-message deadline.
+  const deadline=setTimeout(()=>reject(ws,'Session expired. Please reconnect.'),10_000);
+  deadline.unref();
   clients.set(ws,client);
   ws.on('error',()=>ws.terminate());
   ws.on('pong',()=>{client.alive=true;});
   ws.on('close',()=>{
-   clients.delete(ws);
-   if(!room)return;
+   clearTimeout(deadline);clients.delete(ws);
+   if(!room||draining)return;
    room.players.delete(ws);
-   if(room.players.size)queueState(room);
+   if(room.players.size)flush(room);
    else{clearTimeout(room.timer);rooms.delete(room.code);}
   });
 
@@ -173,7 +209,7 @@ export function attachFriendRooms(server,{
    if(msg.type==='create'){
     if(rooms.size>=maxRooms)return reject(ws,'All rooms are busy. Please try later.');
     const code=newCode(rooms);
-    room={code,players:new Map(),stage:0,expires:time+roomMs};
+    room={code,players:new Map(),moves:new Set(),lastTick:0,stage:0,expires:time+roomMs};
     rooms.set(code,room);
    }else if(msg.type==='join'){
     const code=typeof msg.code==='string'?msg.code.trim().toUpperCase():'';
@@ -189,11 +225,13 @@ export function attachFriendRooms(server,{
    let color=0;
    while(used.has(color))color++;
    player={id:randomUUID(),name,color,pose:null,mic:false,listening:false};
+   clearTimeout(deadline);
+   client.compact=msg.sync===movementProtocol;
    room.players.set(ws,player);
    client.expires=room.expires;
    const iceServers=playerIce(servers,turnSecret,player,room.expires);
    send(ws,JSON.stringify({type:'welcome',id:player.id,code:room.code,iceServers}));
-   queueState(room);
+   flush(room);
   }
 
   ws.on('message',(data,binary)=>{
@@ -216,8 +254,9 @@ export function attachFriendRooms(server,{
      // must not clear a checkpoint for the remaining players.
      if(unchanged(player.pose,pose))break;
      player.pose=pose;
-     if(room.players.size>=2&&[...room.players.values()].every(p=>atStop(p,room.stage)))room.stage++;
-     queueState(room);
+     if(room.players.size>=2&&atStop(player,room.stage)&&[...room.players.values()].every(p=>atStop(p,room.stage))){
+      room.stage++;flush(room);
+     }else queueMoves(room,player);
      break;
     }
     case 'wave':
@@ -237,9 +276,13 @@ export function attachFriendRooms(server,{
      if(typeof enabled!=='boolean'||typeof listening!=='boolean'||enabled&&!listening){
       return warn(ws,'Invalid voice settings.');
      }
+     if(player.mic===enabled&&player.listening===listening)break;
+     if(listening&&!allowVoice(time))return reject(ws,'Too many voice changes. Please rejoin.');
+     // A quick leave/rejoin must tear down old WebRTC peers on both ends.
+     // Never coalesce consent transitions into the movement tick.
      player.mic=enabled;
      player.listening=listening;
-     queueState(room);
+     flush(room);
      break;
     }
     case 'signal':{
@@ -254,7 +297,7 @@ export function attachFriendRooms(server,{
      break;
     }
     case 'restart':
-     if(room.stage===targets.length){room.stage=0;queueState(room);}
+     if(room.stage===targets.length){room.stage=0;flush(room);}
      break;
     default:reject(ws,'Unknown room action.');
    }
@@ -283,10 +326,16 @@ export function attachFriendRooms(server,{
   }
  },15_000);
  heartbeat.unref();
- server.once('close',()=>{
+ function stop(){
+  if(draining)return;
+  draining=true;
   clearInterval(heartbeat);
   server.off('upgrade',upgrade);
-  for(const ws of clients.keys())ws.terminate();
+  for(const room of rooms.values())clearTimeout(room.timer);
+  rooms.clear();
+  for(const ws of clients.keys())ws.close(1012,'Server restarting');
   wss.close();
- });
+ }
+ server.once('close',stop);
+ return stop;
 }

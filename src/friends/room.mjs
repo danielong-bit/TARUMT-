@@ -1,3 +1,4 @@
+import {movementProtocol,applyMoves} from './moves.mjs';
 import {roomVoice} from './voice.mjs';
 
 export const stops=[
@@ -18,7 +19,7 @@ export function connectRoom(hello,events){
  const url=new URL('/api/friends',location.href);
  url.protocol=location.protocol==='https:'?'wss:':'ws:';
  const ws=new WebSocket(url);
- let user,voice,lastSent=0,prev=null,pose=null,ended=false,reason='';
+ let user,voice,state,lastSent=0,prev=null,pose=null,ended=false,reason='';
  const send=data=>{
   if(!ended&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data));
  };
@@ -41,7 +42,7 @@ export function connectRoom(hello,events){
   voice?.dispose();ws.close();
   events.end(message);
  }
- ws.onopen=()=>send(hello);
+ ws.onopen=()=>send({...hello,sync:movementProtocol});
  ws.onmessage=({data})=>{
   if(ended)return;
   const msg=JSON.parse(data);
@@ -55,11 +56,18 @@ export function connectRoom(hello,events){
    events.welcome(user,voice);
    publish(pose);
   }else if(msg.type==='state'){
-   voice.sync(msg.players);
-   events.state(msg);
+   state=msg;
+   voice.sync(state.players);
+   events.state(state);
+  }else if(msg.type==='moves'&&state){
+   state=applyMoves(state,msg);
+   events.state(state);
   }else if(msg.type==='signal')voice.signal(msg);
   else if(msg.type==='wave'||msg.type==='chat')events.message(msg);
  };
- ws.onclose=()=>end(reason||(user?'Disconnected. Rejoin using your room code.':'Could not connect to the campus server.'));
+ ws.onclose=event=>{
+  if(event.code===1012)return end('Campus server restarting. Create a new room when it returns.');
+  end(reason||(user?'Disconnected. Rejoin using your room code.':'Could not connect to the campus server.'));
+ };
  return {publish,send,end};
 }

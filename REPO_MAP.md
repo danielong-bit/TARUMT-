@@ -12,7 +12,7 @@ This is an index to the existing implementation, not a proposed replacement stru
 | Auto/free flight | `src/campus-tour.mjs` (95s Gate 1 and optional 203s extended route), `src/flight-menu.mjs` (menu), `src/arena-tour.mjs` (legacy 27s route), `src/arena-flight.mjs` (manual movement), `src/tour-weather.mjs` |
 | Aerial campus and tools | `src/overview/portal.mjs`, `src/overview/camera.mjs`, `src/overview/gpu-fence.mjs`, `src/overview/model.mjs`, `src/overview/prepared-terrain-texture.mjs`, `src/overview/citc-roof.mjs`, `src/overview/arena-curtains.mjs`, `src/overview/plan.mjs` |
 | Place search and auto walk | `src/overview/place-search.mjs`, `plan.mjs`, `navigate.mjs`, `scripts/bake-paths.mjs`, `scripts/qa/auto-walk.mjs` |
-| Friend rooms, chat and voice | `src/friends/`, `scripts/serve-campus.mjs`, `scripts/friend-rooms.mjs`, [hosting and privacy](docs/CAMPUS-FRIENDS.md) |
+| Friend rooms, chat and voice | `src/friends/`, `scripts/serve-campus.mjs`, `scripts/friend-rooms.mjs`, `scripts/qa/friends-benchmark.mjs`, [hosting and privacy](docs/CAMPUS-FRIENDS.md) |
 | Shuttle data and UI | `src/overview/bus-schedule-data.mjs` (dated published source data), `bus-schedule.mjs` (MYT/date selection), `bus-schedule-panel.mjs` (view), [official evidence](docs/map-evidence/tarumt-bus-timetable-2026.md) |
 | Reference corrections and local fixtures | `src/citc-setback.mjs`, `src/overview/plan.mjs`, `src/overview/perimeter.mjs`, `src/melati.mjs` |
 | Live campus | `src/campus-life.mjs`, `src/life-campus-bus.mjs`, `src/campus-cats.mjs` |

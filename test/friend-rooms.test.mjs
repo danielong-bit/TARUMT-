@@ -6,6 +6,7 @@ import {createHmac} from 'node:crypto';
 import {WebSocket} from 'ws';
 import {campusServer} from '../scripts/serve-campus.mjs';
 import {attachFriendRooms,friendsMeta} from '../scripts/friend-rooms.mjs';
+import {movementProtocol,applyMoves} from '../src/friends/moves.mjs';
 import {graph} from '../src/overview/path-data.mjs';
 
 const page='<html><head></head></html>';
@@ -38,9 +39,9 @@ async function setup(t,options){
    ws.close();return once(ws,'close');
   }};
  }
- async function player(name,code){
+ async function player(name,code,sync){
   const p=await connect();
-  p.send({type:code?'join':'create',code,name});
+  p.send({type:code?'join':'create',code,name,sync});
   return Object.assign(p,await p.next('welcome'));
  }
  return {root,connect,player};
@@ -126,7 +127,7 @@ test('two separate connections share movement, waves and all three stops, includ
  const halfway=await a.next('state',s=>s.arrived.includes(b.id));
  assert.equal(halfway.stage,1);
  b.send({type:'pose',pose:null});
- await a.next('state',s=>s.players[1].pose===null);
+ await a.next('state',s=>s.stage===1&&s.players[1]?.pose===null);
  a.send(at('library'));
  b.send(at('library'));
  for(const p of [a,b])await p.next('state',s=>s.stage===2);
@@ -255,4 +256,96 @@ test('shared server keeps report uploads disabled while serving friend rooms',as
  assert.doesNotMatch(html,/campus-inbox/);
  assert.match(response.headers.get('permissions-policy'),/microphone=\(self\)/);
  assert.equal((await fetch(root+'/api/corrections',{method:'POST'})).status,404);
+});
+
+test('compact and older clients share one room, one precise checkpoint and one roster',async t=>{
+ const {player}=await setup(t);
+ const a=await player('Dan',undefined,movementProtocol),b=await player('阿明',a.code);
+ const initial=await a.next('state',s=>s.players.length===2);
+ const pos=at('gate-1',{yaw:Math.PI,moving:true});
+ a.send(pos);
+ const packet=await a.next('moves');
+ assert.equal(packet.moves.length,1);
+ assert.equal(packet.moves[0][0],0);
+ const next=applyMoves(initial,packet);
+ assert.deepEqual(next.arrived,[a.id]);
+ assert.equal(next.players[1],initial.players[1]);
+ assert.equal(initial.players[0].pose,null);
+ const {pose}=next.players[0];
+ for(const key of ['x','y','z'])assert.ok(Math.abs(pose[key]-pos.pose[key])<=.0005);
+ assert.ok(Math.abs(pose.yaw-pos.pose.yaw)<.000051);
+ assert.equal(pose.moving,true);
+ const legacy=await b.next('state',s=>s.arrived.includes(a.id));
+ assert.deepEqual(legacy.players[0].pose,pos.pose);
+ assert.ok(!b.inbox.some(m=>m.type==='moves'));
+ assert.ok(Buffer.byteLength(JSON.stringify(packet))<Buffer.byteLength(JSON.stringify(legacy))/2);
+ assert.ok(!JSON.stringify(packet).includes('Dan'));
+ // Positions are rounded only on the wire. Just outside the six-metre
+ // boundary must not complete the stage.
+ const gate=at('gate-1');
+ b.send(at('gate-1',{x:gate.pose.x+6.00001}));
+ const outside=applyMoves(next,await a.next('moves'));
+ assert.equal(outside.stage,0);
+ assert.deepEqual(outside.arrived,[a.id]);
+ b.send(gate);
+ const passed=await a.next('state',s=>s.stage===1);
+ assert.equal(passed.players.length,2);
+ await b.next('state',s=>s.stage===1);
+ b.send({type:'pose',pose:null});
+ const away=applyMoves(passed,await a.next('moves'));
+ assert.equal(away.players[1].pose,null);
+ assert.deepEqual(away.arrived,[]);
+});
+
+test('an immediate slot change discards queued movement from the departing player',async t=>{
+ const {player}=await setup(t);
+ const a=await player('A',undefined,movementProtocol),b=await player('B',a.code,movementProtocol);
+ await a.next('state',s=>s.players.length===2);
+ b.send(at('library'));
+ await b.close();
+ await a.next('state',s=>s.players.length===1&&s.players[0].id===a.id);
+ const c=await player('C',a.code,movementProtocol);
+ const fresh=await a.next('state',s=>s.players.some(p=>p.id===c.id));
+ assert.equal(fresh.players[1].color,1);
+ assert.equal(fresh.players[1].pose,null);
+ a.send(at('gate-1'));
+ const update=await a.next('moves',m=>m.moves.some(row=>row[0]===0));
+ assert.deepEqual(update.moves.map(row=>row[0]),[0]);
+ assert.equal(applyMoves(fresh,update).players[1].pose,null);
+});
+
+test('rapid voice leave and rejoin are ordered even inside one movement tick',async t=>{
+ const {player}=await setup(t);
+ const a=await player('A',undefined,movementProtocol),b=await player('B',a.code,movementProtocol);
+ await a.next('state',s=>s.players.length===2);
+ b.send({type:'mic',enabled:false,listening:true});
+ await a.next('state',s=>s.players[1]?.listening);
+ b.send({type:'mic',enabled:false,listening:false});
+ b.send({type:'mic',enabled:true,listening:true});
+ for(const active of [false,true]){
+  const state=await a.next('state',s=>s.players.length===2);
+  assert.equal(state.players[1].listening,active);
+  assert.equal(state.players[1].mic,active);
+ }
+});
+
+test('an overloaded connection resumes at the last stop even without new motion',async t=>{
+ const {player}=await setup(t);
+ const a=await player('A',undefined,movementProtocol),b=await player('B',a.code,movementProtocol);
+ await a.next('state',s=>s.players.length===2);
+ await b.next('state',s=>s.players.length===2);
+ // Simulate congestion only on the server side of A. B should still get
+ // a normal motion update. WebSocket.send itself is never mocked.
+ const buffered=Object.getOwnPropertyDescriptor(WebSocket.prototype,'bufferedAmount');
+ let congested=true;
+ t.mock.getter(WebSocket.prototype,'bufferedAmount',function(){
+  if(congested&&this._socket?.remotePort===a.ws._socket.localPort)return 20*1024;
+  return buffered.get.call(this);
+ });
+ b.send(at('library'));
+ await b.next('moves');
+ congested=false;
+ const catchup=await a.next('state',s=>s.players[1]?.pose!=null);
+ assert.deepEqual(catchup.players[1].pose,at('library').pose);
+ assert.ok(!a.inbox.some(m=>m.type==='moves'));
 });
