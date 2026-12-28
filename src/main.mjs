@@ -1,3 +1,4 @@
+import {createWalkCamera} from './walk-camera.mjs';
 import {createManualWalk} from './manual-walk.mjs';
 import {installLibraryLink} from './library-link.mjs';
 import {probeRendererCanvas,softwareGL} from './renderer-context.mjs';
@@ -61,7 +62,7 @@ import {freezeContainerMatrices} from './static-world.mjs';
 import {clearStartupWarmup,prepareStartupView,prepareEraView,warmCampusIdle,drainGpu} from './startup-view.mjs';
 import {retryStartupPreparation,waitForStartupContext,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
 import {eraTransition,eraReadiness} from './era-transition.mjs';
-import {placeWater,WET_AREAS,updateWetPatchOpacity,prepareWetPatchMaterials} from './surface-water.mjs';
+import {wetFootfall,footRipples,placeWater,WET_AREAS,updateWetPatchOpacity,prepareWetPatchMaterials} from './surface-water.mjs';
 import {installMalinja} from './campus-packs/malinja.mjs';
 import {installCampusHorizon} from './horizon.mjs';
 import {installSetapakEdge} from './setapak-edge.mjs';
@@ -598,6 +599,7 @@ for(let i=0;i<pPos.length;i+=3){pBase[i]=rng()*51-25.5;pBase[i+1]=rng()*9.5;pBas
 const pd=new T.BufferGeometry();pd.setAttribute('position',new T.BufferAttribute(pPos,3));
 const dust=new T.Points(pd,new T.PointsMaterial({map:moteMap(T),color:'#e5d9c0',size:lite?.044:.051,transparent:true,opacity:0,depthWrite:false}));
 dust.visible=false;dust.frustumCulled=false;scene.add(dust);
+const ripples=reduce?null:footRipples(T);
 const wetPatches=[],wet=WET_AREAS.map((area,i)=>placeWater(campusProfile,area,.116+i*.0008)).filter(Boolean);
 const libraryWet=terrainAvailable?libraryRainPools.filter(rainFitsForecourt).map(({x,z,w,d,above})=>({x,z,w,d,y:campusProfile(...LIBRARY_ANCHOR)+above})):[];
 wet.push(...libraryWet);
@@ -610,6 +612,7 @@ const spot = document.createElement('canvas');spot.width=256;spot.height=128;con
 let grad=cc.createRadialGradient(128,64,10,128,64,63);grad.addColorStop(0,'#fff');grad.addColorStop(.74,'#fff');grad.addColorStop(1,'#000');cc.save();cc.translate(128,0);cc.scale(1.92,1);cc.translate(-128,0);cc.fillStyle=grad;cc.fillRect(50,0,156,128);cc.restore();
 const mask=new T.CanvasTexture(spot);
 for(const {x,z,w,d,y} of wet){const m=new T.MeshStandardMaterial({color:'#687b6d',roughness:.12,metalness:.12,alphaMap:mask,transparent:true,depthWrite:false,opacity:0});
+ ripples?.patch(m);
  const o=flat(x,z,w,d,m,y);o.renderOrder=4;wetPatches.push(o);
 }
 let mirror,entryWater;
@@ -664,6 +667,7 @@ const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,r
 // and campus crowds must not bake a transient coach position into their paths.
 const walkingMover={...mover,move:(p,dx,dz,dt)=>mover.move(p,dx,dz,dt,campusBus.walkOpen)};
 const manualWalk=createManualWalk(walkingMover);
+const walkCamera=createWalkCamera();
 const mkBusBtn=(id,key,fn)=>{const b=document.createElement('button');b.id=id;b.type='button';b.setAttribute('aria-keyshortcuts',key);b.hidden=true;b.onclick=fn;document.body.append(b);return b;};
 const busAction=mkBusBtn('campus-bus-action','U',requestBusRide);
 const busSeatAction=mkBusBtn('campus-bus-seat','V',cycleBusSeat);
@@ -680,7 +684,7 @@ function requestBusRide(){
  const probe={};if(!mover.place(probe,{x:saved.x,z:saved.z,y:saved.y,id:saved.supportId,bodyHeight:saved.bodyHeight}))return;
  if(studentDialogue.isOpen())studentDialogue.close('bus');
  busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true,{x:p.x,y:p.y+eye,z:p.z,yaw});resetShadow();document.body.classList.add('bus-riding');lifeSwitch.disabled=true;
- autoWalk=null;route.show(false);clearWalkInput();crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');distance=eyeStep=0;
+ autoWalk=null;route.show(false);clearWalkInput();crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');walkCamera.reset();
  const q=campusBus.riderPose();yaw=vyaw=q.yaw;pitch=vpitch=0;forceFrame=true;
 }
 function currentBusRide(){
@@ -688,7 +692,7 @@ function currentBusRide(){
  if(busRide.exitRequested&&campusBus.canExit()){
   const a=busRide.saved;
   if(mover.place(p,{x:a.x,z:a.z,y:a.y,id:a.supportId,bodyHeight:a.bodyHeight})){
-   yaw=vyaw=a.yaw;pitch=vpitch=a.pitch;crouch=a.bodyHeight<1.4;ey=crouch?1.12:eye;$('low').setAttribute('aria-pressed',String(crouch));footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
+   yaw=vyaw=a.yaw;pitch=vpitch=a.pitch;crouch=a.bodyHeight<1.4;ey=crouch?1.12:eye;$('low').setAttribute('aria-pressed',String(crouch));footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;walkCamera.reset();
    releaseBusRide();return false;
   }
  }
@@ -804,7 +808,7 @@ const arenaEntranceArm=entranceArms.find(a=>a.side===1);
 let footShown=p.y;
 // Hardware, native capture and QA stills keep the exact original camera path.
 const manualLookTime=isSoftwareGl&&!native&&!qa?createManualLookTime():null;
-let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=playerAudio.muted,drag=null,stickID=null,time=0,last=performance.now(),distance=0,eyeStep=0,captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
+let yaw=initial.yaw,pitch=initial.pitch,vyaw=yaw,vpitch=pitch,ey=eye,wasStarted=false,paused=true,crouch=false,target=0,blend=0,mute=playerAudio.muted,drag=null,stickID=null,time=0,last=performance.now(),captionTimer,helpTimer,lastPos={x:p.x,z:p.z},lastWetOpacity=-1,lastDustOpacity=-1,lastDustTime=-1,lastDustX=Infinity,lastDustY=Infinity,lastDustZ=Infinity,lastMirrorWater=null,lastMirrorInside=null,lastMirrorAtLib=null,lastMirrorOpacity=-1,lastPx='',lastPy='';
 let socialWasLocked=false;
 const story=makeCampusStory(),storyHud=$('campus-story-hud'),storySwitch=$('campus-story'),storyLang='en';
 let appliedStoryRevision=-1,metStudent=false;
@@ -1198,7 +1202,7 @@ function finishTour(){
  clearWalkInput();flight.phase='landed';flight.landedAt=time;p.bodyHeight=1.76;flight.roll=0;
  const end=flight.tour?flight.tour.pose(flight.tour.duration,reduce,flight.poseScratch):tourPose(TOUR_DURATION,flight.roofY,flight.padY,false,flight);
  yaw=vyaw=end.yaw;pitch=vpitch=flight.tour?end.pitch:-.02;
- footShown=p.y;lastPos.x=x;lastPos.z=z;distance=eyeStep=0;
+ footShown=p.y;lastPos.x=x;lastPos.z=z;walkCamera.reset();
  tourHudHidden=false;syncTourHud();flightHud.hidden=true;showWalkHelp();$('play-film').disabled=false;showLookMode(false);
  $('world-caption').classList.remove('show');$('gate-direction').classList.remove('show');captions.arrive(p,'Gate 1 Main Entrance');
  $('gate-direction').hidden=true;forceFrame=true;
@@ -1268,7 +1272,7 @@ function cycle(t,prepare=false,preloading=false){
   }
  }
  campusLife.resolveQueueWalk(p,queueBefore);
- const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne||wasRiding?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;distance=walked>1?0:distance+walked;eyeStep+=walked;
+ const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne||wasRiding?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;
  for(const arm of entranceArms){
   arm.open=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,arm.open,arm.side);
   const angle=gateBoomAngle(arm.hinge.rotation.z,arm.open,dt,reduce);
@@ -1290,7 +1294,13 @@ function cycle(t,prepare=false,preloading=false){
  // roughly two walking or three running footfalls per second.
  const running=!crouch&&walked>walkDt*3.8;
  const stride=crouch?.91:running?1.63:autoWalk?1.05:1.48;
- if(walked>.001&&distance>=stride){distance%=stride;const puddle=!sports?.above&&blend>.6&&wet.some(({x,z,w,d})=>Math.abs(x-p.x)<w*.5&&Math.abs(z-p.z)<d*.5);sound.step(puddle?'puddle':soundSpace?.surface??(p.z>45?'asphalt':'tile'),running,crouch);}
+ const bobEnabled=!reduce&&!paused&&!airborne&&!wasRiding&&!busRide&&!trailer&&!reel&&!prepare&&!preloading&&!studentDialogue.isOpen()&&!friends?.modal;
+ ripples?.tick(Math.min(.65,frameElapsed/1000));
+ if(walkCamera.advance(walked,walkDt,stride,crouch,bobEnabled)){
+  const puddle=!sports?.above&&wetFootfall(wet,p,lastWetOpacity);
+  if(puddle&&bobEnabled)ripples?.touch(p);
+  sound.step(puddle?'puddle':soundSpace?.surface??(p.z>45?'asphalt':'tile'),running,crouch);
+ }
  const k=1-Math.exp(-dt*18);
  // GPU fences can delay the next visible software frame by seconds. Catch
  // the already-requested manual heading up by actual elapsed draw time;
@@ -1302,7 +1312,7 @@ function cycle(t,prepare=false,preloading=false){
  footShown=reduce||airborne||busRide?p.y:Math.max(p.y-.09,Math.min(p.y+.09,footShown+(p.y-footShown)*(1-Math.exp(-dt*19))));
  coverParallax=stepParallax(coverParallax,coverParallaxTarget,dt,paused&&!trailer&&!reduce);
  if(paused&&!trailer&&!reduce){const px=(coverParallax.yaw*150).toFixed(2)+'px',py=(-coverParallax.pitch*150).toFixed(2)+'px';if(px!==lastPx){entryEl.style.setProperty('--px',px);lastPx=px;}if(py!==lastPy){entryEl.style.setProperty('--py',py);lastPy=py;}}
- camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+(reduce||trailer||walked<.002?0:Math.sin(eyeStep*8)*.018),p.z);camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:reduce||walked<.002?0:Math.sin(eyeStep*4)*.003,'YXZ');
+ camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+walkCamera.bob,p.z);camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:walkCamera.roll,'YXZ');
  showFlightPin();sky.position.copy(camera.position);
  blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,isSoftwareGl?Math.max(dt,.25):dt,reduce);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
  fog.color.copy(colors.pFog).lerp(colors.aFog,blend);fog.density=.00345+.0079*blend;
@@ -1516,7 +1526,7 @@ function endFilm(){
  if(!reel)return;
  const old=reel;reel=null;trailer=false;trailerBlend=null;trailerPose=null;
  Object.assign(p,old.p);yaw=vyaw=old.yaw;pitch=vpitch=old.pitch;target=old.target;blend=old.blend;
- crouch=old.crouch;ey=old.ey;footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=0;
+ crouch=old.crouch;ey=old.ey;footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;walkCamera.reset();
  $('stop-film').hidden=true;document.body.classList.remove('in-film');
  budget.reset();fitBuffer();
  camera.fov=lens();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -1648,7 +1658,7 @@ function onArrive(pose){
  manualLookTime?.reset();releaseBusRide();
  autoWalk=null;route.show(false);clearFlight();yaw=vyaw=pose.yaw;pitch=vpitch=pose.pitch;crouch=pose.crouched;ey=crouch?1.12:eye;
  $('low').setAttribute('aria-pressed',String(crouch));
- footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;distance=eyeStep=0;
+ footShown=p.y;lastPos.x=p.x;lastPos.z=p.z;walkCamera.reset();
  // A pre-rendered Gate 1 start already owns the exact shadow/reflection
  // cache for this pose. Teleports, changed weather and revisits still reset.
  if(!initialPrimed||preparedEntry!==entrySignature()){reflForceOnce=true;resetShadow();}
@@ -1874,7 +1884,7 @@ function teleport(x,z,id='ground',bodyHeight){
  if(studentDialogue.isOpen())studentDialogue.close('teleport');
  autoWalk=null;route.show(false);clearFlight();
  if(bodyHeight!==undefined)p.bodyHeight=bodyHeight;
- footShown=p.y;lastPos.x=x;lastPos.z=z;distance=0;
+ footShown=p.y;lastPos.x=x;lastPos.z=z;walkCamera.reset();
  manualWalk.reset();reflForceOnce=true;resetShadow();film?.reset();return true;
 }
 function showShot(t){

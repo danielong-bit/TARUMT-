@@ -23,6 +23,25 @@ export function selectCatSpots(mover){
  });
 }
 export function catVisible(enabled,era,distance,dy,lite=false){return enabled&&era<.45&&distance<(lite?25:35)&&Math.abs(dy)<5;}
+// A seated cat briefly interrupts grooming when someone comes close. Let
+// it settle even if the visitor stays. Keep the authored pose sequence and
+// feet anchored, and use a separate departure radius to avoid retriggers.
+export function updateCatAttention(cat,distance,dy,dt){
+ if(dt<=0)return;
+ if(distance>3.6||Math.abs(dy)>1.35){
+  cat.near=false;
+  cat.notice=0;
+ }else if(!cat.near&&distance<2.6&&Math.abs(dy)<.85){
+  cat.near=true;
+  cat.notice=1.25;
+ }
+ if(!cat.notice&&cat.action.timeScale>.999){cat.action.timeScale=1;return;}
+ const target=cat.notice>0 ? .12 : 1;
+ const rate=cat.notice>0?10:3;
+ cat.action.timeScale+=(target-cat.action.timeScale)*(1-Math.exp(-rate*dt));
+ cat.notice=Math.max(0,cat.notice-dt);
+}
+
 export function installCampusCats(T,scene,{mover,url,lite,reduce}){
  const spots=url?selectCatSpots(mover):[],root=new T.Group();root.name='Campus cats · present only';scene.add(root);
  let enabled=true,dead=false,status=url?'waiting':'disabled',error='',asset=null,pending=null;const cats=[];
@@ -42,7 +61,7 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
    const shadow=new T.Mesh(shadowGeo,shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=.018;wrapper.add(shadow,pivot);
    wrapper.position.set(spot.x,spot.y,spot.z);wrapper.rotation.y=spot.yaw;wrapper.visible=false;root.add(wrapper);
    const mixer=new T.AnimationMixer(base);const action=mixer.clipAction(clip);action.setLoop(T.LoopPingPong,Infinity).play();mixer.setTime(spot.phase);
-   cats.push({spot,wrapper,mixer,action,t:spot.phase});
+   cats.push({spot,wrapper,mixer,action,t:spot.phase,notice:0,near:false});
   }
   asset=gltf;status='ready';
  }
@@ -57,10 +76,17 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
    if(root.visible&&status==='waiting'&&spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<58))start();
    for(const c of cats){
     const s=c.spot,d=Math.hypot(s.x-p.x,s.z-p.z);c.wrapper.visible=catVisible(enabled,era,d,s.y-p.y,lite);
-    if(c.wrapper.visible&&!reduce){const elapsed=Math.min(.055,Math.max(0,dt));c.mixer.update(elapsed);c.t+=elapsed;}
+    if(!c.wrapper.visible){
+     if(c.near||c.action.timeScale!==1){c.near=false;c.notice=0;c.action.timeScale=1;}
+     continue;
+    }
+    if(reduce||dt<=0)continue;
+    const elapsed=Math.min(.1,dt);
+    updateCatAttention(c,d,s.y-p.y,elapsed);
+    c.mixer.update(elapsed);c.t+=elapsed;
    }
   },
-  stats:()=>({status,error,spots:spots.map(({label,x,y,z,supportId})=>({label,x,y,z,supportId})),visible:root.visible?cats.filter(c=>c.wrapper.visible).length:0,poses:cats.map(c=>({label:c.spot.label,visible:root.visible&&c.wrapper.visible,time:c.t,clipTime:c.action.time}))}),
+  stats:()=>({status,error,spots:spots.map(({label,x,y,z,supportId})=>({label,x,y,z,supportId})),visible:root.visible?cats.filter(c=>c.wrapper.visible).length:0,poses:cats.map(c=>({label:c.spot.label,visible:root.visible&&c.wrapper.visible,time:c.t,clipTime:c.action.time,attentive:c.notice>0}))}),
   dispose(){dead=true;scene.remove(root);for(const c of cats){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());}shadowTex?.dispose();shadowGeo?.dispose();shadowMat?.dispose();
    const gs=new Set(),ms=new Set(),ts=new Set();asset?.scene.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}});for(const g of gs)g.dispose();for(const m of ms){for(const v of Object.values(m))if(v?.isTexture)ts.add(v);m.dispose();}for(const t of ts)t.dispose();}
  };

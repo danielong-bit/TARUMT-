@@ -205,7 +205,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const storyActor=samples.find(a=>a.place?.kind==='read'),dateSeat=samples.find(a=>a.place?.kind==='eat');
  let storyState={enabled:false,phase:'library'};
  const birds=makeBirds(T,root,lite);
- const social=makeStudentSocial(),view=new T.Vector3();
+ const social=makeStudentSocial(reduce),view=new T.Vector3();
  let previousAt=null,visibleCount=0,crowd=0,enabled=true,visibleIds=[],visibleActors=[];
  const radius=lite?35:48,candidates=[],selectedIds=new Set(),visibleSet=new Set();
  let cachedHour=Symbol('uncomputed schedule');
@@ -339,6 +339,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     const look=socialLook(slot.yaw,toward);
     av.socialRig.apply(look,reduce?0:attention.flinch,reduce?0:attention.nod);
     action=attention.talking?'speaking with you':'startled';
+   }else if(!activity&&attention.greeting){
+    av.socialRig.apply(attention.glance,0,attention.greeting);
    }
    av.wrapper.cacheActivityPose?.(posing&&!engaged,sampled);
    av.wrapper.visible=slot.shadow.visible=true;visibleCount++;visibleIds.push(a.idx);visibleSet.add(a.idx);

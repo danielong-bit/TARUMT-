@@ -27,3 +27,41 @@ async function prepareWetPatchMaterials(meshes,prepare){
  finally{for(const mesh of hidden)mesh.visible=false;}
 }
 export { WET_AREAS, placeWater, updateWetPatchOpacity, prepareWetPatchMaterials };
+
+// Match the soft-edged oval of the alpha mask. Ignore bridges and floors
+// above the water even when their plan coordinates overlap.
+export function wetFootfall(areas,p,opacity){
+ if(!(opacity>.14))return false;
+ return areas.some(({x,y,z,w,d})=>Math.abs(p.y-y)<.28&&
+  ((p.x-x)/(.44*w))**2+((p.z-z)/(.44*d))**2<1);
+}
+
+// The two latest contacts share the existing puddle pass. Fade with the
+// puddle's own alpha mask, without another render target or particle system.
+export function footRipples(T){
+ const a=new T.Vector3(0,0,1),b=new T.Vector3(0,0,1);
+ let next=a;
+ return {
+  touch(p){next.set(p.x,p.z,0);next=next===a?b:a;},
+  tick(dt){a.z=Math.min(1,a.z+dt/.64);b.z=Math.min(1,b.z+dt/.64);},
+  patch(material){
+   material.customProgramCacheKey=()=>'campus-foot-ripple-1';
+   material.onBeforeCompile=shader=>{
+    shader.uniforms.stepA={value:a};shader.uniforms.stepB={value:b};
+    shader.vertexShader='varying vec2 waterXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nwaterXZ=(modelMatrix*vec4(transformed,1.)).xz;');
+    shader.fragmentShader=`
+varying vec2 waterXZ;
+uniform vec3 stepA,stepB;
+float contactWave(vec3 hit){
+ if(hit.z>=1.)return 0.;
+ float radius=.035+.48*hit.z;
+ float wave=abs(length(waterXZ-hit.xy)-radius);
+ return (1.-smoothstep(.004,.027,wave))*(1.-hit.z)*(1.-hit.z);
+}
+`+shader.fragmentShader.replace('#include <opaque_fragment>',
+     'outgoingLight+=vec3(.19,.24,.27)*(contactWave(stepA)+contactWave(stepB));\n#include <opaque_fragment>');
+   };
+  }
+ };
+}
