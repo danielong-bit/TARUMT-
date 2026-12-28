@@ -85,3 +85,28 @@ test('food queue actor speaks about ordering and uses a relevant local food repl
  assert.match(studentLine(actor,'again'),/empty seat/);
  assert.match(studentBumpLine(actor),/aisle/);
 });
+
+test('friendship grows once per actual conversation, with distinct memories for identical models',()=>{
+ const document=fakeDocument(),d=installStudentDialogue({document}),a={id:0,role:'walk',model:'Mio'};
+ d.open(a);d.close();d.open(a);assert.equal(document.find('rapport').textContent,'First meeting');
+ d.reply('activity');d.reply('place');d.close();d.open(a);
+ assert.match(document.find('line').textContent,/remember you/);
+ d.reply('food');d.close();d.open({...a,id:1});
+ assert.equal(document.find('rapport').textContent,'First meeting');
+ d.close();d.open(a);assert.match(document.find('line').textContent,/good to see/);
+ d.reply('activity');d.close();d.open(a);assert.equal(document.find('rapport').textContent,'Campus friend');
+ d.dispose();
+});
+
+test('optional lunch poll requires two other distinct students and leaves story choices alone',()=>{
+ const document=fakeDocument(),d=installStudentDialogue({document,storyView:a=>a.storyId?{name:'Yuqing',line:'Hello',score:2,options:[['story:hello','Hello']]}:null});
+ const talk=id=>{d.close();d.open({id,role:'walk',model:'Yuri'});};
+ const extra=document.find('choices').children[3];
+ talk(0);extra.fire('click');assert.match(document.find('rapport').textContent,/0\/2/);
+ assert.equal(d.reply('vote'),false);talk(1);extra.fire('click');assert.match(document.find('rapport').textContent,/1\/2/);
+ talk(1);assert.equal(d.reply('vote'),false);d.close();d.open({id:5,storyId:'yuqing'});
+ assert.equal(extra.hidden,true);assert.equal(document.find('rapport').textContent,'Rapport 2/5');
+ talk(2);extra.fire('click');assert.match(document.find('line').textContent,/noodles.*fried rice/);
+ talk(0);assert.equal(document.find('rapport').textContent,'Campus friend · Lunch poll complete');
+ extra.fire('click');assert.match(document.find('line').textContent,/tie/);d.dispose();
+});

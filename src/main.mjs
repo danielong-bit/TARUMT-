@@ -80,6 +80,7 @@ import {applyCampusPacksStages} from './campus-packs/index.mjs';
 import gateGLBGz from './assets/gate1-blender.glb?gz';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {gatePoint,gateAngle,gateEntranceSpawn,gateEntranceYaw} from './gate-alignment.mjs';
+import {monsoonWeather} from './monsoon-weather.mjs';
 import {TOUR_WEATHER,TOUR_TIME,matchEntryLight,flightLighting,createTourWeather,installTourRain,installTourSky,tourAfterglowWeight,blendTourAfterglowShader} from './tour-weather.mjs';
 import {TOUR_DURATION,tourPose,tourChapters} from './arena-tour.mjs';
 import {CAMPUS_TOUR_START,createCampusTour} from './campus-tour.mjs';
@@ -131,6 +132,7 @@ import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
 import {renderCellStages} from './render-cells.mjs';
 import {stageStaticMeshBatches} from './static-batching.mjs';
 import {createCinematic} from './cinematic.mjs';
+import {installCampusGlazing} from './campus-glazing.mjs';
 import {cameraFilm} from './film.mjs';
 import {computeFilmGrade,quantizeReflectionLight} from './film-grade.mjs';
 import {framePose} from './trailer-route.mjs';
@@ -631,6 +633,7 @@ if(mirror&&gateMirror&&streetMirror){
  entryWater=mergeGeometries([mirror.geometry,second]);
  second.dispose();
 }
+const updateGlazing=installCampusGlazing(materialCache.values());
 const cinematic=createCinematic(T,{scene,sun,lite,samples,adaptive:!qa&&!native});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
 const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false;
@@ -734,6 +737,7 @@ const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.en
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{if(busRide){lifeSwitch.checked=true;return;}campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
 const airMover=createVerticalMover({field,colliders:colliders.filter(b=>Number.isFinite(b.minY)&&Number.isFinite(b.maxY)),world:worldV7});
 const tourEnv=$('tour-environment'),envLabel=$('tour-env-label'),envChoices=[...tourEnv.querySelectorAll('[data-env]')];
+const stormClock=monsoonWeather();
 const tourWeather=createTourWeather(),tourRain=installTourRain(T,scene,lite);
 const flightHud=$('flight-status'),tourUi=$('arena-tour-ui'),tourProgress=$('arena-tour-progress'),tourChapter=$('arena-tour-chapter');
 const tourPlace=$('arena-tour-place'),tourClock=$('arena-tour-time'),tourHeight=$('arena-tour-height'),tourSpeed=$('arena-tour-speed'),tourPointer=$('arena-tour-pointer'),tourMute=$('arena-tour-mute');
@@ -1023,6 +1027,12 @@ function shift(){
  requestLiveEra(1-target);
 }
 function updateWalkButton(){
+ const rainButton=$('oa-monsoon');
+ if(rainButton){
+  const raining=portalWeather&&tourWeather.target.weather==='rain';
+  rainButton.setAttribute('aria-pressed',String(raining));
+  rainButton.title=raining?'Stop rain and keep wet surfaces':'Start monsoon rain';
+ }
  const button=$('oa-time');
  if(!button)return;
  const next=nextLight({hour:walkHour,sync:localClock});
@@ -1378,6 +1388,13 @@ function cycle(t,prepare=false,preloading=false){
   skyU.roofLight.value=roof*tourAfterglow*(.92-.55*blend);
  }
  if((glow||tourAfterglow>0)&&Math.abs(previousRoof-roof)>.045){previousRoof=roof;resetShadow();}
+ const storm=stormClock(paused||prepare||preloading?0:frameElapsed/1000,wx?.rain??0,reduce);
+ if(storm.light){
+  skyU.high.value.lerp(tourClearDaySky,storm.light);
+  skyU.horizon.value.lerp(tourClearDayHorizon,storm.light*.75);
+  hemi.intensity+=storm.light*.75;
+ }
+ if(storm.thunder)sound.thunder();
  const noon=portalWeather&&walkHour>=11&&walkHour<14&&tourWeather.target.period==='day';
  if(noon)sun.intensity*=1.12;
  const lamps=Math.max(wx?Math.max(wx.night,wx.dusk*.34):0,glow?.34:0);
@@ -1392,7 +1409,7 @@ function cycle(t,prepare=false,preloading=false){
  tourGateLamp.intensity=3.4*gateLampScale;
  tourBoothLamp.intensity=3.1*gateLampScale;
  tourTriLamp.intensity=1.9*gateLampScale;
- tourRain(wx?.rain??0,time,p,!reduce&&!trailer&&(portalWeather||p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11));
+ tourRain(wx?.rain??0,time,p,!reduce&&!trailer&&(portalWeather||p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11),storm.wind,airborne?0:soundSpace?.roof??0);
  present.visible=blend<.998;after.visible=blend>.002;
  const eraVisChanged=present.visible!==lastPresentVis||after.visible!==lastAfterVis;
  if(eraVisChanged){lastPresentVis=present.visible;lastAfterVis=after.visible;}
@@ -1484,6 +1501,7 @@ function cycle(t,prepare=false,preloading=false){
  }
  const filmTier=qa||native||reel||trailer?0:Math.max(smooth?1:0,budget.tier);
  updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow,wx?.night??0,filmTier);
+ updateGlazing(activeNightSignLevel);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{walking:true,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain]}));
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
@@ -1708,10 +1726,18 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Places · G','<span
  overviewControl('back','layers','Campus map · B','<span>Campus map</span>')+
  (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
  overviewControl('time','moon','Lighting · L')+
+ overviewControl('monsoon','monsoon','Monsoon rain','<span>Monsoon rain</span>')+
  overviewControl('shoot-walk','photo','Save to campus album','<span>Take photo</span>')+
  overviewControl('report','edit','Report issue · F','<span>Report issue</span>')+
  overviewControl('hints','help','Show controls','<span>Controls</span>')+'</div>';
 closeWalkTools=controlPanel($('oa-actions'),$('walk-actions'));
+$('oa-monsoon').onclick=()=>{
+ if(paused||flight?.mode==='tour'||entryRevealRequired||entryRevealPending)return;
+ const weather=portalWeather&&tourWeather.target.weather==='rain'?'wet':'rain';
+ const hour=portalWeather?walkHour:glowSwitch.checked?18.75:14;
+ setWalkLight(hour,weather);portal.setLight(hour,weather);
+ resetShadow();film?.reset();reflForceOnce=true;forceFrame=true;
+};
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=()=>overviewFromWalk();

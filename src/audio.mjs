@@ -127,7 +127,23 @@ export function createAudio(clips={}){
   if(!play('map',.14,0,1.50))return false;
   lastDoor=ctx.currentTime;return true;
  }
- return {start,step,position,
+ // Shape a low, rolling rumble from the bundled rain recording. Keep
+ // it on the optional ambience bus so muting or taking shelter affects it.
+ function thunder(){
+  if(quiet()||settings.muted||!settings.atmosphere||!settings.volume||!beds.rain||
+     ctx.state!=='running'||!ctx.createBiquadFilter||rain<.65)return false;
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  const now=ctx.currentTime;
+  source.buffer=buffers.rain;source.playbackRate.value=.38;
+  filter.type='lowpass';filter.frequency.value=215;filter.Q.value=2;
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(2.4,now+.18);
+  gain.gain.exponentialRampToValueAtTime(.001,now+3.1);
+  source.connect(filter);filter.connect(gain);gain.connect(beds.rain);
+  source.start(now,2);source.stop(now+3.15);
+  return true;
+ }
+ return {start,step,position,thunder,
   environment(n,r){position(space,n,r);},
   preferences(value){settings=audioPreferences(value);optionalBeds();levels();sync();},
   mute(on){muted=on;sync();},

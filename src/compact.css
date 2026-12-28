@@ -87,3 +87,5 @@ body.oa-open #campus-portal .oa-tools{position:relative;padding:2px;gap:0;border
  #photo-guide footer{margin-top:4px}
 }
 body.in-film #oa-walk-tools:not([hidden]),body.tour-airborne #oa-walk-tools:not([hidden]),body:has(#guide-dialog[open]) #oa-walk-tools:not([hidden]){display:none}
+#oa-walk-tools #walk-actions #oa-monsoon[aria-pressed=true]{background:#205d86;color:#fff}
+#oa-monsoon[aria-pressed=true]::after{content:"✓";margin-left:auto}
