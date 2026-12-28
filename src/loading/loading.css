@@ -189,9 +189,11 @@
 #loading-view #campus-start #kl-map{background:#ffffffeb;color:#143e62;border:1px solid #1b48781c}
 #loading-view #campus-start #kl-map:hover{background:#fff}
 #loading-view #campus-start button:active{transform:translateY(1px)}
-.kl-quality{background:#45638a14;padding:3px;gap:0;border-radius:22px}
-#loading-view #campus-start .kl-quality button{color:#375673;box-shadow:none;font-size:12px;font-weight:600;min-height:32px;min-width:80px;padding:0 14px;background:none;border-radius:21px}
-#loading-view #campus-start .kl-quality [aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #1f385422;color:#104878}
+.kl-quality{background:#45638a14;padding:3px;gap:0;border-radius:26px}
+#loading-view #campus-start .kl-quality button{color:#375673;box-shadow:none;font-size:12px;font-weight:600;min-height:44px;min-width:96px;padding:0 12px;background:none;border-radius:23px;gap:6px}
+#loading-view #campus-start .kl-quality [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px #176098,0 1px 5px #1f385422;color:#104878}
+#campus-start .kl-quality button::before{content:"";width:5px;height:9px;border:solid transparent;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#campus-start .kl-quality [aria-pressed=true]::before{border-color:currentColor}
 /* The bus, its moving parts and the cat share one continuous clock.
    Only the emblem starts afresh when the launcher gives way to loading. */
 #loading-view[data-home] :is(.kl-setting,.kl-clouds,.kl-breeze,.kl-beacon){animation:none}
@@ -216,7 +218,6 @@
 @media (max-width:419px){
  #loading-view #campus-start .kl-actions button,#loading-view #campus-start #kl-walk{font-size:14px;min-height:48px;gap:7px;padding:0 clamp(11px,4vw,18px)}
  .kl-actions{gap:8px}
- #loading-view #campus-start .kl-quality button{min-height:38px}
 }
 @media (max-height:560px){
  #loading-view[data-home]{--land:36vh}
@@ -224,7 +225,7 @@
  #loading-view[data-home] .kl-mark{width:min(52vw,44vh)}
  #loading-view[data-home] strong{font-size:13px;margin-top:5px}
  #campus-start{margin-top:12px;gap:10px}
- #loading-view #campus-start .kl-actions button{min-height:42px;font-size:14px}
+ #loading-view #campus-start .kl-actions button{min-height:44px;font-size:14px}
 }
 @media (max-height:330px){
  #loading-view[data-home] strong{display:none}

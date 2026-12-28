@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 import { installGateCourt } from "./south-courts.mjs";
 import { gateAngle, gatePoint } from "./gate-alignment.mjs";
 import { gateHomeFinishes } from "./gate-homes.mjs";
@@ -24,7 +25,8 @@ function kerbRun(T,box,n){
  g.setIndex(new T.BufferAttribute(index,1));
  return g;
 }
-function buildStreet(T, a, gx, gz) {
+function buildStreet(...args){return buildNow(buildStreetStages(...args));}
+export function* buildStreetStages(T, a, gx, gz) {
  const { scene, present, after, box, flat, mat, block } = a, P = Math.PI, asphalt = mat("gate asphalt", "#565954"), drain = mat("street drain", "#383c38"), curb = mat("street curb concrete", "#bfbfb4"), dark = mat("street kerb dark", "#333733"), yellow = mat("street junction paint", "#cda744"), white = mat("street lane paint", "#c5c3b8"), tile = mat("street sidewalk", "#a3a095"), copper = mat("terracotta roof", "#a67a6a"), green = mat("street verge", "#727c3d"), olive = mat("street hedge", "#5a683c"), black = mat("street rail", "#323837"), steel = mat("street galvanized metal", "#919690"), skew = 0.045, kerbGuide = (u, opposite = !1) => (opposite ? 34 : 16) - u * skew, kerbFront = (u, opposite = !1) => kerbGuide(u, opposite) + (opposite ? 1 : -1) * 0.14, o = (x, z) => [gx + x, gz + z], pave = (x, z, w, d, m, y = 0.096) => flat(...o(x, z), w, d, m, y), b = (x, y, z, w, h, d, m, angle = 0) => box(gx + x, y, gz + z, w, h, d, m, angle), barrier = (x, z, w, d) => block(...o(x, z), w, d);
  function line(x, z, xx, zz, w, m, y = 0.11) { const d = Math.hypot(xx - x, zz - z), q = b((x + xx) / 2, y, (z + zz) / 2, w, 8e-3, d, m, Math.atan2(xx - x, zz - z)); return q.receiveShadow = !0, q; }
  function streetBed(y, m) {
@@ -50,6 +52,7 @@ function buildStreet(T, a, gx, gz) {
  a.scene.userData.campusMalinjaRecurve = !0, streetBed(0.076, asphalt); const dashShape = new T.BoxGeometry(1, 1, 1, 1, 1, 6); for (let i = -85; i < 34.6; i += 7.8) {
   if (i > -16 && i < 16) continue; const f = (x) => 26 - x * skew, dash = line(i, f(i), i + 3.4, f(i + 3.4), 0.104, white, 0.084); dash.geometry = dashShape, dash.userData.gradeSurface = !0;
  }
+ yield;
  const kerbs=new Map(),unitStone=new T.BoxGeometry();
  for (const [lo, hi] of [[-82, -14.03], [14.03, 38]]) {
   const edge = (x) => kerbGuide(x), far2 = (x) => kerbGuide(x, !0), mid = (lo + hi) / 2, d = hi - lo, count = Math.ceil(d / 0.61), yaw = Math.atan(skew), length = Math.hypot(d, d * skew), footwayShape = new T.BoxGeometry(1, 1, 1, Math.ceil(count / 2), 1, 2);
@@ -82,7 +85,12 @@ function buildStreet(T, a, gx, gz) {
   b(s*15.62,.12,(1.26+end)/2,5.65,.19,end-1.26,green);
   barrier(s*15.65,s>0?4.28:5.6,4,s>0?5.96:8.6);
  }
- a.highRelief === !0 && (buildGateEntryEdges(T, a, gx, gz),buildGateFrontageFence(T,a,gx,gz)); let seed = 486431;
+ yield;
+ if(a.highRelief){
+  buildGateEntryEdges(T,a,gx,gz);yield;
+  buildGateFrontageFence(T,a,gx,gz);yield;
+ }
+ let seed = 486431;
  const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, leaf = new T.IcosahedronGeometry(1, 1), shade = [3622188, 4609076, 5596224, 6450239, 7371335];
  function clusters(n, group, settings) {
   const q = new T.InstancedMesh(leaf, new T.MeshStandardMaterial({ color: 16777215, roughness: 0.97 }), n), dummy = new T.Object3D(); for (let i = 0; i < n; i++) {
@@ -96,12 +104,14 @@ function buildStreet(T, a, gx, gz) {
   const s = rand() < 0.5 ? -1 : 1, z = 1.5 + rand() * 8.35;
   return { x: s * (13.11 + rand() * 1.62), z, y: 0.42 + rand() * 0.19, sx: 0.28 + rand() * 0.32, sy: 0.26 + rand() * 0.23, sz: 0.31 + rand() * 0.28 };
  }), clusters(85, after, () => ({ x: (rand() < 0.5 ? -1 : 1) * (13.15 + rand() * 1.44), z: 2 + rand() * 10, y: 0.62 + rand() * 0.46, sx: 0.3 + rand() * 0.4, sy: 0.29 + rand() * 0.5, sz: 0.33 + rand() * 0.4, t: 1 })), installGateCourt(T, a, gx, gz);
+ yield;
  const terracotta = mat("shop terracotta roof", "#8e5146"), homes = gateHomeFinishes(T), pitch = 0.205, footing = 0.7, depth = 8.9, halfRun = 2.38, lift = 0.51, roofGauge = 0.14, heights = [3.6, 4.03, 4.46], walls = heights.map((h) => {
   const skin = new T.BoxGeometry(1, 1, 1, 1, 1, 2), p = skin.attributes.position; for (let v = 0; v < p.count; v++) if (p.getY(v) > 0) {
    const run = halfRun - depth * Math.abs(p.getZ(v)), soffit = lift + run * Math.tan(pitch) - roofGauge * 0.5 / Math.cos(pitch); p.setY(v, 0.5 + (soffit + 0.015) / (h + footing));
   }
   return skin.computeVertexNormals(), skin;
  }); for (let i = 0; i < 13; i++) {
+  yield;
   const x = -41 + i * 6.05, z = 41.1 - x * 0.04, h = heights[i % 3], front = z - 4.47, pin = gatePoint(gx + x, gz + front, a.withCampusAxes ? gateAngle : 0, [gx, gz]), part = (...args) => {
    const q = b(x, ...args); return q.userData.gradeAnchor = pin, q;
   };

@@ -1,3 +1,4 @@
+import {buildNow} from "../build-stages.mjs";
 import {lectureMap,lectureShellPlan,dk2Roof} from "./lecture-layout.mjs";
 import {A,B,G,L,M,P,R,S,T,W,boxes,mid,planes,sides,tau} from "./bay-kit.mjs";
 import {chair,ceilingLamp,grove,fallen,vine} from "./fixtures.mjs";
@@ -136,12 +137,13 @@ function dk2(k,api){
  for(const s of sides){box(4.104,1.383,s*2.007,.086,1.164,2.674,"#8e9997");plane("W",4.053,1.386,s*2.007,2.571,1.081,"#dce6e0");for(const d of sides)boxes(k,[[4.104,.49,s*2.007+1.184*d,.038,.726,.042,"#68736f"],[4.104,.189,s*2.007+1.184*d,.452,.057,.065,"#666d69"]]);block(4.104,s*2.007,.459,2.67);}
  block(3.815,.031,.799,2.229);if(!api)box(.334,1.013,.938,.224,.029,.179,"#dbd3b8",P,A,-.19);fallen(k,2.687,.147,2.567,1.688,14);vine(k,1.706,4.501,3.445,2.64,"N");
 }
-function installLectureQuadrangle(kit,map,api=null){
+function installLectureQuadrangle(...args){return buildNow(installLectureQuadrangleStages(...args));}
+export function* installLectureQuadrangleStages(kit,map,api=null){
  const zones=[];
  for(const [grp,lo,hi] of [["DK 1\u20134",1,4],["DK 5\u20138",5,8]]){
   const org=map(277.44,lo===1?565.69:463.38),k=kit.district(grp+" \xB7 lecture court",org,7490+lo);
-  for(const [id,u,v] of lectureMap){if(id===2||id<lo||id>hi)continue;const [x2,z2]=map(u,v);if(id===6&&api?.dk6){const h=kit.district("DK 6 \xB7 2023 interpretation",[x2,z2],27164);zones.push(installDk6(h,api,lectureShell(h,0,0,6,true)));h.finish();}else lectureShell(k,x2-org[0],z2-org[1],id,false,!!api);}
-  k.finish();
+  for(const [id,u,v] of lectureMap){if(id===2||id<lo||id>hi)continue;const [x2,z2]=map(u,v);if(id===6&&api?.dk6){const h=kit.district("DK 6 \xB7 2023 interpretation",[x2,z2],27164);zones.push(installDk6(h,api,lectureShell(h,0,0,6,true)));h.finish();}else lectureShell(k,x2-org[0],z2-org[1],id,false,!!api);yield;}
+  k.finish();yield;
  }
  const [,px,py]=lectureMap.find(([id])=>id===2),[x,z]=map(px,py),int=kit.district("DK 2 \xB7 representative lecture room",[x,z+dk2Roof.zOffset],91131);
  dk2(int,api);int.finish();return zones;

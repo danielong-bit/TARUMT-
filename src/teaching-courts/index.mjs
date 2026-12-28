@@ -1,15 +1,21 @@
+import {buildNow} from "../build-stages.mjs";
 import {dtarSupports} from "./dtar-porch.mjs";
-import {installLectureQuadrangle} from "./lecture.mjs";
-import {installTeachingWings} from "./teaching-wings.mjs";
+import {installLectureQuadrangleStages} from "./lecture.mjs";
+import {installTeachingWingsStages} from "./teaching-wings.mjs";
 import {installRedBricks,redBricksFloorSupport} from "./red-bricks.mjs";
 import {workshop} from "./bay-kit.mjs";
-import {installHall} from "./hall.mjs";
+import {installHallStages} from "./hall.mjs";
 const teachingMap=(px,py)=>[(px-725)*.34,(py-625)*.34],Z=(id,displayName,status,bounds)=>({id,displayName,status,bounds});
-function installTeachingCourts(T,a,ctx={}){
+function installTeachingCourts(...args){return buildNow(installTeachingCourtsStages(...args));}
+export function* installTeachingCourtsStages(T,a,ctx={}){
  const map=ctx.map??teachingMap,kit=workshop(T,a,ctx),hall=map(876,552),gp=!!(a.highRelief&&a.support),bg=map(182,606);
- installHall(kit,hall,{gradePorch:gp});if(gp)for(const s of dtarSupports(hall))a.support(s);
+ yield;
+ yield* installHallStages(kit,hall,{gradePorch:gp});if(gp)for(const s of dtarSupports(hall))a.support(s);
+ yield;
  installRedBricks(kit,bg);if(gp)a.support(redBricksFloorSupport(bg));
- const ew=installTeachingWings(kit,map,a),lz=installLectureQuadrangle(kit,map,gp?a:null);
+ yield;
+ const ew=yield* installTeachingWingsStages(kit,map,a);
+ const lz=yield* installLectureQuadrangleStages(kit,map,gp?a:null);
  return{...kit.finish(),zones:[
   Z("teaching-dk-rep","DK 2 \xB7 Representative lecture room","map-only",[-164.42,-30.7,-155.58,-23.66]),...lz,
   Z("teaching-c","Block C \xB7 Teaching court","photo-exterior",[-102.3,-12.34,-74.5,11.66]),

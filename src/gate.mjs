@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 import {makeNightMask,nightSign} from "./campus-night-signs.mjs";
 import {BOOM_ANCHOR,buildGateBoom} from "./gate1-boom.mjs";
 import {gateAngle,gatePoint} from "./gate-alignment.mjs";
@@ -35,7 +36,8 @@ function finishApronInset(T,motif,stone,lite){
  c.stroke();c.restore();
  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=lite?2:8;motif.material=stone.clone();motif.material.map=t;
 }
-export function buildGate(T,a,gx,gz){
+export function buildGate(...args){return buildNow(buildGateStages(...args));}
+export function* buildGateStages(T,a,gx,gz){
  const {scene,present,after,flat,box,mat,block,sign,rng}=a;
  const steel=new T.MeshStandardMaterial({color:"#282c2b",metalness:.43,roughness:.51});
  const roof=new T.MeshStandardMaterial({color:"#727f82",metalness:.5,roughness:.44});
@@ -57,6 +59,7 @@ export function buildGate(T,a,gx,gz){
    }
   }
  },bandRep);
+ yield;
  let apron=asphalt;
  if(typeof document<"u"){
   const cv=document.createElement("canvas");cv.width=cv.height=settSz;const c=cv.getContext("2d");
@@ -85,6 +88,7 @@ export function buildGate(T,a,gx,gz){
    for(const s of [-1,1]){const arm=flat(x+s*.299,gz+7.3+d*.625,.179,.852,white,.113);if(arm?.rotation){arm.rotation.z=-s*d*Math.PI/4;arm.name="Gate 1 / lane arrow head";}}
   }
  }
+ yield;
  const origS=new Set(scene.children),origP=new Set(present.children);
  ellipse(gx,.155,gz,2.74,3.35,.24,foot);ellipse(gx,.283,gz,2.47,3.09,.07,stone);
  for(const d of [-1,1])for(const e of [-1,1]){const xx=gx+d*(a.gateVisual?8.71:8.87),zz=gz+e*(a.gateVisual?1.57:1.82);pole(xx,3.115,zz,.092,6.23,steel);block(xx,zz,.22,.22);}
@@ -148,10 +152,11 @@ export function buildGate(T,a,gx,gz){
   const mesh=new T.InstancedMesh(rodGeo,m,list.length);mesh.castShadow=mesh.receiveShadow=!0;
   list.forEach((q,i)=>{q.updateMatrix();mesh.setMatrixAt(i,q.matrix);q.removeFromParent();});mesh.computeBoundingSphere();group.add(mesh);
  }
+ yield;
  if(a.gateVisual){
   for(const o of [...scene.children])origS.has(o)||after.add(o);
   for(const o of [...present.children])origP.has(o)||o.removeFromParent();
-  const cur=gatePlacement(a.gateVisual,gx,gz,a.lite,a.gateMark);cur.add(buildGateNotices(T,noticeTex,!0));
+  const cur=a.preparedGate??gatePlacement(a.gateVisual,gx,gz,a.lite,a.gateMark);cur.add(buildGateNotices(T,noticeTex,!0));
   for(const s of [-1,1]){const boom=buildGateBoom(T,s);boom.userData.gradeAnchor=gatePoint(gx+s*BOOM_ANCHOR.u,gz+BOOM_ANCHOR.v,gateAngle,[gx,gz]);cur.add(boom);}
   const pts=[[4.25,5.837,-1.19],[6.53,5.837,-.81],[5.69,5.837,1.21]],housing=new T.MeshStandardMaterial({color:"#555450",roughness:.6});
   const lens=new T.MeshStandardMaterial({color:"#fff6df",emissive:"#ffe8b4",emissiveIntensity:0,roughness:.4});nightSign(lens,3.2,{colour:"#ffe8b4"});

@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 import { melatiBands, melatiSeams } from "./melati-grade.mjs";
 import { MELATI_BOARDS } from "./campus-packs/campus-road-signs.mjs";
 import { melatiStreetscape } from "./melati-streetscape.mjs";
@@ -22,7 +23,8 @@ function registerMelatiFixturePower(scene) {
  };
 }
 const MELATI_START = [-286.1, -115.3], GATE3 = [-213.18, -24.14], MELATI_PATH = [GATE3, [-222.1, -42.5], [-229.7, -53.4], [-244.2, -68.8], [-262.1, -90.9], [-277, -107], MELATI_START, [-297.2, -127.2]];
-function buildMelati(T, a) {
+function buildMelati(...args){return buildNow(buildMelatiStages(...args));}
+export function* buildMelatiStages(T, a) {
  const { scene, present, after, box, mat, block, sign } = a, steel = mat("walkway galvanized metal", "#555d59"), roof = mat("walkway corrugated roofing", "#566061"), brown = mat("roof rust", "#73564a"), floor = mat("walkway curb concrete", "#a3a39d");
  floor.color?.set("#d8dbe0");
  const joint = mat("expansion joint", "#646661"), black = mat("walkway drain", "#383f39"), plant = mat("campus hedge leaves", "#657443"), road = mat("gate asphalt", "#555956"), glow = mat("off-white fixture", "#bbbdb0"), cable = new T.MeshStandardMaterial({ color: "#727a74", roughness: 0.71 });
@@ -60,7 +62,12 @@ function buildMelati(T, a) {
    if (L > 4) for (let j = 0; j < Math.ceil(L / 3); j++) unit((j + 0.5) / Math.ceil(L / 3), 10.22, 0.064, 0.1, 0.012, 1.11, glow); extra.section({ A, B, L, ang, ct, st, around, unit, index });
   }
  }
- for (let i = 0; i + 1 < MELATI_PATH.length; i++) patch(MELATI_PATH[i], MELATI_PATH[i + 1], i >= 3, i); band && melatiSeams(T, scene, joint, seams), extra.finish(); const [gX, gZ] = GATE3;
+ for (let i = 0; i + 1 < MELATI_PATH.length; i++){
+  yield;
+  patch(MELATI_PATH[i], MELATI_PATH[i + 1], i >= 3, i);
+ }
+ yield;
+ band && melatiSeams(T, scene, joint, seams), extra.finish(); const [gX, gZ] = GATE3;
  sign("GATE 3  \xB7  RED BRICKS", gX + 1.4, 2.35, gZ - 1.6, 3.3, 0.45, { background: "#38534d", yaw: Math.PI * 0.26 }); for (const { front, x, z, y, width, height, bg, yaw } of MELATI_BOARDS)
   sign(front, x, y, z, width, height, { background: bg, yaw });
  function d(x, z) { const o = b(x, band ? -0.015 : 0.14, z, 0.4, 0.07, 0.42, black); o.castShadow = !1, band && (o.userData.gradeSurface = !0); }

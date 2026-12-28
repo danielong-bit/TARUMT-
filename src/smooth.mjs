@@ -22,3 +22,36 @@ export function shadowCadence(){
   pending=false;last=time;return true;
  };
 }
+
+// A 40 fps device can be refresh-limited. First shed secondary work,
+// then require another full window of sustained pressure before resizing.
+// Each lower resolution needs stronger evidence. Recovery is deliberately
+// slower so one quiet turn does not cause another buffer allocation.
+export function smoothBudget(){
+ const levels=[1,.9,.8,.71],down=[30,37,45,Infinity],up=[0,26,31,37];
+ let level=0,busy=false,count=0,sum=0,quiet=0,stable=0;
+ function reset(){busy=false;count=sum=quiet=stable=0;}
+ return {
+  reset,
+  get tier(){return level;},
+  get scale(){return levels[level];},
+  get busy(){return busy;},
+  get heavy(){return busy&&level>=2;},
+  sample(ms){
+   if(!(ms>0&&ms<=500)){reset();return false;}
+   sum+=Math.min(ms,60);
+   if(++count<16)return false;
+   const mean=sum/count;
+   count=sum=0;
+   if(!busy&&mean>22){busy=true;quiet=stable=0;return false;}
+   quiet=mean<20?quiet+1:0;
+   if(quiet>=3)busy=false;
+   stable=mean<up[level]?stable+1:0;
+   if(busy&&mean>down[level])level++;
+   else if(stable>=8)level--;
+   else return false;
+   stable=0;
+   return true;
+  }
+ };
+}
