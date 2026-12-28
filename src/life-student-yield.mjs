@@ -35,10 +35,11 @@ export function studentProximity(distance,vertical,distantLimit){
 // feed the adjusted step through the normal wall, stair and bus checks.
 // Keep the scripted route follower on its authored path.
 export function walkPastStudents(mover,busOpen,p,dx,dz,dt,actors){
+ // The cafeteria queue has a dedicated resolver after movement.
  const step=Math.hypot(dx,dz);
  let headOn=false;
  if(step>0)for(const actor of actors){
-  if(actor.role!=='walk'||Math.abs(actor.y-p.y)>.85)continue;
+  if(actor.role==='queue'||Math.abs(actor.y-p.y)>.85)continue;
   const x=actor.x-p.x,z=actor.z-p.z,r2=x*x+z*z;
   if(r2>(.57+step)**2||r2<1e-10)continue;
   const toward=dx*x+dz*z;
@@ -51,15 +52,15 @@ export function walkPastStudents(mover,busOpen,p,dx,dz,dt,actors){
  const clear=(x,y,z,h)=>{
   if(!busOpen(x,y,z,h))return false;
   for(const a of actors){
-   if(a.role!=='walk'||Math.abs(a.y-y)>.85)continue;
+   if(a.role==='queue'||Math.abs(a.y-y)>.85)continue;
    const next=(x-a.x)**2+(z-a.z)**2;
    if(next<.57**2&&next+1e-9<(p.x-a.x)**2+(p.z-a.z)**2)return false;
   }
   return true;
  };
  const startX=p.x,startZ=p.z;
- mover.move(p,dx,dz,dt,clear);
+ mover.move(p,dx,dz,dt,clear,true);
  // A head-on approach may choose the wall side of a corridor first.
- if(headOn&&p.x===startX&&p.z===startZ)mover.move(p,-dx,-dz,dt,clear);
+ if(headOn&&p.x===startX&&p.z===startZ)mover.move(p,-dx,-dz,dt,clear,true);
  return p;
 }

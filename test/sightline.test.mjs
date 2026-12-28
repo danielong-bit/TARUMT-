@@ -90,3 +90,27 @@ test('Quality mode retains the Gate 1 road lightmap alongside the cutaway unifor
  assert.equal(typeof shader.uniforms.uSightFloor.value,'number');
  cut.dispose();lighting.dispose();m.dispose();geo.dispose();
 });
+
+test('V8 masks keep named road, bus and stair materials solid and protect shared upward faces',()=>{
+ const root=new T.Group(),geo=new T.BoxGeometry();
+ const materials=['gate asphalt','shuttle bus','Library stair treads','shared cement','Monsoon / 1'].map(name=>new T.MeshStandardMaterial({name}));
+ for(const m of materials)root.add(new T.Mesh(geo,m));
+ const cut=installCutaway(T,[root]);
+ const sources=materials.map(m=>{
+  const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+  m.onBeforeCompile(shader);return shader.fragmentShader;
+ });
+ for(const source of sources.slice(0,3))assert(!source.includes('uSightEye.w'));
+ assert(sources[3].includes('dot(normal,viewMatrix'));
+ assert(sources[4].includes('uSightEye.w')&&!sources[4].includes('dot(normal,viewMatrix'));
+ cut.dispose();geo.dispose();materials.forEach(m=>m.dispose());
+});
+
+test('V8 pooled multi-material NPCs recover their exact array when reassigned',()=>{
+ const materials=[new T.MeshStandardMaterial(),new T.MeshBasicMaterial({opacity:.65})];
+ const a=new T.Mesh(new T.BoxGeometry(),materials),b=new T.Group(),fade=studentFade();
+ fade.update(a,true,.04,false);assert(a.material[1].opacity<.1);assert.equal(materials[1].opacity,.65);
+ fade.update(b,false,.04,false);assert.equal(a.material,materials);
+ fade.update(a,true,.04,false);fade.update(a,false,.3,false);assert.equal(a.material,materials);
+ fade.dispose();a.geometry.dispose();materials.forEach(m=>m.dispose());
+});

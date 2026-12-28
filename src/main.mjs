@@ -11,7 +11,7 @@ import './life-student-dialogue.css';
 import {makeCampusStory,isStoryActor,storyIntent,storyVisit} from './campus-story.mjs';
 import './campus-story.css';
 import {walkPastStudents} from './life-student-yield.mjs';
-import {walkStick,followPitch,touchTurn} from './walk-input.mjs';
+import {walkStick,followPitch,touchTurn,dragLook} from './walk-input.mjs';
 import {installCutaway,playerOutline} from './sightline.mjs';
 import {followView} from './follow-view.mjs';
 import {dayJournal} from './day-journal.mjs';
@@ -660,7 +660,8 @@ const sound=createAudio({cars,steps,day:dayAudio,night:nightAudio,rain:rainAudio
 sound.preferences(playerAudio);const trainAudioXY=[0,0];let soundSpace=null;
 let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
-const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
+const campusModels=[{label:'Mayu',url:'./characters/mayu.glb'},{label:'Mio',url:'./characters/mio.glb'},
+ ...(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};})];
 const preparedRoutes=await buildInFrames(prepareCampusLifeRoutes(mover),yieldStartup);
 await yieldStartup();
 const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes,deferModel:initialOverview&&!qa});
@@ -680,7 +681,7 @@ const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,r
 const walkingMover={...mover,move:(p,dx,dz,dt)=>mover.move(p,dx,dz,dt,campusBus.walkOpen)};
 let closeStudents=null;
 const manualWalk=createManualWalk({move:(p,x,z,dt)=>closeStudents?
- walkPastStudents(mover,campusBus.walkOpen,p,x,z,dt,closeStudents):walkingMover.move(p,x,z,dt)});
+ walkPastStudents(mover,campusBus.walkOpen,p,x,z,dt,closeStudents):mover.move(p,x,z,dt,campusBus.walkOpen,true)});
 const followCamera=followView(T,{scene,mover,bus:campusBus,loadStudent,reduce,seeThrough:true,refresh:syncPerspective});
 function syncPerspective(){
  const button=$('oa-perspective');
@@ -1219,15 +1220,15 @@ let hadLock=false,skipLockMove=false,lastLookInput=-Infinity;document.addEventLi
 function lookBusy(now=performance.now()){return viewMotionActive(now,lastLookInput,yaw,vyaw,pitch,vpitch);}
 function look(dx,dy,finger=false){if(busRide){busRide.lookYaw=T.MathUtils.clamp(busRide.lookYaw-dx*.00245,-2.80,2.80);busRide.lookPitch=T.MathUtils.clamp(busRide.lookPitch-dy*.00235,-.4,.45);lastLookInput=performance.now();forceFrame=true;return;}if(studentDialogue.isOpen()||!dx&&!dy)return;if(flight?.mode==='tour'&&flight.phase==='air')return;lastLookInput=performance.now();
  const orbit=followCamera.selected&&flight?.phase!=='air'&&!crouch;
- const swipe=finger&&orbit;
+ const swipe=finger&&flight?.phase!=='air';
  yaw-=dx*(swipe?touchTurn(innerWidth):.00245);
  const rise=-dy*(swipe ? .0034 : .00235);
  pitch=orbit?followPitch(pitch,rise):T.MathUtils.clamp(pitch+rise,-1.43,1.43);
  manualLookTime?.input(yaw,pitch);forceFrame=true;
 }
 document.addEventListener('mousemove',e=>{if(!paused&&!studentDialogue.isOpen()&&document.pointerLockElement===renderer.domElement){if(skipLockMove){skipLockMove=false;return;}if(Math.abs(e.movementX)>155||Math.abs(e.movementY)>155)return;look(e.movementX,e.movementY);}});
-renderer.domElement.addEventListener('pointerdown',e=>{if(paused||drag||studentDialogue.isOpen()||document.pointerLockElement)return;tryCapturePointer(renderer.domElement,e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
-renderer.domElement.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){look(e.clientX-drag.x,e.clientY-drag.y,e.pointerType==='touch');drag.x=e.clientX;drag.y=e.clientY;}});
+renderer.domElement.addEventListener('pointerdown',e=>{if(paused||drag||studentDialogue.isOpen()||document.pointerLockElement||e.button!==0)return;tryCapturePointer(renderer.domElement,e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointermove',e=>dragLook(drag,e,look));
 onEv(renderer.domElement,['pointerup','pointercancel','lostpointercapture'],e=>{if(e.pointerId===drag?.id)drag=null;});
 const stick=$('stick');let stickRect=null;
 const resetStick=()=>{stickID=null;stickRect=null;joystick.x=joystick.y=0;stick.firstElementChild.style.transform='';};
@@ -1235,11 +1236,11 @@ const steer=e=>{
  const r=stickRect||(stickRect=stick.getBoundingClientRect());
  walkStick(joystick,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
  stick.firstElementChild.style.transform='translate('+joystick.x*32+'px,'+joystick.y*32+'px)';};
-stick.addEventListener('pointerdown',e=>{if(paused||studentDialogue.isOpen()||stickID!==null)return;stickID=e.pointerId;stickRect=stick.getBoundingClientRect();tryCapturePointer(stick,e.pointerId);steer(e);});
+stick.addEventListener('pointerdown',e=>{if(paused||studentDialogue.isOpen()||stickID!==null||e.button!==0)return;stickID=e.pointerId;stickRect=stick.getBoundingClientRect();tryCapturePointer(stick,e.pointerId);steer(e);});
 stick.addEventListener('pointermove',e=>{if(stickID===e.pointerId)steer(e);});
 onEv(stick,['pointerup','pointercancel','lostpointercapture'],e=>{if(stickID===e.pointerId)resetStick();});
 onEv(window,['pointerup','pointercancel'],e=>{if(e.pointerId===drag?.id)drag=null;if(e.pointerId===stickID)resetStick();});
-addEventListener('resize',()=>{stickRect=null;if(reel||portal.active)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitOnDraw=true;film?.reset();forceFrame=true;});
+addEventListener('resize',()=>{if(stickID!==null||drag)clearWalkInput();stickRect=null;if(reel||portal.active)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitOnDraw=true;film?.reset();forceFrame=true;});
 const has=(...seq)=>seq.some(k=>keys.has(k));
 let frame=0,frameSum=0,framePeak=0,lastSunBlend=-1,lastPresentVis=true,lastAfterVis=false,wasFadingEra=false;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
 function flightGround(x,z,commit){
@@ -1321,7 +1322,7 @@ function cycle(t,prepare=false,preloading=false){
   autoWalk=null;
   const len=Math.max(1,Math.hypot(f,s)),sp=(crouch?1.38:(has('ShiftLeft','ShiftRight')?5:3.12))/len;
   const inX=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,inZ=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
-  closeStudents=followCamera.selected&&(inX||inZ||manualWalk.moving)?campusLife.nearbyWalkers(p):null;
+  closeStudents=(inX||inZ||manualWalk.moving)?campusLife.nearbyWalkers(p):null;
   walkDt=manualWalk.advance(p,frameElapsed,inX,inZ,reduce);
   }
  }
@@ -1364,7 +1365,7 @@ function cycle(t,prepare=false,preloading=false){
   allowed:!prepare&&!preloading&&!paused&&!reel&&!trailer&&!airborne&&!autoWalk&&!studentDialogue.isOpen()&&!busRide,
   yaw,pitch,viewYaw:vyaw,viewPitch:vpitch}).alpha??turnK;
  vyaw+=(yaw-vyaw)*lookK;vpitch+=(pitch-vpitch)*lookK;ey+=((crouch?1.12:eye)-ey)*k;
- footShown=reduce||airborne||busRide?p.y:Math.max(p.y-.09,Math.min(p.y+.09,footShown+(p.y-footShown)*(1-Math.exp(-dt*19))));
+ footShown=reduce||airborne||busRide?p.y:Math.max(p.y-.09,Math.min(p.y+.09,footShown+(p.y-footShown)*(1-Math.exp(-Math.min(.21,frameElapsed/1000)*19))));
  coverParallax=stepParallax(coverParallax,coverParallaxTarget,dt,paused&&!trailer&&!reduce);
  if(paused&&!trailer&&!reduce){const px=(coverParallax.yaw*150).toFixed(2)+'px',py=(-coverParallax.pitch*150).toFixed(2)+'px';if(px!==lastPx){entryEl.style.setProperty('--px',px);lastPx=px;}if(py!==lastPy){entryEl.style.setProperty('--py',py);lastPy=py;}}
  camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+walkCamera.bob,p.z);camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:walkCamera.roll,'YXZ');
@@ -1994,7 +1995,7 @@ if(__QA__&&qa){
   import('../scripts/qa/road-foot-contact.mjs'),
   import('../scripts/qa/dtar-grid.mjs')
  ]);
- window.__audit={mover,T,common,present,after,scene,renderer};
+ window.__audit={mover,T,common,present,after,scene,renderer,camera,followCamera};
  window.__campus={
   arrivals:()=>travel.nodes.map(n=>({...n,ready:travel.ready(n.key)})),
   supportsAt:(x,z)=>field.at(x,z),

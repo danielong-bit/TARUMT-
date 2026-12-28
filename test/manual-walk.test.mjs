@@ -45,3 +45,32 @@ test('stalls are bounded and clearing input removes momentum and partial ticks',
  assert.equal(walk.advance({},6,0,0,false),0);
  assert.equal(count,18);
 });
+
+test('5 FPS stair traversal and reversing match 60 FPS, with no motion after braking',()=>{
+ const surfaces=Array.from({length:10},(_,i)=>({id:'step'+i,x:.25+i*.3,z:0,w:.3,d:1,y:.16*(i+1),stair:true}));
+ const mover=createVerticalMover({field:createSupportField({surfaces})});
+ const replay=fps=>{
+  const walk=createManualWalk(mover),p={};
+  assert(mover.place(p,{x:0,z:0}));
+  for(let i=0;i<fps;i++)walk.advance(p,1000/fps,3.12,0,false);
+  assert.equal(p.supportId,'step9');
+  for(let i=0;i<fps;i++)walk.advance(p,1000/fps,-3.12,0,false);
+  for(let i=0;i<fps;i++)walk.advance(p,1000/fps,0,0,false);
+  assert.equal(p.supportId,'ground');
+  assert(!walk.moving);
+  const end=p.x;walk.advance(p,200,0,0,false);assert.equal(p.x,end);
+  return p;
+ };
+ assert.deepEqual(replay(5),replay(60));
+});
+
+test('manual movement slides along a rotated wall without crossing it or a vehicle',()=>{
+ const mover=createVerticalMover({field:createSupportField(),colliders:[{x:0,z:0,w:10,d:.1,yaw:Math.PI/4}]});
+ const p={};assert(mover.place(p,{x:0,z:1}));
+ for(let i=0;i<100;i++){
+  mover.move(p,0,-.04,1/120,x=>x<=.7,true);
+  assert((p.z+p.x)/Math.SQRT2>=.36-1e-8);
+  assert(p.x<=.7);
+ }
+ assert(p.x>.65);
+});

@@ -89,3 +89,17 @@ test('head stays below the line of sight and shoes use the real stair height, ev
  }
  view.dispose();
 });
+
+test('V8 compresses the orbit in corridors and tries a shallow boom under landings',async()=>{
+ const wrapper=new T.Group(),camera=new T.PerspectiveCamera(60,1,.065,1250);
+ let ceiling=true;
+ const mover={field,open:(x,y,z,h)=>ceiling?y+h<2.07:z<1.83};
+ const view=followView(T,{scene:new T.Scene(),mover,bus:free,storage:null,refresh(){},
+  loadStudent:async()=>({walk:new T.AnimationClip('walk',1,[]),stride:1.5,originalHeight:1.69,
+   instantiate:()=>({wrapper,pivot:wrapper,mixer:{update(){}},clear(){}})})});
+ view.toggle();await Promise.resolve();
+ const frame=()=>view.update(camera,{...player,x:ceiling?0:.1},0,0,0,0,0,.04,true);
+ frame();assert(view.active);assert(camera.position.y+.17<2.07);assert(camera.position.z>3);
+ ceiling=false;frame();assert(view.active);assert(camera.position.z<1.83);
+ view.dispose();
+});

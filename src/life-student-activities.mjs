@@ -59,7 +59,7 @@ export function activityBeat(kind,time,id,reduce=false,near=false){
  }
  if(kind==='wait'){
   const t=(clock+phase*5)%21,check=wave(t,6,10,1.1,.9);
-  return {action:check>.1?'checking time':'watching the lane',lift:check,look:(near?.23:Math.sin(t*.30)*.29),breath:Math.sin(clock*1.3+phase)*.013};
+  return {action:check>.1?'checking phone':'watching the lane',lift:check,look:(near?.23:Math.sin(t*.30)*.29),breath:Math.sin(clock*1.3+phase)*.013};
  }
  if(kind==='read'){
   const t=(clock+phase)%12,flip=wave(t,7.4,8.5,.7,.6);
@@ -191,7 +191,7 @@ export function makeActivityRig(T,avatar){
   if(kind!==station.kind){enter(station);sample++;}
   const k=station.kind,v=beat.lift;
   spine.quaternion.copy(spineRest);spine.rotateX((k==='eat'?.085:k==='read'?.045:0)+beat.breath);
-  head.quaternion.copy(headRest);head.rotateX((k==='read'?.13:k==='eat'?.085:0)-v*.045);head.rotateY(beat.look);
+  head.quaternion.copy(headRest);head.rotateX((k==='read'?.13:k==='eat'?.085:k==='wait'?.32*v:0)-v*.045);head.rotateY(beat.look);
   for(const [joint,rotation] of armRest)joint.quaternion.copy(rotation); // no quaternion roll accumulation across loops
   const [l,r]=arms;
   if(k==='eat'){
@@ -255,6 +255,11 @@ export function makeActivityRig(T,avatar){
   }
   if(prop){
    if(k==='read'){pos(l[2],prop.position);prop.position.z+=.075;prop.position.y+=.005;}
+   else if(k==='wait'){
+    pos(lapFingers[0][2][0]||l[2],prop.position);
+    prop.position.y+=.045;prop.position.z+=.022;
+    prop.rotation.x=.18+.42*v;
+   }
    else{pos(fingers[2][1]||r[2],prop.position);prop.position.y-=.006;
     prop.rotation.x=.19+v*2.26;prop.rotation.y=.15-v*.60;}
   }
@@ -270,7 +275,10 @@ export function makeActivityProps(T){
  function instantiate(){
   const spoon=new T.Group(),book=new T.Group();shape(spoon,box,steel,0,0,.007,.007,.006,.105);shape(spoon,bowl,steel,0,.002,.073,.016,.006,.024);
   shape(book,box,ink,-.055,0,0,.21,.017,.146);shape(book,box,paper,-.055,.012,0,.197,.012,.136);book.rotation.x=-.48;
-  return {eat:spoon,read:book};
+  const phone=new T.Group();phone.name='Student phone';
+  shape(phone,box,ink,0,0,0,.077,.146,.012);
+  shape(phone,box,paper,0,0,-.0065,.069,.135,.002);
+  return {eat:spoon,read:book,wait:phone};
  }
  return {instantiate,dispose(){for(const o of [ink,paper,steel,box,bowl])o.dispose();}};
 }

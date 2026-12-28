@@ -8,7 +8,7 @@ uniform vec4 uSightBody;
 uniform float uSightFloor;
 `;
 const cut=`
-if(uSightEye.w>0.0 && gl_FragCoord.w>uSightEye.w && distance(cameraPosition,uSightEye.xyz)<.002){
+if(uSightEye.w>0.0 && gl_FragCoord.w>uSightEye.w && all(lessThan(abs(cameraPosition-uSightEye.xyz),vec3(.001))) && WALK_FACE){
  vec2 ray=gl_FragCoord.xy*uSightPixels.xy-uSightPixels.zw;
  float t=clamp((ray.y-uSightBody.x)/max(.001,uSightBody.y-uSightBody.x),0.,1.);
  float actorDepth=mix(uSightBody.z,uSightBody.w,t);
@@ -16,13 +16,16 @@ if(uSightEye.w>0.0 && gl_FragCoord.w>uSightEye.w && distance(cameraPosition,uSig
  // Dot the view ray with transformed world-up to recover height.
  // This also works on road meshes with shared building materials.
  float altitude=cameraPosition.y+dot(viewMatrix[1].xyz,vec3(ray,-1.))/gl_FragCoord.w;
- delta.x*=.84;
+ delta.x*=1.10;
  float d2=dot(delta,delta);
  if(altitude>uSightFloor && d2<1.0 && gl_FragCoord.w*(actorDepth-.12)>1.0){
-  float hole=1.-smoothstep(.42,1.,d2);
+  // Keep the center clear. Restrict stable screen-space stippling
+  // to a narrow transition ring, even for many layers of foliage.
+  if(d2<.59)discard;
+  float hole=1.-smoothstep(.59,1.,d2);
   vec2 pixel=floor(gl_FragCoord.xy);
   float threshold=fract(52.982*fract(dot(pixel,vec2(.06711056,.00583715))));
-  if(threshold<hole*WALK_COVERAGE)discard;
+  if(threshold<hole)discard;
  }
 }
 `;
@@ -34,15 +37,20 @@ export function installCutaway(T,roots){
  function bind(m){
   if(!m||originals.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial))return;
   const old=m.onBeforeCompile,cache=m.customProgramCacheKey;
-  const trees=/monsoon|tree|foliage|leaf|leaves|shrub|verge/i.test(m.name);
-  const amount=trees?'0.80':'1.0',key=cache.call(m)+'|walk-cut-'+amount;
+  const trees=/monsoon|tree|foliage|leaf|leaves|shrub|verge|fern|palm|hedge|grass/i.test(m.name);
+  const solid=/\b(?:asphalt|pavement|floor|stairs?|treads?|road|roadway|shuttle|coach|bus)\b/i.test(m.name);
+  const key=cache.call(m)+'|walk-cut-'+(solid?'solid':trees?'plant':'wall');
   originals.set(m,{old,cache});
   m.onBeforeCompile=function(shader,renderer){
    old.call(this,shader,renderer);
-   const point='#include <clipping_planes_fragment>';
+   // Materials may be shared by walls and ramps. Use the geometric
+   // normal before normal mapping so horizontal faces stay intact.
+   const lit=!trees&&!solid&&shader.fragmentShader.includes('#include <normal_fragment_begin>');
+   const point=lit?'#include <normal_fragment_begin>':'#include <clipping_planes_fragment>';
    if(!shader.fragmentShader.includes(point))return;
    Object.assign(shader.uniforms,uniforms);
-   shader.fragmentShader=header+shader.fragmentShader.replace(point,point+cut.replace('WALK_COVERAGE',amount));
+   const face=lit?'abs(dot(normal,viewMatrix[1].xyz))<.72':'true';
+   shader.fragmentShader=header+(solid?shader.fragmentShader:shader.fragmentShader.replace(point,point+cut.replace('WALK_FACE',face)));
   };
   m.customProgramCacheKey=()=>key;
   m.needsUpdate=true;
@@ -87,32 +95,36 @@ export function betweenPlayerAndEye(actor,p,camera){
 
 export function studentFade(){
  const copies=new Map();
- let parts=null,weight=0;
+ let parts=null,weight=0,owner=null;
  function reset(){
   if(parts)for(const {mesh,base} of parts)mesh.material=base;
-  parts=null;weight=0;
+  parts=null;weight=0;owner=null;
  }
  return {
   reset,
   update(root,blocked,dt,reduce){
+   if(owner&&owner!==root)reset();
    if(!blocked&&!parts)return;
    weight=blocked?1:reduce?0:Math.max(0,weight-dt/.30);
    if(!weight){reset();return;}
    if(!parts){
-    parts=[];
-    root.traverse(mesh=>{
-     if(!mesh.isMesh||Array.isArray(mesh.material))return;
-     const base=mesh.material;
+    parts=[];owner=root;
+    function clone(base){
      let ghost=copies.get(base);
      if(!ghost){
       ghost=base.clone();ghost.transparent=true;ghost.depthWrite=false;
       copies.set(base,ghost);
      }
-     mesh.material=ghost;
-     parts.push({mesh,base,ghost});
+     return ghost;
+    }
+    root.traverse(mesh=>{
+     if(!mesh.isMesh||!mesh.material)return;
+     const base=mesh.material;
+     mesh.material=Array.isArray(base)?base.map(clone):clone(base);
+     parts.push({mesh,base});
     });
    }
-   for(const {base,ghost} of parts)ghost.opacity=base.opacity*(1-.88*weight);
+   for(const [base,ghost] of copies)ghost.opacity=base.opacity*(1-.88*weight);
   },
   dispose(){reset();for(const m of copies.values())m.dispose();copies.clear();}
  };
@@ -146,7 +158,8 @@ export function playerOutline(T,scene,reduce){
      float y=texture2D(silhouette,maskUv-vec2(pixel.x,0.)).r;
      float z=texture2D(silhouette,maskUv+vec2(0.,pixel.y)).r;
      float w=texture2D(silhouette,maskUv-vec2(0.,pixel.y)).r;
-     float edge=clamp(max(max(x,y),max(z,w))-min(min(x,y),min(z,w)),0.,1.);
+     // Include the center for narrow details (strands and fingertips).
+     float edge=smoothstep(.04,.90,max(a,max(max(x,y),max(z,w)))-min(a,min(min(x,y),min(z,w))));
      float opacity=intensity*max(edge*.96,a*fill);
      if(opacity<.01)discard;
      gl_FragColor=vec4(mix(vec3(.035,.58,.64),vec3(.76,1.,.98),edge),opacity);
@@ -165,7 +178,7 @@ export function playerOutline(T,scene,reduce){
    else weight=!view.active||reduce?0:Math.max(0,weight-dt/.30);
    if(weight<.001){if(quad)quad.visible=false;return;}
    if(!target)init();
-   const h=Math.min(384,Math.round(432/Math.max(1,camera.aspect))),w=Math.max(1,Math.round(h*camera.aspect));
+   const h=Math.min(512,Math.round(576/Math.max(1,camera.aspect))),w=Math.max(1,Math.round(h*camera.aspect));
    target.setSize(w,h);
    const u=quad.material.uniforms;
    u.eye.value.copy(camera.position);u.pixel.value.set(.86/w,.86/h);

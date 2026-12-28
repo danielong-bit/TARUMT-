@@ -150,10 +150,13 @@ export function makeStandRig(T,avatar,clip){
  const nodes=new Map();
  avatar.pivot.traverse(b=>{if(!nodes.has(b.name))nodes.set(b.name,b);});
  const joints=pose.flatMap(k=>{const b=nodes.get(k.name);return b?[{...k,b,backup:b[k.prop].clone()}]:[];});
- let applied=false;
- return {restore(){if(applied)for(const j of joints)j.b[j.prop].copy(j.backup);applied=false;},
-  apply(w){if(w<.001)return;for(const j of joints){
+ const spine=joints.filter(j=>j.isQ&&/^spine[_ ]?lower$/i.test(j.name));
+ let applied=[];
+ return {restore(){if(applied)for(const j of applied)j.b[j.prop].copy(j.backup);applied=null;},
+  apply(w,lean=0){if(w<.001&&!lean)return;applied=w<.001?spine:joints;for(const j of applied){
    const cur=j.b[j.prop];j.backup.copy(cur);
    if(j.isQ)cur.slerp(j.value,w);else cur.lerp(j.value,w);
-  }applied=true;}};
+  }
+  if(lean)spine[0]?.b.rotateX(lean);
+  }};
 }

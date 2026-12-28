@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {walkStick,followPitch,followTilt,touchTurn} from '../src/walk-input.mjs';
+import {walkStick,followPitch,followTilt,touchTurn,dragLook} from '../src/walk-input.mjs';
 import {walkPastStudents} from '../src/life-student-yield.mjs';
 import {createVerticalMover,createSupportField} from '../src/vertical-motion.mjs';
 
@@ -43,4 +43,22 @@ test('a wall on the preferred side leaves the other side available',()=>{
  const p={x:0,y:0,z:.575,supportId:'ground'};
  walkPastStudents(mover,open,p,0,-.03,1/120,[student]);
  assert(p.x<0&&p.z>=.57);
+});
+
+test('camera ignores another thumb and tap jitter, then accepts fine corrections',()=>{
+ const drag={id:1,x:0,y:0},samples=[];
+ const send=(pointerId,clientX)=>dragLook(drag,{pointerId,clientX,clientY:0,pointerType:'touch'},(...a)=>samples.push(a));
+ send(2,80);send(1,2);send(1,4);send(2,32);send(1,3);
+ assert.deepEqual(samples,[[4,0,true],[-1,0,true]]);
+ const v={};walkStick(v,0,7);assert(v.y>0&&v.y<.01);
+ walkStick(v,NaN,3);assert.deepEqual(v,{x:0,y:0});
+});
+
+test('resting and waiting students keep their personal space',()=>{
+ const mover=createVerticalMover({field});
+ for(const role of ['wait','read','eat','phone']){
+  const p={x:0,y:0,z:.575,supportId:'ground'};
+  walkPastStudents(mover,open,p,0,-.03,1/120,[{...student,role}]);
+  assert(Math.hypot(p.x,p.z)>=.57);
+ }
 });

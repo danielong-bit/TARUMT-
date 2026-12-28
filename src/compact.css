@@ -101,3 +101,17 @@ body #oa-walk-tools:not([hidden]) #oa-perspective{
 @media(max-width:319px){
  body #oa-walk-tools:not([hidden]) #oa-perspective svg{display:none}
 }
+
+@media(pointer:coarse){
+ #touch #stick{left:max(22px,env(safe-area-inset-left))}
+ #touch .actions{right:max(18px,env(safe-area-inset-right))}
+ #touch .actions button{min-height:48px}
+ #touch #stick i{width:44px;height:44px}
+ #touch #stick,#touch .actions button{user-select:none;-webkit-touch-callout:none}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:470px){
+ #touch #stick,#touch .actions{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 34px)}
+}
+@media(max-width:340px){
+ body #oa-walk-tools:not([hidden])>button:is(#oa-guide,#oa-perspective,#oa-actions){min-width:44px;padding-inline:6px}
+}
