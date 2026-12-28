@@ -1,3 +1,4 @@
+import {betweenPlayerAndEye,studentFade} from './sightline.mjs';
 import {onCampus} from './student-flow.mjs';
 import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-student-social.mjs';
@@ -161,6 +162,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   return {...avatar,tools,toolList,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:null};
  }
  function free(slot){
+  slot.fade.reset();
   if(!slot.avatar)return;const av=slot.avatar;
   av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();
   for(let i=0;i<av.toolList.length;i++)av.toolList[i].visible=false;
@@ -175,7 +177,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    for(let i=0;i<limit;i++){
     const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,color:0x15191c,opacity:.6,polygonOffset:true,polygonOffsetFactor:-1}));
     shadow.rotation.x=-Math.PI/2;shadow.scale.set(.75,.66,1);shadow.visible=false;people.add(shadow);
-    slots.push({shadow,avatar:null,model:null,idx:-1,yaw:0,poseAt:-Infinity});
+    slots.push({shadow,fade:studentFade(),avatar:null,model:null,idx:-1,yaw:0,poseAt:-Infinity});
    }
    loadState='ready';
    return Promise.all(variants.slice(1).map((variant,k)=>prepareStudentModel(T,variant.url,t).then(ex=>{
@@ -291,7 +293,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   candidates.sort((a,b)=>a.d-b.d);
   const take=Math.min(candidates.length,slots.length);
   selectedIds.clear();for(let k=0;k<take;k++)selectedIds.add(candidates[k].a.idx);
-  for(const slot of slots)if(!selectedIds.has(slot.idx)){if(slot.avatar)slot.avatar.wrapper.visible=false;slot.shadow.visible=false;slot.idx=-1;}
+  for(const slot of slots)if(!selectedIds.has(slot.idx)){slot.fade.reset();if(slot.avatar)slot.avatar.wrapper.visible=false;slot.shadow.visible=false;slot.idx=-1;}
   visibleIds=[];visibleActors=[];visibleSet.clear();
   for(let k=0;k<take;k++){
    const {a,pos,d,moving,pace,heading,sep,station}=candidates[k];
@@ -301,6 +303,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    const fresh=slot.idx!==a.idx||slot.model!==model||slot.kind!==activity?.kind;slot.idx=a.idx;slot.kind=activity?.kind;
    if(slot.model!==model){free(slot);slot.model=model;slot.avatar=borrow(model);people.add(slot.avatar.wrapper);}
    const av=slot.avatar,s=a.h/model.originalHeight;
+   if(fresh)slot.fade.reset();
    if(fresh&&model===template)wardrobe.dress(av.pivot,activity?.kind==='queue'?activity:null);
    av.socialRig.restore();av.standRig.restore();
    const attention=social.state(a.idx,t),engaged=attention.talking||attention.surprised;
@@ -343,18 +346,26 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
     av.socialRig.apply(attention.glance,0,attention.greeting);
    }
    av.wrapper.cacheActivityPose?.(posing&&!engaged,sampled);
+   if(options.following)slot.fade.update(av.wrapper,betweenPlayerAndEye(pos,p,camera),options.viewDt??dt,reduce);
+   else slot.fade.reset();
    av.wrapper.visible=slot.shadow.visible=true;visibleCount++;visibleIds.push(a.idx);visibleSet.add(a.idx);
    visibleActors.push({id:a.idx,storyId:storyState.enabled&&a===storyActor?STORY_ID:undefined,storyAge:storyState.enabled&&a===storyActor?STORY_AGE:undefined,x:pos.x,y:pos.y,z:pos.z,distance:d,moving,yielding:!!a.yieldFeet,role:activity?.kind||'walk',action,location:activity?.label||a.location,heading:slot.yaw,standWeight:slot.standWeight||0,model:variants[templates.has(variant)?variant:0].label});
   }
   if(socialOn&&people.visible){
    camera.getWorldDirection(view);
-   social.tick(t,visibleActors,p,view,camera.position.y,mover.openSight||mover.open,options);
+   social.tick(t,visibleActors,p,view,options.playerEyeY??camera.position.y,mover.openSight||mover.open,options);
   }
   staff.tick(t,p,era,options.hour,enabled&&people.visible);
   birds.update(reduce?0:t,era,reduce);return crowd;
  }
- return {get ready(){return readyPromise??ready;},prepareModel,tick,queueWalkStart(p){
+ return {get ready(){return readyPromise??ready;},prepareModel,tick,
+  nearbyWalkers(p){
+   if(enabled&&people.visible)for(const a of visibleActors){
+    if(a.role==='walk'&&Math.abs(a.y-p.y)<1.2&&(p.x-a.x)**2+(p.z-a.z)**2<2.25)return visibleActors;
+   }
+   return null;
+  },queueWalkStart(p){
    return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
   },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.fade.dispose();s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

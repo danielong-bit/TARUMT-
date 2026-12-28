@@ -180,11 +180,11 @@ export function easeTurn(from,to,dt){const delta=Math.atan2(Math.sin(to-from),Ma
 // colour without loading more GLBs or duplicating a texture or skeleton.
 // A pooled avatar going back to a story or walking role regains its outfit.
 export function makeLunchWardrobe(){
- const tones=[[1,1,1],[.12,.84,1.52],[.72,.30,.64],[.16,.39,1.87]];
+ const tones=[[1,1,1],[.12,.84,1.52],[.72,.30,.64],[.16,.39,1.87],[.08,.62,1.85]];
  const outfits=new Map(),original=new WeakMap();
  return {
   dress(root,place){
-   const tone=place?(place.stall===1?2:0)+place.position:0;
+   const tone=place?.player?4:place?(place.stall===1?2:0)+place.position:0;
    root.traverse(o=>{
     if(!o.isMesh||!/^dress(Back)?$/.test(o.material?.name))return;
     if(!original.has(o))original.set(o,o.material);
