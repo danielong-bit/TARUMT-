@@ -92,10 +92,30 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   }
   return !1;
  }
- function move(p, dx, dz, _dt, extraOpen) {
+ // A straight input into an angled wall has no second world axis to try.
+ // Project onto the contacted face, then recheck support and all blockers.
+ function slideFace(list,p,sx,sz,extraOpen){
+  if(!list)return false;
+  for(const b of list){
+   if(!b.rot||p.y>=b.maxY-EPS||p.y+heightOf(p)<=b.minY+EPS)continue;
+   const dx=p.x+sx-b.x,dz=p.z+sz-b.z;
+   const u=Math.abs(b.c*dx-b.s*dz)-b.hw,v=Math.abs(b.s*dx+b.c*dz)-b.hd;
+   if(u>0&&v>0||Math.max(u,v)>=radius)continue;
+   const tx=u>v?b.s:b.c,tz=u>v?b.c:-b.s,d=sx*tx+sz*tz;
+   if(Math.abs(d)>EPS&&advance(p,p.x+d*tx,p.z+d*tz,extraOpen))return true;
+  }
+  return false;
+ }
+ function move(p, dx, dz, _dt, extraOpen, manual=false) {
   if (!p || ![p.x, p.z, p.y, dx, dz].every(finite)) return p; const length = Math.hypot(dx, dz); if (length < EPS || length > 128) return p;
-  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++)
-   advance(p, p.x + sx, p.z + sz, extraOpen) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z, extraOpen), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz, extraOpen));
+  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++) {
+   if(advance(p,p.x+sx,p.z+sz,extraOpen))continue;
+   if(manual&&grid&&(slideFace(queryObbCell(grid,p.x+sx,p.z+sz),p,sx,sz,extraOpen)||slideFace(grid.big,p,sx,sz,extraOpen)))continue;
+   if(Math.abs(sx)>EPS&&Math.abs(sz)>EPS){
+    advance(p,p.x+sx,p.z,extraOpen);
+    advance(p,p.x,p.z+sz,extraOpen);
+   }
+  }
   return p;
  }
  return Object.freeze({ field, open, openSight: (x,y,z,height) => open(x,y,z,height,true), place, move });

@@ -1,0 +1,73 @@
+/* Native modal. Let the sheet scroll independently of the locked walking view. */
+#day-journal {
+ --pad:clamp(12px,3vw,24px);--teal:#09685f;--navy:#102d43;
+ --edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --cap:max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+ width:min(760px,100% - 2 * var(--edge));max-width:none;
+ max-height:calc(100vh - 2 * var(--cap));max-height:calc(100dvh - 2 * var(--cap));
+ margin:auto;padding:0;border:0;border-radius:20px;overflow:auto;overscroll-behavior:contain;
+ color-scheme:light;background:#f4f3ec;color:var(--navy);box-shadow:0 16px 64px #03192566;
+ font:500 14px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;scroll-padding-top:106px;
+}
+#day-journal::backdrop {background:#071e30ad}
+#day-journal .day-sheet {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));
+ padding:0 var(--pad) var(--pad);gap:12px;
+}
+#day-journal :is(header,progress,.day-summary,footer) {grid-column:1/-1}
+#day-journal :is(header,footer) {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#day-journal header {
+ position:sticky;top:0;z-index:1;margin-inline:calc(-1 * var(--pad));padding:18px var(--pad);
+ color:#fffdf6;background:linear-gradient(110deg,var(--navy) 28%,#104d53);
+}
+#day-journal small {display:block;font:750 11px/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+#day-journal header small {color:#ffcf7a}
+#day-journal h2 {margin:3px 0 0;font:500 clamp(24px,4vw,32px)/1.1 Georgia,serif}
+#day-journal progress {display:block;width:100%;height:7px;border:0;border-radius:6px;overflow:hidden;appearance:none;background:#d7e2dc;accent-color:var(--teal)}
+#day-journal progress::-webkit-progress-bar {background:#d7e2dc}
+#day-journal progress::-webkit-progress-value {background:var(--teal);border-radius:6px}
+#day-journal progress::-moz-progress-bar {background:var(--teal)}
+#day-journal p {margin:0;color:#41586a}
+#day-journal .day-summary {font-weight:600;margin-top:-4px}
+#day-journal .day-card {
+ display:flex;flex-direction:column;gap:6px;background:#fffefa;border:1px solid #d6deda;
+ border-radius:14px;padding:16px;box-shadow:0 2px 3px #13334a06;
+}
+#day-journal .day-card.is-near {background:#fff8e8;border-color:#deb058}
+#day-journal .is-near small {color:#82510b}
+#day-journal .day-card.is-done {background:#e5f2eb;border-color:#accabc}
+#day-journal .is-done small {color:var(--teal)}
+#day-journal h3 {font:700 18px/1.25 system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+#day-journal .day-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+#day-journal .day-actions:empty {display:none}
+#day-journal button {
+ min-height:44px;min-width:44px;max-width:100%;padding:8px 13px;touch-action:manipulation;
+ color:#16485b;background:#fff;border:1px solid #adc4c9;border-radius:11px;
+ font:650 14px/1.25 system-ui,sans-serif;cursor:pointer;
+}
+#day-journal button.primary {color:white;background:var(--teal);border-color:var(--teal)}
+#day-journal .day-close {flex:none;padding:0;border-radius:50%;background:#ffffff13;border-color:#ffffff66;color:white;font-size:22px}
+#day-journal button:disabled {opacity:.55;cursor:default}
+#day-journal button:focus-visible {outline:3px solid #a35a00;outline-offset:2px}
+#day-journal .day-close:focus-visible {outline-color:#ffcf7a}
+#day-journal button:enabled:active {box-shadow:inset 0 0 0 3px #e9b44f}
+@media(hover:hover) {
+ #day-journal button:enabled:hover {border-color:#c58420;box-shadow:0 0 0 1px #c58420}
+}
+#day-journal footer {flex-wrap:wrap;border-top:1px solid #cfd8d5;padding-top:12px;color:#41586a;font-size:13px}
+#day-journal footer span {flex:1 1 160px}
+#day-alert {
+ position:fixed;z-index:9;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ pointer-events:none;width:max-content;max-width:min(90vw,440px);padding:10px 16px;
+ color:#fffef7;background:#102d43f7;border-inline-start:4px solid #ffc86b;border-radius:12px;
+ box-shadow:0 5px 18px #06121e40;font:600 14px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+#day-alert[hidden],#day-journal [hidden] {display:none!important}
+@media(max-height:480px) {
+ #day-journal {--pad:12px;scroll-padding-top:70px;border-radius:14px}
+ #day-journal header {padding-block:7px}
+ #day-journal h2 {font-size:22px;margin-top:0}
+ #day-journal .day-sheet {gap:9px}
+ #day-journal .day-card {padding:12px}
+ #day-alert {bottom:calc(12px + env(safe-area-inset-bottom));max-width:min(60vw,400px)}
+}

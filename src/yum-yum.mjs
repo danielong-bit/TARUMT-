@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 import { exterior } from "./block-l/exterior.mjs";
 import { kit, H, PI } from "./block-l/kit.mjs";
 import { building } from "./block-l/building.mjs";
@@ -26,9 +27,15 @@ const YUM_YUM_ROUTES = Object.freeze({
  ["shop", -45.1, 16.18, 0.39, 0.146, "yum-foyer"], ["apron", -35.15, 21.98, 1.041, 0.084, "ground"], ["bayu", -30.3, 6, 1.685, 0.064, "ground"], ["west", -67.1, 8.11, -H, 0.154, "yum-c-foot"],
  ["c-turn", -72.1, 2.65, -H, 0.088, "ground"], ["yard", -56.05, 27.3, 0.025, 0.161, "ground"], ["south", -47.5, 26.3, 0.28, 0.137, "ground"]
 ]);
-function buildYumYum(T, a, options = {}) {
+function buildYumYum(...args){return buildNow(buildYumYumStages(...args));}
+export function* buildYumYumStages(T, a, options = {}) {
  if (options.preserveLegacySeed !== !1) for (let i = 0; i < 3; i++) a.rng?.(); const k = kit(T, a);
- return building(k), dining(k), counters(k), foyer(k), approaches(k), frontPocket(k), exterior(k), traces(k), { tick: k.finish(options.reducedMotion ?? globalThis.matchMedia?.("(prefers-reduced-motion:reduce)")?.matches ?? !1), counts: k.counts, routes: YUM_YUM_ROUTES, zones: [
+ for(const install of [building,dining,counters,foyer,approaches,frontPocket,exterior,traces]){
+  yield;
+  install(k);
+ }
+ yield;
+ return { tick: k.finish(options.reducedMotion ?? globalThis.matchMedia?.("(prefers-reduced-motion:reduce)")?.matches ?? !1), counts: k.counts, routes: YUM_YUM_ROUTES, zones: [
   { id: "yum-yum", displayName: "Yum Yum Cafeteria", status: "photo-interior", bounds: [-61.36, -23.35, -40.79, 20.44] }
  ] };
 }

@@ -1,3 +1,4 @@
+import {buildNow} from "../build-stages.mjs";
 import {solarBay,teachingPanel} from "../solar-bay.mjs";
 import {A,B,C,L,M,P,R,S,T,W,boxes,mid,planes,sides} from "./bay-kit.mjs";
 import {DTAR_LIFT,DTAR_PLANTER,dtarLevels,makeDtarSteps,makeDtarSideApron,dtarPlanterContact,dtarLeafKit} from "./dtar-porch.mjs";
@@ -129,9 +130,14 @@ function stage(k){
  for(let i=0;i<15;i++){const z=i*1.64-12.31;face([[10.34,6.378,z],[10.34,6.378,z+1.626],[10.34,8.19,z+.814]],i%5===2?"#503731":i%3?gd:"#f2dfa7");if(i<14)face([[10.34,8.19,z+.82],[10.34,6.378,z+1.633],[10.34,8.19,z+2.453]],i%4?"#e9cf88":"#4e3630");}
  sign("W",10.288,7.259,-.034,13.42,1.01,dtar,"#33271f",null,"heading");sign("W",10.27,7.305,0,13.42,1.01,dtar,"#f4f2df",null,chromeTitle);k.beam([11.05,2.23,6.1],[11.23,2.54,6.25],.021,"#171c20");
 }
-function installHall(kit,at,{gradePorch=false}={}){
- const k=kit.district("DTAR \xB7 Block T",at,40583);envelope(k,gradePorch);portico(k,gradePorch);threshold(k);returnWall(k);stage(k);
+function installHall(...args){return buildNow(installHallStages(...args));}
+export function* installHallStages(kit,at,{gradePorch=false}={}){
+ const k=kit.district("DTAR \xB7 Block T",at,40583);
+ envelope(k,gradePorch);yield;
+ portico(k,gradePorch);yield;
+ threshold(k);returnWall(k);stage(k);yield;
  for(const s of sides)for(const lane of [0,1]){
+  yield;
   const z0=s*(1.58+5.117*lane);
   for(const [x0,n] of [[-7.946,6],[1.04,5]]){const d=4.063,cz=z0+s*1.782;k.block(x0+(n-1)*.6,cz,(n-1)*1.2+.576,d);for(let i=0;i<n;i++){for(let j=0;j<7;j++)chair(k,x0+i*1.2,rf,z0+j*s*.594,0,"banquet","#88314b");k.contact(x0+i*1.2-.045,cz,.985,d*1.54,.141);}}
   k.plane("U",-.53,.138,s*6.076,19.794,.094,"#c09b6e");
@@ -146,6 +152,7 @@ function installHall(kit,at,{gradePorch=false}={}){
  for(const z of [-8.43,-7.98,-5.7,2.86,7.983,8.26])vine(k,-19.636,5.814,z,2.3+k.rand()*2.98,"W");
  const plK=gradePorch?dtarLeafKit(k):k;
  for(const s of sides){vine(k,9.32,7.37,12.23*s,5.996,s>0?"N":"S");for(let i=0;i<4;i++)grove(k,9.461,.154,s*(5.321+i*.498),.52+k.rand()*.3,A,.87);fallen(plK,-16.63,gradePorch?6e-3:.152,3.2*s,2.37,18);for(const x of [-11.14,7.129])fallen(k,x,.152,3.2*s,2.37,18);}
+ yield;
  k.finish();
 }
 export{installHall};

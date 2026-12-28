@@ -46,10 +46,11 @@ export function playerBumped(a,p,opts={}){
  return Math.hypot(rx-dx*f,rz-dz*f)<BUMP_RANGE;
 }
 const lines={eat:'Careful! You nearly bumped my tray.',read:'Oh, sorry, I was reading. You go first.',wait:'Sorry! Go ahead.',talk:'Ah, sorry. We’re not in your way, are we?',walk:'Whoa, careful! Go ahead.'};
-export function makeStudentSocial(){
+export function makeStudentSocial(reduce=false){
  let target=null,active=null,last=null,pending=null,serial=0,clock=0,globalNext=0;
- const contacts=new Map();
- function reset(){target=null;active=null;pending=null;contacts.clear();}
+ const contacts=new Map(),greeted=new Set();
+ let glance=null;
+ function reset(){target=null;active=null;pending=null;contacts.clear();greeted.clear();glance=null;}
  function tick(t,actors,p,view,eyeY,open,opts={}){
   clock=t;
   if(opts.interactionAllowed===false){reset();return;}
@@ -59,6 +60,8 @@ export function makeStudentSocial(){
   }
   target=active===null?pickTalkTarget(actors,p,view,eyeY,open,target?.id):actors.find(v=>v.id===active);
   const nearMap=new Map(actors.filter(a=>planar(a,p)<4).map(a=>[a.id,a]));
+  for(const id of greeted)if(!nearMap.has(id))greeted.delete(id);
+  if(glance&&(t-glance.at>=.92||!nearMap.has(glance.id)))glance=null;
   for(const [id,c] of contacts){
    const a=nearMap.get(id);
    if(!a||planar(a,p)>1.40)c.latched=false;
@@ -73,17 +76,28 @@ export function makeStudentSocial(){
    if(visibleToPlayer(a,p,eyeY,open)){dist=d;hit=a;}
   }
   if(hit){
+   glance=null;greeted.add(hit.id);
    contacts.set(hit.id,{at:t,latched:true,nodAt:-Infinity});globalNext=t+1.5;
    const {id,role,model,location,storyId,storyAge}=hit;
    last=pending={id,role,model,location,storyId,storyAge,type:'bump',serial:++serial,text:lines[role]||lines.walk};
+  }else if(!reduce&&!glance&&target?.role==='walk'&&!greeted.has(target.id)){
+   // Reuse the talk target's sight test. A passerby briefly acknowledges eye
+   // contact once per encounter, without turning their feet or stopping a route.
+   const angle=delta(target.heading,Math.atan2(p.x-target.x,p.z-target.z));
+   if(Math.abs(angle)<1.32&&planar(target,p)>.8){
+    greeted.add(target.id);
+    glance={id:target.id,at:t,angle:clamp(angle,-.68,.68)};
+   }
   }
  }
  return {tick,reset,target:()=>target,active:()=>active,
-  begin(id){if(target?.id!==id||id==null)return false;active=id;return true;},
+  begin(id){if(target?.id!==id||id==null)return false;active=id;glance=null;greeted.add(id);return true;},
   end(){active=null;},
   note(id){if(active!==id||id==null)return false;const c=contacts.get(id)||{at:-Infinity,latched:false};c.nodAt=clock;contacts.set(id,c);return true;},
   state(id,t){const c=contacts.get(id),age=t-(c?.at??-Infinity),n=t-(c?.nodAt??-Infinity);
-   return {talking:id===active,surprised:age>=0&&age<1.08,
+   const g=glance?.id===id?(t-glance.at)/.92:-1;
+   const weight=g>0&&g<1?Math.sin(Math.PI*g)**2:0;
+   return {glance:weight?glance.angle*weight:0,greeting:weight*.9,talking:id===active,surprised:age>=0&&age<1.08,
     flinch:age>=0&&age<.54?Math.sin(Math.PI*Math.min(age/.54,1))*Math.exp(-3*age):0,
     nod:n>=0&&n<.63?Math.sin(2*Math.PI*n/.63)*Math.sin(Math.PI*n/.63):0};
   },
@@ -136,10 +150,13 @@ export function makeStandRig(T,avatar,clip){
  const nodes=new Map();
  avatar.pivot.traverse(b=>{if(!nodes.has(b.name))nodes.set(b.name,b);});
  const joints=pose.flatMap(k=>{const b=nodes.get(k.name);return b?[{...k,b,backup:b[k.prop].clone()}]:[];});
- let applied=false;
- return {restore(){if(applied)for(const j of joints)j.b[j.prop].copy(j.backup);applied=false;},
-  apply(w){if(w<.001)return;for(const j of joints){
+ const spine=joints.filter(j=>j.isQ&&/^spine[_ ]?lower$/i.test(j.name));
+ let applied=[];
+ return {restore(){if(applied)for(const j of applied)j.b[j.prop].copy(j.backup);applied=null;},
+  apply(w,lean=0){if(w<.001&&!lean)return;applied=w<.001?spine:joints;for(const j of applied){
    const cur=j.b[j.prop];j.backup.copy(cur);
    if(j.isQ)cur.slerp(j.value,w);else cur.lerp(j.value,w);
-  }applied=true;}};
+  }
+  if(lean)spine[0]?.b.rotateX(lean);
+  }};
 }

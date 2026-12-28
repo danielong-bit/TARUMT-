@@ -87,3 +87,31 @@ body.oa-open #campus-portal .oa-tools{position:relative;padding:2px;gap:0;border
  #photo-guide footer{margin-top:4px}
 }
 body.in-film #oa-walk-tools:not([hidden]),body.tour-airborne #oa-walk-tools:not([hidden]),body:has(#guide-dialog[open]) #oa-walk-tools:not([hidden]){display:none}
+#oa-walk-tools #walk-actions #oa-monsoon[aria-pressed=true]{background:#205d86;color:#fff}
+#oa-monsoon[aria-pressed=true]::after{content:"✓";margin-left:auto}
+body #oa-walk-tools:not([hidden]) #oa-perspective{
+ gap:5px;padding:0 9px;min-width:48px;font:650 13px system-ui;
+}
+#oa-walk-tools #oa-perspective span{display:inline}
+#oa-walk-tools #oa-perspective svg{display:block;width:20px;height:20px}
+#oa-walk-tools #oa-perspective[aria-pressed=true]{background:#19675f;color:white}
+@media(max-width:365px){
+ body #oa-walk-tools:not([hidden]) #oa-guide span{display:none}
+}
+@media(max-width:319px){
+ body #oa-walk-tools:not([hidden]) #oa-perspective svg{display:none}
+}
+
+@media(pointer:coarse){
+ #touch #stick{left:max(22px,env(safe-area-inset-left))}
+ #touch .actions{right:max(18px,env(safe-area-inset-right))}
+ #touch .actions button{min-height:48px}
+ #touch #stick i{width:44px;height:44px}
+ #touch #stick,#touch .actions button{user-select:none;-webkit-touch-callout:none}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:470px){
+ #touch #stick,#touch .actions{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 34px)}
+}
+@media(max-width:340px){
+ body #oa-walk-tools:not([hidden])>button:is(#oa-guide,#oa-perspective,#oa-actions){min-width:44px;padding-inline:6px}
+}

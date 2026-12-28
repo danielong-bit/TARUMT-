@@ -1,3 +1,4 @@
+import {buildNow} from "./build-stages.mjs";
 const PI = Math.PI, warm = "#ead5ae", stone = "#eedfbe", trim = "#f4e6ca", shade = "#aa8b6a", steel = "#a8b2b6", port = "#dedcd3";
 // Three roof volumes leave the centre bay set back from the projecting wings.
 function hip({box,surface,pole},u,v,w,d,y,rise) {
@@ -20,7 +21,8 @@ function hip({box,surface,pole},u,v,w,d,y,rise) {
  }
  pole(...peak(-1),...peak(1),.15,"#c4774b");
 }
-function libraryExterior(k) {
+function libraryExterior(...args){return buildNow(libraryExteriorStages(...args));}
+export function* libraryExteriorStages(k) {
  const { set, box, face, sign, block, ao } = k;
  set("outer"), box(0, 0.011, 0, 24, 0.151, 33, "#bcb4a5"), box(0, 3.861, -0.59, 23.44, 0.31, 30.65, stone, 0, "plaster"), box(0, 6.75, -1.08, 23.2, 5.56, 24.36, warm, 0, "plaster"), box(0, 9.45, -1.08, 23.43, 0.13, 24.56, shade), box(0, 9.64, -1.08, 23.73, 0.31, 24.91, stone), box(0, 9.83, -1.08, 23.94, 0.11, 25.13, trim), box(0, 9.68, 11.45, 8.5, 0.45, 0.075, stone), sign("tower", 0, 9.691, 11.505, 8.27, 0.57);
  function sash(u, y, v, w, h, cols, rows, yaw = 0) {
@@ -31,6 +33,7 @@ function libraryExterior(k) {
  }
  hip(k,0,-1.08,7.68,25.5,10.02,1.47);
  sash(0, 6.56, 11.12, 6.05, 4.72, 10, 5); for (const s of [-1, 1]) {
+  yield;
   const u = 8.01 * s;
   hip(k,u,-.62,8.32,31.9,11.24,1.94);
   box(u,10.12,-1.22,7.36,1.18,21,"#d7ba94",0,"plaster");
@@ -72,6 +75,7 @@ function libraryExterior(k) {
   for (const h of [0.56, 2.87, 3.57]) box(8 * s, h, 14.527, 7.065, 0.061, 0.105, port, 0, "silver"); for (const h of [1.054, 1.157]) box(8 * s, h, 14.552, 7.06, 0.058, 0.012, "#eaf6f6", 0, "frost");
   block(8 * s, 14.52, 7.12, 0.2, "flanking window"), box(s * 4.42, 1.885, 14.01, 0.182, 3.63, 1.133, "#d5c6ad"), block(s * 4.42, 14.01, 0.182, 1.133, "lobby return"), planterAndPalm(k, s);
  }
+ yield;
  box(0, 1.886, -15.625, 23.3, 3.648, 0.326, stone, 0, "plaster"), block(0, -15.625, 23.3, 0.326, "back wall"); for (let j = -2; j <= 2; j++) sash(j * 4.35, 1.965, -15.81, 3.47, 1.81, 5, 2, PI);
  sash(0, 6.41, -13.34, 7.7, 4.63, 10, 5, PI), portico(k); for (const s of [-1, 1]) {
   box(s * 4.382, 1.859, 15.744, 0.281, 3.526, 0.287, trim, 0, "plaster"), box(s * 4.382, 0.273, 15.744, 0.418, 0.351, 0.41, "#bbad96"), box(s * 4.382, 0.471, 15.744, 0.408, 0.047, 0.398, trim), box(s * 4.382, 0.517, 15.744, 0.346, 0.048, 0.344, "#e1cbad"), box(s * 4.382, 3.13, 15.744, 0.346, 0.064, 0.366, trim), box(s * 4.382, 3.181, 15.744, 0.323, 0.047, 0.344, shade), block(s * 4.382, 15.744, 0.416, 0.41, "portico column");

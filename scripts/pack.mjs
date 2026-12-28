@@ -20,7 +20,16 @@ if (process.env.TAR_OWNER === "1") {
  html = html.replace('</head>', () => '<meta name="tarumt-template" content="' + encodeURIComponent(template) + '"></head>');
 }
 const scripts = [...html.matchAll(/<script type="module"[^>]+src="([^"]+)"><\/script>/g)]; assert.equal(scripts.length, 1, "Expected one offline module entry"); for (const [tag, file] of scripts) {
- const js = await readFile(new URL(file, dir), "utf8"); html = html.replace(tag, () => '<script type="module">' + js.replace(/<\/script/ig, "<\\/script") + "<\/script>");
+ let js = await readFile(new URL(file, dir), "utf8");
+ // Hosted builds fetch one student at a time. The offline edition embeds
+ // the same bytes once per model, leaving GLTF parsing to the NPC queue.
+ for(const name of ['mayu','mio']){
+  const path='./characters/'+name+'.glb';
+  assert.equal(js.split(path).length,2,'Expected one bundled reference to '+path);
+  const bytes=await readFile(new URL(path,dir));
+  js=js.replace(path,()=> 'data:model/gltf-binary;base64,'+bytes.toString('base64'));
+ }
+ html = html.replace(tag, () => '<script type="module">' + js.replace(/<\/script/ig, "<\\/script") + "<\/script>");
 }
 const styles = [...html.matchAll(/<link rel="stylesheet"[^>]+href="([^"]+)">/g)]; assert(styles.length, "Missing stylesheet"); for (const [tag, file] of styles) {
  const css = await readFile(new URL(file, dir), "utf8"); for (const [, ref] of css.matchAll(/url\(\s*["']?([^"'\s)]+)/gi))

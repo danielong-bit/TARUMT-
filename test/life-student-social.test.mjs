@@ -65,3 +65,24 @@ test('Yum Yum dining proxy blocks movement but not an eye ray above the measured
  const obstructed=createVerticalMover({field,world,colliders:[furniture,{x:0,z:.65,w:2,d:.10}]});
  assert(!visibleToPlayer(a,player,1.62,obstructed.openSight));
 });
+
+test('a passing student briefly acknowledges eye contact once, without a bump or conversation',()=>{
+ const a={...front,heading:Math.PI-.55};
+ const s=makeStudentSocial(),tick=(t,actors=[a])=>s.tick(t,actors,player,view,1.62,clear);
+ tick(1);
+ assert.equal(s.state(a.id,1).greeting,0);
+ assert.ok(s.state(a.id,1.46).glance>.5);
+ assert.ok(s.state(a.id,1.46).greeting>.8);
+ assert.equal(s.active(),null);assert.equal(s.count(),0);
+ tick(3);assert.equal(s.state(a.id,3.46).greeting,0);
+ tick(4,[]);tick(5);assert.ok(s.state(a.id,5.46).greeting>0);
+ assert.ok(s.begin(a.id));assert.equal(s.state(a.id,5.46).greeting,0);
+});
+test('no ambient greeting for reduced motion, walls, backs or students occupied with a book',()=>{
+ const a={...front,heading:Math.PI};
+ for(const [actor,open,reduce] of [[a,clear,true],[a,wall,false],[{...a,heading:0},clear,false],[{...a,role:'read'},clear,false]]){
+  const s=makeStudentSocial(reduce);
+  s.tick(1,[actor],player,view,1.62,open);
+  assert.equal(s.state(a.id,1.46).greeting,0);
+ }
+});

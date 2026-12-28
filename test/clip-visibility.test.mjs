@@ -37,3 +37,15 @@ test('opt-in exact clip skips a hidden reflection and renders it freshly on retu
  cam.lookAt(5,0,-4);cam.updateMatrixWorld(true);mirror.onBeforeRender(null,null,cam,geometry);assert.equal(count,1);
  cam.lookAt(-5,0,-4);cam.updateMatrixWorld(true);mirror.onBeforeRender(null,null,cam,geometry);assert.equal(count,2);
 });
+test('reflection scan stops on a visible vertex and only transforms shared vertices once per view',()=>{
+ const geometry=geo(),cam=camera(),matrix=new T.Matrix4(),clipped=makeTriangleClipReject(T);
+ geometry.setIndex([0,1,2,2,1,0,3,4,5]);
+ const pos=geometry.attributes.position,getX=pos.getX.bind(pos);
+ let reads=0;
+ pos.getX=i=>{reads++;return getX(i);};
+ assert.equal(clipped(geometry,cam,matrix),true);
+ assert.equal(reads,6);
+ cam.lookAt(-5,0,-4);cam.updateMatrixWorld(true);reads=0;
+ assert.equal(clipped(geometry,cam,matrix),false);
+ assert.equal(reads,1);
+});

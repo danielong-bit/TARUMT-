@@ -36,9 +36,11 @@ function snapshot(f,result){
 test('world construction scheduled at every yield preserves exact geometry/material/order/collider stream',async()=>{
  for(const lite of [false,true]){
   const sync=fixture(await gate(),lite),syncResult=buildWorld(T,sync.api),expected=snapshot(sync,syncResult);
-  const staged=fixture(await gate(),lite),iterator=buildWorldStages(T,staged.api);let step,yields=0;
+  const staged=fixture(await gate(),lite),completed=[],iterator=buildWorldStages(T,staged.api,(name,count)=>completed.push([name,count]));let step,yields=0;
   do{step=iterator.next();if(!step.done){yields++;await new Promise(resolve=>setImmediate(resolve));}}while(!step.done);
-  assert.equal(yields,16,'completed installer and vehicle boundaries after removing the Arena shelter');
+  assert.ok(yields>=140,'large buildings, towers and streets must have internal pause points');
+  assert.deepEqual(completed.map(([,count])=>count),[1,2,3,4,5,6,7,8]);
+  assert.equal(completed[0][0],'Gate 1');
   assert(expected.meshes>100&&expected.blocks>50&&expected.rngCalls>100,'must exercise real campus construction');
   assert.deepEqual(snapshot(staged,step.value),expected,`mode ${lite?'lite':'full'}`);
  }

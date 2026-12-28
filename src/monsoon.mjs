@@ -1,7 +1,8 @@
+import { sampleBreeze } from './foliage-wind.mjs';
 import treeAtlas from "./assets/rain-tree.webp?inline";
 import { gatePoint, gateCenter } from "./gate-alignment.mjs";
 function reclaim(T, scene, wood, grade, lite, reduce, preloadedAtlas = null) {
- const fresh = new T.Group(), wild = new T.Group(); scene.add(fresh, wild); const wind = { value: 0 }, era = { value: 0 }, rand = /* @__PURE__ */ (() => {
+ const fresh = new T.Group(), wild = new T.Group(); scene.add(fresh, wild); const wind = { value: new T.Vector2(0,0) }, era = { value: 0 }, rand = /* @__PURE__ */ (() => {
   let u = 63619; return () => (u = Math.imul(u, 1664525) + 1013904223 >>> 0) / 4294967296;
  })(), tau = 2 * Math.PI, cos = Math.cos, sin = Math.sin, at = (x, z) => gatePoint(x + gateCenter[0], z + gateCenter[1]), atlas = preloadedAtlas ? (() => { const tx = new T.Texture(preloadedAtlas); tx.needsUpdate = !0; return tx; })() : new T.TextureLoader().load(treeAtlas);
  atlas.colorSpace = T.SRGBColorSpace, atlas.anisotropy = 4;
@@ -86,18 +87,22 @@ function reclaim(T, scene, wood, grade, lite, reduce, preloadedAtlas = null) {
   const id = phase + ":" + g.id; if (!mats.has(id)) {
    const mat = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.83, map: g === branch ? atlas : null, alphaTest: g === branch ? 0.33 : 0 });
    mat.name = "Monsoon / " + id, mat.shadowSide = T.DoubleSide, mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uWind = wind, shader.uniforms.uEpoch = era, shader.vertexShader = `uniform float uWind,uEpoch;
+        shader.uniforms.uWind = wind, shader.uniforms.uEpoch = era, shader.vertexShader = `uniform vec2 uWind;
+uniform float uEpoch;
 ` + shader.vertexShader.replace("#include <begin_vertex>", `
     #include <begin_vertex>
-    float sway=sin(instanceMatrix[3].x*1.74+uWind*1.3+instanceMatrix[3].z*.82);
+    // Neighbouring crowns share a travelling wave. Smaller leaves flutter faster.
+    float sway=sin(dot(instanceMatrix[3].xz,vec2(.23,.13))+
+      uWind.x*${g === branch ? "1.0" : g === blade ? "1.57" : "1.83"}+
+      instanceMatrix[3].y*.19)*uWind.y;
     transformed.x += ${g === stem ? "0.0" : g === branch ? "0.015*(position.y+.5)" : g === blade ? "0.15*position.y*position.y" : "0.072*(.6-position.y)"}*sway;
     ${phase ? "transformed *= smoothstep(.12,.93,uEpoch);" : ""}`);
-   }, mat.customProgramCacheKey = () => "monsoon-v8/" + id, mats.set(id, mat);
+   }, mat.customProgramCacheKey = () => "monsoon-v9/" + id, mats.set(id, mat);
   }
   const obj = new T.InstancedMesh(g, mats.get(id), m.length / 16);
   obj.instanceMatrix.array.set(m), obj.instanceColor = new T.InstancedBufferAttribute(new Float32Array(rgb), 3), obj.computeBoundingSphere(), obj.receiveShadow = !0, obj.castShadow = g === branch || !lite && g === leaf, obj.name = "Monsoon / " + id, (phase ? wild : fresh).add(obj);
  }
- const tick=(year, t) => { era.value = year, wind.value = reduce ? 0 : t, wild.visible = year > 0.12; };
+ const tick=(year, t) => { era.value = year, sampleBreeze(wind.value,t,reduce), wild.visible = year > 0.12; };
  tick.groups=[fresh,wild];return tick;
 }
 export { reclaim };

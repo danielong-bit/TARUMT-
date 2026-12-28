@@ -1,3 +1,4 @@
+import {studentIndices} from './scripts/student-lod.mjs';
 import {defineConfig} from 'vite';
 import {resolve} from 'node:path';
 import {attachFriendRooms,friendsMeta} from './scripts/friend-rooms.mjs';
@@ -62,6 +63,7 @@ export default defineConfig({
  }],
  base:'./',assetsInclude:['**/*.glb'],
  define:{
+  __STUDENT_INDICES__:JSON.stringify(await studentIndices()),
   __OWNER__:JSON.stringify(process.env.TAR_OWNER==='1'),
   __QA__:JSON.stringify(process.env.TAR_QA==='1'),
   __CAMPUS_PREVIEWS__:JSON.stringify(previews)

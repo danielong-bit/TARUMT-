@@ -2,7 +2,6 @@
 // the forward root translation because the campus movement system owns position.
 import {Group} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {withRelaxedWalkFingers} from './life-student-fingers.mjs';
 export function inPlaceWalk(clip){
  const walk=clip.clone();
@@ -140,6 +139,27 @@ export function setStudentBounds(T,model,bounds){
   o.frustumCulled=true;
  });
 }
+// Each distant mesh has only a different index buffer. Geometry attributes
+// and materials remain shared across detail levels and borrowed avatars.
+const distantIndices=typeof __STUDENT_INDICES__==='undefined'?{}:__STUDENT_INDICES__;
+export function studentLOD(T,asset,indices=distantIndices){
+ const low=new Map();
+ asset.scene.traverse(o=>{
+  if(!o.isSkinnedMesh||!o.geometry.index)return;
+  const ref=asset.parser.associations.get(o),mesh=asset.parser.json.meshes[ref?.meshes];
+  const p=mesh?.primitives[ref.primitives],full=o.geometry;
+  if(!p||low.has(full))return;
+  const encoded=indices[[mesh.name,p.material,full.attributes.position.count,full.index.count]];
+  if(!encoded)return;
+  const bytes=atob(encoded),buffer=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);
+  const coarse=new T.BufferGeometry();
+  for(const [name,attr] of Object.entries(full.attributes))coarse.setAttribute(name,attr);
+  coarse.setIndex(new T.BufferAttribute(new Uint16Array(buffer.buffer),1));
+  low.set(full,coarse);
+ });
+ return low;
+}
 export async function prepareStudentModel(T,url,reference){
  const asset=await new GLTFLoader().loadAsync(url);
  const model=asset.scene;
@@ -148,7 +168,7 @@ export async function prepareStudentModel(T,url,reference){
  if(!clip&&!reference)throw Error('Student GLB is missing its authored Walk animation');
  const motion=clip?inPlaceWalk(clip):{walk:transferCompatibleWalk(T,reference,model),stride:reference.stride};
  const stride=motion.stride,walk=withRelaxedWalkFingers(T,model,motion.walk);
- const playback=reference?walk:studentPlayback(T,model,walk);
+ const playback=studentPlayback(T,model,walk);
  const mixer=new T.AnimationMixer(model);mixer.clipAction(walk).play();mixer.setTime(0);
  model.updateMatrixWorld(true);
  const bounds=new T.Box3().setFromObject(model,true);
@@ -156,17 +176,28 @@ export async function prepareStudentModel(T,url,reference){
  if(!Number.isFinite(size.y)||size.y<.1)throw Error('Invalid student dimensions');
  mixer.stopAllAction();mixer.uncacheRoot(model);
  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.isSkinnedMesh)o.frustumCulled=false;}});
- // Extra user-supplied rigs can have different travel and bind transforms.
- if(!reference)setStudentBounds(T,model,bounds);
+ setStudentBounds(T,model,bounds);
+ const low=studentLOD(T,asset);
  return {model,walk,stride,motionSource:clip?'authored':'compatible-rig transfer',originalHeight:size.y,center,foot:bounds.min.y,
   instantiate(){
-   const wrapper=new StudentGroup(),base=reference?clone(model):cloneStudentRig(model),pivot=new T.Group();
+   const wrapper=new StudentGroup(),base=cloneStudentRig(model),pivot=new T.Group();
+   const parts=[];
+   base.traverse(o=>{if(low.has(o.geometry))parts.push([o,o.geometry,low.get(o.geometry)]);});
+   let far=false;
+   function setDistance(distance,lite){
+    const threshold=lite?11:20;
+    const next=distance>(far?threshold-2:threshold);
+    if(next===far)return;
+    far=next;
+    for(const [part,full,coarse] of parts)part.geometry=far?coarse:full;
+   }
    pivot.position.set(-center.x,-bounds.min.y,-center.z);pivot.add(base);wrapper.add(pivot);
    const mixer=new T.AnimationMixer(base),action=mixer.clipAction(playback);action.play();
-   return {wrapper,mixer,action,pivot,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);disposeStudentSkeletons(base);}};
+   return {wrapper,mixer,action,pivot,setDistance,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);disposeStudentSkeletons(base);}};
   },
   dispose(){
    disposeStudentSkeletons(model);
+   for(const geometry of low.values())geometry.dispose();
    const geometries=new Set(),materials=new Set(),textures=new Set();
    model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);});
    for(const g of geometries)g.dispose();for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);m.dispose();}for(const t of textures)t.dispose();
@@ -180,11 +211,11 @@ export function easeTurn(from,to,dt){const delta=Math.atan2(Math.sin(to-from),Ma
 // colour without loading more GLBs or duplicating a texture or skeleton.
 // A pooled avatar going back to a story or walking role regains its outfit.
 export function makeLunchWardrobe(){
- const tones=[[1,1,1],[.12,.84,1.52],[.72,.30,.64],[.16,.39,1.87]];
+ const tones=[[1,1,1],[.12,.84,1.52],[.72,.30,.64],[.16,.39,1.87],[.08,.62,1.85]];
  const outfits=new Map(),original=new WeakMap();
  return {
   dress(root,place){
-   const tone=place?(place.stall===1?2:0)+place.position:0;
+   const tone=place?.player?4:place?(place.stall===1?2:0)+place.position:0;
    root.traverse(o=>{
     if(!o.isMesh||!/^dress(Back)?$/.test(o.material?.name))return;
     if(!original.has(o))original.set(o,o.material);

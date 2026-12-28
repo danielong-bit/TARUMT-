@@ -1,3 +1,4 @@
+import {gatePlacement} from "./gate-model.mjs";
 import { northWingPlan, drawNorthWings } from "./north-wing-plan.mjs";
 import {buildNow} from "./build-stages.mjs";
 import { installHeritageKitchen } from "./campus-packs/heritage-kitchen.mjs";
@@ -6,16 +7,16 @@ import { rimbaWalk } from "./rimba-walk.mjs";
 import { installArenaEastCourts, installPickleballRoof } from "./arena-east-courts.mjs";
 import { seatHillsideBlock, seatSkylineBase, clearWindowBay } from "./hillside-footing.mjs";
 import { installUaSports } from "./ua-sports.mjs";
-import { installSouthCourts } from "./south-courts.mjs";
-import { buildYumYum } from "./yum-yum.mjs";
-import { installTeachingCourts } from "./teaching-courts/index.mjs";
+import { installSouthCourtsStages } from "./south-courts.mjs";
+import { buildYumYumStages } from "./yum-yum.mjs";
+import { installTeachingCourtsStages } from "./teaching-courts/index.mjs";
 import { fitWestShelters } from "./west-covered.mjs";
-import { installCampusLibrary } from "./campus-library.mjs";
-import { gateAssembly } from "./gate-alignment.mjs";
-import { buildMelati, GATE3, MELATI_START } from "./melati.mjs";
+import { installCampusLibraryStages } from "./campus-library.mjs";
+import { gateAssemblyStages } from "./gate-alignment.mjs";
+import { buildMelatiStages, GATE3, MELATI_START } from "./melati.mjs";
 import { PARKED_COACH_LIFT } from './campus-packs/campus-road-cars.mjs';
-import { buildGate } from "./gate.mjs";
-import { buildStreet } from "./street.mjs";
+import { buildGateStages } from "./gate.mjs";
+import { buildStreetStages } from "./street.mjs";
 const map = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], landmarks = [
  ["Gate 1", 671, 793], ["South courts", 566, 826], ["Bus Stops 1\u20135", 497, 862], ["TAR UMT Arena", 725, 625], ["Pickleball & Futsal", 865, 662],
  ["DTAR \xB7 Block T", 874, 552], ["Yum Yum \xB7 Block L", 568, 616], ["Block C", 464, 624], ["The Rimba", 396, 659], ["Block B", 396, 716], ["Block A", 376, 757], ["Block H \xB7 CPUS", 263, 723],
@@ -25,7 +26,12 @@ const map = (x, y) => [(x - 725) * 0.34, (y - 625) * 0.34], landmarks = [
  ["East Campus", 1607, 559]
 ].map(([name, x, y]) => ({ name, p: map(x, y) })).concat([{ name: "Gate 3 \xB7 Red Bricks", p: GATE3 }, { name: "Taman Melati covered approach", p: MELATI_START }]);
 function buildWorld(...args){return buildNow(buildWorldStages(...args));}
-export function* buildWorldStages(T, a) {
+export function* buildWorldStages(T, a, progress) {
+ // Prepare the entry model first, but attach it at its original seeded slot.
+ // This keeps the ordering of surfaces, colliders and transparent meshes intact.
+ const preparedGate=a.gateVisual?gatePlacement(a.gateVisual,...map(669,782),a.lite,a.gateMark):null;
+ progress?.("Gate 1",1);
+ yield;
  const { scene, after, present, box, mat, block, sign, flat, canvasMat, rng } = a, curb = mat("curb", "#b4ac97"), concrete = mat("cement", "#c9c0aa"), cream = mat("cream", "#ded3b8"), roof = mat("roof", "#734038"), moss = mat("moss", "#5d603a"), green = mat("grass", "#797e45"), steel = mat("steel", "#3a433c"), rust = mat("rust", "#633d2f"), window = mat("fumed glass", "#3d5651"), metal = mat("rail", "#878d78"), board = mat("school bus ivory", "#c7b587"), brick = canvasMat("brick", "#87604c", (c, w, h) => {
   for (let y = 0; y < h; y += 16)
    for (let x = -32; x < w; x += 53) { const l = 28 + rng() * 16; c.fillStyle = "hsl(" + Math.round(14 + rng() * 12) + ",27%," + l + "%)", c.fillRect(x + (y % 32 ? 27 : 0), y, 51, 14); }
@@ -33,7 +39,7 @@ export function* buildWorldStages(T, a) {
   for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32)
    c.fillStyle = "hsl(40,10%," + (47 + rng() * 11) + "%)", c.fillRect(x + 1, y + 1, 30, 30);
  }, [7, 7]), ground = a.mat("laterite", "#737d4a"); flat(0, 0, 1500, 1500, ground, -0.032);
- function bld(name, px, py, w, d, h, options = {}) {
+ function* bld(name, px, py, w, d, h, options = {}) {
   const [x, z] = map(px, py), layers = Math.max(1, Math.round(h / 3.5)), apron = flat(x, z, w + 2.4, d + 2.4, tile, 0.029), foot = options.hillside && a.highRelief && apron?.isMesh, first = scene.children.length;
   const parts = northWingPlan(options.hillside,w,d);
   if(parts) drawNorthWings(parts,{box,x,z,w,d,h,body:options.body||brick,concrete,curb});
@@ -43,6 +49,7 @@ export function* buildWorldStages(T, a) {
    box(x, h + 0.6, z, w + 0.9, 1.05, d + 0.9, roof); for (let i = 0; i < 4; i++) box(x, h + 1 + i * 0.32, z, w * (1 - i * 0.19), 0.35, d * 0.88, roof);
   }
   for (const side of [-1, 1]) for (let row = 0; row < layers; row++) {
+   yield;
    const yy = 1.98 + row * (h / layers); if (!(yy > h - 0.4)) {
     for (let f = -w * 0.5 + 2; f < w * 0.5 - 1.1; f += 3.1) {
      const ac = rng() < 0.17;
@@ -54,12 +61,14 @@ export function* buildWorldStages(T, a) {
   options.front !== !1 && sign(name, x, Math.min(h - 0.45, 3.25), z + d * 0.5 + 0.08, Math.min(w - 1, 14), 0.72, { background: "#3d4740" }), options.entry && (box(x - 0.05, 1.33, z + d * 0.5 + 0.06, 2.6, 2.66, 0.12, steel), box(x, 2.9, z + d * 0.5 + 1, 4, 0.16, 2.4, roof)), foot && seatHillsideBlock(T, a, { code: options.hillside, x, z, w, d, first, apron, concrete, curb });
  }
  yield;
- const teaching = installTeachingCourts(T, a, { map }); for (let i = 0; i < 54; i++) rng(); for (let i = 0; i < 42; i++) rng();
+ const teaching = yield* installTeachingCourtsStages(T, a, { map }); for (let i = 0; i < 54; i++) rng(); for (let i = 0; i < 42; i++) rng();
  yield;
+ progress?.("Teaching courts",2);
  { const [x, z] = map(396, 718); flat(x, z, 15.2, 16.4, tile, 0.041), box(x, 3.6, z, 12.8, 7.2, 14, brick), block(x, z, 12.8, 14); for (let i = 0; i < 16; i++) rng(); }
  for (let i = 0; i < 60; i++) rng(); flat(...map(262, 723), 30.4, 17.4, ground, 0.029); for (let i = 0; i < 36; i++) rng(); for (let i = 0; i < 36; i++) rng();
  yield;
- bld("DK A", 477, 510, 14, 15, 5.8, { peak: !0, hillside: "DK A" }), (() => {
+ yield* bld("DK A", 477, 510, 14, 15, 5.8, { peak: !0, hillside: "DK A" });
+ (() => {
   // DK A geometric triangular mural accents on south/upper facade (0 rng calls, 0 colliders).
   const [dx, dz] = map(477, 510), zS = dz + 7.5;
   const ms = [mat("dk-a mural white", "#f4f1ea"), mat("dk-a mural sage", "#7f8e68"), mat("dk-a mural terracotta", "#c4623d"), mat("dk-a mural charcoal", "#3b4046")];
@@ -75,16 +84,30 @@ export function* buildWorldStages(T, a) {
    const o = new T.Mesh(new T.ShapeGeometry(sh), ms[mi]);
    o.position.set(dx, 0, zS + zOff); o.receiveShadow = true; o.userData.gradeAnchor = [dx, dz]; o.name = "DK A geometric mural"; scene.add(o);
   }
- })(), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0, hillside: "P" }), bld("DK B", 205, 487, 10, 10, 5.4, { hillside: "DK B" });
+ })();
  yield;
- for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0, hillside: "Club House" });
- for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a); installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
+ yield* bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" });
  yield;
- bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" });
+ yield* installCampusLibraryStages(T, a, { preserveV5Seed: !0 });
+ yield;
+ progress?.("Library",3);
+ yield* bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" });
+ yield;
+ yield* bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0, hillside: "P" });
+ yield;
+ yield* bld("DK B", 205, 487, 10, 10, 5.4, { hillside: "DK B" });
+ yield;
+ for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); yield* bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0, hillside: "Club House" });
+ for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a);
+ yield;
+ installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
+ yield;
+ yield* bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" });
  const creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
  for (const [j, x, z, h] of [[0, -108, -157, 53], [1, -135, -177, 61], [2, -95, -174, 66], [3, -155, -165, 50]]) {
   const first = scene.children.length;
   box(x, h / 2, z, 19, h, 15, creamTower), box(x, h + 0.35, z, 19.8, 0.7, 15.8, wall); for (let row = 0; row < Math.round(h / 2.9) - 1; row++) {
+   if(row%4===0)yield;
    const y = 2.5 + row * 2.9; for (let col = 0; col < 7; col++) {
     const xx = x + (col - 3) * 2.44;
     box(xx + 1.18, y, z + 7.75, 0.15, 2.79, 0.48, creamTower), box(xx, y, z + 7.52, 1.92, 2.1, 0.043, towerGlass), col % 3 === 1 && box(xx, y - 0.85, z + 7.81, 2.09, 0.12, 0.67, wall);
@@ -102,22 +125,24 @@ export function* buildWorldStages(T, a) {
  yield;
  a.highRelief ? fitRimbaEastCanopy(a, { roof, concrete, steel }) : covered([423.5, 624], [393, 629]), a.highRelief ? rimbaWalk(T, a, { roof, concrete, steel }) : covered([371, 630], [371, 700]), a.highRelief ? fitWestShelters(a, { roof, concrete, steel }, map) : (covered([365, 700], [272, 701]), covered([252, 570], [332, 570]), covered([337, 573], [337, 641]));
  yield;
- const campusYum = buildYumYum(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
+ progress?.("North campus",4);
+ const campusYum = yield* buildYumYumStages(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
  yield;
- // Keep gateAssembly atomic: it captures and re-parents its rotation scope.
- // At completed installer boundaries, the loader can paint without changing
- // the scene, material/rng order, colliders or any later installer input.
- const gate = gateAssembly(T, a, ...map(669, 782), buildGate, buildStreet);
+ progress?.("Yum Yum",5);
+ yield* gateAssemblyStages(T, { ...a, preparedGate }, ...map(669, 782), buildGateStages, buildStreetStages);
+ progress?.("Gate frontage",6);
  yield;
- buildMelati(T, a);
+ yield* buildMelatiStages(T, a);
  yield;
- installSouthCourts(T, a, map);
+ progress?.("Melati",7);
+ yield* installSouthCourtsStages(T, a, map);
  yield;
  const courts = installArenaEastCourts(T, a, map);
  yield;
  installPickleballRoof(T, a, map, courts);
  a.scene.userData.campusBusArcade = !0;
  yield;
+ progress?.("Sports courts",8);
  const tireGeo = new T.CylinderGeometry(0.43, 0.43, 0.22, 12);
  function bus(x, z, yaw = 0, insetChassis = false) {
   const begin = [present.children.length, after.children.length];

@@ -123,33 +123,84 @@ export function installStudentDialogue({onStart=()=>{},onEnd=()=>{},onReply=()=>
  const header=el('div','header',panel),title=el('div',null,header),eyebrow=el('small','eyebrow',title),name=el('h2','name',title),rapport=el('div','rapport',title);rapport.hidden=true;rapport.setAttribute('aria-live','polite');
  const exit=btn('exit',header,()=>close('dismiss'));exit.textContent='×';
  const line=el('p','line',panel);line.setAttribute('aria-live','polite');
- const choices=el('div','choices',panel),opts=[0,1,2].map(i=>btn('choice',choices,()=>{if(displayOptions[i])reply(displayOptions[i][0]);}));
+ const choices=el('div','choices',panel),opts=[0,1,2,3].map(i=>btn('choice',choices,()=>{if(displayOptions[i])reply(displayOptions[i][0]);}));
  const form=el('form','form',panel),input=el('input','input',form);input.type='text';input.maxLength=160;input.autocomplete='off';
  const send=el('button','send',form);send.type='submit';
  const l=langOf(language);
  let near=null,active=null,intent='hello',allowed=true,timer,prev,disposed=false,displayOptions=[];
+ // IDs belong to this campus instance. Model names repeat, and route IDs
+ // can differ across graphics profiles, so keep these friendships in memory.
+ const friendships=new Map(),votes=new Map();
+ let organiser=null,friend=null,credited=false,inStory=false;
+ function remember(actor){
+  credited=false;
+  if(actor.storyId||!Number.isInteger(actor.id)||actor.id<0)return null;
+  if(!friendships.has(actor.id))friendships.set(actor.id,{chats:0});
+  return friendships.get(actor.id);
+ }
+ function lunchOption(){
+  if(organiser===null)return ['poll','Help with a lunch poll'];
+  if(votes.size===2)return ['results','See lunch results'];
+  if(active.id===organiser||votes.has(active.id))return ['reminder','Who else should I ask?'];
+  return ['vote','Ask for a lunch vote'];
+ }
+ function socialLine(){
+  if(intent==='hello'){
+   if(friend.chats>=3)return 'Hey, you! Got time for a proper catch-up?';
+   if(friend.chats===2)return 'Hey, good to see you again. How’s your day going?';
+   if(friend.chats===1)return 'Oh hey, I remember you! How’s it going?';
+  }
+  if(intent==='poll')return 'I’m picking lunch for our group. Ask two other students what they’d order at Yum Yum. You can see the results after the second vote.';
+  if(intent==='reminder')return votes.size?'One more vote! Try someone you haven’t asked yet.':'Ask two other students around campus. Look for “Ask for a lunch vote” when you talk.';
+  if(intent==='vote'||intent==='results'){
+   const [a,b]=votes.values();
+   if(!b)return 'I’d go for '+a+'. Ask one more student and we’ll have both votes.';
+   const result=a===b?'Both votes went to '+a+'!':'One vote for '+a+' and one for '+b+'. Looks like a tie!';
+   return (intent==='vote'?'My pick is '+b+'. ':'')+result;
+  }
+ }
  const label=()=>{promptLabel.textContent='Talk to '+studentName(near);};
  function promptState(){prompt.hidden=!allowed||!near||!!active;if(!prompt.hidden)label();}
  function paint(){if(!active)return;
   const story=storyView(active,intent,l),speaker=story?.name||studentName(active);
+  inStory=!!story;
   panel.setAttribute('aria-label',common.label[l]+': '+speaker);
   eyebrow.textContent=story?.caption||(nearPlace(active)||routines[roleOf(active)].place[l]);name.textContent=speaker;
-  rapport.hidden=!story;rapport.textContent=story?'Rapport '+story.score+'/5':'';
-  exit.setAttribute('aria-label',common.bye[l]);line.textContent=story?.line||studentLine(active,intent,l);
-  displayOptions=story?.options||studentOptions(active,l,intent);opts.forEach((button,i)=>{button.hidden=!displayOptions[i];if(displayOptions[i])button.textContent=displayOptions[i][1];});
+  rapport.hidden=!story&&!friend;
+  rapport.textContent=story?'Rapport '+story.score+'/5':friend?
+   ['First meeting','Familiar face','Acquaintance','Campus friend'][friend.chats]+
+   (organiser===null?'':votes.size===2?' · Lunch poll complete':' · Lunch votes '+votes.size+'/2'):'';
+  exit.setAttribute('aria-label',common.bye[l]);line.textContent=story?.line||(!story&&friend&&socialLine())||studentLine(active,intent,l);
+  displayOptions=story?.options||studentOptions(active,l,intent);
+  if(!story&&friend)displayOptions.push(lunchOption());
+  opts.forEach((button,i)=>{button.hidden=!displayOptions[i];if(displayOptions[i])button.textContent=displayOptions[i][1];});
   // The invitation can shrink the option set. Keep keyboard focus on the
   // visible conversation rather than leaving it on a hidden third choice.
   if(opts.includes(doc.activeElement)&&doc.activeElement.hidden)(opts.find(b=>!b.hidden)||exit).focus({preventScroll:true});
   input.placeholder=common.input[l];input.setAttribute('aria-label',common.input[l]);send.textContent=common.send[l];
  }
  function open(actor=near){if(disposed||!allowed||!actor||active||onStart(actor)===false)return false;
-  prev=doc.activeElement;active=actor;intent='hello';input.value='';note.hidden=true;panel.hidden=false;promptState();paint();opts[0].focus({preventScroll:true});return true;
+  prev=doc.activeElement;active=actor;friend=remember(actor);intent='hello';input.value='';note.hidden=true;panel.hidden=false;promptState();paint();opts[0].focus({preventScroll:true});return true;
  }
  function close(reason='dismiss'){if(!active)return false;const old=active;active=null;panel.hidden=true;input.value='';promptState();
   if(panel.contains(doc.activeElement)){doc.activeElement.blur?.();if(prev?.isConnected&&!prev.hidden&&prev!==doc.body)prev.focus?.({preventScroll:true});}
   onEnd(old,reason);return true;
  }
- function reply(chosen){if(!active)return false;intent=chosen;onReply(active,chosen);paint();return true;}
+ function reply(chosen){
+  if(!active)return false;
+  if(friend&&!inStory){
+   if(['poll','vote','reminder','results'].includes(chosen)&&chosen!==lunchOption()[0])return false;
+   if(chosen==='poll')organiser=active.id;
+   if(chosen==='vote'){
+    votes.set(active.id,['chicken rice','noodles','fried rice'][active.id%3]);
+    if(votes.size===2)friendships.get(organiser).chats=3;
+   }
+   if(!credited&&!['hello','unknown','bye','reminder','results'].includes(chosen)){
+    friend.chats=Math.min(3,friend.chats+1);credited=true;
+   }
+  }
+  intent=chosen;onReply(active,chosen);paint();return true;
+ }
  function update(actor,{allowed:can=true}={}){if(disposed)return;const next=can?actor||null:null;
   const dirty=can!==allowed||near?.id!==next?.id||near?.model!==next?.model||!!near!==!!next;
   allowed=can;near=next;if(!allowed){if(active)close('unavailable');note.hidden=true;}if(dirty)promptState();

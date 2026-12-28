@@ -25,12 +25,12 @@ function installTourRain(T, scene, lite) {
  const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296, count = lite ? 140 : 310, positions = new Float32Array(count * 6), seeds = Array.from({ length: count }, () => [random() * 34 - 17, random() * 15, random() * 34 - 17]), geo = new T.BufferGeometry();
  geo.setAttribute("position", new T.BufferAttribute(positions, 3).setUsage(T.DynamicDrawUsage));
  const mat = new T.LineBasicMaterial({ color: 13360359, transparent: !0, opacity: 0, depthWrite: !1 }), lines = new T.LineSegments(geo, mat);
- return lines.visible = !1, lines.frustumCulled = !1, scene.add(lines), (amount, t, p, enabled) => {
-  if (lines.visible = enabled && amount > 0.025, !lines.visible) return; const at = geo.attributes.position; for (let i = 0; i < count; i++) {
+ return lines.visible = !1, lines.frustumCulled = !1, scene.add(lines), (amount, t, p, enabled, wind=0, roof=0) => {
+  if (lines.visible = enabled && amount > 0.025, !lines.visible) return; const at = geo.attributes.position, slope=.18+wind; for (let i = 0; i < count; i++) {
    const [x, y, z] = seeds[i], k = i * 2, fall = ((y - t * 19) % 15 + 15) % 15;
-   at.setXYZ(k, p.x + x - 0.18 * fall, p.y + fall - 4, p.z + z), at.setXYZ(k + 1, p.x + x - 0.18 * fall + 0.1, p.y + fall - 4.56, p.z + z - 0.015);
+   at.setXYZ(k, p.x + x - slope * fall, p.y + fall - 4, p.z + z), at.setXYZ(k + 1, p.x + x - slope * (fall-.56), p.y + fall - 4.56, p.z + z - 0.015);
   }
-  at.needsUpdate = !0, mat.opacity = 0.23 * amount;
+  at.needsUpdate = !0, mat.opacity = 0.23 * amount*(1-.9*roof);
  };
 }
 function installTourSky(material) {

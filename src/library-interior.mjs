@@ -1,8 +1,10 @@
+import {buildNow} from "./build-stages.mjs";
 const PI=Math.PI,ivory="#efeae0",ash="#daba8e",oak="#c69263",graphite="#292b31",silver="#aeaead",black="#242429";
 const gum=["#8ca1ab","#ced7d8","#bda8aa","#667882","#505157","#c9aea5"],plum=["#bb919f","#a87988","#9d737c","#d1a9ad"];
 const drawBoxes=(fn,rows)=>{for(const r of rows)fn(...r);};
 
-export function libraryInterior(k){
+export function libraryInterior(...args){return buildNow(libraryInteriorStages(...args));}
+export function* libraryInteriorStages(k){
  const {set,box,tube,disc,block,sign,piece,oval,pole}=k;
  const spaces={cafeSeats:0,studySeats:0,desk:0,books:0,exhibits:0},bits=items(k,spaces);
  set("fit");
@@ -40,7 +42,8 @@ export function libraryInterior(k){
   const col=v<8?graphite:ivory;box(0,3.376,v,20.27,.039,.051,col);
   for(let j=-5;j<=5;j++){const u=j*1.91;tube(u,3.308,v,.041,.12,silver);tube(u,3.184,v,.095,.17,col);disc(u,3.091,v,.08,.014,"#fff2bf","lamp");}
  }
- cafe(k,bits,spaces);set("fit");
+ yield;
+ cafe(k,bits,spaces);set("fit");yield;
  [[-9.15,11.94],[-6.13,11.91],[-3.1,11.61],[3.1,11.64],[6.2,11.91],[9.16,11.94],[-2.82,6.68]].forEach(([u,v],i)=>{
   bits.roundTable(u,v,.52,i*.27+.15,i);spaces.cafeSeats+=4;
  });
@@ -68,7 +71,9 @@ export function libraryInterior(k){
  block(2.814,6.036,2.42,2.67,"entrance lounge");block(2.599,7.476,2.291,1.074,"curved lounge seat backs");
  disc(2.811,.506,6.19,.81,.066,"#c28c69","oak");tube(2.811,.291,6.19,.172,.398,"#744934");
  for(const [u,v] of [[1.966,6.128],[3.681,6.157]]){disc(u,.345,v,.487,.485,"#757574");disc(u,.582,v,.481,.041,"#969393");}
- spaces.cafeSeats+=7;levelG(k,bits,spaces);studyTraces(k);thenAndNow(k);return spaces;
+ spaces.cafeSeats+=7;yield;
+ levelG(k,bits,spaces);yield;
+ studyTraces(k);thenAndNow(k);return spaces;
 }
 function items(k,spaces){
  const {lite,box,tube,disc,block,piece,oval,pole,rng,ao}=k;

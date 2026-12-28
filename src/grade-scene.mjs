@@ -11,7 +11,14 @@ function makeCampusGround(T, profile, options={}) {
  const g=new T.BufferGeometry();
  for(const [name,size] of [['position',3],['uv',2],['color',3]])g.setAttribute(name,new T.BufferAttribute(data[name],size));
  g.setIndex(new T.BufferAttribute(data.index,1));
- g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ if(data.normal&&data.bounds){
+  const {min,max,center,radius}=data.bounds;
+  g.setAttribute('normal',new T.BufferAttribute(data.normal,3));
+  g.boundingBox=new T.Box3(new T.Vector3().fromArray(min),new T.Vector3().fromArray(max));
+  g.boundingSphere=new T.Sphere(new T.Vector3().fromArray(center),radius);
+ }else{
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ }
  const tinted = material?.clone(); tinted && (tinted.vertexColors = !0); const mesh = new T.Mesh(g, tinted); if(data.parking)surfaceParkingGround(T,mesh,data.parking); return mesh.name = "V7 \xB7 terrain mesh", mesh.receiveShadow = !0, mesh;
 }
 const pathMesh = (o) => /^Campus streets \/ /.test(o.name) || o.userData.gradeSurface === !0 || /^(?:Campus|V7) \/ .*?(?:pavement|road|walkway|path)/i.test(o.name), flatRoad = (m) => /asphalt|long road|road edge|road paint|laterite/i.test(m?.name ?? "");
