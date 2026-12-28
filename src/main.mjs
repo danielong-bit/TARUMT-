@@ -10,6 +10,8 @@ import {installStudentDialogue} from './life-student-dialogue.mjs';
 import './life-student-dialogue.css';
 import {makeCampusStory,isStoryActor,storyIntent,storyVisit} from './campus-story.mjs';
 import './campus-story.css';
+import {dayJournal} from './day-journal.mjs';
+import './day-journal.css';
 import './bus-ride.css';
 import busBadgeUrl from './assets/gate-tar-umt.webp?inline';
 import {vehiclePavementStages} from './vehicle-pavement.mjs';
@@ -233,6 +235,7 @@ function fitBuffer(){
 }
 let fitOnDraw=false;
 let friends=null;
+let journal;
 let busRide=null,autoWalk=null,portalWeather=false,walkHour=18.75,localClock=false;
 $('malinja-hint').onclick=()=>{autoWalk=null;route.show(false);};
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
@@ -676,8 +679,11 @@ const busAction=mkBusBtn('campus-bus-action','U',requestBusRide);
 const busSeatAction=mkBusBtn('campus-bus-seat','V',cycleBusSeat);
 function cycleBusSeat(){if(!busRide||paused||campusBus.boarding())return;busRide.seat=busRide.seat===1?0:1;busRide.lookYaw=busRide.seat===1?-.70:.24;busRide.lookPitch=-.07;forceFrame=true;resetShadow();}
 function releaseBusRide(){if(!busRide)return;busRide=null;campusBus.setPassenger(false);resetShadow();document.body.classList.remove('bus-riding');lifeSwitch.disabled=false;forceFrame=true;}
+function walkActionsAvailable(){
+ return !paused&&!trailer&&!reel&&!entryRevealRequired&&!entryRevealPending&&!overviewPending&&!eraController.pending&&!eraGraphicsBlocked&&!capturePending&&!portal.active&&!corrections.active&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&flight?.phase!=='air';
+}
 function busControlsAvailable(){
- return !paused&&!trailer&&!reel&&!entryRevealRequired&&!entryRevealPending&&!overviewPending&&!eraController.pending&&!eraGraphicsBlocked&&!capturePending&&!portal.active&&!corrections.active&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&flight?.phase!=='air'&&target===0&&blend<.45;
+ return walkActionsAvailable()&&target===0&&blend<.45;
 }
 function requestBusRide(){
  if(!busControlsAvailable())return;
@@ -700,6 +706,7 @@ function currentBusRide(){
   }
  }
  const q=campusBus.riderPose(busRide.seat);p.x=q.x;p.z=q.z;p.y=q.y-eye;p.supportId='campus-bus-passenger';footShown=p.y;
+ if(!busRide.credited&&!paused)busRide.credited=journal?.ride(busRide.saved,p,campusBus.boarding());
  const desired=q.yaw+(campusBus.boarding()?0:busRide.lookYaw),d=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));yaw+=d;vyaw=yaw;pitch=vpitch=campusBus.boarding()?-.06:busRide.lookPitch;ey=eye;
  return true;
 }
@@ -1159,6 +1166,7 @@ addEventListener('keydown',e=>{const {code}=e;
   if(!paused&&flight?.phase!=='air'&&(code==='KeyV'||code==='KeyK')&&friends){
    e.preventDefault();friends.open(code==='KeyK');return;
   }
+  if(code==='KeyI'&&!paused){e.preventDefault();openDay();return;}
   if(code==='KeyJ'&&!paused&&!e.shiftKey&&!storyHud.hidden&&!$('campus-story-map').hidden){
    e.preventDefault();openGuide(storyVisit(story.snapshot()));return;
   }
@@ -1723,6 +1731,7 @@ const onlineRooms=!!document.querySelector('meta[name="campus-friends"][content=
 $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Places · G','<span>Places</span>')+
  overviewControl('actions','more','More walking options')+
  '<div id="walk-actions" hidden>'+
+ overviewControl('journal','book','Campus day · I','<span>Campus day</span>')+
  overviewControl('back','layers','Campus map · B','<span>Campus map</span>')+
  (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
  overviewControl('time','moon','Lighting · L')+
@@ -1731,6 +1740,14 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Places · G','<span
  overviewControl('report','edit','Report issue · F','<span>Report issue</span>')+
  overviewControl('hints','help','Show controls','<span>Controls</span>')+'</div>';
 closeWalkTools=controlPanel($('oa-actions'),$('walk-actions'));
+journal=dayJournal({player:p,era:()=>target,atStop:()=>campusBus.atPlatform(p),life:()=>lifeSwitch.checked,
+ trigger:$('oa-journal'),visit:key=>travel.jump(key),arrive:pose=>onArrive({...pose,captureLook:false}),
+ resume:()=>{last=performance.now();setPause(false);},shift});
+function openDay(){
+ if(!journal||busRide||!walkActionsAvailable()||friends?.modal||graphics.lost()||entryWarmPending)return;
+ setPause(true);entryEl.hidden=true;journal.open();
+}
+$('oa-journal').onclick=openDay;
 $('oa-monsoon').onclick=()=>{
  if(paused||flight?.mode==='tour'||entryRevealRequired||entryRevealPending)return;
  const weather=portalWeather&&tourWeather.target.weather==='rain'?'wet':'rain';
@@ -2012,7 +2029,7 @@ function teardownScene(){
  renderer.setAnimationLoop(null);
  if(pendingSync){try{renderer.getContext()?.deleteSync?.(pendingSync);}catch{}pendingSync=null;}
  sound.dispose();
- studentDialogue.dispose();campusLife.dispose();campusBus.dispose();campusCats.dispose();
+ journal?.dispose();studentDialogue.dispose();campusLife.dispose();campusBus.dispose();campusCats.dispose();
  film?.dispose();
  avenues.dispose();
  cinematic?.dispose();
