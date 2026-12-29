@@ -5,7 +5,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: npm ci
+    buildCommand: npm ci && node scripts/build-admin.mjs
     startCommand: npm run friends
     healthCheckPath: /healthz
     envVars:
