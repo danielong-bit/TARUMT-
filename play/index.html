@@ -275,13 +275,13 @@ SOFTWARE.
   @media(prefers-reduced-motion:no-preference){
    .kl-original {animation:kl-original 2s steps(1,end) both}
    .kl-pieces {animation:kl-pieces 2s steps(1,end) both}
-   .kl-shield {transform-origin:93px 104px;animation:kl-place 1.1s both}
+   .kl-shield {transform-origin:93px 104px;will-change:transform,opacity;animation:kl-place 1.1s both}
    .kl-trace {stroke-dasharray:1 1;animation:kl-trace .9s both}
    .kl-enamel {animation:kl-enamel .62s .28s both}
-   .kl-letter {animation:kl-letter .52s cubic-bezier(.2,.8,.24,1) var(--at) both}
-   .kl-flourish {animation:kl-write .57s cubic-bezier(.32,.35,.24,1) 1.17s both}
-   .kl-signature {animation:kl-letter .46s cubic-bezier(.18,.8,.22,1) 1.5s both}
-   .kl-glint {animation:kl-glint .95s 1.52s both}
+   .kl-letter {will-change:transform,opacity;animation:kl-letter .52s cubic-bezier(.2,.8,.24,1) var(--at) both}
+   .kl-flourish {will-change:clip-path,transform,opacity;animation:kl-write .58s cubic-bezier(.22,1,.36,1) 1.18s both}
+   .kl-signature {will-change:transform,opacity;animation:kl-letter .46s cubic-bezier(.18,.8,.22,1) 1.5s both}
+   .kl-glint {will-change:transform,opacity;animation:kl-glint .95s 1.52s both}
   }
   @keyframes kl-original {from{opacity:0}to{opacity:1}}
   @keyframes kl-pieces {from{visibility:visible}to{visibility:hidden}}
@@ -298,7 +298,11 @@ SOFTWARE.
   }
   @keyframes kl-enamel {0%{opacity:0}56%{opacity:1}100%{opacity:1}}
   @keyframes kl-letter {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  @keyframes kl-write {from{transform:translateX(-190px)}to{transform:none}}
+  @keyframes kl-write {
+   0%{opacity:0;transform:translateX(-10px);clip-path:inset(0 100% 0 0)}
+   18%{opacity:1}
+   100%{opacity:1;transform:none;clip-path:inset(0 0% 0 0)}
+  }
   @keyframes kl-glint {
    0%{opacity:0;transform:translateX(-205px)}
    22%,68%{opacity:.43}
@@ -312,7 +316,6 @@ SOFTWARE.
   <clipPath id="kl-tar-a"><path d="M270 0H333V67L343 112H245V39H270Z"/></clipPath>
   <clipPath id="kl-tar-r"><path d="M333 0H442V82H390V112H343L333 67Z"/></clipPath>
   <clipPath id="kl-sweep"><path d="M390 81H442V107H552V153H416V115H390Z"/></clipPath>
-  <clipPath id="kl-writing"><rect class="kl-flourish" x="380" y="80" width="180" height="80"/></clipPath>
   <clipPath id="kl-umt-u"><path d="M442 0H526V109H442Z"/></clipPath>
   <clipPath id="kl-umt-m"><path d="M526 0H621V107H526Z"/></clipPath>
   <clipPath id="kl-umt-t"><path d="M621 0H716V115H621Z"/></clipPath>
@@ -337,7 +340,7 @@ SOFTWARE.
   <g class="kl-letter" style="--at:1.08s"><use href="#kl-source" clip-path="url(#kl-tar-a)"/></g>
   <g class="kl-letter" style="--at:1.15s">
    <use href="#kl-source" clip-path="url(#kl-tar-r)"/>
-   <g clip-path="url(#kl-writing)"><use href="#kl-source" clip-path="url(#kl-sweep)"/></g>
+   <g class="kl-flourish"><use href="#kl-source" clip-path="url(#kl-sweep)"/></g>
   </g>
   <g class="kl-letter" style="--at:1.22s"><use href="#kl-source" clip-path="url(#kl-umt-u)"/></g>
   <g class="kl-letter" style="--at:1.29s"><use href="#kl-source" clip-path="url(#kl-umt-m)"/></g>
