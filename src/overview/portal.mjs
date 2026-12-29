@@ -28,7 +28,7 @@ import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,software,corrections,student,initial,preload=false,ownerHome=false}){
+export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,smooth,software,corrections,student,initial,preload=false,ownerHome=false}){
  const root=document.getElementById('campus-portal'),el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
  let studio=null,studioDock=null,studioActive=false,studioTool='inbox',phase='Entering campus…',pendingFlight=null;
@@ -92,7 +92,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
     done();bootStart(true);
    }
    if(cleanup)dismiss();
-   if(point&&!software&&!reduce)camera.approach(point,arrived,heading);else arrived();
+   if(point&&!software&&!reduce&&!smooth)camera.approach(point,arrived,heading);else arrived();
   },
   enter(action){
    if(!game.enter(action,env))return false;
@@ -233,6 +233,9 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   if(typeof value==='string')Object.assign(env,lightPreset(value));
   model.light(env);
   for(const id of ['auto','day','dusk','night'])el(id).setAttribute('aria-pressed',String(id===lightMode(env)));
+  const mode=lightMode(env);
+  el('lighting').innerHTML=icon(({auto:'clock',night:'moon',day:'sun',dusk:'sunset'})[mode]);
+  el('lighting').title='Time of day · '+el(mode).textContent;
   el('auto').title='Malaysia time · '+String(Math.floor(env.hour)).padStart(2,'0')+':'+String(Math.round(env.hour%1*60)).padStart(2,'0');
   camera.schedule();
  }
@@ -254,7 +257,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    const entrance=openArrivalLane(T,copy);assets.entrance=()=>gatePlacement(entrance,0,0,lite,crest.value);model.upgrade(assets);
   }
   await pause();
-  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,software,choose,dismiss,failed:m=>loading.fail(m),progress:m=>loading.progress(m,'map'),
+  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,software,choose,dismiss,failed:m=>loading.fail(m),progress:m=>loading.progress(m,'map'),
    rendered:()=>{if(el('query').disabled)el('query').disabled=false;loading.rendered('map');finishCurtain('map');}});
   const requestRebuild=rebuildQueue({
    pause:paintLoading,

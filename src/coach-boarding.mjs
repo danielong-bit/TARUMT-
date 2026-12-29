@@ -47,14 +47,21 @@ export function makeCoachPath(points){
 }
 function angleLerp(a,b,w){return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*w;}
 function capture(avatar){const r=[];avatar.pivot.traverse(o=>{if(o===avatar.pivot||o.isBone)r.push({o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()});});return r;}
-function mixPose(from,to,w){for(let i=0;i<from.length;i++){const a=from[i],b=to[i];a.o.position.copy(a.p).lerp(b.p,w);a.o.quaternion.copy(a.q).slerp(b.q,w);a.o.scale.copy(a.s).lerp(b.s,w);}}
+function mixPose(from,to,w){
+ for(let i=0;i<from.length;i++){
+  const a=from[i],b=to[i];
+  a.o.position.copy(a.p).lerp(b.p,w);a.o.quaternion.copy(a.q).slerp(b.q,w);a.o.scale.copy(a.s).lerp(b.s,w);
+ }
+}
 // Dedicated additional boarding riders. The original seated six/three and
 // driver remain unchanged. These riders start at the kerb and ride after boarding.
 export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,reduce=false,stop}={}){
  const count=loadStudent?(lite?1:2):0,host=new T.Group();host.name='Shuttle / animated boarding riders';scene.add(host);
  const stopMatrix=new T.Matrix4().compose(new T.Vector3(stop.x,stop.y,stop.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),stop.yaw),new T.Vector3(1,1,1));
  const actors=Array.from({length:count},(_,id)=>({id,path:makeCoachPath(coachNpcPath(id)),delay:id*.95,duration:id===0?7.50:8.15,phase:'waiting',avatar:null,yaw:null,last:null,pace:0,seat:coachBoardingSeats[id]}));
- const world=new T.Vector3();let clock=null,dead=false,model=null,error=null;
+ // The path endpoints never move in their own coordinate systems.
+ for(const a of actors){a.start=a.path.sample(0);a.end=a.path.sample(1);}
+ const world=new T.Vector3(),vector=new T.Vector3(),rotation=new T.Quaternion();let clock=null,dead=false,model=null,error=null;
  function initActor(a){
   if(!model||a.avatar||dead)return;const av=model.instantiate();av.action.stop();av.wrapper.name='Boarding passenger '+(a.id+1);av.wrapper.scale.setScalar((1.59+a.id*.035)/model.originalHeight);host.add(av.wrapper);a.avatar=av;a.rig=makeActivityRig(T,av);a.renderPhase=null;a.poseAt=-Infinity;
   a.rig.pose({kind:'wait'},{lift:0,look:0,breath:0});a.idle=capture(av);
@@ -69,10 +76,10 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
   if(dead)return;host.visible=visible;
   if(stops>=1&&door>.8&&clock===null)clock=0;
   if(clock!==null)clock+=dt;
-  root.updateWorldMatrix(true,false);
+  if(count&&clock!==null)root.updateWorldMatrix(true,false);
   for(const a of actors){
    const t=clock===null?-1:clock-a.delay,waiting=t<0,walking=t>=0&&t<a.duration,sitting=t>=a.duration&&t<a.duration+.72;
-   const progress=waiting?0:clamp(t/a.duration),local=a.path.sample(progress),actorPhase=waiting?'waiting':walking?'walking':sitting?'sitting':'seated';
+   const progress=waiting?0:clamp(t/a.duration),local=waiting?a.start:walking?a.path.sample(progress):a.end,actorPhase=waiting?'waiting':walking?'walking':sitting?'sitting':'seated';
    const pos=waiting?stop:root.position;
    const near=!p||Math.hypot(p.x-pos.x,p.z-pos.z)<45||passenger;
    position(a,local,waiting?stopMatrix:root.matrixWorld,(waiting?stop.yaw:root.rotation.y)+(waiting?-Math.PI/2:walking?local.heading:0),dt);
@@ -83,13 +90,30 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
     if(walking){
      if(a.renderPhase!=='walking'){a.rig.reset();av.action.reset().play();}
      av.action.timeScale=reduce?.2:Math.max(.15,a.pace)*model.walk.duration/(model.stride*av.wrapper.scale.x);av.mixer.update(dt);
-     if(t<.38&&a.idle)mixPose(a.idle,capture(av),smooth(t/.38));
+     if(t<.38&&a.idle){
+      // The mixer has already written the target pose. Keep just the current
+      // joint in scratch space instead of cloning the whole rig every frame.
+      const w=smooth(t/.38);
+      for(const {o,p,q,s} of a.idle){
+       vector.copy(o.position);o.position.copy(p).lerp(vector,w);
+       rotation.copy(o.quaternion);o.quaternion.copy(q).slerp(rotation,w);
+       vector.copy(o.scale);o.scale.copy(s).lerp(vector,w);
+      }
+     }else a.idle=null;
      dirty=true;
     }else if(!waiting){
-     if(!a.sitFrom){a.sitFrom=capture(av);av.action.stop();a.rig.reset();a.rig.pose({kind:'ride',seat:.42},{lift:0,look:a.id===0?.15:-.15,breath:0});a.sitTo=capture(av);dirty=true;}
-     const w=smooth((t-a.duration)/.72);mixPose(a.sitFrom,a.sitTo,w);
-     if(sitting)dirty=true;
-     else if(!reduce&&(a.renderPhase!=='seated'||clock-a.poseAt>=.12)){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:Math.sin(clock*.3+a.id)*.20,breath:Math.sin(clock*1.5+a.id)*.008});a.poseAt=clock;dirty=true;}
+     if(a.renderPhase!=='seated'){
+      if(!a.sitFrom){a.sitFrom=capture(av);av.action.stop();a.rig.reset();a.rig.pose({kind:'ride',seat:.42},{lift:0,look:a.id===0?.15:-.15,breath:0});a.sitTo=capture(av);}
+      mixPose(a.sitFrom,a.sitTo,smooth((t-a.duration)/.72));
+      if(!sitting)a.sitFrom=a.sitTo=null;
+      dirty=true;
+     }
+     // Once seated, the legs stay fixed. Keep the route and seat clock live
+     // while hidden and solve the current upper-body pose on reappearance.
+     if(!sitting&&av.wrapper.visible){
+      if(reduce){if(a.renderPhase!=='seated'){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:0,breath:0});dirty=true;}}
+      else if(a.renderPhase!=='seated'||clock-a.poseAt>=.12){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:Math.sin(clock*.3+a.id)*.20,breath:Math.sin(clock*1.5+a.id)*.008});a.poseAt=clock;dirty=true;}
+     }
     }
     if(dirty)av.skelCtrl?.markDirty();
     a.renderPhase=actorPhase;

@@ -160,7 +160,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const skelCtrl=avatar.skelCtrl??patchStudentSkeletons(avatar.pivot);
   const skinnedMeshes=[];avatar.pivot.traverse(o=>{if(o.isSkinnedMesh)skinnedMeshes.push(o);});
   for(let i=0;i<toolList.length;i++){toolList[i].visible=false;avatar.wrapper.add(toolList[i]);}
-  return {...avatar,tools,toolList,skelCtrl,skinnedMeshes,castOn:false,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:model===template?makeActivityRig(T,avatar):null};
+  return {...avatar,tools,toolList,skelCtrl,skinnedMeshes,castOn:false,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:null};
  }
  function free(slot){
   if(!slot.avatar)return;const av=slot.avatar;
@@ -328,14 +328,19 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(let j=0;j<av.toolList.length;j++)av.toolList[j].visible=false;slot.poseAt=-Infinity;slot.standWeight=0;slot.animAt=-Infinity;slot.mixerAcc=0;slot.prevStand=0;}
    if(d>20)av.castOn=false;
    if(!av.castOn)for(let j=0;j<av.skinnedMeshes.length;j++)if(av.skinnedMeshes[j].castShadow)av.skinnedMeshes[j].castShadow=false;
-   if(activity&&av.rig?.usable){
+   // Walking students need no activity IK setup. Capture the rest pose
+   // only on first use, after the mixer and social overlays have stopped.
+   if(activity&&model===template&&!av.rig)av.rig=makeActivityRig(T,av);
+   const posing=activity&&av.rig?.usable;
+   let sampled=false;
+   if(posing){
     const beat=activity.kind==='queue'?yumQueueBeat(activity,t,reduce):activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);action=beat.action;
     if(engaged){beat.lift=0;beat.look=0;} // lower spoon/book or pause gesture during exchange; remain in seat
     // Pose in measured joint space, staggered by distance & capped by per-frame boneBudget.
     const poseInterval=reduce?0.5:d<=16?1/10:d<=35?1/4:0.5;
     if(fresh||(boneBudget>0&&inView&&d<=40&&t-slot.poseAt>=poseInterval)){
      beat.handPhase=reduce?0:t*1.67+a.idx*1.26;
-     const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;
+     const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;sampled=true;
      skelDirty=true;if(!fresh)boneBudget--;
     }
    }else{
@@ -368,6 +373,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    }
    if(av.castOn&&d>20){av.castOn=false;for(let j=0;j<av.skinnedMeshes.length;j++)av.skinnedMeshes[j].castShadow=false;}
    if(skelDirty)av.skelCtrl?.markDirty();
+   av.wrapper.cacheActivityPose?.(posing&&!engaged,sampled);
    av.wrapper.visible=slot.shadow.visible=true;visibleCount++;visibleIds.push(a.idx);visibleSet.add(a.idx);
    visibleActors.push({id:a.idx,storyId:storyState.enabled&&a===storyActor?STORY_ID:undefined,storyAge:storyState.enabled&&a===storyActor?STORY_AGE:undefined,x:pos.x,y:pos.y,z:pos.z,distance:d,moving,yielding:!!a.yieldFeet,role:activity?.kind||'walk',action,location:activity?.label||a.location,heading:slot.yaw,standWeight:slot.standWeight||0,model:variants[templates.has(variant)?variant:0].label});
   }

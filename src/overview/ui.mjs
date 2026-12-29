@@ -1,3 +1,4 @@
+import {controlPanel} from '../controls-panel.mjs';
 import crest from '../assets/gate-tar-umt.webp?inline';
 import {icon,control} from './icons.mjs';
 export {icon,control,chip} from './icons.mjs';
@@ -6,7 +7,8 @@ export function setupUI(root){
  <header>
   <button id="oa-brand" type="button" aria-label="Return to TAR UMT Kuala Lumpur campus overview"><img src="${crest}" alt="TAR UMT" width="716" height="209" draggable="false"><span class="oa-brand-campus">KL CAMPUS</span></button>
   <div class="oa-tools">
-   <div>${control('auto','clock','Auto · Malaysia time')}${control('day','sun','Day')}${control('dusk','sunset','Afterglow')}${control('night','moon','Night')}</div>
+   ${control('lighting','clock','Time of day')}
+   <div id="oa-lights" hidden>${control('auto','clock','Auto · Malaysia time','Auto')}${control('day','sun','Day','Day')}${control('dusk','sunset','Afterglow','Afterglow')}${control('night','moon','Night','Night')}</div>
    ${control('more','more','More options')}
   </div>
  </header>
@@ -34,6 +36,8 @@ export function setupUI(root){
  <div id="oa-dock" hidden></div><div id="oa-draft" hidden>Local draft</div>
  <div id="oa-wait" role="status" hidden><span></span>${control('cancel','close','Cancel entry')}</div>
  `;
+ controlPanel(root.querySelector('#oa-lighting'),root.querySelector('#oa-lights'));
+ root.querySelector('#oa-friends').hidden=!document.querySelector('meta[name="campus-friends"][content="enabled"]');
  const tools=[['tour','walk','Walking tours','#11997a'],['nav','path','Directions','#176fd4'],['weather','sun','Lighting &amp; weather','#ea9129'],['flight','flight','Aerial flight','#8457cb'],...(__OWNER__?[['admin','edit','Owner studio','#be4c72']]:[]),['album','photo','Campus album','#357495']];
  for(const [id,k,label,tone] of tools){
   const b=document.createElement('button');b.id='oa-tool-'+id;b.dataset.tool=id;

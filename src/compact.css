@@ -1,0 +1,89 @@
+/* The HUD keeps Places, sound and pause available with one tap. */
+body #oa-walk-tools:not([hidden]){
+ display:flex;align-items:center;gap:0;isolation:isolate;z-index:12;
+ background:#0c2539ed;border:1px solid #eff8ff42;box-shadow:0 2px 9px #06213121;
+ left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));
+ border-radius:16px;min-height:46px;padding:0;
+}
+body #oa-walk-tools:not([hidden])>button{min-width:44px;padding:0 12px;min-height:44px;border-radius:15px}
+body #oa-walk-tools:not([hidden]) #oa-guide{width:auto;gap:7px;font-size:14px;font-weight:600;padding:0 14px}
+#oa-walk-tools #oa-guide span,#oa-walk-tools #walk-actions span{display:inline}
+#oa-walk-tools #oa-actions{position:relative}
+#oa-actions::before{content:"";position:absolute;left:0;width:1px;height:22px;background:#ffffff33}
+#oa-actions svg{stroke-width:3.5}
+#oa-walk-tools #oa-actions[aria-expanded=true]{background:#ffffff24}
+#oa-walk-tools #walk-actions,#campus-portal #oa-lights{
+ display:grid;gap:2px;position:absolute;top:calc(100% + 8px);padding:5px;
+ border-radius:16px;box-shadow:0 6px 23px #001e3433;max-height:calc(100dvh - 94px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow:auto;overscroll-behavior:contain;min-width:178px;
+}
+#oa-walk-tools #walk-actions{left:0;background:#0b253aed;color:#fff;border:1px solid #ffffff26}
+#oa-walk-tools #walk-actions button,#campus-portal .oa-tools #oa-lights button{
+ position:static;display:flex;align-items:center;justify-content:flex-start;gap:12px;
+ width:100%;min-height:44px;padding:0 13px;border-radius:11px;
+ font:550 14px/1.3 system-ui;white-space:nowrap;
+}
+#oa-walk-tools #walk-actions svg{width:19px;height:19px;color:#bcdff8;display:block}
+#oa-walk-tools #walk-actions button:hover{background:#ffffff19}
+body:not(.tour-airborne,.tour-landed):has(#oa-walk-tools:not([hidden])) :is(#mute,#pause){
+ top:max(12px,env(safe-area-inset-top));height:46px;border-radius:16px;
+ border:1px solid #eff8ff42;background:#0c2539ed;color:#fff;
+}
+body:not(.tour-airborne,.tour-landed) #pause{min-width:64px;right:max(12px,env(safe-area-inset-right));font-size:14px;padding-inline:12px}
+body:not(.tour-airborne,.tour-landed) #mute{padding:0;width:46px;right:calc(max(12px,env(safe-area-inset-right)) + 72px)}
+#mute svg{display:block;margin:auto;width:20px;height:20px}
+body:not(.tour-airborne,.tour-landed) #mute:hover,body:not(.tour-airborne,.tour-landed) #pause:hover{background:#09233d}
+body:has(#walk-actions:not([hidden])) :is(#malinja-hint,#campus-story-hud,#friends-hud){visibility:hidden}
+body #oa-minimap{border-radius:12px}
+@media(max-width:600px){
+ body:not(.tour-airborne,.tour-landed) #world-caption{top:calc(72px + env(safe-area-inset-top))}
+ body #oa-walk-tools:not([hidden]) #oa-guide{padding-inline:12px}
+ #oa-walk-tools #oa-guide svg,#oa-walk-tools #oa-actions svg{display:block;width:19px;height:19px}
+ body:has(#oa-walk-tools:not([hidden])) #campus-story-hud{top:calc(max(12px,env(safe-area-inset-top)) + 56px);max-width:calc(100vw - 24px)}
+ body:has(#malinja-hint:not([hidden])) #campus-story-hud{visibility:hidden}
+ body:not(.tour-airborne,.tour-landed) #malinja-hint:not([hidden]){max-width:calc(100vw - 24px);left:12px;transform:none}
+}
+@media(max-width:310px){
+ #oa-walk-tools #oa-guide span{display:none}
+}
+body.oa-open #campus-portal .oa-tools{position:relative;padding:2px;gap:0;border-radius:17px}
+#campus-portal .oa-tools,#campus-portal nav{backdrop-filter:none;background:var(--paper)}
+#campus-portal header .oa-tools>button{min-width:44px;min-height:44px;border-radius:14px}
+#campus-portal #oa-lights{right:0;z-index:10;background:var(--paper);color:var(--ink);border:1px solid var(--line);min-width:154px}
+#campus-portal #oa-lights button:hover,#campus-portal #oa-lighting[aria-expanded=true]{background:var(--paper-soft)}
+#campus-portal #oa-lights button:focus-visible,#walk-actions button:focus-visible{outline-offset:-3px}
+#campus-portal #oa-brand{border:0}
+#campus-portal #oa-friends[hidden]{display:none}
+@media(max-width:680px){
+ #campus-portal:has(#oa-friends[hidden]) .oa-search label{width:min(56vw,238px)}
+ #campus-portal #oa-panel{scrollbar-width:thin}
+}
+@media(max-height:510px){#campus-portal .oa-tools>button{min-height:40px}}
+@media(max-width:365px){
+ body.oa-open #campus-portal button#oa-brand:not(.oa-owner-brand) span{display:none}
+}
+#photo-guide{
+ position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+ color:#153653;background:#eef4fa;z-index:1100;color-scheme:light;font:500 15px/1.5 system-ui;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+#photo-guide header,#photo-guide footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 auto;width:min(100%,960px)}
+#photo-guide header strong{letter-spacing:.03em;font-size:16px}
+#photo-guide p{font-size:14px;text-align:center;margin:10px 0;color:#3a546b}
+#photo-guide button{border:0;background:#fff;color:#144574;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:13px;font:650 14px system-ui;min-width:82px;min-height:44px}
+#photo-guide button:hover{background:#deecfb}
+#photo-guide button:focus-visible{outline:2px solid #236ebc;outline-offset:1px}
+#photo-guide button:disabled{opacity:.4}
+#photo-guide header svg{width:16px;height:16px}
+#pg-viewport{min-height:0;overflow:auto;overscroll-behavior:contain}
+#pg-viewport img{display:block;object-fit:contain}
+#photo-guide footer{justify-content:center;gap:14px;margin-top:12px;text-align:center}
+#photo-guide footer span{min-width:min(224px,49vw);font-weight:600}
+#photo-guide footer button{font-size:24px;min-width:46px}
+@media(max-height:460px){
+ #photo-guide{padding-block:4px}
+ #photo-guide p{font-size:12px;margin:3px 0}
+ #photo-guide :is(header,footer) button{min-height:38px}
+ #photo-guide footer{margin-top:4px}
+}
+body.in-film #oa-walk-tools:not([hidden]),body.tour-airborne #oa-walk-tools:not([hidden]),body:has(#guide-dialog[open]) #oa-walk-tools:not([hidden]){display:none}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {locateActivityStations,activityBeat,makeActivityRig} from '../src/life-student-activities.mjs';
+import {StudentGroup} from '../src/life-student-model.mjs';
 import {buildYumYum} from '../src/yum-yum.mjs';
 import {gradeLegacyScene} from '../src/grade-scene.mjs';
 import {campusProfile,campusGroundHeight,worldV7} from '../src/campus-height.mjs';
@@ -32,15 +33,87 @@ test('every role has a distinct routine and reduced motion freezes its phase',()
  }
  assert.notEqual(activityBeat('talk',2,8).action,activityBeat('talk',2,9).action);
 });
-function actualRestRig(){
+function actualRestRig(wrapper=new T.Group()){
  // Read the joint hierarchy/transforms directly from the shipped binary, without
  // requiring a graphics context/image decoder in the node unit-test process.
  const glb=fs.readFileSync(new URL('../src/assets/student-yuri.glb',import.meta.url));
  const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
  const nodes=j.nodes.map(n=>{const o=new T.Bone();o.name=n.name;o.position.fromArray(n.translation||[0,0,0]);o.quaternion.fromArray(n.rotation||[0,0,0,1]);o.scale.fromArray(n.scale||[1,1,1]);return o;});
  j.nodes.forEach((n,i)=>(n.children||[]).forEach(k=>nodes[i].add(nodes[k])));
- const wrapper=new T.Group(),pivot=new T.Group();wrapper.add(pivot);j.scenes[0].nodes.forEach(i=>pivot.add(nodes[i]));return {wrapper,pivot};
+ const pivot=new T.Group();wrapper.add(pivot);j.scenes[0].nodes.forEach(i=>pivot.add(nodes[i]));return {wrapper,pivot};
 }
+test('hidden students skip the scene matrix pass and wake in their current animated pose',()=>{
+ const scene=new T.Scene(),cabin=new T.Group(),avatar=actualRestRig(new StudentGroup());
+ scene.add(cabin);cabin.add(avatar.wrapper);
+ const rig=makeActivityRig(T,avatar),wrist=rig.getBone('arm right wrist');
+ const station={kind:'queue',position:0};
+ let visits=0;
+ wrist.updateMatrix=function(){visits++;T.Bone.prototype.updateMatrix.call(this);};
+ scene.updateMatrixWorld(true);
+ for(const hidden of [avatar.wrapper,cabin]){
+  hidden.visible=false;
+  cabin.position.x+=13;avatar.wrapper.rotation.y+=.81;
+  rig.pose(station,{lift:.7,look:.05,breath:.003});
+  const expected=wrist.getWorldPosition(new T.Vector3());
+  wrist.matrixWorld.identity();visits=0;
+  scene.updateMatrixWorld(true);
+  assert.equal(visits,0);
+  assert.equal(scene.getObjectById(wrist.id),wrist,'resources remain discoverable');
+  hidden.visible=true;
+  scene.updateMatrixWorld();
+  assert.equal(visits,1);
+  assert(new T.Vector3().setFromMatrixPosition(wrist.matrixWorld).distanceTo(expected)<1e-7);
+ }
+});
+test('IK samples refresh a moving parent once and retain the same seated hand placement',()=>{
+ const avatar=actualRestRig(),bus=new T.Group();bus.add(avatar.wrapper);
+ const rig=makeActivityRig(T,avatar),station={kind:'ride',seat:.42},beat={lift:0,breath:.006,look:.14};
+ const wrist=rig.getBone('arm right wrist'),tip=rig.getBone('arm right finger 3 b');
+ const local=o=>bus.worldToLocal(o.getWorldPosition(new T.Vector3()));
+ let updates=0;
+ bus.updateMatrix=function(){updates++;T.Group.prototype.updateMatrix.call(this);};
+ rig.pose(station,beat);
+ const initialWrist=local(wrist),initialTip=local(tip);
+ for(const angle of [.8,-1.27,2.34]){
+  bus.position.set(31+angle,3,72);bus.rotation.set(.02,angle,-.03);
+  updates=0;rig.pose(station,beat);
+  assert.equal(updates,1,'a pose should not walk up to the bus on each finger adjustment');
+  assert(local(wrist).distanceTo(initialWrist)<1e-6);
+  assert(local(tip).distanceTo(initialTip)<1e-6);
+ }
+});
+test('seated boarding riders suspend hidden IK and rejoin at the current time',async()=>{
+ const {createCoachBoarders}=await import('../src/coach-boarding.mjs');
+ const scene=new T.Scene(),bus=new T.Group(),cabin=new T.Group();scene.add(bus);bus.add(cabin);
+ const walk=new T.AnimationClip('Walk',1,[]),avatars=[];
+ const template={originalHeight:1.65,walk,stride:1.5,instantiate(){
+  const a=actualRestRig(),mixer=new T.AnimationMixer(a.pivot);
+  avatars.push(a);return {...a,mixer,action:mixer.clipAction(walk),clear(){mixer.stopAllAction();}};
+ }};
+ const make=()=>createCoachBoarders(T,scene,bus,cabin,{loadStudent:()=>template,lite:true,stop:{x:0,y:0,z:0,yaw:0}});
+ const baseline=make(),subject=make(),near={x:0,z:0},far={x:80,z:80};
+ try{
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(avatars.length,2);
+  const advance=(n,p)=>{for(let i=0;i<n;i++){
+   bus.rotation.y+=.01;
+   baseline.update(.05,1,1,false,true,near);subject.update(.05,1,1,false,true,p);
+  }};
+  advance(170,near);
+  assert.equal(subject.stats().seated,1);
+  const [reference,rider]=avatars;
+  let samples=0;
+  rider.wrapper.updateMatrix=function(){samples++;T.Group.prototype.updateMatrix.call(this);};
+  advance(30,far);
+  assert.equal(subject.stats().actors[0].visible,false);
+  assert.equal(samples,0,'no IK while the rider is hidden');
+  advance(1,near);
+  assert.equal(samples,1);
+  assert.deepEqual(subject.stats(),baseline.stats());
+  const rotations=a=>{const r=[];a.pivot.traverse(o=>{if(o.isBone)r.push(o.quaternion.toArray());});return r;};
+  assert.deepEqual(rotations(rider),rotations(reference));
+ }finally{baseline.dispose();subject.dispose();}
+});
 test('native GLB thighs rest above chair, shins under knees, wrist rises to mouth, reset restores gait rig',()=>{
  const {wrapper,pivot}=actualRestRig(),rig=makeActivityRig(T,{wrapper,pivot});assert(rig.usable);
  const V=()=>new T.Vector3(),pos=n=>rig.getBone(n).getWorldPosition(V()),original=pos('leg left ankle');

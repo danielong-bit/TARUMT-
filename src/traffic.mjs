@@ -74,7 +74,7 @@ export function trafficRoutes(roads,overview){
  return routes;
 }
 
-export function traffic(T,scene,roads,level,overview,lite){
+export function traffic(T,scene,roads,level,overview,lite,pavement=null){
  const vehicles=[];
  for(const route of trafficRoutes(roads,overview)){
   const n=Math.max(1,Math.floor(route.line.length/(route.spacing*(lite?1.38:1))));
@@ -83,6 +83,13 @@ export function traffic(T,scene,roads,level,overview,lite){
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:!overview});
  const power={value:0};
  material.customProgramCacheKey=()=>'campus-traffic-v1';
+ const bounds=overview&&level.heightBounds?.();
+ // Only the static terrain and pavement indices guarantee stable samples.
+ // A caller supplying an arbitrary level function may vary it each frame.
+ const cache=!!(bounds||pavement);
+ if(cache)for(const car of vehicles){
+  car.matrix=new T.Matrix4();car.lifts=new Float64Array(4);
+ }
  material.onBeforeCompile=shader=>{
   shader.uniforms.headlights=power;
   shader.vertexShader='attribute float lamp;attribute float tyreIndex;attribute vec4 tyreLift;varying float signal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -94,23 +101,28 @@ export function traffic(T,scene,roads,level,overview,lite){
  };
  const batches=[3,7,0,1,4,8].map((paint,i)=>{
   const mesh=new T.InstancedMesh(geometry(T,i%4,paint),material,Math.ceil(vehicles.length/6));
-  mesh.name='Jalan Malinja · moving traffic';mesh.frustumCulled=false;
+  mesh.name='Jalan Malinja · moving traffic';mesh.frustumCulled=!overview;
   mesh.geometry.setAttribute('tyreLift',new T.InstancedBufferAttribute(new Float32Array(4*mesh.instanceMatrix.count),4));
   mesh.geometry.getAttribute('tyreLift').setUsage(T.DynamicDrawUsage);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.receiveShadow=true;
-  if(overview)mesh.geometry.computeBoundingSphere();
+  mesh.geometry.computeBoundingSphere();
+  if(!overview)mesh.boundingSphere=new T.Sphere();
+  mesh.lastFit=new Array(mesh.instanceMatrix.count);mesh.fitAt=new Float64Array(mesh.instanceMatrix.count);
   scene.add(mesh);return mesh;
  });
- const transform=new T.Object3D(),contacts=new Float64Array(4),lifts=new Float64Array(4);
+ const transform=new T.Object3D(),contacts=new Float64Array(4),scratch=new Float64Array(4),sphere=new T.Sphere();
  // Frusta live in each batch's local space. This preserves conservative
  // car bounds even if a parent later gains a non-uniform world transform.
- // Allocate just once, and leave the walking renderer's behavior untouched.
+ // Walking uses batch bounds instead, so reflected views still see cars.
  const frusta=overview?batches.map(()=>new T.Frustum()):null;
- const view=overview?new T.Matrix4():null,clip=overview?new T.Matrix4():null,sphere=overview?new T.Sphere():null;
+ const view=overview?new T.Matrix4():null,clip=overview?new T.Matrix4():null;
  let previous;
  return function update(time,player=null,enabled=true,night=0,camera=null){
   power.value=night;
-  for(const mesh of batches){mesh.visible=enabled;mesh.count=0;}
+  for(const mesh of batches){
+   mesh.visible=enabled;mesh.count=0;mesh.fitChanged=false;
+   if(!overview)mesh.boundingSphere.makeEmpty();
+  }
   if(!enabled)return;
   const dt=previous===undefined?0:Math.min(.12,Math.max(0,time-previous));
   previous=time;
@@ -144,36 +156,68 @@ export function traffic(T,scene,roads,level,overview,lite){
     if(separation>110)return;
    }
    const index=i%batches.length,batch=batches[index],geo=batch.geometry;
-   const [W,L]=CAR_SPECS[index%4],track=W+.044-.1025,axle=L*.64;
-   const surface=(u,v)=>level(x+dz*u+dx*v,z-dx*u+dz*v);
-   // Fit the body from the actual four tyre centres, never from a nearby
-   // kerb probe. Preserve X/Z footprint and fit height at all four wheels.
-   let j=0;
-   for(const side of [-1,1])for(const end of [-1,1])contacts[j++]=surface(side*track,end*axle);
-   const y=(contacts[0]+contacts[1]+contacts[2]+contacts[3])*.25;
-   const roll=(contacts[2]+contacts[3]-contacts[0]-contacts[1])/(4*track);
-   const pitch=(contacts[1]+contacts[3]-contacts[0]-contacts[2])/(4*axle);
-   transform.position.set(x,y,z);transform.rotation.set(0,Math.atan2(dx,dz),0);
-   transform.updateMatrix();
-   // The affine grade plane has a vertical local Y axis. Each tyre's
-   // per-instance suspension offset is therefore exactly world-vertical.
-   transform.matrix.elements[1]=roll;transform.matrix.elements[9]=pitch;
-   let maxLift=0;
-   for(let wheel=0;wheel<4;wheel++){
-    let lift=-Infinity;
-    for(const [u,h,v] of geo.userData.tyreContacts[wheel])lift=Math.max(lift,surface(u,v)-(y+roll*u+pitch*v+h));
-    lifts[wheel]=lift;maxLift=Math.max(maxLift,Math.abs(lift));
+   const matrix=cache?car.matrix:transform.matrix,lifts=cache?car.lifts:scratch;
+   if(!cache||car.solvedAt!==t){
+    const [W,L]=CAR_SPECS[index%4],track=W+.044-.1025,axle=L*.64;
+    // Four full grade queries determine the wheel centres and deck.
+    let j=0;
+    for(const side of [-1,1])for(const end of [-1,1]){
+     const u=side*track,v=end*axle;
+     contacts[j++]=level(x+dz*u+dx*v,z-dx*u+dz*v);
+    }
+    const y=(contacts[0]+contacts[1]+contacts[2]+contacts[3])*.25;
+    const roll=(contacts[2]+contacts[3]-contacts[0]-contacts[1])/(4*track);
+    const pitch=(contacts[1]+contacts[3]-contacts[0]-contacts[2])/(4*axle);
+    transform.position.set(x,y,z);transform.rotation.set(0,Math.atan2(dx,dz),0);
+    transform.updateMatrix();
+    if(cache){car.solvedAt=undefined;matrix.copy(transform.matrix);}
+    matrix.elements[1]=roll;matrix.elements[9]=pitch;
+    sphere.copy(geo.boundingSphere).applyMatrix4(matrix);
+    if(cull&&bounds){
+     // All tyre heights are convex samples of the same terrain grid.
+     // Even its full height range plus the worst local grade correction
+     // can often exclude a car before the detailed tyre probes.
+     const g=geo.boundingSphere;
+     const limit=Math.max(y-bounds.min.y,bounds.max.y-y)
+      +Math.abs(roll)*(g.radius+Math.abs(g.center.x))
+      +Math.abs(pitch)*(g.radius+Math.abs(g.center.z))
+      +g.radius+Math.abs(g.center.y);
+     const radius=sphere.radius;
+     sphere.radius+=limit+.001;
+     if(!frusta[index].intersectsSphere(sphere))return;
+     sphere.radius=radius;
+    }
+    let maxLift=0;
+    for(let wheel=0;wheel<4;wheel++){
+     let lift=-Infinity;
+     for(const [u,h,v] of geo.userData.tyreContacts[wheel]){
+      const px=x+dz*u+dx*v,pz=z-dx*u+dz*v;
+      // As on the shuttle, sample the actual pavement at every tread
+      // point with its own wheel's centre as the height reference. Keep
+      // the full grade path at road edges and discontinuities.
+      const ref=contacts[wheel],hit=pavement?.(px,pz,ref);
+      const top=hit!=null&&Math.abs(hit-ref)<.2?hit:level(px,pz);
+      lift=Math.max(lift,top-(y+roll*u+pitch*v+h));
+     }
+     lifts[wheel]=lift;maxLift=Math.max(maxLift,Math.abs(lift));
+    }
+    car.maxLift=maxLift;
+    if(cache)car.solvedAt=t;
+   }else sphere.copy(geo.boundingSphere).applyMatrix4(matrix);
+   // Include the shader's world-vertical suspension offsets. Walking
+   // batches also enclose shear, not just the longest matrix column.
+   sphere.radius+=.001+car.maxLift;
+   if(cull&&!frusta[index].intersectsSphere(sphere))return;
+   if(!overview){
+    sphere.radius+=geo.boundingSphere.radius*Math.hypot(matrix.elements[1],matrix.elements[9]);
+    batch.boundingSphere.union(sphere);
    }
-   if(cull){
-    sphere.copy(batch.geometry.boundingSphere).applyMatrix4(transform.matrix);
-    // Instance matrices are stored as Float32 on the GPU. A millimetre of
-    // headroom avoids rejecting a touching car because of that rounding.
-    sphere.radius+=.001+maxLift;
-    if(!frusta[index].intersectsSphere(sphere))return;
-   }
-   batch.geometry.getAttribute('tyreLift').setXYZW(batch.count,...lifts);
-   batch.setMatrixAt(batch.count++,transform.matrix);
+   const slot=batch.count++;
+   if(cache&&batch.lastFit[slot]===car&&batch.fitAt[slot]===t)return;
+   geo.getAttribute('tyreLift').setXYZW(slot,lifts[0],lifts[1],lifts[2],lifts[3]);
+   batch.setMatrixAt(slot,matrix);batch.fitChanged=true;
+   batch.lastFit[slot]=car;batch.fitAt[slot]=t;
   });
-  for(const mesh of batches){mesh.instanceMatrix.needsUpdate=true;mesh.geometry.getAttribute('tyreLift').needsUpdate=true;}
+  for(const mesh of batches)if(mesh.fitChanged){mesh.instanceMatrix.needsUpdate=true;mesh.geometry.getAttribute('tyreLift').needsUpdate=true;}
  };
 }

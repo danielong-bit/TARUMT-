@@ -102,7 +102,7 @@ async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,
   // Drain actual preceding upload work before submitting another batch.
   if(serialFences&&queued&&queued+bytes>limit){
    await drainGpu(gl);
-   if(performance.now()-start>=10)await afterPaint();
+   if(performance.now()-start>=7)await afterPaint();
    if(stopped()||gl.isContextLost())return uploads;
    queued=0;start=performance.now();
   }
@@ -113,7 +113,7 @@ async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,
   rememberUpload(renderer,map);
   onUpload?.(map,map.version);
   queued+=bytes;
-  if(performance.now()-start>=10){
+  if(performance.now()-start>=7){
    await afterPaint();
    start=performance.now();
   }
@@ -436,17 +436,19 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
    if(depth)lightScene.fog=fog;
   }
   i+=slice.length;
-  if(software){
-   if(performance.now()-begin>16){size=Math.max(6,Math.floor(size/2));cheap=0;}
-   else if(++cheap>=3){size=Math.min(18,size+3);cheap=0;}
-  }
+  // Drivers can block even with hardware acceleration. Shrink the next
+  // compile batch on a slow call, and grow only after three cheap calls.
+  const elapsed=performance.now()-begin;
+  if(elapsed>7){size=Math.max(2,Math.floor(size/2));cheap=0;}
+  else if(elapsed>3)cheap=0;
+  else if(++cheap>=3){size=Math.min(software?18:16,size+3);cheap=0;}
   if(software&&(renderer.info?.programs?.length??0)-submitted>=Math.max(16,size*2)){
    // Without KHR parallel compilation, large simultaneous shader queues
    // stall the first active-uniform query and every upload behind it.
    await settlePrograms(renderer,renderer.getContext(),stopped,afterPaint,true);
    submitted=renderer.info?.programs?.length??0;
    budgetStart=performance.now();
-  }else if(performance.now()-budgetStart>=10){
+  }else if(performance.now()-budgetStart>=7){
    await pause();
    budgetStart=performance.now();
   }
@@ -553,7 +555,7 @@ async function compileEraMeshes(T,renderer,camera,objects,lightScene,target,cont
    const count=await settlePrograms(renderer,renderer.getContext(),stopped,afterPaint,true,null,true);
    if(count<0){if(stopped())return;throw Error('era shader fence did not finish');}
    result.settled+=count;startPrograms=renderer.info.programs.length;budgetStart=performance.now();
-  }else if(performance.now()-budgetStart>=10){
+  }else if(performance.now()-budgetStart>=7){
    await pause();budgetStart=performance.now();
   }
  }

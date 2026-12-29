@@ -1,3 +1,4 @@
+import {buildNow} from './build-stages.mjs';
 function gatherCells(positions, cell = 38) {
  const bins = /* @__PURE__ */ new Map();
  for (let i = 0; i < positions.length; i++) {
@@ -13,6 +14,9 @@ function hasInstancedAttr(attrs) {
  return false;
 }
 function splitRenderCells(T, root, cell = 38) {
+ return buildNow(renderCellStages(T,root,cell));
+}
+export function* renderCellStages(T,root,cell=38) {
  const candidates = [];
  root.traverse((o) => {
   if (o.isInstancedMesh && o.count >= 14 && !o.parent?.userData?.dynamic && !o.morphTexture && !o.children.length && !hasInstancedAttr(o.geometry.attributes)) {
@@ -21,12 +25,16 @@ function splitRenderCells(T, root, cell = 38) {
  });
  const M = new T.Matrix4(), C = new T.Color();
  let splits = 0, drawables = 0;
+ yield;
+ let processed=0;
  for (const src of candidates) {
+  if(++processed%16===0)yield;
   const parent = src.parent;
   if (!parent) continue;
   const bins = new Map(), arr = src.instanceMatrix.array;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let i = 0, off = 12; i < src.count; i++, off += 16) {
+   if(i&&i%2048===0)yield;
    const px = arr[off], pz = arr[off + 2];
    if (px < minX) minX = px; if (px > maxX) maxX = px;
    if (pz < minZ) minZ = pz; if (pz > maxZ) maxZ = pz;
@@ -49,6 +57,7 @@ function splitRenderCells(T, root, cell = 38) {
     if (src.instanceColor) { src.getColorAt(from, C); o.setColorAt(i, C); }
    }
    o.computeBoundingSphere(); parent.add(o); drawables++;
+   if(drawables%16===0)yield;
   }
   src.removeFromParent(); splits++;
  }

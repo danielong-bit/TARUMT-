@@ -44,3 +44,41 @@ test('night suppresses era shafts even after a reflection pass',()=>{
  assert.equal(uAirScale.value,1);
  air.dispose();
 });
+
+test('unlit and out-of-range lamps skip attenuation without changing the native shadow loop',()=>{
+ const scene=new T.Scene(),material=new T.MeshLambertMaterial();
+ scene.add(new T.Mesh(new T.BoxGeometry(),material));
+ const air=createCinematic(T,{scene,lite:true});
+ const {fragmentShader:shader}=shaderOf(material,'lambert');
+ const source=T.ShaderChunk.lights_fragment_begin;
+ const native=source.slice(source.indexOf('#if ( NUM_POINT_LIGHTS > 0 )'),source.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )'));
+ assert.ok(shader.includes('#if NUM_POINT_LIGHT_SHADOWS > 0\n'+native+'#else'));
+ const loop=shader.slice(shader.indexOf(native)+native.length,shader.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )'));
+ assert.match(loop,/pointLight\.color == vec3\(0\.0\)\) continue;/);
+ assert.match(loop,/pointLight\.distance > 0\.0 && length\(pointLight\.position - geometryPosition\) > pointLight\.distance\) continue;\s+getPointLightInfo/);
+ assert.match(loop,/if \(!directLight\.visible\) continue;\s+RE_Direct/);
+ air.dispose();
+});
+
+test('2026 keeps the base grain and twilight sheen, and even a small era fade enables moss',()=>{
+ const scene=new T.Scene(),sun=new T.DirectionalLight(),material=new T.MeshStandardMaterial();
+ sun.castShadow=true;
+ scene.add(new T.Mesh(new T.BoxGeometry(),material));
+ const air=createCinematic(T,{scene,sun});
+ const {fragmentShader:shader,uniforms}=shaderOf(material);
+ const key=material.customProgramCacheKey(),version=material.version;
+ const compact=shader.replace(/\s+/g,'');
+ const moss=compact.match(/if\(uCampusEra>0\.0\)\{[^}]*streakAge=texture2D[^}]+\}/);
+ assert.ok(moss);
+ assert.match(compact.slice(0,moss.index),/diffuseColor\.rgb\*=.*bbAge\.g/);
+ assert.match(compact.slice(moss.index+moss[0].length),/if\(uTwilight>0\.0\)\{floatsheen/);
+ assert.ok(compact.includes('if(uCampusEra>0.0){floatairMidY'));
+ for(const era of [0,.00001,.4,1])for(const twilight of [true,false]){
+  air.update(era,twilight);
+  assert.equal(uniforms.uCampusEra.value,era);
+  assert.equal(uniforms.uTwilight.value,Number(twilight));
+  assert.equal(material.customProgramCacheKey(),key);
+  assert.equal(material.version,version);
+ }
+ air.dispose();
+});

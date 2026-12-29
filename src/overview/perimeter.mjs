@@ -36,11 +36,20 @@ export function entrancePaint(rect){
 }
 export function terrainLevel(terrain){
  const {width,height,widthSegments:nx,heightSegments:nz}=terrain.geometry.parameters,arr=terrain.geometry.attributes.position.array;
- const stride=nx+1,x0=arr[0],z0=arr[2],sx=nx/width,sz=nz/height;
- return (x,z)=>{
-  const u=(x-x0)*sx,v=(z-z0)*sz,i=u|0,j=v|0,k=(j*stride+i)*3,a=u-i,b=v-j,s3=stride*3;
+ const stride=nx+1,x0=arr[0],z0=arr[2],sx=nx/width,sz=nz/height,s3=stride*3;
+ const level=(x,z)=>{
+  const u=(x-x0)*sx,v=(z-z0)*sz,i=u|0,j=v|0,k=(j*stride+i)*3,a=u-i,b=v-j;
   return a+b<1?arr[k+1]*(1-a-b)+arr[k+4]*a+arr[k+s3+1]*b:arr[k+s3+4]*(a+b-1)+arr[k+4]*(1-b)+arr[k+s3+1]*(1-a);
  };
+ // The terrain is fixed after grading. A convex interpolation on each
+ // triangle cannot leave the range of its vertices. Only traffic needs
+ // these bounds, so other consumers do not scan the whole grid.
+ level.heightBounds=()=>{
+  const geo=terrain.geometry;
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  return geo.boundingBox;
+ };
+ return level;
 }
 export function boundaryMesh(T,terrain,plan,streets=[]){
  const level=terrainLevel(terrain),roads=plan.roads.filter(([k])=>k==='road');

@@ -31,22 +31,28 @@ const patina = `
  vec2 uvAge=mix(vec2(pAge.x*.977+pAge.z*.815,pAge.y*.43),pAge.xz,flatAge);
  vec3 aaAge=texture2D(uAgeTex,uvAge*.141).rgb;
  vec3 bbAge=texture2D(uAgeTex,uvAge*.752+aaAge.rr*.064).rgb;
- float washAge=aaAge.r*.58+bbAge.r*.24+aaAge.g*.18;
- float dampAge=smoothstep(.28,.68,washAge);
- float furAge=smoothstep(.53,.746,washAge+(bbAge.g-.5)*.28);
- float streakAge=texture2D(uAgeTex,uvAge*vec2(.57,.032)).g;
- float mossAge=clamp(furAge*.84+(1.-flatAge)*smoothstep(.34,.85,streakAge)*dampAge*.64,0.,.94);
- float ageValue=uCampusEra*(1.-.18*smoothstep(34.,90.,length(vViewPosition)));
+ // Both eras use the base grain. The third texture fetch and moss only
+ // contribute during the fade and in 2126. Both guards are draw uniforms.
  diffuseColor.rgb *= .97+.14*(bbAge.g-.5)+.11*(bbAge.b-.5);
- diffuseColor.rgb *= 1.-ageValue*(.136+.36*dampAge+.15*bbAge.g);
- float greyAge=dot(diffuseColor.rgb,vec3(.31,.57,.12));
- vec3 baseAge=mix(diffuseColor.rgb,vec3(greyAge)*vec3(.86,.93,.79),ageValue*.4);
- diffuseColor.rgb=mix(baseAge,vec3(.09,.134,.036)*(.34+bbAge.g)*(.68+greyAge),mossAge*ageValue);
- roughnessFactor = mix(roughnessFactor,.23+.29*bbAge.g,ageValue*dampAge*flatAge);
+ float washAge=aaAge.r*.58+bbAge.r*.24+aaAge.g*.18;
+ if(uCampusEra>0.0){
+  float dampAge=smoothstep(.28,.68,washAge);
+  float furAge=smoothstep(.53,.746,washAge+(bbAge.g-.5)*.28);
+  float streakAge=texture2D(uAgeTex,uvAge*vec2(.57,.032)).g;
+  float mossAge=clamp(furAge*.84+(1.-flatAge)*smoothstep(.34,.85,streakAge)*dampAge*.64,0.,.94);
+  float ageValue=uCampusEra*(1.-.18*smoothstep(34.,90.,length(vViewPosition)));
+  diffuseColor.rgb *= 1.-ageValue*(.136+.36*dampAge+.15*bbAge.g);
+  float greyAge=dot(diffuseColor.rgb,vec3(.31,.57,.12));
+  vec3 baseAge=mix(diffuseColor.rgb,vec3(greyAge)*vec3(.86,.93,.79),ageValue*.4);
+  diffuseColor.rgb=mix(baseAge,vec3(.09,.134,.036)*(.34+bbAge.g)*(.68+greyAge),mossAge*ageValue);
+  roughnessFactor = mix(roughnessFactor,.23+.29*bbAge.g,ageValue*dampAge*flatAge);
+ }
  // Broken sheen on horizontal, upward-facing surfaces after a shower.
- float sheen=uTwilight*smoothstep(.42,.65,washAge)*smoothstep(.84,.98,(normal*mat3(viewMatrix)).y);
- roughnessFactor=mix(roughnessFactor,.23+.23*bbAge.r,sheen);
- diffuseColor.rgb*=1.-.23*sheen;
+ if(uTwilight>0.0){
+  float sheen=uTwilight*smoothstep(.42,.65,washAge)*smoothstep(.84,.98,(normal*mat3(viewMatrix)).y);
+  roughnessFactor=mix(roughnessFactor,.23+.23*bbAge.r,sheen);
+  diffuseColor.rgb*=1.-.23*sheen;
+ }
 }
 `;
 export { patina, weatherMap };

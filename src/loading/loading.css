@@ -168,3 +168,66 @@
  #loading-view :is(.kl-line-wrap,.kl-loading-line,.kl-progress,strong,#loading-status),.kl-local{animation:none}
  .kl-progress i{width:100%;opacity:.55}
 }
+
+/* The illustrated gate doubles as a light, interactive front door. */
+#loading-view[data-home] :is(.kl-line-wrap,.kl-progress,#loading-status){display:none}
+#loading-view[data-home] .kl-lockup{width:100%;top:calc((100% - var(--land)*.86 - var(--ledge))/2)}
+#loading-view[data-home] .kl-mark{width:min(352px,69vw,51vh)}
+#loading-view[data-home] .kl-mark *,#loading-view[data-home] strong{animation:none}
+#loading-view[data-home] strong{font:650 clamp(14px,2vh,18px)/1.2 system-ui;color:#193754;letter-spacing:.02em;margin:clamp(8px,1.7vh,18px) 0 0}
+#campus-start{display:grid;justify-items:center;gap:clamp(10px,2.4vh,26px);margin-top:clamp(20px,4.2vh,44px)}
+#loading-view #campus-start button{
+ position:static;display:flex;justify-content:center;align-items:center;white-space:nowrap;
+ padding:0 clamp(14px,2.3vw,24px);gap:9px;min-height:52px;
+ font:650 15px/1.2 system-ui;letter-spacing:-.02em;border-radius:15px;
+ box-shadow:0 3px 10px #062d4d14;touch-action:manipulation;
+}
+#campus-start svg{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kl-actions,.kl-quality{display:flex;align-items:center;gap:10px}
+#loading-view #campus-start #kl-walk{background:#07569d;color:white;flex-direction:row-reverse;padding-inline:26px 20px;box-shadow:0 5px 14px #1b509331}
+#loading-view #campus-start #kl-walk:hover{background:#064681}
+#loading-view #campus-start #kl-map{background:#ffffffeb;color:#143e62;border:1px solid #1b48781c}
+#loading-view #campus-start #kl-map:hover{background:#fff}
+#loading-view #campus-start button:active{transform:translateY(1px)}
+.kl-quality{background:#45638a14;padding:3px;gap:0;border-radius:22px}
+#loading-view #campus-start .kl-quality button{color:#375673;box-shadow:none;font-size:12px;font-weight:600;min-height:32px;min-width:80px;padding:0 14px;background:none;border-radius:21px}
+#loading-view #campus-start .kl-quality [aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #1f385422;color:#104878}
+/* The bus, its moving parts and the cat share one continuous clock.
+   Only the emblem starts afresh when the launcher gives way to loading. */
+#loading-view[data-home] :is(.kl-setting,.kl-clouds,.kl-breeze,.kl-beacon){animation:none}
+.kl-foreground{
+ position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+ height:100%;width:calc(var(--land)*2640/420);min-width:100%;
+}
+.kl-foreground .kl-kerb{width:100%;left:0;transform:none}
+/* 104 x 158 window in the original 2640 x 420 scene. Keep the full jump
+   and floating heart inside its own small paint boundary. */
+.kl-pet-window{
+ position:absolute;left:calc(1236 / 2640 * 100%);top:calc(244 / 420 * 100%);
+ width:calc(104 / 2640 * 100%);height:calc(158 / 420 * 100%);
+ contain:strict;transform:translateZ(0);pointer-events:none;
+}
+#loading-view .kl-mark{contain:layout style;isolation:isolate}
+#loading-status{box-sizing:border-box;contain:layout style}
+#loading-view:not([data-home]) .kl-mark{transform:translateZ(0)}
+@media(prefers-reduced-motion:no-preference){
+ #loading-view[open]:not([data-home]) :is(.kl-setting,.kl-clouds,.kl-birds){will-change:transform}
+}
+@media (max-width:419px){
+ #loading-view #campus-start .kl-actions button,#loading-view #campus-start #kl-walk{font-size:14px;min-height:48px;gap:7px;padding:0 clamp(11px,4vw,18px)}
+ .kl-actions{gap:8px}
+ #loading-view #campus-start .kl-quality button{min-height:38px}
+}
+@media (max-height:560px){
+ #loading-view[data-home]{--land:36vh}
+ #loading-view[data-home] .kl-lockup{top:34%}
+ #loading-view[data-home] .kl-mark{width:min(52vw,44vh)}
+ #loading-view[data-home] strong{font-size:13px;margin-top:5px}
+ #campus-start{margin-top:12px;gap:10px}
+ #loading-view #campus-start .kl-actions button{min-height:42px;font-size:14px}
+}
+@media (max-height:330px){
+ #loading-view[data-home] strong{display:none}
+ #loading-view[data-home]{--land:29vh}
+ #campus-start{gap:7px;margin-top:9px}
+}

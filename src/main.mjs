@@ -10,7 +10,7 @@ import {makeCampusStory,isStoryActor,storyIntent,storyVisit} from './campus-stor
 import './campus-story.css';
 import './bus-ride.css';
 import busBadgeUrl from './assets/gate-tar-umt.webp?inline';
-import {vehiclePavement} from './vehicle-pavement.mjs';
+import {vehiclePavementStages} from './vehicle-pavement.mjs';
 import {installCampusBus} from './life-campus-bus.mjs';
 import {installCampusCats} from './campus-cats.mjs';
 import {POOL_PARKING_WALK} from './campus-packs/pool-layout.mjs';
@@ -27,10 +27,10 @@ import {fitRain,standLights} from './last-light.mjs';
 import {eveningSky} from './afterglow.mjs';
 import {rainwood} from './rainwood.mjs';
 import {reclaim} from './monsoon.mjs';
-import {fitCanvas,frameBudget,baseRatio,tileTerrain,terrainRange,cacheReflection} from './frame-budget.mjs';
+import {fitCanvas,frameBudget,baseRatio,tileTerrainStages,terrainRange,cacheReflection} from './frame-budget.mjs';
 import {MALINJA_YUM,routeCompass} from './malinja-route.mjs';
 import treeAtlas from './assets/rain-tree.webp?inline';
-import {viewCells} from './visibility.mjs';
+import {viewCellStages} from './visibility.mjs';
 import {VTAR_VIEW} from './vtar-visit.mjs';
 import {GATE7_VIEW} from './east-gate7-entry.mjs';
 import {installYumRimbaSide,YUM_RIMBA_SIDE_PATH} from './yum-rimba-side.mjs';
@@ -126,7 +126,7 @@ import {moteMap} from './mote-mask.mjs';
 import {canInstallCumulus,hasCumulus,installCumulus,removeCumulus} from './v7-cumulus.mjs';
 import {campusSwatches,decodeImage,loadGateMark} from './campus-raster.mjs';
 import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
-import {splitRenderCells} from './render-cells.mjs';
+import {renderCellStages} from './render-cells.mjs';
 import {stageStaticMeshBatches} from './static-batching.mjs';
 import {createCinematic} from './cinematic.mjs';
 import {cameraFilm} from './film.mjs';
@@ -149,13 +149,22 @@ import {control as overviewControl,icon as overviewIcon} from './overview/ui.mjs
 import {createCorrections} from './overview/corrections.mjs';
 // Player overrides must follow portal and owner stylesheet imports.
 import './player-ux.css';
+import {controlPanel} from './controls-panel.mjs';
+import {openPhotoGuide} from './photo-guide.mjs';
+import {walkBufferRatio,shadowCadence} from './smooth.mjs';
 import {installFriends} from './friends/friends.mjs';
 import {meetAtGate} from './friends/avatars.mjs';
 import {stops as partyStops} from './friends/room.mjs';
+import './compact.css';
+
+await openCampus(await window.campusLaunch);
+async function openCampus(launch){
 
 const $=x=>document.getElementById(x),C=s=>new T.Color(s),pressed=(el,v)=>el?.setAttribute('aria-pressed',String(v)),onEv=(el,evs,fn)=>{for(const ev of evs)el.addEventListener(ev,fn);},query=new URLSearchParams(location.search);
 const touch=matchMedia('(pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const lite=touch||query.has('lite')||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
+const quickWalk=launch?.action==='walk';
+const smooth=launch?.profile==='smooth';
+const lite=smooth||query.has('lite')||(launch?.profile!=='quality'&&(touch||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5)));
 const qa=__QA__&&query.has('qa'),fastCapture=qa&&query.has('fast');
 const loading=campusLoading({reduce,qa});
 if(!qa)await paintLoading();
@@ -201,15 +210,21 @@ try {
  renderer=new T.WebGLRenderer({...(softwareCanvas?{canvas:softwareCanvas}:{}),antialias:!lite&&!fastCapture&&!isSoftwareGl,powerPreference:'high-performance',preserveDrawingBuffer:!!qa});
  if(lite||fastCapture)isSoftwareGl=softwareGL(renderer.getContext());
 }
-catch { $('campus-portal').hidden=true;loading.fail('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');throw Error('WebGL 2 required'); }
+catch {
+ $('campus-portal').hidden=true;
+ if(!qa&&!__OWNER__)return openPhotoGuide(mapPreviewUrls,quickWalk);
+ loading.fail('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');
+ throw Error('WebGL 2 required');
+}
 loading.monitor(renderer.domElement);
 // Register Three's context events and the loading monitor before yielding.
 if(!qa&&softwareCanvas)await paintLoading();
 renderer.debug.checkShaderErrors=!!qa;
 const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
+const shouldRefreshShadow=shadowCadence();
 function fitBuffer(){
- const base=isSoftwareGl?Math.max(.55,.78*budget.scale):baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native)*budget.scale;
- const ratio=budget.heavy&&!isSoftwareGl&&!native?Math.max(.62,base*.9):base;
+ const base=baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native);
+ const ratio=walkBufferRatio(innerWidth,innerHeight,base,budget.scale,{smooth,software:isSoftwareGl});
  fitCanvas(renderer,innerWidth,innerHeight,ratio);
 }
 let fitOnDraw=false;
@@ -221,7 +236,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=isSoftwareGl?T.BasicShad
 $('world').append(renderer.domElement);
 // The overview and first-person renderer never draw concurrently. Only prepare
 // the heavy walking scene after a requested entry, or on a direct game URL.
-const initialOverview=(!qa||query.has('overview'))&&query.get('autostart')!=='1'&&!query.has('classic');
+const initialOverview=!quickWalk&&(!qa||query.has('overview'))&&query.get('autostart')!=='1'&&!query.has('classic');
 // Load the walk rig only for a close-up or a first-person visit. Both
 // views instantiate from the same decoded GLB, including on mobile.
 let studentAsset,studentReady;
@@ -259,8 +274,9 @@ const portalLoading=overviewReadyResolve?{
   if(sceneName==='map')overviewReadyResolve(true);
  }
 }:loading;
+const lowRam=touch||Boolean(navigator.deviceMemory&&navigator.deviceMemory<=4);
 const portalEl=document.getElementById('campus-portal');
-const portal=portalUI({T,getGate,renderer,loading:portalLoading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:false,ownerHome});
+const portal=portalUI({T,getGate,renderer,loading:portalLoading,student,previews:mapPreviewUrls,lite,touch,reduce,smooth,software:isSoftwareGl,corrections,initial:initialOverview,preload:false,ownerHome});
 portal.boot.then(ok=>{overviewReadyResolve?.(ok);},()=>overviewReadyResolve?.(false));
 if(portalEl)portalEl.addEventListener('click',e=>{if(e.target?.closest?.('#oa-start,#oa-walk,[id^="oa-go-"]'))walkRequested=true;},{capture:true});
 let takeGround;
@@ -270,14 +286,13 @@ function warmGround(){
 async function waitForOverview(){
  if(!await portal.boot)throw Error('Campus overview preparation failed');
 }
-const lowRam=touch||Boolean(navigator.deviceMemory&&navigator.deviceMemory<=4);
 if(ownerHome)await waitForOverview();
 else if(initialOverview){
  // Let portal.show() kick off the overview landscape worker first; on desktop
- // with >4GB RAM overlap pure-CPU walking geometry with that worker. On touch
- // or low-RAM devices, hold off until Overview is ready or Walk is requested
- // so peak mobile memory stays well under tab-crash thresholds.
- if(!lowRam&&(navigator.hardwareConcurrency??4)>=4){await afterPaint();await afterPaint();}
+ // with >4GB RAM overlap pure-CPU walking geometry with that worker. On touch,
+ // low-RAM, or smooth profiles, hold off until Overview is ready or Walk is
+ // requested so peak mobile memory stays well under tab-crash thresholds.
+ if(!lowRam&&!smooth&&(navigator.hardwareConcurrency??4)>=4){await afterPaint();await afterPaint();}
  else if(!await overviewShown||loading.failed)throw Error('Campus overview preparation failed');
 }
 if(lowRam&&initialOverview&&!walkRequested&&!ownerHome){
@@ -320,7 +335,8 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 #include <colorspace_fragment>
 }`}));
 sky.renderOrder=10; scene.add(sky);
-const pauseFast=framePause(12),pauseBg=framePause(5);
+// One deadline across successive build stages, including a map-to-walk handoff.
+const pauseStartup=framePause(touch||smooth?6:7),pauseBg=framePause(5);
 let overviewInteractingUntil=0;
 if(initialOverview&&portalEl){
  const markBusy=()=>{overviewInteractingUntil=performance.now()+260;};
@@ -338,8 +354,9 @@ async function yieldStartup(message){
    await new Promise(resolve=>setTimeout(resolve,60));
   }
  }
- return walkRequested?pauseFast(false):pauseBg(false);
+ return walkRequested?pauseStartup():pauseBg(false);
 }
+if(!qa)yieldStartup.due=now=>walkRequested?pauseStartup.due(now):pauseBg.due(now);
 camera.position.set(gateEntranceSpawn[0],1.68,gateEntranceSpawn[1]);
 camera.rotation.set(.058,gateEntranceYaw,0,'YXZ');
 sky.position.copy(camera.position);
@@ -557,14 +574,14 @@ await buildInFrames(batchStaticMeshes(after),yieldStartup);
 await buildInFrames(batchStaticMeshes(present),yieldStartup);
 const treeAnchors=rainwood(T,common,after,campusProfile);
 await yieldStartup();
-const renderCells=splitRenderCells(T,scene);
+const renderCells=await buildInFrames(renderCellStages(T,scene),yieldStartup);
 await yieldStartup();
-renderCells.terrain=tileTerrain(T,scene);
+renderCells.terrain=await buildInFrames(tileTerrainStages(T,scene),yieldStartup);
 const updateTerrain=terrainRange(scene);
 await yieldStartup();
 const updateTrees=reclaim(T,scene,treeAnchors,campusProfile,lite,reduce,decodedTree);
 await yieldStartup();
-const updateVisibility=viewCells(T,[common,present,after,...updateTrees.groups],lite);
+const updateVisibility=await buildInFrames(viewCellStages(T,[common,present,after,...updateTrees.groups],lite),yieldStartup);
 if(terrainAvailable)installSetapakEdge(T,scene,{grade:campusProfile,lite});
 await yieldStartup();
 const baked=lite?null:createSpatialFill(T,common,irradiance,.41);
@@ -632,7 +649,7 @@ if(mirror&&gateMirror&&streetMirror){
  entryWater=mergeGeometries([mirror.geometry,second]);
  second.dispose();
 }
-const cinematic=createCinematic(T,{scene,sun,lite,samples});
+const cinematic=createCinematic(T,{scene,sun,lite,samples,adaptive:!qa&&!native});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
 const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false,reflLifeRoot=null,reflLifeVis=true,reflTreesVis=null;
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
@@ -659,16 +676,18 @@ let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
 const preparedRoutes=await buildInFrames(prepareCampusLifeRoutes(mover),yieldStartup);
+await yieldStartup();
 const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes,deferModel:initialOverview&&!qa});
 reflLifeRoot=scene.getObjectByName('Living campus · independent ambient scene');
-const drivePavement=vehiclePavement(T,scene,{west:-320,east:375,north:-145,south:245});
+await yieldStartup();
+const drivePavement=await buildInFrames(vehiclePavementStages(T,scene,{west:-320,east:375,north:-145,south:245}),yieldStartup);
 const roadSurface=(x,z)=>{
  const y=campusProfile(x,z);
  return drivePavement(x,z,y)??y+.066;
 };
 const pedestrianPlan=campusPlan({walking:true});
 const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
-const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite);
+const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite,drivePavement);
 await yieldStartup();
 const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent,pavementIndex:drivePavement,assistBoarding:true});
 // Only the live player movement consults the bus. Static route verification
@@ -946,10 +965,16 @@ const captions=createWalkCaptions(campusZones,(text,ms)=>{
  if(!['THE PRESENT','THE AFTERMATH'].includes(text)){locationTitle(text);return;}
  entryNotice.show({kind:'era',text,ms});
 },locationTitle);
+let showedHelp=false;
+function showWalkHelp(){
+ if(showedHelp)return;
+ showedHelp=true;clearTimeout(helpTimer);$('help').hidden=false;
+ helpTimer=setTimeout(()=>{$('help').hidden=true;},4800);
+}
 function revealWalkUi(){
  if(paused||trailer)return;
  entryNotice.flush();
- if(flight?.phase!=='air')$('help').hidden=false;
+ if(flight?.phase!=='air')showWalkHelp();
 }
 $('enter-citc-street').onclick=()=>{
  const start=CITC_STREET_START;
@@ -1026,7 +1051,8 @@ function updateWalkButton(){
  const button=$('oa-time');
  if(!button)return;
  const next=nextLight({hour:walkHour,sync:localClock});
- button.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'sun'})[next]);
+ button.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'sun'})[next])+
+  '<span>'+({auto:'Malaysia time',night:'Night',dusk:'Afterglow',day:'Day'})[next]+'</span>';
  button.title='Switch to '+({auto:'Malaysia time',dusk:'Afterglow',day:'Day',night:'Night'})[next]+' · L';
  button.setAttribute('aria-label',button.title);
 }
@@ -1080,7 +1106,9 @@ function clearWalkInput(){
  }
  stickID=null;drag=null;const knob=$('stick').firstElementChild;if(knob.style.transform)knob.style.transform='';
 }
+let closeWalkTools=()=>{};
 function setPause(v){
+ closeWalkTools();
  if(v)friends?.away();
  $('return-gate').hidden=!wasStarted;
  if($('oa-issue'))$('oa-issue').hidden=!wasStarted;
@@ -1090,7 +1118,9 @@ function setPause(v){
  tourEnv.hidden=v||flight?.mode!=='tour';flightHud.hidden=v||flight?.mode!=='manual'||flight.phase!=='air';syncTourHud();
  entryEl.classList.remove('cover-entering');entryEl.hidden=!v;gateDirection.hidden=true;$('touch').hidden=v||!touch;$('pause').hidden=$('mute').hidden=$('campus-guide').hidden=v;
  if(v){showEntryNotice('');hadLock=false;try{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();}catch{}$('enter').firstChild.nodeValue=wasStarted?'Continue ':'Enter ';}
- $('oa-walk-tools').hidden=v||trailer;$('help').hidden=v||flight?.phase==='air'||entryNoticeDeferred();sound.mute(v||mute);
+ $('oa-walk-tools').hidden=v||trailer;$('help').hidden=true;
+ if(!v&&flight?.phase!=='air'&&!entryNoticeDeferred())showWalkHelp();
+ sound.mute(v||mute);
 }
 function resumeWalking(pose=null){
  showLookMode(false);coverState.closePanels();syncCoverUi();wasStarted=true;setPause(false);sound.start();
@@ -1112,7 +1142,11 @@ entryEl.addEventListener('click',e=>{
 });
 $('return-gate').onclick=()=>{const pose=travel.jump('gate-1');if(pose)onArrive(pose);};
 $('pause').onclick=()=>setPause(true);
-function syncSoundButton(){$('mute').textContent=mute?'Sound off':'Sound on';$('mute').setAttribute('aria-label',mute?'Unmute audio':'Mute audio');}
+function syncSoundButton(){
+ const button=$('mute');
+ button.innerHTML=overviewIcon(mute?'quiet':'sound');
+ button.title=mute?'Unmute audio':'Mute audio';button.setAttribute('aria-label',button.title);
+}
 function syncPlayerAudio(){
  playerAudio=storeAudioPreferences(audioStorage,playerAudio);sound.preferences(playerAudio);
  $('campus-atmosphere').checked=playerAudio.atmosphere;$('campus-volume').value=String(Math.round(playerAudio.volume*100));$('campus-volume-value').textContent=$('campus-volume').value+'%';
@@ -1149,7 +1183,7 @@ addEventListener('keydown',e=>{const {code}=e;
  if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
  if(code==='KeyE'&&flight?.phase!=='air'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
  if(code==='KeyG'&&!e.repeat&&!paused){e.preventDefault();openGuide();return;}
- if(code==='Space'&&e.target?.closest?.('#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;
+ if(code==='Space'&&e.target?.closest?.('#oa-walk-tools button,#mute,#pause,#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;
  if(paused||e.repeat&&!keys.has(code))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code))e.preventDefault();
  if(!e.repeat&&code==='KeyT')shift();if(!e.repeat&&code==='KeyC'&&flight?.phase!=='air')toggleCrouch();if(!e.repeat&&code==='KeyM')$('mute').click();keys.add(code);});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clearWalkInput);
 document.addEventListener('visibilitychange',()=>{
@@ -1177,7 +1211,7 @@ stick.addEventListener('pointerdown',e=>{if(paused||studentDialogue.isOpen()||st
 stick.addEventListener('pointermove',e=>{if(stickID===e.pointerId)steer(e);});
 onEv(stick,['pointerup','pointercancel','lostpointercapture'],e=>{if(stickID===e.pointerId)resetStick();});
 onEv(window,['pointerup','pointercancel'],e=>{if(e.pointerId===drag?.id)drag=null;if(e.pointerId===stickID)resetStick();});
-addEventListener('resize',()=>{stickRect=null;if(reel||portal.active)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitBuffer();film?.reset();forceFrame=true;});
+addEventListener('resize',()=>{stickRect=null;if(reel||portal.active)return;camera.aspect=innerWidth/innerHeight;camera.fov=lens();camera.updateProjectionMatrix();budget.reset();fitOnDraw=true;film?.reset();forceFrame=true;});
 const has=(...seq)=>seq.some(k=>keys.has(k));
 let frame=0,frameSum=0,framePeak=0,velX=0,velZ=0,lastSunBlend=-1,lastPresentVis=true,lastAfterVis=false,wasFadingEra=false;let trailer=false,trailerT=0,trailerBlend=null,trailerPose=null;
 function flightGround(x,z,commit){
@@ -1194,7 +1228,7 @@ function finishTour(){
  const end=flight.tour?flight.tour.pose(flight.tour.duration,reduce,flight.poseScratch):tourPose(TOUR_DURATION,flight.roofY,flight.padY,false,flight);
  yaw=vyaw=end.yaw;pitch=vpitch=flight.tour?end.pitch:-.02;
  footShown=p.y;lastPos.x=x;lastPos.z=z;distance=eyeStep=0;
- tourHudHidden=false;syncTourHud();flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;showLookMode(false);
+ tourHudHidden=false;syncTourHud();flightHud.hidden=true;showWalkHelp();$('play-film').disabled=false;showLookMode(false);
  $('world-caption').classList.remove('show');$('gate-direction').classList.remove('show');captions.arrive(p,'Gate 1 Main Entrance');
  $('gate-direction').hidden=true;forceFrame=true;
  return true;
@@ -1220,7 +1254,7 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
  freeStep(p,flight,{forward:f,strafe:s,yaw,dt,world:worldV7,terrain:campusProfile,fast:has("ShiftLeft","ShiftRight"),
   up:Number(has('Space','KeyE'))-Number(has('KeyQ')),
   open:airMover.open,land:flightGround});
- if(flight.phase==='landed'){flightButtons(false);flightHud.hidden=true;$('help').hidden=false;$('play-film').disabled=false;p.bodyHeight=1.76;flight.landedAt=time;}
+ if(flight.phase==='landed'){flightButtons(false);flightHud.hidden=true;showWalkHelp();$('play-film').disabled=false;p.bodyHeight=1.76;flight.landedAt=time;}
  if(flight.phase==='air'&&time-lastFlightHint>=.085){lastFlightHint=time;const hint=flightInfo(p,flight,yaw,document.pointerLockElement===renderer.domElement);if(flightHud.textContent!==hint)flightHud.textContent=hint;}
 }
 function cycle(t,prepare=false,preloading=false){
@@ -1234,7 +1268,9 @@ function cycle(t,prepare=false,preloading=false){
  }
  const weather=(flight?.mode==='tour'||portalWeather)&&!trailer?tourWeather.step(dt,reduce):null;
  const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
- if(!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed)){fitBuffer();film?.reset();}
+ // The exposure meter uses persistent 1x1 targets. Keep its history across
+ // adaptive resolution changes to avoid a brightness jump during movement.
+ if(!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed))fitBuffer();
  if(trailer){showShot(trailerT);trailerT+=1/24;}
  const airborne=flight?.phase==='air';
  const wasRiding=!!busRide;if(wasRiding){campusBus.tick(time,paused?0:dt,null,camera,blend);currentBusRide();}
@@ -1462,22 +1498,24 @@ function cycle(t,prepare=false,preloading=false){
   }
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
- updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow,wx?.night??0);
+ const filmTier=qa||native||reel||trailer?0:Math.max(smooth?1:0,budget.tier);
+ updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow,wx?.night??0,filmTier);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{walking:true,reflection:mirror,software:isSoftwareGl,textures:[avenues.texture,cinematic.grain]}));
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
  // Snapshot before Three clears shadow.needsUpdate in its shadow pass.
  const movingView=walked>.002||Math.abs(yaw-vyaw)>.002||Math.abs(pitch-vpitch)>.002||drag!==null;
- // On hardware GPUs, throttle static-sun directional shadow refreshes during active
- // walking/turning (instant on teleport, era switch, sun change, or gate boom).
- if(sun.shadow.needsUpdate&&!isSoftwareGl&&movingView&&time-lastShadowTime<(budget.heavy?.28:.12))sun.shadow.needsUpdate=false;
+ // Only defer a refresh briefly after a real shadow draw. A requested
+ // update must survive the cooldown, including the last frame of a turn.
+ sun.shadow.needsUpdate=shouldRefreshShadow(time,sun.shadow.needsUpdate,
+  !isSoftwareGl&&(filmTier>=2||budget.heavy)&&movingView&&!eraVisChanged&&!entryRevealRequired&&!reflForceOnce);
  reflState.defer=sun.shadow.needsUpdate;
  reflState.minInterval=budget.heavy?.14:budget.tier>=2?.12:budget.scale<.85?.11:0;
  reflState.moveInterval=movingView&&!isSoftwareGl?(budget.heavy?.14:budget.tier>=2?.11:.065):0;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  const filmPower=budget.heavy?0.58:budget.tier>=3?0.78:1;
  renderInView(scene,camera,mirror,sun,()=>{
-  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower});else renderer.render(scene,camera);
+  if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower,tier:filmTier});else renderer.render(scene,camera);
  });
  if(!trailer&&blend===target&&eraViewStable()){
   if(target!==lastMarkedEra||eraPoseChanged()){lastMarkedEra=target;preparedEraViews.mark(target,eraPoseKey());}
@@ -1562,7 +1600,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   const dur=now-pendingStart;
   lastGpuEnd=now;
   lastGpuMs=dur;
-  if(isSoftwareGl&&!qa&&!lastFencePaused&&!native&&!reel&&!trailer&&!document.hidden&&budget.sampleGpu(dur)){fitBuffer();film?.reset();forceFrame=true;}
+  if(isSoftwareGl&&!qa&&!lastFencePaused&&!native&&!reel&&!trailer&&!document.hidden&&budget.sampleGpu(dur)){fitOnDraw=true;forceFrame=true;}
   if(lastFencePaused){
    lastMenuRenderEnd=now;
    lastMenuRenderMs=dur;
@@ -1667,7 +1705,7 @@ function ensureGuideRelief(){
  })().catch(error=>console.error('Campus map relief:',error)).finally(()=>{reliefPromise=null;});
  return reliefPromise;
 }
-if(terrainAvailable&&!qa){
+if(terrainAvailable&&!qa&&!smooth){
  const schedule=window.requestIdleCallback||(fn=>setTimeout(fn,1200));
  overviewShown.then(()=>{if(!disposed)schedule(()=>ensureGuideRelief(),{timeout:6000});});
 }
@@ -1679,14 +1717,24 @@ function openGuide(visitKey=null){
 // Desktop and keyboard still use the ordinary button click.
 touchAction('campus-guide',openGuide);
 $('campus-story-map').onclick=()=>openGuide(storyVisit(story.snapshot()));
-$('oa-walk-tools').innerHTML=overviewControl('guide','map','Places · G','<span>Places</span>')+
- overviewControl('back','layers','Overview · B','<span>Overview</span>')+overviewControl('time','moon','Lighting · L')+
- overviewControl('shoot-walk','photo','Save to campus album')+overviewControl('report','edit','Report issue · F','<span>Report</span>');
+const onlineRooms=!!document.querySelector('meta[name="campus-friends"][content="enabled"]');
+$('oa-walk-tools').innerHTML=overviewControl('guide','fold','Places · G','<span>Places</span>')+
+ overviewControl('actions','more','More walking options')+
+ '<div id="walk-actions" hidden>'+
+ overviewControl('back','layers','Campus map · B','<span>Campus map</span>')+
+ (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
+ overviewControl('time','moon','Lighting · L')+
+ overviewControl('shoot-walk','photo','Save to campus album','<span>Take photo</span>')+
+ overviewControl('report','edit','Report issue · F','<span>Report issue</span>')+
+ overviewControl('hints','help','Show controls','<span>Controls</span>')+'</div>';
+closeWalkTools=controlPanel($('oa-actions'),$('walk-actions'));
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
-$('oa-back').onclick=overviewFromWalk;
+$('oa-back').onclick=()=>overviewFromWalk();
+if(onlineRooms)$('oa-join-room').onclick=()=>friends?.open();
+$('oa-hints').onclick=()=>{showedHelp=false;showWalkHelp();};
 if(__OWNER__){
- $('oa-walk-tools').insertAdjacentHTML('beforeend',overviewControl('walk-studio','book','Owner Studio','<span>Studio</span>'));
+ $('walk-actions').insertAdjacentHTML('beforeend',overviewControl('walk-studio','book','Owner Studio','<span>Studio</span>'));
  $('oa-walk-studio').onclick=()=>overviewFromWalk(false,true);
 }
 $('oa-report').onclick=correctWalk;
@@ -1807,7 +1855,7 @@ const mapActions=document.createElement('nav');
 mapActions.id='oa-paused';mapActions.lang='en';
 mapActions.innerHTML=overviewControl('overview','layers','Campus overview · B','Campus overview')+overviewControl('issue','edit','Report issue · F','Report issue');
 document.body.append(mapActions);
-$('oa-overview').onclick=overviewFromWalk;
+$('oa-overview').onclick=()=>overviewFromWalk();
 $('oa-issue').onclick=correctWalk;
 $('oa-issue').hidden=!wasStarted;
 async function overviewFromWalk(all=false,openStudio=false){
@@ -1901,7 +1949,7 @@ if(__QA__&&qa){
 // Only allow entry once geometry, collision, controls and map are available.
 lockEntry(false);syncCoverUi();
 portal.progress('Preparing graphics…');
-if(query.get('autostart')==='1')resumeWalking();
+if(!quickWalk&&query.get('autostart')==='1')resumeWalking();
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.
 const graphics=bindGraphicsRecovery(renderer.domElement,{
@@ -2066,6 +2114,11 @@ portal.ready({
   if(!qa)warmWalkEntry();
  }
 });
+if(quickWalk){
+ const {hour,weather,sync}=portal.initialEnvironment();
+ setWalkLight(hour,weather,sync);
+ if(!enterWalk('gate-1'))resumeWalking({captureLook:false});
+}
 performance.mark('campus-walking-geometry-ready');
 // Decode the student avatar asynchronously once overview has uncovered; never
 // block overview reveal or the first walking frame on actor GLB parsing.
@@ -2073,7 +2126,7 @@ if(!qa&&!disposed){
  overviewShown.then(()=>{
   if(!disposed){
    campusLife.prepareModel().then(()=>{performance.mark('campus-actors-ready');forceFrame=true;}).catch(()=>{});
-   if(portal.active&&!isSoftwareGl)startOverviewTrickleWarm();
+   if(portal.active&&!isSoftwareGl&&!smooth)startOverviewTrickleWarm();
   }
  });
 }
@@ -2087,3 +2140,5 @@ if(!qa){
 }
 if(!disposed&&(!qa||!query.has('stills')))renderer.setAnimationLoop(renderTick);
 else if(qa&&!portal.active)loading.rendered('world');
+
+}

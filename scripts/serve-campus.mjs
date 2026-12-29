@@ -81,6 +81,22 @@ function respond(req,res,asset){
  res.end(req.method==='HEAD'?undefined:body);
 }
 
+// Hosted games use the same packed source as the offline file. Only our
+// launcher opts in. Old releases and edited owner drafts stay self-contained.
+function deferCampus(page,assets){
+ if(!page.includes('window.campusLaunch=new Promise(')||page.includes('name="tarumt-template"'))return page;
+ const marker='<script type="module">',start=page.lastIndexOf(marker);
+ if(start<0)return page;
+ const end=page.indexOf('</script>',start);
+ if(end<0)return page;
+ const js=page.slice(start+marker.length,end);
+ if(!js.includes('window.campusLaunch'))return page;
+ const asset=resource(Buffer.from(js),'text/javascript; charset=utf-8','private, max-age=31536000, immutable');
+ const path='/campus-assets/play-'+asset.hash+'.mjs';
+ assets.set(path,asset);
+ return page.slice(0,start)+marker+'await window.campusLaunch;await import('+JSON.stringify(path)+');'+page.slice(end);
+}
+
 export function campusServer(page,directory,student){
  // Some checked-in releases already advertise the owner's upload endpoint.
  // Strip that marker as well as disabling the route on a shared server.
@@ -100,10 +116,17 @@ export function campusServer(page,directory,student){
    // then overlap the student download with scene construction.
    const end=page.lastIndexOf('</body>');
    const preload='<link rel="preload" href="'+modelPath+'" as="fetch" crossorigin>';
-   if(end!==-1)page=page.slice(0,end)+preload+page.slice(end);
+   if(end!==-1){
+    // Don't download a 4 MB avatar just to show the entry buttons.
+    const hint=page.includes('window.campusLaunch=new Promise(')
+     ?'<script>window.campusLaunch.then(()=>{const l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="'+modelPath+'";document.head.append(l);});</script>'
+     :preload;
+    page=page.slice(0,end)+hint+page.slice(end);
+   }
   }
  }
  if(directory===null)page=splitMedia(page,assets);
+ page=deferCampus(page,assets);
  const html=resource(Buffer.from(page.replace('<head>','<head>'+friendsMeta+inbox)),
   'text/html; charset=utf-8','private, no-cache');
  const server=createServer(async(req,res)=>{
