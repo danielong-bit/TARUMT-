@@ -66,7 +66,7 @@ export function buildGate(T,a,gx,gz){
   apron=asphalt.clone();apron.map=t;
  }
  const darkGlass=gateGlass(T),broken=gateGlass(T,!0),galvanised=galvanisedRail(T);
- const rimY=6.2,rx=10.1,rz=3.65,n=88,cylGeo=new T.CylinderGeometry(1,1,1,64),rodGeo=new T.CylinderGeometry(1,1,1,12),rods=new Map();
+ const rimY=6.2,rx=10.1,rz=3.65,n=88,cylGeo=new T.CylinderGeometry(1,1,1,40),rodGeo=new T.CylinderGeometry(1,1,1,8),rods=new Map();
  const ellipse=(x,y,z,rx2,rz2,h,m,g=scene)=>{const q=new T.Mesh(cylGeo,m);q.scale.set(rx2,h,rz2);q.position.set(x,y,z);q.castShadow=h>.1;q.receiveShadow=!0;g.add(q);return q;};
  const pole=(x,y,z,r,h,m,g=scene)=>{const q=new T.Mesh(rodGeo,m);q.position.set(x,y,z);q.scale.set(r,h,r);q.castShadow=q.receiveShadow=!0;g.add(q);const k=m.uuid+":"+g.uuid;if(!rods.has(k))rods.set(k,{m,group:g,list:[]});rods.get(k).list.push(q);return q;};
  const rod=(A,B,r,m,g=scene)=>{const va=new T.Vector3(...A),vb=new T.Vector3(...B),q=pole(0,0,0,r,va.distanceTo(vb),m,g);q.position.copy(va).lerp(vb,.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),vb.sub(va).normalize());return q;};

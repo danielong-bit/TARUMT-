@@ -29,6 +29,7 @@ export function* curbs(roads,level,face){
 }
 export function terrainMaterial(T,map,cityGlow={value:0}){
  const mat=new T.MeshLambertMaterial({map,toneMapped:false});
+ mat.customProgramCacheKey=()=>'overview-terrain-v1';
  mat.onBeforeCompile=s=>{
   s.uniforms.cityGlow=cityGlow;
   s.vertexShader='varying vec2 streetUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstreetUV=position.xz;');
@@ -43,6 +44,7 @@ export function terrainMaterial(T,map,cityGlow={value:0}){
 }
 export function districtMaterial(T,cityGlow={value:0}){
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});
+ mat.customProgramCacheKey=()=>'overview-district-v1';
  mat.onBeforeCompile=s=>{
   s.uniforms.cityGlow=cityGlow;
   s.vertexShader='attribute float nightNear;varying float vNightNear;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNightNear=nightNear;');

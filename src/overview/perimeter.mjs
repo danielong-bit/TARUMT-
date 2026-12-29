@@ -35,10 +35,11 @@ export function entrancePaint(rect){
  for(let i=-6;i<=6;i++)rect(-239.3+i*.61,-63.5+i*.68,.48,2.6,'#f6f4e7',-.84);
 }
 export function terrainLevel(terrain){
- const {width,height,widthSegments:nx,heightSegments:nz}=terrain.geometry.parameters,p=terrain.geometry.attributes.position;
+ const {width,height,widthSegments:nx,heightSegments:nz}=terrain.geometry.parameters,arr=terrain.geometry.attributes.position.array;
+ const stride=nx+1,x0=arr[0],z0=arr[2],sx=nx/width,sz=nz/height;
  return (x,z)=>{
-  const u=(x-p.getX(0))*nx/width,v=(z-p.getZ(0))*nz/height,i=Math.floor(u),j=Math.floor(v),k=j*(nx+1)+i,a=u-i,b=v-j;
-  return a+b<1?p.getY(k)*(1-a-b)+p.getY(k+1)*a+p.getY(k+nx+1)*b:p.getY(k+nx+2)*(a+b-1)+p.getY(k+1)*(1-b)+p.getY(k+nx+1)*(1-a);
+  const u=(x-x0)*sx,v=(z-z0)*sz,i=u|0,j=v|0,k=(j*stride+i)*3,a=u-i,b=v-j,s3=stride*3;
+  return a+b<1?arr[k+1]*(1-a-b)+arr[k+4]*a+arr[k+s3+1]*b:arr[k+s3+4]*(a+b-1)+arr[k+4]*(1-b)+arr[k+s3+1]*(1-a);
  };
 }
 export function boundaryMesh(T,terrain,plan,streets=[]){
@@ -70,23 +71,30 @@ export function boundaryMesh(T,terrain,plan,streets=[]){
    quad(x,z,X,Z,c,s,-1.55,-.74,glow);quad(x,z,X,Z,c,s,.74,1.55,glow);
   }
  }
- const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(normals.length),3);
- geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,4));geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+ const offArr=new Float32Array(offsets),bandArr=new Float32Array(bands);
+ const posArr=new Float32Array(normals.length),colArr=new Float32Array(colors);
+ const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(posArr,3),col=new T.BufferAttribute(colArr,4);
+ geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',col);geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
  const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
  mesh.material.forceSinglePass=true;mesh.name='Campus · dashed perimeter';
+ const blueTmp=new T.Color(),trimTmp=new T.Color();
  let lastGlow=-1,prior=0;
  function setGlow(gain){
   if(gain===lastGlow)return;lastGlow=gain;
-  const blue=ink.clone().lerp(core,gain),trim=border.clone().lerp(rim,gain),col=geo.attributes.color;
-  for(let i=0;i<bands.length;i++){
-   const bd=bands[i],tint=bd===0?blue:bd===1?trim:glow;
-   col.setXYZW(i,tint.r,tint.g,tint.b,bd===0?1-.38*gain:bd===1?1-.7*gain:bd<1?.09*gain:0);
+  blueTmp.copy(ink).lerp(core,gain);trimTmp.copy(border).lerp(rim,gain);
+  const a0=1-.38*gain,a1=1-.7*gain,a2=.09*gain;
+  for(let i=0,n=bandArr.length;i<n;i++){
+   const bd=bandArr[i],tint=bd===0?blueTmp:bd===1?trimTmp:glow,j=i*4;
+   colArr[j]=tint.r;colArr[j+1]=tint.g;colArr[j+2]=tint.b;colArr[j+3]=bd===0?a0:bd===1?a1:bd<1?a2:0;
   }
   col.needsUpdate=true;
  }
  function resize(d,h){
-  const sc=Math.min(1.8,Math.max(.15,2.05*d/h));if(Math.abs(sc-prior)<.025)return;prior=sc;
-  for(let k=0;k<offsets.length;k+=4){const x=offsets[k]+sc*offsets[k+2],z=offsets[k+1]+sc*offsets[k+3];pos.setXYZ(k>>2,x,level(x,z)+.052,z);}
+  const sc=Math.min(1.8,Math.max(.15,2.05*d/h));if(Math.abs(sc-prior)<.06)return;prior=sc;
+  for(let k=0,j=0,len=offArr.length;k<len;k+=4,j+=3){
+   const x=offArr[k]+sc*offArr[k+2],z=offArr[k+1]+sc*offArr[k+3];
+   posArr[j]=x;posArr[j+1]=level(x,z)+.052;posArr[j+2]=z;
+  }
   pos.needsUpdate=true;
  }
  setGlow(0);resize(330,760);

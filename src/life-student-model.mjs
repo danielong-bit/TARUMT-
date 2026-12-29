@@ -47,6 +47,43 @@ export function disposeStudentSkeletons(root){
  root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)skeletons.add(o.skeleton);});
  for(const skeleton of skeletons)skeleton.dispose();
 }
+// Deduplicate cloned Skeleton instances across GLB primitives sharing the exact
+// same ordered bones + boneInverses (up to 10x fewer 258-bone Float32Array
+// boneTexture texSubImage2D uploads per avatar), and wrap skeleton.update() so
+// unchanged skeletons never re-upload during main, shadow, or reflection passes.
+export function patchStudentSkeletons(root){
+ const byBones=new Map(),skeletons=[];
+ root.traverse(o=>{
+  if(!o.isSkinnedMesh||!o.skeleton)return;
+  const sk=o.skeleton,key=sk.bones.length+':'+sk.bones.map(b=>b.uuid).join(',');
+  let shared=byBones.get(key);
+  if(shared&&shared!==sk){
+   let same=sk.boneInverses.length===shared.boneInverses.length;
+   if(same)for(let i=0;i<sk.boneInverses.length;i++){
+    const a=sk.boneInverses[i].elements,b=shared.boneInverses[i].elements;
+    for(let j=0;j<16;j++)if(Math.abs(a[j]-b[j])>1e-6){same=false;break;}
+    if(!same)break;
+   }
+   if(same){o.skeleton=shared;return;}
+  }
+  if(!shared)byBones.set(key,sk);
+  if(skeletons.includes(sk))return;
+  skeletons.push(sk);
+  if(sk.__campusDirty)return;
+  const origUpdate=sk.update.bind(sk);
+  let dirty=true;
+  sk.__campusDirty=()=>{dirty=true;};
+  sk.update=function(){
+   if(!dirty&&this.boneTexture)return;
+   dirty=false;
+   origUpdate();
+  };
+ });
+ return {
+  markDirty(){for(let i=0;i<skeletons.length;i++)skeletons[i].__campusDirty?.();},
+  skeletons
+ };
+}
 export async function prepareStudentModel(T,url,reference){
  const asset=await new GLTFLoader().loadAsync(url);
  const model=asset.scene;
@@ -66,8 +103,9 @@ export async function prepareStudentModel(T,url,reference){
   instantiate(){
    const wrapper=new T.Group(),base=clone(model),pivot=new T.Group();
    pivot.position.set(-center.x,-bounds.min.y,-center.z);pivot.add(base);wrapper.add(pivot);
+   const skelCtrl=patchStudentSkeletons(base);
    const mixer=new T.AnimationMixer(base),action=mixer.clipAction(walk);action.play();
-   return {wrapper,mixer,action,pivot,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);disposeStudentSkeletons(base);}};
+   return {wrapper,mixer,action,pivot,skelCtrl,clear(){mixer.stopAllAction();mixer.uncacheRoot(base);disposeStudentSkeletons(base);}};
   },
   dispose(){
    disposeStudentSkeletons(model);

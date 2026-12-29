@@ -3,7 +3,7 @@ import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-student-social.mjs';
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
 import {locateActivityStations,stopOnWalk,activityBeat,makeActivityRig,makeActivityProps} from './life-student-activities.mjs';
-import {prepareStudentModel,directionYaw,easeTurn,makeLunchWardrobe} from './life-student-model.mjs';
+import {prepareStudentModel,directionYaw,easeTurn,makeLunchWardrobe,patchStudentSkeletons} from './life-student-model.mjs';
 import {buildNow} from './build-stages.mjs';
 import {locateYumQueues,yumQueueScheduled,yumQueueBeat,yumQueueMayDraw,installYumStaff,resolveYumQueueStep} from './block-l/service-life.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
@@ -157,8 +157,10 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  function borrow(model){
   const bin=pool.get(model);if(bin?.length)return bin.pop();
   const avatar=model.instantiate(),tools=props.instantiate(),toolList=Object.values(tools);
+  const skelCtrl=avatar.skelCtrl??patchStudentSkeletons(avatar.pivot);
+  const skinnedMeshes=[];avatar.pivot.traverse(o=>{if(o.isSkinnedMesh)skinnedMeshes.push(o);});
   for(let i=0;i<toolList.length;i++){toolList[i].visible=false;avatar.wrapper.add(toolList[i]);}
-  return {...avatar,tools,toolList,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:model===template?makeActivityRig(T,avatar):null};
+  return {...avatar,tools,toolList,skelCtrl,skinnedMeshes,castOn:false,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:model===template?makeActivityRig(T,avatar):null};
  }
  function free(slot){
   if(!slot.avatar)return;const av=slot.avatar;
@@ -208,7 +210,8 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const social=makeStudentSocial(),view=new T.Vector3();
  let previousAt=null,visibleCount=0,crowd=0,enabled=true,visibleIds=[],visibleActors=[];
  const radius=lite?35:48,candidates=[],selectedIds=new Set(),visibleSet=new Set();
- let cachedHour=Symbol('uncomputed schedule');
+ let cachedHour=Symbol('uncomputed schedule'),animTick=0;
+ const frustum=new T.Frustum(),projScreen=new T.Matrix4(),tmpSphere=new T.Sphere(),tmpCenter=new T.Vector3();
  function tick(t,dt,p,camera,era,options={}){
   const socialOn=enabled&&era<.45&&options.interactionAllowed!==false;
   if(!socialOn)social.reset();
@@ -292,6 +295,13 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   const take=Math.min(candidates.length,slots.length);
   selectedIds.clear();for(let k=0;k<take;k++)selectedIds.add(candidates[k].a.idx);
   for(const slot of slots)if(!selectedIds.has(slot.idx)){if(slot.avatar)slot.avatar.wrapper.visible=false;slot.shadow.visible=false;slot.idx=-1;}
+  if(camera?.projectionMatrix&&camera?.matrixWorldInverse){
+   projScreen.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   frustum.setFromProjectionMatrix(projScreen);
+  }
+  const hasFrustum=!!(camera?.projectionMatrix&&camera?.matrixWorldInverse);
+  animTick++;
+  let boneBudget=1; // Cap live Float32Array boneTexture uploads to <=1 student/frame (<=~2 if fresh)
   visibleIds=[];visibleActors=[];visibleSet.clear();
   for(let k=0;k<take;k++){
    const {a,pos,d,moving,pace,heading,sep,station}=candidates[k];
@@ -308,33 +318,56 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    const face=engaged&&!seated?toward:heading;
    let action=a.yieldFeet?'giving way':moving?'walking':'pausing';
    slot.yaw=fresh?face:easeTurn(slot.yaw,face,elapsed);
-   av.wrapper.rotation.y=slot.yaw;av.wrapper.scale.setScalar(s);av.wrapper.position.set(pos.x,pos.y+(a.place?0:.025),pos.z);
+   const prevPosX=av.wrapper.position.x,prevPosY=av.wrapper.position.y,prevPosZ=av.wrapper.position.z,prevYaw=av.wrapper.rotation.y;
+   const wy=pos.y+(a.place?0:.025);
+   const moved=Math.abs(pos.x-prevPosX)>1e-4||Math.abs(wy-prevPosY)>1e-4||Math.abs(pos.z-prevPosZ)>1e-4||Math.abs(slot.yaw-prevYaw)>1e-4;
+   av.wrapper.rotation.y=slot.yaw;av.wrapper.scale.setScalar(s);av.wrapper.position.set(pos.x,wy,pos.z);
    slot.shadow.position.set(pos.x,pos.y+.029,pos.z);slot.shadow.material.opacity=.59;
-   if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(let j=0;j<av.toolList.length;j++)av.toolList[j].visible=false;slot.poseAt=-Infinity;slot.standWeight=0;}
+   const inView=!hasFrustum||engaged||d<5||frustum.intersectsSphere(tmpSphere.set(tmpCenter.set(pos.x,wy+.85,pos.z),1.1));
+   let skelDirty=fresh||moved;
+   if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(let j=0;j<av.toolList.length;j++)av.toolList[j].visible=false;slot.poseAt=-Infinity;slot.standWeight=0;slot.animAt=-Infinity;slot.mixerAcc=0;slot.prevStand=0;}
+   if(d>20)av.castOn=false;
+   if(!av.castOn)for(let j=0;j<av.skinnedMeshes.length;j++)if(av.skinnedMeshes[j].castShadow)av.skinnedMeshes[j].castShadow=false;
    if(activity&&av.rig?.usable){
     const beat=activity.kind==='queue'?yumQueueBeat(activity,t,reduce):activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);action=beat.action;
     if(engaged){beat.lift=0;beat.look=0;} // lower spoon/book or pause gesture during exchange; remain in seat
-    // Pose in measured joint space, at most 12 Hz. Walk mixer remains stopped;
-    // static prop follows the bone and no new skeleton is allocated per actor.
-    if(fresh||t-slot.poseAt>=(reduce?0.5:1/12)){
+    // Pose in measured joint space, staggered by distance & capped by per-frame boneBudget.
+    const poseInterval=reduce?0.5:d<=16?1/10:d<=35?1/4:0.5;
+    if(fresh||(boneBudget>0&&inView&&d<=40&&t-slot.poseAt>=poseInterval)){
      beat.handPhase=reduce?0:t*1.67+a.idx*1.26;
      const tool=av.tools[activity.kind];av.rig.pose(activity,beat,tool);if(tool)tool.visible=true;slot.poseAt=t;
+     skelDirty=true;if(!fresh)boneBudget--;
     }
    }else{
-    if(fresh){av.action.reset().play();av.action.time=(a.idx*.137)%model.walk.duration;av.mixer.update(0);}
+    if(fresh){av.action.reset().play();av.action.time=(a.idx*.137)%model.walk.duration;av.mixer.update(0);skelDirty=true;}
     av.action.timeScale=moving&&!reduce?pace*model.walk.duration/(model.stride*s):0;
-    if(av.action.timeScale)av.mixer.update(elapsed);
+    slot.mixerAcc=(slot.mixerAcc||0)+elapsed;
+    // Distance & frustum animation LOD + per-frame boneBudget: cap live boneTexture
+    // uploads at 1 student/frame while keeping close walkers smooth (~24-30 Hz).
+    const animInterval=d<=16?1/28:d<=35?1/10:Infinity;
+    const due=fresh||(boneBudget>0&&av.action.timeScale>0&&inView&&d<=35&&t-slot.animAt>=animInterval);
+    if(due&&av.action.timeScale){
+     av.mixer.update(slot.mixerAcc);
+     slot.mixerAcc=0;slot.animAt=t;skelDirty=true;if(!fresh)boneBudget--;
+    }else if(!moving){
+     slot.mixerAcc=0;
+    }
     // Settle naturally at conversational distance instead of freezing one raised foot.
     const rest=!moving&&(engaged||d<YIELD_NEAR||activity?.kind==='queue')?1:0;
     if(activity?.kind==='queue')action=yumQueueBeat(activity,t,reduce).action;
+    const prevStand=slot.prevStand??0;
     slot.standWeight=rest+((slot.standWeight||0)-rest)*Math.exp(-8*elapsed);
+    if(Math.abs(slot.standWeight-prevStand)>1e-3){slot.prevStand=slot.standWeight;skelDirty=true;}
     av.standRig.apply(slot.standWeight);
    }
    if(engaged){
     const look=socialLook(slot.yaw,toward);
     av.socialRig.apply(look,reduce?0:attention.flinch,reduce?0:attention.nod);
     action=attention.talking?'speaking with you':'startled';
+    skelDirty=true;
    }
+   if(av.castOn&&d>20){av.castOn=false;for(let j=0;j<av.skinnedMeshes.length;j++)av.skinnedMeshes[j].castShadow=false;}
+   if(skelDirty)av.skelCtrl?.markDirty();
    av.wrapper.visible=slot.shadow.visible=true;visibleCount++;visibleIds.push(a.idx);visibleSet.add(a.idx);
    visibleActors.push({id:a.idx,storyId:storyState.enabled&&a===storyActor?STORY_ID:undefined,storyAge:storyState.enabled&&a===storyActor?STORY_AGE:undefined,x:pos.x,y:pos.y,z:pos.z,distance:d,moving,yielding:!!a.yieldFeet,role:activity?.kind||'walk',action,location:activity?.label||a.location,heading:slot.yaw,standWeight:slot.standWeight||0,model:variants[templates.has(variant)?variant:0].label});
   }

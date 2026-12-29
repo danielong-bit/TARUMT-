@@ -1,7 +1,7 @@
 // Solid, softly faceted crowns stay legible at the scale of the campus map.
 // Shared vertices use a blend of radial and facet normals for soft lighting.
-export function crownGeometry(T,lite){
- const geo=new T.IcosahedronGeometry(1,lite?1:2);
+export function crownGeometry(T){
+ const geo=new T.IcosahedronGeometry(1,1);
  const {position:p,normal:n}=geo.attributes;
  const tones=[];
  for(let i=0;i<p.count;i++){
@@ -26,6 +26,7 @@ export function crownGeometry(T,lite){
 // Break up the large single-colour crowns without alpha cards, new texture
 // lookups or extra draws. Fade subpixel clusters before they can shimmer.
 export function foliageDetail(material){
+ material.customProgramCacheKey=()=>'overview-foliage-detail-v1';
  material.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec3 leafPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nleafPos=position;');

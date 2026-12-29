@@ -108,7 +108,7 @@ function kit(T,a){
  const support=(id,x0,x1,z0,z1,y=0,opts={})=>a.support?.({id,x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,y:tile+y,gradeAnchor:[...anchor],priority:8,...opts});
  function mount(l,m,nm,st,cast=true){
   m.name="Block L / "+nm;m.receiveShadow=![LM,"screen","contact"].includes(st);
-  m.castShadow=cast&&m.receiveShadow&&![GL,"awning","rain","poster"].includes(st)&&(l===SH||l===SL&&!lite);
+  m.castShadow=cast&&m.receiveShadow&&![GL,"awning","rain","poster"].includes(st)&&l===SH;
   if(st==="contact")m.renderOrder=1;else if(st===GL)m.renderOrder=3;
   m.computeBoundingBox?.();m.computeBoundingSphere?.();roots[l].add(m);counts.draws++;
   counts.triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);

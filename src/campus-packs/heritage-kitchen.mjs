@@ -59,7 +59,7 @@ function craftBatch(T, parent, name, opts = {}) {
    }
   },
   fold: (A, B, C, D, E, tone, lt = 1) => { const a = pt(A, tone, .52 * lt), b = pt(B, tone, .88 * lt), cc = pt(C, tone, .99 * lt), d = pt(D, tone, .69 * lt), e = pt(E, tone, lt); idx.push(a, b, e, b, cc, e, cc, d, e, d, a, e); },
-  end: () => { if (!idx.length) return; const mat = new T.MeshStandardMaterial({ name: "Heritage Kitchen / " + name, vertexColors: !0, side: T.DoubleSide, roughness: .78, ...opts }), m = new T.Mesh(makeGeo(T, { p, c, idx }), mat); m.name = mat.name; m.castShadow = m.receiveShadow = !0; parent.add(m); }
+  end: () => { if (!idx.length) return; const mat = new T.MeshStandardMaterial({ name: "Heritage Kitchen / " + name, vertexColors: !0, side: T.DoubleSide, roughness: .78, ...opts }), m = new T.Mesh(makeGeo(T, { p, c, idx }), mat); m.name = mat.name; m.receiveShadow = !0; m.castShadow = name === "shaded courtyard"; parent.add(m); }
  };
 }
 function cafeCraft(T, k, after, lite) {

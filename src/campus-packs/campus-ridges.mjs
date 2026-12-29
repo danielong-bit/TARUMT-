@@ -11,7 +11,7 @@ function ridgeSlices(hill, map, step = 2.45) {
  return slots;
 }
 function addCampusRidges(T, a, { map }) {
- const geo = new T.SphereGeometry(1, 32, 18), m = a.mat("moss", "#5d603a"), dip = 0.68, expansion = Math.sqrt(1 - dip * dip); for (const hill of RIDGES) {
+ const geo = new T.SphereGeometry(1, 20, 12), m = a.mat("moss", "#5d603a"), dip = 0.68, expansion = Math.sqrt(1 - dip * dip); for (const hill of RIDGES) {
   const [x, z] = map(hill[0], hill[1]), h = hill[4] / (1 - dip), o = new T.Mesh(geo, m);
   o.name = "Campus / wooded ridge", o.scale.set(hill[2] * 0.34 / expansion, h, hill[3] * 0.34 / expansion), o.position.set(x, -dip * h, z), o.receiveShadow = !0, o.castShadow = !0, a.scene.add(o);
   for (const parameters of ridgeSlices(hill, map)) a.block(...parameters);

@@ -310,9 +310,37 @@ async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPain
  const seen=warmState(renderer).programs;
  const programs=(renderer.info?.programs??[]).filter(p=>!seen.has(p));
  if(!programs.length)return 0;
- if(!await drainGpu(gl,{stopped,timeoutMs})&&strict)return -1;
+ // Only force a full GPU fence before querying when KHR_parallel_shader_compile
+ // is unavailable (software/legacy drivers). On real hardware GPUs with KHR,
+ // polling COMPLETION_STATUS_KHR via program.isReady() never blocks the driver.
+ const hasKhr=!software&&!!renderer.extensions?.has?.('KHR_parallel_shader_compile');
+ if(!hasKhr&&!await drainGpu(gl,{stopped,timeoutMs})&&strict)return -1;
  const deadline=performance.now()+timeoutMs;
  let start=performance.now(),settled=0;
+ if(hasKhr){
+  const pending=programs.slice();
+  while(pending.length){
+   if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
+   if(strict&&performance.now()>deadline)return -1;
+   let progressed=false;
+   for(let i=pending.length-1;i>=0;i--){
+    const program=pending[i];
+    if(!program.isReady||program.isReady()){
+     if(stopped()||gl.isContextLost())return settled;
+     program.getUniforms?.();
+     program.getAttributes?.();
+     seen.add(program);
+     pending.splice(i,1);
+     settled++;progressed=true;
+     if(beforeQuery||performance.now()-start>=8)break;
+    }
+   }
+   if(pending.length&&(beforeQuery||!progressed||performance.now()-start>=8)){
+    await yieldFrame();start=performance.now();
+   }
+  }
+  return settled;
+ }
  for(const program of programs){
   if(stopped()||gl.isContextLost()||beforeQuery&&!await beforeQuery())return settled;
   while(program.isReady&&!program.isReady()){
@@ -702,6 +730,11 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    const main=representativeMeshes(view.children);
    await compileSlices(T,renderer,scene,camera,main,target,{stopped,software,lighting});
    if(walking){
+    // On hardware GPUs, also pre-warm unique instanced/bumped/double-sided
+    // shader variants that sit just outside the Gate 1 starting cone so turning
+    // the camera never hits a 200-360 ms late GL_ACTIVE_UNIFORMS link stall.
+    const extraTurnVariants=representativeMeshes(near).filter(o=>!main.includes(o)&&(o.isInstancedMesh||o.instanceColor||o.material?.side===T.DoubleSide||o.material?.bumpMap||o.material?.roughnessMap));
+    if(extraTurnVariants.length)await compileSlices(T,renderer,scene,camera,extraTurnVariants,target,{stopped,software,lighting});
     // The reflected view uses a different frustum but the same real render
     // target colour space as the film pass. Keep this to objects that can
     // actually participate in the first draw; warm later views during idle.

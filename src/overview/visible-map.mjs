@@ -46,7 +46,9 @@ export function visibleMap(T,terrain){
    if(!dirty)continue;
    let n=0;const ma=mesh.instanceMatrix.array,ca=mesh.instanceColor.array;
    for(let i=0;i<visible.length;i++)if(visible[i]){
-    ma.set(transforms.subarray(16*i,16*i+16),16*n);ca.set(tints.subarray(3*i,3*i+3),3*n);n++;
+    const sm=16*i,dm=16*n,sc=3*i,dc=3*n;
+    for(let j=0;j<16;j++)ma[dm+j]=transforms[sm+j];
+    ca[dc]=tints[sc];ca[dc+1]=tints[sc+1];ca[dc+2]=tints[sc+2];n++;
    }
    mesh.count=n;upload(mesh.instanceMatrix,16*n);upload(mesh.instanceColor,3*n);
   }

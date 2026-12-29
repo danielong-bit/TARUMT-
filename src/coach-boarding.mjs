@@ -56,7 +56,7 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
  const actors=Array.from({length:count},(_,id)=>({id,path:makeCoachPath(coachNpcPath(id)),delay:id*.95,duration:id===0?7.50:8.15,phase:'waiting',avatar:null,yaw:null,last:null,pace:0,seat:coachBoardingSeats[id]}));
  const world=new T.Vector3();let clock=null,dead=false,model=null,error=null;
  function initActor(a){
-  if(!model||a.avatar||dead)return;const av=model.instantiate();av.action.stop();av.wrapper.name='Boarding passenger '+(a.id+1);av.wrapper.scale.setScalar((1.59+a.id*.035)/model.originalHeight);host.add(av.wrapper);a.avatar=av;a.rig=makeActivityRig(T,av);a.renderPhase=null;
+  if(!model||a.avatar||dead)return;const av=model.instantiate();av.action.stop();av.wrapper.name='Boarding passenger '+(a.id+1);av.wrapper.scale.setScalar((1.59+a.id*.035)/model.originalHeight);host.add(av.wrapper);a.avatar=av;a.rig=makeActivityRig(T,av);a.renderPhase=null;a.poseAt=-Infinity;
   a.rig.pose({kind:'wait'},{lift:0,look:0,breath:0});a.idle=capture(av);
  }
  if(count)Promise.resolve().then(loadStudent).then(t=>{if(dead)return;model=t;for(const a of actors)initActor(a);}).catch(e=>{error=String(e?.message??e);});
@@ -78,16 +78,21 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
    position(a,local,waiting?stopMatrix:root.matrixWorld,(waiting?stop.yaw:root.rotation.y)+(waiting?-Math.PI/2:walking?local.heading:0),dt);
    if(a.avatar){
     const av=a.avatar,inside=local.x<1.08;av.wrapper.visible=visible&&near&&(!inside||cabin.visible);
+    if(!av.wrapper.visible){a.renderPhase=actorPhase;a.phase=actorPhase;continue;}
+    let dirty=a.renderPhase!==actorPhase;
     if(walking){
      if(a.renderPhase!=='walking'){a.rig.reset();av.action.reset().play();}
      av.action.timeScale=reduce?.2:Math.max(.15,a.pace)*model.walk.duration/(model.stride*av.wrapper.scale.x);av.mixer.update(dt);
      if(t<.38&&a.idle)mixPose(a.idle,capture(av),smooth(t/.38));
+     dirty=true;
     }else if(!waiting){
-     if(!a.sitFrom){a.sitFrom=capture(av);av.action.stop();a.rig.reset();a.rig.pose({kind:'ride',seat:.42},{lift:0,look:a.id===0?.15:-.15,breath:0});a.sitTo=capture(av);}
+     if(!a.sitFrom){a.sitFrom=capture(av);av.action.stop();a.rig.reset();a.rig.pose({kind:'ride',seat:.42},{lift:0,look:a.id===0?.15:-.15,breath:0});a.sitTo=capture(av);dirty=true;}
      const w=smooth((t-a.duration)/.72);mixPose(a.sitFrom,a.sitTo,w);
-     if(!sitting)a.rig.pose({kind:'ride',seat:.42},{lift:0,look:reduce?0:Math.sin(clock*.3+a.id)*.20,breath:reduce?0:Math.sin(clock*1.5+a.id)*.008});
+     if(sitting)dirty=true;
+     else if(!reduce&&(a.renderPhase!=='seated'||clock-a.poseAt>=.12)){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:Math.sin(clock*.3+a.id)*.20,breath:Math.sin(clock*1.5+a.id)*.008});a.poseAt=clock;dirty=true;}
     }
-   a.renderPhase=actorPhase;
+    if(dirty)av.skelCtrl?.markDirty();
+    a.renderPhase=actorPhase;
    }
    a.phase=actorPhase;
   }

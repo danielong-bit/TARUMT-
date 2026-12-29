@@ -248,7 +248,7 @@ const getGate=()=>gateSource??=loadCompressedGate(gateGLBGz);
 // stalling on walking shaders or a hidden walking frame. Once the overview is
 // visible (or walking is requested), build CPU-only walking geometry quietly
 // in background slices while keeping WebGL strictly owned by the active view.
-let walkRequested=!initialOverview,overviewReadyResolve=null;
+let walkRequested=!initialOverview,overviewReadyResolve=null,disposed=false;
 const overviewShown=initialOverview&&!ownerHome?new Promise(resolve=>{overviewReadyResolve=resolve;}):Promise.resolve(true);
 const portalLoading=overviewReadyResolve?{
  ...loading,
@@ -259,8 +259,10 @@ const portalLoading=overviewReadyResolve?{
   if(sceneName==='map')overviewReadyResolve(true);
  }
 }:loading;
+const portalEl=document.getElementById('campus-portal');
 const portal=portalUI({T,getGate,renderer,loading:portalLoading,student,previews:mapPreviewUrls,lite,touch,reduce,software:isSoftwareGl,corrections,initial:initialOverview,preload:false,ownerHome});
-portal.boot.then(ok=>{if(ok)walkRequested=true;overviewReadyResolve?.(ok);},()=>overviewReadyResolve?.(false));
+portal.boot.then(ok=>{overviewReadyResolve?.(ok);},()=>overviewReadyResolve?.(false));
+if(portalEl)portalEl.addEventListener('click',e=>{if(e.target?.closest?.('#oa-start,#oa-walk,[id^="oa-go-"]'))walkRequested=true;},{capture:true});
 let takeGround;
 function warmGround(){
  if(terrainAvailable)takeGround??=startGround(lite);
@@ -268,13 +270,23 @@ function warmGround(){
 async function waitForOverview(){
  if(!await portal.boot)throw Error('Campus overview preparation failed');
 }
+const lowRam=touch||Boolean(navigator.deviceMemory&&navigator.deviceMemory<=4);
 if(ownerHome)await waitForOverview();
 else if(initialOverview){
- // Let portal.show() kick off the overview landscape worker first; on 4+ core
- // devices overlap pure-CPU walking geometry (zero WebGL calls) with that worker
- // so walking is ready right when the overview uncovers.
- if((navigator.hardwareConcurrency??4)>=4){await afterPaint();await afterPaint();}
+ // Let portal.show() kick off the overview landscape worker first; on desktop
+ // with >4GB RAM overlap pure-CPU walking geometry with that worker. On touch
+ // or low-RAM devices, hold off until Overview is ready or Walk is requested
+ // so peak mobile memory stays well under tab-crash thresholds.
+ if(!lowRam&&(navigator.hardwareConcurrency??4)>=4){await afterPaint();await afterPaint();}
  else if(!await overviewShown||loading.failed)throw Error('Campus overview preparation failed');
+}
+if(lowRam&&initialOverview&&!walkRequested&&!ownerHome){
+ // Wait until the user actually clicks Walk/Enter before building the full
+ // walking scene in RAM on mobile/low-RAM devices.
+ await new Promise(resolve=>{
+  const check=()=>{if(walkRequested||disposed)resolve();else setTimeout(check,100);};
+  check();
+ });
 }
 warmGround();
 const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
@@ -308,17 +320,31 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 #include <colorspace_fragment>
 }`}));
 sky.renderOrder=10; scene.add(sky);
-const pauseFast=framePause(12),pauseBg=framePause(6);
-function yieldStartup(message){
+const pauseFast=framePause(12),pauseBg=framePause(5);
+let overviewInteractingUntil=0;
+if(initialOverview&&portalEl){
+ const markBusy=()=>{overviewInteractingUntil=performance.now()+260;};
+ for(const ev of ['pointerdown','pointermove','wheel','touchstart','touchmove'])portalEl.addEventListener(ev,markBusy,{passive:true,capture:true});
+}
+async function yieldStartup(message){
  if(qa)return Promise.resolve();
  if(message&&(walkRequested||!portal.active))portal.progress(message);
+ if(!walkRequested&&portal.active){
+  // Pause CPU-heavy walking world builds while the user actively orbits, zooms
+  // or pans Overview so Overview stays locked at 60-143 FPS on real hardware.
+  // Never starve portal initialization (`portal.boot` resolves after first map frame).
+  while(!walkRequested&&portal.active&&!disposed){
+   if(portal.cameraIdle&&performance.now()>=overviewInteractingUntil)break;
+   await new Promise(resolve=>setTimeout(resolve,60));
+  }
+ }
  return walkRequested?pauseFast(false):pauseBg(false);
 }
 camera.position.set(gateEntranceSpawn[0],1.68,gateEntranceSpawn[1]);
 camera.rotation.set(.058,gateEntranceYaw,0,'YXZ');
 sky.position.copy(camera.position);
 await yieldStartup();
-let forceFrame=true,disposed=false;
+let forceFrame=true;
 let entryWarmPending=null,walkingPrepared=false,preparedEntry=null,initialPrimed=false,eraGraphicsBlocked=false;
 let entryRevealRequired=!qa,entryRevealPending=false,graphicsEpoch=0,overviewPending=false;
 let idleWarmTask=null,idleWarmEpoch=0;
@@ -608,14 +634,22 @@ if(mirror&&gateMirror&&streetMirror){
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
-const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false;
+const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false,reflLifeRoot=null,reflLifeVis=true,reflTreesVis=null;
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
  const forceNow=trailer||graphics.lost()||reflForceOnce;reflForceOnce=false;
  reflState.time=time;reflState.blend=blend;
  reflState.light=quantizeReflectionLight(skyU.evening.value,skyU.tourNight.value,skyU.tourCloudCover.value);
  reflState.force=forceNow;
  return reflState;
-},{rejectInvisible:true,beforeDraw:()=>cinematic.setShafts(false),afterDraw:()=>cinematic.setShafts(true)});
+},{rejectInvisible:true,beforeDraw:()=>{
+ cinematic.setShafts(false);
+ if(reflLifeRoot){reflLifeVis=reflLifeRoot.visible;reflLifeRoot.visible=false;}
+ if(updateTrees?.groups){reflTreesVis=updateTrees.groups.map(g=>g.visible);for(let i=0;i<updateTrees.groups.length;i++)updateTrees.groups[i].visible=false;}
+},afterDraw:()=>{
+ cinematic.setShafts(true);
+ if(reflLifeRoot)reflLifeRoot.visible=reflLifeVis;
+ if(updateTrees?.groups&&reflTreesVis){for(let i=0;i<updateTrees.groups.length;i++)updateTrees.groups[i].visible=reflTreesVis[i];reflTreesVis=null;}
+}});
 const lightStand=standLights(T,arena);
 let audioStorage;try{audioStorage=globalThis.localStorage;}catch{}
 let playerAudio=loadAudioPreferences(audioStorage);
@@ -626,6 +660,7 @@ const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
 const preparedRoutes=await buildInFrames(prepareCampusLifeRoutes(mover),yieldStartup);
 const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes,deferModel:initialOverview&&!qa});
+reflLifeRoot=scene.getObjectByName('Living campus · independent ambient scene');
 const drivePavement=vehiclePavement(T,scene,{west:-320,east:375,north:-145,south:245});
 const roadSurface=(x,z)=>{
  const y=campusProfile(x,z);
@@ -1433,10 +1468,12 @@ function cycle(t,prepare=false,preloading=false){
  renderer.info.reset();renderer.info.autoReset=false;
  // Snapshot before Three clears shadow.needsUpdate in its shadow pass.
  const movingView=walked>.002||Math.abs(yaw-vyaw)>.002||Math.abs(pitch-vpitch)>.002||drag!==null;
- if(sun.shadow.needsUpdate&&!isSoftwareGl&&budget.heavy&&movingView&&time-lastShadowTime<.28)sun.shadow.needsUpdate=false;
+ // On hardware GPUs, throttle static-sun directional shadow refreshes during active
+ // walking/turning (instant on teleport, era switch, sun change, or gate boom).
+ if(sun.shadow.needsUpdate&&!isSoftwareGl&&movingView&&time-lastShadowTime<(budget.heavy?.28:.12))sun.shadow.needsUpdate=false;
  reflState.defer=sun.shadow.needsUpdate;
  reflState.minInterval=budget.heavy?.14:budget.tier>=2?.12:budget.scale<.85?.11:0;
- reflState.moveInterval=movingView&&!isSoftwareGl?(budget.heavy?.14:budget.tier>=2?.11:.055):0;
+ reflState.moveInterval=movingView&&!isSoftwareGl?(budget.heavy?.14:budget.tier>=2?.11:.065):0;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  const filmPower=budget.heavy?0.58:budget.tier>=3?0.78:1;
  renderInView(scene,camera,mirror,sun,()=>{
@@ -1673,14 +1710,15 @@ function startIdleWarm(){
  idleWarmTask=task;
  task.finally(()=>{if(idleWarmTask===task)idleWarmTask=null;});
 }
+// Also ensure Overview trickle-warm yields immediately while orbiting/zooming.
 function startOverviewTrickleWarm(){
  if(qa||disposed||graphics.lost()||reel||idleWarmTask||eraGraphicsBlocked||!portal.active||isSoftwareGl)return;
  const epoch=++idleWarmEpoch;
  const task=warmCampusIdle(T,renderer,scene,camera,!!film,{
-  software:false,idleMs:500,skipShadowPrecompile:true,batchSize:1,
+  software:false,idleMs:600,skipShadowPrecompile:true,batchSize:1,
   priorityRoots:[present,common,after,updateTrees.groups[1],debrisLayer,dust],
   isStopped:()=>disposed||graphics.lost()||epoch!==idleWarmEpoch||!portal.active,
-  isBusy:()=>overviewPending||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||!portal.active
+  isBusy:()=>overviewPending||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||!portal.active||!portal.cameraIdle||performance.now()<overviewInteractingUntil
  }).catch(()=>{});
  idleWarmTask=task;
  task.finally(()=>{if(idleWarmTask===task)idleWarmTask=null;});
@@ -2010,6 +2048,7 @@ portal.ready({
  // Expose only local gameplay state; the map's optional story guide is read-only.
  storyStatus:()=>({story:story.snapshot(),living:lifeSwitch.checked,era:target}),
  enter(action,environment){
+  walkRequested=true;
   const applyLight=()=>setWalkLight(environment.hour,environment.weather,environment.sync);
   if(graphics.lost()||disposed)return false;
   if(action==='classic'){portalWeather=false;glowSwitch.checked=query.get('look')!=='original';updateWalkButton();setPause(true);return true;}

@@ -82,6 +82,7 @@ export function traffic(T,scene,roads,level,overview,lite){
  }
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:!overview});
  const power={value:0};
+ material.customProgramCacheKey=()=>'campus-traffic-v1';
  material.onBeforeCompile=shader=>{
   shader.uniforms.headlights=power;
   shader.vertexShader='attribute float lamp;attribute float tyreIndex;attribute vec4 tyreLift;varying float signal;\n'+shader.vertexShader.replace('#include <begin_vertex>',

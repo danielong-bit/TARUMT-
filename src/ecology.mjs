@@ -46,8 +46,9 @@ export function buildEcology(THREE,api){
     else{const u=add(mix(a,tip,.26),Y,ry*.31),v=add(mix(b,tip,.26),Y,ry*.31);quad(a,b,v,u,col,between(.78,.98));tri(tip,v,u,col,between(.96,1.16));}
    }
   }
-  function blade(p,a,len,rise,arch,w,col){
+  function blade(p,a,len,rise,arch,w,col,lite=!1){
    const mid=at(p,a,len*.48,rise*.5+arch),tip=at(p,a,len,rise),l=at(mid,a+tau*.25,w,-w*.37),r=at(mid,a-tau*.25,w,-w*.42);
+   if(lite){tri(p,l,tip,col,.96);tri(p,tip,r,col,.82);return;}
    tri(p,l,mid,col,.83);tri(l,tip,mid,col,1.05);tri(p,mid,r,col,.69);tri(mid,tip,r,col,.91);
   }
   function frond(p,a,len,rise,arch,w,col,n){
@@ -116,10 +117,10 @@ export function buildEcology(THREE,api){
  for(const [i,[x,z]] of (scene.userData.dtarPalms??[]).entries()){const s=1.12+.04*(i%3);palms.push(place(x,.72,z,s,i*2.4,s,s,.96));trunks.push({x,y:.72,z,r:.25*s,type:"palm"});}
  batch(scene,"royal palms",palms,({rod,frond,crown})=>{
   const stem=t=>[.53*t*t-.17*t,7.35*t,.2*sin(3*t)];
-  for(let j=0;j<10;j++){const t=j/10,r=.21+.095*Math.exp(-11*t)-.074*t;rod(stem(t),stem(t+.1),r,r-8e-3,j>=8?8492115:j%3?11706500:9734261,7);j<8&&rod(stem(t),stem(t+9e-3),r+5e-3,r+5e-3,7956819,7);}
+  for(let j=0;j<10;j++){const t=j/10,r=.21+.095*Math.exp(-11*t)-.074*t;rod(stem(t),stem(t+.1),r,r-8e-3,j>=8?8492115:j%3?11706500:9734261,5);j<8&&rod(stem(t),stem(t+9e-3),r+5e-3,r+5e-3,7956819,5);}
   const hd=stem(1);
-  for(let j=0;j<12;j++)frond(hd,j*2.39996,j<10?between(2.78,3.52):1.95,j<5?between(-1.92,-1.24):j<10?between(-.63,.23):between(1.14,1.8),between(.91,1.31),between(.44,.62),j<5?pick([4221250,5534784]):pick([6523712,8825164,6659154]),12);
-  for(let j=0;j<5;j++)crown(at(hd,j*2.4,.18,-.33-j%2*.13),.14,.19,.14,11639875,5,!0);
+  for(let j=0;j<12;j++)frond(hd,j*2.39996,j<10?between(2.78,3.52):1.95,j<5?between(-1.92,-1.24):j<10?between(-.63,.23):between(1.14,1.8),between(.91,1.31),between(.44,.62),j<5?pick([4221250,5534784]):pick([6523712,8825164,6659154]),8);
+  for(let j=0;j<5;j++)crown(at(hd,j*2.4,.18,-.33-j%2*.13),.14,.19,.14,11639875,4,!0);
  },!0);
  batch(scene,"strangler figs",figs,({rod,crown,blade})=>{
   const fork=[.27,3.37,.08];rod([0,-.08,0],fork,clearBoles?.3:.62,clearBoles?.27:.45,7888195,8);
@@ -132,23 +133,23 @@ export function buildEcology(THREE,api){
    for(let j=0;j<5;j++)edge(figSkirt,at(bo,a+j*1.37,.64+j*.28,.24+j%2*.63),.62,.48,.59,3,j%2===0);
    for(let j=0;j<13;j++){
     const a2=j*2.399963+k,bud=at(bo,a2,.39+Math.sqrt(j/12)*1.72,.14+between(-.27,.84)),tn=pick([4943170,5797702,5729862,6520649]);
-    crown(bud,between(.38,.75),between(.34,.67),between(.41,.71),tn,9);
-    for(let l=0;l<10;l++){const ra=a2+l*2.4;blade(at(bud,ra,between(.18,.64),between(-.2,.39)),ra,between(.11,.27),between(-.1,.06),.031,between(.045,.083),tn);}
+    crown(bud,between(.38,.75),between(.34,.67),between(.41,.71),tn,6,!0);
+    for(let l=0;l<3;l++){const ra=a2+l*2.094;blade(at(bud,ra,between(.18,.64),between(-.2,.39)),ra,between(.16,.34),between(-.1,.06),.031,between(.07,.115),tn,!0);}
    }
-   for(let j=0;j<7;j++)crown(at(br,j*2.4,between(.22,.78),between(-.21,.56)),.51,.46,.57,4679746,8);
+   for(let j=0;j<7;j++)crown(at(br,j*2.4,between(.22,.78),between(-.21,.56)),.51,.46,.57,4679746,5,!0);
    for(let j=0;j<2;j++){const p=mix(kn,bo,.19+j*.17),fl=k%3===0&&j===0?0:between(2.11,3.61);clearBoles||rod([p[0]+.086,fl,p[2]],p,fl?.008:.069,.046,7494211,3);}
   }
   edge(figSkirt,[.27,7.55,.14],3.62,1.66,3.06,12,!0);
   for(let j=0;j<30;j++){
    const a=j*2.399963,f=Math.sqrt(j/29),pt=at([.27,7.55,.14],a,f*3.45,between(.1,.92)-f*.59);
-   crown(pt,between(.49,.89),between(.42,.86),between(.45,.82),pick([6850123,5994820,7702859]),10);
-   for(let l=0;l<8;l++){const ra=a+l*2.4;blade(at(pt,ra,between(.23,.61),between(.08,.54)),ra,.21,-.016,.025,.064,7440199);}
+   crown(pt,between(.49,.89),between(.42,.86),between(.45,.82),pick([6850123,5994820,7702859]),6,!0);
+   for(let l=0;l<2;l++){const ra=a+l*3.14;blade(at(pt,ra,between(.23,.61),between(.08,.54)),ra,.26,-.016,.025,.088,7440199,!0);}
   }
  },!0);
  batch(scene,"hillside canopy",forest,({rod,crown})=>{
   rod(O,[.65,6.2,.19],.41,.16,6510404,5);
-  for(let j=0;j<4;j++){const p=at([.48,5.35,.12],j*2.4,1.8,between(.4,1.69));rod([.38,3.88,.11],p,.19,.081,6510404,3);edge(groveSkirt,p,2.88,1.74,2.52,5);crown(p,2.92,1.95,2.54,pick([4484681,5405259,3958857]),7,!0);}
-  edge(groveSkirt,[.51,7.9,.1],3.62,2.17,3.28,9,!0);crown([.51,7.9,.1],3.41,1.82,3.14,7573836,8);
+  for(let j=0;j<4;j++){const p=at([.48,5.35,.12],j*2.4,1.8,between(.4,1.69));rod([.38,3.88,.11],p,.19,.081,6510404,3);edge(groveSkirt,p,2.88,1.74,2.52,5);crown(p,2.92,1.95,2.54,pick([4484681,5405259,3958857]),5,!0);}
+  edge(groveSkirt,[.51,7.9,.1],3.62,2.17,3.28,9,!0);crown([.51,7.9,.1],3.41,1.82,3.14,7573836,6,!0);
  });
  let sprays;
  if(typeof document<"u"&&(forest.length||figs.length)&&cfg.sprays!==!1){
@@ -175,9 +176,9 @@ export function buildEcology(THREE,api){
    if(forest.length){const g=eg(groveSkirt);g.computeVertexNormals();batch(scene,"canopy branchlets",forest,g,!1,fr);}
   }
  }
- batch(scene,"bird’s-nest ferns",beds,({blade})=>{for(let j=0;j<16;j++){const inn=j>10;blade(O,j*2.39996,inn?between(.16,.47):between(.54,.91),inn?between(.61,.94):between(.13,.45),.21,between(.1,.17),inn?9219665:pick([4815953,3763270,6723908]));}});
- batch(present,"scarlet ixora",flowers,({crown,blade,rod})=>{for(let j=0;j<3;j++){const a=j*tau/3,p=at(O,a,.31,between(.76,.95));rod(O,p,.018,.013,5668933,3);blade(mix(O,p,.7),a+.7,.26,.15,.06,.089,4353344);for(let k=0;k<3;k++)crown(at(p,k*tau/3,.062,k===1?.05:0),.095,.086,.092,k===1?16751948:15487294,5,!0);}});
- batch(after,"wild ginger and velvet ferns",wild,({frond,blade})=>{for(let j=0;j<7;j++){const a=j*2.4;j<4?frond(O,a,between(.85,1.31),between(.23,.49),.47,.236,5403965,5):blade(O,a,between(.31,.75),between(.78,1.29),.27,.157,pick([6718782,9544011]));}});
+ batch(scene,"bird’s-nest ferns",beds,({blade})=>{for(let j=0;j<16;j++){const inn=j>10;blade(O,j*2.39996,inn?between(.16,.47):between(.54,.91),inn?between(.61,.94):between(.13,.45),.21,between(.1,.17),inn?9219665:pick([4815953,3763270,6723908]),!0);}});
+ batch(present,"scarlet ixora",flowers,({crown,blade,rod})=>{for(let j=0;j<3;j++){const a=j*tau/3,p=at(O,a,.31,between(.76,.95));rod(O,p,.018,.013,5668933,3);blade(mix(O,p,.7),a+.7,.26,.15,.06,.089,4353344,!0);for(let k=0;k<3;k++)crown(at(p,k*tau/3,.062,k===1?.05:0),.095,.086,.092,k===1?16751948:15487294,4,!0);}});
+ batch(after,"wild ginger and velvet ferns",wild,({frond,blade})=>{for(let j=0;j<7;j++){const a=j*2.4;j<4?frond(O,a,between(.85,1.31),between(.23,.49),.47,.236,5403965,3):blade(O,a,between(.31,.75),between(.78,1.29),.27,.157,pick([6718782,9544011]),!0);}});
  batch(after,"lalang and seed heads",weeds,({tri,rod,blade})=>{for(let j=0;j<21;j++){const a=j*2.4,p=at(O,a,rand()*.27),sz=between(.24,.87),tip=at(p,a,sz*.7,sz),kn=at(p,a,sz*.14,sz*.57),rm=at(kn,a+1.57,.04),col=pick([8753223,7961410,9611610,5400629]);tri(p,kn,rm,col,.68);tri(kn,tip,rm,col);j<3&&(rod(p,tip,9e-3,6e-3,11116385,3),blade(tip,a,.11,.17,.022,.024,14731912));}});
  batch(after,"fallen palm fronds",dry,({frond})=>{frond([.07,.02,.02],.23,2.47,.047,.145,.44,9465915,8);});
  batch(after,"pothos on eaves",wall,({rod,tri})=>{

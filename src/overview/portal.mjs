@@ -312,6 +312,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   initialEnvironment:()=>({...env}),async finishPreload(){await show(null);},
   setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();},
   get active(){return !root.hidden;},
+  get cameraIdle(){return !camera||camera.idle;},
   progress(m){phase=({'Loading Jalan Malinja…':'Loading surrounding area…','Preparing campus views…':'Preparing walking views…'})[m]||m;loading.progress(transfer.busy||preload&&!game?phase:m);},
   ready(api){game=api;transfer.ready();}
  };
