@@ -173,9 +173,15 @@
 #loading-view[data-home] :is(.kl-line-wrap,.kl-progress,#loading-status){display:none}
 #loading-view[data-home] .kl-lockup{width:100%;top:calc((100% - var(--land)*.86 - var(--ledge))/2)}
 #loading-view[data-home] .kl-mark{width:min(352px,69vw,51vh)}
-#loading-view[data-home] .kl-mark *,#loading-view[data-home] strong{animation:none}
 #loading-view[data-home] strong{font:650 clamp(14px,2vh,18px)/1.2 system-ui;color:#193754;letter-spacing:.02em;margin:clamp(8px,1.7vh,18px) 0 0}
 #campus-start{display:grid;justify-items:center;gap:clamp(10px,2.4vh,26px);margin-top:clamp(20px,4.2vh,44px)}
+@media(prefers-reduced-motion:no-preference){
+ #loading-view[data-home] strong{animation:kl-caption .55s cubic-bezier(.2,.8,.24,1) 1.45s both}
+ #loading-view[data-home] #campus-start{animation:kl-caption .52s cubic-bezier(.2,.8,.24,1) 1.62s both}
+}
+@media(prefers-reduced-motion:reduce){
+ #loading-view[data-home] :is(.kl-mark *,strong,#campus-start){animation:none}
+}
 #loading-view #campus-start button{
  position:static;display:flex;justify-content:center;align-items:center;white-space:nowrap;
  padding:0 clamp(14px,2.3vw,24px);gap:9px;min-height:52px;
