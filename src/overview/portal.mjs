@@ -336,7 +336,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  if(__OWNER__&&inboxOnly){setOpen(true);root.classList.add('oa-owner-landing');loading.begin('studio','Opening Owner Studio…');admin();loading.rendered('studio');}
  else if(initial)show(null,false,preload).catch(failStartup);else bootStart(true);
  return {show,boot,reveal,beginWalk(a){dismiss();start(a);},...(__OWNER__?{openStudio}:{}),
-  initialEnvironment:()=>({...env}),async finishPreload(){await show(null);},
+  async finishPreload(){await show(null);},
   setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();},
   get active(){return !root.hidden;},
   get cameraIdle(){return !camera||camera.idle;},

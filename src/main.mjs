@@ -144,7 +144,7 @@ import {periodAt} from './overview/weather.mjs';
 import {takePhoto} from './overview/album.mjs';
 import {roofStart} from './overview/handoff.mjs';
 import {portalUI} from './overview/portal.mjs';
-import {campusLoading,paintLoading} from './loading/loading.mjs';
+import {campusLoading,paintLoading,startsInOverview} from './loading/loading.mjs';
 import {control as overviewControl,icon as overviewIcon} from './overview/ui.mjs';
 import {createCorrections} from './overview/corrections.mjs';
 // Player overrides must follow portal and owner stylesheet imports.
@@ -157,12 +157,11 @@ import {meetAtGate} from './friends/avatars.mjs';
 import {stops as partyStops} from './friends/room.mjs';
 import './compact.css';
 
-await openCampus(await window.campusLaunch);
-async function openCampus(launch){
+await openCampus();
+async function openCampus(){
 
 const $=x=>document.getElementById(x),C=s=>new T.Color(s),pressed=(el,v)=>el?.setAttribute('aria-pressed',String(v)),onEv=(el,evs,fn)=>{for(const ev of evs)el.addEventListener(ev,fn);},query=new URLSearchParams(location.search);
 const touch=matchMedia('(pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const quickWalk=launch?.action==='walk';
 const smallDevice=touch||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
 const compact=smallDevice||query.has('lite');
 const qa=__QA__&&query.has('qa'),fastCapture=qa&&query.has('fast');
@@ -211,7 +210,7 @@ try {
 }
 catch {
  $('campus-portal').hidden=true;
- if(!qa&&!__OWNER__)return openPhotoGuide(mapPreviewUrls,quickWalk);
+ if(!qa&&!__OWNER__)return openPhotoGuide(mapPreviewUrls);
  loading.fail('WebGL 2 is unavailable. Try current Chrome or Edge with hardware acceleration enabled.');
  throw Error('WebGL 2 required');
 }
@@ -249,7 +248,7 @@ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=isSoftwareGl?T.BasicShadowMap:T.PCFShadowMap;
 $('world').append(renderer.domElement);
 // The overview and first-person views share one WebGL renderer.
-const initialOverview=!quickWalk&&(!qa||query.has('overview'))&&query.get('autostart')!=='1'&&!query.has('classic');
+const initialOverview=startsInOverview(query,qa);
 // Load the walk rig only for a close-up or a first-person visit. Both
 // views instantiate from the same decoded GLB, including on mobile.
 let studentAsset,studentReady;
@@ -2064,7 +2063,7 @@ if(__QA__&&qa){
 // Only allow entry once geometry, collision, controls and map are available.
 lockEntry(false);syncCoverUi();
 portal.progress('Preparing graphics…');
-if(!quickWalk&&query.get('autostart')==='1')resumeWalking();
+if(query.get('autostart')==='1')resumeWalking();
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.
 const graphics=bindGraphicsRecovery(renderer.domElement,{
@@ -2213,11 +2212,6 @@ portal.ready({
   if(!qa)warmWalkEntry();
  }
 });
-if(quickWalk){
- const {hour,weather,sync}=portal.initialEnvironment();
- setWalkLight(hour,weather,sync);
- if(!enterWalk('gate-1'))resumeWalking({captureLook:false});
-}
 performance.mark('campus-walking-geometry-ready');
 // Share the decoded student asset with the walking actors.
 if(!qa&&!disposed){

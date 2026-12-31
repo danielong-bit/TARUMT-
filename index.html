@@ -3,12 +3,6 @@
  <div class="kl-lockup" tabindex="-1" autofocus>
   <!--campus-logo-->
   <strong>Kuala Lumpur Campus</strong>
-  <div id="campus-start" hidden>
-   <div class="kl-actions">
-    <button id="kl-walk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7M3 12h13" transform="translate(2)"/></svg>Start walk</button>
-    <button id="kl-map" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15"/></svg>Campus map</button>
-   </div>
-  </div>
   <div class="kl-line-wrap"><svg class="kl-loading-line" viewBox="0 0 256 54" aria-hidden="true">
    <path id="kl-route" d="M12 32C54 37 76 4 112 24S160 42 158 24C156 5 130 6 130 23C130 44 185 41 244 13"
     fill="none" stroke="#91b7ce" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 6"/>
@@ -84,8 +78,7 @@
   window.addEventListener('unhandledrejection',failed);
  })(document.getElementById('loading-view'));
 </script>
-<!--campus-launch-->
-<section id="campus-portal" hidden lang="en" aria-label="TAR UMT Campus overview"></section>
+<section id="campus-portal" data-campus-entry="map" hidden lang="en" aria-label="TAR UMT Campus overview"></section>
 <nav id="oa-walk-tools" lang="en" aria-label="Walking tools" hidden></nav>
 <div id="world" class="preparing"></div><button hidden id="malinja-hint" type="button" title="N · Toggle walking directions"><i aria-hidden="true">↑</i><span>Pintu 2</span><b></b><kbd>N</kbd></button><div id="veil"></div><aside id="world-caption" aria-live="polite"></aside><aside id="campus-story-hud" hidden role="status"><b id="campus-story-title"></b><span id="campus-story-objective"></span><button type="button" id="campus-story-map" hidden aria-label="Show story location on map" aria-keyshortcuts="J"><kbd>J</kbd><svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11"/></svg></button></aside><aside id="zone-caption" role="status"><span id="zone-caption-meta"></span><strong id="zone-caption-name"></strong><i aria-hidden="true"></i></aside><div id="flight-pin" hidden>Gate 1 · Landing</div><aside id="flight-status" hidden></aside><details id="tour-environment" hidden>
 <summary id="tour-env-label" aria-label="Flight environment">☀ Clear · Day · 2026</summary>

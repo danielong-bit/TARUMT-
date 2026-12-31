@@ -9,7 +9,7 @@ const places=[
  ['sports','Sports facilities'],['citc','CITC'],['gate-7','Gate 7'],['heritage','Heritage'],
  ['hostel','Hostel'],['sc','Casuarina Café']
 ];
-export function openPhotoGuide(previews,walk){
+export function openPhotoGuide(previews){
  const photos=places.filter(([k])=>previews[k]);
  const guide=document.createElement('main');
  guide.id='photo-guide';
@@ -19,7 +19,7 @@ export function openPhotoGuide(previews,walk){
   <div id="pg-viewport" tabindex="0"><img alt=""></div>
   <footer><button id="pg-prev" type="button"></button><span aria-live="polite"></span><button id="pg-next" type="button"></button></footer>`;
  const get=id=>guide.querySelector('#pg-'+id),img=guide.querySelector('img'),vp=get('viewport');
- let map=!walk||!photos.length,idx=0,scale=1;
+ let map=true,idx=0,scale=1;
  function draw(){
   const [key,label]=map?['official-campus-map','Kuala Lumpur Campus']:photos[idx];
   guide.dataset.view=map?'map':'photo';

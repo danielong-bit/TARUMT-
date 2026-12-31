@@ -14,12 +14,9 @@ test('loading yields at a shared deadline even across short consecutive generato
  for(const n of [4,3,5,1])assert.equal(await buildInFrames(work(n),observed),n);
  assert.deepEqual(times,[6,12]);
 });
-test('shuttle and cat keep one clock across the launch button transition',()=>{
+test('shuttle and cat keep one clock during direct map loading',()=>{
  const css=readFileSync(new URL('../src/loading/loading.css',import.meta.url),'utf8');
- for(const [,selector,body] of css.matchAll(/([^{}]*\[data-home\][^{}]*)\{([^{}]*)\}/g)){
-  assert.doesNotMatch(body,/--trip:|--start:/);
-  assert.doesNotMatch(selector,/\.kl-(shuttle|tyre|body|brake|left-door|right-door|cat-head)/);
- }
+ assert.doesNotMatch(css,/data-home|campus-start/);
  assert.match(css,/--trip:9s;--start:-1.44s/);
  assert.match(css,/\.kl-shuttle,\.kl-body,\.kl-brake,\.kl-left-door,\.kl-right-door,\.kl-tyre,\.kl-cat-head\{/);
 });

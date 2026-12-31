@@ -1,31 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
+import {startsInOverview} from '../src/loading/loading.mjs';
 import {walkBufferRatio,overviewRatio,shadowCadence} from '../src/smooth.mjs';
 import {frameBudget} from '../src/frame-budget.mjs';
 import {campusServer} from '../scripts/serve-campus.mjs';
 import {once} from 'node:events';
-function launch(search='',hash=''){
- const els={},window={},storage=new Map([['tarumt.graphics','smooth']]),access=[];
- const document={getElementById:id=>els[id]??={hidden:true,dataset:{},setAttribute(k,v){this[k]=v},focus(){},querySelector(){return this}}};
- runInNewContext(readFileSync(new URL('../src/loading/launch.js',import.meta.url),'utf8'),{window,document,location:{search,hash,pathname:'/'},URLSearchParams,localStorage:{getItem(k){access.push(k);return storage.get(k);},setItem(k,v){access.push(k);storage.set(k,v);}}});
- return {els,choice:window.campusLaunch,access};
-}
-test('both entry points use automatic graphics and ignore a previously stored preset',async()=>{
- assert.doesNotMatch(readFileSync(new URL('../index.html',import.meta.url),'utf8'),/kl-(quality|smooth)/);
- for(const action of ['walk','map']){
-  const {els,choice,access}=launch();
-  assert.equal(els['kl-quality'],undefined);
-  assert.equal(els['kl-smooth'],undefined);
-  els['kl-'+action].onclick();
-  assert.deepEqual({...await choice},{action});
-  assert.deepEqual(access,[]);
+test('the default player goes directly to the map without a launch menu',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/kl-(quality|smooth|walk|map)|campus-start/);
+ assert.match(html,/data-campus-entry="map"/);
+ for(const s of ['','?v=123','?overview','?lite','?native','?autostart=0']){
+  assert.equal(startsInOverview(new URLSearchParams(s)),true);
  }
 });
-test('direct links still bypass the launcher',async()=>{
- for(const s of ['?qa=1','?overview','?autostart=1','?classic','?native'])assert.equal(await launch(s).choice,null);
- assert.equal(await launch('','#room=ABCDEFGH').choice,null);
+test('explicit walking, classic and QA routes retain their starting view',()=>{
+ for(const s of ['?autostart=1','?classic'])assert.equal(startsInOverview(new URLSearchParams(s)),false);
+ assert.equal(startsInOverview(new URLSearchParams('?qa=1'),true),false);
+ assert.equal(startsInOverview(new URLSearchParams('?qa=1&overview'),true),true);
+});
+test('host delivers the map module immediately without waiting for input',async t=>{
+ const js='// automatic campus overview';
+ const server=campusServer('<head></head><body><section data-campus-entry="map"></section><script type="module">'+js+'</script></body>',null).listen(0,'127.0.0.1');
+ await once(server,'listening');t.after(()=>server.shutdown());
+ const base='http://127.0.0.1:'+server.address().port;
+ const html=await (await fetch(base)).text();
+ assert.doesNotMatch(html,/campusLaunch|automatic campus overview/);
+ const path=html.match(/<script type="module" src="([^"]+)"><\/script>/)[1];
+ const res=await fetch(base+path);
+ assert.equal(await res.text(),js);
+ assert.match(res.headers.get('cache-control'),/immutable/);
 });
 test('alternating late frames trigger a steady quality step without chasing one stall',()=>{
  const b=frameBudget(); for(let i=0;i<48;i++)b.sample(i===3?260:16.7);
@@ -42,7 +46,7 @@ test('screen budgets leave native pixels alone and ease back while dragging',()=
  assert.ok(walkBufferRatio(1920,1080,1,1,{smooth:true})<.7);
  assert.ok(overviewRatio(390,844,3,{smooth:true,interacting:true})<overviewRatio(390,844,3,{smooth:true}));
 });
-test('host sends the launcher before the cached game module',async t=>{
+test('older packed players still receive the launcher before their cached module',async t=>{
  const js='await window.campusLaunch; // campus code';
  const server=campusServer('<head></head><body><script>window.campusLaunch=new Promise(()=>{})</script><script type="module">'+js+'</script></body>',null).listen(0,'127.0.0.1');
  await once(server,'listening');t.after(()=>server.shutdown());

@@ -238,21 +238,23 @@ function respond(req,res,asset){
  res.end(req.method==='HEAD'?undefined:body);
 }
 
-// Hosted games use the same packed source as the offline file. Only our
-// launcher opts in. Old releases and edited owner drafts stay self-contained.
+// Map-first players load their cached module directly. Keep the choice
+// handshake only for older packed players that still ship a launcher.
 function deferCampus(page,assets,prefix='play',protectedAssets=null){
- if(!page.includes('window.campusLaunch=new Promise('))return page;
+ const mapFirst=page.includes('data-campus-entry="map"');
+ if(!mapFirst&&!page.includes('window.campusLaunch=new Promise('))return page;
  if(prefix==='play'&&page.includes('name="tarumt-template"'))return page;
  const marker='<script type="module">',start=page.lastIndexOf(marker);
  if(start<0)return page;
  const end=page.indexOf('</script>',start);
  if(end<0)return page;
  const js=page.slice(start+marker.length,end);
- if(!js.includes('window.campusLaunch'))return page;
+ if(!mapFirst&&!js.includes('window.campusLaunch'))return page;
  const asset=resource(Buffer.from(js),'text/javascript; charset=utf-8','private, max-age=31536000, immutable');
  const path='/campus-assets/'+prefix+'-'+asset.hash+'.mjs';
  assets.set(path,asset);
  if(protectedAssets)protectedAssets.add(path);
+ if(mapFirst)return page.slice(0,start)+'<script type="module" src="'+path+'">'+page.slice(end);
  // Both public launch choices use the same immutable module. Let the
  // browser fetch it while the player chooses, without running the game yet.
  const preload=prefix==='play'?`const network=navigator.connection;

@@ -1,3 +1,7 @@
+export function startsInOverview(query,qa=false){
+ return (!qa||query.has('overview'))&&query.get('autostart')!=='1'&&!query.has('classic');
+}
+
 // One modal owns the shared canvas; only a frame from the requested scene dismisses it.
 export function campusLoading({reduce=false,qa=false}={}){
  const view=document.getElementById('loading-view');
