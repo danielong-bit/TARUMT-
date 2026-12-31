@@ -2,16 +2,44 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {atlasTools} from '../src/guide-map-panel.mjs';
 
-function element(){
+function element(tag,className){
  const events={},attrs={};
- return {style:{},children:[],classList:{toggle(){}},
+ return {tag,className,style:{},children:[],classList:{toggle(){}},
   append(...nodes){this.children.push(...nodes);},
   setAttribute(k,v){attrs[k]=v;},
   getAttribute(k){return attrs[k];},
   addEventListener(k,fn){events[k]=fn;},
+  input(value){this.value=value;events.input();},
   key(key){events.keydown({key,preventDefault(){},stopPropagation(){}});},
  };
 }
+
+test('Landmark filtering follows the campus without moving the map or starting travel',()=>{
+ const top=element(),svg=element(),dialog=element();
+ const groups=['Library','Gate 1','Gate 7'].map((label,id)=>({
+  pin:element(),label:element(),stop:{id,label,visits:[]},x:10+id*100,y:40
+ }));
+ const frame=[0,0,500,300];
+ const atlas=atlasTools({dialog,svg,groups,frames:{west:frame,east:frame},dom:element,create:element,
+  top,body:element(),list:element(),mapPane:element(),disclaimer:element(),note:element(),
+  arrive(){assert.fail('Filtering must not teleport');}});
+ const [search,caption,results]=top.children.find(e=>e.className==='atlas-map-hint').children;
+ const input=search.children.find(e=>e.tag==='input');
+ const visible=()=>results.children.filter(row=>!row.hidden).map(row=>row.getAttribute('aria-label'));
+ groups[2].pin.style.display='none';dialog.open=true;atlas.setRegion('west');
+ const before=svg.getAttribute('viewBox');
+ input.input(' LIBrary ');
+ assert.deepEqual(visible(),['Show Library on map']);
+ input.input('invalid');
+ assert.deepEqual(visible(),[]);assert.match(caption.textContent,/No places/);
+ input.key('Escape');
+ assert.equal(visible().length,2);
+ assert.equal(svg.getAttribute('viewBox'),before);
+ input.input('Library');
+ for(const g of groups)g.pin.style.display=g.stop.id===2?'':'none';
+ atlas.setRegion('east');
+ assert.equal(input.value,'');assert.deepEqual(visible(),['Show Gate 7 on map']);
+});
 
 test('Places lays out pins once per scale, even after many key pans and reopens',()=>{
  const dialog=element(),svg=element(),groups=[];

@@ -13,13 +13,42 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  const compass=dom('div','atlas-compass'),compassSvg=create('svg',{viewBox:'0 0 64 64','aria-hidden':true});
  compassSvg.append(create('circle',{cx:32,cy:32,r:25,class:'atlas-compass-ring'}),create('path',{d:'M32 10 39 38 32 34 25 38Z',class:'atlas-compass-needle'}),create('path',{d:'M32 54 25 26 32 30 39 26Z',class:'atlas-compass-tail'}));
  compass.append(dom('span','atlas-compass-n','N'),compassSvg);mapPane.append(compass);
- const mapHint=dom('div','atlas-map-hint');mapHint.append(dom('span','atlas-hint-title','EXPLORE CAMPUS'),dom('span','atlas-hint-line','Select a landmark to travel'),dom('span','atlas-hint-line','Scroll to zoom · drag to explore'));
+ const mapHint=dom('div','atlas-map-hint'),search=dom('label','atlas-search'),input=dom('input');
+ input.type='search';input.placeholder='Find a place';input.setAttribute('aria-label','Find a place on this campus');
+ search.append(icon('M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0'),input);
+ const results=dom('div','atlas-results'),caption=dom('span','atlas-hint-title');
+ caption.setAttribute('role','status');
+ mapHint.append(search,caption,results);top.append(mapHint);
+ const rows=groups.map(g=>{
+  const name=g.stop.mapLabel??g.stop.label;
+  const row=button('','Show '+name+' on map','atlas-result '+g.kind);
+  const symbol=icon(g.icon?.getAttribute?.('d')||'');
+  symbol.setAttribute('viewBox','-5 -5 10 10');symbol.setAttribute('stroke-width',.88);
+  row.append(symbol,dom('span',null,name),icon('M9 6l6 6-6 6'));results.append(row);
+  row.addEventListener('click',()=>{
+   if(!reference.hidden)showReference(false);
+   focusGroup(g);
+  });
+  return {row,g,terms:[name,g.stop.label,...(g.stop.visits??[]).map(n=>n.label)].join(' ').toLowerCase()};
+ });
+ function filterPlaces(){
+  const q=input.value.trim().toLowerCase();let count=0;
+  for(const {row,g,terms} of rows){
+   row.hidden=g.pin.style.display==='none'||!terms.includes(q);
+   if(!row.hidden)count++;
+  }
+  results.scrollTop=0;
+  caption.textContent=!q?'Landmarks':count?count+(count===1?' place':' places'):'No places found on this campus';
+ }
+ input.addEventListener('input',filterPlaces);
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();rows.find(r=>!r.row.hidden)?.row.click();}
+  if(e.key==='Escape'&&input.value){e.preventDefault();e.stopPropagation();input.value='';filterPlaces();}
+ });
  const key=dom('div','atlas-mini-key');
- key.append(dom('span','atlas-mini-title','MAP KEY'));
  for(const [kind,label] of [['road','Road'],['walk','Footpath'],['facility','Building'],['parking','Parking'],['water','Swimming pool']]){
   const row=dom('span','atlas-mini-row');row.append(dom('i','atlas-mini-swatch '+kind),dom('span',null,label));key.append(row);
  }
- mapHint.append(key);top.append(mapHint);
  const refButton=button('','Official campus map','atlas-ref-toggle'),reference=dom('section','atlas-reference');
  refButton.append(icon('M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15'),dom('span',null,'Original map'));
  reference.hidden=true;reference.id='atlas-official-reference';reference.setAttribute('aria-label','University original map');refButton.setAttribute('aria-controls',reference.id);
@@ -39,7 +68,7 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  drawer.setAttribute('aria-label','Campus places');about.setAttribute('aria-label','Map legend and credits');
  const heading=dom('div','atlas-sheet-head'),dTitle=dom('h3',null,'Places'),dClose=button('×','Close directory'),aHead=dom('div','atlas-sheet-head'),aClose=button('×','Close map information');
  heading.append(dTitle,dClose);drawer.append(heading,list);aHead.append(dom('h3',null,'Map key'),aClose);
- about.append(aHead,note,dom('p','atlas-key','Sky blue · water   /   Blue blocks · buildings   /   Gray · parking'),dom('p','atlas-instructions','Scroll to zoom and drag to pan. With the map focused, use the arrow keys to move, + or − to zoom and Home to reset.'),disclaimer);if(credits)about.append(credits);
+ about.append(aHead,key,note,dom('p','atlas-instructions','Scroll to zoom and drag to pan. With the map focused, use the arrow keys to move, + or − to zoom and Home to reset.'),disclaimer);if(credits)about.append(credits);
  const cardClose=button('×','Close place details','atlas-card-close'),thumb=dom('div','atlas-thumb'),kicker=dom('span','atlas-card-kicker'),title=dom('h3','atlas-card-title'),sub=dom('p','atlas-card-sub'),chips=dom('div','atlas-chips'),go=button('Teleport','Teleport','atlas-teleport');
  card.hidden=true;card.setAttribute('role','region');card.setAttribute('aria-label','Place details');card.append(cardClose,thumb,kicker,title,sub,chips,go);
  zoom.append(plus,minus,reset,north);bar.append(index);if(referenceUrl)bar.append(refButton);bar.append(help);top.append(bar);body.append(drawer,about,card);mapPane.append(zoom);
@@ -61,7 +90,10 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
   }
   const ch=svg.clientHeight,cw=svg.clientWidth;
   const vbScale=ch>0&&cw>0?Math.min(ch/h,cw/w):1.4;
-  const scale=(Math.max(1.85,Math.min(2.25,2.05/vbScale+0.65))/1.6)/view.k;
+  // Keep text legible when a whole district fits in a phone viewport.
+  // Lay out labels at the same scale as their pins so collisions still count.
+  const pinSize=Math.max(1.85,Math.min(2.25,2.05/vbScale+0.65))/1.6;
+  const scale=Math.max(pinSize,Math.min(2.7,1.62/vbScale))/view.k;
   const expanded=view.k>=1.55;
   if(box!==lastBox)svg.setAttribute('viewBox',lastBox=box);
   plus.disabled=view.k>=4.999;minus.disabled=view.k<=1.001;north.textContent=(Math.round(view.k*100)/100)+'×';svg.classList.toggle('atlas-detailed',view.k>=1.8);
@@ -70,7 +102,9 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
   const visible=groups.filter(g=>g.pin.style.display!=='none'),labels=layoutLabels(visible,scale,expanded);
   for(const g of visible){
    g.pin.setAttribute('transform','translate('+g.x+' '+g.y+') scale('+scale+')');
-   const p=labels.get(g.stop.id);g.label.classList.toggle('atlas-label-visible',!!p);g.label.style.display=p?'':'none';if(p){g.label.setAttribute('x',p[0]);g.label.setAttribute('y',p[1]);}
+   const p=labels.get(g.stop.id);
+   g.pin.classList.toggle('atlas-minor',!expanded&&!p);
+   g.label.classList.toggle('atlas-label-visible',!!p);g.label.style.display=p?'':'none';if(p){g.label.setAttribute('x',p[0]);g.label.setAttribute('y',p[1]);}
   }
   positionCard();
  }
@@ -78,7 +112,7 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
   if(card.hidden||!selected||!body.clientWidth)return;
   const r=body.getBoundingClientRect(),c=selected.dot.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight,midX=(c.left+c.right)/2-r.left,midY=(c.top+c.bottom)/2-r.top;
   const right=midX+18,left=midX-18-w,preferred=right+w<=r.width-14?right:left;
-  let x=Math.max(12,Math.min(r.width-w-12,preferred)), y=Math.max(12,Math.min(r.height-h-12,midY-h*.45));
+  let x=Math.max((svg.offsetLeft||0)+12,Math.min(r.width-w-12,preferred)), y=Math.max(12,Math.min(r.height-h-12,midY-h*.45));
   // Do not cover Resume, district toggles, or the directory while their sheet is open.
   const chrome=[head.querySelector('form'),head.querySelector('h2'),dialog.querySelector('.guide-regions'),bar].filter(Boolean);
   for(const el of chrome){
@@ -126,7 +160,7 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  const point=(e)=>{const m=svg.getScreenCTM?.();if(!m)return [view.cx,view.cy];return [(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d];};
  function scale(f,p){hideCard();view=zoomAt(view,frames[district],f,...(p??[]));writeView();}
  plus.addEventListener('click',()=>scale(1.35));minus.addEventListener('click',()=>scale(1/1.35));
- function setRegion(reg){if(!reference.hidden)showReference(false);district=reg;const [l,t,w,h]=frames[reg];view={k:1,cx:l+w/2,cy:t+h/2};hideCard();if(dialog.open)writeView();}
+ function setRegion(reg){if(!reference.hidden)showReference(false);district=reg;input.value='';filterPlaces();const [l,t,w,h]=frames[reg];view={k:1,cx:l+w/2,cy:t+h/2};hideCard();if(dialog.open)writeView();}
  reset.addEventListener('click',()=>setRegion(district));
  svg.addEventListener('wheel',e=>{if(!e.deltaY)return;e.preventDefault();scale(Math.exp(-Math.max(-240,Math.min(240,e.deltaY))*.003),point(e));},{passive:false});
  svg.addEventListener('pointerdown',e=>{if(e.button!==0||e.target?.closest?.('.atlas-pin')||!e.isPrimary)return;
@@ -143,17 +177,18 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  });
  dialog.addEventListener('cancel',e=>{if(!reference.hidden){e.preventDefault();showReference(false);}else if(!card.hidden){e.preventDefault();hideCard(true);}else if(!drawer.hidden){e.preventDefault();showDrawer(false);}else if(!about.hidden){e.preventDefault();showHelp(false);}});
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(dialog.open)writeView();}).observe(svg);
- function focusVisit(key){
-  const group=groups.find(g=>g.stop.visits.some(n=>n.key===key));
-  if(!group)return false;
-
+ function focusGroup(group,key){
   view=clampView(frames[district],{k:2.25,cx:group.x,cy:group.y});
   writeView();showCard(group);
-  const node=group.stop.visits.find(n=>n.key===key);
+  const node=key?group.stop.visits.find(n=>n.key===key):group.stop.visits[0];
   if(activeNode!==node)choose(group,node);
   // Focus Close, so a second Enter cannot accidentally teleport.
   cardClose.focus({preventScroll:true});
   return true;
+ }
+ function focusVisit(key){
+  const group=groups.find(g=>g.stop.visits.some(n=>n.key===key));
+  return group?focusGroup(group,key):false;
  }
  return {attach,setRegion,focusVisit,opened(visitKey){reference.hidden=true;refButton.setAttribute('aria-expanded','false');toggle(index,drawer,false);toggle(help,about,false);hideCard();onOpen?.();if(!visitKey||!focusVisit(visitKey))writeView();},closed(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');clearTimeout(hover);hideCard();}};
 }

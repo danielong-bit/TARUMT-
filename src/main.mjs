@@ -1149,12 +1149,24 @@ function clearWalkInput(){
  stickID=null;drag=null;const knob=$('stick').firstElementChild;if(knob.style.transform)knob.style.transform='';
 }
 let closeWalkTools=()=>{};
+let overPauseControls=false;
+function bindPauseControls(element){
+ element.addEventListener('pointerenter',()=>{
+  if(!paused||touch)return;
+  overPauseControls=true;
+  // Hold the current camera pose across the gap between the two overlays.
+  coverParallaxTarget=coverParallax;
+  controlsChanged();
+ });
+ element.addEventListener('pointerleave',()=>{overPauseControls=false;});
+}
 let paintControls=false,controlsBusyUntil=0;
 function controlsChanged(){
  paintControls=true;
  controlsBusyUntil=performance.now()+300;
 }
 function setPause(v){
+ overPauseControls=false;
  if(v)controlsChanged();
  closeWalkTools();
  if(v)friends?.away();
@@ -1182,8 +1194,16 @@ function selectCoverEra(nextEra){if(busRide)return;coverState.setEra(nextEra);ta
 $('era-present').onclick=()=>selectCoverEra(0);$('future').onclick=()=>selectCoverEra(1);
 $('places-toggle').onclick=e=>{e.stopPropagation();coverState.togglePanel('places');syncCoverUi();};
 $('options-toggle').onclick=e=>{e.stopPropagation();coverState.togglePanel('options');syncCoverUi();};
-entryEl.addEventListener('pointermove',e=>{if(!paused||touch)return;coverParallaxTarget=computeParallaxTarget(e.clientX,e.clientY,innerWidth,innerHeight,reduce);if(lastMenuRenderMs<60||(performance.now()-lastMenuRenderEnd)>=lastMenuRenderMs)forceFrame=true;});
-entryEl.addEventListener('pointerleave',()=>{coverParallaxTarget={yaw:0,pitch:0};forceFrame=true;});
+bindPauseControls(routeMenu);
+entryEl.addEventListener('pointermove',e=>{
+ if(!paused||touch||reduce||overPauseControls||e.target!==entryEl)return;
+ coverParallaxTarget=computeParallaxTarget(e.clientX,e.clientY,innerWidth,innerHeight);
+ if(lastMenuRenderMs<60||(performance.now()-lastMenuRenderEnd)>=lastMenuRenderMs)forceFrame=true;
+});
+entryEl.addEventListener('pointerleave',e=>{
+ if(!paused||touch||reduce||e.relatedTarget?.closest?.('#oa-paused'))return;
+ coverParallaxTarget={yaw:0,pitch:0};forceFrame=true;
+});
 entryEl.addEventListener('click',e=>{
  const isDirectBackdrop=e.target===entryEl;
  if(coverState.shouldBackdropEnter({isDirectBackdrop,hasOpenPanel:coverState.openPanel!==null,isDisabled:$('enter').disabled}))resumeWalking();
@@ -1690,6 +1710,7 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
   if(paused&&panel.open){last=t;return;}
   const now=performance.now();
   if(!pollGpuSync(now))return;
+  if(paused&&overPauseControls&&!entryRevealRequired&&!forceFrame&&blend===target){last=t;return;}
   // Let the browser present the new panel before spending a frame on
   // its 3D background. Never skip the first frame or a camera transition.
   if(paintControls){
@@ -1758,6 +1779,9 @@ const guide=mountGuide({highRelief:terrainAvailable,roads:guideRoads,dialog:pane
  paths:[['west',MELATI_PATH],...(terrainAvailable?[['road',MALINJA_WALKS[0].points.slice(2)],['road',MALINJA_ROAD],['road',TUMBUHAN_LINK],['walk',[citcInset(...TTSS_WALK[0]),...TTSS_WALK]],['walk',[TTSS_WALK.at(-4),...BLOCK_A_PATH]],['walk',BLOCK_AB_LINK],['walk',BLOCK_B_TO_RIMBA],['walk',RIMBA_DK_PATH],['walk',RIMBA_EAST_PATH],['walk',YUM_TO_C_PATH],['walk',YUM_RIMBA_SIDE_PATH],...(hasPool?[['walk',POOL_PARKING_WALK]]:[]),['walk',[...MALINJA_WALK,[-92.6,134.24],[-92.6,120],citcInset(-99.8,120)]]]:[]),...guideRoads.lines.flatMap(line=>guideStrokes(line,terrainAvailable)),...(terrainAvailable?[...gateFrontageStrokes(),...yumEntryStrokes(),['malinja',MALINJA_YUM]]:[])],
  onResume:()=>{if(wasStarted)$('enter').click();},
  onClose:()=>{if(wasStarted){$('entry').hidden=false;$('enter').focus();}}});
+const mapBadge=document.createElement('img');
+mapBadge.alt='TAR UMT';mapBadge.src=busBadgeUrl;
+panel.querySelector('.guide-kicker').replaceChildren(mapBadge);
 let reliefAdded=false,reliefPromise=null;
 function ensureGuideRelief(){
  if(!terrainAvailable||reliefAdded||disposed)return reliefPromise;
@@ -1822,7 +1846,7 @@ async function readyForCapture(allowed){
  return safe();
 }
 function isWalkWarmBusy(){
- return panel.open||portal.active||overviewPending||entryRevealRequired||entryRevealPending||!!entryWarmPending||
+ return overPauseControls||panel.open||portal.active||overviewPending||entryRevealRequired||entryRevealPending||!!entryWarmPending||
   eraController.pending||eraGraphicsBlocked||performance.now()<controlsBusyUntil||
   !paused&&(!!busRide||keys.size>0||drag!==null||lookBusy()||joystick.x!==0||joystick.y!==0||
    Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air');
@@ -1934,6 +1958,11 @@ $('oa-shoot-walk').onclick=async()=>{
 };
 const mapActions=document.createElement('nav');
 mapActions.id='oa-paused';mapActions.lang='en';
+mapActions.setAttribute('aria-label','Campus navigation');
+bindPauseControls(mapActions);
+const pauseBadge=document.createElement('img');
+pauseBadge.className='pause-badge';pauseBadge.alt='TAR UMT';pauseBadge.src=busBadgeUrl;
+entryEl.prepend(pauseBadge);
 mapActions.innerHTML=overviewControl('paused-map','fold','Campus map · M','Map'+keyCap('M'))+
  overviewControl('overview','layers','3D overview · B','3D overview'+keyCap('B'))+
  overviewControl('issue','edit','Report issue · F','Report issue');

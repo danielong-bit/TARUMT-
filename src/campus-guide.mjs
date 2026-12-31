@@ -100,11 +100,7 @@ function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, 
   jumped = !0, dialog.close("travel"), onArrive?.(pose);
  }
  function resume(){if(!dialog.open)return false;jumped=!!onResume;dialog.close('resume');onResume?.();return true;}
- last.addEventListener("click", () => arrive(null));head.querySelector("form")?.addEventListener("submit", (e) => {if(dialog.open){e.preventDefault();resume();}}); // The SVG cartographic palette shades actual footprint shapes, not new map geometry.
- const defs=add("defs",{}),gradient=(id,colors)=>{const g=create("linearGradient",{id,x1:"0",y1:"0",x2:"1",y2:"1"});colors.forEach(([offset,color])=>g.append(create("stop",{offset,"stop-color":color})));defs.append(g);};
- gradient("atlas-roof",[[0,"#cadaef"],[.46,"#acc8e8"],[1,"#87abda"]]);
- gradient("atlas-water-shade",[[0,"#76defd"],[1,"#28aef0"]]);
- gradient("atlas-arena",[[0,"#f6bf9c"],[1,"#ec9f7a"]]);
+ last.addEventListener("click", () => arrive(null));head.querySelector("form")?.addEventListener("submit", (e) => {if(dialog.open){e.preventDefault();resume();}});
  // Road casing is separate from the centre stroke; intersections remain joined.
  drawFootprints(add,zones,projectPoint,highRelief);
  for(const [kind,points,width,id] of paths) {
