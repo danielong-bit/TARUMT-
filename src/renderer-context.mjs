@@ -6,6 +6,16 @@ export function softwareGL(gl){
  const ext=gl.getExtension('WEBGL_debug_renderer_info');
  return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(String(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)));
 }
+// WebGL exposes a preference, not adapter selection. Retry on a fresh
+// canvas so a failed high-performance context cannot pin the fallback.
+export function createCampusRenderer(Renderer,{canvas,antialias,preserveDrawingBuffer}){
+ const quality={antialias,preserveDrawingBuffer};
+ try{
+  return new Renderer({...quality,...(canvas?{canvas}:{}),powerPreference:'high-performance'});
+ }catch{
+  return new Renderer({...quality,powerPreference:'default'});
+ }
+}
 export function probeAttributes(qa=false){
  return {alpha:true,depth:true,stencil:false,antialias:false,premultipliedAlpha:true,
   preserveDrawingBuffer:!!qa,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false};

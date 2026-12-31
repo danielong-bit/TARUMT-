@@ -155,29 +155,26 @@ function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, 
   delta && (list.scrollTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, list.scrollTop + delta)));
  }
  function setRegion(want) {
-  shown = want === "east" && hasEast ? "east" : "west", svg.setAttribute("viewBox", frames[shown].join(" ")); for (const btn of regionButtons)
+  shown = want === "east" && hasEast ? "east" : "west"; for (const btn of regionButtons)
    btn.hidden = !hasEast, btn.setAttribute("aria-pressed", String(btn.dataset.guideRegion === shown));
   for (const { stop, li, pin } of groups) {
    const hide = region(stop.p[0]) !== shown, disp = hide ? "none" : "";
    if (li.hidden !== hide) li.hidden = hide;
    if (pin.style.display !== disp) pin.style.display = disp;
   }
-  atlas.setRegion(shown);if (list.scrollTop) list.scrollTop = 0;
-  if (dialog.scrollTop) dialog.scrollTop = 0;
-  if (body.scrollTop) body.scrollTop = 0;
+  atlas.setRegion(shown);
+  if(dialog.open)dialog.scrollTop=list.scrollTop=body.scrollTop=0;
   return render();
  }
  for (const btn of regionButtons) btn.addEventListener("click", () => { const want = btn.dataset.guideRegion; want !== shown && revealArrival(setRegion(want)); });
  return dialog.addEventListener("close", () => {
   atlas.closed();!jumped && !dialog.open && onClose?.();
  }), { open(visitKey=null) {
-  if (dialog.open) return; jumped = !1, notice.hidden = !0, notice.textContent = "", last.hidden = !travel?.hasPrevious(); const nearest = setRegion(region(reader()[0]));
-  dialog.showModal(), atlas.opened(), dialog.scrollTop = list.scrollTop = body.scrollTop = 0;
+  if (dialog.open) return; jumped = !1, notice.hidden = !0, notice.textContent = "", last.hidden = !travel?.hasPrevious();
   const requested=visitKey&&groups.find(g=>g.visitRows.has(visitKey));
-  if(requested){
-   setRegion(region(requested.stop.p[0]));
-   atlas.focusVisit(visitKey);
-  }else revealArrival(nearest);
+  const nearest=setRegion(region(requested?requested.stop.p[0]:reader()[0]));
+  dialog.showModal();atlas.opened(requested?visitKey:null);dialog.scrollTop=list.scrollTop=body.scrollTop=0;
+  if(!requested)revealArrival(nearest);
  }, render,resume };
 }
 export { GUIDE_MINI, closeToGuidePin, escapePath, guideLandmarks, guideMarker, guidingStops, mapHeading, mountGuide, nearestGuideStop, projectPoint };

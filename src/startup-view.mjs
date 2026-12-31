@@ -6,7 +6,7 @@ import {phaseChangesTransparency,setEraTransparent,eraFeatureVersion} from './er
 // culled interiors. Restrict the warm-up to what the first camera can see.
 // Drivers without KHR_parallel_shader_compile can report "ready" while the
 // compiler is still running. Never block the UI thread waiting on a fence.
-export async function drainGpu(gl,{stopped=()=>false,timeoutMs=10000}={}){
+export async function drainGpu(gl,{stopped=()=>false,timeoutMs=10000,onResume}={}){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync||!gl.flush||gl.isContextLost()||stopped())return false;
  // The same JS WebGL context object survives restoration, but its old
  // sync handles do not. A cancellation alone still permits normal deletion.
@@ -25,6 +25,7 @@ export async function drainGpu(gl,{stopped=()=>false,timeoutMs=10000}={}){
    status=gl.clientWaitSync(fence,0,0);
    if(status!==gl.TIMEOUT_EXPIRED||performance.now()-start>timeoutMs)break;
    await afterPaint();
+   onResume?.();
   }
   return valid()&&!stopped()&&(status===gl.ALREADY_SIGNALED||status===gl.CONDITION_SATISFIED);
  }catch{return false;}
@@ -77,8 +78,11 @@ function textureBytes(map){
 }
 function* textureCandidates(view,explicit){
  yield* explicit;
+ const seenMaterials=new Set();
  for(const object of view.children){
   for(const material of materialsOf(object)){
+   if(seenMaterials.has(material))continue;
+   seenMaterials.add(material);
    for(const key of MAP_KEYS)if(material[key])yield material[key];
    // ShaderMaterial uses actual uniforms instead of standard map slots.
    // onBeforeCompile-injected shared textures are passed explicitly by the
@@ -101,7 +105,9 @@ async function uploadMaps(renderer,view,gl,{serialFences=true,stopped=()=>false,
   // gl.texSubImage2D can synchronously wait for a saturated GPU process.
   // Drain actual preceding upload work before submitting another batch.
   if(serialFences&&queued&&queued+bytes>limit){
-   await drainGpu(gl);
+   // A pending GPU fence already yields to paint. Charge the next CPU
+   // slice from that paint instead of waiting a second, empty frame.
+   await drainGpu(gl,{stopped,onResume:()=>{start=performance.now();}});
    if(performance.now()-start>=7)await afterPaint();
    if(stopped()||gl.isContextLost())return uploads;
    queued=0;start=performance.now();
@@ -138,21 +144,36 @@ function definesKey(defines){
 // A shared material can therefore own several programs. Match the feature
 // switches (not colour/intensity uniforms); don't substitute a plain box for
 // an instanced / skinned / morphed mesh.
-function programSignature(o,m,transparent=m.transparent){
+function meshLayout(o){
  const g=o.geometry,attributes=g?.attributes,morph=g?.morphAttributes;
+ return [o.isInstancedMesh,!!o.instanceColor,!!o.morphTexture,o.isSkinnedMesh,o.isBatchedMesh,!!o._colorsTexture,o.isPoints,
+  !!attributes?.position,!!attributes?.normal,!!attributes?.tangent,!!attributes?.uv,attributes?.color?.itemSize,
+  morph?.position?.length,morph?.normal?.length,morph?.color?.length].join('|');
+}
+function programSignature(o,m,transparent=m.transparent,layout=meshLayout(o)){
  let sig=[m.type,m.customProgramCacheKey?.(),definesKey(m.defines),m.side,m.normalMapType,m.precision,
   transparent,m.blending,m.forceSinglePass,m.vertexColors,m.flatShading,m.fog,m.toneMapped,m.dithering,m.wireframe,
   m.premultipliedAlpha,m.alphaHash,m.alphaToCoverage,m.alphaTest>0,m.clearcoat>0,m.iridescence>0,m.sheen>0,m.transmission>0,
   m.dispersion>0,m.anisotropy>0,m.combine,m.sizeAttenuation,m.depthPacking,m.glslVersion,m.shadowSide,
   m.clipShadows,m.clipIntersection,m.clippingPlanes?.length,shaderId(m.vertexShader),shaderId(m.fragmentShader),
-  o.isInstancedMesh,!!o.instanceColor,!!o.morphTexture,o.isSkinnedMesh,o.isBatchedMesh,!!o._colorsTexture,o.isPoints,
-  !!attributes?.position,!!attributes?.normal,!!attributes?.tangent,!!attributes?.uv,attributes?.color?.itemSize,
-  morph?.position?.length,morph?.normal?.length,morph?.color?.length].join('|');
+  layout].join('|');
  for(let i=0;i<MAP_KEYS.length;i++){
   const k=MAP_KEYS[i],t=m[k];
   sig+='|'+(t?(t.channel??0)+':'+t.mapping+':'+t.isVideoTexture+':'+t.format+':'+t.colorSpace+':'+(k==='envMap'?(t.image?.height??t.image?.[0]?.height):''):'');
  }
  return sig;
+}
+// Props share materials across many meshes. Cache only within one synchronous
+// slice, never across a paint, a compile or an edit to a live material.
+function sliceSignatures(){
+ const byMaterial=new Map();
+ return (object,material,transparent=material.transparent)=>{
+  const layout=meshLayout(object),prior=byMaterial.get(material);
+  if(prior&&prior.layout===layout&&prior.transparent===transparent)return prior.key;
+  const key=programSignature(object,material,transparent,layout);
+  byMaterial.set(material,{layout,transparent,key});
+  return key;
+ };
 }
 function materialKeys(o){return materialsOf(o).map(m=>programSignature(o,m));}
 // Only cache knowledge about the actual renderer's material binding, not a
@@ -183,8 +204,8 @@ function geometryLayoutKey(g){
  }
  return aStr+'|'+mStr+'|'+(g.morphTargetsRelative?1:0)+'|'+(g.isInstancedBufferGeometry?1:0);
 }
-function bindingKey(o,m,transparent=m.transparent){
- return programSignature(o,m,transparent)+'|'+(m.index0AttributeName??'')+'|'+(m.extensions?JSON.stringify(m.extensions):'')+
+function bindingKey(o,m,transparent=m.transparent,signature=programSignature){
+ return signature(o,m,transparent)+'|'+(m.index0AttributeName??'')+'|'+(m.extensions?JSON.stringify(m.extensions):'')+
   '|'+(m.envMap?.uuid??'')+':'+(m.envMap?.version??'')+'|'+geometryLayoutKey(o.geometry)+
   '|'+(o.isLine?1:0)+(o.isLineSegments?1:0)+(o.isSprite?1:0)+(o.receiveShadow?1:0);
 }
@@ -226,10 +247,16 @@ function softwareContext(renderer,scene,camera,phaseLights=null){
   renderer.localClippingEnabled,renderer.clippingPlanes?.length,renderer.capabilities?.logarithmicDepthBuffer,
   renderer.state?.buffers?.depth?.getReversed?.(),camera.layers.mask]);
 }
-function representativeMeshes(meshes){
- const seen=new Set(),result=[];
+async function representativeMeshes(meshes,stopped){
+ const seen=new Set(),result=[],pause=framePause();
+ let signature=sliceSignatures(),count=0;
  for(const o of meshes){
-  const keys=materialKeys(o);
+  if(++count%64===0&&pause.due(performance.now())){
+   await pause();
+   if(stopped())return [];
+   signature=sliceSignatures();
+  }
+  const keys=materialsOf(o).map(m=>signature(o,m));
   if(keys.some(k=>!seen.has(k))){
    for(const k of keys)seen.add(k);
    result.push(o);
@@ -271,7 +298,7 @@ async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>
  const collect=o=>{if(o.isLight&&o.castShadow&&o.shadow&&o.layers.test(camera.layers))lights.push(o);};
  if(phaseLights)phaseLights.forEach(collect);else scene.traverseVisible(collect);
  const result=[],casters=new Set(),seen=new Set(),sources=new Set(),pause=framePause();
- let pending=0;
+ let pending=0,signature=sliceSignatures();
  for(const light of lights){
   let frustum;
   if(!all&&!light.isPointLight){
@@ -282,14 +309,18 @@ async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopped=()=>
   }
   for(const object of meshes){
    if(stopped())return {views:result,casters:[...casters]};
-   if(++pending%32===0)await pause();
+   if(++pending%32===0&&pause.due(performance.now())){
+    await pause();
+    if(stopped())return {views:result,casters:[...casters]};
+    signature=sliceSignatures();
+   }
    if(!object.castShadow&&!(object.receiveShadow&&renderer.shadowMap.type===T.VSMShadowMap))continue;
    if(frustum&&object.frustumCulled&&!frustum.intersectsObject(object))continue;
    casters.add(object);
    const materials=Array.isArray(object.material)?object.material:[object.material];
    for(const source of materials){
     if(!source?.visible)continue;
-    const sourceKey=programSignature(object,source)+'|'+light.isPointLight+'|'+
+    const sourceKey=signature(object,source)+'|'+light.isPointLight+'|'+
      (light.isPointLight?object.customDistanceMaterial?.uuid:object.customDepthMaterial?.uuid);
     if(sources.has(sourceKey))continue;
     sources.add(sourceKey);
@@ -312,7 +343,7 @@ async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPain
  if(!programs.length)return 0;
  // Only force a full GPU fence before querying when KHR_parallel_shader_compile
  // is unavailable (software/legacy drivers). On real hardware GPUs with KHR,
- // polling COMPLETION_STATUS_KHR via program.isReady() never blocks the driver.
+ // poll completion before asking for uniforms and vertex attributes.
  const hasKhr=!software&&!!renderer.extensions?.has?.('KHR_parallel_shader_compile');
  if(!hasKhr&&!await drainGpu(gl,{stopped,timeoutMs})&&strict)return -1;
  const deadline=performance.now()+timeoutMs;
@@ -401,6 +432,7 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
   // Keep each material's own uniforms and vertex layouts. Thousands of
   // repeated campus props can still share a single binding per layout.
   const missing=[],seen=new Map();
+  let signature=sliceSignatures();
   for(let i=0;i<objects.length;i++){
    if(stopped())return 0;
    const object=objects[i];
@@ -408,11 +440,11 @@ async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false
    for(const material of materialsOf(object)){
     let keys=seen.get(material);
     if(!keys)seen.set(material,keys=new Set());
-    const key=bindingKey(object,material);
+    const key=bindingKey(object,material,material.transparent,signature);
     if(!keys.has(key)){keys.add(key);fresh=true;}
    }
    if(fresh&&(!skipBindings||!bindingReady(renderer,object,bindingScope)))missing.push(object);
-   if((i&127)===127)await pause();
+   if((i&127)===127&&pause.due(performance.now())){await pause();signature=sliceSignatures();}
   }
   objects=missing;
  }
@@ -482,7 +514,7 @@ async function eraScope(T,scene,camera,phase,roots,reflection,stopped){
  while(stack.length){
   if(stopped())return null;
   const o=stack.pop();
-  if(++count%64===0)await pause();
+  if(++count%64===0&&pause.due(performance.now()))await pause();
   if(stopped())return null;
   if(!(overrides.has(o)?overrides.get(o):o.visible))continue;
   if(o.layers.test(camera.layers)){
@@ -510,19 +542,19 @@ function eraBinding(state,renderer,m,scope,key,extra){
 async function compileEraMeshes(T,renderer,camera,objects,lightScene,target,context,phase,depth,state,records,stopped,result,software){
  const scope=JSON.stringify([context,!!target,target?.texture?.colorSpace,!!target?.isXRRenderTarget,depth]);
  const pause=framePause(),seen=new Map(),pending=[];
- let n=0;
+ let n=0,signature=sliceSignatures();
  for(const o of objects){
   if(stopped())return;
   for(const m of materialsOf(o)){
    if(!m.visible)continue;
    const transparent=!depth&&phaseChangesTransparency(m)?phase===.5:m.transparent;
-   const key=bindingKey(o,m,transparent);
+   const key=bindingKey(o,m,transparent,signature);
    let keys=seen.get(m);if(!keys)seen.set(m,keys=new Set());
    if(keys.has(key))continue;keys.add(key);
    if(!eraBinding(state,renderer,m,scope,key,records))
     pending.push({o,m,transparent,key});
   }
-  if(++n%128===0)await pause();
+  if(++n%128===0&&pause.due(performance.now())){await pause();signature=sliceSignatures();}
  }
  const prior=renderer.getRenderTarget();
  let startPrograms=renderer.info.programs.length,budgetStart=performance.now();
@@ -651,7 +683,7 @@ export async function prepareEraView(T,renderer,scene,camera,offscreen,{
  }
 }
 
-export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
+export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,student=null,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
  const gl=renderer.getContext();
  if(gl.isContextLost())return {ready:false,reason:'context-lost'};
  if(typeof renderer.compileAsync!=='function')return {ready:false,reason:'unsupported'};
@@ -729,20 +761,35 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    // Programs are cached by GPU feature layout, not by mesh count.
    // Do not send every one of the thousands of repeated surfaces to the
    // driver; compile one representative per shader variant instead.
-   const main=representativeMeshes(view.children);
+   // Student instances are created only as the camera approaches them.
+   // Compile the shared rig's exact skinned layouts without mounting it.
+   const turn=[],colorMeshes=[...view.children];
+   student?.traverseVisible(o=>{
+    if(o.isMesh&&o.material&&o.layers.test(camera.layers)){turn.push(o);colorMeshes.push(o);}
+   });
+   if(walking){
+    // The shuttle and roadside signs start behind the player. A turn can
+    // expose their entire material set in one frame. Limit extra texture
+    // uploads to meshes whose world bounds reach the immediate area.
+    const eye=new T.Vector3().setFromMatrixPosition(camera.matrixWorld),sphere=new T.Sphere();
+    const front=new Set(view.children);
+    for(const o of near){
+     if(front.has(o))continue;
+     colorMeshes.push(o);
+     const bounds=o.boundingSphere??o.geometry?.boundingSphere;
+     if(bounds&&sphere.copy(bounds).applyMatrix4(o.matrixWorld).distanceToPoint(eye)<=80)turn.push(o);
+    }
+   }
+   textures.children.push(...turn);
+   const main=await representativeMeshes(colorMeshes,stopped);
    await compileSlices(T,renderer,scene,camera,main,target,{stopped,software,lighting});
    if(walking){
-    // On hardware GPUs, also pre-warm unique instanced/bumped/double-sided
-    // shader variants that sit just outside the Gate 1 starting cone so turning
-    // the camera never hits a 200-360 ms late GL_ACTIVE_UNIFORMS link stall.
-    const extraTurnVariants=representativeMeshes(near).filter(o=>!main.includes(o)&&(o.isInstancedMesh||o.instanceColor||o.material?.side===T.DoubleSide||o.material?.bumpMap||o.material?.roughnessMap));
-    if(extraTurnVariants.length)await compileSlices(T,renderer,scene,camera,extraTurnVariants,target,{stopped,software,lighting});
     // The reflected view uses a different frustum but the same real render
     // target colour space as the film pass. Keep this to objects that can
     // actually participate in the first draw; warm later views during idle.
     const reflected=reflectionObjects(T,camera,reflection,near,view.children);
     if(reflected.length){
-     const color=offscreen?representativeMeshes([...main,...reflected]):representativeMeshes(reflected);
+     const color=await representativeMeshes(reflected,stopped);
      await compileSlices(T,renderer,scene,camera,color,shadowTarget,{stopped,software,lighting});
      textures.children.push(...reflected);
     }

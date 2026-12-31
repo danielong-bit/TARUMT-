@@ -28,7 +28,7 @@ import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
-export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,smooth,software,corrections,student,initial,preload=false,ownerHome=false}){
+export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,smooth,software,corrections,student,initial,preload=false,ownerHome=false,onWalkRequest}){
  const root=document.getElementById('campus-portal'),el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,curtain=null,curtainScene=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
  let studio=null,studioDock=null,studioActive=false,studioTool='inbox',phase='Entering campus…',pendingFlight=null;
@@ -63,7 +63,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  }
  const home=()=>{if(transfer.busy)transfer.cancel();dismiss();camera.home();el('stage').focus({preventScroll:true});};
  function panel(id,title,content){
-  section=id;const p=el('panel');camera.schedule();p.hidden=false;p.dataset.section=id;
+  section=id;const p=el('panel');camera.layout();p.hidden=false;p.dataset.section=id;
   p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','Close')+'</div>':'')+content;
   if(title)el('close').onclick=dismiss;p.scrollTop=0;return p;
  }
@@ -89,6 +89,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
     await paintLoading();const ready=await drained;
     if(!currentRequest())return;
     if(!ready){transfer.cancel();return;}
+    if(!game)onWalkRequest?.(true);
     done();bootStart(true);
    }
    if(cleanup)dismiss();
@@ -101,7 +102,10 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   },
   change(state){
    const waiting=state==='loading',failed=state==='unavailable',box=el('wait');
-   if(failed||state==='idle'){loading.cancel();camera.cancelApproach();}
+   if(failed||state==='idle'){
+    if(!game)onWalkRequest?.(false);
+    loading.cancel();camera.cancelApproach();
+   }
    box.hidden=!(waiting||failed);root.classList.toggle('oa-waiting',!box.hidden);
    for(const ch of root.children)if(ch!==box)ch.inert=!box.hidden;
    if(!box.hidden){
@@ -173,7 +177,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   show().then(()=>{updateStudioDock();afterLoad(action);}).catch(failStartup);
  }
  const openStudio=()=>{if(__OWNER__)afterLoad(admin);};
- const updateStudioDock=()=>{if(__OWNER__&&studioDock){studioDock.show(studioActive,studioTool);camera?.schedule();}};
+ const updateStudioDock=()=>{if(__OWNER__&&studioDock){studioDock.show(studioActive,studioTool);camera?.layout();}};
  const restoreStudioTool=()=>{if(studioActive){studioTool=section==='editor'?(cleanup?.comparisonOpen?.()?'align':'models'):section==='stats'?'metrics':'inbox';updateStudioDock();}};
  function studioAction(id){
   if(!__OWNER__)return;if(inboxOnly)return withCampus(()=>studioAction(id));
@@ -225,7 +229,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    Object.entries(categories).map(([k,l])=>'<label>'+chip({kind:k})+l+'<input type="checkbox" value="'+k+'"></label>').join(''));
   if(__OWNER__)el('compare').onclick=()=>tool('editor',true);
   const all=el('all'),items=[...el('panel').querySelectorAll('input:not(#oa-all)')];
-  const upd=()=>{for(const i of items)i.checked=!camera.excluded.has(i.value);all.checked=!camera.excluded.size;all.indeterminate=!all.checked&&camera.excluded.size!==items.length;camera.schedule();};
+  const upd=()=>{for(const i of items)i.checked=!camera.excluded.has(i.value);all.checked=!camera.excluded.size;all.indeterminate=!all.checked&&camera.excluded.size!==items.length;camera.layout();};
   for(const i of [...items,all])i.onchange=()=>{for(const x of i===all?items:[i])camera.excluded[i.checked?'delete':'add'](x.value);upd();};
   upd();
  }
@@ -296,7 +300,12 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   discardCurtain();if(camera)el('query').disabled=true;lastSpot=spot;setOpen(true);
   loading.begin('map','Opening campus…',{delay:0});await paintLoading();
   if(beforeDraw&&!await beforeDraw()){loading.cancel();discardCurtain();setOpen(false);return;}
-  if(!camera){await init();loading.progress('Preparing map graphics…','map');const r=await camera.prepare();if(!r.ready)throw Error('Map graphics preparation: '+r.reason);}
+  if(!camera){
+   await init();loading.progress('Preparing map graphics…','map');
+   const rig=software?null:student?.(camera.schedule)?.model;
+   const r=await camera.prepare(rig);
+   if(!r.ready)throw Error('Map graphics preparation: '+r.reason);
+  }
   if(holdForPreload){loading.begin('world','Loading walking scene…');bootStart(true);return;}
   if(env.sync)lighting('auto');
   el('locate').hidden=!spot;

@@ -123,7 +123,9 @@ const arrow = (w, f, x, z, ln, dr = 1, sd = false, pnt = white) => {
 const band = (w, f, x, z, ln, sp, y) => {
  for (let i = 0, st = .98 * ln / 9.45, n = Math.floor(ln / st); i < n; i++) { const u = x - ln / 2 + i * st; w.top([f(u, z - sp / 2), f(u + st * .47, z - sp / 2), f(u + st * 1.14, z + sp / 2), f(u + st * .67, z + sp / 2)], y, yellow, 0, .82 + .14 * hash(i + 13)); }
 };
-function createSurfaces(w, idx) {
+import {buildNow} from '../build-stages.mjs';
+function createSurfaces(w, idx) {return buildNow(surfaceStages(w,idx));}
+export function* surfaceStages(w, idx) {
  if (idx.recurve) drawArenaDrive(w);
  if (w.graded) {
   w.top([[-122.24, 24.76], [-122.24, 25.5], [-121.54, 25.5], [-121.54, 24.76]], .027, 10656652);
@@ -132,7 +134,8 @@ function createSurfaces(w, idx) {
   }
   drawDkApron(w, idx);
  }
- for (const r of idx.lines) surfacePath(w, idx, r);
+ yield;
+ for (const r of idx.lines) {surfacePath(w, idx, r); yield;}
  for (const { road: q, width, t, id } of idx.crossings) {
   if (w.graded && id === "kkb-canopy") continue;
   const h = q.half, nt = Math.round((q.width - .26) / .9), d = q.dir(t), f = frame(q.at(t), Math.atan2(d[0], d[1]));

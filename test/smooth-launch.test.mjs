@@ -7,14 +7,23 @@ import {frameBudget} from '../src/frame-budget.mjs';
 import {campusServer} from '../scripts/serve-campus.mjs';
 import {once} from 'node:events';
 function launch(search='',hash=''){
- const els={},window={},storage=new Map();
+ const els={},window={},storage=new Map([['tarumt.graphics','smooth']]),access=[];
  const document={getElementById:id=>els[id]??={hidden:true,dataset:{},setAttribute(k,v){this[k]=v},focus(){},querySelector(){return this}}};
- runInNewContext(readFileSync(new URL('../src/loading/launch.js',import.meta.url),'utf8'),{window,document,location:{search,hash,pathname:'/'},URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
- return {els,choice:window.campusLaunch};
+ runInNewContext(readFileSync(new URL('../src/loading/launch.js',import.meta.url),'utf8'),{window,document,location:{search,hash,pathname:'/'},URLSearchParams,localStorage:{getItem(k){access.push(k);return storage.get(k);},setItem(k,v){access.push(k);storage.set(k,v);}}});
+ return {els,choice:window.campusLaunch,access};
 }
-test('Start walk defaults to smooth and map respects quality selection',async()=>{
- const a=launch();a.els['kl-walk'].onclick();assert.equal((await a.choice).profile,'smooth');assert.equal((await a.choice).action,'walk');
- const b=launch();b.els['kl-quality'].onclick();b.els['kl-map'].onclick();assert.equal((await b.choice).profile,'quality');assert.equal((await b.choice).action,'map');
+test('both entry points use automatic graphics and ignore a previously stored preset',async()=>{
+ assert.doesNotMatch(readFileSync(new URL('../index.html',import.meta.url),'utf8'),/kl-(quality|smooth)/);
+ for(const action of ['walk','map']){
+  const {els,choice,access}=launch();
+  assert.equal(els['kl-quality'],undefined);
+  assert.equal(els['kl-smooth'],undefined);
+  els['kl-'+action].onclick();
+  assert.deepEqual({...await choice},{action});
+  assert.deepEqual(access,[]);
+ }
+});
+test('direct links still bypass the launcher',async()=>{
  for(const s of ['?qa=1','?overview','?autostart=1','?classic','?native'])assert.equal(await launch(s).choice,null);
  assert.equal(await launch('','#room=ABCDEFGH').choice,null);
 });

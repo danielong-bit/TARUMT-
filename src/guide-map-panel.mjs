@@ -42,14 +42,25 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  index.addEventListener('click',()=>showDrawer(drawer.hidden));dClose.addEventListener('click',()=>showDrawer(false));
  function showHelp(show){if(!reference.hidden)showReference(false);hideCard();toggle(index,drawer,false);toggle(help,about,show);if(!show)help.focus?.();}
  help.addEventListener('click',()=>showHelp(about.hidden));aClose.addEventListener('click',()=>showHelp(false));
- function writeView(){
+ let pinDistrict,pinScale,pinExpanded,lastBox;
+ function writeView(panOnly=false){
   const [, ,w,h]=frames[district],width=w/view.k,height=h/view.k;
-  svg.setAttribute('viewBox',[view.cx-width/2,view.cy-height/2,width,height].join(' '));
-  plus.disabled=view.k>=4.999;minus.disabled=view.k<=1.001;north.textContent=(Math.round(view.k*100)/100)+'×';svg.classList.toggle('atlas-detailed',view.k>=1.8);
-  // Screen-size symbols: zoom reveals geography, rather than growing the pins.
-  const vbScale=(svg.clientHeight>0&&svg.clientWidth>0)?Math.min(svg.clientHeight/h,svg.clientWidth/w):1.4;
+  const box=[view.cx-width/2,view.cy-height/2,width,height].join(' ');
+  // A pan moves the entire SVG, including every pin. Avoid forcing a layout
+  // read and rerunning collision placement for each pointer event.
+  if(panOnly){
+   if(box!==lastBox)svg.setAttribute('viewBox',lastBox=box);
+   return;
+  }
+  const ch=svg.clientHeight,cw=svg.clientWidth;
+  const vbScale=ch>0&&cw>0?Math.min(ch/h,cw/w):1.4;
   const scale=(Math.max(1.85,Math.min(2.25,2.05/vbScale+0.65))/1.6)/view.k;
-  const visible=groups.filter(g=>g.pin.style.display!=='none'),labels=layoutLabels(visible,scale,view.k>=1.55);
+  const expanded=view.k>=1.55;
+  if(box!==lastBox)svg.setAttribute('viewBox',lastBox=box);
+  plus.disabled=view.k>=4.999;minus.disabled=view.k<=1.001;north.textContent=(Math.round(view.k*100)/100)+'×';svg.classList.toggle('atlas-detailed',view.k>=1.8);
+  if(district===pinDistrict&&scale===pinScale&&expanded===pinExpanded){positionCard();return;}
+  pinDistrict=district;pinScale=scale;pinExpanded=expanded;
+  const visible=groups.filter(g=>g.pin.style.display!=='none'),labels=layoutLabels(visible,scale,expanded);
   for(const g of visible){
    g.pin.setAttribute('transform','translate('+g.x+' '+g.y+') scale('+scale+')');
    const p=labels.get(g.stop.id);g.label.classList.toggle('atlas-label-visible',!!p);g.label.style.display=p?'':'none';if(p){g.label.setAttribute('x',p[0]);g.label.setAttribute('y',p[1]);}
@@ -108,20 +119,20 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  const point=(e)=>{const m=svg.getScreenCTM?.();if(!m)return [view.cx,view.cy];return [(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d];};
  function scale(f,p){hideCard();view=zoomAt(view,frames[district],f,...(p??[]));writeView();}
  plus.addEventListener('click',()=>scale(1.35));minus.addEventListener('click',()=>scale(1/1.35));
- function setRegion(reg){if(!reference.hidden)showReference(false);district=reg;const [l,t,w,h]=frames[reg];view={k:1,cx:l+w/2,cy:t+h/2};hideCard();writeView();}
+ function setRegion(reg){if(!reference.hidden)showReference(false);district=reg;const [l,t,w,h]=frames[reg];view={k:1,cx:l+w/2,cy:t+h/2};hideCard();if(dialog.open)writeView();}
  reset.addEventListener('click',()=>setRegion(district));
  svg.addEventListener('wheel',e=>{if(!e.deltaY)return;e.preventDefault();scale(Math.exp(-Math.max(-240,Math.min(240,e.deltaY))*.003),point(e));},{passive:false});
  svg.addEventListener('pointerdown',e=>{if(e.button!==0||e.target?.closest?.('.atlas-pin')||!e.isPrimary)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy,m:svg.getScreenCTM(),moved:false};svg.setPointerCapture(e.pointerId);});
  svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!drag.m)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)<4&&!drag.moved)return;drag.moved=true;hideCard();
-  view=clampView(frames[district],{k:view.k,cx:drag.cx-dx/drag.m.a,cy:drag.cy-dy/drag.m.d});writeView();});
+  view=clampView(frames[district],{k:view.k,cx:drag.cx-dx/drag.m.a,cy:drag.cy-dy/drag.m.d});writeView(true);});
  const end=e=>{if(drag?.id!==e.pointerId)return;if(drag.moved)suppressClick=Date.now()+160;drag=null;};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',end);
  svg.addEventListener('click',e=>{if(Date.now()>=suppressClick&&!e.target?.closest?.('.atlas-pin'))hideCard();});
  svg.addEventListener('keydown',e=>{
   if(!['+','=','-','_','Home','ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(e.key))return;
   e.stopPropagation();e.preventDefault();if(e.key==='Home')return setRegion(district);if('+-=_'.includes(e.key))return scale('=+'.includes(e.key)?1.35:1/1.35);
-  hideCard();const d=26/view.k;view=clampView(frames[district],{k:view.k,cx:view.cx+d*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),cy:view.cy+d*((e.key==='ArrowDown')-(e.key==='ArrowUp'))});writeView();
+  hideCard();const d=26/view.k;view=clampView(frames[district],{k:view.k,cx:view.cx+d*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),cy:view.cy+d*((e.key==='ArrowDown')-(e.key==='ArrowUp'))});writeView(true);
  });
  dialog.addEventListener('cancel',e=>{if(!reference.hidden){e.preventDefault();showReference(false);}else if(!card.hidden){e.preventDefault();hideCard(true);}else if(!drawer.hidden){e.preventDefault();showDrawer(false);}else if(!about.hidden){e.preventDefault();showHelp(false);}});
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(dialog.open)writeView();}).observe(svg);
@@ -137,5 +148,5 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
   cardClose.focus({preventScroll:true});
   return true;
  }
- return {attach,setRegion,focusVisit,opened(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');toggle(index,drawer,false);toggle(help,about,false);hideCard();onOpen?.();writeView();},closed(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');clearTimeout(hover);hideCard();}};
+ return {attach,setRegion,focusVisit,opened(visitKey){reference.hidden=true;refButton.setAttribute('aria-expanded','false');toggle(index,drawer,false);toggle(help,about,false);hideCard();onOpen?.();if(!visitKey||!focusVisit(visitKey))writeView();},closed(){reference.hidden=true;refButton.setAttribute('aria-expanded','false');clearTimeout(hover);hideCard();}};
 }

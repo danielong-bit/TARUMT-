@@ -1,6 +1,12 @@
-// Independent manual viewing clock for a GPU that submits only occasional frames.
-// World simulation retains its bounded dt. The caller opts in only for manual
-// ground looking on software WebGL and resets on controller discontinuities.
+// Pointer lock can combine several samples during a long frame. Keep the
+// direction of the turn, but bound an anomalous jump after lock acquisition.
+export function lockedLook(dx,dy,apply){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||(!dx&&!dy))return;
+ const scale=155/Math.max(155,Math.abs(dx),Math.abs(dy));
+ apply(dx*scale,dy*scale);
+}
+
+// Keep the manual camera clock separate from the bounded physics step.
 export function createManualLookTime(){
  let lastDrawAt=null,pending=null;
  function reset(){lastDrawAt=null;pending=null;}

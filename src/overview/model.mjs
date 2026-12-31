@@ -143,6 +143,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  }else terrain=yield* landscapeStages(T,plan,lite,rng,box,(...a)=>plants.push(a),face,streets,outerFace,cityGlow);
  yield;
  const boundary=boundaryMesh(T,terrain,plan,streets),visibility=visibleMap(T,terrain);
+ visibility.registerFaces(boundary.mesh);
  scene.add(visibility.surface,boundary.mesh,apron(T,plan.gates[0],lite));
  seed=13887;yield;
  yield* buildings(plan,box,face,rng,terrain);
@@ -154,7 +155,8 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  yield* buildArena(T,scene,box,face);yield;
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
- scene.add(new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})));
+ const buildingsMesh=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
+ visibility.registerFaces(buildingsMesh);scene.add(buildingsMesh);
  verts.length=colors.length=0;yield;
  const nightNear=[],reachCache=new Map(),nw=p=>{const k=p[0]+':'+p[2];let v=reachCache.get(k);if(v===undefined)reachCache.set(k,v=campusLightWeight(p[0],p[2]));return v;};
  for(const [i,args] of exterior.entries()){
@@ -164,7 +166,8 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  const outside=new T.BufferGeometry();
  outside.setAttribute('position',new T.Float32BufferAttribute(verts,3));outside.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  outside.setAttribute('nightNear',new T.Float32BufferAttribute(nightNear,1));outside.computeVertexNormals();
- scene.add(new T.Mesh(outside,districtMaterial(T,cityGlow)));
+ const districtMesh=new T.Mesh(outside,districtMaterial(T,cityGlow));
+ visibility.registerFaces(districtMesh);scene.add(districtMesh);
  function* batch(list,g,foliage=false){
   const cells=new Map(),mat=new T.MeshLambertMaterial({toneMapped:false,vertexColors:foliage});if(foliage)foliageDetail(mat);
   let n=0;
@@ -180,7 +183,9 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
     if(yaw===0)m.makeScale(w,h,d).setPosition(x,y,z);else m.compose(p.set(x,y,z),q.setFromAxisAngle(up,yaw),s.set(w,h,d));
     mesh.setMatrixAt(i,m);mesh.setColorAt(i,linear(tint));
    }
-   if(foliage)visibility.registerTrees(mesh);scene.add(mesh);
+   // Blocks, street furniture and trees share the same fixed world-space
+   // instance layout. Clip each cell while keeping its original ID order.
+   visibility.registerInstances(mesh);scene.add(mesh);
   }
  }
  yield;yield* batch(blocks,new T.BoxGeometry());yield;yield* batch(plants,crownGeometry(T,lite),true);
@@ -202,6 +207,6 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  }
  yield;upgrade(assets);yield;
  const cars=traffic(T,scene,plan.roads,level,true,lite),students=walkers(T,scene,level,assets,lite);
- return {scene,terrain,upgrade,boundary,life(time,cam){visibility.update(cam);cars(time,null,true,cityGlow.value,cam);students.update(time,cam,this.hour);},
+ return {scene,terrain,pick:visibility.pick,upgrade,boundary,life(time,cam){visibility.update(cam);cars(time,null,true,cityGlow.value,cam);students.update(time,cam,this.hour);},
   startupTextures:[avenues.texture],release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues)};
 }

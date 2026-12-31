@@ -2,7 +2,8 @@ import { bayuRoof } from "../block-l/placement.mjs";
 import { createCampusArrivals } from "./campus-road-arrivals.mjs";
 import { createRoadIndex, dist } from "./campus-road-math.mjs";
 import { frame, pt, roadWriter } from "./campus-road-geometry.mjs";
-import { createSurfaces } from "./campus-road-surfaces.mjs";
+import { surfaceStages } from "./campus-road-surfaces.mjs";
+import {buildNow} from "../build-stages.mjs";
 import { MELATI_BRIDGE, ROAD_NETWORK, ROAD_CROSSINGS, ROAD_GATES, gateLocal, mapRoad } from "./campus-road-plan.mjs";
 import { MELATI_BOARDS, BOUNDARY_MARKERS, GATE_WAYFINDING } from "./campus-road-signs.mjs";
 import { S2, mid } from "./pack-util.mjs";
@@ -103,8 +104,17 @@ function createRoadFixtures(w, a, idx) {
  }
 }
 export function installCampusRoads(T, a, context = {}) {
+ return buildNow(campusRoadStages(T,a,context));
+}
+export function* campusRoadStages(T, a, context = {}) {
  const recurve = context.recurveMalinja ?? a.scene.userData.campusMalinjaRecurve === true, routes = createRoadIndex({ recurve }), w = roadWriter(T, a, { cell: context.cellSize ?? 66 });
- createSurfaces(w, routes); createRoadFixtures(w, a, routes); createCampusArrivals(w, a, routes, { shelter: context.arcade ?? a.scene.userData.campusBusArcade === true, shuttles: recurve });
+ yield;
+ yield* surfaceStages(w, routes);
+ yield;
+ createRoadFixtures(w, a, routes);
+ yield;
+ createCampusArrivals(w, a, routes, { shelter: context.arcade ?? a.scene.userData.campusBusArcade === true, shuttles: recurve });
+ yield;
  return { zones: ROAD_ZONES, stats: w.finish(), routes };
 }
 export { ROAD_CROSSINGS, ROAD_GATES, ROAD_NETWORK, ROAD_ZONES, createRoadIndex, gateLocal, mapRoad };

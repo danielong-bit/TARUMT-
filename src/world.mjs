@@ -7,10 +7,10 @@ import { installArenaEastCourts, installPickleballRoof } from "./arena-east-cour
 import { seatHillsideBlock, seatSkylineBase, clearWindowBay } from "./hillside-footing.mjs";
 import { installUaSports } from "./ua-sports.mjs";
 import { installSouthCourts } from "./south-courts.mjs";
-import { buildYumYum } from "./yum-yum.mjs";
-import { installTeachingCourts } from "./teaching-courts/index.mjs";
+import { yumYumStages } from "./yum-yum.mjs";
+import { teachingCourtStages } from "./teaching-courts/index.mjs";
 import { fitWestShelters } from "./west-covered.mjs";
-import { installCampusLibrary } from "./campus-library.mjs";
+import { campusLibraryStages } from "./campus-library.mjs";
 import { gateAssembly } from "./gate-alignment.mjs";
 import { buildMelati, GATE3, MELATI_START } from "./melati.mjs";
 import { PARKED_COACH_LIFT } from './campus-packs/campus-road-cars.mjs';
@@ -54,7 +54,8 @@ export function* buildWorldStages(T, a) {
   options.front !== !1 && sign(name, x, Math.min(h - 0.45, 3.25), z + d * 0.5 + 0.08, Math.min(w - 1, 14), 0.72, { background: "#3d4740" }), options.entry && (box(x - 0.05, 1.33, z + d * 0.5 + 0.06, 2.6, 2.66, 0.12, steel), box(x, 2.9, z + d * 0.5 + 1, 4, 0.16, 2.4, roof)), foot && seatHillsideBlock(T, a, { code: options.hillside, x, z, w, d, first, apron, concrete, curb });
  }
  yield;
- const teaching = installTeachingCourts(T, a, { map }); for (let i = 0; i < 54; i++) rng(); for (let i = 0; i < 42; i++) rng();
+ const teaching = yield* teachingCourtStages(T, a, { map });
+ for (let i = 0; i < 54; i++) rng(); for (let i = 0; i < 42; i++) rng();
  yield;
  { const [x, z] = map(396, 718); flat(x, z, 15.2, 16.4, tile, 0.041), box(x, 3.6, z, 12.8, 7.2, 14, brick), block(x, z, 12.8, 14); for (let i = 0; i < 16; i++) rng(); }
  for (let i = 0; i < 60; i++) rng(); flat(...map(262, 723), 30.4, 17.4, ground, 0.029); for (let i = 0; i < 36; i++) rng(); for (let i = 0; i < 36; i++) rng();
@@ -75,14 +76,27 @@ export function* buildWorldStages(T, a) {
    const o = new T.Mesh(new T.ShapeGeometry(sh), ms[mi]);
    o.position.set(dx, 0, zS + zOff); o.receiveShadow = true; o.userData.gradeAnchor = [dx, dz]; o.name = "DK A geometric mural"; scene.add(o);
   }
- })(), bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" }), installCampusLibrary(T, a, { preserveV5Seed: !0 }), bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" }), bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0, hillside: "P" }), bld("DK B", 205, 487, 10, 10, 5.4, { hillside: "DK B" });
+ })();
+ yield;
+ bld("BLOCK M \xB7 FOET & FOBE", 565, 493, 27, 19, 11.5, { hillside: "M" });
+ yield;
+ yield* campusLibraryStages(T, a, { preserveV5Seed: !0 });
+ yield;
+ bld("BLOCK N", 475, 407, 17, 22, 7, { peak: !0, hillside: "N" });
+ yield;
+ bld("BLOCK P", 356, 329, 16, 26, 9, { peak: !0, hillside: "P" });
+ bld("DK B", 205, 487, 10, 10, 5.4, { hillside: "DK B" });
  yield;
  for (let i = 0; i < 32; i++) rng(); for (let i = 0; i < 56; i++) rng(); for (let i = 0; i < 84; i++) rng(); bld("CLUB HOUSE", 936 - 9 / 0.34, 409, 14, 13, 7, { peak: !0, hillside: "Club House" });
- for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a); installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
+ yield;
+ for (let i = 0; i < 24; i++) rng(); const heritage = installHeritageKitchen(T, a);
+ yield;
+ installUaSports(T, a, { map }); for (let i = 0; i < 66; i++) rng();
  yield;
  bld("BLOCK V", 990, 524, 29, 15, 8.4, { hillside: "V" });
  const creamTower = mat("apartment panel", "#d1d1cf"), towerGlass = mat("apartment glazing", "#46535e"), wall = mat("tower weathered", "#919592");
  for (const [j, x, z, h] of [[0, -108, -157, 53], [1, -135, -177, 61], [2, -95, -174, 66], [3, -155, -165, 50]]) {
+  yield;
   const first = scene.children.length;
   box(x, h / 2, z, 19, h, 15, creamTower), box(x, h + 0.35, z, 19.8, 0.7, 15.8, wall); for (let row = 0; row < Math.round(h / 2.9) - 1; row++) {
    const y = 2.5 + row * 2.9; for (let col = 0; col < 7; col++) {
@@ -102,7 +116,8 @@ export function* buildWorldStages(T, a) {
  yield;
  a.highRelief ? fitRimbaEastCanopy(a, { roof, concrete, steel }) : covered([423.5, 624], [393, 629]), a.highRelief ? rimbaWalk(T, a, { roof, concrete, steel }) : covered([371, 630], [371, 700]), a.highRelief ? fitWestShelters(a, { roof, concrete, steel }, map) : (covered([365, 700], [272, 701]), covered([252, 570], [332, 570]), covered([337, 573], [337, 641]));
  yield;
- const campusYum = buildYumYum(T, a, { map }); for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
+ const campusYum = yield* yumYumStages(T, a, { map });
+ for (let i = 0; i < 3; i++) rng(); a.highRelief ? flat(-113, 10.6, 12, 13.9, green, 0.041) : flat(...map(394, 659), 12, 16, green, 0.041);
  yield;
  // Keep gateAssembly atomic: it captures and re-parents its rotation scope.
  // At completed installer boundaries, the loader can paint without changing
@@ -146,10 +161,8 @@ export function* buildWorldStages(T, a) {
  yield;
  bus(43.23751, 43.58332, 1.5465453);
  yield;
- // Gate 1 / Arena display cars were legacy props, not occupied registered
- // parking bays. Keep both walking approaches clear; remove the models AND
- // their shared collision blocks in both eras. Actual parking rows remain.
- yield;
+ // Keep Gate 1 and Arena approaches clear of legacy display cars and
+ // their collision blocks in both eras. Actual parking rows remain.
  const track = new T.Group(); track.rotation.y = 0.74, track.position.set(-288, 0, -81), scene.add(track); const tb = (x, y, z, w, h, d, m) => track.add(box(x, y, z, w, h, d, m));
  tb(0, 11, 0, 6.4, 1.44, 242, concrete); for (const s of [-1, 1]) tb(s * 2.55, 11.86, 0, 0.36, 0.78, 242, concrete); const pierProfile = new T.Shape();
  pierProfile.moveTo(-1.03, 0.05), pierProfile.lineTo(1.03, 0.05), pierProfile.lineTo(1.03, 8.53), pierProfile.lineTo(2.06, 9.87), pierProfile.lineTo(2.06, 10.29), pierProfile.lineTo(-2.06, 10.29), pierProfile.lineTo(-2.06, 9.87), pierProfile.lineTo(-1.03, 8.53), pierProfile.closePath();

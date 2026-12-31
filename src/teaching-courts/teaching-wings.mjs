@@ -114,15 +114,19 @@ function bridge(k,w,ltr){
  for(const [a,b,c] of [[-1,-1,"#9f5452"],[1,1,"#697e4f"]])stoneTable({...k,repeated:(key,fn,x2,y,z2,...r)=>k.repeated(key,fn,x2,y+.055,z2,...r),contact:(x2,z2,w2,d)=>k.contact(x2,z2,w2,d,.179)},(w-2.71)*a,3.257*b,c);
  for(const s of sides){const x=(w-2.8)*s,z=-3.209*s;k.solid(x,.324,z,1.94,.436,.796,bs,S);k.plane("U",x,.544,z,1.815,.681,"#6b513c");for(const dx of [-.546,0,.546])grove(k,x+dx,.552,z,.506,"scene",1.156);k.contact(x,z,2.861,1.898,.123);fallen(k,x,.13,z*.592,1.353,8);}
 }
-function installTeachingWings(kit,map,api){
+import {buildNow} from "../build-stages.mjs";
+function installTeachingWings(kit,map,api){return buildNow(teachingWingStages(kit,map,api));}
+export function* teachingWingStages(kit,map,api){
  let zones;
  for(const {letter,diagram,halfWidth:w} of TEACHING_WING_SITES){
   const k=kit.district(`Block ${letter} \xB7 Teaching court`,map(...diagram),letter==="C"?616035:616048);
   const bim=letter==="D"&&api?.d108===true&&typeof api.support==="function"?d108Bay(kit,k,api):null;
   bridge(bim?.lower??k,w,letter);
   for(const t of sides){const up=t>0?bim:null;galleries(k,t,w,letter,up);for(const s of sides)if(letter==="D"||s===-1&&t===-1)closedBay(up?.lower??k,s,t,w);}
-  if(letter==="C")for(const [rm,sx,sz] of [["C002",1,-1],["C004",-1,1],["C005",1,1]]){const u=local(k,sx,sz);labShell(u,rm);rm==="C002"?workshopLab(u):classroom(u,rm==="C005");}
+  yield;
+  if(letter==="C")for(const [rm,sx,sz] of [["C002",1,-1],["C004",-1,1],["C005",1,1]]){const u=local(k,sx,sz);labShell(u,rm);rm==="C002"?workshopLab(u):classroom(u,rm==="C005");yield;}
   if(bim)bim.build();k.finish();zones=bim?.zones??[];
+  yield;
  }
  return zones;
 }

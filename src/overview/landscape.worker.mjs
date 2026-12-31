@@ -2,6 +2,7 @@ import {Vector2,ShapeUtils,CanvasTexture,PlaneGeometry,SRGBColorSpace,Mesh,MeshL
 const T={Vector2,ShapeUtils,CanvasTexture,PlaneGeometry,SRGBColorSpace,Mesh,MeshLambertMaterial};
 import {createRoadIndex} from '../campus-packs/campus-road-math.mjs';
 import {landscapeStages} from './landscape.mjs';
+import {orientWorkerPixels} from './prepared-terrain-texture.mjs';
 
 // The survey/road/pixel pipeline remains identical; only Canvas2D raster work,
 // planting and terrain construction move off the animation/input thread.
@@ -24,8 +25,9 @@ self.onmessage=({data:{plan,lite,streets}})=>{
   self.postMessage({progress:'landscape complete',count});
   const geometry=terrain.geometry,canvas=terrain.material.map.image;
   const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  orientWorkerPixels(pixels,canvas.width,canvas.height);
   const position=geometry.attributes.position.array,normal=geometry.attributes.normal.array,uv=geometry.attributes.uv.array,index=geometry.index.array;
-  self.postMessage({blocks,plants,faces,exterior,pixels,width:canvas.width,height:canvas.height,parameters:geometry.parameters,position,normal,uv,index},
+  self.postMessage({blocks,plants,faces,exterior,pixels,bottomUp:true,width:canvas.width,height:canvas.height,parameters:geometry.parameters,position,normal,uv,index},
    [pixels.buffer,position.buffer,normal.buffer,uv.buffer,index.buffer]);
  }catch(error){self.postMessage({error:String(error)});}
 };

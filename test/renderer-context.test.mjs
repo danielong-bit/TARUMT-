@@ -1,6 +1,34 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {probeAttributes,probeRendererCanvas,softwareGL} from '../src/renderer-context.mjs';
+import {createCampusRenderer,probeAttributes,probeRendererCanvas,softwareGL} from '../src/renderer-context.mjs';
+
+test('request the discrete GPU first and accept integrated-only hardware without changing graphics',()=>{
+ for(const antialias of [true,false]){
+  for(const highAvailable of [true,false]){
+   const attempts=[],canvas={};
+   class Renderer{
+    constructor(options){
+     attempts.push(options);
+     if(!highAvailable&&options.powerPreference==='high-performance')throw Error('No adapter');
+     this.options=options;
+    }
+   }
+   const quality={antialias,preserveDrawingBuffer:true};
+   const renderer=createCampusRenderer(Renderer,{...quality,canvas});
+   assert.deepEqual(attempts[0],{...quality,canvas,powerPreference:'high-performance'});
+   assert.equal(attempts.length,highAvailable?1:2);
+   assert.deepEqual(renderer.options,highAvailable?attempts[0]:{...quality,powerPreference:'default'});
+  }
+ }
+});
+test('no WebGL adapter still reaches the existing photo guide fallback',()=>{
+ const tries=[];
+ class NoGL{
+  constructor(options){tries.push(options.powerPreference);throw Error('No WebGL');}
+ }
+ assert.throws(()=>createCampusRenderer(NoGL,{antialias:true,preserveDrawingBuffer:false}),/No WebGL/);
+ assert.deepEqual(tries,['high-performance','default']);
+});
 
 function fixture(renderer,{qa=false,override={},lost=false,extension=true,throwDetection=false}={}){
  const calls=[],attrs={...probeAttributes(qa),...override};

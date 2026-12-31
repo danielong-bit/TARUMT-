@@ -73,6 +73,10 @@ export function frameBudget(){
 // Same indexed triangles, UVs, normals and colours as the graded terrain.
 // Small index buffers share the vertex attributes. Keep boundary triangles
 // whole and bound them using all three vertices, including cuts and ramps.
+// Keep consecutive index runs, so a partial tile can be drawn with the
+// original ordering, one draw call and no new buffer or re-upload.
+export const terrainRunSize=128*3;
+export const terrainRuns=new WeakMap();
 export function tileTerrain(T,scene,size=120){
  return buildNow(tileTerrainStages(T,scene,size));
 }
@@ -93,16 +97,20 @@ export function* tileTerrainStages(T,scene,size=120){
    const x=Math.round((p.getX(a)+p.getX(b)+p.getX(c))/(size*3));
    const z=Math.round((p.getZ(a)+p.getZ(b)+p.getZ(c))/(size*3));
    const key=x+','+z;let chunk=bins.get(key);
-   if(!chunk){chunk={index:[],box:new T.Box3()};bins.set(key,chunk);}
+   if(!chunk){chunk={index:[],runs:[]};bins.set(key,chunk);}
+   if(chunk.index.length%terrainRunSize===0)chunk.runs.push(new T.Box3());
+   const box=chunk.runs[chunk.runs.length-1];
    chunk.index.push(a,b,c);
-   for(let j=i;j<i+3;j++)chunk.box.expandByPoint(v.fromBufferAttribute(p,idx[j]));
+   for(let j=i;j<i+3;j++)box.expandByPoint(v.fromBufferAttribute(p,idx[j]));
   }
   yield;
-  for(const [key,{index,box}] of bins){
-   const tile=new T.BufferGeometry();
+  for(const [key,{index,runs}] of bins){
+   const tile=new T.BufferGeometry(),box=new T.Box3();
+   for(const run of runs)box.union(run);
    for(const [name,attribute] of Object.entries(geo.attributes))tile.setAttribute(name,attribute);
    tile.setIndex(index);tile.boundingBox=box;tile.boundingSphere=box.getBoundingSphere(new T.Sphere());
    const mesh=new T.Mesh(tile,surface.material);mesh.name=surface===src?'Ground / '+key:surface.name+' / '+key;
+   if(runs.length>1)terrainRuns.set(mesh,{geometry:tile,runs});
    if(surface.userData.parkingMask)mesh.userData.parkingMask=surface.userData.parkingMask;
    mesh.receiveShadow=surface.receiveShadow;mesh.castShadow=surface.castShadow;group.add(mesh);count++;
    if(count%8===0)yield;
@@ -132,6 +140,14 @@ export function terrainRange(scene){
    if(on!==t.on){t.on=on;t.tile.visible=on;}
   }
  };
+}
+
+// A wet Gate 1 has two separated puddles in one broad bounding sphere.
+// Use the exact same triangle rejection policy in the pre-render bounds
+// pass, but only while our own reflector callback is installed.
+const clipTests=new WeakMap();
+export function reflectionClipped(mirror,camera){
+ return !!clipTests.get(mirror.onBeforeRender)?.(mirror.geometry,camera,mirror.matrixWorld);
 }
 
 // The water surface itself still animates every frame. When the camera and
@@ -170,6 +186,7 @@ export function cacheReflection(T,mirror,readState,hooks){
   projection.copy(camera.projectionMatrix);lastGeometry=mirror.geometry;
   stamp=time;lastBlend=blend;lastLight=light;
  };
+ if(clipped)clipTests.set(mirror.onBeforeRender,clipped);
 }
 
 // WebGLRenderer.setPixelRatio also calls setSize. Resizing the drawing

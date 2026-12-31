@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {createManualLookTime} from '../src/manual-look-time.mjs';
+import {createManualLookTime,lockedLook} from '../src/manual-look-time.mjs';
 const base=(dt)=>1-Math.exp(-dt*18);
 const sample=(clock,now,dt=.055,allowed=true,yaw=.5,pitch=.2,viewYaw=0,viewPitch=0)=>clock.sample({now,dt,allowed,yaw,pitch,viewYaw,viewPitch});
 test('normal cadence and first draw preserve exact original smoothing',()=>{
@@ -38,9 +38,14 @@ test('reverse held manual input gets a fresh bounded correction while simulation
  assert.equal(b.seconds,.5);
 });
 
-test('production integration confines elapsed smoothing to manual software ground view',()=>{
+test('locked turns keep normal sensitivity and bound large mouse samples without losing their direction',()=>{
+ const inputs=[],apply=(x,y)=>inputs.push([x,y]);
+ for(const [x,y] of [[1,-9],[0,0],[155,155],[-310,62],[62,310],[Infinity,1],[7,NaN]])lockedLook(x,y,apply);
+ assert.deepEqual(inputs,[[1,-9],[155,155],[-155,31],[31,155]]);
+});
+test('production integration confines elapsed smoothing to manual ground view',()=>{
  const source=readFileSync(new URL('../src/main.mjs',import.meta.url),'utf8');
- assert.match(source,/manualLookTime=isSoftwareGl&&!native&&!qa\?createManualLookTime\(\):null/);
+ assert.match(source,/manualLookTime=!native&&!qa\?createManualLookTime\(\):null/);
  assert.match(source,/allowed:!prepare&&!preloading&&!paused&&!reel&&!trailer&&!airborne&&!autoWalk&&!studentDialogue.isOpen\(\)/);
  assert.match(source,/vyaw\+=\(yaw-vyaw\)\*lookK;vpitch\+=\(pitch-vpitch\)\*lookK;ey\+=\(\(crouch\?1.12:eye\)-ey\)\*k/);
  assert.match(source,/const ms=Math.min\(55,frameElapsed\);const dt=ms\/1000/);
