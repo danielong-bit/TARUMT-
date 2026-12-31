@@ -80,7 +80,7 @@ test('map orbit clips only offscreen face runs and keeps triangle order on zoom 
 });
 
 test('opening at the current pose stays idle and panel changes only repaint labels',async t=>{
- const elements=new Map(),raf=new Map();let seq=0,draws=0,ratio=1,camera;
+ const elements=new Map(),raf=new Map(),times=[];let seq=0,draws=0,ratio=1,camera;
  t.after(()=>camera?.hold());
  const globals={innerWidth:1200,innerHeight:820,devicePixelRatio:2,addEventListener(){},
   document:{hidden:true,addEventListener(){}},
@@ -98,9 +98,9 @@ test('opening at the current pose stays idle and panel changes only repaint labe
  const renderer={info:{reset(){}},getContext:()=>gl,getPixelRatio:()=>ratio,domElement,render(){draws++;},
   setDrawingBufferSize(w,h,v){ratio=v;domElement.width=Math.floor(w*v);domElement.height=Math.floor(h*v);}};
  const scene=new T.Scene();scene.fog=new T.Fog(0xffffff,200,500);
- camera=makeCamera({T,root:{querySelector},renderer,model:{scene,haze:0,boundary:{resize(){}}},
+ camera=makeCamera({T,root:{querySelector},renderer,model:{scene,haze:0,boundary:{resize(){}},life(time){times.push(time);}},
   plan:{places:[]},pins:new Map(),reduce:false,smooth:false,software:false,choose(){},dismiss(){},rendered(){}});
- const step=()=>{const callbacks=[...raf.values()];raf.clear();for(const fn of callbacks)fn(performance.now());};
+ const step=(now=performance.now())=>{const callbacks=[...raf.values()];raf.clear();for(const fn of callbacks)fn(now);};
  camera.show(null);camera.opening();step();await new Promise(r=>setImmediate(r));step();
  assert.equal(camera.idle,true);assert.equal(raf.size,0);
  const start=draws;
@@ -116,4 +116,18 @@ test('opening at the current pose stays idle and panel changes only repaint labe
  stage.onpointermove({pointerId:1,clientX:200,clientY:40});
  assert.equal(raf.size,0);stage.onpointerup({pointerId:1});
  camera.home();assert.equal(camera.idle,false);step();assert.equal(draws,start+2);
+ // A visible map keeps one frame for traffic, including while holding a
+ // stationary pointer. Further input shares the pending frame.
+ document.hidden=false;camera.view({d:80});
+ const n=times.length;
+ for(let i=0;i<120;i++){
+  if(i===30)stage.onpointerdown({target:{closest:()=>null},button:2,pointerId:2,clientX:10,clientY:40});
+  if(i>=30&&i<50)stage.onpointermove({pointerId:2,clientX:20+i,clientY:40});
+  if(i===90)stage.onpointerup({pointerId:2});
+  assert.equal(raf.size,1);
+  step(1000+i*1000/60);
+  assert.equal(times[n+i],(1000+i*1000/60)/1000);
+ }
+ document.hidden=true;step();
+ assert.equal(times.length,n+120);assert.equal(raf.size,0);
 });

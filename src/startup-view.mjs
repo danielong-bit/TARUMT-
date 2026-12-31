@@ -683,7 +683,7 @@ export async function prepareEraView(T,renderer,scene,camera,offscreen,{
  }
 }
 
-export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,student=null,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
+export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,student=null,ahead=null,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
  const gl=renderer.getContext();
  if(gl.isContextLost())return {ready:false,reason:'context-lost'};
  if(typeof renderer.compileAsync!=='function')return {ready:false,reason:'unsupported'};
@@ -702,9 +702,13 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
  const frustum = new T.Frustum().setFromProjectionMatrix(
   new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
  );
- const view = new T.Group(),near=[];
+ const view = new T.Group(),near=[],upcoming=[];
  scene.traverseVisible(o => {
-  if (!(o.isMesh || o.isLine || o.isPoints) || !o.layers.test(camera.layers)) return;
+  if (!(o.isMesh || o.isLine || o.isPoints))return;
+  if(!o.layers.test(camera.layers)){
+   if(walking&&!software&&ahead?.has(o))upcoming.push(o);
+   return;
+  }
   near.push(o);
   if (o.frustumCulled && !frustum.intersectsObject(o)) return;
   // Read-only references. Object3D.add would reparent live campus geometry.
@@ -781,7 +785,9 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     }
    }
    textures.children.push(...turn);
-   const main=await representativeMeshes(colorMeshes,stopped);
+   // Only prepare program variants for upcoming cells. Leave textures,
+   // shadow casters and the first draw limited to the current surroundings.
+   const main=await representativeMeshes(colorMeshes.concat(upcoming),stopped);
    await compileSlices(T,renderer,scene,camera,main,target,{stopped,software,lighting});
    if(walking){
     // The reflected view uses a different frustum but the same real render

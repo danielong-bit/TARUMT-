@@ -1,19 +1,58 @@
 import {makeCampusStory} from '../campus-story.mjs';
+import {flightMenu} from '../flight-menu.mjs';
+import {control} from './icons.mjs';
 import {destinations} from './navigate.mjs';
 import {button} from './tools.mjs';
 
 const focusTitle=p=>{const t=p?.querySelector?.('.oa-title strong');if(t){t.setAttribute('role','heading');t.setAttribute('aria-level','2');t.tabIndex=-1;t.focus({preventScroll:true});}};
 
-export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenEnabled=false,fullscreen=false}={}){
- const player=[['story','book','First Lunch · Campus story'],['bus','bus','Campus shuttle timetable'],['help','help','Controls and help'],...(fullscreenEnabled?[['full','full',fullscreen?'Exit fullscreen':'Fullscreen']]:[])];
- const campus=[['stats','stats','Campus statistics'],['fix','edit','Report map issue'],['my-reports','book','My local reports']];
+export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenEnabled=false,fullscreen=false,resume=false}={}){
+ const player=[['story','book','First Lunch story'],['bus','bus','Shuttle times and boarding']];
+ const controls=[['help','help','How to play'],['directions','path','Get walking directions']];
+ const walking=[...(resume?[['go-gate-1','walk','Walk from Gate 1']]:[]),['go-arena-roof','sport','Walk from Sky Field'],['go-classic','layers','Walking menu · 2026 / 2126']];
+ const display=fullscreenEnabled?[['full','full',fullscreen?'Exit fullscreen':'Fullscreen']]:[];
+ const campus=[['stats','stats','Campus statistics'],['fix','edit','Report a map issue'],['my-reports','book','My saved reports']];
  const login=!owner&&online!==false&&(protocol==='http:'||protocol==='https:');
- return {owner:owner?[['studio','edit','Owner dashboard']]:login?[['login','edit','Admin login']]:[],player,campus,ownerFirst:owner,offlineNote:!owner&&!login};
+ return {owner:owner?[['studio','edit','Owner dashboard']]:login?[['login','','Admin login']]:[],controls,player,walking,display,campus,ownerFirst:owner,offlineNote:!owner&&!login};
 }
 export function openPlayerMore(ctx,opts){
- const m=moreMenuEntries(opts),grp=(t,r)=>r.length?'<p class="oa-menu-heading">'+t+'</p>'+r.map(a=>button(...a)).join(''):'',own=grp('Owner',m.owner);
- const panel=ctx.panel('more','More options',(m.ownerFirst?own:'')+grp('Explore & play',m.player)+grp('Campus tools',m.campus)+(!m.ownerFirst?own:'')+(m.offlineNote?'<p class="oa-offline-note">Owner login requires the hosted campus site and an internet connection.</p>':''));
- for(const [id] of [...m.player,...m.campus,...m.owner]){const n=ctx.el(id);if(n&&typeof opts.actions[id]==='function')n.onclick=opts.actions[id];}
+ const m=moreMenuEntries(opts),actions=opts.actions;
+ const rows=list=>list.filter(([id])=>typeof actions[id]==='function').map(a=>button(...a)).join('');
+ const group=(title,list)=>{
+  const content=rows(list);
+  return content?'<details class="oa-submenu"><summary>'+title+'</summary>'+content+'</details>':'';
+ };
+ const panel=ctx.panel('more','Campus menu',
+  (m.ownerFirst?rows(m.owner):'')+rows(m.controls)+rows(m.player)+rows(m.display)+
+  group('More ways to walk',m.walking)+group('Map info and reports',m.campus)+
+  (!m.ownerFirst?rows(m.owner):'')+
+  (m.offlineNote?'<p class="oa-offline-note">Owner login requires the hosted campus site.</p>':''));
+ for(const [id] of [...m.controls,...m.player,...m.walking,...m.display,...m.campus,...m.owner]){
+  const n=ctx.el(id);if(n)n.onclick=actions[id];
+ }
+ focusTitle(panel);
+}
+export function openCampusTours(ctx){
+ const flights=guided=>flightMenu.filter(f=>f.guided===guided).map(({action,icon,label})=>{
+  const [name,time]=label.split(' · ');
+  return control('go-'+action,icon,label,name+(time?'<span class="oa-duration">'+time+'</span>':''));
+ }).join('');
+ const panel=ctx.panel('tour','Campus tours',
+  '<p class="oa-menu-heading">Guided flights</p>'+flights(true)+
+  '<p class="oa-menu-heading">Fly it yourself</p>'+flights(false));
+ for(const {action} of flightMenu)ctx.el('go-'+action).onclick=()=>ctx.start(action);
+ focusTitle(panel);
+}
+export function openOverviewHelp(ctx,back){
+ const panel=ctx.panel('help','How to play',
+  '<p class="oa-menu-heading">3D overview</p>'+
+  '<p>Drag to pan. Right-drag to rotate. Scroll or pinch to zoom. Press <kbd>X</kbd> to see the whole campus.</p>'+
+  '<p>Choose a place to walk from there, or select <b>Walk from Gate 1</b>. For a flyover, choose <b>Tours</b>.</p>'+
+  '<p class="oa-menu-heading">While walking</p>'+
+  '<p>Move with <kbd>WASD</kbd> or the joystick. Drag to look around.</p>'+
+  '<dl class="oa-keys">'+[['M','Map'],['N','Route arrow'],['B','3D overview'],['X','Full campus view'],['U','Shuttle action'],['L','Lighting'],['0','Mute or unmute']].map(([key,label])=>'<dt><kbd>'+key+'</kbd></dt><dd>'+label+'</dd>').join('')+'</dl>'+
+  button('help-back','arrow','Back to menu'));
+ ctx.el('help-back').onclick=back;
  focusTitle(panel);
 }
 export function storyOverviewInfo(status={}){
@@ -40,7 +79,7 @@ export function openStoryOverview(ctx,{status,places,onMap,onDirections,onBack,f
   info.notes.map(n=>`<p class="oa-story-note">${n}</p>`).join('')+(loc?button('story-map','map','Show '+info.place+' on map'):'')+(canRoute?button('story-route','path','Plan route to '+info.place):'')+
   (info.arrival&&!canRoute?'<p>Route unavailable in this build. Open the map and choose another entrance.</p>':'')+
   `<details class="oa-story-checklist"><summary>Story milestones</summary><ul>${info.goals.map(([l,d])=>`<li><span aria-hidden="true">${d?'✓':'○'}</span>${l}<small>${d?'Done':'Not yet'}</small></li>`).join('')}</ul></details><p>Fictional story · Story progress stays on this device. You can keep exploring without completing it.</p>`+
-  button('story-back','arrow',from==='tour'?'Back to campus tours':'Back to More options'));
+  button('story-back','arrow',from==='tour'?'Back to campus tours':'Back to menu'));
  if(loc)ctx.el('story-map').onclick=()=>onMap(loc);
  if(canRoute)ctx.el('story-route').onclick=()=>onDirections(loc.arrival);
  ctx.el('story-back').onclick=onBack;focusTitle(panel);return info;

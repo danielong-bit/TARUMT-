@@ -18,6 +18,31 @@ function sameCars(a,b){
 }
 const versions=s=>s.children.map(o=>[o.instanceMatrix.version,o.geometry.attributes.tyreLift.version]);
 
+test('Gate 1 traffic draws the current frame on uneven steps and still brakes at a crossing',()=>{
+ const map=campusPlan({walking:true}),scene=new T.Scene(),ref=new T.Scene();
+ const [x,z]=map.gates[0].p,player={x,y:0,z};
+ const update=traffic(T,scene,map.roads,()=>0,false,false);
+ const clock=traffic(T,ref,map.roads,()=>0,false,false);
+ const rows=m=>Array.from({length:m.count},(_,i)=>Array.from(m.instanceMatrix.array.subarray(i*16,i*16+16)));
+ let time=0;
+ for(const dt of [0,.017,.044,.006,.023,.05,.014,.034,.012,.008]){
+  time+=dt;
+  update(time,player);clock(time);
+  for(const [i,m] of scene.children.entries()){
+   const expected=rows(ref.children[i]).filter(a=>Math.hypot(a[12]-x,a[14]-z)<=110);
+   assert.deepEqual(rows(m),expected);
+  }
+ }
+ const batch=scene.children.find(m=>m.count>0),car=rows(batch)[0];
+ const crossing={x:car[12]+3*car[8],z:car[14]+3*car[10],y:0};
+ for(let i=0;i<10;i++){
+  update(time+=.05,crossing);
+  assert.ok(rows(batch).some(a=>a[12]===car[12]&&a[14]===car[14]));
+ }
+ update(time+=.02,player);
+ assert.ok(!rows(batch).some(a=>a[12]===car[12]&&a[14]===car[14]));
+});
+
 test('Walking traffic keeps exact wheel offsets with a pavement index, including gaps and deck changes',()=>{
  const scene=new T.Scene(),ref=new T.Scene(),roads=campusPlan({walking:true}).roads;
  const road=(x,z)=>.012*x+.021*z+.04*Math.sin(z*.75)*Math.cos(x*.63);

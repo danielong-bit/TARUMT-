@@ -52,11 +52,16 @@ export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=fal
  if(loadStudent)Promise.resolve().then(loadStudent).then(t=>{if(dead)return;template=t;status='ready';if(visible)populate();}).catch(()=>{status='error';});
  return {
   setVisible(on){visible=!!on;host.visible=visible;if(visible)populate();},
-  tick(t,steer=0){if(!visible||!riders.length)return;
-   const step=1/(lite?10:12);
-   if(driver&&((Math.abs(steer-lastSteering)>.012)||(!reduce&&t-last>=step))){driver.rig.pose(driver.station,{lift:0,look:steer*.22,breath:reduce?0:Math.sin(t*1.3)*.006,steer});driver.av.skelCtrl?.markDirty();lastSteering=steer;if(!reduce&&t-last>=step){last=t;return;}}
-   if((!reduce&&t-last<step)||(reduce&&last!==-Infinity))return;last=t;
-   if(reduce){for(const {av,rig,seat} of riders){rig.pose({kind:'ride',seat:.42},{lift:0,look:seat.look,breath:0});av.skelCtrl?.markDirty();}return;}
+  tick(t,steer=0){if(!visible)return;
+   // A steering update must not consume the next passenger animation sample.
+   const sample=!reduce&&t-last>=1/(lite?10:12);
+   if(driver&&(Math.abs(steer-lastSteering)>.012||sample)){
+    driver.rig.pose(driver.station,{lift:0,look:steer*.22,breath:reduce?0:Math.sin(t*1.3)*.006,steer});
+    driver.av.skelCtrl?.markDirty();lastSteering=steer;
+   }
+   if(!sample)return;
+   last=t;
+   if(!riders.length)return;
    const {av,rig,seat,id}=riders[riderCursor%riders.length];riderCursor++;const phase=id*1.73;
    rig.pose({kind:'ride',seat:.42},{lift:0,look:seat.look+Math.sin(t*.32+phase)*.15,breath:Math.sin(t*1.5+phase)*.008});
    av.skelCtrl?.markDirty();

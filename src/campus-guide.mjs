@@ -102,9 +102,9 @@ function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, 
  function resume(){if(!dialog.open)return false;jumped=!!onResume;dialog.close('resume');onResume?.();return true;}
  last.addEventListener("click", () => arrive(null));head.querySelector("form")?.addEventListener("submit", (e) => {if(dialog.open){e.preventDefault();resume();}}); // The SVG cartographic palette shades actual footprint shapes, not new map geometry.
  const defs=add("defs",{}),gradient=(id,colors)=>{const g=create("linearGradient",{id,x1:"0",y1:"0",x2:"1",y2:"1"});colors.forEach(([offset,color])=>g.append(create("stop",{offset,"stop-color":color})));defs.append(g);};
- gradient("atlas-roof",[[0,"#b8b8a0"],[.46,"#8e9a82"],[1,"#657b68"]]);
- gradient("atlas-water-shade",[[0,"#78b6bc"],[1,"#377e8a"]]);
- gradient("atlas-arena",[[0,"#b29c84"],[1,"#816f61"]]);
+ gradient("atlas-roof",[[0,"#cadaef"],[.46,"#acc8e8"],[1,"#87abda"]]);
+ gradient("atlas-water-shade",[[0,"#76defd"],[1,"#28aef0"]]);
+ gradient("atlas-arena",[[0,"#f6bf9c"],[1,"#ec9f7a"]]);
  // Road casing is separate from the centre stroke; intersections remain joined.
  drawFootprints(add,zones,projectPoint,highRelief);
  for(const [kind,points,width,id] of paths) {
@@ -140,7 +140,7 @@ function mountGuide({ highRelief=true, roads, dialog, svg, list, reader, field, 
   if (marker.halo !== lastArrowHalo) arrow.classList.toggle("guide-you-halo", lastArrowHalo = marker.halo);
   if (marker.d !== lastArrowD) arrow.setAttribute("d", lastArrowD = marker.d);
   const nearest = nearestGuideStop(places, x, z, area, footY, supportId), side = area === "east" ? "East" : "West", visit = nearest?.visitDistance < ARRIVAL_RADIUS ? nearest.visit?.label : null, prefix = (nearest?.s.label ?? "") + " \xB7 ", detail = visit && visit !== nearest.s.label ? " \xB7 " + (visit.startsWith(prefix) ? visit.slice(prefix.length) : visit) : "", text = area !== shown ? "You\u2019re in " + side + " Campus \xB7 Off this map" : nearest && nearest.d < 45 ? "Near " + nearest.s.label + detail + " \xB7 " + side + " Campus" : "You\u2019re in " + side + " Campus";
-  const nextNote = (area === shown ? "Gold arrow: you \xB7 " : "") + "N \u2191 \xB7 Solid: roads \xB7 Dashed: walks" + relief, nextAria = "Schematic game map. " + text + ".";
+  const nextNote = (area === shown ? "Red arrow: you \xB7 " : "") + "N \u2191 \xB7 Solid: roads \xB7 Dashed: walks" + relief, nextAria = "Schematic game map. " + text + ".";
   if (nextNote !== lastNoteText) note.textContent = lastNoteText = nextNote;
   if (text !== lastPlayerText) playerNote.textContent = lastPlayerText = text;
   if (nextAria !== lastAria) svg.setAttribute("aria-label", lastAria = nextAria);

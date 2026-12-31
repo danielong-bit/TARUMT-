@@ -9,7 +9,7 @@ test('only the designated adult persona gains relationship progress; repeated re
  assert.match(st.view(adult,'story:invite','zh').line,/get to know each other a little first/);
  st.reply(adult,'story:study');st.reply(adult,'story:study');assert.equal(st.score(),2);
  st.reply(adult,'story:campus');assert.equal(st.score(),3);st.reply(adult,'story:invite');assert.equal(st.snapshot().phase,'pending');
- assert.equal(st.score(),4);assert.equal(st.objective('zh'),'Meet Yuqing at Yum Yum · G Map');
+ assert.equal(st.score(),4);assert.equal(st.objective('zh'),'Meet Yuqing at Yum Yum · M Map');
 });
 test('a planned rendezvous switches only after leaving visible distance, then both date topics unlock a mutual promise',()=>{
  const store=disk(),st=makeCampusStory(store);st.start(adult);st.reply(adult,'story:study');st.reply(adult,'story:campus');st.reply(adult,'story:invite');

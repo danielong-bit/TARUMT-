@@ -56,6 +56,20 @@ test('Planar refresh follows movement, changes to light, captures and elapsed ti
  state.force=true;draw();draw();assert.equal(count,6);
 });
 
+test('moving reflection reuse is bounded by time, displacement, orientation, projection and era',()=>{
+ const water=new T.Mesh(),camera=new T.PerspectiveCamera(),state={time:0,blend:0,light:1,moveInterval:.14};
+ let count=0;water.onBeforeRender=()=>count++;
+ cacheReflection(T,water,()=>state);
+ const draw=dt=>{state.time+=dt;water.onBeforeRender(null,null,camera);};
+ draw(0);camera.position.x=.001;draw(1/60);assert.equal(count,1);
+ draw(1/60);assert.equal(count,2);
+ camera.position.x+=.15;draw(.001);assert.equal(count,3);
+ camera.rotation.y+=.05;draw(.001);assert.equal(count,4);
+ camera.zoom=1.1;camera.updateProjectionMatrix();draw(.001);assert.equal(count,5);
+ state.blend=.02;draw(.001);assert.equal(count,6);
+ water.scale.x=2;water.updateMatrixWorld();draw(.001);assert.equal(count,7);
+});
+
 test('software budget uses completed GPU fence duration, not suspended-tab outliers',()=>{
  const q=frameBudget();
  assert.equal(q.sampleGpu(1800),false);assert.equal(q.scale,1);

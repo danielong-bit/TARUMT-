@@ -41,7 +41,8 @@ export function* viewCellStages(T,roots,lite){
   }
  }
  const binList = [...bins.values()];
- let px = 1 / 0, pz = 1 / 0, lastFogR = -1; return (x, z, density = 0) => {
+ let px = 1 / 0, pz = 1 / 0, lastFogR = -1;
+ function update(x, z, density = 0){
   if (!Number.isFinite(x) || !Number.isFinite(z)) return;
   const fogR = Number.isFinite(density) && density > 0 ? 2.65 / Math.max(0.001, density) : 1 / 0;
   if ((x - px) ** 2 + (z - pz) ** 2 < 4 && (fogR === lastFogR || Math.abs(fogR - lastFogR) < 6)) return;
@@ -54,6 +55,20 @@ export function* viewCellStages(T,roots,lite){
    const m = largeList[i], lim = fogR === 1 / 0 ? 1 / 0 : fogR + m.r + (m.on ? 6 : 0), on = lim === 1 / 0 || (x - m.x) ** 2 + (z - m.z) ** 2 < lim * lim;
    if (on !== m.on) { m.on = on; m.o.layers.mask = on ? 1 : 0; }
   }
+ }
+ // Find cells the player can enter without ever switching a live layer.
+ // Closest approach to the segment also catches short-range furnishings
+ // that would already be behind the player at the end of the run.
+ update.ahead=(x,z,yaw,distance)=>{
+  const dx=-Math.sin(yaw),dz=-Math.cos(yaw),result=new Set();
+  for(const b of binList){
+   if(b.on)continue;
+   const u=b.x-x,v=b.z-z,t=Math.max(0,Math.min(distance,u*dx+v*dz));
+   if((u-t*dx)**2+(v-t*dz)**2>(b.dist+6)**2)continue;
+   for(const mesh of b.list)result.add(mesh);
+  }
+  return result;
  };
+ return update;
 }
 export { viewCells };

@@ -220,7 +220,7 @@ loading.monitor(renderer.domElement);
 // Register Three's context events and the loading monitor before yielding.
 if(!qa&&softwareCanvas)await paintLoading();
 renderer.debug.checkShaderErrors=!!qa;
-const route=routeCompass($('malinja-hint')),budget=frameBudget(),native=query.has('native');
+const route=routeCompass($('malinja-hint'),syncRouteControl),budget=frameBudget(),native=query.has('native');
 // Choose scene detail once. The live frame budget adapts the drawing
 // buffer without rebuilding geometry or changing how the camera moves.
 const lite=compact||isSoftwareGl&&!native&&!qa;
@@ -232,9 +232,19 @@ function fitBuffer(){
  fitCanvas(renderer,innerWidth,innerHeight,ratio);
 }
 let fitOnDraw=false;
-let friends=null;
+let friends=null,walkInitialized=false;
 let busRide=null,autoWalk=null,portalWeather=false,walkHour=18.75,localClock=false;
-$('malinja-hint').onclick=()=>{autoWalk=null;route.show(false);};
+function syncRouteControl(shown,planned){
+ const button=$('oa-route');if(!button)return;
+ button.setAttribute('aria-pressed',String(shown));
+ button.title=(shown?'Hide':'Show')+(planned?' route arrow':' route to Yum Yum')+' · N';
+ button.setAttribute('aria-label',button.title);
+}
+function toggleRoute(){
+ if(paused||reel||flight?.phase==='air'||busRide)return;
+ route.toggle();autoWalk=null;
+}
+$('malinja-hint').onclick=toggleRoute;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=isSoftwareGl?T.BasicShadowMap:T.PCFShadowMap;
 $('world').append(renderer.domElement);
@@ -262,10 +272,8 @@ async function loadCompressedGate(url){
 }
 let gateSource;
 const getGate=()=>gateSource??=loadCompressedGate(gateGLBGz);
-// Let the campus overview uncover as soon as its own map is rendered, without
-// stalling on walking shaders or a hidden walking frame. Once the overview is
-// visible (or walking is requested), build CPU-only walking geometry quietly
-// in background slices while keeping WebGL strictly owned by the active view.
+// Keep the main thread free for map traffic and controls. Only independent
+// assets and the ground worker may prepare ahead of an explicit walk request.
 let walkRequested=!initialOverview,overviewReadyResolve=null,disposed=false;
 const overviewShown=initialOverview&&!ownerHome?new Promise(resolve=>{overviewReadyResolve=resolve;}):Promise.resolve(true);
 const portalLoading=overviewReadyResolve?{
@@ -298,6 +306,27 @@ let takeGround;
 function warmGround(){
  if(terrainAvailable)takeGround??=startGround(lite);
 }
+const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(lens(),innerWidth/innerHeight,.065,1250);
+camera.rotation.order='YXZ';
+friends=installFriends({
+ T,scene,camera,getModel:()=>studentReady,reduce,image:mapPreviewUrls['gate-1'],
+ release(){
+  if(!walkInitialized)return;
+  clearWalkInput();hadLock=false;
+  if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();
+ },
+ travel(stage,auto){
+  const action=stage?{...partyPath(stage),auto}:'gate-1';
+  if(portal.active)portal.beginWalk(action);
+  else enterWalk(action);
+ },
+ onStage(stage){
+  // A shared checkpoint can change directions, never move another player.
+  if(walkInitialized&&!paused&&stage>0&&stage<partyStops.length)route.guide(walkMap(partyPath(stage)));
+ },
+ requestFrame(){if(walkInitialized)forceFrame=true;}
+});
 async function waitForOverview(){
  if(!await portal.boot)throw Error('Campus overview preparation failed');
 }
@@ -306,19 +335,10 @@ else if(initialOverview){
  // Let the map worker and its first frame finish before constructing a
  // second scene. Any destination, including a tour or route, can wake it.
  if(!await overviewShown||loading.failed)throw Error('Campus overview preparation failed');
- if(lowRam&&!walkRequested)await walkSignal;
- else if(!walkRequested&&!qa){
-  overviewInteractingUntil=performance.now()+900;
-  await Promise.race([walkSignal,new Promise(resolve=>setTimeout(resolve,900))]);
-  while(!walkRequested&&portal.active&&(!portal.cameraIdle||performance.now()<overviewInteractingUntil)){
-   await new Promise(resolve=>setTimeout(resolve,60));
-  }
- }
+ if(!lowRam&&!qa)warmGround();
+ if(!walkRequested&&!qa)await walkSignal;
 }
 warmGround();
-const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(lens(),innerWidth/innerHeight,.065,1250);
-camera.rotation.order='YXZ';
 const film=cameraFilm(T,renderer,camera,{lite:lite||query.get('film')==='0'});
 let filmPrepared=false;
 function ensureFilmPrepared(){
@@ -699,7 +719,8 @@ const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
 const preparedRoutes=await buildInFrames(prepareCampusLifeRoutes(mover),yieldStartup);
 await yieldStartup();
-const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes,deferModel:initialOverview&&!qa});
+const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes,deferModel:initialOverview&&!qa,
+ canWarm:()=>!qa&&!paused&&!disposed&&!graphics.lost()&&!isWalkWarmBusy()});
 reflLifeRoot=scene.getObjectByName('Living campus · independent ambient scene');
 await yieldStartup();
 const drivePavement=await buildInFrames(vehiclePavementStages(T,scene,{west:-320,east:375,north:-145,south:245}),yieldStartup);
@@ -863,7 +884,7 @@ function syncStory(){
  appliedStoryRevision=story.revision();const state=story.snapshot();metStudent=state.met;campusLife.setStoryState(state);storySwitch.checked=state.enabled;
  $('campus-story-title').textContent=('Campus story · ')+story.stage()[storyLang];
  const destination=storyVisit(state);
- $('campus-story-objective').textContent=story.objective(storyLang).replace(' · G Map','');
+ $('campus-story-objective').textContent=story.objective(storyLang).replace(' · M Map','');
  const button=$('campus-story-map');button.hidden=!destination;
  if(destination)button.setAttribute('aria-label','Show '+(destination==='library'?'Library':'Yum Yum')+' on map');
  $('story-menu-objective').textContent=state.enabled?story.objective(storyLang):'Story is off. Turn it on to start.';
@@ -941,7 +962,7 @@ glowSwitch.onchange=()=>{
 addEventListener('keydown',e=>{
  if(studentDialogue.isOpen()||e.target?.closest?.('input,textarea,[contenteditable]'))return;
  if(portal.active||corrections.active)return;
- if(e.code==='KeyN'&&!paused&&!reel&&!flight&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){route.toggle();autoWalk=null;}
+ if(e.code==='KeyN'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleRoute();
  if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!$('guide-dialog').open)changeWalkLight();
 });
 await yieldStartup();
@@ -987,10 +1008,10 @@ const captions=createWalkCaptions(campusZones,(text,ms)=>{
  entryNotice.show({kind:'era',text,ms});
 },locationTitle);
 let showedHelp=false;
-function showWalkHelp(){
+function showWalkHelp(expanded=false){
  if(showedHelp)return;
- showedHelp=true;clearTimeout(helpTimer);$('help').hidden=false;
- helpTimer=setTimeout(()=>{$('help').hidden=true;},4800);
+ showedHelp=true;$('help').classList.toggle('expanded',expanded);clearTimeout(helpTimer);$('help').hidden=false;
+ helpTimer=setTimeout(()=>{$('help').hidden=true;},expanded?12000:6500);
 }
 function revealWalkUi(){
  if(paused||trailer)return;
@@ -1138,6 +1159,7 @@ function setPause(v){
  closeWalkTools();
  if(v)friends?.away();
  $('return-gate').hidden=!wasStarted;
+ if($('oa-paused-map'))$('oa-paused-map').hidden=!wasStarted||!!busRide;
  if($('oa-issue'))$('oa-issue').hidden=!wasStarted;
  coverState.closePanels();coverState.setEra(target);syncCoverUi();
  paused=v;if(v){busAction.hidden=busSeatAction.hidden=flightPin.hidden=true;tourEnv.open=false;showTourHelp(false);locationTitle(null);if(studentDialogue.isOpen())studentDialogue.close('paused');}
@@ -1172,7 +1194,7 @@ $('pause').onclick=()=>setPause(true);
 function syncSoundButton(){
  const button=$('mute');
  button.innerHTML=overviewIcon(mute?'quiet':'sound');
- button.title=mute?'Unmute audio':'Mute audio';button.setAttribute('aria-label',button.title);
+ button.title=(mute?'Unmute audio':'Mute audio')+' · 0';button.setAttribute('aria-label',button.title);
 }
 function syncPlayerAudio(){
  playerAudio=storeAudioPreferences(audioStorage,playerAudio);sound.preferences(playerAudio);
@@ -1191,12 +1213,18 @@ for(const [id,key] of [['shift','KeyE'],['low','KeyQ']]){
  button.addEventListener('pointerdown',e=>{if(manualAir()){button.setPointerCapture(e.pointerId);keys.add(key);}});
  onEv(button,['lostpointercapture','pointercancel','pointerup'],()=>keys.delete(key));
 }
-const flightButtons=active=>{$('shift').textContent=active?'Rise':'Shift';$('low').textContent=active?'Lower':'Crouch';};
+const flightButtons=active=>{$('shift').textContent=active?'Rise':'Year';$('low').textContent=active?'Lower':'Crouch';};
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
  if((entryRevealRequired||entryRevealPending)&&code!=='Escape'&&code!=='KeyP')return;
+ if(!reel&&!trailer&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!studentDialogue.isOpen()&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){
+  if((code==='KeyM'||code==='KeyG')&&!busRide){
+   e.preventDefault();if($('guide-dialog').open)guide.resume();else openGuide();return;
+  }
+  if((code==='Digit0'||code==='Numpad0')&&!paused){e.preventDefault();$('mute').click();return;}
+ }
  if(code==='KeyU'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')&&busControlsAvailable()&&!busAction.hidden&&!busAction.disabled){e.preventDefault();requestBusRide();return;}
- if(busRide&&!paused&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyM'&&!e.repeat)$('mute').click();else if(code==='KeyV'&&!e.repeat){e.preventDefault();cycleBusSeat();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
+ if(busRide&&!paused&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyV'&&!e.repeat){e.preventDefault();cycleBusSeat();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
   if(!paused&&flight?.phase!=='air'&&(code==='KeyV'||code==='KeyK')&&friends){
    e.preventDefault();friends.open(code==='KeyK');return;
@@ -1207,12 +1235,11 @@ addEventListener('keydown',e=>{const {code}=e;
   if(code==='KeyB'||code==='KeyX'){e.preventDefault();return overviewFromWalk(code==='KeyX');}
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
- if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open){if(code==='KeyG'&&!e.repeat){e.preventDefault();guide.resume();}return;}if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
+ if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open)return;if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
  if(code==='KeyE'&&flight?.phase!=='air'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
- if(code==='KeyG'&&!e.repeat&&!paused){e.preventDefault();openGuide();return;}
  if(code==='Space'&&e.target?.closest?.('#oa-walk-tools button,#mute,#pause,#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;
  if(paused||e.repeat&&!keys.has(code))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code))e.preventDefault();
- if(!e.repeat&&code==='KeyT')shift();if(!e.repeat&&code==='KeyC'&&flight?.phase!=='air')toggleCrouch();if(!e.repeat&&code==='KeyM')$('mute').click();keys.add(code);});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clearWalkInput);
+ if(!e.repeat&&code==='KeyT')shift();if(!e.repeat&&code==='KeyC'&&flight?.phase!=='air')toggleCrouch();keys.add(code);});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clearWalkInput);
 document.addEventListener('visibilitychange',()=>{
  // A phone can return from system UI without sending the original touchend.
  // Never keep walking with a stored joystick vector after tab restore.
@@ -1530,7 +1557,8 @@ function cycle(t,prepare=false,preloading=false){
  const filmTier=qa||native||reel||trailer?0:Math.max(smooth?1:0,budget.tier);
  updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow,wx?.night??0,filmTier);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{
-  walking:true,reflection:mirror,software:isSoftwareGl,student:studentReady?.model,textures:[avenues.texture,cinematic.grain]
+  walking:true,reflection:mirror,software:isSoftwareGl,student:studentReady?.model,textures:[avenues.texture,cinematic.grain],
+  ahead:isSoftwareGl?null:updateVisibility.ahead(p.x,p.z,yaw,50)
  }));
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;
@@ -1657,6 +1685,9 @@ document.addEventListener('visibilitychange',()=>{if(reel){reel.t=null;sound.mut
     trailerT=reel.elapsed;cycle(t);return;
   }
   if(trailer||graphics.lost()||qaFrozen)return;
+  // The opaque atlas covers a paused scene. Keep the last image, and never
+  // charge the time spent browsing the map to the first resumed frame.
+  if(paused&&panel.open){last=t;return;}
   const now=performance.now();
   if(!pollGpuSync(now))return;
   // Let the browser present the new panel before spending a frame on
@@ -1748,7 +1779,8 @@ if(terrainAvailable&&!qa&&!smooth){
  overviewShown.then(()=>{if(!disposed)schedule(()=>ensureGuideRelief(),{timeout:6000});});
 }
 function openGuide(visitKey=null){
- if(busRide||entryRevealRequired||entryRevealPending||paused)return;sound.mapCue();setPause(true);$('entry').hidden=true;guide.open(typeof visitKey==='string'?visitKey:null);
+ if(busRide||entryRevealRequired||entryRevealPending||panel.open||paused&&!wasStarted)return;
+ sound.mapCue();setPause(true);$('entry').hidden=true;guide.open(typeof visitKey==='string'?visitKey:null);
  ensureGuideRelief();
 }
 // Respond to a real touch even if the joystick just ended a drag.
@@ -1756,24 +1788,28 @@ function openGuide(visitKey=null){
 touchAction('campus-guide',openGuide);
 $('campus-story-map').onclick=()=>openGuide(storyVisit(story.snapshot()));
 const onlineRooms=!!document.querySelector('meta[name="campus-friends"][content="enabled"]');
-$('oa-walk-tools').innerHTML=overviewControl('guide','fold','Places · G','<span>Places</span>')+
- overviewControl('actions','more','More walking options')+
+const keyCap=key=>'<kbd aria-hidden="true">'+key+'</kbd>';
+$('oa-walk-tools').innerHTML=overviewControl('guide','fold','Campus map · M','<span>Map</span>'+keyCap('M'))+
+ overviewControl('route','path','Route arrow · N','<span>Route</span>'+keyCap('N'))+
+ overviewControl('actions','more','More walking options','<span>More</span>')+
  '<div id="walk-actions" hidden>'+
- overviewControl('back','layers','Campus map · B','<span>Campus map</span>')+
+ overviewControl('hints','help','Show controls','<span>How to play</span>')+
+ overviewControl('back','layers','3D overview · B','<span>3D overview</span>'+keyCap('B'))+
  (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
  overviewControl('time','moon','Lighting · L')+
  overviewControl('shoot-walk','photo','Save to campus album','<span>Take photo</span>')+
- overviewControl('report','edit','Report issue · F','<span>Report issue</span>')+
- overviewControl('hints','help','Show controls','<span>Controls</span>')+'</div>';
+ overviewControl('report','edit','Report issue · F','<span>Report issue</span>'+keyCap('F'))+'</div>';
+syncRouteControl(false,false);
+$('oa-route').onclick=toggleRoute;
 closeWalkTools=controlPanel($('oa-actions'),$('walk-actions'));
 $('oa-actions').addEventListener('click',controlsChanged);
 $('oa-time').onclick=changeWalkLight;updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=()=>overviewFromWalk();
 if(onlineRooms)$('oa-join-room').onclick=()=>friends?.open();
-$('oa-hints').onclick=()=>{showedHelp=false;showWalkHelp();};
+$('oa-hints').onclick=()=>{showedHelp=false;showWalkHelp(true);};
 if(__OWNER__){
- $('walk-actions').insertAdjacentHTML('beforeend',overviewControl('walk-studio','book','Owner Studio','<span>Studio</span>'));
+ $('walk-actions').insertAdjacentHTML('beforeend',overviewControl('walk-studio','book','Owner Studio','<span>Owner Studio</span>'));
  $('oa-walk-studio').onclick=()=>overviewFromWalk(false,true);
 }
 $('oa-report').onclick=correctWalk;
@@ -1785,6 +1821,12 @@ async function readyForCapture(allowed){
  while(safe()&&!pollGpuSync(performance.now()))await afterPaint();
  return safe();
 }
+function isWalkWarmBusy(){
+ return panel.open||portal.active||overviewPending||entryRevealRequired||entryRevealPending||!!entryWarmPending||
+  eraController.pending||eraGraphicsBlocked||performance.now()<controlsBusyUntil||
+  !paused&&(!!busRide||keys.size>0||drag!==null||lookBusy()||joystick.x!==0||joystick.y!==0||
+   Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air');
+}
 function startIdleWarm(){
  if(qa||disposed||graphics.lost()||reel||idleWarmTask||eraGraphicsBlocked)return;
  const epoch=++idleWarmEpoch;
@@ -1792,7 +1834,7 @@ function startIdleWarm(){
   software:isSoftwareGl,idleMs:isSoftwareGl?120:850,skipShadowPrecompile:!isSoftwareGl,batchSize:isSoftwareGl?4:2,
   priorityRoots:[after,updateTrees.groups[1],debrisLayer,dust],
   isStopped:()=>disposed||graphics.lost()||epoch!==idleWarmEpoch,
-  isBusy:()=>portal.active||overviewPending||entryRevealRequired||entryRevealPending||!!entryWarmPending||eraController.pending||eraGraphicsBlocked||performance.now()<controlsBusyUntil||!paused&&(!!busRide||keys.size>0||drag!==null||lookBusy()||joystick.x!==0||joystick.y!==0||Math.abs(velX)>.01||Math.abs(velZ)>.01||Math.abs(blend-target)>.01||flight?.phase==='air')
+  isBusy:isWalkWarmBusy
  }).catch(()=>{});
  idleWarmTask=task;
  task.finally(()=>{if(idleWarmTask===task)idleWarmTask=null;});
@@ -1892,7 +1934,12 @@ $('oa-shoot-walk').onclick=async()=>{
 };
 const mapActions=document.createElement('nav');
 mapActions.id='oa-paused';mapActions.lang='en';
-mapActions.innerHTML=overviewControl('overview','layers','Campus overview · B','Campus overview')+overviewControl('issue','edit','Report issue · F','Report issue');
+mapActions.innerHTML=overviewControl('paused-map','fold','Campus map · M','Map'+keyCap('M'))+
+ overviewControl('overview','layers','3D overview · B','3D overview'+keyCap('B'))+
+ overviewControl('issue','edit','Report issue · F','Report issue');
+const pausedMap=mapActions.querySelector('#oa-paused-map');
+pausedMap.hidden=!wasStarted||!!busRide;
+pausedMap.onclick=openGuide;
 document.body.append(mapActions);
 $('oa-overview').onclick=()=>overviewFromWalk();
 $('oa-issue').onclick=correctWalk;
@@ -2113,23 +2160,7 @@ function partyPath(stage){
  const stop=partyStops[stage];
  return planWalk(partyStops[stage-1].key,stop.key,stop.name);
 }
-friends=installFriends({
- T,scene,camera,getModel:()=>studentReady,reduce,image:mapPreviewUrls['gate-1'],
- release(){
-  clearWalkInput();hadLock=false;
-  if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();
- },
- travel(stage,auto){
-  const action=stage?{...partyPath(stage),auto}:'gate-1';
-  if(portal.active)portal.beginWalk(action);
-  else enterWalk(action);
- },
- onStage(stage){
-  // A shared checkpoint can change directions, never move another player.
-  if(!paused&&stage>0&&stage<partyStops.length)route.guide(walkMap(partyPath(stage)));
- },
- requestFrame(){forceFrame=true;}
-});
+walkInitialized=true;
 portal.ready({
  arrivals:travel.nodes,
  // Expose only local gameplay state; the map's optional story guide is read-only.

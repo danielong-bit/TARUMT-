@@ -3,7 +3,13 @@ import {campusImage} from './loading/loading.mjs';
 import {cardPreviews,clampView,layoutLabels,zoomAt} from './guide-atlas.mjs';
 export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disclaimer,credits,playerNote,notice,dom,create,frames,groups,arrive,previews={},previewBase='',referenceUrl='',onBrowse,onOpen}){
  const button=(name,title,cls='')=>{const b=dom('button',cls,name);b.type='button';b.setAttribute('aria-label',title);b.setAttribute('title',title);return b;};
- const bar=dom('div','atlas-toolbar'),index=button('☰  Places','Browse locations','atlas-index'),help=button('?','Map legend and credits','atlas-help'),zoom=dom('div','atlas-zoom'),plus=button('+','Zoom in'),minus=button('−','Zoom out'),reset=button('⌖','Fit district'),north=dom('span','atlas-north','N');
+ const bar=dom('div','atlas-toolbar'),index=button('','Browse locations','atlas-index'),help=button('?','Map legend and credits','atlas-help'),zoom=dom('div','atlas-zoom'),plus=button('+','Zoom in'),minus=button('−','Zoom out'),reset=button('','Fit district'),north=dom('span','atlas-north','N');
+ function icon(d){
+  const svg=create('svg',{width:17,height:17,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linejoin':'round','stroke-linecap':'round','aria-hidden':true});
+  svg.append(create('path',{d}));return svg;
+ }
+ index.append(icon('M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11'),dom('span',null,'Places'));
+ reset.append(icon('M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5'));
  const compass=dom('div','atlas-compass'),compassSvg=create('svg',{viewBox:'0 0 64 64','aria-hidden':true});
  compassSvg.append(create('circle',{cx:32,cy:32,r:25,class:'atlas-compass-ring'}),create('path',{d:'M32 10 39 38 32 34 25 38Z',class:'atlas-compass-needle'}),create('path',{d:'M32 54 25 26 32 30 39 26Z',class:'atlas-compass-tail'}));
  compass.append(dom('span','atlas-compass-n','N'),compassSvg);mapPane.append(compass);
@@ -14,7 +20,8 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
   const row=dom('span','atlas-mini-row');row.append(dom('i','atlas-mini-swatch '+kind),dom('span',null,label));key.append(row);
  }
  mapHint.append(key);top.append(mapHint);
- const refButton=button('Original map','Official campus map','atlas-ref-toggle'),reference=dom('section','atlas-reference');
+ const refButton=button('','Official campus map','atlas-ref-toggle'),reference=dom('section','atlas-reference');
+ refButton.append(icon('M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15'),dom('span',null,'Original map'));
  reference.hidden=true;reference.id='atlas-official-reference';reference.setAttribute('aria-label','University original map');refButton.setAttribute('aria-controls',reference.id);
  let refZoom=1;const refScroll=dom('div','atlas-reference-scroll'),refImage=dom('img'),refHead=dom('header','atlas-reference-head');
  refScroll.tabIndex=0;refScroll.setAttribute('aria-label','Official map image, scroll to explore');refImage.alt='Official TAR UMT Kuala Lumpur main campus location map, July 2026';refImage.loading='lazy';
@@ -32,7 +39,7 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
  drawer.setAttribute('aria-label','Campus places');about.setAttribute('aria-label','Map legend and credits');
  const heading=dom('div','atlas-sheet-head'),dTitle=dom('h3',null,'Places'),dClose=button('×','Close directory'),aHead=dom('div','atlas-sheet-head'),aClose=button('×','Close map information');
  heading.append(dTitle,dClose);drawer.append(heading,list);aHead.append(dom('h3',null,'Map key'),aClose);
- about.append(aHead,note,dom('p','atlas-key','Teal · water   /   Pale blocks · mapped facilities   /   Gray · registered parking'),dom('p','atlas-instructions','Scroll to zoom, then drag to pan. Keyboard: focus the map, use arrows, + or −; Home resets.'),disclaimer);if(credits)about.append(credits);
+ about.append(aHead,note,dom('p','atlas-key','Sky blue · water   /   Blue blocks · buildings   /   Gray · parking'),dom('p','atlas-instructions','Scroll to zoom and drag to pan. With the map focused, use the arrow keys to move, + or − to zoom and Home to reset.'),disclaimer);if(credits)about.append(credits);
  const cardClose=button('×','Close place details','atlas-card-close'),thumb=dom('div','atlas-thumb'),kicker=dom('span','atlas-card-kicker'),title=dom('h3','atlas-card-title'),sub=dom('p','atlas-card-sub'),chips=dom('div','atlas-chips'),go=button('Teleport','Teleport','atlas-teleport');
  card.hidden=true;card.setAttribute('role','region');card.setAttribute('aria-label','Place details');card.append(cardClose,thumb,kicker,title,sub,chips,go);
  zoom.append(plus,minus,reset,north);bar.append(index);if(referenceUrl)bar.append(refButton);bar.append(help);top.append(bar);body.append(drawer,about,card);mapPane.append(zoom);

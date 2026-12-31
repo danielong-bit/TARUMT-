@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { createCinematic } from "../src/cinematic.mjs";
+import { createCinematic,fragmentOnlyHooks } from "../src/cinematic.mjs";
 import { createSpatialFill } from "../src/spatial.mjs";
 function shaderOf(material, type = "standard") { const shader = { fragmentShader: T.ShaderLib[type].fragmentShader, uniforms: {} }; return material.onBeforeCompile(shader), shader; }
 test("air composes with diffuse probes once and restores the previous shaders", () => {
@@ -10,6 +10,8 @@ test("air composes with diffuse probes once and restores the previous shaders", 
  scene.add(new T.Mesh(geom, [m, custom, lambert]), new T.Mesh(geom, glass), new T.InstancedMesh(geom, m, 2));
  const grid = { rgb: [0.25, 0.32, 0.14] }, probes = createSpatialFill(T, scene, { size: [1, 1], bounds: [-1, -1, 1, 1], timelines: { present: grid, after: grid } }), before = m.onBeforeCompile, key = m.customProgramCacheKey(), native = custom.onBeforeCompile, air = createCinematic(T, { scene, sun });
  assert.equal(air.materialCount, 3), assert.equal(custom.onBeforeCompile, native), assert.notEqual(m.customProgramCacheKey(), key);
+ assert.ok(fragmentOnlyHooks.has(m.onBeforeCompile));
+ assert.ok(!fragmentOnlyHooks.has(custom.onBeforeCompile));
  const version = m.version, shaders = [shaderOf(m), shaderOf(lambert, "lambert"), shaderOf(glass, "physical")]; air.update(0.25); for (const { uniforms: u, fragmentShader: s } of shaders)
   assert.ok(u.uCourtyardProbes.value.isDataTexture), assert.equal(u.uCampusEra.value, 0.25), assert.equal(u.uCampusSunMatrix.value, sun.shadow.matrix), assert.equal(s.match(/uniform float uCampusEra;/g)?.length, 1), assert.match(s, /texture\(directionalShadowMap\[0\]/), assert.ok(s.indexOf("airLit") < s.indexOf("#include <tonemapping_fragment>"));
  air.update(1.2), assert.equal(shaders[0].uniforms.uCampusEra.value, 1), assert.equal(m.version, version), air.dispose(), assert.equal(m.onBeforeCompile, before), assert.equal(m.customProgramCacheKey(), key), assert.doesNotMatch(shaderOf(m).fragmentShader, /uCampusEra/), probes.dispose();

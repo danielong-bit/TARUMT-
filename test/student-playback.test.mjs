@@ -4,8 +4,9 @@ import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {inPlaceWalk,studentPlayback,cloneStudentRig,disposeStudentSkeletons,StudentGroup} from '../src/life-student-model.mjs';
+import {inPlaceWalk,studentPlayback,cloneStudentRig,disposeStudentSkeletons,patchStudentSkeletons,StudentGroup} from '../src/life-student-model.mjs';
 import {withRelaxedWalkFingers} from '../src/life-student-fingers.mjs';
+import {installCampusBus} from '../src/life-campus-bus.mjs';
 
 // Keep the packaged vertex, skin and motion buffers. Only remove image
 // references, which need browser decoders and do not affect posed vertices.
@@ -23,6 +24,51 @@ async function rig(){
 function skins(root){
  const result=[];root.traverse(o=>{if(o.isSkinnedMesh)result.push(o);});return result;
 }
+test('driver, passengers and newly seated boarders keep their GPU skin on the moving coach',async()=>{
+ const {scene:model,walk}=await rig();
+ model.updateMatrixWorld(true);
+ const bounds=new T.Box3().setFromObject(model,true),center=bounds.getCenter(new T.Vector3());
+ for(const lite of [false,true]){
+  const actors=[],world=new T.Scene();
+  const template={originalHeight:bounds.max.y-bounds.min.y,walk,stride:1.5,instantiate(){
+   const wrapper=new StudentGroup(),pivot=new T.Group(),base=cloneStudentRig(model);
+   pivot.position.set(-center.x,-bounds.min.y,-center.z);pivot.add(base);wrapper.add(pivot);
+   const mixer=new T.AnimationMixer(base),action=mixer.clipAction(walk),skelCtrl=patchStudentSkeletons(base);
+   const [skin]=skelCtrl.skeletons;skin.computeBoneTexture();actors.push({wrapper,skin});
+   return {wrapper,pivot,skelCtrl,mixer,action,clear(){mixer.stopAllAction();disposeStudentSkeletons(base);}};
+  }};
+  const bus=installCampusBus(T,world,{lite,reduce:lite,loadStudent:()=>template,grade:(x,z)=>.02*x-.01*z});
+  try{
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(actors.length,lite?5:9);
+   let time=0;
+   function tick(dt,p=null){bus.tick(time+=dt,dt,p);world.updateMatrixWorld(true);}
+   const expected=new T.Matrix4();
+   function check(){
+    for(const {skin,wrapper} of actors){
+     assert.ok(wrapper.visible);
+     skin.update();
+     const version=skin.boneTexture.version;
+     skin.update();assert.equal(skin.boneTexture.version,version,'unchanged passes share one upload');
+     for(const i of [0,Math.floor(skin.bones.length/2),skin.bones.length-1]){
+      expected.multiplyMatrices(skin.bones[i].matrixWorld,skin.boneInverses[i]);
+      for(let k=0;k<16;k++)assert.equal(skin.boneMatrices[16*i+k],Math.fround(expected.elements[k]),wrapper.name);
+     }
+    }
+   }
+   for(let i=0;i<25;i++){tick(1/60);check();}
+   for(let i=0;i<100&&!bus.serviceState().atStop;i++)tick(.12);
+   assert.ok(bus.serviceState().atStop);
+   // Board while out of view, then move back into range after departure.
+   for(let i=0;i<160;i++)tick(.12,{x:100,y:0,z:100});
+   assert.equal(bus.stats().boarders.seated,lite?1:2);
+   assert.ok(bus.stats().speed>0);
+   const cabin=world.getObjectByName('Shuttle / seated passengers').parent;
+   for(const {wrapper} of actors)if(wrapper.name.startsWith('Boarding passenger'))assert.equal(wrapper.parent,cabin);
+   for(let i=0;i<120;i++){tick(1/60);check();}
+  }finally{bus.dispose();}
+ }
+});
 test('student playback keeps all posed skin vertices within two micrometres on the packaged gait',async()=>{
  const {scene,walk}=await rig(),compact=studentPlayback(T,scene,walk);
  assert.equal(compact.duration,walk.duration);

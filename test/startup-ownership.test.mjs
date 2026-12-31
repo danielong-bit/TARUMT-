@@ -38,7 +38,10 @@ test('map return and first-frame renderer owners guard every exclusive walking o
  assert.match(camera,/const current=\(\)=>held&&version===holdVersion&&contextEpoch===epoch/);
  assert.match(portal,/const ready=await drained;\s*if\(!currentRequest\(\)\)return;\s*if\(!ready\)\{transfer.cancel\(\);return;\}/);
  assert.match(main,/canCommit:.*!entryRevealRequired&&!entryRevealPending/);
- assert.match(main,/isBusy:.*entryRevealRequired\|\|entryRevealPending/);
+ const busy=main.slice(main.indexOf('function isWalkWarmBusy()'),main.indexOf('function startIdleWarm()'));
+ assert.match(busy,/panel\.open\|\|portal\.active\|\|overviewPending\|\|entryRevealRequired\|\|entryRevealPending/);
+ assert.match(main,/isBusy:isWalkWarmBusy\b/);
+ assert.match(main,/canWarm:\(\)=>.*!isWalkWarmBusy\(\)/);
  assert.match(main,/function startFilm\(\)\{\s*if\(entryRevealRequired\|\|entryRevealPending/);
  assert.match(main,/if\(button.disabled.*entryRevealRequired\|\|entryRevealPending/);
  const mapReturn=main.slice(main.indexOf('async function overviewFromWalk'),main.indexOf('async function correctWalk'));

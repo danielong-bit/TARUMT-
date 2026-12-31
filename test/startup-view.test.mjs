@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {prepareStartupView,warmCampusIdle,clearStartupWarmup,shadowProgramMaterial,prepareEraView} from '../src/startup-view.mjs';
 import {roadWriter} from '../src/campus-packs/campus-road-geometry.mjs';
+import {viewCells} from '../src/visibility.mjs';
 
 function fixture(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,30);
@@ -196,6 +197,30 @@ function softwareFixture(){
  renderer.initTexture=t=>uploaded.push(t);
  return {scene,camera,renderer,gl,old,bindings,compiled,uploaded,fences:()=>fences};
 }
+
+test('a sprint warms the next cells without drawing them, uploading their maps or changing live masks',async()=>{
+ const {scene,camera,renderer,compiled,uploaded}=softwareFixture();
+ const box=new T.BoxGeometry(.3,.3,.3);
+ const add=(x,z,visible=true)=>{
+  const mesh=new T.Mesh(box,new T.MeshStandardMaterial({map:new T.Texture()}));
+  mesh.position.set(x,0,z);mesh.visible=visible;scene.add(mesh);return mesh;
+ };
+ const near=add(0,-5),inside=add(0,-72),behind=add(0,72),hidden=add(0,-60,false);
+ const cells=viewCells(T,[scene],false);
+ cells(0,0);
+ const ahead=cells.ahead(0,0,0,50);
+ assert.ok(ahead.has(inside)&&!ahead.has(near)&&!ahead.has(behind));
+ inside.material.flatShading=true;
+ hidden.material.vertexColors=true;
+ const result=await prepareStartupView(T,renderer,scene,camera,true,{walking:true,ahead});
+ assert.equal(result.ready,true);
+ assert.ok(compiled.some(o=>o.m===inside.material));
+ assert.ok(!compiled.some(o=>o.m===hidden.material||o.m===behind.material));
+ assert.ok(!uploaded.includes(inside.material.map));
+ assert.equal(inside.layers.mask,0);
+ cells(0,-40);
+ assert.equal(inside.layers.mask,1);
+});
 
 test('software startup collapses repeated props but preserves material identity and layout',async()=>{
  const {scene,camera,renderer,compiled}=softwareFixture();

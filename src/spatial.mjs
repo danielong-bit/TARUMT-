@@ -1,4 +1,5 @@
 import { clamp, clamp01 } from "./math-util.mjs";
+import {fragmentOnlyHooks} from './cinematic.mjs';
 const marker = "#include <lights_fragment_begin>", declarations = `
 uniform sampler2D uCourtyardProbes;
 uniform vec4 uCourtyardBounds;
@@ -33,6 +34,7 @@ function createSpatialFill(T, group, data, gain = 0.35) {
       previous.call(this, shader, renderer), shader.fragmentShader.includes(marker) && (Object.assign(shader.uniforms, uniforms), shader.fragmentShader = declarations + shader.fragmentShader.replace(marker, marker + `
 ` + fragment));
   }, m.customProgramCacheKey = () => baseKey + "|courtyard-irradiance-v1", m.needsUpdate = !0;
+  if(previous===T.Material.prototype.onBeforeCompile)fragmentOnlyHooks.add(m.onBeforeCompile);
  }; return group.traverse((o) => {
   o.isMesh && (Array.isArray(o.material) ? o.material.forEach(patch) : patch(o.material));
  }), {

@@ -87,7 +87,7 @@ const zoneFilter=/^(teaching-(dtar|c|d|e|f)|block-ua|club-pool|heritage-dining|a
 export function drawFootprints(add,zones,project,highRelief=true){
  const seen=new Set(),annotations=[];
  const drawRing=ring=>ring.map(p=>project(...p).join(',')).join(' ');
- add('polygon',{points:drawRing(northDriveEnd),fill:'#c5bd9d',class:'atlas-drive-apron','data-map-road-end':'p-q-drive','aria-hidden':true});
+ add('polygon',{points:drawRing(northDriveEnd),fill:'#fff',class:'atlas-drive-apron','data-map-road-end':'p-q-drive','aria-hidden':true});
  for(const {letter,id,x,z,w,d} of teachingWingFootprints(mapRoad)){
   const [l,t]=project(x-w/2,z-d/2);add('rect',{x:l,y:t,width:w,height:d,class:'atlas-building','data-map-footprint':'Block '+letter,'data-map-wing':id,'aria-hidden':true});
  }
@@ -108,7 +108,7 @@ export function drawFootprints(add,zones,project,highRelief=true){
     const [left,top]=project(floor.x-floor.w/2,floor.z-floor.d/2);
     add('rect',{x:left,y:top,width:floor.w,height:floor.d,
      class:floor.id==='dtar-hall-floor'?'atlas-facility-area':'atlas-drive-apron',
-     fill:'#c5bd9d','data-map-zone':id,'data-map-footprint':floor.id,'aria-hidden':true});
+     fill:'#fff','data-map-zone':id,'data-map-footprint':floor.id,'aria-hidden':true});
    }
    continue;
   }

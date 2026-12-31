@@ -76,16 +76,24 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
   if(dead)return;host.visible=visible;
   if(stops>=1&&door>.8&&clock===null)clock=0;
   if(clock!==null)clock+=dt;
-  if(count&&clock!==null)root.updateWorldMatrix(true,false);
+  if(count&&clock!==null&&clock<clearAt)root.updateWorldMatrix(true,false);
   for(const a of actors){
    const t=clock===null?-1:clock-a.delay,waiting=t<0,walking=t>=0&&t<a.duration,sitting=t>=a.duration&&t<a.duration+.72;
    const progress=waiting?0:clamp(t/a.duration),local=waiting?a.start:walking?a.path.sample(progress):a.end,actorPhase=waiting?'waiting':walking?'walking':sitting?'sitting':'seated';
    const pos=waiting?stop:root.position;
    const near=!p||Math.hypot(p.x-pos.x,p.z-pos.z)<45||passenger;
-   position(a,local,waiting?stopMatrix:root.matrixWorld,(waiting?stop.yaw:root.rotation.y)+(waiting?-Math.PI/2:walking?local.heading:0),dt);
+   if(actorPhase==='seated'){
+    // The seated pose belongs to the moving cabin, including its pitch and
+    // roll. Only the boarding walk needs world-space placement and steering.
+    const wrapper=a.avatar?.wrapper;
+    if(wrapper&&wrapper.parent!==cabin){
+     cabin.add(wrapper);wrapper.position.set(local.x,local.y,local.z);wrapper.rotation.set(0,0,0);
+    }
+    a.last=local;a.pace=0;
+   }else position(a,local,waiting?stopMatrix:root.matrixWorld,(waiting?stop.yaw:root.rotation.y)+(waiting?-Math.PI/2:walking?local.heading:0),dt);
    if(a.avatar){
     const av=a.avatar,inside=local.x<1.08;av.wrapper.visible=visible&&near&&(!inside||cabin.visible);
-    if(!av.wrapper.visible){a.renderPhase=actorPhase;a.phase=actorPhase;continue;}
+    if(!av.wrapper.visible){a.phase=actorPhase;continue;}
     let dirty=a.renderPhase!==actorPhase;
     if(walking){
      if(a.renderPhase!=='walking'){a.rig.reset();av.action.reset().play();}
@@ -127,6 +135,6 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
  const clearAt=count?Math.max(...actors.map(a=>a.delay+a.duration+.72))+.35:0;
  return {update,queueDelay:()=>error?0:Math.max(0,clearAt-(clock??0)),
   stats:()=>({count,ready:actors.filter(a=>a.avatar).length,waiting:actors.filter(a=>a.phase==='waiting').length,walking:actors.filter(a=>a.phase==='walking').length,sitting:actors.filter(a=>a.phase==='sitting').length,seated:actors.filter(a=>a.phase==='seated').length,actors:actors.map(a=>({id:a.id,phase:a.phase,x:a.last?.x??null,y:a.last?.y??null,z:a.last?.z??null,pace:a.pace,visible:!!a.avatar?.wrapper.visible})),error}),
-  dispose(){dead=true;for(const a of actors)if(a.avatar){a.rig.reset();a.avatar.clear();}host.removeFromParent();}
+  dispose(){dead=true;for(const a of actors)if(a.avatar){a.rig.reset();a.avatar.clear();a.avatar.wrapper.removeFromParent();}host.removeFromParent();}
  };
 }

@@ -1,4 +1,4 @@
-import {onCampus} from './student-flow.mjs';
+import {densityAt,onCampus} from './student-flow.mjs';
 import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-student-social.mjs';
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
@@ -143,7 +143,7 @@ function makeBirds(T,root,lite){
   left.instanceMatrix.needsUpdate=right.instanceMatrix.needsUpdate=body.instanceMatrix.needsUpdate=true;
  },count,dispose(){for(const o of [left,right,body])o.geometry.dispose();mat.dispose();}};
 }
-export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=[],loadStudent,preparedRoutes,deferModel=false}){
+export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=[],loadStudent,preparedRoutes,deferModel=false,canWarm}){
  const root=new T.Group();root.name='Living campus · independent ambient scene';scene.add(root);
  const people=new T.Group();people.name='Present-era 3D students';root.add(people);
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const c=shadowCanvas.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(5,10,12,.44)');g.addColorStop(.45,'rgba(5,10,12,.22)');g.addColorStop(1,'rgba(5,10,12,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
@@ -154,14 +154,14 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   .filter((m,i,list)=>m?.url&&m.url!==modelUrl&&list.findIndex(v=>v?.url===m.url)===i)];
  let template=null,loadState='loading',dead=false,loadError=null,readyPromise=null;
  const modelErrors=[];
- function borrow(model){
-  const bin=pool.get(model);if(bin?.length)return bin.pop();
+ function createAvatar(model){
   const avatar=model.instantiate(),tools=props.instantiate(),toolList=Object.values(tools);
   const skelCtrl=avatar.skelCtrl??patchStudentSkeletons(avatar.pivot);
   const skinnedMeshes=[];avatar.pivot.traverse(o=>{if(o.isSkinnedMesh)skinnedMeshes.push(o);});
   for(let i=0;i<toolList.length;i++){toolList[i].visible=false;avatar.wrapper.add(toolList[i]);}
   return {...avatar,tools,toolList,skelCtrl,skinnedMeshes,castOn:false,socialRig:makeSocialRig(T,avatar.pivot),standRig:makeStandRig(T,avatar,model.walk),rig:null};
  }
+ function borrow(model){return pool.get(model)?.pop()??createAvatar(model);}
  function free(slot){
   if(!slot.avatar)return;const av=slot.avatar;
   av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();
@@ -212,6 +212,23 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const radius=lite?35:48,candidates=[],selectedIds=new Set(),visibleSet=new Set();
  let cachedHour=Symbol('uncomputed schedule'),animTick=0;
  const frustum=new T.Frustum(),projScreen=new T.Matrix4(),tmpSphere=new T.Sphere(),tmpCenter=new T.Vector3();
+ // Three more students can enter range in the last few metres of the Gate 1
+ // sprint. Prepare one detached rig at a time during genuine browser idle
+ // periods. Empty slots and the existing pool share the same ten-rig cap.
+ const idleRigs=canWarm&&!lite&&!reduce&&variants.length===1&&typeof globalThis.requestIdleCallback==='function';
+ let warmRequest=null,nextWarm=.3,quiet=false,warmed=0;
+ function needsRig(){
+  if(!enabled||!quiet||visibleCount<2||!Number.isFinite(cachedHour)||densityAt(cachedHour)<.5)return false;
+  let allocated=pool.get(template)?.length??0;
+  for(const slot of slots)if(slot.avatar)allocated++;
+  return allocated<Math.min(limit,visibleCount+3);
+ }
+ function warmOne(deadline){
+  warmRequest=null;
+  if(dead||document.hidden||!needsRig()||!canWarm()||deadline.timeRemaining()<8)return;
+  const bin=pool.get(template)??[];
+  bin.push(createAvatar(template));pool.set(template,bin);warmed++;
+ }
  function tick(t,dt,p,camera,era,options={}){
   const socialOn=enabled&&era<.45&&options.interactionAllowed!==false;
   if(!socialOn)social.reset();
@@ -382,10 +399,18 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    social.tick(t,visibleActors,p,view,camera.position.y,mover.openSight||mover.open,options);
   }
   staff.tick(t,p,era,options.hour,enabled&&people.visible);
+  if(idleRigs&&warmed<3){
+   quiet=socialOn&&people.visible&&!options.walking&&activeId==null;
+   if(!quiet)nextWarm=t+.3;
+   else if(t>=nextWarm&&warmRequest===null){
+    nextWarm=t+.3;
+    if(needsRig()&&canWarm())warmRequest=globalThis.requestIdleCallback(warmOne);
+   }
+  }
   birds.update(reduce?0:t,era,reduce);return crowd;
  }
  return {get ready(){return readyPromise??ready;},prepareModel,tick,queueWalkStart(p){
    return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
   },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;if(warmRequest!==null)globalThis.cancelIdleCallback?.(warmRequest);scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

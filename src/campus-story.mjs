@@ -93,7 +93,7 @@ export function makeCampusStory(storage){
    ['story:invite',pair(state.topics.length===2?'Invite her to lunch':'Invite her to lunch · chat first')]];
   return {name:storyName(l),line:texts[key][l],options:options.map(([id,label])=>[id,label[l]]),caption:'21 · Finance · '+stage()[l],score:score()};
  }
- function objective(l='en'){l=getLanguage(l);return !state.enabled?'':state.phase==='complete'?pair('First lunch completed · Explore freely')[l]:state.phase==='pending'||state.phase==='lunch'?pair('Meet Yuqing at Yum Yum · G Map')[l]:pair('Meet Yuqing by the Main Library · G Map')[l];}
+ function objective(l='en'){l=getLanguage(l);return !state.enabled?'':state.phase==='complete'?pair('First lunch completed · Explore freely')[l]:state.phase==='pending'||state.phase==='lunch'?pair('Meet Yuqing at Yum Yum · M Map')[l]:pair('Meet Yuqing by the Main Library · M Map')[l];}
  return {snapshot,revision:()=>revision,score,stage,view,objective,start,reply,tick,
   setEnabled(v){if(state.enabled!==!!v){state.enabled=!!v;save();}},
   reset(){const enabled=state.enabled;state=fresh();state.enabled=enabled;save();}};

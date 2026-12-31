@@ -1,4 +1,4 @@
-/* The HUD keeps Places, sound and pause available with one tap. */
+/* Show the map and route separately, with the same shortcuts as the help. */
 body #oa-walk-tools:not([hidden]){
  display:flex;align-items:center;gap:0;isolation:isolate;z-index:12;
  background:#0c2539ed;border:1px solid #eff8ff42;box-shadow:0 2px 9px #06213121;
@@ -9,6 +9,41 @@ body #oa-walk-tools:not([hidden])>button{min-width:44px;padding:0 12px;min-heigh
 body #oa-walk-tools:not([hidden]) #oa-guide{width:auto;gap:7px;font-size:14px;font-weight:600;padding:0 14px}
 #oa-walk-tools #oa-guide span,#oa-walk-tools #walk-actions span{display:inline}
 #oa-walk-tools #oa-actions{position:relative}
+body #oa-walk-tools :is(#oa-route,#oa-actions) span{display:inline;font-weight:600}
+#oa-walk-tools #oa-route[aria-pressed=true]{background:#1263a8}
+#oa-walk-tools #oa-walk-studio{border-top:1px solid #fff3;color:#bddfff}
+:is(#oa-walk-tools,#oa-paused) kbd{font:600 11px system-ui;padding:2px 5px;border:1px solid #ffffff45;border-radius:5px;background:#ffffff0f}
+#walk-actions kbd{margin-left:auto}
+#help .extra-controls{display:none}
+@media(min-width:701px) and (pointer:fine){
+ #help.expanded .extra-controls{display:flex;margin-top:9px}
+}
+#entry .options-list h3{font:700 11px system-ui;letter-spacing:.09em;text-transform:uppercase;color:#acdfff;margin:8px 10px 0}
+#entry .options-list h3:not(:first-child){border-top:1px solid #ffffff2e;padding-top:11px}
+#entry .glass-options{width:min(284px,calc(100vw - 24px));background:#0e2236f5}
+#entry .apple-switch input:checked + i,#entry .apple-switch-btn[aria-pressed="true"] i{background:#1579cd}
+#entry .dock-icon{width:auto;gap:6px;padding:0 11px;font-size:13px}
+@media(max-width:760px),(pointer:coarse){
+ :is(#oa-walk-tools,#oa-paused) kbd{display:none}
+}
+@media(max-width:760px){
+ #entry .spatial-dock{display:grid;grid-template-columns:repeat(6,1fr);width:min(370px,calc(100vw - 28px));border-radius:22px}
+ #entry .spatial-dock .dock-sep{display:none}
+ #entry .spatial-dock :is(#enter,.era-segment){grid-column:span 3;justify-self:center;width:100%;justify-content:center}
+ #entry .spatial-dock .era-segment button{flex:1}
+ #entry .spatial-dock :is(.dock-btn,.dock-icon){grid-column:span 2;width:100%;padding:0 2px;gap:4px;font-size:12px}
+ #entry .spatial-dock .dock-btn span{display:inline}
+ #entry .glass-popover{max-height:calc(100dvh - 172px)}
+ #entry .spatial-dock-wrap{align-self:center}
+}
+@media(max-width:560px){
+ body #oa-walk-tools:not([hidden])>button:is(#oa-guide,#oa-route,#oa-actions){padding:0 8px;gap:4px;font-size:13px}
+ body #oa-walk-tools:not([hidden]) #oa-actions span{display:none}
+ #oa-paused button{padding:9px;font-size:12px}
+}
+@media(max-width:395px){
+ body #oa-walk-tools:not([hidden]) :is(#oa-guide,#oa-route) svg,#oa-paused button svg,#entry .spatial-dock :is(.dock-btn,.dock-icon) svg{display:none}
+}
 #oa-actions::before{content:"";position:absolute;left:0;width:1px;height:22px;background:#ffffff33}
 #oa-actions svg{stroke-width:3.5}
 #oa-walk-tools #oa-actions[aria-expanded=true]{background:#ffffff24}

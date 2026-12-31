@@ -1,4 +1,5 @@
 import {terrainRuns,terrainRunSize,reflectionClipped} from './frame-budget.mjs';
+import {fragmentOnlyHooks} from './cinematic.mjs';
 
 // Three tests a sphere per mesh. For a long row of railings or a low,
 // wide ground tile that sphere reaches far beyond the actual triangles.
@@ -6,6 +7,7 @@ import {terrainRuns,terrainRunSize,reflectionClipped} from './frame-budget.mjs';
 export function* walkBoundStages(T,roots){
  const groups=[],hidden=[],trimmed=[],view=new T.Frustum(),water=new T.Frustum();
  const vp=new T.Matrix4(),reflected=new T.Matrix4(),flip=new T.Matrix4();
+ const crop=new T.Matrix4(),patch=new T.Frustum();
  const normal=new T.Vector3(),origin=new T.Vector3();
  const matrix=new T.Matrix4(),instanceBox=new T.Box3();
  const instanceRunSize=32;
@@ -138,17 +140,50 @@ export function* walkBoundStages(T,roots){
   for(let i=0;i<hidden.length;i++)hidden[i].visible=true;
   hidden.length=0;
  }
+ // Only static meshes with immutable bounds can be omitted from the
+ // small window sampled by puddles. Keep the actual projection untouched
+ // and retain the sky, animated objects and every custom/deformed surface.
+ function restrictReflection(eye,target){
+  const {width,height,scissor:{x,y,z:w,w:h}}=target;
+  crop.set(width/w,0,0,(width-2*x-w)/w,
+   0,height/h,0,(height-2*y-h)/h,0,0,1,0,0,0,0,1);
+  patch.setFromProjectionMatrix(crop.multiply(eye.projectionMatrix).multiply(eye.matrixWorldInverse));
+  // The reflector owns the oblique depth clip. Use the four side planes only.
+  patch.planes[4].constant=patch.planes[5].constant=Infinity;
+  for(const {root,items} of groups){
+   if(!root.visible)continue;
+   for(let i=0;i<items.length;i++){
+    const item=items[i],o=item.o;
+    if(!o.visible||!o.layers.test(eye.layers)||patch.intersectsBox(item.box))continue;
+    const hook=o.material.onBeforeCompile;
+    if(hook!==T.Material.prototype.onBeforeCompile&&!fragmentOnlyHooks.has(hook))continue;
+    if(!unchanged(item,o))continue;
+    hidden.push(o);o.visible=false;
+   }
+  }
+ }
  // Run at Three's normal scene callback, after the camera, moving parents
  // and light matrices have been updated. A nested reflection reuses this
  // same selection. Restore visibility even if a pass throws.
  function render(scene,camera,mirror,sun,draw){
-  const previous=scene.onBeforeRender;
+  const previous=scene.onBeforeRender,after=scene.onAfterRender;
+  let nested=null,base=0;
   scene.onBeforeRender=function(renderer,world,eye,target){
    previous.call(this,renderer,world,eye,target);
    if(eye===camera)begin(eye,mirror,sun);
+   else if(!nested&&target?.scissorTest&&target===mirror?.getRenderTarget?.()){
+    nested=eye;base=hidden.length;restrictReflection(eye,target);
+   }
+  };
+  scene.onAfterRender=function(renderer,world,eye){
+   if(nested===eye){
+    while(hidden.length>base)hidden.pop().visible=true;
+    nested=null;
+   }
+   after.call(this,renderer,world,eye);
   };
   try{return draw();}
-  finally{scene.onBeforeRender=previous;end();}
+  finally{scene.onBeforeRender=previous;scene.onAfterRender=after;end();}
  }
  return render;
 }

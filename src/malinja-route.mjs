@@ -37,13 +37,16 @@ export function routeHint(x,z,yaw){
  else{for(let i=0;i<stages.length;i++)if(next<stages[i][0]){label=stages[i][1];break;}}
  return {angle,label,remaining:arrived?0:Math.ceil(remaining+near),arrived};
 }
-export function routeCompass(el){
+export function routeCompass(el,onChange=()=>{}){
  const arrow=el.querySelector('i'),line=el.querySelector('span'),dist=el.querySelector('b');
  let custom=null,shown=false,lastTime=-1,lastArrow='',lastTransform='';
  return {
-  guide(fn){this.show(true);custom=fn;el.classList.add('planned');},
-  show(on){if(!on){custom=null;el.classList.remove('planned');}shown=on;el.hidden=!on;lastTime=-1;},
-  toggle(){this.show(!shown);},
+  guide(fn){custom=fn;el.classList.add('planned');this.show(true);},
+  show(on,keepPath=false){
+   if(!on&&!keepPath){custom=null;el.classList.remove('planned');}
+   shown=on;el.hidden=!on;lastTime=-1;onChange(shown,!!custom);
+  },
+  toggle(){this.show(!shown,true);},
   update(p,yaw,time,hidden){
    if(!shown||hidden){if(!el.hidden)el.hidden=true;return;}
    if(time-lastTime<.075&&!el.hidden)return;

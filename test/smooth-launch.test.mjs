@@ -50,6 +50,9 @@ test('host sends the launcher before the cached game module',async t=>{
  const html=await (await fetch(base)).text();
  assert.ok(!html.includes('campus code'));
  const path=html.match(/import\("([^"]+)"/)[1];
+ assert.ok(html.includes('hint.rel="modulepreload";hint.href="'+path+'"'));
+ assert.ok(html.includes('!network?.saveData'));
+ assert.ok(html.includes('await window.campusLaunch;await import('));
  const res=await fetch(base+path);
  assert.equal(await res.text(),js);assert.match(res.headers.get('cache-control'),/immutable/);
 });

@@ -98,14 +98,15 @@
 </div></details><nav id="tour-tools" aria-label="Tour tools" hidden>
 <button id="tour-help" type="button" aria-label="Tour controls" aria-controls="tour-help-panel" aria-expanded="false">?</button>
 <button id="tour-env-fullscreen" type="button" aria-label="Enter full screen" title="Enter full screen">⛶</button>
-<div id="tour-help-panel" hidden><b>Tour controls</b><p>P Pause · G Map · T Switch era · H Toggle HUD</p></div>
+<div id="tour-help-panel" hidden><b>Tour controls</b><p>P Pause · M Map · T Switch era · H Toggle HUD</p></div>
 </nav><button id="tour-show-ui" type="button" hidden>Show HUD · H</button><div id="arena-tour-place" hidden><b>TAR UMT</b><small>Kuala Lumpur Main Campus · Setapak</small></div><aside id="arena-tour-ui" hidden aria-label="Campus flight tour">
 <div class="tour-actions"><button id="arena-tour-pause" type="button">Pause</button><button id="arena-tour-skip" type="button">Skip to Gate 1</button><button id="arena-tour-restart" type="button" aria-label="Replay tour" title="Replay tour">↶</button><button id="arena-tour-mute" type="button" aria-label="Mute" title="Audio">♪</button><button id="tour-hide-ui" type="button" aria-label="Hide tour HUD" title="Hide HUD · H">◉</button></div>
 <div class="tour-timeline"><b id="arena-tour-chapter"></b><div class="tour-timeline-row"><time id="arena-tour-time">00:00</time><span class="tour-progress-shell"><progress id="arena-tour-progress" max="27" value="0" aria-label="Tour progress"></progress><i id="arena-tour-pointer" aria-hidden="true"></i></span><time id="arena-tour-duration">01:35</time></div></div>
 <div class="tour-telemetry"><span><small title="Height above the Gate 1 landing point">Altitude</small><span class="tour-value" id="arena-tour-height">0.0</span> <em>m</em></span><span><small>Speed</small><span class="tour-value" id="arena-tour-speed">0.0</span> <em>m/s</em></span></div>
 </aside><aside id="gate-direction" hidden><b>Gate 1 Main Entrance</b> · Enter through the opening beside the glass guardhouse</aside><aside id="help" aria-label="Game controls" hidden>
-  <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Mouse: Look</span><span><kbd>G</kbd> Map</span><span><kbd>T</kbd> Switch era</span><span><kbd>E</kbd> Talk</span><span><kbd>F</kbd> Report</span><span><kbd>Esc</kbd> Menu</span></div>
-  <div class="touch-controls"><span>Stick: Walk</span><span>Drag: Look</span><span><b>Shift</b> Era</span><span><b>Crouch</b> Lower</span></div>
+  <div class="desktop-controls"><span><kbd>WASD</kbd> Walk</span><span>Drag to look</span><span><kbd>Shift</kbd> Run</span><span><kbd>M</kbd> Map</span><span><kbd>Esc</kbd> Menu</span></div>
+  <div class="extra-controls"><span><kbd>N</kbd> Route arrow</span><span><kbd>B</kbd> 3D overview</span><span><kbd>0</kbd> Mute</span><span><kbd>E</kbd> Talk</span><span><kbd>U</kbd> Bus</span><span><kbd>T</kbd> Switch year</span><span><kbd>C</kbd> Crouch</span></div>
+  <div class="touch-controls"><span>Stick to walk</span><span>Drag to look</span><span><b>Map</b> Find a place</span><span><b>Crouch</b> Lower</span></div>
 </aside>
 <section id="entry" data-cover-state="loading">
   <header class="cover-mark">
@@ -113,7 +114,7 @@
   </header>
   <p id="entry-help" role="status" hidden></p>
   <div class="spatial-dock-wrap entry-routes" aria-busy="true">
-    <div id="places-popover" class="glass-popover" role="region" aria-label="Places" hidden>
+    <div id="places-popover" class="glass-popover" role="region" aria-label="Start points" hidden>
       <div class="popover-grid">
         <button id="enter-campus" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5.5 5.5 0 0 1 5.5 5.5c0 4.2-5.5 9.5-5.5 9.5S4.5 12.2 4.5 8A5.5 5.5 0 0 1 10 2.5Zm0 3.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z"/></svg><span>Inside Campus</span></button>
         <button id="enter-citc-street" class="place-item" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V6.5L10 3l6 3.5V16h-4.2v-4.2H8.2V16H4Z"/></svg><span>Gate 2 · CITC</span></button>
@@ -132,14 +133,18 @@
     </div>
     <div id="options-popover" class="glass-popover glass-options" role="region" aria-label="Scene options" hidden>
       <div id="film-options" class="options-list">
-        <label class="apple-switch"><span>Afterglow</span><input type="checkbox" id="evening" checked><i aria-hidden="true"></i></label>
-        <label class="apple-switch"><span>Living campus</span><input type="checkbox" id="living-campus" checked><i aria-hidden="true"></i></label>
-        <label class="apple-switch"><span>Campus story · First Lunch</span><input type="checkbox" id="campus-story" checked><i aria-hidden="true"></i></label>
+        <h3>Campus</h3>
+        <label class="apple-switch"><span>Sunset lighting</span><input type="checkbox" id="evening" checked><i aria-hidden="true"></i></label>
+        <label class="apple-switch"><span>Students and traffic</span><input type="checkbox" id="living-campus" checked><i aria-hidden="true"></i></label>
+        <h3>Story</h3>
+        <label class="apple-switch"><span>First Lunch</span><input type="checkbox" id="campus-story" checked><i aria-hidden="true"></i></label>
         <p id="story-menu-objective" class="player-settings-note" role="status"></p><button id="story-reset" type="button">Reset story</button>
+        <h3>Audio</h3>
         <label class="apple-switch"><span>Campus ambience</span><input type="checkbox" id="campus-atmosphere"><i aria-hidden="true"></i></label>
         <label class="player-volume" for="campus-volume"><span>Sound volume <output id="campus-volume-value" for="campus-volume">100%</output></span><input type="range" min="0" max="100" step="5" value="100" id="campus-volume"></label>
         <button id="sky-mode" class="apple-switch-btn" type="button" role="switch" aria-pressed="false" hidden><span>Detailed Clouds</span><i aria-hidden="true"></i></button>
-        <label class="apple-switch"><span>4K Film</span><input type="checkbox" id="film-4k"><i aria-hidden="true"></i></label>
+        <h3>Film</h3>
+        <label class="apple-switch"><span>Play film in 4K</span><input type="checkbox" id="film-4k"><i aria-hidden="true"></i></label>
       </div>
     </div>
     <nav class="spatial-dock" aria-label="Campus controls">
@@ -151,26 +156,26 @@
         <button id="future" type="button" data-cover-era="1" aria-pressed="false" disabled>2126</button>
       </div>
       <span class="dock-sep" aria-hidden="true"></span>
-      <button id="places-toggle" class="dock-btn" type="button" aria-expanded="false" aria-controls="places-popover" aria-label="Places" disabled>
+      <button id="places-toggle" class="dock-btn" type="button" aria-expanded="false" aria-controls="places-popover" aria-label="Start points" disabled>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5.5 5.5 0 0 1 5.5 5.5c0 4.2-5.5 9.5-5.5 9.5S4.5 12.2 4.5 8A5.5 5.5 0 0 1 10 2.5Zm0 3.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z"/></svg>
-        <span>Places</span>
+        <span>Start points</span>
       </button>
       <button id="play-film" class="dock-icon" type="button" aria-label="Play film" title="Play 20s film" disabled>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.2 4.3 15.8 10l-9.6 5.7V4.3Z"/></svg>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.2 4.3 15.8 10l-9.6 5.7V4.3Z"/></svg><span>Film</span>
       </button>
-      <button id="options-toggle" class="dock-icon" type="button" aria-expanded="false" aria-controls="options-popover" aria-label="Scene options" title="Scene options" disabled>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.25h6.6a2.35 2.35 0 0 1 4.4 0H17v1.5h-3a2.35 2.35 0 0 1-4.4 0H3v-1.5Zm0 6h3a2.35 2.35 0 0 1 4.4 0H17v1.5h-6.6a2.35 2.35 0 0 1-4.4 0H3v-1.5Z"/></svg>
+      <button id="options-toggle" class="dock-icon" type="button" aria-expanded="false" aria-controls="options-popover" aria-label="Settings" title="Settings" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.25h6.6a2.35 2.35 0 0 1 4.4 0H17v1.5h-3a2.35 2.35 0 0 1-4.4 0H3v-1.5Zm0 6h3a2.35 2.35 0 0 1 4.4 0H17v1.5h-6.6a2.35 2.35 0 0 1-4.4 0H3v-1.5Z"/></svg><span>Settings</span>
       </button>
     </nav>
   </div>
 </section>
-<button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Shift</button><button id="low" aria-pressed="false">Crouch</button></div></section>
+<button id="stop-film" type="button" hidden>Skip film &nbsp; ×</button><section id="touch" hidden><div id="stick" aria-label="Walking joystick"><i></i></div><div class="actions"><button id="shift">Year</button><button id="low" aria-pressed="false">Crouch</button></div></section>
 <button id="campus-guide" type="button" aria-label="Open campus map" hidden>Map <span aria-hidden="true">▦</span></button>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
   <header><div><p class="guide-kicker">TAR UMT · SETAPAK</p><h2 id="guide-title">Campus guide</h2></div><form method="dialog"><button>Resume</button></form></header>
   <div class="guide-regions"><button data-guide-region="west" type="button" hidden>West Campus</button><button data-guide-region="east" type="button" hidden>East Campus</button></div>
-  <svg id="guide-svg" viewBox="0 0 430 268" role="group" tabindex="0" aria-label="Schematic campus map, with approximate in-game terrain contours. Gold marks your position."></svg>
-  <p class="guide-note">Gold arrow: you · N ↑ · Solid: roads · Dashed: walks · Faint lines: game terrain</p>
+  <svg id="guide-svg" viewBox="0 0 430 268" role="group" tabindex="0" aria-label="Schematic campus map, with approximate in-game terrain contours. Red marks your position."></svg>
+  <p class="guide-note">Red arrow: you · N ↑ · Solid: roads · Dashed: walks · Faint lines: game terrain</p>
   <ul id="guide-stops" aria-label="Landmarks"></ul>
   <p class="guide-credits">Game terrain, not a survey. Relief: <a href="https://doi.org/10.5069/G9BV7DT1" target="_blank" rel="noopener noreferrer">Ho &amp; Hengl, GEDTM30</a> (CC BY 4.0, adapted). Alignment: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (ODbL). Campus cat: <a href="https://sketchfab.com/3d-models/munchkin-cat-58873374a64d482ca1ad7130c2f7e586" target="_blank" rel="noopener noreferrer">Munchkin Cat by Nyilonelycompany</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>, texture/animation sampling adapted.</p>
 </dialog>

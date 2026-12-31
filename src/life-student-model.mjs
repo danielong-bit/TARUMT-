@@ -113,11 +113,14 @@ export function patchStudentSkeletons(root){
   if(skeletons.includes(sk))return;
   skeletons.push(sk);
   if(sk.__campusDirty)return;
-  const origUpdate=sk.update.bind(sk);
+  // Attached skins store world-space bones. A walking student or a seated
+  // passenger can move between pose samples even when no joint has changed.
+  const origUpdate=sk.update.bind(sk),lastWorld=root.matrixWorld.clone();
   let dirty=true;
   sk.__campusDirty=()=>{dirty=true;};
   sk.update=function(){
-   if(!dirty&&this.boneTexture)return;
+   if(!dirty&&this.boneTexture&&lastWorld.equals(root.matrixWorld))return;
+   lastWorld.copy(root.matrixWorld);
    dirty=false;
    origUpdate();
   };

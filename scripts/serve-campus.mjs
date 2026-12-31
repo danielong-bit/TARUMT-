@@ -253,7 +253,16 @@ function deferCampus(page,assets,prefix='play',protectedAssets=null){
  const path='/campus-assets/'+prefix+'-'+asset.hash+'.mjs';
  assets.set(path,asset);
  if(protectedAssets)protectedAssets.add(path);
- return page.slice(0,start)+marker+'await window.campusLaunch;await import('+JSON.stringify(path)+');'+page.slice(end);
+ // Both public launch choices use the same immutable module. Let the
+ // browser fetch it while the player chooses, without running the game yet.
+ const preload=prefix==='play'?`const network=navigator.connection;
+if(!network?.saveData&&!/2g|3g/.test(network?.effectiveType)&&!document.hidden){
+ const hint=document.createElement("link");
+ hint.rel="modulepreload";hint.href=${JSON.stringify(path)};hint.fetchPriority="low";
+ document.head.append(hint);
+}
+`:'';
+ return page.slice(0,start)+marker+preload+'await window.campusLaunch;await import('+JSON.stringify(path)+');'+page.slice(end);
 }
 
 export function campusServer(page,directory,student,ownerPage=null){

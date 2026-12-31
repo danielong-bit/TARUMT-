@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeCampusStory,STORY_KEY,STORY_ID,STORY_LIBRARY} from '../src/campus-story.mjs';
 import {campusPlan} from '../src/overview/plan.mjs';
 import {destinations,planWalk} from '../src/overview/navigate.mjs';
-import {moreMenuEntries,openPlayerMore,openStoryOverview,storyOverviewInfo} from '../src/overview/player-discovery.mjs';
+import {moreMenuEntries,openOverviewHelp,openPlayerMore,openStoryOverview,storyOverviewInfo} from '../src/overview/player-discovery.mjs';
 
 const actor={storyId:STORY_ID};
 function store(){
@@ -39,6 +39,27 @@ test('public player menu comes first; owner dashboard remains first in its build
  }
  assert.equal(moreMenuEntries({protocol:'https:',online:false}).owner.length,0);
  assert.equal(moreMenuEntries({owner:true,protocol:'https:',online:false}).owner[0][0],'studio');
+});
+
+test('campus menu distinguishes walking starts, controls, map reports and administration',()=>{
+ const hits=[],c=ui(),ids=['help','directions','story','bus','go-gate-1','go-arena-roof','go-classic','fix','login'];
+ const actions=Object.fromEntries(ids.map(id=>[id,()=>hits.push(id)]));
+ openPlayerMore(c,{protocol:'https:',resume:true,actions});
+ assert.equal(c.title,'Campus menu');
+ assert.deepEqual([...c.nodes.keys()],ids);
+ assert.match(c.html,/<summary>More ways to walk<\/summary>/);
+ assert.match(c.html,/<summary>Map info and reports<\/summary>/);
+ assert.doesNotMatch(c.html,/Owner dashboard|Guided flight|Free flight/);
+ for(const id of ids)c.el(id).onclick();
+ assert.deepEqual(hits,ids);
+ openPlayerMore(c,{protocol:'https:',resume:false,actions});
+ assert.equal(c.el('go-gate-1'),undefined,'Gate 1 already has the primary walking button');
+ openOverviewHelp(c,()=>hits.push('back'));
+ assert.equal(c.title,'How to play');
+ for(const [key,label] of [['M','Map'],['N','Route arrow'],['B','3D overview'],['X','Full campus view'],['U','Shuttle action'],['0','Mute or unmute']]){
+  assert.ok(c.html.includes('<kbd>'+key+'</kbd></dt><dd>'+label+'</dd>'));
+ }
+ c.el('help-back').onclick();assert.equal(hits.at(-1),'back');
 });
 
 test('actual menu module binds existing player commands, puts admin after play, and omits dead offline admin',()=>{

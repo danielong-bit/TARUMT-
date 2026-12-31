@@ -1,4 +1,7 @@
 import { weatherMap, patina } from "./age.mjs";
+// Only the fragment shader changes. Record the exact hook so a subsequent
+// custom vertex shader automatically loses this bounds guarantee.
+export const fragmentOnlyHooks=new WeakSet();
 const output = "#include <opaque_fragment>", haze = (
  /* glsl */
   `
@@ -115,6 +118,7 @@ function createCinematic(T, { scene, sun, lite = !1, samples = 16, adaptive = fa
       shader.fragmentShader.includes(output) && (Object.assign(shader.uniforms, uniforms), full && m.isMeshStandardMaterial && !/^Monsoon/.test(m.name) && (shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_fragment>", patina + `
 #include <lights_physical_fragment>`)), shader.fragmentShader = declarations + shader.fragmentShader.replace(output, code + output));
   }, m.customProgramCacheKey = () => key, m.needsUpdate = !0;
+  if(compile===T.Material.prototype.onBeforeCompile||fragmentOnlyHooks.has(compile))fragmentOnlyHooks.add(m.onBeforeCompile);
  }
  let daylight=1;
  return scene.traverse((o) => {

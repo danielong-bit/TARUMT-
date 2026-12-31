@@ -123,7 +123,7 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
    mesh.visible=enabled;mesh.count=0;mesh.fitChanged=false;
    if(!overview)mesh.boundingSphere.makeEmpty();
   }
-  if(!enabled)return;
+  if(!enabled){previous=undefined;return;}
   const dt=previous===undefined?0:Math.min(.12,Math.max(0,time-previous));
   previous=time;
   const cull=!!(overview&&camera?.isCamera);
@@ -134,27 +134,32 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
     frusta[i].setFromProjectionMatrix(clip.multiplyMatrices(view,batch.matrixWorld),camera.coordinateSystem,camera.reversedDepth);
    }
   }
+  // The last car must measure the same pre-step gap as the others, even
+  // after the first car has advanced around the closed circuit.
+  const firstPosition=vehicles[0].position??vehicles[0].start;
   vehicles.forEach((car,i)=>{
    const {line,speed,start}=car;
-   const t=player?(car.position??start):(start+time*speed)%line.length;
-   const {x,z,dx,dz}=line.at(t);
-   const separation=player?Math.hypot(x-player.x,z-player.z):0;
+   let t=player?(car.position??start):(start+time*speed)%line.length;
+   let sample=player&&car.sample||line.at(t);
    // Walking uses one circuit. Brake in the player's lane only and keep
    // a car-length gap behind the next vehicle, even outside the draw radius.
-   let centerY;
    if(player){
-    const next=vehicles[(i+1)%vehicles.length];
-    const gap=((next.position??next.start)-t+line.length)%line.length;
+    const {x,z,dx,dz}=sample,next=vehicles[i+1];
+    const gap=((next?.position??next?.start??firstPosition)-t+line.length)%line.length;
     let pace=Math.min(1,Math.max(0,(gap-5.5)/7));
-    if(separation<12)centerY=level(x,z);
-    if(separation<12&&Math.abs(player.y-centerY)<2.4){
+    if(Math.hypot(x-player.x,z-player.z)<12&&Math.abs(player.y-level(x,z))<2.4){
      const forward=(player.x-x)*dx+(player.z-z)*dz;
      const lateral=(player.x-x)*dz-(player.z-z)*dx;
      if(forward>0&&Math.abs(lateral)<1.6)pace=Math.min(pace,Math.max(0,(forward-3.65)/6));
     }
     car.position=(t+speed*dt*pace)%line.length;
-    if(separation>110)return;
+    // Draw this step and reuse its centreline sample for the next brake
+    // check. Waiting one more frame here causes jolts on uneven frame times.
+    if(car.position!==t){t=car.position;sample=line.at(t);}
+    car.sample=sample;
+    if(Math.hypot(sample.x-player.x,sample.z-player.z)>110)return;
    }
+   const {x,z,dx,dz}=sample;
    const index=i%batches.length,batch=batches[index],geo=batch.geometry;
    const matrix=cache?car.matrix:transform.matrix,lifts=cache?car.lifts:scratch;
    if(!cache||car.solvedAt!==t){

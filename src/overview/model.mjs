@@ -21,6 +21,7 @@ import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
 import {districtRoads} from './district.mjs';
 import {campusLightWeight} from './night-reach.mjs';
 import {landscapeStages} from './landscape.mjs';
+import {landscapeFaces,prependFloats} from './landscape-faces.mjs';
 import {sportsOverviewDetails} from './sports-detail.mjs';
 import {wingFoundation} from './wing-foundation.mjs';
 
@@ -128,7 +129,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
   verts.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);colors.push(r,g,bl,r,g,bl,r,g,bl);
   if(d){verts.push(c[0],c[1],c[2],d[0],d[1],d[2],a[0],a[1],a[2]);colors.push(r,g,bl,r,g,bl,r,g,bl);}
  }
- const box=(...a)=>blocks.push(a),streets=districtRoads(),exterior=[],cityGlow={value:0},outerFace=(...a)=>exterior.push(a);
+ const box=(...a)=>blocks.push(a),streets=assets.streets??districtRoads(),exterior=[],cityGlow={value:0},outerFace=(...a)=>exterior.push(a);
  yield;
  let terrain;
  if(prepared){
@@ -138,8 +139,9 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
   terrain=new T.Mesh(geo,terrainMaterial(T,tex,cityGlow));
   for(const [i,row] of prepared.blocks.entries()){if((i&255)===0)yield;blocks.push(row);}
   for(const [i,row] of prepared.plants.entries()){if((i&255)===0)yield;plants.push(row);}
-  for(const [i,row] of prepared.faces.entries()){if((i&511)===0)yield;face(...row);}
-  for(const [i,row] of prepared.exterior.entries()){if((i&511)===0)yield;outerFace(...row);}
+  // Older prepared landscapes and the in-thread fallback still use rows.
+  if(prepared.faces)for(const [i,row] of prepared.faces.entries()){if((i&511)===0)yield;face(...row);}
+  if(prepared.exterior)for(const [i,row] of prepared.exterior.entries()){if((i&511)===0)yield;outerFace(...row);}
  }else terrain=yield* landscapeStages(T,plan,lite,rng,box,(...a)=>plants.push(a),face,streets,outerFace,cityGlow);
  yield;
  const boundary=boundaryMesh(T,terrain,plan,streets),visibility=visibleMap(T,terrain);
@@ -154,18 +156,15 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  junctionSignals(box);yield;
  yield* buildArena(T,scene,box,face);yield;
  const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+ geo.setAttribute('position',new T.BufferAttribute(prependFloats(prepared?.curbBuffers?.position,verts),3));
+ geo.setAttribute('color',new T.BufferAttribute(prependFloats(prepared?.curbBuffers?.color,colors),3));
+ geo.computeVertexNormals();
  const buildingsMesh=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
  visibility.registerFaces(buildingsMesh);scene.add(buildingsMesh);
  verts.length=colors.length=0;yield;
- const nightNear=[],reachCache=new Map(),nw=p=>{const k=p[0]+':'+p[2];let v=reachCache.get(k);if(v===undefined)reachCache.set(k,v=campusLightWeight(p[0],p[2]));return v;};
- for(const [i,args] of exterior.entries()){
-  if((i&255)===0)yield;face(...args);
-  for(const p of args[3]?[args[0],args[1],args[2],args[2],args[3],args[0]]:args.slice(0,3))nightNear.push(nw(p));
- }
+ const district=prepared?.districtBuffers??(yield* landscapeFaces(T,exterior,true));
  const outside=new T.BufferGeometry();
- outside.setAttribute('position',new T.Float32BufferAttribute(verts,3));outside.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- outside.setAttribute('nightNear',new T.Float32BufferAttribute(nightNear,1));outside.computeVertexNormals();
+ for(const [name,array] of Object.entries(district))outside.setAttribute(name,new T.BufferAttribute(array,name==='nightNear'?1:3));
  const districtMesh=new T.Mesh(outside,districtMaterial(T,cityGlow));
  visibility.registerFaces(districtMesh);scene.add(districtMesh);
  function* batch(list,g,foliage=false){

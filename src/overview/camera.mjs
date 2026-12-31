@@ -30,7 +30,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
  }
  const opening=()=>entranceFrame(innerWidth,innerHeight);
  let approaching=null,held=false,spot=null,atHome='opening',pose=opening(),camera=perspective,flat=false,active=false,frame=0,transition=null,selected=null;
- let overlay=null,animate=null,refresh=0,lifeOnly=false,contextLost=false,fitPending=false,holdVersion=0,contextEpoch=0;
+ let overlay=null,animate=null,lifeOnly=false,contextLost=false,fitPending=false,holdVersion=0,contextEpoch=0;
  let firstDrawRequired=true,firstDrawPending=null,mapGraphicsFailed=false,disposed=false;
  let interacting=false,settleTimer=0,appliedRatio=0,lastCompassA=NaN,layoutDirty=true,headH=0,panelBox=null,dockBox=null;
  const v=new T.Vector3(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),pointer=new T.Vector2();
@@ -63,7 +63,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
  const gpu=overviewFence(()=>renderer.getContext(),software);
  const priority=[...plan.places].sort((a,b)=>Number(/^gate-[123]$/.test(b.arrival))-Number(/^gate-[123]$/.test(a.arrival)));
  const stopLoop=msg=>{
-  clearTimeout(refresh);clearTimeout(settleTimer);interacting=false;if(frame){cancelAnimationFrame(frame);frame=0;}lifeOnly=false;
+  clearTimeout(settleTimer);interacting=false;if(frame){cancelAnimationFrame(frame);frame=0;}lifeOnly=false;
   if(layoutFrame){cancelAnimationFrame(layoutFrame);layoutFrame=0;}
   if(msg)for(const {reject} of captures.splice(0))reject(new Error(msg));
  };
@@ -146,10 +146,10 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   if(gpu.ready())return true;
   if(gpu.failure)mapFenceFailed();else queueFrame();return false;
  }
- function draw(){
+ function draw(now=performance.now()){
   if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed||!frameAvailable())return false;
   if(fitPending){fitPending=false;fit();}
-  placeCamera();model.life?.(reduce?0:performance.now()/1000,camera);
+  placeCamera();model.life?.(reduce?0:now/1000,camera);
   renderer.info.reset();renderer.render(model.scene,camera);
   if(captures.length){
    const saved=camera.clone(),pick=model.pick;saved.updateMatrixWorld();
@@ -170,19 +170,20 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
     .catch(e=>{if(!invalid()){held=mapGraphicsFailed=true;console.warn('Map frame completion:',e);failed('Map graphics did not complete. Reopen to retry.');}return false;})
     .finally(()=>{firstDrawPending=null;if(active&&!held&&!contextLost&&!mapGraphicsFailed)schedule();});
   }else rendered();
-  clearTimeout(refresh);
-  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching&&!interacting)refresh=setTimeout(()=>{if(!frame&&!document.hidden&&!interacting){schedule();lifeOnly=true;}},software?240:smooth?48:21);
+  // Keep traffic on the display clock even during a stationary drag. Input
+  // upgrades this queued frame in place, and software still waits on its fence.
+  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching){lifeOnly=true;queueFrame();}
   return true;
  }
  function tick(now){
-  frame=0;if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed||!frameAvailable())return;
+  frame=0;if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed||(lifeOnly&&document.hidden)||!frameAvailable())return;
   if(animate?.(now,pose))schedule();
   if(transition){
    const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
    for(const k of Object.keys(to))pose[k]=from[k]+(to[k]-from[k])*f;
    if(u===1){transition=null;if(!pointerMap.size)settle();}else schedule();
   }
-  if(draw()&&approaching?.done&&!transition){const r=approaching.done;approaching.done=null;r();}
+  if(draw(now)&&approaching?.done&&!transition){const r=approaching.done;approaching.done=null;r();}
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  const queueFrame=()=>{if(!frame&&active&&!held&&!contextLost&&!mapGraphicsFailed)frame=requestAnimationFrame(tick);};

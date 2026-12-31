@@ -20,11 +20,11 @@ import {routePanel} from './route-panel.mjs';
 import {klHour} from '../student-flow.mjs';
 import {weatherPanel} from './weather.mjs';
 import {flightPanel} from './flight.mjs';
-import {flightMenu,flightApproach,flightSelection} from '../flight-menu.mjs';
+import {flightApproach,flightSelection} from '../flight-menu.mjs';
 import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {button,sources,inspect} from './tools.mjs';
-import {openPlayerMore,openStoryOverview} from './player-discovery.mjs';
+import {openCampusTours,openOverviewHelp,openPlayerMore,openStoryOverview} from './player-discovery.mjs';
 import './portal.css';
 import './tools.css';
 
@@ -55,17 +55,27 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   dismiss();previous=camera.pose();cleanup=tools[id](ctx,target);dock(id);
   if(__OWNER__&&id==='editor'&&studioActive){studioTool=target===true?'align':'models';updateStudioDock();}
  }
+ function setSection(id){
+  if(section===id)return;
+  if(section==='more'||section==='tour')el(section).setAttribute('aria-expanded','false');
+  section=id;
+  if(id==='more'||id==='tour')el(id).setAttribute('aria-expanded','true');
+ }
  function dismiss(){
-  endTool();section='';current=null;
+  endTool();setSection('');current=null;
   if(__OWNER__&&studioActive&&['models','align','metrics'].includes(studioTool)){studioTool='inbox';updateStudioDock();}
   el('panel').hidden=true;el('query').value='';el('query').blur();
   root.classList.remove('oa-searching');el('panel').replaceChildren();camera.clear();
  }
+ function closePanel(){
+  const trigger=section==='tour'?'tour':['more','help','story'].includes(section)?'more':null;
+  dismiss();if(trigger)el(trigger).focus({preventScroll:true});
+ }
  const home=()=>{if(transfer.busy)transfer.cancel();dismiss();camera.home();el('stage').focus({preventScroll:true});};
  function panel(id,title,content){
-  section=id;const p=el('panel');camera.layout();p.hidden=false;p.dataset.section=id;
+  setSection(id);const p=el('panel');camera.layout();p.hidden=false;p.dataset.section=id;
   p.innerHTML=(title?'<div class="oa-title"><strong>'+title+'</strong>'+control('close','close','Close')+'</div>':'')+content;
-  if(title)el('close').onclick=dismiss;p.scrollTop=0;return p;
+  if(title)el('close').onclick=closePanel;p.scrollTop=0;return p;
  }
  const report=()=>corrections.open({capture:camera.capture,place:current?.label});
  const discardCurtain=()=>{curtain?.remove();curtain=curtainScene=null;};
@@ -164,11 +174,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   if(section==='tour')return dismiss();
   if(__OWNER__&&studioActive){studioActive=false;updateStudioDock();}
   dismiss();
-  const entries=[...(lastSpot?[['resume','walk','Resume walking']]:[]),['gate-1','walk','Walk from Main Gate'],['arena-roof','sport','Start at Sky Field'],
-   ...flightMenu.map(({action,icon:ic,label})=>[action,ic,label]),['classic','layers','Classic menu · 2026 / 2126']];
-  panel('tour','Campus tours',button('story-tour','book','First Lunch · Optional campus story')+entries.map(([id,k,l])=>control('go-'+id,k,l,l+icon('arrow'))).join(''));
-  dock('tour');el('story-tour').onclick=()=>storyPanel('tour');
-  for(const [id] of entries)el('go-'+id).onclick=()=>start(id);
+  openCampusTours(ctx);dock('tour');
  }
  let firstAdmin=__OWNER__&&!ownerHome&&location.pathname==='/admin',inboxOnly=__OWNER__&&ownerHome;
  const afterLoad=fn=>{const run=()=>{if(!root.hidden&&!loading.failed)fn();};if(loading.visible)document.getElementById('loading-view').addEventListener('close',run,{once:true});else run();};
@@ -201,18 +207,19 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   });
   studio.show();
  }
- function storyPanel(from='more'){
+ function storyPanel(){
   if(__OWNER__&&studioActive){studioActive=false;updateStudioDock();}
   dismiss();
-  openStoryOverview(ctx,{status:game?.storyStatus?.(),places:plan.places,from,onMap:choose,onDirections:a=>tool('nav',a),onBack:from==='tour'?tour:more});
+  openStoryOverview(ctx,{status:game?.storyStatus?.(),places:plan.places,onMap:choose,onDirections:a=>tool('nav',a),onBack:more});
  }
  function more(){
   if(section==='more')return dismiss();dismiss();
-  openPlayerMore(ctx,{owner:__OWNER__,protocol:location.protocol,online:navigator.onLine,fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,actions:{
+  openPlayerMore(ctx,{owner:__OWNER__,protocol:location.protocol,online:navigator.onLine,resume:!!lastSpot,fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,actions:{
    studio:admin,login:()=>{if(navigator.onLine!==false&&/^https?:$/.test(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
-   story:()=>storyPanel('more'),bus:()=>tool('bus'),stats,fix:report,'my-reports':()=>corrections.list(),
+   story:storyPanel,bus:()=>tool('bus'),directions:()=>tool('nav'),stats,fix:report,'my-reports':()=>corrections.list(),
+   'go-gate-1':()=>start('gate-1'),'go-arena-roof':()=>start('arena-roof'),'go-classic':()=>start('classic'),
    full:()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;}),
-   help:()=>{dismiss();panel('help','Controls and help','<p>Drag to pan, right-click and drag to rotate, scroll or pinch to zoom. X opens the full campus view.</p><p>Choose a place to start walking. Use WASD or the joystick to move and drag to turn. G opens the map, B returns, and L changes lighting.</p>');}
+   help:()=>{dismiss();openOverviewHelp(ctx,more);}
   }});
  }
  function stats(){
@@ -244,28 +251,36 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   camera.schedule();
  }
  async function init(){
-  setupUI(root);if(__OWNER__)studioDock=ownerWorkspace(root,studioAction);
   const pause=framePause();plan=campusPlan();
-  const landscape=prepareOverviewLandscape(plan,lite,districtRoads());await pause();
+  const streets=districtRoads(),landscape=prepareOverviewLandscape(plan,lite,streets);
+  // Decode and isolate the map's Gate 1 vertices while the landscape cooks.
+  // The walking scene keeps the unmodified shared gate.
+  const imgLoad=async url=>{const i=new Image();i.src=url;await i.decode();return i;};
+  const entranceReady=Promise.allSettled([getGate(),imgLoad(crestFile)]).then(([gate,crest])=>{
+   if(!gate.value)return;
+   const copy=gate.value.clone();copy.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone();});
+   const entrance=openArrivalLane(T,copy);
+   return ()=>gatePlacement(entrance,0,0,lite,crest.value);
+  });
+  setupUI(root);if(__OWNER__)studioDock=ownerWorkspace(root,studioAction);
+  await pause();
   const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan):{changed:()=>false},badge=()=>el('draft').hidden=!draft.changed();badge();
   const group=document.createDocumentFragment();for(const p of plan.places)addPin(p,group);el('pins').append(group);await pause();
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
-  const assets={student:()=>student?.(camera.schedule)},imgLoad=async url=>{const i=new Image();i.src=url;await i.decode();return i;};
-  const entranceReady=Promise.allSettled([getGate(),imgLoad(crestFile)]);
+  const assets={student:()=>student?.(camera.schedule),streets};
   loading.progress('Preparing campus terrain map…','map');let prepared=await landscape;
   loading.progress('Building campus overview…','map');
-  model=await buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize),pause);prepared=null;
-  const [gate,crest]=await entranceReady;
-  if(gate.value){
-   const copy=gate.value.clone();copy.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone();});
-   const entrance=openArrivalLane(T,copy);assets.entrance=()=>gatePlacement(entrance,0,0,lite,crest.value);model.upgrade(assets);
-  }
+  const [built,entrance]=await Promise.all([
+   buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize),pause),entranceReady
+  ]);
+  model=built;prepared=null;
+  if(entrance){assets.entrance=entrance;model.upgrade(assets);}
   await pause();
   camera=makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,software,choose,dismiss,failed:m=>loading.fail(m),progress:m=>loading.progress(m,'map'),
    rendered:()=>{if(el('query').disabled)el('query').disabled=false;loading.rendered('map');finishCurtain('map');}});
   const requestRebuild=rebuildQueue({
    pause:paintLoading,
-   build:async snap=>buildInFrames(modelStages(T,snap,lite,assets,await prepareOverviewLandscape(snap,lite,districtRoads()),renderer.capabilities.maxTextureSize),framePause()),
+   build:async snap=>buildInFrames(modelStages(T,snap,lite,assets,await prepareOverviewLandscape(snap,lite,streets),renderer.capabilities.maxTextureSize),framePause()),
    publish(next){const old={...model};Object.assign(model,next);disposeModel(old,next.scene);lighting();badge();},
    discard(next){disposeModel(next,model.scene);},busy(v){root.setAttribute('aria-busy',v?'true':'false');},failed(e){console.warn('Map draft rebuild failed',e);badge();}
   });
@@ -285,7 +300,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   document.addEventListener('keydown',e=>{
    if(root.hidden||corrections.active||document.querySelector('.oa-popup[open]')||e.altKey||e.metaKey||e.ctrlKey)return;
    if(!el('wait').hidden){if(e.key==='Escape')transfer.cancel();return;}
-   if(e.key==='Escape')return dismiss();
+   if(e.key==='Escape')return closePanel();
    if(e.target.closest?.('input,select,textarea'))return;
    if(e.code==='KeyX'&&!e.repeat&&!root.classList.contains('oa-recording')){e.preventDefault();home();}
    else if(e.key==='/'){e.preventDefault();el('query').focus();}

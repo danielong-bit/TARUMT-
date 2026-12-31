@@ -57,7 +57,7 @@ function* terrainShadeGridStages({sample,bounds,step=5}){
   // Elevation tint and oblique hillshade share the same sampled DEM.
   // Fade only the raster's outer rim; it must not read as a hard rectangle.
   const edge=Math.min(1,(Math.min(x,z,width-1-x,height-1-z)+.45)/4);
-  rgba[o]=23+e*38+light*19;rgba[o+1]=43+e*42+light*23;rgba[o+2]=37+e*24+light*14;rgba[o+3]=Math.round(225*edge);
+  rgba[o]=194+e*32+light*22;rgba[o+1]=216+e*22+light*16;rgba[o+2]=234+e*12+light*10;rgba[o+3]=Math.round(225*edge);
  }
  return {width,height,rgba,bounds:[...bounds]};
 }

@@ -1,5 +1,5 @@
 import {buildNow} from './build-stages.mjs';
-import {makeTriangleClipReject} from './clip-visibility.mjs';
+import {makeTriangleClipReject,makePuddleScissor} from './clip-visibility.mjs';
 // Keep the game's light, shadow and cloud presets intact when the GPU is busy.
 // Change drawing-buffer size in infrequent steps, never the CSS size or camera.
 export function baseRatio(width,height,dpr,lite,native=false){
@@ -155,22 +155,29 @@ export function reflectionClipped(mirror,camera){
 // shadow pass may postpone a stationary view, bounded to avoid starvation.
 export function cacheReflection(T,mirror,readState,hooks){
  const draw=mirror.onBeforeRender,clipped=hooks?.rejectInvisible?makeTriangleClipReject(T):null;
- let stamp=-Infinity,lastBlend,lastLight,lastGeometry;
+ const scissor=clipped&&mirror.isReflector?makePuddleScissor(T):null;
+ const rect=new T.Vector4(),priorRect=new T.Vector4(),world=new T.Matrix4();
+ let stamp=-Infinity,lastBlend,lastLight,lastGeometry,away=false,wasPartial=false;
+ function outside(geometry,camera,matrix){
+  if(!clipped(geometry,camera,matrix))return false;
+  away=true;return true;
+ }
  const eye=new T.Vector3(),rot=new T.Quaternion(),pos=new T.Vector3(),projection=new T.Matrix4();
  mirror.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
-  if(clipped?.(geometry??mirror.geometry,camera,mirror.matrixWorld))return;
+  if(clipped&&outside(geometry??mirror.geometry,camera,mirror.matrixWorld))return;
   const {time,blend,light,force,defer=false,minInterval=0,moveInterval=0}=readState();
-  const sameContext=stamp>-Infinity&&lastLight===light&&lastGeometry===mirror.geometry&&pos.equals(mirror.position);
+  const sameContext=stamp>-Infinity&&!away&&lastLight===light&&lastBlend===blend&&lastGeometry===mirror.geometry&&
+   pos.equals(mirror.position)&&world.equals(mirror.matrixWorld)&&projection.equals(camera.projectionMatrix);
   if(!force&&sameContext&&time>=stamp){
    const dt=time-stamp;
-   // While moving/turning under GPU pressure, allow brief reuse (caller-controlled
-   // moveInterval) and snap back to a crisp exact refresh as soon as settled.
-   if(moveInterval>0&&dt<moveInterval)return;
-   // A stale texture also has a stale projective matrix. Never hold it
-   // across a change of view, even on a shadow update or an era fade.
+   // A fixed 65–140 ms hold produces visible jumps while jogging. Allow
+   // only tiny motion within two 60 Hz frames. Fast pans and near-ground
+   // translation must update the image and its projective matrix together.
+   // A changed view can expose new texels beyond a partial draw.
+   if(!wasPartial&&moveInterval>0&&dt+1e-6<Math.min(moveInterval,1/30)&&
+      eye.distanceToSquared(camera.position)<.06*.06&&Math.abs(rot.dot(camera.quaternion))>.99996)return;
    const interval=Math.min(.14,Math.max(.09,minInterval,defer?.125:0));
-   if(dt<interval&&lastBlend===blend&&eye.equals(camera.position)&&
-     rot.equals(camera.quaternion)&&projection.equals(camera.projectionMatrix))return;
+   if(dt<interval&&eye.equals(camera.position)&&rot.equals(camera.quaternion))return;
   }
   hooks?.beforeDraw?.();
   // The primary WebGL render has already updated the world matrices.
@@ -179,14 +186,25 @@ export function cacheReflection(T,mirror,readState,hooks){
   // not a duplicate reflection image. Always restore the exact previous flag.
   const autoWorld=scene?.matrixWorldAutoUpdate;
   const skipNestedWorld=renderer?.isWebGLRenderer===true&&typeof autoWorld==='boolean';
+  const target=scissor&&renderer?.isWebGLRenderer?mirror.getRenderTarget():null;
+  const partial=target&&scissor(mirror,camera,target,rect);
+  if(partial){
+   priorRect.copy(target.scissor);
+   target.scissor.copy(rect);target.scissorTest=true;
+  }
   if(skipNestedWorld)scene.matrixWorldAutoUpdate=false;
   try{draw.call(this,renderer,scene,camera,geometry,material,group);}
-  finally{if(skipNestedWorld)scene.matrixWorldAutoUpdate=autoWorld;hooks?.afterDraw?.();}
+  finally{
+   if(partial){target.scissor.copy(priorRect);target.scissorTest=false;}
+   if(skipNestedWorld)scene.matrixWorldAutoUpdate=autoWorld;
+   hooks?.afterDraw?.();
+  }
   eye.copy(camera.position);rot.copy(camera.quaternion);pos.copy(mirror.position);
+  world.copy(mirror.matrixWorld);away=false;wasPartial=!!partial;
   projection.copy(camera.projectionMatrix);lastGeometry=mirror.geometry;
   stamp=time;lastBlend=blend;lastLight=light;
  };
- if(clipped)clipTests.set(mirror.onBeforeRender,clipped);
+ if(clipped)clipTests.set(mirror.onBeforeRender,outside);
 }
 
 // WebGLRenderer.setPixelRatio also calls setSize. Resizing the drawing

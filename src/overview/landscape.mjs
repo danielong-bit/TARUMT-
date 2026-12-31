@@ -15,7 +15,33 @@ const extent=[-500,-352,1060,704];
 const boundsOf=pts=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of pts){if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}return [x0,x1,z0,z1];};
 const nearPoly=(x,z,pts,[x0,x1,z0,z1],r)=>x>=x0-r&&x<=x1+r&&z>=z0-r&&z<=z1+r&&distanceToLine(x,z,pts)<r;
 
+export function landscapeRoads(roads){
+ return roads.map(r=>r[3]==='malinja-bend'?[r[0],[...r[1].slice(0,-1),[332,27]],r[2],r[3]]:r)
+  .map(([kind,pts,width,id])=>[kind,kind==='road'?roundBends(pts,6):pts,width,id]);
+}
+
+// Grading depends only on the survey and the road plan, never on the
+// procedural paint seed. Workers may run these two stages in parallel.
+export function* landscapeGrid(T,roads,lite,face){
+ const [left,top,w,d]=extent;
+ const geo=new T.PlaneGeometry(w,d,lite?248:368,lite?164:244).rotateX(-Math.PI/2).translate(left+w/2,0,top+d/2);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){if((i&2047)===0)yield;p.setY(i,ground(p.getX(i),p.getZ(i)));}
+ yield;
+ geo.computeVertexNormals();
+ yield* curbs(roads,terrainLevel({geometry:geo}),face);
+ return geo;
+}
+
 export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace,cityGlow,createCanvas=()=>document.createElement('canvas')){
+ const roads=landscapeRoads(plan.roads);
+ const c=yield* landscapeCanvas(T,plan,lite,rng,box,tree,streets,outerFace,createCanvas,roads);
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+ const geo=yield* landscapeGrid(T,roads,lite,face);
+ return new T.Mesh(geo,terrainMaterial(T,tex,cityGlow));
+}
+
+export function* landscapeCanvas(T,plan,lite,rng,box,tree,streets,outerFace,createCanvas,roads){
  const [left,top,w,d]=extent,pixels=lite?2.75:3.75;
  const c=createCanvas();
  c.width=Math.round(w*pixels);c.height=Math.round(d*pixels);
@@ -39,8 +65,6 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  path(roofEdge);g.closePath();g.fillStyle='#d5c8ae';g.fill();
  line([...roofEdge,roofEdge[0]],1.24,'#d5c8ae');
  const {index}=plan;
- const roads=plan.roads.map(r=>r[3]==='malinja-bend'?[r[0],[...r[1].slice(0,-1),[332,27]],r[2],r[3]]:r)
-  .map(([kind,pts,width,id])=>[kind,kind==='road'?roundBends(pts,6):pts,width,id]);
  for(const lot of OFFICIAL_PARKING.filter(l=>l.handling==='registered')){
   yield;
   path(lot.polygon);g.closePath();
@@ -258,13 +282,5 @@ export function* landscapeStages(T,plan,lite,rng,box,tree,face,streets,outerFace
  for(const mw of [76,58,44,32,20,10]){m.lineWidth=mw;m.globalAlpha=.23;m.stroke();}
  g.globalAlpha=.81;g.drawImage(outsideMask,left,top,w,d);g.restore();
  yield;
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- const geo=new T.PlaneGeometry(w,d,lite?248:368,lite?164:244).rotateX(-Math.PI/2).translate(left+w/2,0,top+d/2);
- const p=geo.attributes.position;
- for(let i=0;i<p.count;i++){if((i&2047)===0)yield;p.setY(i,ground(p.getX(i),p.getZ(i)));}
- yield;
- geo.computeVertexNormals();
- const terrain=new T.Mesh(geo,terrainMaterial(T,tex,cityGlow));
- yield* curbs(roads,terrainLevel(terrain),face);
- return terrain;
+ return c;
 }

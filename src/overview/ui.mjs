@@ -9,7 +9,7 @@ export function setupUI(root){
   <div class="oa-tools">
    ${control('lighting','clock','Time of day')}
    <div id="oa-lights" hidden>${control('auto','clock','Auto · Malaysia time','Auto')}${control('day','sun','Day','Day')}${control('dusk','sunset','Afterglow','Afterglow')}${control('night','moon','Night','Night')}</div>
-   ${control('more','more','More options')}
+   ${control('more','more','Campus menu','Menu')}
   </div>
  </header>
  <div id="oa-stage" aria-label="Draggable 3D campus map" tabindex="0">
@@ -29,16 +29,20 @@ export function setupUI(root){
  </div>
  <a class="oa-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
  <nav aria-label="Explore campus">
-  ${control('home','map','Campus overview · X','Campus')}
+  ${control('home','map','Full campus view · X','Full view')}
   ${control('start','walk','Walk from Gate 1','<span>Walk from Gate 1</span>'+icon('arrow'))}
-  ${control('tour','path','Guided tour','Tour')}
+  ${control('tour','flight','Campus tours and free flight','Tours')}
  </nav>
  <div id="oa-dock" hidden></div><div id="oa-draft" hidden>Local draft</div>
  <div id="oa-wait" role="status" hidden><span></span>${control('cancel','close','Cancel entry')}</div>
  `;
  controlPanel(root.querySelector('#oa-lighting'),root.querySelector('#oa-lights'));
+ for(const id of ['more','tour']){
+  const trigger=root.querySelector('#oa-'+id);
+  trigger.setAttribute('aria-controls','oa-panel');trigger.setAttribute('aria-expanded','false');
+ }
  root.querySelector('#oa-friends').hidden=!document.querySelector('meta[name="campus-friends"][content="enabled"]');
- const tools=[['tour','walk','Walking tours','#11997a'],['nav','path','Directions','#176fd4'],['weather','sun','Lighting &amp; weather','#ea9129'],['flight','flight','Aerial flight','#8457cb'],...(__OWNER__?[['admin','edit','Owner studio','#be4c72']]:[]),['album','photo','Campus album','#357495']];
+ const tools=[['tour','flight','Tours','#11997a'],['nav','path','Directions','#176fd4'],['weather','sun','Weather','#ea9129'],['flight','edit','Plan a flight','#8457cb'],...(__OWNER__?[['admin','edit','Studio','#be4c72']]:[]),['album','photo','Photos','#357495']];
  for(const [id,k,label,tone] of tools){
   const b=document.createElement('button');b.id='oa-tool-'+id;b.dataset.tool=id;
   b.style.setProperty('--tone',tone);b.innerHTML='<i>'+icon(k)+'</i>'+label;
