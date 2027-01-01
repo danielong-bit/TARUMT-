@@ -92,10 +92,15 @@ export function settings(scene){
  '<button role="switch" data-pref="'+key+'" aria-checked="'+!!scene[key]+'"><span>'+label+'<small>'+desc+'</small></span><i></i></button>').join('')+'</section>';
 }
 export function lockScreen(scene){
- const current=scene.machine||'auto';
- return '<section class="os-lock"><h2>Time Machine</h2><div class="os-swipe">'+presets.map(([id,t,label,desc])=>
- '<button data-preset="'+id+'" aria-pressed="'+(scene.machine===id)+'"><span>'+(id==='auto'?phoneTime({machine:id}):t)+
- '</span><strong>'+label+'</strong><small>'+desc+'</small></button>').join('')+
- '</div><div class="os-dots">'+presets.map(([id,t,label])=>'<button data-jump="'+id+'" aria-label="'+label+'" aria-pressed="'+(id===current)+'">'+
- (id==='auto'?'Auto':t)+'</button>').join('')+'</div><p>Swipe to change time</p><button data-home>Unlock phone</button></section>';
+ const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',
+  weekday:'short',day:'numeric',month:'short'}).format(new Date());
+ return `<section class="os-lock">
+  <div class="os-date">${date} · TAR UMT · Gate 1</div>
+  <strong data-os-clock>${phoneTime(scene)}</strong>
+  <div class="os-scene-name"></div>
+  <div class="os-photos">${presets.map(([id,t,label])=>
+   `<button data-preset="${id}" aria-pressed="${scene.machine===id}" aria-label="${label}">
+    <i></i><span>${id==='auto'?'Auto':t}</span></button>`).join('')}</div>
+  <small>Swipe up to open</small>
+ </section>`;
 }

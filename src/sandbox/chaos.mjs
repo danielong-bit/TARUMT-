@@ -163,6 +163,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  skip.onclick=()=>{skipNow=true;};
  function input(e){
   if(state.scene.phone){
+   if(e.target?.matches?.('[data-find]')&&e.code!=='Escape'&&e.code!=='Tab'){e.stopImmediatePropagation();return;}
    if(['Escape','KeyI'].includes(e.code)&&!e.repeat)phone.close();
    else if(e.code==='Tab'){
     const buttons=Array.from(hud.querySelectorAll('#sb-device button')).filter(b=>!b.disabled&&b.getClientRects().length);

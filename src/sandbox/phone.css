@@ -10,11 +10,7 @@
  border:1px solid transparent;border-radius:14px;font:650 13px system-ui;color:#bed7f5;background:transparent;min-height:40px;touch-action:manipulation}
 .sb-phone button:hover,.sb-phone button:focus-visible{background:#223853;color:white}
 .sb-phone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sb-speaker{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:75px;height:17px;background:#030711;border-radius:16px}
-.sb-title,.sb-phone header,.sb-phone nav{display:flex;align-items:center}
-.sb-title{padding:4px 9px 0 23px;font:650 13px system-ui;font-variant-numeric:tabular-nums;color:#edf7ff}
-.sb-title .sb-signal{margin-left:auto;width:49px;height:14px;stroke-width:1.7}
-.sb-title button{width:40px}
+.sb-phone header,.sb-phone nav{display:flex;align-items:center}
 .sb-phone nav{gap:4px;background:#051225bd;border-radius:16px;padding:4px;margin:6px 14px}
 .sb-phone nav button{flex:1}
 .sb-phone nav [aria-pressed=true]{background:#153c66;color:#fff;border-color:#63b5ff73}
@@ -59,13 +55,10 @@ body:has(#sb-device:not([hidden])) #sandbox-hud{z-index:81}
  box-sizing:border-box;background:linear-gradient(#101d32,#070e1b 40%);border:6px solid #03060c;
  outline:2px solid #6d829c;border-radius:39px;box-shadow:0 0 0 4px #152238,0 13px 42px #020714ad;
 }
-.sb-title{padding:0 9px 0 24px}
-.sb-speaker{top:9px;height:24px;width:95px;background:#010207}
-.sb-speaker:after{content:'';position:absolute;right:7px;top:5px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#4c617e,#0d1934 35%,#060a11);border:1px solid #141a29}
 .sb-phone nav{margin:0;gap:5px;border-top:1px solid #7394bd39;border-radius:0;padding:7px 13px 0;background:none}
 .sb-phone nav button{font-size:12px}
-.sb-phone .sb-home{width:100%;border:0;min-height:22px;border-radius:0}
-.sb-home:after{content:'';width:34%;height:4px;background:#dfeaff;border-radius:4px}
+
+
 .sb-screen{padding:0 12px 10px;scrollbar-width:none}
 .sb-screen h2{font-size:23px;margin:4px 6px 14px}
 .sb-screen em{display:block;color:#81c8ff;font:750 11px system-ui;letter-spacing:.14em}
@@ -83,14 +76,9 @@ body:has(#sb-device:not([hidden])) #sandbox-hud{z-index:81}
 .sb-inspect .sb-screen{padding:0;overflow:hidden}
 .sb-inspect .sb-view{border:0;padding:0;width:100%;height:100%;display:block;background:none}
 .sb-inspect canvas{display:block;position:static;width:100%;height:100%;border-radius:32px;pointer-events:none}
-.sb-inspect .sb-title{position:absolute;bottom:100%;right:0;margin-bottom:9px;padding:0}
-.sb-inspect .sb-title>:not(button),.sb-inspect .sb-home{display:none}
-.sb-inspect .sb-title button{background:#06111ff5;border:1px solid #a1c8ed70;border-radius:50%}
 @media(max-width:600px){.sb-phone.sb-inspect{height:min(80dvh,690px,195vw)}}
 @media(max-height:500px){
  .sb-phone.sb-inspect{height:92dvh}
- .sb-inspect .sb-title{top:0;bottom:auto;right:calc(100% + 12px)}
- .sb-title{height:33px}.sb-speaker{top:5px}
  .sb-phone nav{padding-top:1px}
 }
 .sb-phone[data-tab=wear] .sb-screen{display:flex;flex-direction:column;container-type:inline-size;padding-top:10px}
@@ -114,7 +102,6 @@ body:has(#sb-device:not([hidden])) #sandbox-hud{z-index:81}
  .sb-outfits{gap:5px}.sb-outfits button[data-wear]{padding-inline:2px;font-size:11px}
  .sb-outfits small,.sb-wear-label{font-size:10px}
 }
-@media(max-width:360px),(max-height:650px){.sb-phone .sb-speaker{width:56px}.sb-title{padding-left:16px}}
 @media(max-height:460px){
  .sb-phone[data-tab=wear] .sb-screen{padding-top:0}
  .sb-phone[data-tab=wear] h2{font-size:17px}

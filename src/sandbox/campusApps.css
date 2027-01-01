@@ -1,6 +1,6 @@
 /* The bezel and low-poly grip stay outside the scrolling app surface. */
 #sb-device{justify-content:flex-end;align-items:center;padding:12px clamp(48px,6vw,110px) 30px;box-sizing:border-box}
-.sb-grip{position:relative;isolation:isolate;height:min(84dvh,715px);width:min(350px,42dvh);animation:phone-lift .29s cubic-bezier(.18,.77,.24,1)}
+.sb-grip{position:relative;isolation:isolate;height:min(84dvh,715px);width:min(350px,42dvh);}
 .sb-grip .sb-phone{height:100%;width:100%;animation:none}
 .sb-grip:has(.sb-inspect){width:min(39dvh,331px)}
 .sb-palm{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -20,7 +20,6 @@
 .sb-palm i:nth-child(2){top:48%;left:-8%;transform:rotate(11deg)}
 .sb-palm i:nth-child(3){top:56.5%;left:-7%;transform:rotate(4deg)}
 .sb-palm i:nth-child(4){top:64.5%;left:-5%;height:6.3%;transform:rotate(-9deg)}
-@keyframes phone-lift{from{transform:translateY(65%) rotate(6deg);opacity:.25}}
 @media(prefers-reduced-motion:reduce){.sb-grip{animation:none}}
 @media(max-width:600px){
  #sb-device{justify-content:center;padding:12px 0 max(22px,env(safe-area-inset-bottom))}
@@ -31,7 +30,6 @@
  .sb-grip:not(:has(.sb-inspect)){width:min(320px,80vw);height:89dvh}
 }
 .sb-grip:has(.sb-lightbox:not([hidden])){animation:none;isolation:auto}
-.sb-phone{--campus-paper:url('../assets/overview.webp')}
 .sb-phone[data-tab=home] .sb-screen,.sb-phone[data-tab=campus] .sb-screen{padding:0}
 .sb-screen .sb-hub small{display:block;color:#c8d9f4;font:500 11px system-ui;margin-top:3px;letter-spacing:0}
 .sb-screen .sb-hub{padding-left:54px;position:relative;font-size:19px;margin:10px 3px 18px}

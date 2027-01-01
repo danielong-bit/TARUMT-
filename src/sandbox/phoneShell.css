@@ -1,0 +1,58 @@
+/* Metal chassis outside a clipped 44px display. */
+#sb-device{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+#sb-device .sb-grip{--radius:44px;--lip:7px;animation:os-in .42s both,os-idle 5.8s .44s ease-in-out infinite;
+ box-shadow:0 28px 54px #02071377,0 10px 19px #04081650;border-radius:calc(var(--radius) + var(--lip))}
+#sb-device .sb-grip:has(.sb-lightbox:not([hidden])){animation:none}
+#sb-device .sb-grip:hover{animation-play-state:running,paused}
+#sb-device .sb-phone{box-sizing:border-box;border:var(--lip) solid #050506;border-radius:calc(var(--radius) + var(--lip));
+ outline:0;box-shadow:none;backdrop-filter:none;display:flex;flex-direction:column}
+.sb-phone:not(.sb-inspect):not(:has(.sb-lightbox:not([hidden]))){container-type:inline-size}
+.os-case{position:absolute;inset:-3px;border-radius:calc(var(--radius) + var(--lip) + 3px);pointer-events:none;
+ background:linear-gradient(128deg,#383b40,#bbbdbf 6%,#424448 13%,#1c2024 38%,#999da0 64%,#25292c 78%,#999da2 96%,#303339);
+ box-shadow:inset 0 0 0 1px #e9edf554,0 0 0 1px #16181d}
+.os-case i{position:absolute;left:-3px;width:4px;top:17%;height:4%;border-radius:3px 0 0 3px;
+ background:linear-gradient(90deg,#191b1f,#818589 45%,#24262a);box-shadow:0 1px 2px #0008}
+.os-case i:nth-child(2){top:25%;height:8%}
+.os-case i:nth-child(3){top:34.5%;height:8%}
+.os-case i:last-child{left:auto;right:-3px;top:28%;height:13%;transform:scaleX(-1)}
+.os-hand{position:absolute;inset:0;z-index:2;object-fit:fill;width:100%;height:100%;pointer-events:none;user-select:none}
+.sb-phone{--ios:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.sb-title{display:grid;grid-template-columns:1fr 40% 1fr;align-items:center;position:relative;flex:none;
+ height:45px;z-index:1;font:650 14px var(--ios);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}
+.sb-title .os-time,.sb-title .sb-speaker{color:inherit;font:inherit;padding:0;letter-spacing:inherit}
+.sb-title .os-time{padding-left:9%;min-height:34px}
+.sb-title .sb-speaker{display:block;background:#010204;min-height:28px;border-radius:25px;
+ font:650 clamp(9px,3.22cqw,12px) var(--ios);line-height:26px;letter-spacing:-.01em;white-space:nowrap;
+ text-overflow:ellipsis;overflow:hidden;color:#c1f2ff;padding:0 8px;box-shadow:0 0 0 1px #ffffff0f}
+.sb-title .os-time:hover,.sb-phone button.sb-home:hover{background:transparent}
+.sb-title .sb-speaker:hover{background:#07101d}
+.sb-title .sb-speaker[data-app=delivery]{color:#ffca82}
+.sb-title .sb-speaker[data-app=feed]{color:#ffa4b6}
+.sb-title .os-signal{display:flex;align-items:center;justify-content:center;gap:3px;padding-right:10%;font-size:clamp(9px,3.3cqw,12px)}
+.os-signal svg{width:47%;height:auto;stroke:none}
+.sb-phone button.sb-home{position:relative;width:100%;border:0;min-height:26px;flex:none;border-radius:0;touch-action:none;padding:0;color:#fff}
+.sb-home:after{content:"";width:36%;height:5px;border-radius:20px;background:currentColor;box-shadow:0 1px 4px #0003}
+.sb-phone[data-tab=campus] button.sb-home{color:#10223a;background:#f7f9fd}
+.sb-phone:is([data-tab=home],[data-tab=lock]) .sb-title{text-shadow:0 1px 4px #06152fc9}
+#sb-device .sb-inspect{overflow:hidden}
+.sb-inspect .sb-title{display:none}
+.sb-inspect button.sb-home{position:absolute;bottom:0;z-index:1}
+.sb-inspect button.sb-home:after{opacity:0}
+#sb-device.os-lowering{pointer-events:none;background:transparent}
+#sb-device.os-lowering .sb-grip{animation:os-out .2s cubic-bezier(.48,.02,.77,.47) both}
+@keyframes os-in{
+ 0%{transform:translateY(112%) rotate(4deg)}
+ 60%{transform:translateY(-2.1%) rotate(-.65deg)}
+ 82%{transform:translateY(.5%) rotate(.1deg)}
+ 100%{transform:none}}
+@keyframes os-idle{50%{transform:translateY(-1.8px) rotate(.13deg)}}
+@keyframes os-out{10%{transform:translateY(-.4%)}100%{transform:translateY(120%) rotate(4deg)}}
+#sb-device .sb-grip:has(.os-still),.os-still *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){#sb-device .sb-grip{animation:none!important}}
+@media(max-width:600px){
+ #sb-device .sb-grip:not(:has(.sb-inspect)){width:min(86vw,44dvh,384px);height:min(89dvh,177vw,790px)}
+}
+@media(max-height:560px){
+ #sb-device .sb-grip:not(:has(.sb-inspect)){width:min(320px,80vw);height:90dvh;--radius:32px}
+ .sb-title{height:36px}.sb-phone button.sb-home{min-height:21px}
+}

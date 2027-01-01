@@ -6,7 +6,12 @@ import {createSandbox} from '../src/sandbox/state.mjs';
 test('phone clock uses Malaysia time only when following the real clock',()=>{
  assert.equal(phoneTime({machine:'auto'},Date.UTC(2025,1,1,17,23)),'01:23');
  assert.equal(phoneTime({machine:'lunch',hour:12.5},0),'12:30');
- assert.equal(lockScreen({machine:'night'}).match(/data-preset=/g).length,5);
+ const lock=lockScreen({machine:'night',hour:1+23/60});
+ assert.equal(lock.match(/data-preset=/g).length,5);
+ assert.match(lock,/data-os-clock>01:23/);
+ assert.match(lock,/TAR UMT · Gate 1/);
+ assert.match(lock,/data-preset="night" aria-pressed="true"/);
+ assert.doesNotMatch(lock,/Time Machine|Unlock phone/);
 });
 test('T250 alerts and messages are bounded and safe to display',()=>{
  assert.deepEqual([0,60,105,125].map(s=>arrivals(s)[0].eta),['2 min','1 min','Due','8 min']);

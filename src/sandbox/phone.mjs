@@ -1,10 +1,11 @@
 import './phone.css';
 import selipar from '../assets/selipar.webp?inline';
 import trainers from '../assets/trainers.webp?inline';
-import {portalView,launcher} from './campusApps.mjs';
-import {phoneTime,settings,lockScreen,shuttle,savePrefs,presets} from './phoneSystem.mjs';
+import {portalView,launcher,searchApps} from './campusApps.mjs';
+import {phoneTime,settings,lockScreen,shuttle,savePrefs} from './phoneSystem.mjs';
 import './phoneOS.css';
 import './gallery.css';
+import {hardware,installShell} from './phoneShell.mjs';
 const icons={
  heart:'M12 21 3 12C-3 5 7 0 12 6c5-6 15-1 9 6Z',
  close:'M6 6l12 12M6 18 18 6',pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -39,15 +40,8 @@ function post(item,index,kids){
 export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const hud=document.getElementById('sandbox-hud'),feed=[],player=state.player;
  const layer=document.createElement('section');layer.id='sb-device';layer.hidden=true;
- layer.innerHTML=`<div class="sb-grip"><div class="sb-palm" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="sb-phone" role="dialog" aria-modal="true" aria-label="Campus phone">
- <div class="sb-title"><span></span><button class="sb-speaker" aria-label="Live updates" data-app="shuttle"></button>
- <svg class="sb-signal" aria-hidden="true" viewBox="0 0 50 14">
- <path d="M2 12v-2m4 2V8m4 4V5m4 7V2M47 6v2"/>
- <rect x="23" y="2" width="21" height="10" rx="2"/><path d="M26 5h13v4H26Z" fill="currentColor"/></svg>
- <button aria-label="Close phone" data-close>${icon('close')}</button></div>
- <div class="sb-screen"></div><nav><button data-app="feed">Confessions</button><button data-app="wear">Wardrobe</button></nav>
- <button class="sb-home" aria-label="Put phone away" data-home></button>
- <button class="sb-lightbox" aria-label="Close full photo" hidden></button></div></div>`;
+ hardware(layer);
+ const shell=installShell(layer,state,render,close);
  const island=document.createElement('button');island.id='sb-island';island.hidden=true;
  hud.append(layer,island);
  const screen=layer.querySelector('.sb-screen'),trigger=()=>hud.querySelector('[data-kit="phone"]');
@@ -55,7 +49,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const clock=layer.querySelector('.sb-title span'),lightbox=layer.querySelector('.sb-lightbox');
  const nav=layer.querySelector('nav'),device=layer.querySelector('.sb-phone');
  const pill=layer.querySelector('.sb-speaker');
- let notice,interval,swipeTimer;
+ let notice,interval;
  const readTime=()=>phoneTime(state.scene);
  function status(){
   if(layer.hidden||app==='found')return;
@@ -67,8 +61,6 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   if(pill.title!==label){pill.title=label;pill.setAttribute('aria-label',label);}
   const now=readTime();
   if(clock.textContent!==now)clock.textContent=now;
-  const auto=screen.querySelector('[data-preset=auto] span');
-  if(auto&&auto.textContent!==phoneTime({machine:'auto'}))auto.textContent=phoneTime({machine:'auto'});
   const widget=screen.querySelector('[data-os-clock]');
   if(widget&&widget.textContent!==now)widget.textContent=now;
   if(app==='home'||app==='shuttle'){
@@ -79,27 +71,6 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   }
  }
  function announce({text,app='delivery'}){notice={text,app,until:performance.now()+7000};status();}
- function choose(id,position=true){
-  state.emit('machine',id);
-  const row=screen.querySelector('.os-swipe');
-  if(!row)return;
-  for(const b of screen.querySelectorAll('[data-jump],[data-preset]'))
-   b.setAttribute('aria-pressed',String((b.dataset.jump||b.dataset.preset)===id));
-  if(position)row.scrollLeft=presets.findIndex(p=>p[0]===id)*row.clientWidth;
-  status();
- }
- function bindLock(){
-  const row=screen.querySelector('.os-swipe');
-  row.scrollLeft=Math.max(0,presets.findIndex(p=>p[0]===state.scene.machine))*row.clientWidth;
-  row.onscroll=()=>{
-   clearTimeout(swipeTimer);
-   swipeTimer=setTimeout(()=>{
-    if(!row.isConnected||layer.hidden)return;
-    const id=presets[Math.round(row.scrollLeft/row.clientWidth)]?.[0];
-    if(id&&id!==state.scene.machine)choose(id,false);
-   },110);
-  };
- }
  function inspect(){
   const {app:borrowed,screen:material}=found;
   screen.innerHTML='<button class="sb-view"></button>';
@@ -124,18 +95,19 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   });
  }
  function render(tab,page=-1){
-  clearTimeout(swipeTimer);app=tab;
+  app=tab;
   device.dataset.tab=tab;state.scene.inspectPhone=tab==='found';nav.hidden=tab!=='feed'&&tab!=='wear';
   device.classList.toggle('sb-inspect',tab==='found');pill.hidden=tab==='found';
-  layer.querySelector('.sb-home').setAttribute('aria-label',tab==='home'?'Put phone away':'Home screen');
+  layer.querySelector('.sb-home').setAttribute('aria-label',tab==='found'?'Put phone away':'Home screen');
   clock.textContent=readTime();
   lightbox.hidden=true;
   layer.querySelectorAll('[data-app]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.app===tab)));
   clearInterval(likes);
   if(tab==='found'){inspect();return;}
   if(tab==='home'){
-   screen.innerHTML=launcher(clock.textContent,player.outfit,unread,messages);
-  }else if(tab==='lock'){screen.innerHTML=lockScreen(state.scene);bindLock();
+   screen.innerHTML=launcher(unread,messages);
+  }else if(tab==='lock'){screen.innerHTML=lockScreen(state.scene);
+  }else if(tab==='search'){screen.innerHTML=searchApps();
   }else if(tab==='delivery'){screen.innerHTML=delivery.view();
   }else if(tab==='settings'){screen.innerHTML=settings(state.scene);
   }else if(tab==='messages'){screen.innerHTML=messages.view();
@@ -163,25 +135,24 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
      </button>`;
     }).join('')+'</div>';
   }
-  screen.scrollTop=0;status();
+  screen.scrollTop=0;shell.paint();status();
  }
  function hideIsland(){clearTimeout(timer);island.hidden=true;}
  function close(){
-  if(layer.hidden)return;
+  if(!state.scene.phone)return;
   lightbox.hidden=true;if(app==='found'){screen.replaceChildren();app='feed';}
-  clearInterval(interval);clearTimeout(swipeTimer);
-  layer.hidden=true;state.scene.phone=false;state.scene.inspectPhone=false;clearInterval(likes);
+  clearInterval(interval);
+  shell.hide();state.scene.phone=false;state.scene.inspectPhone=false;clearInterval(likes);
   state.emit('phoneSync');trigger()?.focus({preventScroll:true});
  }
  function toggle(inspecting=false){
-  if(!layer.hidden){close();return;}
+  if(state.scene.phone){close();return;}
   if(['WARN','CHASE','DRAG_OUT'].includes(state.scene.phase)){
    state.emit('subtitle',{speaker:'Phone',text:'Get clear of security first.',duration:1});return;
   }
-  lock();hideIsland();layer.hidden=false;state.scene.phone=true;state.emit('phoneSync');
-  device.classList.toggle('os-still',!!state.scene.reduceMotion);
+  lock();hideIsland();shell.show();state.scene.phone=true;state.emit('phoneSync');
   interval=setInterval(status,1000);
-  render(inspecting&&found?'found':unread?'feed':'home');layer.querySelector('[data-close]').focus({preventScroll:true});
+  render(inspecting&&found?'found':unread?'feed':'lock');device.focus({preventScroll:true});
  }
  function receive(item){
   const entry={kind:item.kind,time:readTime(),count:item.count,photo:null,since:performance.now(),liked:false};
@@ -208,13 +179,11 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  }
  island.onclick=()=>toggle();
  layer.onclick=e=>{
-  if(e.target===layer||e.target.closest('[data-close]'))return close();
+  if(shell.handle(e))return;
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.app){render(b.dataset.app);return;}
-  if(b.hasAttribute('data-home')){if(app==='home')close();else render('home');return;}
   if(app==='gallery'){gallery.click(b);return;}
   if(app==='delivery'){delivery.click(b);return;}
-  if(b.dataset.jump||b.dataset.preset){choose(b.dataset.jump||b.dataset.preset);return;}
   if(b.dataset.pref||b.dataset.quality){
    const key=b.dataset.pref||'quality',scene=state.scene;
    scene[key]=b.dataset.quality??!scene[key];
@@ -245,5 +214,5 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const off=state.on('phone',()=>toggle());
  const unbind=state.on('foundDevice',item=>{found=item;if(!item&&app==='found')close();});
  const stopInspect=state.on('inspect',()=>{if(found)toggle(true);});
- return {close,receive,hideIsland,dispose(){close();hooks.forEach(stop=>stop());off();unbind();stopInspect();clearInterval(likes);hideIsland();island.remove();layer.remove();}};
+ return {close,receive,hideIsland,dispose(){close();shell.finish();hooks.forEach(stop=>stop());off();unbind();stopInspect();clearInterval(likes);hideIsland();island.remove();layer.remove();}};
 }
