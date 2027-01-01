@@ -80,7 +80,7 @@
  .kl-library-tree{transform:translate(579px,330px) scale(.29,.37)}
  .kl-arena-tree{transform:translate(1044px,331px) scale(.44,.52)}
  .kl-library text{font-size:16px;letter-spacing:.6px}
- .kl-arena text{font-size:28px;letter-spacing:.6px}
+ .kl-arena-mark{transform:translate(1312px,280px) scale(26,-19)}
  #loading-view .kl-lockup{height:calc(100% - var(--land)*.74 - var(--ledge))}
  #loading-view{--cat-x:81%}
 }

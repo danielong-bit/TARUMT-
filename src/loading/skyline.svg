@@ -218,9 +218,28 @@
   </g>
   <path fill="url(#kl-porch)" d="M1080 325v-49q184-26 405 0v49Z"/>
   <path d="M1066 273q200-28 431 0" fill="none" stroke="#d3e1dc" stroke-width="6"/>
-  <path d="M1200 268Q1284 261 1368 268V303H1200Z" fill="#153d54"/>
-  <path d="M1200 268Q1284 261 1368 268" fill="none" stroke="#ffcf81" stroke-width="2"/>
-  <text x="1284" y="291" text-anchor="middle" fill="#fff4d7" font-size="21" font-weight="750" font-family="system-ui,sans-serif" letter-spacing="3">ARENA</text>
+  <!-- Front elevation of the freestanding sign in src/arena-mark.mjs. -->
+  <g class="kl-arena-mark" transform="translate(1284 285) scale(16 -16)">
+   <title>TAR UMT arena</title>
+   <defs>
+    <path id="kl-arena-a" d="M.46-.84H.89V0A.89.89 0 1 1 .463-.76L.46-.69ZM.443 0A.443.443 0 1 0-.443 0A.443.443 0 1 0 .443 0Z"/>
+    <g id="kl-arena-letters" fill-rule="evenodd">
+     <use href="#kl-arena-a" x="-3.42"/>
+     <path transform="translate(-1.86)" d="M-.58-.84V.02A.85.85 0 0 0 .27.87H.53V.414H.27A.394.394 0 0 1-.124.02V-.84Z"/>
+     <path transform="translate(-.33)" d="M-.37-.137H.86A.87.87 0 1 1 .704-.511L.33-.29A.445.445 0 0 0-.423-.137ZM-.403.182A.442.442 0 0 0 .403.182Z"/>
+     <path transform="translate(1.49)" d="M-.83-.84V.05A.83.83 0 0 0 .83.05V-.84H.38V.05A.38.38 0 0 1-.38.05V-.84Z"/>
+     <use href="#kl-arena-a" x="3.36"/>
+    </g>
+   </defs>
+   <path d="M-4.36-.97H4.36" stroke="#123349" stroke-width=".12"/>
+   <use href="#kl-arena-letters" y="-.085" fill="#9b4216"/>
+   <use href="#kl-arena-letters" fill="#ff9129"/>
+   <g transform="translate(-1.72 .98) scale(.6)" fill-rule="evenodd">
+    <path fill="#fff9e9" d="M-.12-.09H5.86V1.1H-.12Z"/>
+    <path fill="#e52a25" d="M0 1H.8V.78H.52V0H.28V.78H0ZM.87 0l.33 1h.29l.32-1h-.26l-.06.18h-.31L1.12 0ZM1.235.38h.205L1.33.73ZM1.88 0V1h.56l.22-.12V.5L2.5.39 2.73 0h-.3l-.21.35h-.09V0ZM2.13.56h.29v.23h-.29Z"/>
+    <path fill="#007db4" d="M2.87 1h.24V.29l.08-.08h.21l.08.08V1h.24V.18L3.52 0h-.46l-.19.18ZM3.79 0V1h.28l.23-.56.24.56h.28V0h-.24v.54l-.2-.49h-.15l-.2.49V0ZM4.89 1h.8V.78h-.28V0h-.24V.78h-.28Z"/>
+   </g>
+  </g>
  </g>
 
  <g>
