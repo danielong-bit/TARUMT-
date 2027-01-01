@@ -1,0 +1,25 @@
+// One session per walking world. Events are local, never sent to friend rooms.
+export function createSandbox(){
+ const events=new EventTarget();
+ const player={x:0,y:0,z:0,speed:0,focus:null};
+ const scene={walking:false,hour:0,era:0};
+ return {
+  player,scene,
+  on(type,fn){
+   const receive=e=>fn(e.detail);
+   events.addEventListener(type,receive);
+   return ()=>events.removeEventListener(type,receive);
+  },
+  emit(type,detail){events.dispatchEvent(new CustomEvent(type,{detail}));},
+  focus(id){
+   if(id===player.focus)return;
+   player.focus=id;
+   this.emit('focus',id);
+  },
+  update(p,speed,walking,hour,era){
+   player.x=p.x;player.y=p.y;player.z=p.z;player.speed=speed;
+   scene.walking=walking;scene.hour=hour;scene.era=era;
+   if(!walking)this.focus(null);
+  }
+ };
+}

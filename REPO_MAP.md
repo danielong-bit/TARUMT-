@@ -16,6 +16,7 @@ This is an index to the existing implementation, not a proposed replacement stru
 | Shuttle data and UI | `src/overview/bus-schedule-data.mjs` (dated published source data), `bus-schedule.mjs` (MYT/date selection), `bus-schedule-panel.mjs` (view), [official evidence](docs/map-evidence/tarumt-bus-timetable-2026.md) |
 | Reference corrections and local fixtures | `src/citc-setback.mjs`, `src/overview/plan.mjs`, `src/overview/perimeter.mjs`, `src/melati.mjs` |
 | Live campus | `src/campus-life.mjs`, `src/life-campus-bus.mjs`, `src/campus-cats.mjs` |
+| Campus Chaos Phase 1 | `src/sandbox/state.mjs` session and events, `characterAdapter.mjs`, `animationController.mjs`, `guardModel.mjs` rig and fallback, `gate.mjs` Gate 1 fixture, `interaction.mjs` and `hud.css` walking HUD. Integrated in `src/main.mjs`. Tests in `test/sandbox.test.mjs`. |
 | Verification and packaging | `test/`, `scripts/perf-audit.mjs`, `scripts/perf-browser-profile.cjs`, `scripts/campus-tour-runtime-proof.cjs`, `scripts/extended-production-smoke.cjs`, `scripts/perf-era-profile.cjs`, `scripts/campus-reference-proof.cjs`, `scripts/reflection-pass-census.cjs`, `scripts/pack.mjs`, `play/index.html` |
 
 Use the tested existing terrain and collision interfaces. Changes to an aerial map draft do not mutate the walking world. The offline build is generated, not hand-edited.

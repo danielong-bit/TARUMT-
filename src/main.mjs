@@ -13,6 +13,7 @@ import busBadgeUrl from './assets/gate-tar-umt.webp?inline';
 import {vehiclePavementStages} from './vehicle-pavement.mjs';
 import {installCampusBus} from './life-campus-bus.mjs';
 import {installCampusCats} from './campus-cats.mjs';
+import {installGateSandbox} from './sandbox/gate.mjs';
 import {POOL_PARKING_WALK} from './campus-packs/pool-layout.mjs';
 import {traffic} from './traffic.mjs';
 import {campusPlan} from './overview/plan.mjs';
@@ -923,6 +924,9 @@ const studentDialogue=installStudentDialogue({
  storyView:(actor,intent,lang)=>story.view(actor,intent,lang),
  storyTyped:(actor,input)=>isStoryActor(actor)?storyIntent(input,story.snapshot().phase):null
 });
+const sandbox=installGateSandbox(scene,field,()=>!paused&&!portal.active&&!busRide&&!trailer&&!reel&&
+ flight?.phase!=='air'&&flight?.mode!=='tour'&&!studentDialogue.isOpen()&&!friends?.modal&&
+ !corrections.active&&!document.body.classList.contains('framing')&&!$('guide-dialog').open&&target===0&&blend<.45);
 const trialBlue=C('#628288'),trialHorizon=C('#ffda9e'),trialHaze=C('#d3b989'),trialGround=C('#605547'),trialSun=C(duskSun.color),trialAmbient=C('#a1bec6'),trialDayAmbient=hemi.color.clone(),libraryWarm=C(librarySun.color),libraryCool=C('#c6dcec');
 let trialDusk=0,trialShadow=-1,lastLibraryLight=-1;
 skyU.dusk={value:0};
@@ -1263,6 +1267,7 @@ addEventListener('keydown',e=>{const {code}=e;
   if(code==='KeyF'&&wasStarted){e.preventDefault();return correctWalk();}
  }
  if(studentDialogue.isOpen()){if(code==='Escape'){e.preventDefault();studentDialogue.close('escape');}return;}if(e.target?.closest?.('input,textarea,[contenteditable]'))return;if($('guide-dialog')?.open)return;if(reel){if(code==='Escape'||code==='KeyP'||code==='Space'){e.preventDefault();endFilm();}return;}if(paused){if(code==='Escape'&&coverState.openPanel){e.preventDefault();coverState.closePanels();syncCoverUi();return;}if(code==='Enter'&&!$('enter').disabled&&!e.target?.closest?.('button,input,label')){e.preventDefault();resumeWalking();return;}}if(code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleTourInterface();return;}if(code==='Escape'&&(tourEnv.open||!tourHelpPanel.hidden)){e.preventDefault();tourEnv.open=false;showTourHelp(false);return;}if(code==='KeyP'||code==='Escape'){if(!paused){e.preventDefault();setPause(true);}return;}
+ if(code==='KeyE'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&sandbox.interact()){e.preventDefault();return;}
  if(code==='KeyE'&&flight?.phase!=='air'&&!e.repeat&&canChat()){const actor=campusLife.socialTarget();if(actor){e.preventDefault();studentDialogue.open(actor);return;}}
  if(code==='Space'&&e.target?.closest?.('#oa-walk-tools button,#mute,#pause,#tour-environment summary,#tour-environment button,#arena-tour-ui button,#tour-tools button,#tour-show-ui'))return;
  if(paused||e.repeat&&!keys.has(code))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code))e.preventDefault();
@@ -1562,7 +1567,8 @@ function cycle(t,prepare=false,preloading=false){
  if(!portal.active)glassTime(campusHour);
  campusLife.tick(time,dt,p,camera,blend,{hour:campusHour,interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
  if(studentDialogue.isOpen()&&campusLife.talkingId&&campusLife.talkingId()===null)studentDialogue.close('range');
- studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed});
+ sandbox.tick(dt,p,camera,walked/Math.max(.001,dt),campusHour,target?2126:2026,!prepare&&!preloading&&!entryRevealPending&&!entryRevealRequired);
+ studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed&&!sandbox.state.player.focus});
  const reaction=campusLife.takeReaction();if(reaction&&!studentDialogue.isOpen()&&socialAllowed)studentDialogue.bump({id:reaction.id,role:reaction.role,model:reaction.model,location:reaction.location,storyId:reaction.storyId,storyAge:reaction.storyAge});
 
  passingCars(time,p,lifeSwitch.checked&&blend<.45,activeNightSignLevel);
@@ -2159,6 +2165,7 @@ function teardownScene(){
  if(pendingSync){try{renderer.getContext()?.deleteSync?.(pendingSync);}catch{}pendingSync=null;}
  sound.dispose();
  studentDialogue.dispose();campusLife.dispose();campusBus.dispose();campusCats.dispose();
+ sandbox.dispose();
  film?.dispose();
  avenues.dispose();
  cinematic?.dispose();

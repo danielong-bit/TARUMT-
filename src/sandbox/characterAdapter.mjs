@@ -1,0 +1,76 @@
+import {Box3,Group,Vector3} from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {AnimationController,mapBones,motions} from './animationController.mjs';
+import {guardModel} from './guardModel.mjs';
+
+function release(model){
+ const resources=new Set();
+ model.traverse(o=>{
+  if(o.geometry)resources.add(o.geometry);
+  if(o.skeleton)resources.add(o.skeleton);
+  if(o.material)for(const m of [o.material].flat()){
+   resources.add(m);
+   for(const prop of Object.values(m))if(prop?.isTexture)resources.add(prop);
+  }
+ });
+ resources.forEach(r=>r.dispose());
+}
+
+// root owns world motion. Replace only the rig so anchors, interaction and orientation survive a swap.
+export class CharacterAdapter{
+ constructor(){
+  this.root=new Group();
+  this.model=guardModel();
+  this.root.add(this.model);
+  this.animation=new AnimationController(this.model);
+  this.version=0;
+  this.disposed=false;
+ }
+ // animations: {Walk:'walk.glb',...}, aliases: {Idle:'Standing Idle',...}.
+ // External clips should use the same bind pose as the model.
+ async load(url,{animations={},aliases={},height=1.84,loader=new GLTFLoader()}={}){
+  if(!url||this.disposed)return false;
+  const request=++this.version;
+  let scene;
+  try{
+   const file=await loader.loadAsync(url);scene=file.scene;
+   if(this.disposed||request!==this.version){release(scene);return false;}
+   const bones=mapBones(scene);
+   if(!bones.has('hips')||!bones.has('head'))throw Error('Expected a humanoid rig');
+   const bounds=new Box3().setFromObject(scene,true),center=bounds.getCenter(new Vector3());
+   const scale=height/(bounds.max.y-bounds.min.y);
+   if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid model bounds');
+   const wrap=new Group();
+   wrap.scale.setScalar(scale);
+   wrap.position.set(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale);
+   wrap.add(scene);
+   const clips=await Promise.all(motions.filter(n=>animations[n]).map(async name=>{
+    try{
+     const glb=await loader.loadAsync(animations[name]);
+     const clip=glb.animations.find(c=>c.name===aliases[name])??glb.animations[0];
+     if(glb.scene)release(glb.scene);
+     if(clip)return newClip(clip,aliases[name]??name);
+    }catch{/* A missing clip uses the embedded animation or procedural pose. */}
+   }));
+   if(this.disposed||request!==this.version){release(scene);return false;}
+   const controller=new AnimationController(wrap,[...clips.filter(Boolean),...file.animations],aliases);
+   this.animation.dispose();this.root.remove(this.model);release(this.model);
+   this.animation=controller;this.model=wrap;this.root.add(wrap);
+   return true;
+  }catch{
+   if(scene)release(scene);
+   return false;
+  }
+ }
+ play(name){return this.animation.play(name);}
+ update(dt,speed=0){this.animation.update(dt,speed);}
+ dispose(){
+  if(this.disposed)return;
+  this.disposed=true;this.version++;
+  this.root.removeFromParent();this.animation.dispose();release(this.model);
+ }
+}
+
+function newClip(clip,name){
+ const copy=clip.clone();copy.name=name;return copy;
+}

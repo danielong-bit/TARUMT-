@@ -1,0 +1,78 @@
+import {
+ BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh,
+ MeshStandardMaterial, Object3D, SphereGeometry
+} from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Metres, +Z forward. Each moving joint costs one draw, including its uniform details.
+export function guardModel(){
+ const root=new Group(),parts=new Map(),matrix=new Object3D();
+ const mat=new MeshStandardMaterial({vertexColors:true,roughness:.86});
+ const ink=0x101b2e,navy=0x24446b,skin=0xb9784c,boot=0x171c26,gold=0xffc747,trim=0xd2e4ed;
+ function joint(parent,name,x,y,z){
+  const j=new Group();j.name=name;j.position.set(x,y,z);j.userData.joint=true;
+  parent.add(j);parts.set(j,[]);return j;
+ }
+ function shape(j,g,c,x,y,z,w,h,d,angle=0){
+  matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.z=angle;matrix.updateMatrix();
+  g.applyMatrix4(matrix.matrix);
+  const rgb=new Color(c),colors=new Float32Array(g.attributes.position.count*3);
+  for(let k=0;k<colors.length;k+=3)rgb.toArray(colors,k);
+  g.setAttribute('color',new Float32BufferAttribute(colors,3));
+  parts.get(j).push(g);
+ }
+ const round=(j,c,...dims)=>shape(j,new SphereGeometry(.5,12,8),c,...dims);
+ const taper=(j,c,...dims)=>shape(j,new CylinderGeometry(.51,.43,1,12),c,...dims);
+ const box=(j,c,...dims)=>shape(j,new BoxGeometry(),c,...dims);
+ const hips=joint(root,'Hips',0,.91,0),chest=joint(hips,'Spine',0,.06,0);
+ round(hips,ink,0,-.005,0,.41,.27,.28);
+ taper(chest,navy,0,.239,0,.48,.516,.302);
+ round(chest,navy,0,.48,0,.519,.145,.283);
+ taper(chest,boot,0,.012,0,.45,.078,.31);
+ box(chest,gold,0,.012,.154,.085,.048,.014);
+ taper(chest,skin,0,.55,0,.168,.15,.155);
+ taper(chest,ink,0,.515,0,.22,.061,.2);
+ box(chest,ink,0,.305,.147,.044,.302,.016);
+ box(chest,gold,.128,.37,.129,.084,.032,.013);
+ round(chest,gold,-.125,.366,.134,.059,.074,.024);
+ box(chest,boot,.183,.19,.10,.083,.132,.065);
+ box(chest,boot,.192,.29,.105,.013,.115,.017);
+ const head=joint(chest,'Head',0,.598,0);
+ round(head,skin,0,.084,.008,.265,.324,.266);
+ round(head,ink,0,.134,-.038,.275,.27,.234);
+ round(head,skin,0,.063,.141,.045,.056,.043);
+ round(head,boot,0,.015,.134,.072,.012,.01);
+ taper(head,ink,0,.207,0,.30,.09,.30);
+ round(head,navy,0,.239,0,.31,.104,.32);
+ round(head,ink,0,.178,.128,.292,.026,.237);
+ round(head,gold,0,.222,.152,.048,.055,.014);
+ for(const side of [-1,1]){
+  const label=side===1?'Left':'Right',x=side*.052;
+  round(head,skin,side*.13,.079,0,.048,.081,.042);
+  round(head,boot,x,.094,.129,.024,.029,.015);
+  box(head,ink,x,.119,.126,.047,.009,.012,-side*.12);
+  box(chest,trim,side*.099,.25,.136,.105,.016,.016);
+  const arm=joint(chest,label+'Arm',side*.257,.464,0);
+  round(arm,navy,0,-.042,0,.17,.197,.178);
+  taper(arm,navy,0,-.119,0,.174,.205,.17);
+  taper(arm,trim,0,-.194,0,.164,.022,.173);
+  taper(arm,skin,0,-.26,0,.13,.139,.134);
+  const fore=joint(arm,label+'ForeArm',0,-.31,0);
+  round(fore,skin,0,0,0,.117,.109,.12);
+  taper(fore,skin,0,-.125,0,.119,.254,.121);
+  if(side===1)taper(fore,boot,0,-.212,0,.12,.04,.122);
+  round(fore,skin,0,-.3,.01,.103,.164,.123);
+  const leg=joint(hips,label+'UpLeg',side*.109,0,0);
+  taper(leg,ink,0,-.22,0,.205,.428,.246);
+  const shin=joint(leg,label+'Leg',0,-.426,0);
+  round(shin,ink,0,0,0,.177,.17,.212);
+  taper(shin,ink,0,-.19,0,.181,.393,.214);
+  round(shin,boot,0,-.411,.044,.17,.135,.306);
+  box(shin,boot,0,-.46,.043,.155,.048,.268);
+ }
+ for(const [j,geos] of parts){
+  j.add(new Mesh(mergeGeometries(geos),mat));
+  geos.forEach(g=>g.dispose());
+ }
+ return root;
+}
