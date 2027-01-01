@@ -10,9 +10,11 @@
    <use href="#kl-leaves" transform="translate(294 -8) scale(.9 1.27)"/>
   </g>
  </defs>
- <path d="M-520 386H2120v34H-520Z" fill="#1c394a"/>
- <path d="M-520 388H2120" stroke="#b2b8aa" stroke-width="4"/>
- <path d="M-520 396H2120" stroke="#4e7381" stroke-width="3"/>
+ <path d="M-520 386H2120v34H-520Z" fill="#839ea3"/>
+ <path d="M-520 388H2120" stroke="#f2e6c7" stroke-width="4"/>
+ <path d="M-520 393H2120" stroke="#476478" stroke-width="6"/>
+ <path d="M-520 399H2120" stroke="#a2b9b8" stroke-width="4"/>
+ <path d="M-520 396H2120" stroke="#526f7a" stroke-width="48" stroke-dasharray="1 91" opacity=".38" transform="translate(0 24) skewX(-24)"/>
  <g fill="#0e2e3c">
   <use href="#kl-shrubs" x="-520" y="420"/><use href="#kl-shrubs" x="-141" y="420"/>
   <use href="#kl-shrubs" transform="translate(254 420) scale(.87 .39)"/>
@@ -20,11 +22,16 @@
   <use href="#kl-shrubs" transform="translate(1738 420) scale(-1 1)"/>
   <use href="#kl-shrubs" x="1710" y="420"/>
  </g>
- <!-- The ginger campus cat watches from the near pavement. -->
- <ellipse cx="772" cy="398" rx="33" ry="3" fill="#102936"/>
 </svg>
-<svg class="kl-pet-window" viewBox="716 244 104 158" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
- <g transform="translate(768 397)">
+<svg class="kl-pet-window" viewBox="-106 -158 212 174" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <path d="M-105 16Q-76-2-49 2Q-30-15 8-6Q55-11 105 16" fill="#275e50"/>
+ <path d="M-83 16Q-43-8 0-5Q55-3 78 16" fill="#539767"/>
+ <path d="M-31 6Q-43-6-56-4Q-48-6-44-3Q-50-13-47-18Q-38-12-36-6Q-33-12-28-11Z" fill="#347459"/>
+ <path d="M18 13Q21 1 13-11Q23-8 26-1Q23-20 32-26Q37-15 32-7Q44-17 50-14Q37-5 34 9Z" fill="#245948"/>
+ <path d="M29 12Q35-9 46-5Q38 1 37 6Q50-5 57 0L45 12Z" fill="#65ae6e"/>
+ <ellipse cx="-4" cy="1" rx="26" ry="4.4" fill="#102936" opacity=".45"/>
+ <ellipse cx="-3" cy="0" rx="16" ry="2.6" fill="#153a34" opacity=".8"/>
+ <g transform="scale(.9)">
   <g class="kl-cat">
    <g class="kl-tail" fill="none" stroke-linecap="round">
     <path d="M-1-4Q-23 1-26-10t6-13" stroke="#d67740" stroke-width="6.5"/>

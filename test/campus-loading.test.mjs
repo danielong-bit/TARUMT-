@@ -12,15 +12,38 @@ function fixture(t,reduce=true){
   showModal(){assert.equal(this.open,false);this.open=true;},
   close(){this.open=false;}
  };
- const controls={'loading-view':view,'loading-status':label,'loading-cancel':cancel,'loading-retry':retry};
+ const meter={setAttribute(k,v){this[k]=v;}};
+ const controls={'loading-view':view,'loading-status':label,'loading-cancel':cancel,'loading-retry':retry,'loading-percent':meter};
  const doc=new EventTarget();
  doc.getElementById=id=>controls[id];
  const original=globalThis.document;
  globalThis.document=doc;
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document;});
  const loading=campusLoading({reduce});
- return {loading,view,label,cancel,retry,doc};
+ return {loading,view,label,cancel,retry,doc,meter};
 }
+
+test('the percentage and flight advance together and wait for the correct first frame',t=>{
+ const {loading,view,meter,label}=fixture(t);
+ const steps=[];
+ view.setFlightProgress=p=>steps.push(p);
+ loading.begin('map','Preparing');
+ loading.progress('Terrain','map',3/12);
+ loading.progress('Walk','world',.8);
+ loading.progress(null,'map',.1);
+ assert.equal(label.textContent,'Terrain');
+ assert.equal(meter.textContent,'25%');
+ assert.equal(meter['aria-valuenow'],'25');
+ loading.progress(null,'map',1);
+ loading.rendered('world');
+ assert.equal(meter.textContent,'99%');
+ loading.rendered('map');
+ loading.begin('world','Starting');
+ loading.progress('Views','world',7/14);
+ loading.begin('world','Preparing graphics…',{fraction:12/14});
+ loading.rendered('world');
+ assert.deepEqual(steps,[0,25,99,100,0,50,86,100]);
+});
 
 test('the first frame must come from the requested scene, including direct game entry',t=>{
  const {loading,view}=fixture(t);

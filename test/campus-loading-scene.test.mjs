@@ -41,20 +41,29 @@ test('the cat responds during streaming, ignores repeated taps and yields to ski
  assert.equal(view.open,false);
 });
 
-test('motion proxy uses only transform and opacity, keeping original art and route',()=>{
+test('flight follows completed progress, resets and respects reduced motion',()=>{
  const path={getTotalLength:()=>100,getPointAtLength:d=>({x:d,y:2*d})};
  const art={removeAttribute(){}};
  const svg={setAttribute(){},append(){}};
- let frames,options,composited=false;
- const holder={setAttribute(){},append(){},animate(f,o){frames=f;options=o;}};
- const line={querySelector:s=>s==='.kl-plane'?{cloneNode:()=>art}:path,parentElement:{append(){}},classList:{add:s=>{composited=s==='kl-composited';}}};
+ let frames,options,plays=0;const reduced={matches:false};
+ const holder={style:{},setAttribute(){},append(){},animate(f,o){plays++;frames=f;options=o;}};
+ const line={querySelector:s=>s==='.kl-plane'?{cloneNode:()=>art}:path,parentElement:{append(){}}};
  const cat={animate(){}},heart={getAnimations:()=>[]};
  const view={showModal(){this.open=true;},querySelector:s=>({'.kl-cat':cat,'.kl-heart':heart,'.kl-loading-line':line})[s]};
  const elements={'loading-view':view,'kl-pet':{},'loading-retry':{}};
  const script=html.match(/<\/dialog>\s*<script>([\s\S]*?)<\/script>/)[1];
- runInNewContext(script,{document:{getElementById:id=>elements[id],createElement:()=>holder,createElementNS:()=>svg},window:{addEventListener(){},matchMedia:()=>({matches:true})}});
- assert.ok(composited);
- assert.equal(frames.length,151);assert.equal(options.duration,4300);assert.equal(options.delay,-450);
- assert.equal(frames[0].opacity,0);assert.equal(frames[75].opacity,1);assert.equal(frames[150].opacity,0);
- assert.ok(frames.every(f=>f.transform.startsWith('translate3d(')&&Object.keys(f).length===3));
+ runInNewContext(script,{document:{getElementById:id=>elements[id],createElement:()=>holder,createElementNS:()=>svg},window:{addEventListener(){},matchMedia:()=>reduced}});
+ assert.equal(plays,0);
+ view.setFlightProgress(20);
+ assert.equal(frames.length,21);assert.ok(options.duration<=200);assert.equal(options.iterations,undefined);
+ assert.ok(frames.every(f=>f.transform.startsWith('translate3d(')&&Object.keys(f).sort().join(',')==='opacity,transform'));
+ assert.equal(holder.style.transform,frames.at(-1).transform);
+ const at20=holder.style.transform;
+ view.setFlightProgress(80);
+ assert.equal(frames[0].transform,at20);
+ assert.equal(frames.length,61);
+ view.setFlightProgress(0);
+ reduced.matches=true;
+ view.setFlightProgress(20);
+ assert.equal(plays,2);assert.equal(holder.style.transform,at20);
 });

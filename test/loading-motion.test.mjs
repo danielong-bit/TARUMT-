@@ -22,9 +22,12 @@ test('shuttle and cat keep one clock during direct map loading',()=>{
 });
 test('the isolated cat retains its pavement position, jump and full heart path',()=>{
  const svg=readFileSync(new URL('../src/loading/kerb.svg',import.meta.url),'utf8');
- const [,x,y,w,h]=svg.match(/kl-pet-window" viewBox="(\d+) (\d+) (\d+) (\d+)"/).map(Number);
- assert.equal(x+520,1236);
- assert.equal(x+w/2,768);
- assert.ok(y<=397-72-65&&y+h>=401);
- assert.match(svg,/translate\(768 397\)/);
+ const [,x,y,w,h]=svg.match(/kl-pet-window" viewBox="(-?\d+) (-?\d+) (\d+) (\d+)"/).map(Number);
+ assert.equal(x+w/2,0);
+ assert.ok(y<=-72-65&&y+h>=4);
+ assert.match(svg,/<ellipse[^>]+cy="0"/);
+ const css=readFileSync(new URL('../src/loading/loading.css',import.meta.url),'utf8');
+ assert.equal(css.match(/left:var\(--cat-x\)/g).length,2);
+ const busBottom=Number(css.match(/\.kl-shuttle\{position:absolute;bottom:([\d.]+)%/)[1]);
+ assert.ok(420*(1-busBottom/100)<357,'rightbound shuttle must stay above the centre stripe');
 });

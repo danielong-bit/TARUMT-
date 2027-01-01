@@ -218,7 +218,9 @@
   </g>
   <path fill="url(#kl-porch)" d="M1080 325v-49q184-26 405 0v49Z"/>
   <path d="M1066 273q200-28 431 0" fill="none" stroke="#d3e1dc" stroke-width="6"/>
-  <text x="1284" y="300" text-anchor="middle" fill="#ffa457" font-size="28" font-weight="800" font-family="system-ui,sans-serif" letter-spacing="-2">arena</text>
+  <path d="M1200 268Q1284 261 1368 268V303H1200Z" fill="#153d54"/>
+  <path d="M1200 268Q1284 261 1368 268" fill="none" stroke="#ffcf81" stroke-width="2"/>
+  <text x="1284" y="291" text-anchor="middle" fill="#fff4d7" font-size="21" font-weight="750" font-family="system-ui,sans-serif" letter-spacing="3">ARENA</text>
  </g>
 
  <g>
@@ -228,8 +230,8 @@
   <use href="#kl-rain-tree" transform="translate(84 328) scale(1.56 1.32)"/>
   <use href="#kl-palm" transform="translate(190 331) scale(.94 1.32)"/>
   <use href="#kl-rain-tree" transform="translate(219 330) scale(.7 .62)"/>
-  <use href="#kl-palm" transform="translate(524 332) scale(.81 1.02)"/>
-  <use href="#kl-rain-tree" transform="translate(1084 331) scale(1.08 1.04)"/>
+  <use class="kl-library-palm" href="#kl-palm" transform="translate(524 332) scale(.81 1.02)"/>
+  <use class="kl-arena-tree" href="#kl-rain-tree" transform="translate(1084 331) scale(1.08 1.04)"/>
   <use href="#kl-palm" transform="translate(1444 333) scale(1.18 1.18)"/>
   <use href="#kl-rain-tree" transform="translate(1560 330) scale(-1.59 1.47)"/>
   <use href="#kl-palm" transform="translate(1652 332) scale(-1.8 1.58)"/>
@@ -238,7 +240,7 @@
  </g>
  <path d="M-520 303H605v27H-520ZM995 303h1125v27H995Z" fill="url(#kl-fence)"/>
  <path d="M-520 304H605m390 0h1125" stroke="#f6c599" stroke-width="3"/>
- <use href="#kl-rain-tree" transform="translate(574 330) scale(.78 .68)"/>
+ <use class="kl-library-tree" href="#kl-rain-tree" transform="translate(574 330) scale(.78 .68)"/>
  <path fill="#173e4d" d="M-520 331v-20q35-9 76-3t89-1 93 2 120 1 109-4 94 1 106 1 80 2 112-1 117-3 129 3v22ZM995 331v-20q37-10 120-4t94 0 79 2 99 1 104-2 106-2 113 3 103-1 122 1 93-1 92 1v22Z"/>
 
  <!-- Gate 1. The canopy carries the same name as the walking scene.
@@ -272,7 +274,7 @@
   <path d="M548 201Q800 162 1052 201" stroke="#577986" stroke-width="3" fill="none"/>
   <path d="M548 200Q800 161 1052 200" stroke="#f5b889" stroke-width="1.6" fill="none"/>
   <path id="kl-rim" d="M564 212Q800 180 1036 212" fill="none"/>
-  <text fill="#e6e3db" font-family="system-ui,sans-serif" font-size="11.7" font-weight="600" letter-spacing=".6" text-anchor="middle"><textPath href="#kl-rim" startOffset="50%">UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN</textPath></text>
+  <text fill="#fff" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" text-rendering="geometricPrecision" letter-spacing=".55" text-anchor="middle"><textPath href="#kl-rim" startOffset="50%">UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN</textPath></text>
   <g class="kl-porch-light">
    <ellipse cx="649" cy="222" rx="34" ry="21" fill="url(#kl-glow)"/>
    <ellipse cx="951" cy="222" rx="34" ry="21" fill="url(#kl-glow)"/>

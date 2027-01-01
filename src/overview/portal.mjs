@@ -86,6 +86,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   const fade=cap.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
   fade.onfinish=fade.oncancel=()=>cap.remove();
  }
+ let walkFraction=0;
  const transfer=handoff({
   prepare(action,done,currentRequest){
    const key=typeof action==='object'?action.start:action,approachKey=flightApproach(key);
@@ -95,7 +96,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    async function arrived(){
     if(!currentRequest())return;
     const drained=camera.hold();
-    if(!game)loading.begin('world',phase,{onCancel:transfer.cancel});
+    if(!game)loading.begin('world',phase,{onCancel:transfer.cancel,fraction:walkFraction});
     await paintLoading();const ready=await drained;
     if(!currentRequest())return;
     if(!ready){transfer.cancel();return;}
@@ -107,7 +108,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   },
   enter(action){
    if(!game.enter(action,env))return false;
-   discardCurtain();loading.begin('world','Preparing graphics…',{delay:0});
+   discardCurtain();loading.begin('world','Preparing graphics…',{delay:0,fraction:walkFraction});
    endTool();camera.hide();setOpen(false);game.fit();return true;
   },
   change(state){
@@ -251,8 +252,13 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   camera.schedule();
  }
  async function init(){
+  // Twelve completed tasks including GPU preparation and the first visible
+  // frame. The gate and terrain can finish in either order.
+  let completed=0;
+  const step=()=>loading.progress(null,'map',++completed/12);
   const pause=framePause();plan=campusPlan();
   const streets=districtRoads(),landscape=prepareOverviewLandscape(plan,lite,streets);
+  step();
   // Decode and isolate the map's Gate 1 vertices while the landscape cooks.
   // The walking scene keeps the unmodified shared gate.
   const imgLoad=async url=>{const i=new Image();i.src=url;await i.decode();return i;};
@@ -262,19 +268,23 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    const entrance=openArrivalLane(T,copy);
    return ()=>gatePlacement(entrance,0,0,lite,crest.value);
   });
+  entranceReady.then(step,()=>{});
   setupUI(root);if(__OWNER__)studioDock=ownerWorkspace(root,studioAction);
   await pause();
   const base=__OWNER__?campusPlan():null,draft=__OWNER__?prepareDraft(base,plan):{changed:()=>false},badge=()=>el('draft').hidden=!draft.changed();badge();
   const group=document.createDocumentFragment();for(const p of plan.places)addPin(p,group);el('pins').append(group);await pause();
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
   const assets={student:()=>student?.(camera.schedule),streets};
+  step();
   loading.progress('Loading campus terrain…','map');let prepared=await landscape;
+  step();
   loading.progress('Building the campus map…','map');
   const [built,entrance]=await Promise.all([
-   buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize),pause),entranceReady
+   buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize,step),pause),entranceReady
   ]);
   model=built;prepared=null;
   if(entrance){assets.entrance=entrance;model.upgrade(assets);}
+  step();
   await pause();
   camera=makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,software,choose,dismiss,failed:m=>loading.fail(m),progress:m=>loading.progress(m,'map'),
    rendered:()=>{if(el('query').disabled)el('query').disabled=false;loading.rendered('map');finishCurtain('map');}});
@@ -316,12 +326,13 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   loading.begin('map','Opening campus…',{delay:0});await paintLoading();
   if(beforeDraw&&!await beforeDraw()){loading.cancel();discardCurtain();setOpen(false);return;}
   if(!camera){
-   await init();loading.progress('Drawing the map…','map');
+   await init();loading.progress('Drawing the map…','map',10/12);
    const rig=software?null:student?.(camera.schedule)?.model;
    const r=await camera.prepare(rig);
    if(!r.ready)throw Error('Map graphics preparation: '+r.reason);
   }
   if(holdForPreload){loading.begin('world','Loading walking scene…');bootStart(true);return;}
+  loading.progress('Opening campus…','map',11/12);
   if(env.sync)lighting('auto');
   el('locate').hidden=!spot;
   const label=spot?'Resume walking':'Walk from Gate 1',st=el('start');
@@ -340,7 +351,11 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();},
   get active(){return !root.hidden;},
   get cameraIdle(){return !camera||camera.idle;},
-  progress(m){phase=({'Loading Jalan Malinja…':'Loading surrounding area…','Preparing campus views…':'Preparing walking views…'})[m]||m;loading.progress(transfer.busy||preload&&!game?phase:m);},
+  progress(m,fraction){
+   if(Number.isFinite(fraction))walkFraction=fraction;
+   if(m)phase=({'Loading Jalan Malinja…':'Loading surrounding area…','Preparing campus views…':'Preparing walking views…'})[m]||m;
+   loading.progress(transfer.busy||preload&&!game?phase:m,'world',walkFraction);
+  },
   ready(api){game=api;transfer.ready();}
  };
 }

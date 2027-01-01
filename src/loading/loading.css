@@ -1,6 +1,7 @@
 /* Streaming loading scene: paints immediately before Three.js or theme CSS arrive. */
 #loading-view{
- --land:min(43vh,72vw);--ledge:max(0px,env(safe-area-inset-bottom,0px) - var(--land)*.04);
+ --land:min(43vh,48vw);--ledge:max(0px,env(safe-area-inset-bottom,0px) - var(--land)*.04);
+ --cat-x:76%;--pet-size:max(46px,var(--land)*.15);
  position:fixed;inset:0;z-index:1000;margin:0;padding:0;border:0;box-sizing:border-box;outline:none;
  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;contain:strict;
  background:#fff;color:#10304a;color-scheme:light;text-align:center;user-select:none;
@@ -14,7 +15,7 @@
  position:absolute;inset:0 0 auto;display:grid;justify-items:center;align-content:center;
  z-index:1;outline:none;width:min(92vw,440px);margin:auto;height:calc(100% - var(--land)*.74 - var(--ledge));
 }
-#loading-view .kl-mark{display:block;width:min(374px,75vw,61vh);height:auto}
+#loading-view .kl-mark{display:block;width:min(358px,75vw,61vh);height:auto}
 #loading-view strong{
  display:flex;align-items:center;gap:14px;margin-top:clamp(14px,2.6vh,24px);color:#183d60;
  font:650 clamp(11px,1.55vh,14px)/1.4 system-ui,sans-serif;text-transform:uppercase;
@@ -23,14 +24,12 @@
 #loading-view strong::before,#loading-view strong::after{content:"";width:clamp(18px,6vw,34px);height:1px;background:#8ea9bd}
 .kl-line-wrap{position:relative;display:block;width:min(65vw,268px);margin:clamp(10px,2.2vh,22px) 0 5px;animation:kl-notice .32s ease-out .22s both}
 #loading-view .kl-loading-line{display:block;width:100%;height:auto;margin-top:0}
-.kl-plane{transform:translate(192px,39px) rotate(-8deg)}
-@supports (offset-path:url(#kl-route)){
- .kl-plane{offset-path:url(#kl-route);offset-distance:84%;offset-anchor:0 0;transform:none}
- @media(prefers-reduced-motion:no-preference){.kl-plane{animation:kl-flight 4.3s linear -.45s infinite}}
-}
+.kl-plane{visibility:hidden}
 .kl-motion-plane{position:absolute;display:block;left:0;top:0;width:12.5%;aspect-ratio:32/24;pointer-events:none;will-change:transform,opacity}
 .kl-motion-plane svg{display:block;width:100%;height:100%;overflow:visible}
-.kl-loading-line.kl-composited .kl-plane{visibility:hidden;animation:none}
+.kl-feedback{display:flex;gap:10px;align-items:center;justify-content:center}
+#loading-percent{font-size:clamp(13px,1.65vh,15px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:#00699c;padding-left:10px;border-left:1px solid #9dbace}
+#loading-view[data-error] #loading-percent{display:none}
 #loading-status{
  color:#395c79;font-size:clamp(13px,1.65vh,15px);font-weight:500;max-width:min(88vw,380px);text-wrap:balance;
  animation:kl-notice .26s ease-out .15s both;
@@ -48,9 +47,9 @@
 }
 #loading-view #loading-retry{bottom:max(env(safe-area-inset-bottom),5vh);left:50%;transform:translateX(-50%);box-shadow:0 3px 18px #121e4166}
 #loading-view #kl-pet{
- --hit:max(46px,var(--land)*.13);position:absolute;box-shadow:none;
- bottom:calc(var(--ledge) + max(0px,var(--land)*.105 - var(--hit)/2));left:calc(50% - var(--land)*32/420);
- transform:translateX(-50%);background:none;padding:0;width:max(46px,var(--land)*.16);height:var(--hit);
+ position:absolute;box-shadow:none;
+ bottom:calc(var(--ledge) + max(0px,var(--land)*.08 - var(--pet-size)/2));left:var(--cat-x);
+ transform:translateX(-50%);background:none;padding:0;width:var(--pet-size);height:var(--pet-size);
  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 #loading-view[data-error] :is(#kl-pet,.kl-line-wrap),#loading-view #loading-retry:not([hidden])~#kl-pet{display:none}
@@ -74,8 +73,24 @@
 .kl-breeze{opacity:.8;will-change:transform}
 @media(min-aspect-ratio:1/1){.kl-sky-birds{display:none}}
 @media(max-aspect-ratio:1/1){
- .kl-bough{width:46vw}.kl-fronds{width:39vw}.kl-air{width:175%;left:-44%;height:65%}
- .kl-library{transform:translate(42px,32px) scale(.9)}.kl-arena{transform:translate(100px,32px) scale(.9)}
+ .kl-bough{width:38vw}.kl-fronds{width:33vw}.kl-air{width:175%;left:-44%;height:65%}
+ .kl-library{transform:translate(291px,80px) scale(.52,.75)}
+ .kl-arena{transform:translate(509px,80px) scale(.48,.75)}
+ .kl-library-palm{transform:translate(589px,332px) scale(.43,.62)}
+ .kl-library-tree{transform:translate(579px,330px) scale(.29,.37)}
+ .kl-arena-tree{transform:translate(1044px,331px) scale(.44,.52)}
+ .kl-library text{font-size:16px;letter-spacing:.6px}
+ .kl-arena text{font-size:28px;letter-spacing:.6px}
+ #loading-view .kl-lockup{height:calc(100% - var(--land)*.74 - var(--ledge))}
+ #loading-view{--cat-x:81%}
+}
+@media(aspect-ratio > 1/1) and (max-aspect-ratio:13/10){
+ .kl-library{transform:translate(156px,82px) scale(.75)}
+ .kl-arena{transform:translate(254px,82px) scale(.75)}
+}
+@media(min-aspect-ratio:23/10){
+ .kl-bough,.kl-fronds{max-width:42vh}
+ #loading-view{--cat-x:69%}
 }
 
 .kl-scene{
@@ -86,7 +101,8 @@
  position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block;
  height:100%;width:calc(var(--land)*2640/420);min-width:100%;max-width:none;
 }
-.kl-shuttle{position:absolute;bottom:11.43%;left:50%;width:calc(var(--land)*180/420);--park:-155%;transform:translateX(var(--park));will-change:transform}
+/* Eastbound on the far lane. Wheel contact at y=348, centre line at y=357. */
+.kl-shuttle{position:absolute;bottom:16.667%;left:50%;width:calc(var(--land)*180/420);--park:-155%;transform:translateX(var(--park));will-change:transform}
 .kl-shuttle svg{display:block;width:100%;height:auto;overflow:visible}
 .kl-brake{opacity:0}
 .kl-cat-head{transform-origin:1px -24px}
@@ -137,7 +153,6 @@
 @keyframes kl-wing{0%,100%{opacity:0}12%,87%{opacity:1}0%{transform:translate(-141px,29px)}100%{transform:translate(242px,-34px)}}
 @keyframes kl-beacon{0%,80%{opacity:.25}100%{opacity:1}}
 @keyframes kl-on{from{opacity:0}to{opacity:1}}
-@keyframes kl-flight{0%{offset-distance:0%;opacity:0}6%,94%{opacity:1}100%{offset-distance:100%;opacity:0}}
 @keyframes kl-caption{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes kl-notice{from{opacity:0}to{opacity:1}}
 
@@ -154,26 +169,21 @@
  #loading-view #loading-retry{bottom:2vh}
 }
 @media(prefers-reduced-motion:reduce){
- #loading-view #kl-pet,.kl-motion-plane{display:none}
- .kl-loading-line.kl-composited .kl-plane{visibility:visible}
+ #loading-view #kl-pet{display:none}
  #loading-view :is(.kl-line-wrap,.kl-loading-line,strong,#loading-status),.kl-local{animation:none}
 }
 
 .kl-foreground{
- position:absolute;left:50%;bottom:0;transform:translateX(-50%);
- height:100%;width:calc(var(--land)*2640/420);min-width:100%;
+ position:absolute;inset:0;
 }
-.kl-foreground .kl-kerb{width:100%;left:0;transform:none}
-/* 104 x 158 window in the original 2640 x 420 scene. Keep the full jump
-   and floating heart inside its own small paint boundary. */
+/* The patch, shadow and interactive cat share a responsive anchor. */
 .kl-pet-window{
- position:absolute;left:calc(1236 / 2640 * 100%);top:calc(244 / 420 * 100%);
- width:calc(104 / 2640 * 100%);height:calc(158 / 420 * 100%);
- contain:strict;transform:translateZ(0);pointer-events:none;
+ position:absolute;left:var(--cat-x);bottom:0;
+ width:max(123px,var(--land)*212/420);height:auto;
+ contain:layout style paint;transform:translateX(-50%);pointer-events:none;
 }
 #loading-view .kl-mark{contain:layout style;isolation:isolate}
 #loading-status{box-sizing:border-box;contain:layout style}
-#loading-view .kl-mark{transform:translateZ(0)}
 @media(prefers-reduced-motion:no-preference){
  #loading-view[open] :is(.kl-setting,.kl-clouds,.kl-birds){will-change:transform}
 }

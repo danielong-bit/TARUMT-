@@ -118,7 +118,7 @@ function* amenities(plan,box,face){
 }
 
 export function createModel(...args){return buildNow(modelStages(...args));}
-export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize){
+export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,step){
  const scene=new T.Scene(),sun=new T.DirectionalLight('#fff0d3',2.05),sky=new T.HemisphereLight('#fffefa','#cfdfef',1.66);
  sun.position.set(-.47,1,-.29);scene.fog=new T.Fog('#f3f6f4',200,500);scene.background=scene.fog.color;scene.add(sky,sun);
  let seed=3433;const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -147,14 +147,14 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
  const boundary=boundaryMesh(T,terrain,plan,streets),visibility=visibleMap(T,terrain);
  visibility.registerFaces(boundary.mesh);
  scene.add(visibility.surface,boundary.mesh,apron(T,plan.gates[0],lite));
- seed=13887;yield;
+ seed=13887;step?.();yield;
  yield* buildings(plan,box,face,rng,terrain);
  terraceStairs(plan,box,face,terrainLevel(terrain));
- yield* amenities(plan,box,face);yield;
+ yield* amenities(plan,box,face);step?.();yield;
  entrances(T,scene,box,face);rail(T,plan,streets,box,face);gateStreet(plan,box);
  yield* arenaDrive(T,scene,box,face,terrainLevel(terrain),plan.gates[0].bearing);
  junctionSignals(box);yield;
- yield* buildArena(T,scene,box,face);yield;
+ yield* buildArena(T,scene,box,face);step?.();yield;
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(prependFloats(prepared?.curbBuffers?.position,verts),3));
  geo.setAttribute('color',new T.BufferAttribute(prependFloats(prepared?.curbBuffers?.color,colors),3));
@@ -188,6 +188,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize)
   }
  }
  yield;yield* batch(blocks,new T.BoxGeometry());yield;yield* batch(plants,crownGeometry(T,lite),true);
+ step?.();
  const {p:[x,z],bearing}=plan.gates[0],entry=new T.Group();
  entry.name='Gate 1 · Main Entrance';entry.position.set(x,ground(x,z),z);entry.rotation.y=bearing;scene.add(entry);
  const fallback=new T.Mesh(new T.CylinderGeometry(1,1,.66,36),new T.MeshLambertMaterial({color:0xe5e5de}));

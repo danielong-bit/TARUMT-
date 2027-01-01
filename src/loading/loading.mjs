@@ -7,9 +7,13 @@ export function campusLoading({reduce=false,qa=false}={}){
  const view=document.getElementById('loading-view');
  const label=document.getElementById('loading-status'),cancel=document.getElementById('loading-cancel');
  const retry=document.getElementById('loading-retry');
- let pending=null,timer,fade,first=true,lost=false;
- function setPlane(run){
-  for(const anim of document.querySelector?.('#loading-view .kl-motion-plane')?.getAnimations?.()??[])run?anim.play():anim.pause();
+ const meter=document.getElementById('loading-percent');
+ let pending=null,timer,fade,first=true,lost=false,percent=-1;
+ function setProgress(next){
+  if(percent===next)return;
+  percent=next;
+  if(meter){meter.textContent=percent+'%';meter.setAttribute('aria-valuenow',String(percent));}
+  view.setFlightProgress?.(percent);
  }
  function clear(){
   clearTimeout(timer);
@@ -17,28 +21,30 @@ export function campusLoading({reduce=false,qa=false}={}){
   cancel.onclick=null;cancel.hidden=true;view.onclick=null;
  }
  function close(){
-  clear();pending=null;first=false;setPlane(false);
+  clear();pending=null;first=false;
   if(view.open)view.close();
  }
  function showModal(){
-  setPlane(true);
   if(!view.open)view.showModal();
  }
  function fail(message){
   clear();pending=null;view.dataset.error='';
-  label.textContent=message;retry.hidden=false;setPlane(false);
+  label.textContent=message;retry.hidden=false;
   if(!view.open)view.showModal();
  }
- function begin(scene,message,{delay=0,onCancel}={}){
+ function begin(scene,message,{delay=0,onCancel,fraction=0}={}){
   if(lost||view.hasAttribute('data-error'))return;
+  // A cold walk changes from geometry to graphics under the same modal.
+  if(pending!==scene)setProgress(0);
+  if(fraction>0)setProgress(Math.max(percent,Math.min(99,Math.round(fraction*100))));
   clear();pending=scene;label.textContent=message;
   cancel.hidden=!onCancel;cancel.onclick=onCancel??null;
-  if(view.open){setPlane(true);if(onCancel)cancel.focus({preventScroll:true});return;}
+  if(view.open){if(onCancel)cancel.focus({preventScroll:true});return;}
   if(delay)timer=setTimeout(showModal,delay);else showModal();
  }
  function rendered(scene){
   if(!pending||lost||view.hasAttribute('data-error')||pending!==scene&&pending!=='restore')return;
-  clear();pending=null;
+  clear();pending=null;setProgress(100);
   if(!view.open||reduce||qa||!view.animate){close();return;}
   const reveal=view.querySelector?.('.kl-original')?.getAnimations?.()[0];
   const delay=first&&reveal?Math.max(0,reveal.effect.getComputedTiming().endTime-reveal.currentTime):0;
@@ -55,8 +61,10 @@ export function campusLoading({reduce=false,qa=false}={}){
  return {
   begin,rendered,fail,
   get visible(){return view.open;},get failed(){return view.hasAttribute('data-error');},
-  progress(message,scene='world'){
-   if(pending===scene&&!view.hasAttribute('data-error')&&label.textContent!==message)label.textContent=message;
+  progress(message,scene='world',fraction){
+   if(pending!==scene||view.hasAttribute('data-error'))return;
+   if(message&&label.textContent!==message)label.textContent=message;
+   if(Number.isFinite(fraction))setProgress(Math.max(percent,Math.min(99,Math.round(fraction*100))));
   },
   cancel(){if(pending==='world'&&!lost&&!view.hasAttribute('data-error'))close();},
   monitor(canvas){

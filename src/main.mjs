@@ -378,9 +378,11 @@ float s=max(0.,dot(d,sun));c+=vec3(.96,.48,.19)*pow(s,27.)*.19+vec3(2.,1.3,.6)*s
 sky.renderOrder=10; scene.add(sky);
 // One deadline across successive build stages, including a map-to-walk handoff.
 const pauseStartup=framePause(touch||smooth?6:7),pauseBg=framePause(5);
-async function yieldStartup(message){
+async function yieldStartup(message,completed){
  if(qa)return Promise.resolve();
- if(message&&(walkRequested||!portal.active))portal.progress(message);
+ // Count completed walking tasks, including work preserved across a cancelled entry.
+ if(completed)portal.progress(message,completed/14);
+ else if(message&&(walkRequested||!portal.active))portal.progress(message);
  if(!walkRequested&&portal.active){
   // Leave the main thread available for map controls and camera movement.
   while(!walkRequested&&portal.active&&!disposed){
@@ -542,13 +544,13 @@ const samples=fastCapture?(query.has('lean')?4:8):isSoftwareGl?4:native?16:8;
 const [surfaceInputs,gateMark,gateVisual,rasterRows]=await assetsReady;
 for(const [k,img] of rasterRows)if(img)decodedAtlas[k]=img;
 setCampusSwatches(surfaceInputs);api.gateMark=gateMark;api.gateVisual=gateVisual;api.lite=lite;
-await yieldStartup('Loading buildings…');
+await yieldStartup('Loading buildings…',1);
 const world=await buildInFrames(buildWorldStages(T,api),yieldStartup);
-await yieldStartup();
+await yieldStartup('Building the arena…',2);
 const arena=await buildInFrames(buildArenaStages(T,api),yieldStartup);
-await yieldStartup('Loading streets…');
+await yieldStartup('Loading streets…',3);
 const campusZones=[...(world.zones??[]),...await buildInFrames(applyCampusPacksStages(T,api,{map,landmarks,lite,dem:terrainAvailable}),yieldStartup)];
-await yieldStartup();
+await yieldStartup('Planting campus trees…',4);
 const westGrade=installWestGrade(T,api);campusZones.unshift(...westGrade.zones);
 await yieldStartup();
 const geo=(arr)=>arr.map(([x,y,...opt])=>[...map(x,y),...opt]);
@@ -563,7 +565,7 @@ function batchStaticMeshes(group){
 }
 for(const {x,z,r} of (nature.trunks??[]))if(r>.13)block(x,z,r*1.15,r*1.15);
 if(terrainCuts.length)configureCampusCuts(terrainCuts);
-await yieldStartup('Preparing terrain…');
+await yieldStartup('Preparing terrain…',5);
 const preparedGround=await takeGround?.(terrainCuts);
 takeGround=null;
 const pavement=terrainAvailable?roadPlayerBed({kerbBase:gateKerbBase(campusProfile)}):null;
@@ -574,7 +576,7 @@ const gradeStats=(terrainAvailable||terrainCuts.length)?await buildInFrames(grad
  {x:map(388,508)[0],z:map(388,508)[1],names:['Block D · Teaching court / ']},
  ...(terrainAvailable?[{x:51.34,z:-24.82,extraY:DTAR_LIFT,names:['DTAR · Block T / ']}]:[]),
 ]}),yieldStartup):null;
-await yieldStartup('Loading Jalan Malinja…');
+await yieldStartup('Loading Jalan Malinja…',6);
 if(terrainAvailable){
  let adjusted=0;
  for(const s of walkSupports){
@@ -613,12 +615,14 @@ if(terrainAvailable){
 const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfile):null;
 await yieldStartup();
 if(terrainAvailable)installOfficialParkingKit(T,{...api,parkingObstacles:colliders},campusProfile);
-await yieldStartup('Preparing campus views…');
+await yieldStartup('Preparing campus views…',7);
 await buildInFrames(batchStaticMeshes(common),yieldStartup);
+portal.progress(null,8/14);
 await buildInFrames(batchStaticMeshes(after),yieldStartup);
+portal.progress(null,9/14);
 await buildInFrames(batchStaticMeshes(present),yieldStartup);
 const treeAnchors=rainwood(T,common,after,campusProfile);
-await yieldStartup();
+await yieldStartup('Preparing paths…',10);
 const renderCells=await buildInFrames(renderCellStages(T,scene),yieldStartup);
 await yieldStartup();
 renderCells.terrain=await buildInFrames(tileTerrainStages(T,scene),yieldStartup);
@@ -717,7 +721,7 @@ let zoneTimer=0;
 const mover=createVerticalMover({field,colliders,world:worldV7});
 const campusModels=(import.meta.env.VITE_CAMPUS_MODEL_URLS??'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?s:{label:s.slice(0,i),url:s.slice(i+1)};});
 const preparedRoutes=await buildInFrames(prepareCampusLifeRoutes(mover),yieldStartup);
-await yieldStartup();
+await yieldStartup('Adding campus life…',11);
 const campusLife=installCampusLife(T,scene,{mover,lite,reduce,modelUrl:studentModel,modelUrls:campusModels,loadStudent,preparedRoutes,deferModel:initialOverview&&!qa,
  canWarm:()=>!qa&&!paused&&!disposed&&!graphics.lost()&&!isWalkWarmBusy()});
 reflLifeRoot=scene.getObjectByName('Living campus · independent ambient scene');
@@ -1925,11 +1929,13 @@ const eraController=eraTransition({
   if(!await stopIdleWarm())return {ready:false,drained:false,reason:'idle-renderer-unavailable'};
   while(!stopped()&&!pollGpuSync(performance.now()))await afterPaint();
   if(stopped())return {ready:false,drained:true,reason:'cancelled-before-work'};
+  loading.progress(null,'world',1/3);
   return prepareCurrentEra(to,stopped);
  },
  commit(to,result){
   if(!result?.ready)console.warn('Era preparation incomplete; using normal transition:',result?.reason);
   performance.mark('campus-era-preparation-complete-'+to);
+  loading.progress(null,'world',2/3);
   applyEraChoice(to);
  },
  cancelling(){loading.progress('Returning to the current campus…');},
@@ -2062,7 +2068,7 @@ if(__QA__&&qa){
 
 // Only allow entry once geometry, collision, controls and map are available.
 lockEntry(false);syncCoverUi();
-portal.progress('Preparing graphics…');
+portal.progress('Preparing graphics…',12/14);
 if(query.get('autostart')==='1')resumeWalking();
 
 // Attach after map and input are ready; Three.js handles the GPU objects first.
@@ -2154,7 +2160,9 @@ function warmWalkEntry(preloading=false){
     signature=entrySignature();result=await cycle(last,true);
    }
    if(result?.ready&&allowed()&&signature===entrySignature()){
-    walkingPrepared=true;preparedEntry=signature;performance.mark('campus-walking-shaders-ready');return result;
+    walkingPrepared=true;preparedEntry=signature;performance.mark('campus-walking-shaders-ready');
+    if(!preloading)loading.progress('Opening the walking view…','world',13/14);
+    return result;
    }
    return {ready:false,reason:result?.ready?'pose-changed':result?.reason??'unconfirmed'};
   }catch(error){console.warn('Shader warm-up:',error);return {ready:false,reason:'preparation-exception'};}
