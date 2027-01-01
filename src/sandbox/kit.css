@@ -1,3 +1,4 @@
+@import './delivery.css';
 #sandbox-hud{--kit-right:max(18px,env(safe-area-inset-right));--kit-bottom:max(22px,env(safe-area-inset-bottom))}
 .sb-kit{position:absolute;right:var(--kit-right);bottom:var(--kit-bottom);display:grid;justify-items:end;gap:8px}
 .sb-items,.sb-held{display:flex;align-items:center;padding:4px;gap:2px;border-radius:18px;background:var(--sb-glass);border:var(--sb-edge);box-shadow:0 4px 15px #030b1f47}

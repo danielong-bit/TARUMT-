@@ -19,7 +19,10 @@ export function changeKit(player,command){
    else player.tea.elapsed=0;
    return true;
   case 'show':
-   if(player.held!=='id')return false;
+   if(player.held==='selipar'){
+    player.outfit='violator';player.held=null;player.showing=false;return true;
+   }
+   if(player.held!=='id'&&player.held!=='umbrella')return false;
    player.showing=!player.showing;return true;
   case 'sprint':player.sprint=!player.sprint;return true;
   default:return false;
@@ -50,13 +53,14 @@ export function installKit(state,allowed,crouched,toggleCrouch){
  function sync(){
   get('phone').setAttribute('aria-expanded',String(!!state.scene.phone));
   for(const item of ['tea','id'])get(item).setAttribute('aria-pressed',String(player.held===item));
-  get('show').hidden=!player.borrowed&&player.held!=='id';
-  get('show').querySelector('span').textContent=player.borrowed?'View phone':player.showing?'Lower ID':'Show ID';
+  get('show').hidden=!player.borrowed&&!['id','selipar','umbrella'].includes(player.held);
+  get('show').querySelector('span').textContent=player.borrowed?'View phone':
+   player.held==='selipar'?'Wear pair':player.held==='umbrella'?(player.showing?'Fold':'Open'):player.showing?'Lower ID':'Show ID';
   const drink=get('drink');
   drink.hidden=player.held!=='tea';
   drink.disabled=player.tea.elapsed!==null;
   drink.querySelector('span').textContent=drink.disabled?'Sipping…':player.tea.remaining?'Drink':'Refill';
-  get('away').hidden=!player.held||player.borrowed;
+  get('away').hidden=!player.held;
   get('away').parentElement.hidden=!player.held&&!player.borrowed;
   sprint.setAttribute('aria-pressed',String(player.sprint));
  }

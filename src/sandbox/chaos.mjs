@@ -5,18 +5,25 @@ import {escort} from './escort.mjs';
 import {witnessCamera} from './witness.mjs';
 import {campusAudio} from './voices.mjs';
 import {installPhone} from './phone.mjs';
+import {installGallery} from './gallery.mjs';
+import {installDelivery} from './delivery.mjs';
+import {inbox} from './phoneSystem.mjs';
 import {crowd} from './crowd.mjs';
 import {crowdCapture} from './crowdCapture.mjs';
 
 
-export function installChaos(state,guard,place,field,{renderer,scene,mirror,mover,lock,restore,volume,direct,mobile}){
+export function installChaos(state,guard,place,field,{renderer,scene,camera:viewCamera,mirror,mover,lock,restore,volume,direct,mobile}){
  const hud=document.querySelector('#sandbox-hud'),player=state.player;
  const skip=document.createElement('button');skip.id='sb-skip';skip.hidden=true;
  skip.textContent='Skip  ›';hud.append(skip);
  const alarm=document.createElement('div');alarm.id='sb-alarm';alarm.hidden=true;
  alarm.innerHTML='<b>!</b><span></span>';hud.append(alarm);
  let previous='';
- const audio=campusAudio(volume),phone=installPhone(state,lock,audio);
+ const messages=inbox(state),gallery=installGallery(state,scene,viewCamera,renderer);
+ const delivery=installDelivery(state,scene,viewCamera);
+ const audio=campusAudio(volume),phone=installPhone(state,lock,audio,{gallery,delivery,messages});
+ const speak=audio.speak;
+ audio.speak=(key,pos)=>{if(!state.scene.kids)speak(key,pos);};
  const photo=witnessCamera(renderer,scene,mirror,{direct,mobile});
  const avatar=new CharacterAdapter({role:'violator'});
  const contact=place(avatar.root,0,0,.34);
@@ -31,7 +38,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   const actor=new CharacterAdapter({role:'student',shirt:[0x329b88,0xed9a51,0x7166aa][i],
    skin:i?0x94583d:0xe2ac79,hair:i?0x171518:0x502726});
   actor.root.scale.setScalar(i?.91:.97);
-  place(actor.root,side*[7.54,8.33,10.42][i],[5.5,6.58,12.52][i],.31);
+  const shadow=place(actor.root,side*[7.54,8.33,10.42][i],[5.5,6.58,12.52][i],.31);
   actor.root.rotation.y+=side*-.92;
   const idle=actor.root.rotation.y;
   if(i!==1){
@@ -39,7 +46,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
    device.position.y=-.037;device.rotation.x=2.55;actor.sockets.right.add(device);
   }
   actor.standby(true);
-  return {actor,side,idle,i};
+  return {actor,side,idle,i,shadow};
  }));
  const world=guard.root.parent;
  const reporter=crowdCapture({state,students,scene,world,photo,phone,audio});
@@ -118,6 +125,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
  }
  function tick(dt,person,eye,active,nearby){
   p=person;camera=eye;audio.tick(camera);
+  delivery.tick(dt);messages.tick(dt);
   if(!active){
    phone.close();
    if(machine.phase!=='DRAG_OUT'&&(state.scene.era!==2026||!nearby))machine.reset();
@@ -157,7 +165,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   if(state.scene.phone){
    if(['Escape','KeyI'].includes(e.code)&&!e.repeat)phone.close();
    else if(e.code==='Tab'){
-    const buttons=Array.from(hud.querySelectorAll('#sb-device button'));
+    const buttons=Array.from(hud.querySelectorAll('#sb-device button')).filter(b=>!b.disabled&&b.getClientRects().length);
     buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
    }else if(['Enter','Space','ArrowDown','ArrowUp'].includes(e.code))return;
   }else if(machine.phase==='DRAG_OUT'){
@@ -167,12 +175,13 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
  }
  window.addEventListener('keydown',input,true);
  return {tick,capture,audio,bindHand:community.bindHand,get target(){return community.target;},
-  get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
+  gallery,get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
   get locked(){return !!state.scene.phone||machine.phase==='DRAG_OUT';},
   get phase(){return machine.phase;},
   dispose(){
    clearTimeout(deadline);window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
    community.dispose();reporter.dispose();
+   gallery.dispose();delivery.dispose();messages.dispose();
    for(const {actor} of students)actor.dispose();
    avatar.dispose();phone.dispose();audio.dispose();photo.dispose();
   }

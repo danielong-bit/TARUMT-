@@ -19,7 +19,8 @@ export function weatherPanel({el,panel,env,light,camera}){
  const syncTime=()=>{Object.assign(env,lightPreset('auto'));update(false);};
  function update(manual=true){
   if(manual)env.manual=true;env.sync=sync.checked;input.value=env.hour*4;
-  clock.textContent=[Math.floor(env.hour),env.hour%1*60].map(v=>String(v).padStart(2,'0')).join(':');
+  const minutes=Math.round(env.hour*60)%1440;
+  clock.textContent=[Math.floor(minutes/60),minutes%60].map(v=>String(v).padStart(2,'0')).join(':');
   clock.parentElement.dataset.time=periodAt(env.hour);
   for(const k of keys)el('wx-'+k).setAttribute('aria-pressed',env.weather===k);
   light();

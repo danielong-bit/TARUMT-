@@ -1,0 +1,26 @@
+.sb-screen .yy{padding:6px 2px 14px;text-align:left;color:#eff7ff}
+.sb-screen .yy h2{margin:0}
+.sb-screen .yy p{font-size:13px;line-height:1.45;margin:4px 0 7px;color:#badaf9}
+.sb-screen .yy section{display:grid;gap:6px;margin:11px 0;padding:12px;background:linear-gradient(120deg,#103356,#0d1f36);
+ border-radius:18px;border:1px solid #66b7ff4b}
+.sb-screen .yy strong{font:680 15px system-ui}
+.sb-screen .yy small{color:#bbd5f0;font:500 12px system-ui}
+.sb-screen .yy-order,.sb-screen .yy-again{color:#062042;background:#84ddff;border-radius:12px;
+ justify-content:space-between;padding:9px 13px;margin-top:3px}
+.sb-screen .yy-order:disabled{background:#2b496a;color:#b2c7de;cursor:default}
+.sb-screen .yy-again{background:#123457;color:white;border:1px solid #74cfff66;flex-wrap:wrap}
+.sb-screen .yy-again b{color:#9bdcff}
+.yy-choice,.yy-stars{display:flex;gap:4px;flex-wrap:wrap}
+.yy-stars{gap:0;justify-content:center}
+.yy .yy-choice button{padding:6px 8px;min-height:37px;font:600 12px system-ui;background:#13253d;color:#dbedff;flex:1 1 auto}
+.yy .yy-choice [aria-pressed=true]{background:#a4e1ff;color:#0b2843}
+.yy-prompt{position:absolute;bottom:31%;left:50%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;
+ width:max-content;max-width:90%;color:#071d37;background:#98e4ff;text-align:center;box-shadow:0 8px 20px #00173855;
+ border-radius:19px;padding:10px 14px;font-size:14px;font-weight:700}
+.yy-prompt:has(.yy-stars){bottom:auto;top:26%;background:#061527f5;color:#e5f1ff;border:1px solid #86cafa75;
+ font-size:12px;padding-bottom:4px}
+.yy-stars button[data-rating]{background:none;border:0;padding:0;color:#b0c5d9;cursor:pointer;font-size:24px;min-height:39px;
+ width:36px;pointer-events:auto;touch-action:manipulation}
+.yy-stars button:is(:hover,.yy-lit,:focus-visible){color:#ffcf59}
+@media(max-width:375px){.yy-stars button[data-rating]{width:30px}.sb-screen .yy section{padding:8px}}
+@media(max-height:500px){.yy-prompt{bottom:38%}.yy-prompt:has(.yy-stars){top:20%;left:25%}}

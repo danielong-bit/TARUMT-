@@ -60,7 +60,7 @@ function leg(model,side){
  };
 }
 
-export function firstPerson(scene,state,reduce,brandUrl){
+export function firstPerson(scene,state,reduced,brandUrl){
  const model=kitModel(brandUrl),root=new Group(),body=new Group(),gait=createGait();
  // Scale about the eye, preserving the projection while keeping the thin
  // soles in front of raised road surfaces, lane markings and kerbs.
@@ -85,6 +85,24 @@ export function firstPerson(scene,state,reduce,brandUrl){
  let phone=null;
  const releaseDevice=state.on('foundDevice',item=>{phone=item?.group??null;});
  sockets.right.add(id);sockets.left.add(tea);
+ const parcels=new Map();
+ const supply=state.on('parcelMesh',request=>{
+  const key=request.item;
+  if(key!=='tea'&&!parcels.has(key)){
+   const prop=model.parcel(key);
+   prop.visible=false;parcels.set(key,prop);sockets.left.add(prop);
+  }
+  // Flight copies share the original geometry. Only this rig owns disposal.
+  const prop=key==='tea'?tea:parcels.get(key);
+  const copy=prop.clone();copy.visible=true;
+  if(key==='tea'){
+   copy.children[1].visible=true;copy.children[1].scale.y=1;
+   copy.children[1].position.y=copy.children[2].position.y=0;
+  }
+  if(key==='umbrella'){copy.children[0].visible=true;copy.children[1].visible=false;}
+  request.mesh=copy;
+ });
+ const taste=state.on('teaFlavour',tea.flavour);
  id.position.set(-.065,.118,-.012);tea.position.set(.014,.071,-.044);
  lanyard.scale.setScalar(.55);
  const cardOffset=new Vector3(),mouth=new Vector3();
@@ -92,11 +110,16 @@ export function firstPerson(scene,state,reduce,brandUrl){
   .applyAxisAngle(upAxis,.19).applyAxisAngle(axis,-.035).negate();
  let raise=0,clock=0,forward=0,lateral=0;
  function update(dt,camera,eye,dx,dz,active){
+  const reduce=state.scene.reduceMotion??reduced;
   root.visible=active;
   const sip=stepDrink(state,dt,active,tea);
   if(!active)return;
   root.position.copy(camera.position);root.position.y-=(eye+gait.bob)*viewScale;
   const {outfit,held,showing}=state.player;
+  for(const [name,prop] of parcels){
+   prop.visible=name===held;
+   if(prop.visible&&prop.open)prop.open(showing);
+  }
   const yaw=camera.rotation.y,pitch=camera.rotation.x;
   root.rotation.y=yaw;
   const crouch=MathUtils.clamp((1.68-eye)/.56,0,1);
@@ -128,7 +151,8 @@ export function firstPerson(scene,state,reduce,brandUrl){
   raise+=((showing?1:0)-raise)*k;
   for(const h of hands){
    const {side,wrist,arm,open,closed,runner,from,rest,grip}=h;
-   const right=side===1,borrowed=right&&state.player.borrowed,carrying=borrowed||held===(right?'id':'tea');
+   const right=side===1,borrowed=right&&state.player.borrowed;
+   const carrying=borrowed||(right?held==='id':held==='tea'||parcels.has(held));
    h.blend+=((carrying?1:0)-h.blend)*(reduce?1:k);
    const t=h.blend;
    const present=borrowed?.54:right?raise:0,up=eye+gait.bob;
@@ -147,7 +171,8 @@ export function firstPerson(scene,state,reduce,brandUrl){
      -dist*tan*(borrowed?.23-.01*portrait:.59-(.245+.09*portrait)*present)+moving*(borrowed?.015:.009),-dist).sub(cardOffset);
    }else{
     const dist=.59+.105*portrait;
-    grip.set(-dist*tan*Math.min(camera.aspect,1.45)*.60,-dist*tan*.075+moving*.009,-dist);
+    const down=held==='umbrella'?.48:.075;
+    grip.set(-dist*tan*Math.min(camera.aspect,1.45)*.60,-dist*tan*down+moving*.009,-dist);
     tea.rotation.z=(reduce?0:Math.sin(clock*2.4)*.037+moving*.19)*(1-sip);
     if(sip&&!reduce){
      // Position the straw at the bottom centre of the camera even in portrait.
@@ -181,12 +206,13 @@ export function firstPerson(scene,state,reduce,brandUrl){
    }
    open.visible=t<.48&&!runner.visible&&!borrowed;
    closed.visible=!runner.visible&&!open.visible&&!borrowed;
-   (right?id:tea).visible=t>=.48&&!borrowed;
+   (right?id:tea).visible=t>=.48&&!borrowed&&(right||held==='tea');
+   if(!right)sockets.left.visible=t>=.48;
    if(right)sockets.right.visible=t>=.48;
   }
  }
  return {gait,sockets,update,dispose(){
-  releaseDevice();root.removeFromParent();
+  supply();taste();releaseDevice();root.removeFromParent();
   const resources=new Set();
   root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);if(o.material.map)resources.add(o.material.map);}});
   resources.forEach(r=>r.dispose());

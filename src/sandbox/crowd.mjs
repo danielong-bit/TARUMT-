@@ -51,6 +51,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
  cleaner.actor.sockets.left.add(broom());
  for(const s of students){
   const n=add(['Kay','Jun','Lee'][s.i],'chat',0,0,1,0,0,0,s.actor);
+  n.dayOnly=s.i===1;n.shadow=s.shadow;
   n.partner=s.i===2?atGate(s.side*6.4,10):students.find(t=>t.side===s.side&&t.i!==s.i).actor.root.position;
  }
  const devices=lostPhones({state,place,world,field,people,cleaner,say,audio,incident});
@@ -67,7 +68,8 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
  function patrol(n,dt){
   if(n.paired){steer(n,n.partner,0,dt,0);return 0;}
   const goal=n.route[n.leg];
-  const speed=steer(n,goal,({scroll:.54,walk:1.15,cleaner:.67})[n.job],dt,0);
+  const rush=state.scene.machine==='rush'&&n.job!=='cleaner';
+  const speed=steer(n,goal,({scroll:.54,walk:1.15,cleaner:.67})[n.job]*(rush?1.22:1),dt,0);
   n.stuck=speed<.03?n.stuck+dt:0;
   if(dist(n.pos,goal)<.08||n.stuck>.55){n.leg=1-n.leg;n.stuck=0;}
   return speed;
@@ -95,7 +97,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   }else if(n.mode==='LOST'){
    steer(n,n.goal,0,dt,0);motion='Despair';
   }
-  if(n.shadow){n.shadow.position.copy(n.pos);n.shadow.position.y+=.012;}
+  if(n.shadow&&!n.paired){n.shadow.position.copy(n.pos);n.shadow.position.y+=.012;}
   const a=n.actor;
   if(motion&&a.animation.name!=='Grab')a.play(motion,true);
   else if(!motion&&a.animation.held)a.play('Idle');
@@ -115,6 +117,14 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   const enabled=!busy&&!state.scene.phone;
   for(const n of people){
    n.cool=Math.max(0,n.cool-dt);
+   // Keep phone owners, both sides' recording witnesses and the cleaner
+   // available so late-night deliveries and ongoing incidents still work.
+   if(n.dayOnly||n.job==='walk'){
+    const show=state.scene.machine!=='night';
+    n.root.visible=show;
+    if(n.shadow)n.shadow.visible=show;
+    if(!show)continue;
+   }
    if(n.paired&&(busy||recording===n.actor))continue;
    const d=dist(player,n.pos);
    if(enabled&&n.mode!=='RETRIEVE')bump(n,d,camera);

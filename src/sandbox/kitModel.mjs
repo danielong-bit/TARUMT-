@@ -142,6 +142,12 @@ export function kitModel(brandUrl){
   }
   tea.setAttribute('color',new Float32BufferAttribute(colors,3));
   const liquid=new Mesh(tea,surface);
+  bag.flavour=name=>{
+   const color=tea.attributes.color;
+   const dark=name==='Kaw'?.55:name==='Kurang Manis'?1.12:1;
+   for(let i=0;i<color.count;i++)color.setXYZ(i,colors[3*i]*dark,colors[3*i+1]*dark,colors[3*i+2]*dark);
+   color.needsUpdate=true;
+  };
   for(let i=0;i<8;i++){
    const a=i*2.4;
    box(i%2?0xf8d6a3:0xffedce,.032+Math.sin(a)*.047,-.133,Math.cos(a)*.037,.032,.023,.032,a,.25,a*.7);
@@ -171,5 +177,41 @@ export function kitModel(brandUrl){
   box(0xe72739,.064,-.062,.009,.047,.008,.006,0,0,-.32);
   bag.add(finish());return bag;
  }
- return {tee,thigh,lower,shoe,arm,hand,card,tea};
+ function parcel(id){
+  const g=new Group();
+  if(id==='umbrella'){
+   tube(.019,.019,ink,0,.025,0,1,.16,1);
+   tube(.007,.007,0xc8d6ea,0,.155,0,1,.22,1);
+   tube(.02,.06,0x126ea6,0,.212,0,1,.228,.91);
+   tube(.05,.055,0x95dfff,0,.145,0,1,.023,.92);
+   tube(.009,.013,ink,0,.34,0,1,.032,1);
+   g.add(finish());
+   const canopy=new Group();
+   for(let i=0;i<8;i++){
+    const angle=Math.PI*i/4;
+    add(new CylinderGeometry(.035,.59,1,1,1,true,angle,Math.PI/4),i%2?0x1684b6:0x15467f,0,.52,0,1,.24,1);
+   }
+   tube(.008,.008,0xb8c4cc,0,.35,0,1,.59,1);
+   tube(.019,.019,ink,0,.025,0,1,.16,1);
+   const cloth=finish();
+   cloth.material=surface.clone();cloth.material.side=DoubleSide;cloth.material.forceSinglePass=true;
+   canopy.add(cloth);canopy.visible=false;g.add(canopy);
+   g.open=on=>{canopy.visible=on;g.children[0].visible=!on;};
+   g.position.set(.026,.054,-.05);g.rotation.z=.22;
+  }else if(id==='selipar'){
+   for(const side of [-1,1]){
+    selipar(-side);const sandal=finish();
+    sandal.position.set(side*.087,-.085,-.056);sandal.rotation.set(Math.PI/2,Math.PI,-side*.12);g.add(sandal);
+   }
+   g.position.set(.035,.075,-.043);g.scale.setScalar(.84);
+  }else{
+   box(ink,0,-.112,0,.24,.245,.054);
+   box(0x304e7a,0,-.018,.003,.245,.036,.06);
+   box(0xb8c4cc,0,-.018,.034,.045,.028,.008);
+   for(const side of [-1,1])box(0x28456a,.06*side,-.171,.031,.11,.12,.018);
+   g.position.set(.055,.086,-.067);g.add(finish());
+  }
+  return g;
+ }
+ return {tee,thigh,lower,shoe,arm,hand,card,tea,parcel};
 }

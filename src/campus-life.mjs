@@ -102,6 +102,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   if(!enabled){staff.tick(t,p,era,options.hour,false);visibleCount=crowd=0;visibleIds=[];visibleActors=[];visibleSet.clear();return 0;}
   const fade=1-smooth((era-.05)/.5);people.visible=fade>.5;if(!people.visible)social.reset();visibleCount=0;crowd=0;
   const elapsed=previousAt===null?0:Math.min(.055,Math.max(0,dt));previousAt=t;
+  const stride=options.hour===8?1.22:1;
   candidates.length=0;
   const activeId=social.active();
   if(people.visible&&!Object.is(options.hour,cachedHour)){
@@ -125,12 +126,12 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    if(activeId!==a.idx&&!a.yieldFeet&&!lifeRouteMayBeNear(a.route.bounds,p,radius)){
     // Advance offscreen routes without interrupting conversations or sidesteps.
     if(a.departing)a.departing=false;
-    a.clock+=elapsed;
+    a.clock+=elapsed*stride;
     continue;
    }
    let state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,lifeRouteClock),pos=sampleLifeRoute(a.route,state.s);
    let d=Math.hypot(pos.x-p.x,pos.z-p.z),sep=Math.abs(pos.y-p.y);
-   let moving=state.moving,pace=a.speed,heading=directionYaw(pos.dx,pos.dz,state.dir);
+   let moving=state.moving,pace=a.speed*stride,heading=directionYaw(pos.dx,pos.dz,state.dir);
    const routeNear=d<YIELD_NEAR&&sep<1.3;
    // Once farewells are exchanged, depart if the actual aisle ahead is free.
    // If the player still occupies that line, wait rather than walking through them.
@@ -162,7 +163,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
      if(a.yieldFeet)pos={...pos,x:next.x,y:next.y,z:next.z};
     }
    }else{
-    a.clock+=elapsed;state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,lifeRouteClock);pos=sampleLifeRoute(a.route,state.s);moving=state.moving;
+    a.clock+=elapsed*stride;state=stopOnWalk(a.route.length,a.clock,a.speed,a.stop,lifeRouteClock);pos=sampleLifeRoute(a.route,state.s);moving=state.moving;
     heading=directionYaw(pos.dx,pos.dz,state.dir);
    }
    d=Math.hypot(pos.x-p.x,pos.z-p.z);sep=Math.abs(pos.y-p.y);

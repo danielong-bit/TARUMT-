@@ -31,26 +31,11 @@
  .sb-grip:not(:has(.sb-inspect)){width:min(320px,80vw);height:89dvh}
 }
 .sb-grip:has(.sb-lightbox:not([hidden])){animation:none;isolation:auto}
-.sb-phone[data-tab=home]{background:linear-gradient(#071934ed,#08244bb3 32%,#02112330 66%,#000d23dc),url('../assets/overview.webp') center/cover}
+.sb-phone{--campus-paper:url('../assets/overview.webp')}
 .sb-phone[data-tab=home] .sb-screen,.sb-phone[data-tab=campus] .sb-screen{padding:0}
-.sb-launcher{min-height:100%;padding:clamp(14px,5dvh,48px) 14px 4px;box-sizing:border-box;
- display:flex;flex-direction:column;align-items:center;gap:clamp(18px,5dvh,40px);font-family:system-ui}
-.sb-local{text-align:center;text-shadow:0 2px 12px #0005}
-.sb-local span{font:550 15px system-ui;letter-spacing:.02em}
-.sb-local strong{display:block;font:550 clamp(40px,10dvh,78px)/1 system-ui;letter-spacing:-.065em}
-.sb-launch-icons{display:flex;gap:12px}
-.sb-launch-icons button{position:relative;flex-direction:column;color:white;width:94px;padding:6px 0;
- font-size:12px;text-shadow:0 1px 3px #000,0 0 9px #00132f}
-.sb-launch-icons button img{width:60px;height:60px;aspect-ratio:1;border-radius:15px;box-shadow:0 3px 10px #0003;background:white}
-.sb-launch-icons button[data-app=feed] img{border-radius:50%;outline:2px solid #fff9}
-.sb-launch-icons b{position:absolute;right:8px;top:0;background:#ef2944;border-radius:50%;padding:2px 6px}
-.sb-launcher button.sb-dresser{margin-top:auto;background:#081933d9;border:1px solid #ffffff45;color:white;
- width:100%;justify-content:space-between;padding:12px;text-align:left;border-radius:21px;flex-wrap:wrap}
-.sb-dresser small,.sb-screen .sb-hub small{display:block;color:#c8d9f4;font:500 11px system-ui;margin-top:3px;letter-spacing:0}
-.sb-dresser strong{color:#8ddaff;font-size:12px}
+.sb-screen .sb-hub small{display:block;color:#c8d9f4;font:500 11px system-ui;margin-top:3px;letter-spacing:0}
 .sb-screen .sb-hub{padding-left:54px;position:relative;font-size:19px;margin:10px 3px 18px}
 .sb-hub:before{content:'';position:absolute;left:0;width:44px;height:44px;border-radius:50%;background:url('../assets/confessionhub.png') center/cover}
-@media(max-height:560px){.sb-launcher{padding-top:4px;gap:8px}.sb-local strong{font-size:32px}.sb-launch-icons button img{width:42px;height:42px}}
 .sb-phone[data-tab=campus]{background:#073b7f}
 .sb-phone[data-tab=campus] .sb-screen{background:#f7f9fd}
 .sb-phone[data-tab=campus] .sb-home{background:#f7f9fd}

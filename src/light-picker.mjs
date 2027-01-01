@@ -61,7 +61,8 @@ export function installPicker(trigger,menu,disclose){
  button.addEventListener('click',()=>showLightMode(picker.value||selected));
  for(const item of list.children)item.onclick=()=>{
   const mode=item.dataset.mode;
-  if(mode===picker.value)return;
+  // Return from e.g. 16:30 rain to ordinary Day even though both show the sun.
+  if(mode===picker.value&&(!picker.dataset.machine||mode==='auto'))return;
   picker.value=mode;
   withLightFade(()=>picker.dispatchEvent(new Event('change')));
   button.focus({preventScroll:true});

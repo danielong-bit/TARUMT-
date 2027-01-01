@@ -75,10 +75,28 @@ export function trafficRoutes(roads,overview){
 }
 
 export function traffic(T,scene,roads,level,overview,lite,pavement=null){
- const vehicles=[];
+ const usual=[];
  for(const route of trafficRoutes(roads,overview)){
   const n=Math.max(1,Math.floor(route.line.length/(route.spacing*(lite?1.38:1))));
-  for(let i=0;i<n;i++)vehicles.push({...route,start:route.line.length*(i+.26+.15*Math.sin(i*7))/n});
+  for(let i=0;i<n;i++)usual.push({...route,paint:usual.length%6,start:route.line.length*(i+.26+.15*Math.sin(i*7))/n});
+ }
+ // Reserve slots on the same six batches. Merge into open gaps only on a
+ // change to rush hour, preserving the position and paint of existing cars.
+ const spare=overview?[]:Array.from({length:Math.ceil(usual.length/2)},(_,i)=>({paint:(usual.length+i)%6}));
+ let vehicles=usual;
+ function rushFleet(player){
+  const fleet=[];
+  usual.forEach((car,i)=>{
+   fleet.push(car);
+   if(i%2)return;
+   const {line,speed}=car,following=usual[(i+1)%usual.length];
+   const at=car.position??car.start,gap=((following.position??following.start)-at+line.length)%line.length;
+   if(gap<24)return;
+   const position=(at+gap/2)%line.length,sample=line.at(position);
+   if(Math.hypot(sample.x-player.x,sample.z-player.z)<12)return;
+   fleet.push(Object.assign(spare[i/2],{line,speed,position,sample,solvedAt:undefined}));
+  });
+  return fleet;
  }
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:!overview});
  const power={value:0};
@@ -87,7 +105,7 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
  // Only the static terrain and pavement indices guarantee stable samples.
  // A caller supplying an arbitrary level function may vary it each frame.
  const cache=!!(bounds||pavement);
- if(cache)for(const car of vehicles){
+ if(cache)for(const car of usual.concat(spare)){
   car.matrix=new T.Matrix4();car.lifts=new Float64Array(4);
  }
  material.onBeforeCompile=shader=>{
@@ -100,7 +118,7 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
   `);
  };
  const batches=[3,7,0,1,4,8].map((paint,i)=>{
-  const mesh=new T.InstancedMesh(geometry(T,i%4,paint),material,Math.ceil(vehicles.length/6));
+  const mesh=new T.InstancedMesh(geometry(T,i%4,paint),material,Math.ceil((usual.length+spare.length)/6));
   mesh.name='Jalan Malinja · moving traffic';mesh.frustumCulled=!overview;
   mesh.geometry.setAttribute('tyreLift',new T.InstancedBufferAttribute(new Float32Array(4*mesh.instanceMatrix.count),4));
   mesh.geometry.getAttribute('tyreLift').setUsage(T.DynamicDrawUsage);
@@ -117,13 +135,16 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
  const frusta=overview?batches.map(()=>new T.Frustum()):null;
  const view=overview?new T.Matrix4():null,clip=overview?new T.Matrix4():null;
  let previous;
- return function update(time,player=null,enabled=true,night=0,camera=null){
+ return function update(time,player=null,enabled=true,night=0,camera=null,rush=false){
   power.value=night;
   for(const mesh of batches){
    mesh.visible=enabled;mesh.count=0;mesh.fitChanged=false;
    if(!overview)mesh.boundingSphere.makeEmpty();
   }
   if(!enabled){previous=undefined;return;}
+  if(rush&&player&&!overview){
+   if(vehicles===usual)vehicles=rushFleet(player);
+  }else vehicles=usual;
   const dt=previous===undefined?0:Math.min(.12,Math.max(0,time-previous));
   previous=time;
   const cull=!!(overview&&camera?.isCamera);
@@ -160,7 +181,7 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
     if(Math.hypot(sample.x-player.x,sample.z-player.z)>110)return;
    }
    const {x,z,dx,dz}=sample;
-   const index=i%batches.length,batch=batches[index],geo=batch.geometry;
+   const index=car.paint,batch=batches[index],geo=batch.geometry;
    const matrix=cache?car.matrix:transform.matrix,lifts=cache?car.lifts:scratch;
    if(!cache||car.solvedAt!==t){
     const [W,L]=CAR_SPECS[index%4],track=W+.044-.1025,axle=L*.64;

@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Scene,PerspectiveCamera} from 'three';
+import {createSandbox} from '../src/sandbox/state.mjs';
+import {firstPerson} from '../src/sandbox/body.mjs';
+import {installDelivery} from '../src/sandbox/delivery.mjs';
+import {changeKit} from '../src/sandbox/kit.mjs';
+
+function setup(t){
+ const ctx=new Proxy({},{get:()=>()=>{}});
+ const el=()=>({getContext:()=>ctx,remove(){},append(){}});
+ globalThis.document={querySelector:el,createElement:el};globalThis.Image=class{};
+ const state=createSandbox(),scene=new Scene(),cam=new PerspectiveCamera(70,.55,.01,100);
+ const rig=firstPerson(scene,state,false,'');
+ const delivery=installDelivery(state,scene,cam);
+ state.scene.walking=true;
+ const click=dataset=>delivery.click({dataset});
+ const advance=(seconds)=>{
+  for(let i=0;i<Math.ceil(seconds*60);i++){
+   delivery.tick(1/60);rig.update(1/60,cam,1.68,0,0,true);
+  }
+ };
+ t.after(()=>{delivery.dispose();rig.dispose();delete globalThis.document;delete globalThis.Image;});
+ return {state,p:state.player,scene,cam,rig,delivery,click,advance};
+}
+test('catalog, drop, reply, rating and exact reorder have one live parcel',t=>{
+ const {state,p,scene,delivery,click,advance}=setup(t);
+ const messages=[];
+ state.on('mobileMessage',m=>messages.push(m));
+ assert.equal(delivery.view().match(/data-order=/g).length,4);
+ click({sugar:'Kaw'});p.tea.remaining=0;p.borrowed=true;
+ click({order:'tea'});click({order:'pants'});advance(2);
+ assert.equal(scene.children.length,2);assert.equal(p.held,null);
+ state.scene.walking=false;advance(2);assert.equal(scene.children[1].visible,false);
+ state.scene.walking=true;advance(2);
+ assert.equal(scene.children.length,1);assert.equal(p.held,'tea');assert.equal(p.tea.sugar,'Kaw');
+ assert.equal(p.tea.remaining,3);assert.equal(p.borrowed,true);
+ assert.match(delivery.view(),/Same as usual/);click({reply:'0'});click({rating:'5'});
+ assert.match(delivery.view(),/5 stars/);assert.ok(messages.some(m=>m.text==='Thanks Auntie!'));
+ click({sugar:'Biasa'});click({reorder:''});advance(4);
+ assert.equal(p.tea.sugar,'Kaw');assert.match(delivery.view(),/#430/);
+});
+test('borrowed pants protect immediately, preserve borrowed phone, selipar are wearable',t=>{
+ const {state,p,cam,click,advance}=setup(t);
+ cam.rotation.x=1;p.borrowed=true;click({order:'pants'});
+ state.scene.phase='CHASE';advance(5);assert.equal(p.outfit,'violator');
+ state.scene.phase='PATROL';advance(2.75);
+ assert.equal(p.held,'pants');assert.equal(p.outfit,'compliant');assert.equal(p.borrowed,true);
+ advance(.55);assert.equal(p.held,null);p.borrowed=false;
+ click({order:'selipar'});advance(3);assert.equal(p.held,'selipar');
+ changeKit(p,'show');assert.equal(p.outfit,'violator');assert.equal(p.held,null);
+});
+test('umbrella folds, reuses socket and stows without removing ID',t=>{
+ const {p,click,advance,rig}=setup(t);
+ p.outfit='compliant';click({order:'umbrella'});advance(4);
+ assert.equal(p.held,'umbrella');const prop=rig.sockets.left.children.at(-1);
+ assert.ok(prop.visible);changeKit(p,'show');advance(.3);
+ assert.ok(prop.children[1].visible);changeKit(p,'away');advance(.5);
+ assert.equal(prop.visible,false);assert.equal(p.outfit,'compliant');
+ click({reorder:''});advance(4);assert.equal(rig.sockets.left.children.at(-1),prop);
+ assert.equal(prop.children[1].visible,false);
+});

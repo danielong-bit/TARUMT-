@@ -14,6 +14,7 @@ import {vehiclePavementStages} from './vehicle-pavement.mjs';
 import {installCampusBus} from './life-campus-bus.mjs';
 import {installCampusCats} from './campus-cats.mjs';
 import {installGateSandbox} from './sandbox/gate.mjs';
+import {preferences,walkRatio} from './sandbox/phoneSystem.mjs';
 import {firstPerson} from './sandbox/body.mjs';
 import {installKit} from './sandbox/kit.mjs';
 import './sandbox/kit.css';
@@ -87,6 +88,7 @@ import {TOUR_DURATION,tourPose,tourChapters} from './arena-tour.mjs';
 import {CAMPUS_TOUR_START,createCampusTour} from './campus-tour.mjs';
 import {freeStep,flightSpot} from './free-flight.mjs';
 import {lightPreset,lightMode,nextLight} from './overview/clock.mjs';
+import {connectMachine,machineAt} from './sandbox/timeMachine.mjs';
 import {flightMenu,flightSelection} from './flight-menu.mjs';
 import {createEraMaterials} from './era-materials.mjs';
 import {FLIGHT_ROOF, FLIGHT_LANDING, FLIGHT_HEADING, newFlight, flightInfo, stopFlightVelocity} from './arena-flight.mjs';
@@ -169,7 +171,9 @@ await openCampus();
 async function openCampus(){
 
 const $=x=>document.getElementById(x),C=s=>new T.Color(s),pressed=(el,v)=>el?.setAttribute('aria-pressed',String(v)),onEv=(el,evs,fn)=>{for(const ev of evs)el.addEventListener(ev,fn);},query=new URLSearchParams(location.search);
-const touch=matchMedia('(pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const touch=matchMedia('(pointer:coarse)').matches;
+const phonePrefs=preferences(matchMedia('(prefers-reduced-motion:reduce)').matches);
+let reduce=phonePrefs.reduceMotion;
 const smallDevice=touch||Boolean(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
 const compact=smallDevice||query.has('lite');
 const qa=__QA__&&query.has('qa'),fastCapture=qa&&query.has('fast');
@@ -237,7 +241,8 @@ function fitBuffer(){
  const base=baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native);
  const ratio=walkBufferRatio(innerWidth,innerHeight,base,budget.scale,{smooth,software:isSoftwareGl,
   detail:budget.detail,dpr:devicePixelRatio});
- fitCanvas(renderer,innerWidth,innerHeight,ratio);
+ fitCanvas(renderer,innerWidth,innerHeight,walkRatio(qa||native?'auto':phonePrefs.quality,ratio,
+  innerWidth,innerHeight,devicePixelRatio,budget.scale,isSoftwareGl));
 }
 let fitOnDraw=false;
 let friends=null,walkInitialized=false;
@@ -935,6 +940,7 @@ const sandboxAllowed=()=>!paused&&!portal.active&&!busRide&&!trailer&&!reel&&
  flight?.phase!=='air'&&flight?.mode!=='tour'&&!studentDialogue.isOpen()&&!friends?.modal&&
  !corrections.active&&!document.body.classList.contains('framing')&&!$('guide-dialog').open&&target===0&&blend<.45;
 const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
+ camera,
  renderer,scene,mirror,mover,direct:!film,mobile:touch||compact,volume:()=>mute||paused?0:playerAudio.volume,
  lock(){
   closeWalkTools();autoWalk=null;clearWalkInput();hadLock=false;
@@ -947,6 +953,14 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  }
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
+Object.assign(sandbox.state.scene,phonePrefs,{muted:mute});
+sandbox.state.on('preference',key=>{
+ const prefs=sandbox.state.scene;
+ if(key==='muted'){if(mute!==prefs.muted)$('mute').click();return;}
+ phonePrefs[key]=prefs[key];
+ reduce=phonePrefs.reduceMotion;
+ if(key==='quality')fitOnDraw=true;
+});
 sandbox.chaos.bindHand(embodied.sockets.right);
 const kit=installKit(sandbox.state,sandboxAllowed,()=>crouch,toggleCrouch);
 const trialBlue=C('#628288'),trialHorizon=C('#ffda9e'),trialHaze=C('#d3b989'),trialGround=C('#605547'),trialSun=C(duskSun.color),trialAmbient=C('#a1bec6'),trialDayAmbient=hemi.color.clone(),libraryWarm=C(librarySun.color),libraryCool=C('#c6dcec');
@@ -971,6 +985,8 @@ const glowSwitch=$('evening');
 glowSwitch.checked=query.get("look")!=='original';
 function setWalkLight(hour,weather,sync=false){
  walkHour=hour;localClock=sync;portalWeather=true;
+ sandbox.state.scene.machine=machineAt(hour,weather,sync);
+ sandbox.state.scene.hour=hour;
  const period=periodAt(hour);
  glowSwitch.checked=period==='dusk'&&weather==='wet';
  tourWeather.select('weather',weather);tourWeather.select('period',period);
@@ -980,16 +996,20 @@ function changeWalkLight(mode){
  if(entryRevealRequired||entryRevealPending)return;
  if(paused||flight?.mode==='tour'){glowSwitch.click();return;}
  mode??=nextLight({hour:sceneHour(),sync:portalWeather&&localClock});
- const {hour,weather,sync}=lightPreset(mode);
+ applyWalkPreset(lightPreset(mode));
+}
+function applyWalkPreset({hour,weather,sync}){
  setWalkLight(hour,weather,sync);portal.setLight(hour,weather,sync);
  resetShadow();film?.reset();reflForceOnce=true;forceFrame=true;
 }
+const disconnectMachine=connectMachine(sandbox.state,applyWalkPreset);
 function matchFlightLight(){
  matchEntryLight(tourWeather,glowSwitch.checked);
  syncTourEnv();
 }
 glowSwitch.onchange=()=>{
  localClock=false;portalWeather=false;
+ sandbox.state.scene.machine=null;
  if(flight?.mode==='tour')matchFlightLight();
  portal.setLight(glowSwitch.checked?18.75:14,glowSwitch.checked?'wet':'clear');
  updateWalkButton();
@@ -1130,6 +1150,7 @@ function updateWalkButton(){
  if(!picker)return;
  const mode=lightMode({hour:sceneHour(),sync:portalWeather&&localClock});
  picker.value=mode;
+ picker.dataset.machine=sandbox.state.scene.machine??'';
  picker.previousElementSibling.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'sun'})[mode]);
 }
 function syncTourEnv(){
@@ -1145,6 +1166,7 @@ for(const b of envChoices)b.onclick=()=>{
   if(b.dataset.env!=='speed'){
    const {period,weather}=tourWeather.target;
    localClock=false;portalWeather=true;walkHour=({day:14,dusk:18.75,night:evening.hour})[period];
+   sandbox.state.scene.machine=null;
    portal.setLight(walkHour,weather);glowSwitch.checked=period==='dusk'&&weather==='wet';
   }
   syncTourEnv();forceFrame=true;
@@ -1248,6 +1270,7 @@ $('return-gate').onclick=()=>{const pose=travel.jump('gate-1');if(pose)onArrive(
 $('pause').onclick=()=>setPause(true);
 function syncSoundButton(){
  const button=$('mute');
+ sandbox.state.scene.muted=mute;
  button.innerHTML=overviewIcon(mute?'quiet':'sound');
  button.title=(mute?'Unmute audio':'Mute audio')+' · 0';button.setAttribute('aria-label',button.title);
 }
@@ -1603,7 +1626,7 @@ function cycle(t,prepare=false,preloading=false){
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed&&!sandbox.state.player.focus});
  const reaction=campusLife.takeReaction();if(reaction&&!studentDialogue.isOpen()&&socialAllowed)studentDialogue.bump({id:reaction.id,role:reaction.role,model:reaction.model,location:reaction.location,storyId:reaction.storyId,storyAge:reaction.storyAge});
 
- passingCars(time,p,lifeSwitch.checked&&blend<.45,activeNightSignLevel);
+ passingCars(time,p,lifeSwitch.checked&&blend<.45,activeNightSignLevel,null,sandbox.state.scene.machine==='rush');
  if(!wasRiding)campusBus.tick(time,paused||prepare||preloading?0:dt,p,camera,blend);syncBusAction();campusCats.tick(time,dt,p,camera,blend);
  world.tick(time);arena.userData.updateLighting(blend,time,p);
  if((lastShadowX-p.x)**2+(lastShadowZ-p.z)**2>49||eraVisChanged||(!glow&&time-lastShadowTime>.16&&(Math.abs(blend-lastSunBlend)>.48||Math.abs(trialShadow-trialDusk)>.48||Math.abs(lastLibraryLight-libraryLight)>.08))||blend!==lastSunBlend&&(blend===0||blend===1)){
@@ -1641,6 +1664,7 @@ function cycle(t,prepare=false,preloading=false){
  renderInView(scene,camera,mirror,sun,()=>{
   if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower,tier:filmTier});else renderer.render(scene,camera);
  });
+ sandbox.chaos.gallery.capture();
  sandbox.chaos.capture();
  if(!trailer&&blend===target&&eraViewStable()){
   if(target!==lastMarkedEra||eraPoseChanged()){lastMarkedEra=target;preparedEraViews.mark(target,eraPoseKey());}
@@ -2200,7 +2224,7 @@ function teardownScene(){
  if(pendingSync){try{renderer.getContext()?.deleteSync?.(pendingSync);}catch{}pendingSync=null;}
  sound.dispose();
  studentDialogue.dispose();campusLife.dispose();campusBus.dispose();campusCats.dispose();
- sandbox.dispose();
+ disconnectMachine();sandbox.dispose();
  kit.dispose();embodied.dispose();
  film?.dispose();
  avenues.dispose();
@@ -2283,7 +2307,7 @@ portal.ready({
   walkRequested=true;
   const applyLight=()=>setWalkLight(environment.hour,environment.weather,environment.sync);
   if(graphics.lost()||disposed)return false;
-  if(action==='classic'){portalWeather=false;glowSwitch.checked=query.get('look')!=='original';updateWalkButton();setPause(true);return true;}
+  if(action==='classic'){portalWeather=false;sandbox.state.scene.machine=null;glowSwitch.checked=query.get('look')!=='original';updateWalkButton();setPause(true);return true;}
   if(action==='resume'){applyLight();resumeWalking({captureLook:false});return true;}
   if(flightSelection(action)){
    const started=startArenaFlight(action);if(started)applyLight();return started;

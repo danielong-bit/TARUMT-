@@ -1,3 +1,4 @@
+import {soften} from './phoneSystem.mjs';
 // One session per walking world. Events are local, never sent to friend rooms.
 export function createSandbox(){
  const events=new EventTarget();
@@ -11,7 +12,11 @@ export function createSandbox(){
    events.addEventListener(type,receive);
    return ()=>events.removeEventListener(type,receive);
   },
-  emit(type,detail){events.dispatchEvent(new CustomEvent(type,{detail}));},
+  emit(type,detail){
+   if(scene.kids&&(type==='subtitle'||type==='crowdLine')&&detail?.text)
+    detail={...detail,text:soften(detail.text)};
+   events.dispatchEvent(new CustomEvent(type,{detail}));
+  },
   focus(id){
    if(id===player.focus)return;
    player.focus=id;
