@@ -44,7 +44,7 @@ export function mapRebuild({T,root,model,assets,plan,streets,lite,renderer,light
   const requestRebuild=rebuildQueue({
    pause:paintLoading,
    build:async snap=>buildInFrames(modelStages(T,snap,lite,assets,await prepareOverviewLandscape(snap,lite,streets),renderer.capabilities.maxTextureSize),framePause()),
-   publish(next){const old={...model};Object.assign(model,next);disposeModel(old,next.scene);lighting();badge();},
+   publish(next){const old={...model};next.timeline.change(old.timeline.selected,0,true);Object.assign(model,next);disposeModel(old,next.scene);lighting();badge();},
    discard(next){disposeModel(next,model.scene);},busy(v){root.setAttribute('aria-busy',v?'true':'false');},failed(e){console.warn('Map draft rebuild failed',e);badge();}
   });
  return ()=>requestRebuild({...plan,places:plan.places.map(p=>({...p}))});

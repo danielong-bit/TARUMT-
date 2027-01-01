@@ -25,11 +25,19 @@ export function crownGeometry(T){
 
 // Break up the large single-colour crowns without alpha cards, new texture
 // lookups or extra draws. Fade subpixel clusters before they can shimmer.
-export function foliageDetail(material){
- material.customProgramCacheKey=()=>'overview-foliage-detail-v1';
+export function foliageDetail(material,clock={value:0}){
+ material.customProgramCacheKey=()=>'overview-foliage-detail-v2';
  material.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec3 leafPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-   '#include <begin_vertex>\nleafPos=position;');
+  shader.uniforms.breezeTime=clock;
+  shader.vertexShader='uniform float breezeTime;varying vec3 leafPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   leafPos=position;
+   #ifdef USE_INSTANCING
+    vec2 seed=instanceMatrix[3].xz;
+    float breeze=sin(dot(seed,vec2(.135,.083))+breezeTime*1.13)
+        +.42*sin(dot(seed,vec2(-.32,.15))+breezeTime*1.89+position.y);
+    transformed.xz+=vec2(.036,.018)*breeze*smoothstep(-1.,.88,position.y);
+   #endif`);
   shader.fragmentShader='varying vec3 leafPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec3 cluster=leafPos*8.;

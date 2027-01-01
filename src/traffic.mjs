@@ -46,7 +46,7 @@ export function trafficRoutes(roads,overview){
   }
  }
  circulation.push(circulation[0]);
- const routes=[{line:lane(circulation),speed:7.65,spacing:45}];
+ const routes=[{line:lane(circulation),speed:overview?5.4:7.65,spacing:overview?67:45}];
  if(overview){
   // Join the campus drives at Gate 1, the hostel fork, and the east exit.
   const library=road('library-to-east'),east=road('east-campus'),apron=road('gate1-apron');

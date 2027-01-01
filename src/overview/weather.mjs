@@ -30,8 +30,8 @@ export function weatherPanel({el,panel,env,light,camera}){
  const timer=setInterval(()=>{if(sync.checked)syncTime();},30000);
  update(false);return ()=>clearInterval(timer);
 }
-export function atmosphere(T,scene,sky,sun,plan,lite,avenues){
- const windows=windowLight(T,scene,plan),twilight=citySky(T,scene),streaks=[];
+export function atmosphere(T,scene,sky,sun,plan,lite,avenues,timeline){
+ const windows=windowLight(T,scene,plan,timeline),twilight=citySky(T,scene),streaks=[];
  for(let i=0;i<(lite?160:410);i++){const x=Math.sin(i*71.41)*1.12,y=(i*.618%1)*2;streaks.push(x,y,0,x+.0021,y+.023,.023);}
  const rain=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(streaks,3)),new T.ShaderMaterial({
   uniforms:{time:{value:0}},transparent:true,depthTest:false,depthWrite:false,

@@ -11,6 +11,7 @@ import {retryStartupPreparation,waitForStartupContext,waitForViewHandoff,STARTUP
 import {overviewRatio} from '../smooth.mjs';
 import {fitCanvas} from '../frame-budget.mjs';
 import {overviewFence} from './gpu-fence.mjs';
+import {bindTimeline} from './timeline-ui.mjs';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),half=Math.tan(17*Math.PI/180);
 
@@ -128,6 +129,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  const queueFrame=()=>{if(!frame&&active&&!held&&!contextLost&&!mapGraphicsFailed)frame=requestAnimationFrame(tick);};
  const schedule=()=>{lifeOnly=false;queueFrame();};
+ const present=bindTimeline(root,model,schedule,reduce);
  function fly(to,duration=640){
   if(reduce||software&&!approaching||Object.keys(to).every(k=>pose[k]===to[k])){Object.assign(pose,to);transition=null;}else{beginInteract();transition={from:{...pose},to,start:performance.now(),duration};}
   schedule();
@@ -208,6 +210,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
     .catch(e=>{if(current()){mapGraphicsFailed=true;console.warn('Map handoff completion:',e);failed('Map graphics did not complete. Reopen to retry.');}return false;});
   },
   hide(){
+   present();
    this.hold();active=false;pointerMap.clear();
    if(approaching){({pose,atHome}=approaching);flatten(approaching.flat);}
    transition=approaching=null;perspective.fov=overviewFov;
@@ -215,6 +218,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
   approach(point,done,heading,spawn,canLand){
+   present();
    const {arrival,x,z}=point,pad=graph.rows[graph.stops[arrival]];
    approaching={done,canLand,pose:{...pose},flat,atHome};atHome=false;flatten(false);
    if(arrival==='resume')heading=point.yaw;else if(arrival==='gate-1')heading=gateEntranceYaw;

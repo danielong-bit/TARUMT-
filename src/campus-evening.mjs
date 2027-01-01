@@ -126,7 +126,7 @@ export function lightAtlas(pools,map=false){
  return data;
 }
 
-export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=[],lightReach}={}){
+export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=[],lightReach,timeline}={}){
  const {pools,posts,lights}=lightPlan(plan,level,streets,lightReach);
  const atlas=new T.DataTexture(lightAtlas(pools,map),width,height);
  atlas.minFilter=atlas.magFilter=T.LinearFilter;atlas.needsUpdate=true;
@@ -198,6 +198,7 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
    }`
  }));
  halos.name='Campus · lamp halation';halos.renderOrder=6;
+ timeline?.lights(halos.material,'lens.y>.96');
  halos.onBeforeRender=renderer=>{pixels.value=renderer.domElement.height*(lite?.77:1);};
  scene.add(halos);
  halos.material.addEventListener('dispose',()=>atlas.dispose());

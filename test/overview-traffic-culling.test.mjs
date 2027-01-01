@@ -80,7 +80,9 @@ test('Aerial cars retain source transforms and reduce only off-screen submission
   const mean=samples.reduce((n,v)=>n+v,0)/samples.length;
   assert(mean<all*.75);assert(samples.every(v=>v<=all&&v>=0));
   assert(samples.every(v=>v>0),'normal campus orbit must retain visible cars');
-  if(!lite)assert.equal(all,46);
+  // The aerial perimeter now spaces cars at 67 m. Still verify that the
+  // complete fleet is submitted when the camera is absent.
+  if(!lite)assert.equal(all,37);
   t.diagnostic(JSON.stringify({lite,totalCars:all,triangles,opening,home,meanOrbitCars:mean,
    minOrbitCars:Math.min(...samples),maxOrbitCars:Math.max(...samples),
    meanOrbitTriangles:mean*triangles/all,reduction:1-mean/all}));

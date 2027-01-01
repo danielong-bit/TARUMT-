@@ -1,3 +1,4 @@
+@import './timeline.css';
 #campus-portal,.oa-dialog{--blue:#1369c8;--paper:#fff;--paper-soft:#f0f4f8;--ink:#183047;--muted:#6a7888;--line:#e3e9ef;--lift:0 3px 14px #263b5024,0 1px 3px #253f4c16;--bar:84px;--unit:42px;--pad:24px;font:500 14px/1.45 "Inter","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);color-scheme:light;text-align:left;letter-spacing:0}
 #campus-portal.oa-dark{--paper:#111d30;--paper-soft:#273751;--ink:#f3f6ff;--muted:#c0ccdf;--line:#394968;--blue:#93ceff;--lift:0 6px 22px #03092333}
 #campus-portal{position:fixed;inset:0;z-index:100;user-select:none;isolation:isolate}

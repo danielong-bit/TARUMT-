@@ -16,6 +16,10 @@ import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {arenaDrive} from './arena-drive.mjs';
 import {buildArena} from './arena-model.mjs';
+import {historicSite} from './arena-history.mjs';
+import {timeWave} from './time-wave.mjs';
+import {scanSection} from './scan-section.mjs';
+import {shuttleLoop} from './shuttle-loop.mjs';
 import {busBayFrame,busBayOffsets} from '../bus-bays.mjs';
 import {entrances,rail,boundaryMesh,terrainLevel} from './perimeter.mjs';
 import {districtRoads} from './district.mjs';
@@ -145,6 +149,10 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  }else terrain=yield* landscapeStages(T,plan,lite,rng,box,(...a)=>plants.push(a),face,streets,outerFace,cityGlow);
  yield;
  const boundary=boundaryMesh(T,terrain,plan,streets),visibility=visibleMap(T,terrain);
+ const timeline=timeWave(T,plan.gates[0].p);
+ const section=scanSection(T,scene,timeline);
+ timeline.surface(terrain.material,-1,true);
+ timeline.surface(boundary.mesh.material);
  visibility.registerFaces(boundary.mesh);
  scene.add(visibility.surface,boundary.mesh,apron(T,plan.gates[0],lite));
  seed=13887;step?.();yield;
@@ -154,25 +162,36 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  entrances(T,scene,box,face);rail(T,plan,streets,box,face);gateStreet(plan,box);
  yield* arenaDrive(T,scene,box,face,terrainLevel(terrain),plan.gates[0].bearing);
  junctionSignals(box);yield;
+ const cut=blocks.length,start=scene.children.length,split=verts.length;
  yield* buildArena(T,scene,box,face);step?.();yield;
+ for(const mesh of scene.children.slice(start))timeline.stage(mesh,2);
+ const arenaBlocks=blocks.splice(cut);
+ const shell=new T.BufferGeometry();
+ shell.setAttribute('position',new T.Float32BufferAttribute(verts.splice(split),3));
+ shell.setAttribute('color',new T.Float32BufferAttribute(colors.splice(split),3));
+ shell.computeVertexNormals();
+ const facade=new T.Mesh(shell,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
+ facade.name='Arena · 2026 facade';visibility.registerFaces(facade);scene.add(facade);timeline.stage(facade,2);
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(prependFloats(prepared?.curbBuffers?.position,verts),3));
  geo.setAttribute('color',new T.BufferAttribute(prependFloats(prepared?.curbBuffers?.color,colors),3));
  geo.computeVertexNormals();
  const buildingsMesh=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
- visibility.registerFaces(buildingsMesh);scene.add(buildingsMesh);
+ timeline.surface(buildingsMesh.material);visibility.registerFaces(buildingsMesh);scene.add(buildingsMesh);
  verts.length=colors.length=0;yield;
  const district=prepared?.districtBuffers??(yield* landscapeFaces(T,exterior,true));
  const outside=new T.BufferGeometry();
  for(const [name,array] of Object.entries(district))outside.setAttribute(name,new T.BufferAttribute(array,name==='nightNear'?1:3));
  const districtMesh=new T.Mesh(outside,districtMaterial(T,cityGlow));
  visibility.registerFaces(districtMesh);scene.add(districtMesh);
- function* batch(list,g,foliage=false){
-  const cells=new Map(),mat=new T.MeshLambertMaterial({toneMapped:false,vertexColors:foliage});if(foliage)foliageDetail(mat);
+ function* batch(list,g,foliage=false,phase=-1){
+  const cells=new Map(),mat=new T.MeshLambertMaterial({toneMapped:false,vertexColors:foliage});
+  if(foliage)foliageDetail(mat,timeline.clock);
+  if(phase<0)timeline.surface(mat);
   let n=0;
   for(const row of list){
    if((n++&511)===0)yield;
-   const k=Math.floor(row[0]/72)*64+Math.floor(row[2]/72);let b=cells.get(k);if(!b)cells.set(k,b=[]);b.push(row);
+   const k=phase>=0?0:Math.floor(row[0]/72)*64+Math.floor(row[2]/72);let b=cells.get(k);if(!b)cells.set(k,b=[]);b.push(row);
   }
   const m=new T.Matrix4(),p=new T.Vector3(),s=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0);
   for(const rows of cells.values()){
@@ -184,10 +203,13 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
    }
    // Blocks, street furniture and trees share the same fixed world-space
    // instance layout. Clip each cell while keeping its original ID order.
+   if(phase>=0)timeline.stage(mesh,phase);
    visibility.registerInstances(mesh);scene.add(mesh);
   }
  }
  yield;yield* batch(blocks,new T.BoxGeometry());yield;yield* batch(plants,crownGeometry(T,lite),true);
+ yield* batch(arenaBlocks,new T.BoxGeometry(),false,2);
+ for(const phase of [0,1])yield* batch(historicSite(phase),new T.BoxGeometry(),false,phase);
  step?.();
  const {p:[x,z],bearing}=plan.gates[0],entry=new T.Group();
  entry.name='Gate 1 · Main Entrance';entry.position.set(x,ground(x,z),z);entry.rotation.y=bearing;scene.add(entry);
@@ -196,7 +218,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  const booth=new T.Mesh(new T.BoxGeometry(3.4,6,4.1),new T.MeshLambertMaterial({color:0x285a62}));
  booth.position.y=3;entry.add(booth);
  const level=terrainLevel(terrain);yield;
- const avenues=installEvening(T,scene,plan,level,{map:true,lite,streets,lightReach:campusLightWeight});
+ const avenues=installEvening(T,scene,plan,level,{map:true,lite,streets,lightReach:campusLightWeight,timeline});
  let updateGate,gatePower=0;
  const gateLighting=power=>{cityGlow.value=gatePower=power;updateGate?.(power);};
  function upgrade({entrance}){
@@ -207,6 +229,9 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  }
  yield;upgrade(assets);yield;
  const cars=traffic(T,scene,plan.roads,level,true,lite),students=walkers(T,scene,level,assets,lite);
- return {scene,terrain,pick:visibility.pick,upgrade,boundary,life(time,cam){visibility.update(cam);cars(time,null,true,cityGlow.value,cam);students.update(time,cam,this.hour);},
-  startupTextures:[avenues.texture],release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues)};
+ const shuttles=shuttleLoop(T,scene,level);
+ return {scene,terrain,pick:visibility.pick,upgrade,boundary,timeline,life(time,cam){
+  timeline.tick(time);section();visibility.update(cam);shuttles(time);
+  cars(time,null,true,cityGlow.value,cam);students.update(time,cam,this.hour);
+ },startupTextures:[avenues.texture],release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues,timeline)};
 }

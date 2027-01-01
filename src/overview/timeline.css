@@ -1,0 +1,75 @@
+#oa-timeline {
+ --step:2;
+ position:absolute;
+ z-index:5;
+ top:calc(var(--bar) * .5 + env(safe-area-inset-top) * .5);
+ left:50%;
+ transform:translate(-50%,-50%);
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ padding:5px;
+ background:var(--paper);
+ box-shadow:0 3px 15px #0b244733,0 1px 2px #0b244721;
+ border-radius:32px;
+ isolation:isolate;
+}
+#oa-timeline i {
+ position:absolute;
+ z-index:-1;
+ inset:5px auto 5px 5px;
+ width:calc((100% - 10px)/3);
+ border-radius:24px;
+ background:#103557;
+ box-shadow:inset 0 0 0 1px #3a6589;
+ transform:translateX(calc(var(--step) * 100%));
+}
+#oa-timeline button {
+ height:40px;
+ padding:0 15px;
+ border-radius:24px;
+ font-size:12px;
+ font-weight:550;
+ gap:5px;
+ color:var(--muted);
+ white-space:nowrap;
+}
+#oa-timeline button b {font-size:14px;color:var(--ink);font-weight:720;font-variant-numeric:tabular-nums}
+#oa-timeline button:hover b,#oa-timeline button:hover {color:var(--blue)}
+#oa-timeline button[aria-pressed=true] {color:#eefaff}
+#oa-timeline button[aria-pressed=true] b {color:#78e6ff}
+#oa-timeline output {
+ position:absolute;
+ top:calc(100% + 12px);
+ left:50%;
+ transform:translateX(-50%);
+ padding:9px 17px;
+ color:#fff;
+ background:#09233bf5;
+ border-radius:14px;
+ box-shadow:0 4px 14px #00192636;
+ text-align:center;
+ pointer-events:none;
+ width:max-content;
+}
+#oa-timeline output strong {display:block;color:#83eafa;letter-spacing:.12em;font-size:11px;text-transform:uppercase}
+#oa-timeline output span {font-size:12px}
+#campus-portal:is(.oa-tooling,.oa-owner-workspace,.oa-recording) #oa-timeline,
+#campus-portal:has(#oa-panel:not([hidden])) #oa-timeline,
+#campus-portal.oa-history #oa-pins [data-place="Bayu Walk"] {display:none}
+@media(max-width:1000px){
+ #oa-timeline {top:auto;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+ #oa-timeline output {top:auto;bottom:calc(100% + 10px)}
+ #oa-timeline button {padding:0 10px}
+}
+@media(max-width:680px){
+ #oa-timeline {left:calc(50% - 24px);width:min(320px,100% - 82px);bottom:calc(96px + env(safe-area-inset-bottom))}
+ #oa-timeline button {height:43px;flex-direction:column;gap:0;padding:0;font-size:11px}
+}
+@media(max-height:470px) and (max-width:1000px){
+ #oa-timeline {bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #oa-timeline i {transition:transform .27s cubic-bezier(.2,.82,.25,1)}
+ #oa-timeline output {animation:era-arrive .22s ease-out}
+ @keyframes era-arrive {from{opacity:0;transform:translate(-50%,5px)}}
+}
