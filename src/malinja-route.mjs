@@ -1,3 +1,4 @@
+import {createMinimap} from './overview/walk-map.mjs';
 import {YUM_TO_C_PATH} from './yum-rimba-route.mjs';
 
 // Gate 2 through the sheltered side of all five campus bus bays. Enter
@@ -38,6 +39,7 @@ export function routeHint(x,z,yaw){
  return {angle,label,remaining:arrived?0:Math.ceil(remaining+near),arrived};
 }
 export function routeCompass(el,onChange=()=>{}){
+ const minimap=typeof document==='undefined'?null:createMinimap();
  const arrow=el.querySelector('i'),line=el.querySelector('span'),dist=el.querySelector('b');
  let custom=null,shown=false,lastTime=-1,lastArrow='',lastTransform='';
  return {
@@ -48,6 +50,7 @@ export function routeCompass(el,onChange=()=>{}){
   },
   toggle(){this.show(!shown,true);},
   update(p,yaw,time,hidden){
+   minimap?.(p,yaw,!!hidden,shown?(custom?custom.points:MALINJA_YUM):null);
    if(!shown||hidden){if(!el.hidden)el.hidden=true;return;}
    if(time-lastTime<.075&&!el.hidden)return;
    el.hidden=false;lastTime=time;

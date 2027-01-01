@@ -2,40 +2,95 @@ import {librarySteps,libraryRamp} from './arena-access.mjs';
 import {campusPlan} from './plan.mjs';
 import {directions} from './navigate.mjs';
 
-// Bake the street layer only when a planned walk starts. The moving crop
-// follows the player in north-up coordinates using the same X/Z as the HUD.
 export function walkMap(walk){
+ const guide=(x,z,yaw)=>directions(walk,x,z,yaw);
+ guide.points=walk.points;
+ return guide;
+}
+
+const scale=3,half=160;
+const colors={
+ day:['#d4e6d6','#bbcbdc','#91a7be','#a9bac6','#fff','#fff8df','#87c899','#79cbed','#193650'],
+ night:['#182e34','#345372','#466a89','#1c3348','#648097','#74908e','#265d50','#267797','#f2faff']
+};
+
+function bake(tone){
  const plan=campusPlan({walking:true});
  const map=document.createElement('canvas');
- map.width=2220;map.height=1300;
+ map.width=740*scale;map.height=434*scale;
  const c=map.getContext('2d');
- c.scale(3,3);c.translate(330,194);
- c.fillStyle='#172f35';c.fillRect(-330,-194,740,434);
- for(const {x,z,w,d,yaw} of plan.wings){
-  c.save();c.translate(x,z);c.rotate(-yaw);c.fillStyle='#3b5960';c.fillRect(-w/2,-d/2,w,d);c.restore();
+ c.scale(scale,scale);c.translate(330,194);
+ const [grass,roof,edge,curb,road,walk,field,pool]=colors[tone];
+ c.fillStyle=grass;c.fillRect(-330,-194,740,434);
+ function stroke(points,width,color){
+  c.beginPath();for(const [x,z] of points)c.lineTo(x,z);
+  c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke();
  }
- function stroke(pts,width,tint){
-  c.beginPath();for(const p of pts)c.lineTo(...p);
-  c.strokeStyle=tint;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke();
+ for(const [kind,pts,w] of plan.roads){
+  if(kind==='walk')continue;
+  const width=Math.min(w,7);
+  stroke(pts,width+1,curb);stroke(pts,width,road);
  }
- stroke([[0,-12],[0,12]],57,'#34615b');
- for(const [kind,pts,w] of plan.roads)stroke(pts,kind==='walk'?1.5:Math.min(w,6.5),kind==='walk'?'#637678':'#4b6367');
- for(const path of [librarySteps,libraryRamp])stroke(path,1.9,"#637678");
- stroke(walk.points,3.4,'#183845');stroke(walk.points,2,'#63e1ff');
- c.beginPath();c.arc(...walk.points.at(-1),3,0,Math.PI*2);c.fillStyle='#ff8a79';c.fill();
- let canvas=document.getElementById('oa-minimap');
- if(!canvas){
-  canvas=document.createElement('canvas');canvas.id='oa-minimap';
-  canvas.width=312;canvas.height=218;canvas.setAttribute('aria-label','Walking route');document.body.append(canvas);
+ for(const [kind,pts] of plan.roads)if(kind==='walk')stroke(pts,1.45,walk);
+ for(const pts of [librarySteps,libraryRamp])stroke(pts,1.8,walk);
+ function block({x,z,w,d,yaw=0},color){
+  c.save();c.translate(x,z);c.rotate(-yaw);c.fillStyle=color;c.strokeStyle=edge;c.lineWidth=.45;
+  c.fillRect(-w/2,-d/2,w,d);c.strokeRect(-w/2,-d/2,w,d);c.restore();
  }
- const g=canvas.getContext('2d');
- return (x,z,yaw)=>{
-  g.fillStyle='#172f35';g.fillRect(0,0,312,218);
-  g.drawImage(map,(330+x)*3-156,(194+z)*3-109,312,218,0,0,312,218);
-  g.fillStyle='#bce1e7';g.font='bold 18px system-ui';g.fillText('N',13,25);
-  g.save();g.translate(156,109);g.rotate(-yaw);
-  g.beginPath();g.moveTo(0,-15);g.lineTo(10,10);g.lineTo(0,6);g.lineTo(-10,10);g.closePath();
-  g.strokeStyle='#15344e';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.fill();g.restore();
-  return directions(walk,x,z,yaw);
+ for(const b of plan.wings)block(b,roof);
+ for(const b of plan.pools)block(b,pool);
+ for(const b of plan.courts)block({...b,w:b.width,d:b.depth},field);
+ c.beginPath();c.roundRect(-30,-41,55,75,25);c.fillStyle=field;c.fill();
+ c.strokeStyle='#ce876c';c.lineWidth=4;c.stroke();
+ return {map,places:plan.places};
+}
+
+export function nearbyName(places,x,z){
+ let distance=49,name='';
+ for(const p of places){
+  const d=Math.hypot(p.x-x,p.z-z);
+  if(d>=distance)continue;
+  const label=p.label==='Bayu Walk'?'Arena':p.label==='Bus Stops 1–5'?'Bus stops':p.label;
+  if(label.length>11)continue;
+  distance=d;name=label;
+ }
+ return name;
+}
+
+export function createMinimap(){
+ const button=document.createElement('button');
+ button.type='button';button.id='walk-radar';button.hidden=true;
+ button.setAttribute('aria-label','Open campus map');button.title='Campus map · M';
+ button.innerHTML='<canvas width="320" height="320"></canvas><b>N</b><span></span>'+
+  '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1072ee38"/>'+
+  '<path d="M16 3 26 26 16 22 6 26Z" fill="#096adc" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>';
+ button.onclick=()=>document.getElementById('oa-guide')?.click();
+ const c=button.firstChild.getContext('2d'),arrow=button.lastChild;
+ document.body.append(button);
+ const name=button.querySelector('span');
+ let layer,path,tone,px,pz,angle;
+ return (p,yaw,hidden,points)=>{
+  if(button.hidden!==hidden)button.hidden=hidden;
+  if(hidden)return;
+  const style=document.documentElement.dataset.glass==='night'?'night':'day';
+  const x=Math.round((330+p.x)*scale),z=Math.round((194+p.z)*scale);
+  if(!layer||tone!==style){tone=style;layer=bake(style);px=null;}
+  if(px!==x||pz!==z||path!==points){
+   path=points;
+   px=x;pz=z;
+   c.fillStyle=colors[tone][0];c.fillRect(0,0,320,320);
+   c.drawImage(layer.map,x-half,z-half,320,320,0,0,320,320);
+   if(path?.length){
+    c.save();c.translate(half-x,half-z);c.scale(scale,scale);c.translate(330,194);
+    c.beginPath();for(const [a,b] of path)c.lineTo(a,b);
+    c.lineJoin='round';c.strokeStyle='white';c.lineWidth=4;c.stroke();
+    c.strokeStyle='#0874db';c.lineWidth=2.5;c.stroke();
+    c.beginPath();c.arc(...path.at(-1),3,0,Math.PI*2);c.fillStyle='#e53850';c.fill();
+    c.restore();
+   }
+   const label=nearbyName(layer.places,p.x,p.z);
+   if(name.textContent!==label)name.textContent=label;
+  }
+  if(angle!==yaw){angle=yaw;arrow.style.transform='rotate('+(-yaw)+'rad)';}
  };
 }

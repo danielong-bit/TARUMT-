@@ -1,0 +1,37 @@
+#walk-radar{
+ position:fixed;z-index:3;top:calc(max(12px,env(safe-area-inset-top)) + 58px);
+ right:max(14px,env(safe-area-inset-right));padding:0;overflow:hidden;
+ width:clamp(128px,13vw,164px);aspect-ratio:1;border-radius:50%;
+ border:4px solid var(--pane);background:var(--pane);color:var(--type);
+ box-shadow:var(--depth),0 2px 8px #0b254232;cursor:pointer;touch-action:manipulation;
+}
+#walk-radar canvas{width:100%;height:100%;display:block;border-radius:50%}
+#walk-radar b{
+ position:absolute;top:3px;left:50%;transform:translateX(-50%);background:var(--pane);
+ border-radius:50%;font:750 11px/18px system-ui;width:18px;text-align:center;
+}
+#walk-radar svg{
+ position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px;
+ filter:drop-shadow(0 1px 2px #00224373);will-change:transform;
+}
+#walk-radar:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body:is(.bus-riding,.tour-airborne,.tour-landed,.oa-open,.framing) #walk-radar,
+body:has(#oa-walk-tools[hidden],dialog[open],#entry:not([hidden])) #walk-radar,
+#walk-radar[hidden]{display:none}
+@media(max-width:680px),(max-height:520px){
+ #walk-radar{width:94px;right:max(9px,env(safe-area-inset-right));border-width:3px}
+ #walk-radar svg{width:24px;height:24px;margin:-12px}
+ body:has(#walk-radar:not([hidden])) #campus-story-hud{max-width:calc(100vw - 128px)}
+ body:has(#walk-actions:not([hidden])) #walk-radar{visibility:hidden}
+}
+@media(max-width:400px){
+ #walk-radar{width:86px}
+}
+
+#walk-radar span:not(:empty){
+ position:absolute;left:50%;transform:translateX(-50%);bottom:10%;border-radius:9px;
+ padding:1px 5px;background:var(--pane);white-space:nowrap;font:650 11px/15px system-ui;
+}
+@media(max-width:680px),(max-height:520px){
+ #walk-radar span:not(:empty){font-size:10px;line-height:12px;bottom:12%;padding-inline:3px}
+}
