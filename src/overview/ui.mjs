@@ -5,7 +5,7 @@ export {icon,control,chip} from './icons.mjs';
 export function setupUI(root){
  root.innerHTML=`
  <header>
-  <button id="oa-brand" type="button" aria-label="Return to TAR UMT Kuala Lumpur campus overview"><img src="${crest}" alt="TAR UMT" width="716" height="209" draggable="false"><span class="oa-brand-campus">KL CAMPUS</span></button>
+  <button id="oa-brand" type="button" aria-label="Return to TAR UMT Kuala Lumpur campus overview"><i class="campus-crest"><img src="${crest}" alt="" width="716" height="209" draggable="false"></i><strong>TAR UMT<span class="oa-brand-campus">Kuala Lumpur Campus</span></strong></button>
   <div class="oa-tools">
    ${control('lighting','clock','Time of day')}
    <div id="oa-lights" hidden>${control('auto','clock','Auto · Malaysia time','Auto')}${control('day','sun','Day','Day')}${control('dusk','sunset','Afterglow','Afterglow')}${control('night','moon','Night','Night')}</div>

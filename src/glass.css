@@ -20,7 +20,7 @@ html body :is(#campus-portal,#guide-dialog,.oa-dialog){
  color:var(--type);
 }
 html[data-glass=night] :is(#campus-portal,.oa-dialog,#guide-dialog){color-scheme:dark}
-body #campus-portal :is(.oa-tools,nav,#oa-panel,#oa-lights,#oa-timeline,.oa-search label,#oa-layers,.oa-rail>*,#oa-friends,#oa-dock),
+body #campus-portal :is(#oa-brand,.oa-tools,nav,#oa-panel,#oa-lights,#oa-timeline,.oa-search label,#oa-layers,.oa-rail>*,#oa-friends,#oa-dock),
 body #oa-walk-tools:not([hidden]),body #oa-walk-tools #walk-actions,body #oa-paused,
 body:not(.tour-airborne,.tour-landed):has(#oa-walk-tools:not([hidden])) :is(#mute,#pause),
 body :is(.oa-dialog,#entry .glass-popover,#entry .spatial-dock,#campus-story-hud,#malinja-hint,#guide-dialog),
@@ -29,7 +29,25 @@ body :is(.oa-dialog,#entry .glass-popover,#entry .spatial-dock,#campus-story-hud
  box-shadow:var(--depth);backdrop-filter:blur(14px) saturate(130%);
  -webkit-backdrop-filter:blur(14px) saturate(130%);
 }
-#campus-portal #oa-brand{background:#f9fcfff2;border-color:#fff9;box-shadow:var(--depth)}
+#campus-portal #oa-brand{gap:10px;padding-inline:11px 16px}
+#oa-brand .campus-crest{height:40px;aspect-ratio:.8;overflow:hidden;flex:none}
+#campus-portal #oa-brand .campus-crest img{height:100%;width:auto;max-width:none;max-height:none}
+#oa-brand strong{font-size:17px;letter-spacing:.025em;line-height:1.2;white-space:nowrap}
+#campus-portal #oa-brand strong .oa-brand-campus{
+ display:block;color:var(--hint);font-size:12px;font-weight:550;letter-spacing:0;
+ border:0;padding:0;margin-top:2px
+}
+#campus-portal #oa-brand:hover{border-color:var(--accent)}
+@media(max-width:760px),(max-height:510px){
+ #oa-brand .campus-crest{height:30px}
+ #campus-portal #oa-brand{gap:6px;padding-inline:7px 10px}
+ #oa-brand strong{font-size:14px}
+ #campus-portal #oa-brand:not(.oa-owner-brand) strong .oa-brand-campus{display:none}
+}
+#campus-portal :is(.oa-pin,.oa-chip){--tone:var(--action)}
+#campus-portal #oa-timeline i{background:var(--action);box-shadow:none}
+#campus-portal #oa-timeline button[aria-pressed=true]{background:transparent;color:white}
+#campus-portal #oa-timeline button[aria-pressed=true] b{color:inherit}
 #campus-portal #oa-pins .oa-pin{background:var(--pane);color:var(--type);border:1px solid var(--hairline)}
 #campus-portal #oa-panel{border-radius:20px}
 #campus-portal #oa-panel :is(select,input,textarea),#campus-portal #oa-panel .oa-distance{
