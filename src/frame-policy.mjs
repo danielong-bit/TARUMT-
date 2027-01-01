@@ -17,6 +17,12 @@ export function onFirstControlFrame(callback){
  landingInput=callback;
  return ()=>{if(landingInput===callback)landingInput=null;};
 }
+// A paused era fade is live animation. The renderer still waits on its GPU
+// fence before calling wantsFrame, so we cannot pile up work on slower GPUs.
+let eraFading=false;
+export function setEraBlend(value){
+ eraFading=value>0&&value<1;
+}
 function wantsFrame({ hidden, paused, elapsed, forced = !1, renderMs = 0 }) {
  if(!hidden&&pendingEntry){
   const ready=pendingEntry.ready;
@@ -29,7 +35,7 @@ function wantsFrame({ hidden, paused, elapsed, forced = !1, renderMs = 0 }) {
   landingInput=null;
   resume(paused);
  }
- return !hidden && (!paused || forced || elapsed >= menuInterval(renderMs));
+ return !hidden && (!paused || forced || eraFading || elapsed >= menuInterval(renderMs));
 }
 // Pointer lock deliberately has no drag object. Keep the renderer active
 // until the smoothed pose settles, and keep shader/texture idle warming out

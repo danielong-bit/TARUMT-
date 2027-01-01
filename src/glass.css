@@ -19,7 +19,7 @@ html body :is(#campus-portal,#guide-dialog,.oa-dialog){
 }
 html[data-glass=night] :is(#campus-portal,.oa-dialog,#guide-dialog){color-scheme:dark}
 body #campus-portal :is(.oa-tools,nav,#oa-panel,#oa-lights,#oa-timeline,.oa-search label,#oa-layers,.oa-rail>*,#oa-friends,#oa-dock),
-body #oa-walk-tools:not([hidden]),body #oa-walk-tools #walk-actions,body #oa-paused button,
+body #oa-walk-tools:not([hidden]),body #oa-walk-tools #walk-actions,body #oa-paused,
 body:not(.tour-airborne,.tour-landed):has(#oa-walk-tools:not([hidden])) :is(#mute,#pause),
 body :is(.oa-dialog,#entry .glass-popover,#entry .spatial-dock,#campus-story-hud,#malinja-hint,#guide-dialog),
 #postcard .pc-bar,#cat-find{
@@ -45,6 +45,28 @@ body #oa-walk-tools button,body #oa-walk-tools #walk-actions button,body #entry 
 body #oa-walk-tools #walk-actions svg,body #oa-walk-tools button svg{color:inherit}
 body #oa-walk-tools button:hover,body #oa-walk-tools #walk-actions button:hover,
 body #campus-portal #oa-lights button:hover,body #campus-portal #oa-panel>button:hover{background:var(--wash)}
+body #oa-paused{
+ padding:4px;gap:2px;border-radius:24px;max-width:calc(100vw - 16px);
+ background:var(--pane);user-select:none;
+}
+body #oa-paused button{
+ min-height:36px;padding:6px 12px;border-radius:19px;font-size:13px;font-weight:600;
+ color:var(--type);background:transparent;justify-content:center;
+}
+body #oa-paused button:is(:hover,:focus-visible,:active){
+ background:var(--action);color:white;
+}
+body #oa-paused button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body #oa-paused button:is(:hover,:focus-visible,:active) kbd{
+ color:inherit;border-color:#ffffff70;background:#ffffff1f;
+}
+body #oa-paused #oa-issue svg{display:none}
+@media(max-width:560px){
+ body #oa-paused button{font-size:12px;padding:6px 10px}
+}
+@media(max-width:350px){
+ body #oa-paused button{padding:6px}
+}
 body #oa-walk-tools kbd,body #oa-paused kbd{color:var(--hint);background:var(--wash);border-color:var(--rule)}
 body #oa-walk-tools:not([hidden]) #oa-postcard{padding:0;width:44px}
 body #oa-walk-tools #oa-postcard svg{display:block;width:20px;height:20px}
@@ -99,10 +121,50 @@ body #zone-caption.show:after{bottom:0}
 }
 @media(prefers-reduced-motion:reduce){body #zone-caption#zone-caption{transition:none}}
 
+/* The pause panels sit over both bright skies and dark interiors. */
+body #entry .glass-popover{background:var(--pane);scrollbar-color:var(--hint) transparent}
+body #entry #options-popover{max-height:calc(100dvh - 168px);width:min(310px,calc(100vw - 28px))}
+body #entry #film-options h3{
+ color:var(--accent);font-size:12px;letter-spacing:.08em;border-color:var(--rule);margin-inline:12px;
+}
+body #entry #film-options .player-settings-note{color:var(--hint);margin-inline:12px}
+body #entry #story-reset{margin-inline:6px;border-color:var(--rule);background:var(--wash)}
+body #entry #film-options .player-volume input{accent-color:var(--accent)}
+body #entry #film-options :is(.apple-switch,.apple-switch-btn) i{background:#687e93}
+body #entry #film-options :is(.apple-switch input:checked + i,.apple-switch-btn[aria-pressed=true] i){background:var(--action)}
+body #entry .glass-popover :is(.apple-switch,.apple-switch-btn,.place-item):hover:not(:disabled){
+ color:var(--type);background:var(--wash);
+}
+body #entry .place-item svg{fill:var(--accent)}
+body #entry :is(.popover-divider,.dock-sep){background:var(--rule)}
+body #entry :is(.spatial-dock,.glass-popover) button{text-shadow:none}
+body #entry .spatial-dock svg{filter:none}
 body #entry .spatial-dock :is(.dock-btn,.dock-icon,.era-segment button){color:var(--type)}
+body #entry .spatial-dock :is(.dock-btn,.dock-icon):hover:not(:disabled,[aria-expanded=true]){
+ color:var(--type);background:var(--wash);
+}
+body #entry .spatial-dock :is(.dock-btn,.dock-icon)[aria-expanded=true],
+body #entry .spatial-dock #enter:hover:not(:disabled){background:var(--action);color:white}
+body #entry .spatial-dock .era-segment button:is([aria-pressed=true],:hover:not(:disabled)){
+ color:var(--type);background:transparent;
+}
+body #entry .spatial-dock .era-segment button[aria-pressed=true]{font-weight:750}
+body #entry .spatial-dock .era-segment{isolation:isolate}
+body #entry .spatial-dock .era-thumb{
+ background:var(--pane);box-shadow:inset 0 0 0 1.5px var(--accent),0 1px 4px #071f4224;
+}
+@media(prefers-reduced-motion:no-preference){
+ body #entry .spatial-dock .era-thumb{will-change:transform;transition:transform .22s cubic-bezier(.2,.75,.22,1)}
+}
+body #entry :is(.spatial-dock,.glass-popover) button:focus-visible,
+body #entry #film-options :is(.apple-switch:has(input:focus-visible),.player-volume input:focus-visible){
+ outline:2px solid var(--accent);outline-offset:1px;
+}
+@media(max-width:760px){
+ body #entry #options-popover{max-height:calc(100dvh - 180px - env(safe-area-inset-bottom))}
+}
 body #entry .spatial-dock #enter{background:var(--action);color:white}
 body #entry .spatial-dock .era-segment{background:var(--wash)}
-body #entry .spatial-dock .era-thumb{background:var(--pane)}
 html[data-glass=night] body #guide-dialog .guide-location:before{color:#ff93a4}
 body #walk-bus{
  box-sizing:border-box;position:fixed;inset:max(14px,env(safe-area-inset-top)) auto auto max(14px,env(safe-area-inset-left));

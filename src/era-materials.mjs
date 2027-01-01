@@ -1,3 +1,4 @@
+import {setEraBlend} from './frame-policy.mjs';
 import { clamp01 } from "./math-util.mjs";
 // r185 does not check material.transparent in setProgram's fast path; changing
 // the OPAQUE shader define must invalidate the binding, but not every fade frame.
@@ -29,6 +30,13 @@ function createEraMaterials(present, after) {
    if (phaseChangesTransparency(m)) setEraTransparent(m,!solid);
    m.opacity = weight * (m.userData.phaseOpacity ?? 1);
   }
- }; return (blend) => { const v = clamp01(blend); return v === last ? !1 : (apply(after, v), apply(present, 1 - v), last = v, !0); };
+ };
+ return blend=>{
+  const v=clamp01(blend);
+  setEraBlend(v);
+  if(v===last)return false;
+  apply(after,v);apply(present,1-v);
+  last=v;return true;
+ };
 }
 export { createEraMaterials,phaseChangesTransparency,setEraTransparent,eraFeatureVersion };

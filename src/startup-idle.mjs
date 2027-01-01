@@ -1,3 +1,4 @@
+import {primeEraPreview} from './era-preview.mjs';
 import {drainGpu,hasUploaded,rememberUpload,MAP_KEYS,waitIdle,textureBytes,materialsOf} from './startup-resources.mjs';
 import {programSignature} from './startup-materials.mjs';
 import {shadowViews,settlePrograms,buildLightScene,visibleLights,compileSlices} from './startup-programs.mjs';
@@ -75,7 +76,14 @@ export async function warmCampusIdle(T, renderer, scene, camera, offscreen, { is
    }
   }
  };
- // Wait for sustained idle before even starting the background traversal.
+ // After landing, submit the two era layouts before the whole-campus
+ // texture queue. Skip on software GL and while the overview owns the scene.
+ if(!software&&!firstVisit.has(renderer)&&!gateRequests.has(renderer)){
+  // requestIdleCallback can starve while the campus is animating. Give
+  // the reveal a paint, then yield between small batches on the timer.
+  await primeEraPreview(T,renderer,scene,camera,offscreen,priorityRoots,halted,isBusy,pauseBetween);
+ }
+ // Wait for sustained idle before starting the background traversal.
  if(!await waitSustainedIdle())return;
  // Don't traverse the whole campus in the same task as the first walk.
  const visited=new Set();
