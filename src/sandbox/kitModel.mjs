@@ -1,7 +1,7 @@
 import {
  BoxGeometry,Color,CylinderGeometry,DoubleSide,Float32BufferAttribute,
  Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,
- SphereGeometry
+ SphereGeometry,BufferGeometry,CatmullRomCurve3,TubeGeometry,Vector3
 } from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {studentCard} from './studentCard.mjs';
@@ -27,14 +27,13 @@ export function kitModel(brandUrl){
  }
  function tee(){
   tube(.53,.48,blue,0,.255,.018,.47,.49,.353);
-  tube(.49,.5,0x16456c,0,.016,.018,.47,.026,.36);
   return finish();
  }
  function thigh(short){
   const cloth=short?0xb69362:ink;
   tube(.51,.41,cloth,0,short?-.37:-.48,0,.224,short?.78:1,.264);
   if(short){
-   tube(.423,.427,0x947349,0,-.735,0,.224,.066,.264);
+   tube(.417,.414,0x947349,0,-.748,0,.224,.025,.264);
    tube(.5,.44,skin,0,-.87,0,.172,.31,.184);
   }else tube(.48,.49,0x273447,0,-.84,0,.212,.06,.24);
   return finish();
@@ -49,7 +48,8 @@ export function kitModel(brandUrl){
  }
  function shoe(short,s){
   if(short){
-   oval(0x122239,0,.021,-.068,.148,.041,.299);
+   tube(.5,.49,0x102746,0,.017,-.077,.176,.029,.353);
+   tube(.495,.5,0x328aa5,0,.031,-.077,.17,.008,.349);
    oval(skin,0,.07,-.037,.111,.111,.201);
    oval(skin,0,.057,-.105,.117,.064,.12);
    for(let i=0;i<5;i++){
@@ -99,21 +99,55 @@ export function kitModel(brandUrl){
  }
  function tea(){
   const bag=new Group();
-  // Neck gathered behind the tied side, liquid below and a separate thin bag shell.
-  tube(.46,.35,0xb55719,0,-.159,0,.141,.121,.141);
-  tube(.48,.463,0xe1852f,0,-.084,0,.14,.039,.14);
-  tube(.48,.48,0xffcc78,0,-.066,0,.14,.009,.14);
-  for(let i=0;i<8;i++){
-   const a=i*2.4;box(i%2?0xffdc9e:0xf3b560,Math.sin(a)*.04,-.065,Math.cos(a)*.04,.033,.026,.034,a,.21,a*.7);
+  // Off-centre gathered neck, pinched corners and irregular creases. The mesh
+  // moves as a single object so the liquid and ice never leave the pouch.
+  function pouch(rings){
+   const count=20,points=[],indices=[];
+   rings.forEach(([height,r,fold],row)=>{
+    for(let i=0;i<count;i++){
+     const a=i*2*Math.PI/count,c=Math.cos(a),s=Math.sin(a);
+     const ripple=r*(1+fold*Math.cos(5*a+row*.34)+.035*Math.sin(3*a));
+     const x=.032+ripple*c;
+     const y=height+(row<2?-.014*Math.abs(c)+.009*c:0);
+     points.push(x,y,.79*ripple*s);
+     if(row){
+      const k=row*count+i,l=row*count+(i+1)%count;
+      indices.push(k-count,k,l,l,l-count,k-count);
+     }
+    }
+   });
+   const geo=new BufferGeometry();
+   geo.setAttribute('position',new Float32BufferAttribute(points,3));
+   geo.setIndex(indices);geo.computeVertexNormals();return geo;
   }
-  tube(.5,.5,0xe44b3d,-.033,.006,0,.008,.172,.008,0,0,.17);
-  for(const s of [-1,1])box(0xf7f5df,s*.021,-.022,0,.009,.11,.008,0,0,s*.42);
-  box(0xd62c28,0,.022,0,.042,.009,.021);
-  for(let i=0;i<7;i++)box(0xffdc9e,.03,-.058-i*.022,.057-i*.002,.004,.011,.003);
-  bag.add(finish());
-  const plastic=new Mesh(new CylinderGeometry(.081,.058,.199,12,1,true),
-   new MeshBasicMaterial({color:0x8cb9c9,transparent:true,opacity:.055,depthWrite:false}));
-  plastic.position.y=-.123;bag.add(plastic);return bag;
+  const shell=pouch([[-.303,0,0],[-.295,.086,.075],[-.249,.079,.036],
+   [-.14,.089,.055],[-.102,.08,.092],[-.056,.018,.19],[-.033,.032,.24]]);
+  bag.add(new Mesh(shell,new MeshBasicMaterial({
+   color:0xe2f6ff,transparent:true,opacity:.14,side:DoubleSide,depthWrite:false,forceSinglePass:true
+  })));
+  const tea=pouch([[-.3,0,0],[-.29,.079,.055],[-.246,.073,.025],
+   [-.15,.08,.03],[-.134,.077,.02],[-.133,0,0]]);
+  const colors=[],shade=new Color();
+  for(let i=0;i<tea.attributes.position.count;i++){
+   shade.set(['#893806','#a5490c','#c66919','#e89135','#fab660','#ffc673'][Math.floor(i/20)]);
+   colors.push(shade.r,shade.g,shade.b);
+  }
+  tea.setAttribute('color',new Float32BufferAttribute(colors,3));
+  bag.add(new Mesh(tea,surface));
+  for(let i=0;i<8;i++){
+   const a=i*2.4;
+   box(i%2?0xf8d6a3:0xffedce,.032+Math.sin(a)*.047,-.133,Math.cos(a)*.037,.032,.023,.032,a,.25,a*.7);
+  }
+  tube(.5,.5,0x187fae,.082,-.078,-.009,.011,.211,.011,.04,0,-.42);
+  // Raffia runs from the pinched neck over the curled index finger.
+  const path=new CatmullRomCurve3([
+   new Vector3(.03,-.057,.016),new Vector3(-.025,.007,.045),
+   new Vector3(-.017,.034,.022),new Vector3(.015,.027,-.019),new Vector3(.032,-.057,-.015)
+  ]);
+  add(new TubeGeometry(path,20,.004,5,false),0xe72739,0,0,0,1,1,1);
+  tube(.5,.5,0xcd1831,.032,-.054,0,.044,.012,.044);
+  box(0xe72739,.064,-.062,.009,.047,.008,.006,0,0,-.32);
+  bag.add(finish());return bag;
  }
  return {tee,thigh,lower,shoe,arm,hand,card,tea};
 }

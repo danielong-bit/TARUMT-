@@ -48,8 +48,8 @@ test('guard and call box stop a sprint, permit sliding and escape from overlap',
  const p={x:0,y:0,z:3,supportId:'ground'};
  const open=gateFootprint({x:0,y:0,z:0},{x:2,y:0,z:0});
  const move=(x,z)=>mover.move(p,x,z,.01,(x,y,z,h,n)=>open(p,x,y,z,n));
- move(0,-6);assert.ok(p.z>=.62&&p.z<.73);
- move(.4,-.5);assert.ok(p.x>.25&&Math.hypot(p.x,p.z)>=.62);
+ move(0,-6);assert.ok(p.z>=.93&&p.z<1.031);
+ move(.4,-.5);assert.ok(p.x>.25&&Math.hypot(p.x,p.z)>=.93);
  p.x=2;p.z=2;move(0,-5);assert.ok(p.z>=.515&&p.z<.62);
  p.z=.12;move(0,1);assert.ok(p.z>1);
 });

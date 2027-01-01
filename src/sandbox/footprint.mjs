@@ -3,7 +3,7 @@ import {radius} from '../motion.mjs';
 // Keep the fixed route graph unchanged. These blockers exist only on the present-day walk.
 export function gateFootprint(guard,intercom){
  const shapes=[
-  {point:guard,r:radius+.31},
+  {point:guard,r:radius+.62},
   {point:intercom,r:radius+.205}
  ];
  return function open(p,x,y,z,contact){

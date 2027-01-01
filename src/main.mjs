@@ -1031,7 +1031,7 @@ const captions=createWalkCaptions(campusZones,(text,ms)=>{
 },locationTitle);
 let showedHelp=false;
 function showWalkHelp(expanded=false){
- if(showedHelp)return;
+ if(showedHelp||(!expanded&&touch))return;
  showedHelp=true;$('help').classList.toggle('expanded',expanded);clearTimeout(helpTimer);$('help').hidden=false;
  helpTimer=setTimeout(()=>{$('help').hidden=true;},expanded?12000:6500);
 }
@@ -1109,6 +1109,7 @@ function shift(){
  if(studentDialogue.isOpen())studentDialogue.close('era');
  if(flight?.mode==='tour'){setTourEra(1-target);return;}
  if(flight?.phase==='air')return;
+ $('help').hidden=true;
  requestLiveEra(1-target);
 }
 function updateWalkButton(){
@@ -1254,7 +1255,7 @@ for(const [id,key] of [['shift','KeyE'],['low','KeyQ']]){
  button.addEventListener('pointerdown',e=>{if(manualAir()){button.setPointerCapture(e.pointerId);keys.add(key);}});
  onEv(button,['lostpointercapture','pointercancel','pointerup'],()=>keys.delete(key));
 }
-const flightButtons=active=>{$('shift').textContent=active?'Rise':'Year';$('low').textContent=active?'Lower':'Crouch';};
+const flightButtons=active=>{$('shift').hidden=!active;$('low').textContent=active?'Lower':'Crouch';};
 addEventListener('keydown',e=>{const {code}=e;
  if(portal.active||corrections.active)return;
  if((entryRevealRequired||entryRevealPending)&&code!=='Escape'&&code!=='KeyP')return;
@@ -1849,6 +1850,7 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Campus map · M','<
  '<div id="walk-actions" hidden>'+
  overviewControl('hints','help','Show controls','<span>How to play</span>')+
  overviewControl('back','layers','3D overview · B','<span>3D overview</span>'+keyCap('B'))+
+ overviewControl('walk-year','clock','Switch year · T','<span>Switch year</span>'+keyCap('T'))+
  overviewControl('schedule','bus','Shuttle timetable','<span>Shuttle timetable</span>')+
  (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
  '<label class="walk-light"><span aria-hidden="true"></span><select id="oa-time" aria-label="Lighting" title="Lighting · L">'+
@@ -1865,7 +1867,8 @@ updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=()=>overviewFromWalk();
 if(onlineRooms)$('oa-join-room').onclick=()=>friends?.open();
-$('oa-hints').onclick=()=>{showedHelp=false;showWalkHelp(true);};
+$('oa-hints').onclick=()=>{closeWalkTools();showedHelp=false;showWalkHelp(true);};
+$('oa-walk-year').onclick=()=>{closeWalkTools();shift();};
 if(__OWNER__){
  $('walk-actions').insertAdjacentHTML('beforeend',overviewControl('walk-studio','book','Owner Studio','<span>Owner Studio</span>'));
  $('oa-walk-studio').onclick=()=>overviewFromWalk(false,true);

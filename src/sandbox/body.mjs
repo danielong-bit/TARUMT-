@@ -2,7 +2,7 @@ import {Group,Vector3,MathUtils} from 'three';
 import {handSockets} from './characterAdapter.mjs';
 import {kitModel} from './kitModel.mjs';
 
-const down=new Vector3(0,-1,0),axis=new Vector3(1,0,0),dir=new Vector3();
+const down=new Vector3(0,-1,0),axis=new Vector3(1,0,0),upAxis=new Vector3(0,1,0),dir=new Vector3();
 function span(mesh,a,b){
  mesh.position.copy(a);
  dir.subVectors(b,a);
@@ -42,15 +42,18 @@ function leg(model,side){
    const index=outfit==='violator'?0:1;
    const {group,thigh,shin,shoe}=sets[index];
    group.visible=true;sets[1-index].group.visible=false;
-   hip.set(side*.12,height,.31+crouch*.03);
-   shoe.position.set(side*.138+sideStep,lift+.012,-.122-stride);
+   hip.set(side*(.12+.022*crouch),height,.31+.036*crouch);
+   shoe.position.set(side*(.138+.038*crouch)+sideStep,lift+.012,-.122-.174*crouch-stride);
    shoe.rotation.set(-lift*.85,-side*.10,0);
    ankle.copy(shoe.position);ankle.y+=.095;
-   // Two equal leg segments, knee bending forwards toward the toes.
+   // Soften the bend in view space as the eye lowers. Keep the patella
+   // behind the toes in projection even at the bottom of the crouch.
    const dz=hip.z-ankle.z,dy=hip.y-ankle.y,d=Math.max(.12,Math.hypot(dz,dy));
    const bend=Math.sqrt(Math.max(.0004,.482*.482-d*d*.25));
    knee.lerpVectors(hip,ankle,.5);
-   knee.z-=bend*dy/d;knee.y+=bend*dz/d;
+   knee.z-=bend*dy/d*(1-.66*crouch);
+   knee.y+=bend*dz/d*(1-.43*crouch);
+   knee.x+=side*.014*crouch;
    span(thigh,hip,knee);span(shin,knee,ankle);
   }
  };
@@ -71,7 +74,9 @@ export function firstPerson(scene,state,reduce,brandUrl){
  });
  const sockets=handSockets(bones),id=model.card(),tea=model.tea();
  sockets.right.add(id);sockets.left.add(tea);
- id.position.set(-.065,.118,-.012);tea.position.set(.033,.047,-.041);
+ id.position.set(-.065,.118,-.012);tea.position.set(.014,.071,-.044);
+ lanyard.scale.setScalar(.55);
+ const cardOffset=new Vector3();
  let raise=0,clock=0,forward=0,lateral=0;
  function update(dt,camera,eye,dx,dz,active){
   root.visible=active;
@@ -81,6 +86,7 @@ export function firstPerson(scene,state,reduce,brandUrl){
   const yaw=camera.rotation.y,pitch=camera.rotation.x;
   root.rotation.y=yaw;
   const crouch=MathUtils.clamp((1.68-eye)/.56,0,1);
+  const portrait=MathUtils.clamp((1-camera.aspect)*1.8,0,1);
   const hip=.925-.443*crouch+gait.bob*.6;
   const k=1-Math.exp(-dt*14),dist=Math.hypot(dx,dz);
   const scale=dist>.0001&&dist<.6?1/dist:0;
@@ -90,15 +96,18 @@ export function firstPerson(scene,state,reduce,brandUrl){
   const swing=Math.sin(gait.phase)*gait.weight;
   body.visible=pitch<-.34;
   if(body.visible){
-   tee.position.set(0,hip,.357-.02*crouch);
+   // The rig faces -Z, so +Z moves the pelvis away from the lens.
+   body.position.z=.048*crouch;
+   tee.position.set(0,hip,.343-.061*crouch+.04*portrait);
+   tee.rotation.x=.15;
    tee.scale.y=1-.19*crouch;
    lanyard.visible=outfit==='compliant'&&held!=='id';
-   lanyard.position.set(0,hip+.23-.034*crouch,.119-.02*crouch);
-   lanyard.rotation.set(-.82,Math.PI,swing*.05,'YXZ');
+   lanyard.position.set(0,hip+.19-.023*crouch,tee.position.z-.173-.033*crouch);
+   lanyard.rotation.set(-.29,Math.PI,swing*.035,'YXZ');
    for(let i=0;i<2;i++){
     const side=i?1:-1;
     const lift=Math.max(0,side*Math.cos(gait.phase))*gait.weight*(.092+.045*gait.run);
-    legs[i].update(outfit,hip,crouch,side*swing*forward*(.21+.06*gait.run),lift,side*swing*lateral*.115);
+    legs[i].update(outfit,hip,crouch,side*swing*forward*(.21+.06*gait.run)*(1-.46*crouch),lift,side*swing*lateral*.115);
    }
   }
   const tan=Math.tan(camera.fov*Math.PI/360),wide=Math.min(1,camera.aspect*tan/.72);
@@ -112,17 +121,27 @@ export function firstPerson(scene,state,reduce,brandUrl){
    const moving=reduce?0:swing;
    wrist.visible=arm.visible=pitch<-.5||t>.015||gait.run>.2;
    if(!wrist.visible){(right?id:tea).visible=false;continue;}
-   const heldScale=.49*(.8+wide*.2);
-   const dist=right?.52-.178*present:.57;
-   grip.set(side*dist*tan*Math.min(camera.aspect,1.5)*(.61-.015*present),
-    dist*tan*((right?-.8:-.19)+present*.36)+moving*.012,-dist);
+   const heldScale=.49*(.8+wide*.2)*(1-.18*portrait);
+   if(right){
+    // Anchor the printed centre in screen space. Moving both the wrist and
+    // card together avoids drifting across the reticle on portrait phones.
+    const dist=.54-.128*present+.15*portrait;
+    const yaw=-.22-.31*present;
+    id.rotation.y=yaw+.19;
+    cardOffset.copy(id.position).applyAxisAngle(upAxis,-.19);
+    grip.set(dist*tan*Math.min(camera.aspect,1.7)*(.58-.06*present),
+     -dist*tan*(.59-(.245+.09*portrait)*present)+moving*.009,-dist).sub(cardOffset);
+   }else{
+    const dist=.59+.105*portrait;
+    grip.set(-dist*tan*Math.min(camera.aspect,1.45)*.60,-dist*tan*.075+moving*.009,-dist);
+   }
    grip.multiplyScalar(heldScale).applyAxisAngle(axis,pitch);grip.y+=up;
    const pump=(reduce?0:gait.run)*MathUtils.smoothstep(pitch,-1.1,-.42);
    rest.set(side*(.292+.035*crouch-.062*pump),hip+.039+(.43-moving*side*.086)*pump,
     .118+moving*side*.17-.515*pump);
    wrist.position.lerpVectors(rest,grip,t);
    wrist.scale.setScalar(1+(heldScale-1)*t);
-   wrist.rotation.set((1-t)*(Math.PI-.27-pump*2.93)+t*(pitch-.065),-side*.19,side*(.12-moving*.055),'YXZ');
+   wrist.rotation.set((1-t)*(Math.PI-.27-pump*2.93)+t*(pitch-.035),-side*.19,side*(.09-moving*.055),'XYZ');
    from.set(side*(.268+.032*t),up-.29+.08*t,.264-.24*t);
    span(arm,from,wrist.position);
    arm.scale.x=arm.scale.z=1-.42*t;
