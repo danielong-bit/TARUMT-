@@ -214,3 +214,14 @@ body #malinja-hint kbd{
 #walk-actions #oa-time:is(:hover,:focus-visible){background:var(--wash)}
 #walk-actions #oa-time option{color:var(--type);background:var(--terrain)}
 html[data-glass=night] #oa-time{color-scheme:dark}
+
+body #campus-story-hud{background:var(--pane);border-radius:14px}
+body #campus-story-hud b{color:var(--accent)}
+body #campus-story-hud span{color:var(--type);font-weight:600}
+body #campus-story-map{color:var(--accent)}
+body #campus-story-map kbd{color:var(--type);background:var(--wash);border-color:var(--rule)}
+body #campus-story-map:is(:hover,:focus-visible){background:transparent}
+body #campus-story-map:focus-visible{outline-color:var(--accent)}
+body #campus-story-map:is(:hover,:focus-visible) kbd{
+ background:var(--action);border-color:var(--action);color:white;
+}
