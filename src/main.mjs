@@ -82,7 +82,7 @@ import {TOUR_WEATHER,TOUR_TIME,matchEntryLight,flightLighting,createTourWeather,
 import {TOUR_DURATION,tourPose,tourChapters} from './arena-tour.mjs';
 import {CAMPUS_TOUR_START,createCampusTour} from './campus-tour.mjs';
 import {freeStep,flightSpot} from './free-flight.mjs';
-import {lightPreset,nextLight} from './overview/clock.mjs';
+import {lightPreset,lightMode,nextLight} from './overview/clock.mjs';
 import {flightMenu,flightSelection} from './flight-menu.mjs';
 import {createEraMaterials} from './era-materials.mjs';
 import {FLIGHT_ROOF, FLIGHT_LANDING, FLIGHT_HEADING, newFlight, flightInfo, stopFlightVelocity} from './arena-flight.mjs';
@@ -950,10 +950,10 @@ function setWalkLight(hour,weather,sync=false){
  tourWeather.select('weather',weather);tourWeather.select('period',period);
  tourWeather.step(1/60,true);syncTourEnv();
 }
-function changeWalkLight(){
+function changeWalkLight(mode){
  if(entryRevealRequired||entryRevealPending)return;
  if(paused||flight?.mode==='tour'){glowSwitch.click();return;}
- const mode=nextLight({hour:walkHour,sync:localClock});
+ mode??=nextLight({hour:sceneHour(),sync:portalWeather&&localClock});
  const {hour,weather,sync}=lightPreset(mode);
  setWalkLight(hour,weather,sync);portal.setLight(hour,weather,sync);
  resetShadow();film?.reset();reflForceOnce=true;forceFrame=true;
@@ -1099,13 +1099,11 @@ function shift(){
  requestLiveEra(1-target);
 }
 function updateWalkButton(){
- const button=$('oa-time');
- if(!button)return;
- const next=nextLight({hour:walkHour,sync:localClock});
- button.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'sun'})[next])+
-  '<span>'+({auto:'Malaysia time',night:'Night',dusk:'Afterglow',day:'Day'})[next]+'</span>';
- button.title='Switch to '+({auto:'Malaysia time',dusk:'Afterglow',day:'Day',night:'Night'})[next]+' · L';
- button.setAttribute('aria-label',button.title);
+ const picker=$('oa-time');
+ if(!picker)return;
+ const mode=lightMode({hour:sceneHour(),sync:portalWeather&&localClock});
+ picker.value=mode;
+ picker.previousElementSibling.innerHTML=overviewIcon(({auto:'clock',night:'moon',dusk:'sunset',day:'sun'})[mode]);
 }
 function syncTourEnv(){
  updateWalkButton();
@@ -1831,14 +1829,17 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Campus map · M','<
  overviewControl('back','layers','3D overview · B','<span>3D overview</span>'+keyCap('B'))+
  overviewControl('schedule','bus','Shuttle timetable','<span>Shuttle timetable</span>')+
  (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
- overviewControl('time','moon','Lighting · L')+
+ '<label class="walk-light"><span aria-hidden="true"></span><select id="oa-time" aria-label="Lighting" title="Lighting · L">'+
+ '<option value="auto">Malaysia time · Auto</option><option value="day">Day</option>'+
+ '<option value="dusk">Afterglow</option><option value="night">Night</option></select></label>'+
  overviewControl('shoot-walk','photo','Save to campus album','<span>Take photo</span>')+
  overviewControl('report','edit','Report issue · F','<span>Report issue</span>'+keyCap('F'))+'</div>';
 syncRouteControl(false,false);
 $('oa-route').onclick=toggleRoute;
 closeWalkTools=controlPanel($('oa-actions'),$('walk-actions'));
 $('oa-actions').addEventListener('click',controlsChanged);
-$('oa-time').onclick=changeWalkLight;updateWalkButton();
+$('oa-time').onchange=e=>{changeWalkLight(e.target.value);closeWalkTools();$('oa-actions').focus({preventScroll:true});};
+updateWalkButton();
 $('oa-guide').onclick=openGuide;
 $('oa-back').onclick=()=>overviewFromWalk();
 if(onlineRooms)$('oa-join-room').onclick=()=>friends?.open();

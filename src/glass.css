@@ -129,3 +129,25 @@ html[data-glass=night] #walk-bus{color-scheme:dark}
 #walk-bus .oa-links{display:grid;gap:5px;margin-top:12px}
 #walk-bus a{color:var(--accent)}
 #walk-bus [hidden]{display:none}
+body #malinja-hint:not([hidden]),body #oa-walk-tools #walk-actions{
+ background:var(--pane);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+body #malinja-hint :is(i,b){color:var(--accent);font-weight:700}
+body #malinja-hint b{font-size:13px}
+body #malinja-hint kbd{
+ color:var(--type);background:var(--wash);border-color:var(--rule);
+ font:600 11px system-ui;padding:2px 5px;border-radius:5px;
+}
+#walk-actions .walk-light{position:relative;display:flex;align-items:center;color:var(--type)}
+#walk-actions .walk-light span{position:absolute;left:13px;pointer-events:none}
+#walk-actions .walk-light:after{
+ content:'';position:absolute;right:14px;width:6px;height:6px;border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none;
+}
+#walk-actions #oa-time{
+ appearance:none;width:100%;min-height:44px;cursor:pointer;border:0;border-radius:11px;
+ font:550 14px/1.3 system-ui;background:transparent;color:inherit;padding:0 33px 0 44px;
+}
+#walk-actions #oa-time:is(:hover,:focus-visible){background:var(--wash)}
+#walk-actions #oa-time option{color:var(--type);background:var(--terrain)}
+html[data-glass=night] #oa-time{color-scheme:dark}

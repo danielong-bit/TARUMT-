@@ -11,7 +11,11 @@ export function lightMode({sync,hour}){
  if(hour<8||hour>=17)return 'dusk';
  return 'day';
 }
-export function nextLight(state){
- const order=['auto','day','dusk','night'];
- return order[(order.indexOf(lightMode(state))+1)%order.length];
+export function nextLight(state,now=Date.now()){
+ // Auto takes the place of its matching preset in the shortcut cycle.
+ // The picker still allows a deliberate switch to any fixed hour.
+ const order=['day','dusk','night'];
+ const current=lightMode({hour:state.hour});
+ const next=order[(order.indexOf(current)+1)%order.length];
+ return !state.sync&&next===lightMode({hour:klHour(now)})?'auto':next;
 }
