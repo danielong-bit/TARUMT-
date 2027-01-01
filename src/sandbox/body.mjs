@@ -61,6 +61,10 @@ function leg(model,side){
 
 export function firstPerson(scene,state,reduce,brandUrl){
  const model=kitModel(brandUrl),root=new Group(),body=new Group(),gait=createGait();
+ // Scale about the eye, preserving the projection while keeping the thin
+ // soles in front of raised road surfaces, lane markings and kerbs.
+ const viewScale=.88;
+ root.scale.setScalar(viewScale);
  root.name='Local first person';root.visible=false;scene.add(root);root.add(body);
  const tee=model.tee(),lanyard=model.card(true);
  body.add(tee,lanyard);
@@ -81,7 +85,7 @@ export function firstPerson(scene,state,reduce,brandUrl){
  function update(dt,camera,eye,dx,dz,active){
   root.visible=active;
   if(!active)return;
-  root.position.copy(camera.position);root.position.y-=eye+gait.bob;
+  root.position.copy(camera.position);root.position.y-=(eye+gait.bob)*viewScale;
   const {outfit,held,showing}=state.player;
   const yaw=camera.rotation.y,pitch=camera.rotation.x;
   root.rotation.y=yaw;

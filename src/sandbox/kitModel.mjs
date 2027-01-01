@@ -46,20 +46,38 @@ export function kitModel(brandUrl){
   if(!short)tube(.44,.46,0x2b394c,0,-.935,0,.16,.13,.18);
   return finish();
  }
+ function selipar(s){
+  // Broad rounded toe, narrower heel. Bake both foam layers into the foot.
+  function foam(color,y,h,width,length){
+   const g=new CylinderGeometry(.5,.5,1,24),p=g.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const z=p.getZ(i);
+    p.setX(i,p.getX(i)*(1-.23*z)*(1+1.05*z*z));
+   }
+   add(g,color,0,y,-.078,width,h,length);
+  }
+  foam(0xffefc6,.016,.029,.176,.34);
+  foam(0x159caa,.034,.009,.154,.311);
+  const post=-.03*s;
+  tube(.5,.5,0x113366,post,.062,-.153,.013,.052,.013);
+  for(const side of [-1,1]){
+   const path=new CatmullRomCurve3([
+    new Vector3(post,.082,-.153),new Vector3(.042*side,.111,-.098),
+    new Vector3(.064*side,.092,-.063),new Vector3(.069*side,.038,-.041)
+   ]);
+   add(new TubeGeometry(path,9,.014,7,false),0x102e5c,0,0,0,1,1,1);
+   add(new TubeGeometry(path,9,.0045,5,false),0x97f7f3,0,.013,0,1,1,1);
+  }
+ }
  function shoe(short,s){
   if(short){
-   tube(.5,.49,0x102746,0,.017,-.077,.176,.029,.353);
-   tube(.495,.5,0x328aa5,0,.031,-.077,.17,.008,.349);
+   selipar(s);
    oval(skin,0,.07,-.037,.111,.111,.201);
    oval(skin,0,.057,-.105,.117,.064,.12);
    for(let i=0;i<5;i++){
     const x=(i-2)*.021*s,z=-.173+i*.005;
     oval(skin,x,.054,z,.029-i*.002,.037,.054-i*.004);
     oval(0xedb585,x,.072,z-.009,.016-i*.001,.004,.016);
-   }
-   for(const side of [-1,1]){
-    box(0x0d4269,.031*side,.094,-.115,.029,.022,.11,.18,-side*.62);
-    box(0x59c9df,.031*side,.106,-.115,.008,.003,.096,.18,-side*.62);
    }
   }else{
    oval(cream,0,.036,-.066,.162,.067,.308);
