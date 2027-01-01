@@ -3,8 +3,8 @@
  <svg class="kl-air" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
    <g id="kl-cirrus">
-    <path d="M0 41Q21 35 54 35Q73 20 89 25Q109 2 136 12Q165-3 190 16Q226 9 243 25Q272 26 293 34L369 41Z" fill="#fff9ef"/>
-    <path d="M15 42L106 38Q143 34 158 27Q197 24 219 34L306 39L343 42Z" fill="#f8dee0"/>
+    <path d="M0 41Q21 35 54 35Q73 20 89 25Q109 2 136 12Q165-3 190 16Q226 9 243 25Q272 26 293 34L369 41Z" fill="#fffef7"/>
+    <path d="M15 42L106 38Q143 34 158 27Q197 24 219 34L306 39L343 42Z" fill="#dceef5"/>
     <path d="M54 48h137l-29 4H24ZM238 47h151l-41 4h-84Z" fill="#fffaf2"/>
    </g>
   </defs>
@@ -15,7 +15,7 @@
    <use href="#kl-cloud" x="-5%" y="32%"/>
    <use href="#kl-cloud" x="86%" y="48%"/>
   </g>
-  <g class="kl-sky-birds" fill="#51698c" opacity=".74">
+  <g class="kl-sky-birds" fill="#4c7e98" opacity=".74">
    <use href="#kl-swift" x="61%" y="14%"/>
    <use href="#kl-swift" x="64%" y="11%"/>
   </g>
@@ -39,19 +39,19 @@
     <use href="#kl-twig" transform="translate(11 2) rotate(-50) scale(.73)"/>
    </g>
   </defs>
-  <g fill="#658597">
+  <g fill="#67a9a2">
    <use href="#kl-spray" transform="translate(235 -16) rotate(-14) scale(1.4 .92)"/>
    <use href="#kl-spray" transform="translate(73 46) rotate(-3) scale(1.17)"/>
    <use href="#kl-twig" transform="translate(-13 126) rotate(21) scale(1.14)"/>
   </g>
-  <g fill="#38596f">
+  <g fill="#347f7f">
    <path d="M-4-6H325L205 30 100 81 55 91-5 160Z"/>
    <use href="#kl-spray" transform="translate(183 5) rotate(-17)"/>
    <use href="#kl-spray" transform="translate(213 24) rotate(-18) scale(.78)"/>
    <use href="#kl-spray" transform="translate(64 46) rotate(32) scale(1.15)"/>
    <use href="#kl-spray" transform="translate(5 98) rotate(55)"/>
   </g>
-  <g fill="#1c384f">
+  <g fill="#154658">
    <path d="M-5-4H283Q161 51 117 46Q71 43 48 78L101 62 129 32 113 64 186 57 99 74 48 92 0 156Z"/>
    <use href="#kl-spray" transform="translate(86 -13) scale(1.1)"/>
    <use href="#kl-twig" transform="translate(197 20) rotate(-29)"/>
@@ -67,9 +67,9 @@
     <path d="M0-6Q29 23 41 99L42 76 46 93Q44 50 27 0Q57 26 72 95L73 74 81 110Q79 50 56-7Q89 34 102 106L102 89 108 98Q107 43 84-3Q125 50 133 118L134 102 140 120Q138 47 116 4Q157 55 161 127L162 97 168 115Q169 64 146 14Q177 48 190 124L191 104 196 113Q193 64 175 24Q206 62 218 117Q217 73 199 36Q228 65 239 106Q237 75 220 47L253 89 242 52Q99-56 0-6Z"/>
    </g>
   </defs>
-  <use href="#kl-pinna" fill="#658598" transform="translate(430 -15) scale(-1.56 .9) rotate(-3)"/>
-  <use href="#kl-pinna" fill="#3b5e74" transform="translate(432 -6) scale(-1.32 1.24) rotate(13)"/>
-  <use href="#kl-pinna" fill="#25455a" transform="translate(432 -19) scale(-1.32 1.05) rotate(-13)"/>
-  <use href="#kl-pinna" fill="#193449" transform="translate(450 -3) scale(-1 1.05) rotate(40)"/>
+  <use href="#kl-pinna" fill="#7cb3a6" transform="translate(430 -15) scale(-1.56 .9) rotate(-3)"/>
+  <use href="#kl-pinna" fill="#34817b" transform="translate(432 -6) scale(-1.32 1.24) rotate(13)"/>
+  <use href="#kl-pinna" fill="#215f65" transform="translate(432 -19) scale(-1.32 1.05) rotate(-13)"/>
+  <use href="#kl-pinna" fill="#143f52" transform="translate(450 -3) scale(-1 1.05) rotate(40)"/>
  </svg>
 </div>

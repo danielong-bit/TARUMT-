@@ -10,10 +10,10 @@
    <use href="#kl-leaves" transform="translate(294 -8) scale(.9 1.27)"/>
   </g>
  </defs>
- <path d="M-520 386H2120v34H-520Z" fill="#252741"/>
- <path d="M-520 388H2120" stroke="#967b87" stroke-width="4"/>
- <path d="M-520 396H2120" stroke="#425069" stroke-width="3"/>
- <g fill="#101e36">
+ <path d="M-520 386H2120v34H-520Z" fill="#1c394a"/>
+ <path d="M-520 388H2120" stroke="#b2b8aa" stroke-width="4"/>
+ <path d="M-520 396H2120" stroke="#4e7381" stroke-width="3"/>
+ <g fill="#0e2e3c">
   <use href="#kl-shrubs" x="-520" y="420"/><use href="#kl-shrubs" x="-141" y="420"/>
   <use href="#kl-shrubs" transform="translate(254 420) scale(.87 .39)"/>
   <use href="#kl-shrubs" transform="translate(1376 420) scale(-.89 .46)"/>
@@ -21,7 +21,7 @@
   <use href="#kl-shrubs" x="1710" y="420"/>
  </g>
  <!-- The ginger campus cat watches from the near pavement. -->
- <ellipse cx="772" cy="398" rx="33" ry="3" fill="#13192f"/>
+ <ellipse cx="772" cy="398" rx="33" ry="3" fill="#102936"/>
 </svg>
 <svg class="kl-pet-window" viewBox="716 244 104 158" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <g transform="translate(768 397)">

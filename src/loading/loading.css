@@ -65,7 +65,7 @@
 .kl-sky{
  position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:layout style;
  background:radial-gradient(ellipse 54% 50% at 50% 34%,#fff 2%,#fcfdffdc 36%,transparent 100%),
-  linear-gradient(#94bdea,#d4e6fb 32%,#f1f1fa 57%,#ffebd9 77%);
+  linear-gradient(#82c4ed,#d0edff 32%,#e9f6ff 57%,#fff2d4 77%);
 }
 .kl-air,.kl-bough,.kl-fronds{position:absolute;top:0;display:block}
 .kl-air{left:0;opacity:.78}
@@ -80,7 +80,7 @@
 
 .kl-scene{
  --trip:9s;--start:-1.44s;position:absolute;bottom:var(--ledge);left:0;right:0;height:var(--land);
- box-shadow:0 var(--ledge) #252741;overflow:hidden;pointer-events:none;contain:layout style;
+ box-shadow:0 var(--ledge) #1c394a;overflow:hidden;pointer-events:none;contain:layout style;
 }
 .kl-skyline,.kl-kerb{
  position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block;
