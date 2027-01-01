@@ -69,11 +69,14 @@ export function citySky(T,scene){
  const shell=new T.Mesh(new T.SphereGeometry(1,32,16),material);
  shell.name='Setapak · evening';shell.renderOrder=40;shell.frustumCulled=false;
  scene.add(shell);
+ const tint=new T.Color();
  return (night,cloud,dusk)=>{
+  night=Number(night);dusk=Number(dusk);
+  const sunset=night===1?0:Math.min(1,dusk/(1-night));
   const u=material.uniforms;
   u.tourNight.value=Number(night);u.tourCloudCover.value=cloud;
-  u.high.value.set(night?evening.high:dusk?'#5267a5':'#5d9cde');
-  u.horizon.value.set(night?evening.horizon:dusk?'#f19b6d':'#d8e9f6');
+  u.high.value.set('#5d9cde').lerp(tint.set('#5267a5'),sunset).lerp(tint.set(evening.high),night);
+  u.horizon.value.set('#d8e9f6').lerp(tint.set('#f19b6d'),sunset).lerp(tint.set(evening.horizon),night);
   material.userData.campusHorizon(cloud*.55);
  };
 }

@@ -1,6 +1,8 @@
+import {installPicker} from './light-picker.mjs';
 // A disclosure keeps ordinary button navigation and tab order. Don't trap
 // focus or take over the game's Escape shortcut when the panel is closed.
 export function controlPanel(trigger,box){
+ installPicker(trigger,box,controlPanel);
  trigger.setAttribute('aria-controls',box.id);
  const setOpen=open=>{
   box.hidden=!open;

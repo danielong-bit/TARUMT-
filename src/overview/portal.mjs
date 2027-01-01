@@ -169,7 +169,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   studio.show();
  }
  const expose=()=>{glassTime(env.hour);renderer.toneMappingExposure=campusExposure(env.hour);};
- const lighting=value=>{applyLighting({env,model,el,camera},value);expose();};
+ const lighting=value=>{applyLighting({env,model,el,camera,renderer,active:()=>!root.hidden},value);glassTime(env.hour);};
  async function init(){
   plan=campusPlan();step=startup.start();
   if(initial&&!ownerHome&&!preload)expectGate(renderer);

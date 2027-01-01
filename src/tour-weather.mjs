@@ -1,9 +1,11 @@
+import {weatherFade} from './light-transition.mjs';
 const TOUR_WEATHER = Object.freeze({
  clear: Object.freeze({ cloud: 0, wet: 0, rain: 0, mist: 0, label: "Clear" }), cloudy: Object.freeze({ cloud: 0.92, wet: 0, rain: 0, mist: 0, label: "Cloudy" }),
  wet: Object.freeze({ cloud: 0.4, wet: 1, rain: 0, mist: 0.15, label: "After rain" }), rain: Object.freeze({ cloud: 1, wet: 1, rain: 1, mist: 0.44, label: "Monsoon rain" }),
  mist: Object.freeze({ cloud: 0.5, wet: 0.28, rain: 0, mist: 1, label: "Mist" })
 }), TOUR_TIME = Object.freeze({ day: "Day", dusk: "Sunset", night: "Night" }), TOUR_SPEEDS = Object.freeze([0.75, 1, 1.25]);
 function createTourWeather() {
+ const fade=weatherFade();
  const target = { weather: "clear", period: "day", speed: 1 }, mix = { cloud: 0, wet: 0, rain: 0, mist: 0, dusk: 0, night: 0, speed: 1, afterglow: 0 }; return {
   target, mix,
   select(key, value) {
@@ -14,6 +16,7 @@ function createTourWeather() {
   },
   step(dt, reduced = !1) {
    if (!Number.isFinite(dt) || dt <= 0) return mix;
+   if(fade(mix,target,TOUR_WEATHER[target.weather],reduced))return mix;
    const amt = reduced ? 1 : -Math.expm1(-2.8 * Math.min(dt, 0.1)), weather = TOUR_WEATHER[target.weather], ease = (n, b) => Math.abs(b - n) < 1e-4 ? b : n + (b - n) * amt;
    for (const k of ["cloud", "wet", "rain", "mist"]) mix[k] = ease(mix[k], weather[k]);
    return mix.dusk = ease(mix.dusk, +(target.period === "dusk")), mix.night = ease(mix.night, +(target.period === "night")), mix.speed = ease(mix.speed, target.speed), mix.afterglow = ease(mix.afterglow, +(target.weather === "wet" && target.period === "dusk")), mix;

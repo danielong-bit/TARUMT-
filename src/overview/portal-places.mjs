@@ -1,3 +1,5 @@
+import {showLightMode} from '../light-picker.mjs';
+import {fadeOverview} from './light-fade.mjs';
 import {spotFooter,openBuilders} from '../contribute/dialog.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
 import {campusImage} from '../loading/loading.mjs';
@@ -126,13 +128,10 @@ export function wirePortal(state){
   });
 }
 
-export function applyLighting({env,model,el,camera},value){
-  if(typeof value==='string')Object.assign(env,lightPreset(value));
-  model.light(env);
-  for(const id of ['auto','day','dusk','night'])el(id).setAttribute('aria-pressed',String(id===lightMode(env)));
-  const mode=lightMode(env);
-  el('lighting').innerHTML=icon(({auto:'clock',night:'moon',day:'sun',dusk:'sunset'})[mode]);
-  el('lighting').title='Time of day · '+el(mode).textContent;
-  el('auto').title='Malaysia time · '+String(Math.floor(env.hour)).padStart(2,'0')+':'+String(Math.round(env.hour%1*60)).padStart(2,'0');
-  camera.schedule();
- }
+export function applyLighting(ctx,value){
+ const {env,el}=ctx;
+ if(typeof value==='string')Object.assign(env,lightPreset(value));
+ showLightMode(lightMode(env));
+ el('auto').title='Follow Malaysia time';
+ fadeOverview(ctx);
+}

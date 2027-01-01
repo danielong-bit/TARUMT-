@@ -1,3 +1,4 @@
+import {skyTarget} from './light-fade.mjs';
 import {evening} from '../campus-evening.mjs';
 import {windowLight} from './windows.mjs';
 import {citySky} from '../evening-sky.mjs';
@@ -40,17 +41,19 @@ export function atmosphere(T,scene,sky,sun,plan,lite,avenues,timeline){
  }));
  rain.frustumCulled=false;rain.renderOrder=500;rain.onBeforeRender=()=>{rain.material.uniforms.time.value=performance.now()*.0015;};scene.add(rain);
  const c1=new T.Color('#c4d7f0'),c2=new T.Color();
- return function light({hour,weather}){
-  const {cloud,mist,rain:wet,wet:w2}=TOUR_WEATHER[weather],night=periodAt(hour)==='night',dusk=periodAt(hour)==='dusk',gain=night?1:dusk?.46:0;
-  rain.visible=!!wet;twilight(night,cloud,dusk);windows(gain);avenues.update(gain,w2);this.gateLighting(gain);this.boundary.setGlow(gain);
-  const ph=Math.PI*(hour-6)/14;
-  sun.position.set(Math.cos(ph),Math.max(.18,Math.sin(ph)),-.29);
-  sun.intensity=(night?.51:dusk?1.75:hour>=11&&hour<14?2.45:2.05)*(1-cloud*.61);
-  sun.color.set(night?'#9bcaff':dusk?'#ffb471':'#fff0d3');
-  sky.intensity=(night?.65:dusk?1.39:1.66)*(1-.19*cloud);
-  sky.color.set(night?'#a1c3fc':dusk?'#ffdfce':'#fffefa').lerp(c1,cloud*.4);
-  sky.groundColor.set(night?'#8baff0':'#cfdfef');
-  scene.fog.color.set(night?evening.fog:dusk?'#fad3ad':'#dae7ee').lerp(c2.set(night?'#394863':'#bac6d0'),cloud*.85);
-  this.night=night;this.hour=hour;this.haze=mist;this.raining=rain.visible;
+ const tint=new T.Color();
+ return function light(env,mix=skyTarget(env)){
+  const {cloud,mist,rain:wet,wet:w2,night,dusk,sunX,sunY,intensity}=mix;
+  const gain=night+dusk*.46,day=1-night-dusk;
+  const sunset=night===1?0:Math.min(1,dusk/(1-night));
+  rain.visible=wet>.5;twilight(night,cloud,dusk);windows(gain);avenues.update(gain,w2);this.gateLighting(gain);this.boundary.setGlow(gain);
+  sun.position.set(sunX,sunY,-.29);sun.intensity=intensity;
+  sun.color.set('#fff0d3').lerp(tint.set('#ffb471'),sunset).lerp(tint.set('#9bcaff'),night);
+  sky.intensity=(night*.65+dusk*1.39+day*1.66)*(1-.19*cloud);
+  sky.color.set('#fffefa').lerp(tint.set('#ffdfce'),sunset).lerp(tint.set('#a1c3fc'),night).lerp(c1,cloud*.4);
+  sky.groundColor.set('#cfdfef').lerp(tint.set('#8baff0'),night);
+  scene.fog.color.set('#dae7ee').lerp(tint.set('#fad3ad'),sunset).lerp(tint.set(evening.fog),night)
+   .lerp(c2.set('#bac6d0').lerp(tint.set('#394863'),night),cloud*.85);
+  this.night=night>.5;this.hour=env.hour;this.haze=mist;this.raining=rain.visible;
  };
 }

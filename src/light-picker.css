@@ -1,0 +1,46 @@
+#walk-clock{display:none;position:fixed;z-index:9;top:max(12px,env(safe-area-inset-top));right:calc(80px + max(6px,env(safe-area-inset-right)))}
+body:not(.tour-airborne,.tour-landed,.bus-riding,.oa-open,.framing):has(#oa-walk-tools:not([hidden])) #walk-clock{display:block}
+body #walk-actions .walk-light[hidden]{display:none}
+body #walk-clock button,#campus-portal header .oa-tools #oa-lighting{
+ display:flex;align-items:center;justify-content:center;gap:7px;width:auto;
+ color:var(--type);background:none;font:600 14px system-ui;border-radius:14px;
+ padding:0 12px;cursor:pointer;border:0;white-space:nowrap;
+}
+#walk-clock svg{width:18px;height:18px;flex:none}
+body #walk-clock .time-trigger,body #walk-clock .time-menu{
+ background:var(--pane);border:1px solid var(--hairline);box-shadow:var(--depth);height:46px;border-radius:16px;
+}
+body #walk-clock .time-trigger svg:last-child,#campus-portal #oa-lighting svg:last-child{width:13px;transform:rotate(90deg)}
+body #walk-clock .time-menu,#campus-portal header .oa-tools #oa-lights{
+ position:absolute;top:calc(100% + 8px);right:0;display:grid;gap:2px;padding:5px;
+ width:228px;max-height:calc(100dvh - 90px);overflow:auto;height:auto;
+ background:var(--pane);border-radius:17px;z-index:12;
+}
+body #walk-clock .time-menu{right:-66px}
+body:has(#walk-times:not([hidden])) #walk-radar{visibility:hidden}
+body #walk-clock .time-menu[hidden],#campus-portal header .oa-tools #oa-lights[hidden]{display:none}
+body #walk-clock .time-menu button,#campus-portal header .oa-tools #oa-lights button{
+ background:none;color:var(--type);height:44px;width:100%;justify-content:flex-start;gap:9px;
+ font:600 14px system-ui;border-radius:12px;padding-inline:12px;
+}
+.time-menu small{font:550 12px system-ui;color:var(--hint);font-variant-numeric:tabular-nums}
+.time-menu button svg:last-child{margin-left:auto;visibility:hidden}
+.time-menu button[aria-pressed=true] svg:last-child{visibility:visible}
+body #walk-clock button:is(:hover,:focus-visible,[aria-expanded=true],[aria-pressed=true]),
+#campus-portal header .oa-tools #oa-lights button:is(:hover,:focus-visible,[aria-pressed=true]){
+ background:var(--wash);color:var(--accent)
+}
+body #walk-clock .time-trigger:is(:hover,:focus-visible,[aria-expanded=true]){background:var(--pane);border-color:var(--accent)}
+body:not(.tour-airborne,.tour-landed):has(#walk-clock) #mute{right:calc(236px + env(safe-area-inset-right))}
+body #walk-clock .time-trigger{min-width:142px}
+@media(max-width:780px){
+ body #walk-clock .time-trigger,#campus-portal header .oa-tools #oa-lighting{min-width:40px;width:40px;padding:0}
+ .time-trigger span,body #walk-clock .time-trigger svg:last-child,#campus-portal #oa-lighting svg:last-child{display:none}
+ body:not(.tour-airborne,.tour-landed):has(#walk-clock) #mute{right:calc(132px + env(safe-area-inset-right));width:40px}
+}
+@media(max-width:365px){
+ body #walk-clock{right:max(10px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px)}
+ body #walk-clock .time-menu{right:0;max-height:calc(100dvh - 130px)}
+ body:not(.tour-airborne,.tour-landed):has(#walk-clock) #mute{right:84px}
+ body #walk-radar{top:calc(max(12px,env(safe-area-inset-top)) + 106px)}
+}
