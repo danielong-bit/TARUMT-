@@ -71,12 +71,18 @@ export function firstPerson(scene,state,reduce,brandUrl){
  const legs=[leg(model,-1),leg(model,1)];
  for(const leg of legs)for(const set of leg.sets)body.add(set.group);
  const bones=new Map(),hands=[-1,1].map(side=>{
-  const wrist=new Group(),arm=model.arm(),open=model.hand(side,false),closed=model.hand(side,true);
+  const wrist=new Group(),arm=model.arm(),open=model.hand(side,'open'),closed=model.hand(side,'grip');
+  const runner=model.hand(side,'run');
+  wrist.add(runner);
   wrist.add(open,closed);root.add(arm,wrist);
   bones.set(side===1?'righthand':'lefthand',wrist);
-  return {side,wrist,arm,open,closed,from:new Vector3(),rest:new Vector3(),grip:new Vector3(),blend:0};
+  return {side,wrist,arm,open,closed,runner,from:new Vector3(),rest:new Vector3(),grip:new Vector3(),blend:0};
  });
  const sockets=handSockets(bones),id=model.card(),tea=model.tea();
+ const phoneGrip=model.hand(1,'phone');
+ phoneGrip.visible=false;sockets.right.add(phoneGrip);
+ let phone=null;
+ const releaseDevice=state.on('foundDevice',item=>{phone=item?.group??null;});
  sockets.right.add(id);sockets.left.add(tea);
  id.position.set(-.065,.118,-.012);tea.position.set(.014,.071,-.044);
  lanyard.scale.setScalar(.55);
@@ -117,46 +123,59 @@ export function firstPerson(scene,state,reduce,brandUrl){
   const tan=Math.tan(camera.fov*Math.PI/360),wide=Math.min(1,camera.aspect*tan/.72);
   raise+=((showing?1:0)-raise)*k;
   for(const h of hands){
-   const {side,wrist,arm,open,closed,from,rest,grip}=h;
+   const {side,wrist,arm,open,closed,runner,from,rest,grip}=h;
    const right=side===1,borrowed=right&&state.player.borrowed,carrying=borrowed||held===(right?'id':'tea');
    h.blend+=((carrying?1:0)-h.blend)*(reduce?1:k);
    const t=h.blend;
    const present=borrowed?.54:right?raise:0,up=eye+gait.bob;
    const moving=reduce?0:swing;
-   wrist.visible=arm.visible=pitch<-.5||t>.015||gait.run>.2;
+   wrist.visible=arm.visible=!(right&&state.scene.inspectPhone)&&(pitch<-.5||t>.015||gait.run>.2);
    if(!wrist.visible){(right?id:tea).visible=false;continue;}
    const heldScale=.49*(.8+wide*.2)*(1-.18*portrait);
    if(right){
     // Anchor the printed centre in screen space. Moving both the wrist and
     // card together avoids drifting across the reticle on portrait phones.
-    const dist=.54-.128*present+.15*portrait;
+    const dist=borrowed?.49+.19*portrait:.54-.128*present+.15*portrait;
     const yaw=-.22-.31*present;
     id.rotation.y=yaw+.19;
-    cardOffset.copy(id.position).applyAxisAngle(upAxis,-.19);
+    cardOffset.copy(borrowed&&phone?phone.position:id.position).applyAxisAngle(upAxis,-.19);
     grip.set(dist*tan*Math.min(camera.aspect,1.7)*(.58-.06*present),
-     -dist*tan*(.59-(.245+.09*portrait)*present)+moving*.009,-dist).sub(cardOffset);
+     -dist*tan*(borrowed?.23-.01*portrait:.59-(.245+.09*portrait)*present)+moving*(borrowed?.015:.009),-dist).sub(cardOffset);
    }else{
     const dist=.59+.105*portrait;
     grip.set(-dist*tan*Math.min(camera.aspect,1.45)*.60,-dist*tan*.075+moving*.009,-dist);
    }
    grip.multiplyScalar(heldScale).applyAxisAngle(axis,pitch);grip.y+=up;
    const pump=(reduce?0:gait.run)*MathUtils.smoothstep(pitch,-1.1,-.42);
-   rest.set(side*(.292+.035*crouch-.062*pump),hip+.039+(.43-moving*side*.086)*pump,
-    .118+moving*side*.17-.515*pump);
+   const drive=-moving*side;
+   const reach=.447+.06*drive;
+   const inward=Math.min(.246,reach*tan*camera.aspect*.69);
+   rest.set(side*MathUtils.lerp(.292+.035*crouch,inward-.033*drive*wide,pump),
+    MathUtils.lerp(hip+.039,up-reach*tan*(1.01-.34*drive),pump),
+    MathUtils.lerp(.118-drive*.17,-reach,pump));
    wrist.position.lerpVectors(rest,grip,t);
    wrist.scale.setScalar(1+(heldScale-1)*t);
    wrist.rotation.set((1-t)*(Math.PI-.27-pump*2.93)+t*(pitch-.035),-side*.19,side*(.09-moving*.055),'XYZ');
    from.set(side*(.268+.032*t),up-.29+.08*t,.264-.24*t);
    span(arm,from,wrist.position);
-   arm.scale.x=arm.scale.z=1-.42*t;
-   open.visible=t<.48&&pump<.55;closed.visible=!open.visible;
+   arm.scale.x=arm.scale.z=(.93-.44*t);
+   runner.visible=t<.48&&pump>=.55;
+   runner.rotation.set(.20+.12*drive,side*(.18+.07*drive),side*.19,'YXZ');
+   if(right){
+    phoneGrip.visible=borrowed&&!!phone;
+    if(phoneGrip.visible){
+     phoneGrip.position.copy(phone.position);phoneGrip.rotation.copy(phone.rotation);
+    }
+   }
+   open.visible=t<.48&&!runner.visible&&!borrowed;
+   closed.visible=!runner.visible&&!open.visible&&!borrowed;
    (right?id:tea).visible=t>=.48&&!borrowed;
    if(right)sockets.right.visible=t>=.48;
    if(!right)tea.rotation.z=reduce?0:Math.sin(clock*2.4)*.037+moving*.19;
   }
  }
  return {gait,sockets,update,dispose(){
-  root.removeFromParent();
+  releaseDevice();root.removeFromParent();
   const resources=new Set();
   root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);if(o.material.map)resources.add(o.material.map);}});
   resources.forEach(r=>r.dispose());

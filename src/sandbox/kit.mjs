@@ -44,14 +44,16 @@ export function installKit(state,allowed,crouched,toggleCrouch){
  function sync(){
   get('phone').setAttribute('aria-expanded',String(!!state.scene.phone));
   for(const item of ['tea','id'])get(item).setAttribute('aria-pressed',String(player.held===item));
-  get('show').hidden=player.held!=='id';
-  get('show').querySelector('span').textContent=player.showing?'Lower ID':'Show ID';
-  get('away').parentElement.hidden=!player.held;
+  get('show').hidden=!player.borrowed&&player.held!=='id';
+  get('show').querySelector('span').textContent=player.borrowed?'View phone':player.showing?'Lower ID':'Show ID';
+  get('away').hidden=!player.held;
+  get('away').parentElement.hidden=!player.held&&!player.borrowed;
   sprint.setAttribute('aria-pressed',String(player.sprint));
  }
  function act(command){
   if(hud.hidden||!allowed()||document.querySelector('dialog[open]'))return false;
   if(command==='phone'){state.emit('phone');return true;}
+  if(player.borrowed&&command==='show'){state.emit('inspect');return true;}
   if(player.borrowed&&command==='id'){
    state.emit('subtitle',{speaker:'Hands full',text:'Return the phone or find a bin.'});return true;
   }

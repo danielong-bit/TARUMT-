@@ -4,6 +4,7 @@ import {Group,PerspectiveCamera,Vector3} from 'three';
 import {impact,bumpWindow} from '../src/sandbox/crowd.mjs';
 import {lostPhones} from '../src/sandbox/lostPhones.mjs';
 import {createSandbox} from '../src/sandbox/state.mjs';
+import {studentScreen} from '../src/sandbox/studentScreen.mjs';
 
 test('only sprint impacts count, separating and cooling down rearms the same NPC',()=>{
  const n={hits:0,cool:0};
@@ -27,13 +28,32 @@ test('Confessions needs three distinct students inside seven seconds and resets'
  assert.equal(bump('b',9),false);
 });
 
+function canvas(){
+ const labels=[];
+ const ctx={fillRect(){},fillText(text){labels.push(text);},clearRect(){labels.length=0;},
+  save(){},beginPath(){},roundRect(){},clip(){},fill(){},restore(){}};
+ return {labels,getContext:()=>ctx};
+}
+
+test('each student app repaints its own content, retaining progress when campus time changes',()=>{
+ for(const [type,before,after] of [[0,'Today’s attendance','Class check-in'],[1,'Self pick-up','1 × Teh ais'],
+  [2,(1250).toLocaleString('en-US'),(1400).toLocaleString('en-US')]]){
+  const surface=canvas(),app=studentScreen(surface,type,'Mei',0);
+  app.draw(8.05);
+  assert.ok(surface.labels.includes('08:03')&&surface.labels.includes(before));
+  app.press();
+  assert.ok(surface.labels.includes(after)&&!surface.labels.includes(before));
+  app.draw(18.75);
+  assert.ok(surface.labels.includes('18:45')&&surface.labels.includes(after));
+ }
+});
+
 function fixture(t){
- const ctx={fillRect(){},fillText(){}};
- globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ globalThis.document={createElement:canvas};
  t.after(()=>{delete globalThis.document;});
  const state=createSandbox(),world=new Group(),hand=new Group(),cam=new PerspectiveCamera();
  const actor=()=>({sockets:{right:new Group()},play(){}});
- const owner={pos:new Vector3(0,.09,-.55),job:'scroll',actor:actor()};
+ const owner={name:'Mei',pos:new Vector3(0,.09,-.55),job:'scroll',actor:actor()};
  const cleaner={pos:new Vector3(4,0,1),actor:actor()};
  const posts=[],lines=[],bins=[];
  const api=lostPhones({state,people:[owner],world,cleaner,
@@ -54,8 +74,25 @@ function fixture(t){
  return {api,owner,cleaner,lines,state,hand,item,posts,aim,tick,bins};
 }
 
+test('inspection uses the held mesh texture and clears the device on leaving Gate 1',t=>{
+ const {api,state,item}=fixture(t);
+ const screen=item.group.children.find(o=>o.material.map).material.map.image;
+ let found;
+ state.on('foundDevice',value=>{found=value;});
+ state.emit('interact','pickup');
+ assert.equal(found,item);
+ assert.equal(found.app.canvas,screen);
+ const original=screen.labels.slice();
+ found.app.press();
+ assert.notDeepEqual(screen.labels,original);
+ api.leave();
+ assert.equal(found,null);
+});
+
 test('same lit prop transfers to player and back, or arcs into bin with one post',t=>{
  const {api,owner,state,hand,item,posts,aim,tick,bins}=fixture(t);
+ const changes=[];
+ state.on('foundDevice',device=>changes.push(device?.owner.name??null));
  state.emit('interact','pickup');
  assert.equal(owner.mode,'FOLLOW_BEGGING');
  assert.equal(item.group.parent,hand);
@@ -73,6 +110,7 @@ test('same lit prop transfers to player and back, or arcs into bin with one post
  assert.equal(owner.mode,'BIN');
  assert.ok(item.group.position.distanceTo(bins[0].position)<.9);
  assert.deepEqual(posts,['bin']);
+ assert.deepEqual(changes,['Mei',null,'Mei',null]);
  tick(10);assert.equal(owner.mode,'PATROL');
 });
 

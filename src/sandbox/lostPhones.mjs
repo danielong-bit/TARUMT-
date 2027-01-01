@@ -9,7 +9,7 @@ export function lostPhones({state,place,world,field,people,cleaner,say,audio,inc
   const bin=binModel();place(bin,u,v,.39);bin.rotation.y=gateAngle+(u<0?.5:-.5);return bin;
  });
  const phones=people.filter(n=>n.job==='scroll').map(owner=>{
-  const item={...smartphone(),owner,from:new Vector3(),to:new Vector3(),at:0};
+  const item={...smartphone(owner.name,state.scene.hour),owner,from:new Vector3(),to:new Vector3(),at:0};
   world.add(item.ring);owner.item=item;reset(item);return item;
  });
  const ray=new Ray(),point=new Vector3(),player=state.player;
@@ -18,6 +18,7 @@ export function lostPhones({state,place,world,field,people,cleaner,say,audio,inc
  const off=state.on('interact',act);
  function carry(on){
   player.borrowed=on;
+  state.emit('foundDevice',on?held:null);
   if(on){player.held=null;player.showing=false;}
   state.emit('phoneSync');
  }
@@ -44,6 +45,7 @@ export function lostPhones({state,place,world,field,people,cleaner,say,audio,inc
   to.y=(field.at(to.x,to.z).find(s=>s.id==='ground')?.y??player.y)+.15;
   item.mode='FALL';item.at=clock;n.mode='LOST';n.goal=to;item.buzz=0;
   group.scale.setScalar(1.18);
+  item.app.draw(state.scene.hour);item.screen.map.needsUpdate=true;
   say(n,'Aiyo! My phone!','drop');
  }
  function act(id){
@@ -55,8 +57,8 @@ export function lostPhones({state,place,world,field,people,cleaner,say,audio,inc
    held=item;carry(true);item.at=clock;item.buzz=clock+2.8;
    item.mode=owner.mode='FOLLOW_BEGGING';owner.goal=player;item.plead=clock+4.5;
    if(dist(owner.pos,player)<1.44)owner.stepBack=.82;
-   ring.visible=false;hand.add(group);group.position.set(-.047,.111,-.058);
-   group.scale.setScalar(.91);group.rotation.set(.1,-.1,.16);
+   ring.visible=false;hand.add(group);group.position.set(-.083,.115,-.029);
+   group.scale.setScalar(1.04);group.rotation.set(.075,-.05,.08);
    say(owner,'Bro give back lah, I need to scan attendance!','beg');
   }else if(id==='return'&&held===item){
    reset(item);owner.cool=2;owner.actor.play('Grab');

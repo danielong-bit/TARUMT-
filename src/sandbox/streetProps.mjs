@@ -1,8 +1,10 @@
 import {
  BoxGeometry,CanvasTexture,Color,CylinderGeometry,DoubleSide,Float32BufferAttribute,
- Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,RingGeometry,SRGBColorSpace
+ Shape,ExtrudeGeometry,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,RingGeometry,SRGBColorSpace
 } from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+import {studentScreen} from './studentScreen.mjs';
 
 // Merge the coloured parts of each small prop at construction time.
 function parts(){
@@ -16,8 +18,10 @@ function parts(){
  return {
   box:(t,x,y,z,w,h,d)=>add(new BoxGeometry(w,h,d),t,x,y,z),
   drum:(t,y,r,b,h,open=false)=>add(new CylinderGeometry(r,b,h,20,1,open),t,0,y,0),
+  add,
   bake(){
-   const result=new Mesh(mergeGeometries(shapes),new MeshStandardMaterial({vertexColors:true,side:DoubleSide}));
+   const arrays=shapes.some(g=>!g.index)?shapes.map(g=>g.index?g.toNonIndexed():g):shapes;
+   const result=new Mesh(mergeGeometries(arrays),new MeshStandardMaterial({vertexColors:true,side:DoubleSide}));
    shapes.forEach(s=>s.dispose());return result;
   }
  };
@@ -54,30 +58,37 @@ export function binModel(){
  }
  return bin;
 }
-export function smartphone(){
- const type=Math.floor(Math.random()*3),group=new Group();
- const screen=art(192,368,c=>{
-  const color=['#1374cc','#019e56','#a048e3'][type];
-  c.fillStyle='#f2fcff';c.fillRect(0,0,192,368);c.fillStyle=color;c.fillRect(0,0,192,95);
-  c.fillStyle='white';c.font='bold 14px system-ui';c.fillText('08:03',12,21);
-  c.font='bold 26px system-ui';c.fillText(['TAR UMT','GrabFood','Tile Dash'][type],11,66);
-  c.fillStyle='#152b4c';c.font='bold 21px system-ui';c.fillText(['Attendance','Nasi lemak','Score  1,234'][type],11,130);
-  for(let j=0;j<7;j++)for(let i=0;i<7;i++){
-   c.fillStyle=type===2?['#ef5981','#ffb03d','#6137aa','#2bd3dc'][(i+j*j)%4]:type===1?['#70a152','#ebe093','#b85334'][(i*i+j)%3]:
-    ((i*i+j*3+i*j)%5<3?'#0b426c':'#d3ecff');
-   c.fillRect(28+i*20,148+j*20,18,18);
-  }
-  c.fillStyle=color;c.fillRect(16,308,160,42);c.fillStyle='white';c.font='bold 17px system-ui';
-  c.fillText(['Scan to sign in','Order now','Play again'][type],33,335);
- });
- const body=new Mesh(new BoxGeometry(.104,.192,.016),new MeshStandardMaterial({color:0x19223f}));
- const glass=new Mesh(new PlaneGeometry(.095,.177),screen);glass.position.z=.009;
- group.add(body,glass);
+export function smartphone(owner,hour){
+ const group=new Group(),kit=parts();
+ function plate(w,h,r,d,z,color,x=0,y=0){
+  const s=new Shape();
+  s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);
+  s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);
+  s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);
+  s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
+  kit.add(new ExtrudeGeometry(s,{depth:d,curveSegments:5,bevelEnabled:false}),color,x,y,z);
+ }
+ plate(.049,.098,.014,.012,-.006,0x91a2b9);
+ plate(.048,.097,.014,.002,.006,0x080d16);
+ plate(.048,.097,.014,.001,-.007,0x354761);
+ plate(.022,.024,.008,.004,-.011,0x192739,.021,.065);
+ for(const [x,y] of [[.011,.076],[.031,.055]]){
+  plate(.009,.009,.009,.002,-.013,0x020510,x,y);
+  plate(.005,.005,.005,.001,-.014,0x31456a,x,y);
+ }
+ plate(.004,.004,.004,.001,-.012,0xffeacc,.031,.076);
+ for(const y of [.019,.042])kit.box(0x93a8c6,-.049,y,0,.003,.018,.006);
+ kit.box(0x93a8c6,.049,.018,0,.003,.027,.006);
+ const screen=art(400,860,()=>{}),app=studentScreen(screen.map.image,Math.floor(Math.random()*3),owner,hour);
+ screen.alphaTest=.5;screen.map.anisotropy=4;
+ app.draw(hour);
+ const glass=new Mesh(new PlaneGeometry(.09,.187),screen);glass.position.z=.0082;
+ group.add(kit.bake(),glass);
  const ring=new Mesh(new RingGeometry(.185,.212,24),new MeshBasicMaterial({
   color:0x69eafa,transparent:true,depthWrite:false,toneMapped:false,side:DoubleSide
  }));
  ring.rotation.x=-Math.PI/2;ring.visible=false;
- return {group,ring,screen};
+ return {group,ring,screen,app};
 }
 export function releaseProp(obj){
  obj.removeFromParent();obj.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});

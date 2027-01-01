@@ -1,3 +1,4 @@
+import {crowdPalm} from './handModel.mjs';
 import {
  BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh,
  MeshStandardMaterial, Object3D, SphereGeometry
@@ -81,7 +82,7 @@ export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251
   round(fore,skin,0,0,0,.117,.109,.12);
   taper(fore,skin,0,-.125,0,.119,.254,.121);
   if(side===1)taper(fore,boot,0,-.212,0,.12,.04,.122);
-  round(fore,skin,0,-.3,.01,.103,.164,.123);
+  shape(fore,crowdPalm(side),skin,0,-.244,.012,1.03,1.08,1.08);
   const leg=joint(hips,label+'UpLeg',side*.109,0,0);
   taper(leg,ink,0,-.22,0,.205,.428,.246);
   const shin=joint(leg,label+'Leg',0,-.426,0);

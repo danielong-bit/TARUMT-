@@ -1,3 +1,4 @@
+import {handModel} from './handModel.mjs';
 import {
  BoxGeometry,Color,CylinderGeometry,DoubleSide,Float32BufferAttribute,
  Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,
@@ -88,19 +89,9 @@ export function kitModel(brandUrl){
   }
   return finish();
  }
- function hand(side,grip){
-  oval(skin,0,0,0,.101,.105,.069);
-  for(let i=0;i<4;i++){
-   const x=side*(i-1.5)*.021,len=.085-Math.abs(i-1)*.009;
-   oval(skin,x,.045,-.013,.024,len,.029,-.34);
-   oval(skin,x,.075,-.04,.023,.028,.057,0);
-   if(grip)oval(skin,x,.059,-.064,.022,.053,.024,.2);
-  }
-  oval(skin,-side*.04,.037,.018,.039,.097,.042,.15,0,-side*.54);
-  return finish();
- }
+ const hand=(side,pose)=>handModel(surface,side,pose);
  function arm(){
-  tube(.5,.365,skin,0,-.5,0,.124,1,.119);
+  tube(.5,.316,skin,0,-.5,0,.112,1,.105);
   tube(.5,.49,blue,0,-.064,0,.151,.17,.149);
   return finish();
  }
