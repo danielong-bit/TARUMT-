@@ -268,8 +268,8 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   const group=document.createDocumentFragment();for(const p of plan.places)addPin(p,group);el('pins').append(group);await pause();
   for(const [p,pin] of pins)p.width=pin.offsetWidth;
   const assets={student:()=>student?.(camera.schedule),streets};
-  loading.progress('Preparing campus terrain map…','map');let prepared=await landscape;
-  loading.progress('Building campus overview…','map');
+  loading.progress('Loading campus terrain…','map');let prepared=await landscape;
+  loading.progress('Building the campus map…','map');
   const [built,entrance]=await Promise.all([
    buildInFrames(modelStages(T,plan,lite,assets,prepared,renderer.capabilities.maxTextureSize),pause),entranceReady
   ]);
@@ -316,7 +316,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   loading.begin('map','Opening campus…',{delay:0});await paintLoading();
   if(beforeDraw&&!await beforeDraw()){loading.cancel();discardCurtain();setOpen(false);return;}
   if(!camera){
-   await init();loading.progress('Preparing map graphics…','map');
+   await init();loading.progress('Drawing the map…','map');
    const rig=software?null:student?.(camera.schedule)?.model;
    const r=await camera.prepare(rig);
    if(!r.ready)throw Error('Map graphics preparation: '+r.reason);
