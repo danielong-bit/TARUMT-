@@ -16,7 +16,7 @@ import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {arenaDrive} from './arena-drive.mjs';
 import {buildArena} from './arena-model.mjs';
-import {historicSite,historicPad} from './arena-history.mjs';
+import {historicSite} from './arena-history.mjs';
 import {timeWave} from './time-wave.mjs';
 import {scanSection} from './scan-section.mjs';
 import {shuttleLoop} from './shuttle-loop.mjs';
@@ -210,8 +210,6 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  yield;yield* batch(blocks,new T.BoxGeometry());yield;yield* batch(plants,crownGeometry(T,lite),true);
  yield* batch(arenaBlocks,new T.BoxGeometry(),false,2);
  for(const phase of [0,1]){
-  const pad=historicPad(T,phase);
-  scene.add(pad);timeline.stage(pad,phase);
   yield* batch(historicSite(phase),new T.BoxGeometry(),false,phase);
  }
  step?.();

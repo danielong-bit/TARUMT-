@@ -48,6 +48,7 @@ export function timeWave(T,[x,z]){
      mvSite=instanceMatrix*mvSite;
     #endif
     mapXZ=(modelMatrix*mvSite).xz;`);
+   if(ground)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+groundPaint);
    s.fragmentShader=declarations+s.fragmentShader.replace('#include <clipping_planes_fragment>',
     '#include <clipping_planes_fragment>\n'+scan+(era>=0?'if(abs(mapLayer-siteYear)>.1)discard;':''))
     .replace('#include <opaque_fragment>',(ground?clouds:'')+rim+'\n#include <opaque_fragment>');
@@ -110,5 +111,32 @@ const clouds=`
   vec2 drift=mapXZ*.037+vec2(-.058,.023)*mapTime;
   float bank=sin(drift.x+sin(drift.y))+.65*cos(drift.y*1.7+.3*drift.x)+.32*sin(dot(drift,vec2(2.7,1.8)));
   outgoingLight*=1.-.16*(1.-cityGlow)*smoothstep(-.37,1.1,bank);
+ }
+`;
+
+// Paint the old pitch and construction soil in the actual terrain pass.
+// A separate horizontal mesh exposes its side on the Gate 1 slope.
+const groundPaint=`
+ if(siteYear<1.5){
+  vec2 delta=mapXZ-vec2(${arena.x},${arena.z});
+  vec2 ax=vec2(${Math.cos(arena.yaw).toFixed(6)},${Math.sin(arena.yaw).toFixed(6)});
+  vec2 uv=vec2(dot(delta,vec2(ax.x,-ax.y)),dot(delta,ax.yx));
+  vec2 q=abs(uv);
+  vec2 bend=vec2(q.x,max(q.y-24.,0.))/vec2(23.,19.);
+  float aa=clamp(length(fwidth(uv))*.42,.025,1.);
+  float border=(length(bend)-1.)*20.;
+  if(border<aa){
+   vec3 turf=vec3(.48,.24,.12);
+   if(siteYear<.5){
+    float mowing=smoothstep(-.06,.06,sin(uv.y*.785398));
+    turf=mix(vec3(.095,.278,.102),vec3(.124,.332,.136),mowing);
+    float chalk=min(abs(length(q)-4.9),max(q.y,q.x-16.));
+    chalk=min(chalk,abs(max(q.x-16.,q.y-27.5)));
+    chalk=min(chalk,abs(max(q.x-8.,abs(q.y-23.75)-3.75)));
+    chalk=min(chalk,abs(max(q.x-3.5,abs(q.y-25.75)-1.75)));
+    turf=mix(turf,vec3(.92,.92,.82),1.-smoothstep(.08-aa,.08+aa,chalk));
+   }
+   diffuseColor.rgb=mix(turf,diffuseColor.rgb,smoothstep(-aa,aa,border));
+  }
  }
 `;

@@ -1,3 +1,4 @@
+import {campusVisitors} from './campus-visitors.mjs';
 // Two private-demo ambient cats. No respawn, physics obstacle, or road wandering.
 // The supplied asset's authored morph sequence is reused; no rigid-body fake gait.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -24,6 +25,7 @@ export function selectCatSpots(mover){
 }
 export function catVisible(enabled,era,distance,dy,lite=false){return enabled&&era<.45&&distance<(lite?25:35)&&Math.abs(dy)<5;}
 export function installCampusCats(T,scene,{mover,url,lite,reduce}){
+ const visitors=campusVisitors(T,scene,mover,reduce);
  const spots=url?selectCatSpots(mover):[],root=new T.Group();root.name='Campus cats · present only';scene.add(root);
  let enabled=true,dead=false,status=url?'waiting':'disabled',error='',asset=null,pending=null;const cats=[];
  let shadowTex,shadowGeo,shadowMat;
@@ -54,6 +56,7 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
  return {prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
   tick(t,dt,p,camera,era){
    root.visible=enabled&&era<.45;
+   visitors.tick(t,dt,p,root.visible);
    if(root.visible&&status==='waiting'&&spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<58))start();
    for(const c of cats){
     const s=c.spot,d=Math.hypot(s.x-p.x,s.z-p.z);c.wrapper.visible=catVisible(enabled,era,d,s.y-p.y,lite);
@@ -61,7 +64,7 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
    }
   },
   stats:()=>({status,error,spots:spots.map(({label,x,y,z,supportId})=>({label,x,y,z,supportId})),visible:root.visible?cats.filter(c=>c.wrapper.visible).length:0,poses:cats.map(c=>({label:c.spot.label,visible:root.visible&&c.wrapper.visible,time:c.t,clipTime:c.action.time}))}),
-  dispose(){dead=true;scene.remove(root);for(const c of cats){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());}shadowTex?.dispose();shadowGeo?.dispose();shadowMat?.dispose();
+  dispose(){visitors.dispose();dead=true;scene.remove(root);for(const c of cats){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());}shadowTex?.dispose();shadowGeo?.dispose();shadowMat?.dispose();
    const gs=new Set(),ms=new Set(),ts=new Set();asset?.scene.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}});for(const g of gs)g.dispose();for(const m of ms){for(const v of Object.values(m))if(v?.isTexture)ts.add(v);m.dispose();}for(const t of ts)t.dispose();}
  };
 }

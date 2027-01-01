@@ -111,7 +111,7 @@ export function socialLook(from,to){return clamp(delta(from,to),-.9,.9);}
 // the animated shoulders/arms stay down instead of returning to the bind T-pose.
 // Sample once per model and ease to/from it only on the visible walking rig.
 const poses=new WeakMap();
-export function makeStandRig(T,avatar,clip){
+export function makeStandRig(T,avatar,clip,plantFeet=false){
  let pose=poses.get(clip);
  if(!pose){
   pose=[];
@@ -135,7 +135,14 @@ export function makeStandRig(T,avatar,clip){
  // The authored stance can address several tracks on the same joint.
  const nodes=new Map();
  avatar.pivot.traverse(b=>{if(!nodes.has(b.name))nodes.set(b.name,b);});
- const joints=pose.flatMap(k=>{const b=nodes.get(k.name);return b?[{...k,b,backup:b[k.prop].clone()}]:[];});
+ // Averaging bent knees from a walk leaves the pelvis low and the toes
+ // pitched down. Take the primary rig's lower body before playback starts.
+ const joints=pose.flatMap(k=>{
+  const b=nodes.get(k.name);
+  if(!b)return [];
+  const value=plantFeet&&/^(root|leg)/i.test(k.name)?b[k.prop].clone():k.value;
+  return [{...k,b,value,backup:b[k.prop].clone()}];
+ });
  let applied=false;
  return {restore(){if(applied)for(const j of joints)j.b[j.prop].copy(j.backup);applied=false;},
   apply(w){if(w<.001)return;for(const j of joints){

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import * as T from 'three';
 import {withRelaxedWalkFingers} from '../src/life-student-fingers.mjs';
 import {inPlaceWalk} from '../src/life-student-model.mjs';
+import {walkPose} from '../src/life-pose.mjs';
 import {makeStandRig} from '../src/life-student-social.mjs';
 const key=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 const files=['../src/assets/student-yuri.glb','../public/characters/mio.glb','../public/characters/mayu.glb'];
@@ -110,4 +111,29 @@ test('already authored finger movement is preserved; missing or incompatible cha
  const result=withRelaxedWalkFingers(T,model,clip);
  assert.equal(result.tracks.find(t=>t.name===finger.name),moving);
  assert.equal(withRelaxedWalkFingers(T,new T.Group(),clip),clip);
+});
+
+test('walking rig samples every nearby frame and returns both feet to rest from different stride phases',()=>{
+ const {model,walk}=loadRig(files[0]);
+ const feet=['leg_left_ankle','leg_right_ankle','leg_left_toe','leg_right_toe'].map(n=>model.getObjectByName(n));
+ const locate=()=>feet.map(o=>o.getWorldPosition(new T.Vector3()));
+ const neutral=locate(),mixer=new T.AnimationMixer(model);
+ const av={mixer,action:mixer.clipAction(walk),standRig:makeStandRig(T,{pivot:model},walk,true)};
+ const slot={},params={a:{idx:2},moving:true,pace:1.33,d:6,s:1,elapsed:1/60,reduce:false,inView:true};
+ const tick=()=>{
+  av.standRig.restore();
+  walkPose(av,slot,{walk,stride:1.6},params);
+ };
+ for(const frames of [7,19,33]){
+  params.moving=true;params.d=6;
+  for(let j=0;j<frames;j++){
+   params.fresh=j===0;
+   const before=av.action.time;tick();
+   assert.notEqual(av.action.time,before);
+  }
+  params.moving=false;params.d=26;
+  for(let j=0;j<40;j++)tick();
+  assert.equal(slot.standWeight,1);
+  locate().forEach((v,i)=>assert.ok(v.distanceTo(neutral[i])<.001,'foot '+i+' misses rest by '+v.distanceTo(neutral[i])));
+ }
 });

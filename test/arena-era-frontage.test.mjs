@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {timeWave} from '../src/overview/time-wave.mjs';
 import {arenaDrive} from '../src/overview/arena-drive.mjs';
-import {historicPad} from '../src/overview/arena-history.mjs';
-import {arenaLocal} from '../src/overview/arena-plan.mjs';
+import {historicSite} from '../src/overview/arena-history.mjs';
 import {buildNow} from '../src/build-stages.mjs';
 
 test('the two 2025 views retire the entire sign and both entrance roofs with the Arena',()=>{
@@ -25,19 +24,12 @@ test('the two 2025 views retire the entire sign and both entrance roofs with the
  }
 });
 
-test('historic turf and earthworks share smooth curved ends with closed side skirts',()=>{
- for(const phase of [0,1]){
-  const pad=historicPad(T,phase),position=pad.geometry.attributes.position;
-  const vertices=new Set(),points=new Map();
-  for(let i=0;i<position.count;i++){
-   const [u,v]=arenaLocal(position.getX(i),position.getZ(i));
-   assert.ok(Math.abs(u)<=23.001&&Math.abs(v)<=43.001);
-   const key=u.toFixed(3)+','+v.toFixed(3);
-   if(!points.has(key))points.set(key,new Set());
-   points.get(key).add(position.getY(i));
-   if(Math.abs(v)>24)vertices.add(key);
-  }
-  assert.ok(vertices.size>120);
-  assert.ok([...points.values()].every(heights=>heights.size===2));
- }
+test('the pitch follows terrain without raised grass slabs or freestanding chalk lines',()=>{
+ const wave=timeWave(T,[0,0]),mat=new T.MeshLambertMaterial();
+ wave.surface(mat,-1,true);
+ const s={vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>\n#include <map_fragment>\n#include <opaque_fragment>',uniforms:{}};
+ mat.onBeforeCompile(s);
+ assert.match(s.fragmentShader,/siteYear<1.5/);
+ assert.match(s.fragmentShader,/diffuseColor.rgb=mix\(turf/);
+ assert.ok(historicSite(0).every(row=>row[3]<=6&&row[5]<=22));
 });
