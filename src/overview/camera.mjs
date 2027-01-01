@@ -1,6 +1,6 @@
 import {bindCameraInput} from './camera-input.mjs';
 import {cameraLabels} from './camera-labels.mjs';
-import {diveDuration,diveLens,diveTarget,overviewFov,placeCamera} from './camera-pose.mjs';
+import {approachProgress,diveDuration,diveLens,diveTarget,overviewFov,placeCamera} from './camera-pose.mjs';
 import {roofStart} from './handoff.mjs';
 import {gateEntranceYaw} from '../gate-alignment.mjs';
 import {graph} from './path-data.mjs';
@@ -114,7 +114,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   frame=0;if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed||(lifeOnly&&document.hidden)||!frameAvailable())return;
   if(animate?.(now,pose))schedule();
   if(transition){
-   const {from,to,start,duration}=transition,u=clamp(((approaching?Math.max(now,performance.now()):now)-start)/duration,0,1),f=u*u*(3-2*u);
+   const {from,to}=transition,u=approachProgress(transition,approaching?Math.max(now,performance.now()):now,approaching?.canLand),f=u*u*(3-2*u);
    for(const k of Object.keys(to))pose[k]=from[k]+(to[k]-from[k])*f;
    if(approaching){
     if(u>0&&!approaching.moved){approaching.moved=true;performance.mark('campus-dive-motion');}
@@ -214,9 +214,9 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   },
   opening(){atHome='opening';selected=null;flatten(false);fly(opening());},
   home(){atHome=true;selected=null;flatten(false);fly(home());},
-  approach(point,done,heading,spawn){
+  approach(point,done,heading,spawn,canLand){
    const {arrival,x,z}=point,pad=graph.rows[graph.stops[arrival]];
-   approaching={done,pose:{...pose},flat,atHome};atHome=false;flatten(false);
+   approaching={done,canLand,pose:{...pose},flat,atHome};atHome=false;flatten(false);
    if(arrival==='resume')heading=point.yaw;else if(arrival==='gate-1')heading=gateEntranceYaw;
    else if(arrival==='arena-roof')heading=roofStart.yaw;else if(heading==null&&pad&&Math.hypot(pad[0]-x,pad[1]-z)>3)heading=Math.atan2(pad[0]-x,pad[1]-z);
    pointerMap.clear();

@@ -1,3 +1,4 @@
+import {gateProgress} from './loading/map-progress.mjs';
 import {drainGpu,warmStates,warmState,uploadMaps} from './startup-resources.mjs';
 import {deferTurn,preparingGate} from './startup-idle.mjs';
 import {softwareContext,representativeMeshes} from './startup-materials.mjs';
@@ -13,6 +14,7 @@ export {warmCampusIdle} from './startup-idle.mjs';
 
 export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,student=null,ahead=null,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
  const gl=renderer.getContext();
+ const progress=walking?gateProgress.get(renderer):null;
  if(gl.isContextLost())return {ready:false,reason:'context-lost'};
  if(typeof renderer.compileAsync!=='function')return {ready:false,reason:'unsupported'};
  const state=warmState(renderer),fenceSupported=['fenceSync','clientWaitSync','deleteSync','flush'].every(key=>typeof gl[key]==='function');
@@ -69,16 +71,17 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     // a shadow, but its colour shader can wait for the idle pass.
     const reflected=walking?reflectionObjects(T,camera,reflection,near,view.children):[];
     const main=offscreen&&reflected.length?[...new Set([...view.children,...reflected])]:view.children;
-    let work=await compileSlices(T,renderer,scene,camera,main,target,options);
+    let work=await compileSlices(T,renderer,scene,camera,main,target,{...options,onProgress:progress?.layout});
     if(walking&&!stopped()){
      if(reflected.length&&!offscreen)work+=await compileSlices(T,renderer,scene,camera,reflected,shadowTarget,options);
      const depth=await shadowViews(T,renderer,scene,camera,near,false,stopped);
      work+=await compileSlices(T,renderer,scene,camera,depth.views,shadowTarget,{...options,depth:true});
     }
     if(stopped())return failed('context-lost');
-    const settled=await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs);
+    const settled=await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs,progress?.link);
     if(settled<0||stopped()){state.softwareReady.delete(scene);return failed('program-fence');}
     work+=settled;
+    progress?.textures();
     work+=await uploadMaps(renderer,view,gl,{serialFences:false,stopped,extraTextures});
     if(stopped())return failed('context-lost');
     // A completed no-work revisit needs no additional driver round-trip.
@@ -99,7 +102,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    student?.traverseVisible(o=>{
     if(o.isMesh&&o.material&&o.layers.test(camera.layers)){turn.push(o);colorMeshes.push(o);}
    });
-   // On a cold Gate 1 visit the aerial camera is already approaching.
+   // Prime the first Gate 1 view before opening the overview.
    // Queue off-axis and next-cell variants first in the idle pass. Their
    // materials stay intact and are always drawable if the player turns.
    const defer=walking&&preparingGate(renderer);
@@ -121,7 +124,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    // Only prepare program variants for upcoming cells. Leave textures,
    // shadow casters and the first draw limited to the current surroundings.
    const main=await representativeMeshes(defer?colorMeshes:colorMeshes.concat(upcoming),stopped);
-   await compileSlices(T,renderer,scene,camera,main,target,{stopped,software,lighting});
+   await compileSlices(T,renderer,scene,camera,main,target,{stopped,software,lighting,onProgress:progress?.layout});
    if(walking){
     // The reflected view uses a different frustum but the same real render
     // target colour space as the film pass. Keep this to objects that can
@@ -137,7 +140,8 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     textures.children.push(...depth.casters);
    }
    if(stopped())return failed('context-lost');
-   if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs)<0||stopped())return failed('program-fence');
+   if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs,progress?.link)<0||stopped())return failed('program-fence');
+   progress?.textures();
    await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
    return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}

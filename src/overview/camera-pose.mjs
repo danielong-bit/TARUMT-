@@ -5,6 +5,18 @@ import {approachFrame} from './handoff.mjs';
 
 export const diveDuration=1600;
 export const overviewFov=34;
+
+// If the lighting or viewport changed after the Gate 1 warm-up, reserve
+// the final descent until the walking loop can actually submit a frame.
+export function approachProgress(transition,now,canLand){
+ const elapsed=(now-transition.start)/transition.duration;
+ if(canLand&&!canLand()&&elapsed>.65){
+  const u=.65+.2*(1-Math.exp((.65-elapsed)/.2));
+  transition.delay=elapsed-u;
+  return u;
+ }
+ return Math.max(0,Math.min(1,elapsed-(transition.delay??0)));
+}
 export function diveLens(u,w,h,touch){
  const lens=campusCameraFov(w,h,{touch}),t=Math.min(1,u/.8);
  return overviewFov+(lens-overviewFov)*t*t*(3-2*t)+4*Math.sin(Math.PI*u)**2;

@@ -75,7 +75,7 @@ export async function shadowViews(T,renderer,scene,camera,meshes,all=false,stopp
 // not compileAsync's last program per material. KHR completion can be polled
 // without a synchronous link query; without it, fence first and amortize the
 // required driver queries over several frame opportunities.
-export async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null,strict=false,timeoutMs=10000){
+export async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=afterPaint,software=false,beforeQuery=null,strict=false,timeoutMs=10000,onProgress){
  const seen=warmState(renderer).programs;
  const programs=(renderer.info?.programs??[]).filter(p=>!seen.has(p));
  if(!programs.length)return 0;
@@ -100,7 +100,7 @@ export async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=af
      program.getAttributes?.();
      seen.add(program);
      pending.splice(i,1);
-     settled++;progressed=true;
+     settled++;progressed=true;onProgress?.(settled/programs.length);
      if(beforeQuery||performance.now()-start>=8)break;
     }
    }
@@ -121,7 +121,7 @@ export async function settlePrograms(renderer,gl,stopped=()=>false,yieldFrame=af
   program.getUniforms?.();
   program.getAttributes?.();
   seen.add(program);
-  settled++;
+  settled++;onProgress?.(settled/programs.length);
   // Keep the idle job interruptible between queries. During startup, a
   // batch of already-linked programs can share the same frame budget.
   if(beforeQuery||performance.now()-start>=(software?10:8)){await yieldFrame();start=performance.now();}
@@ -156,7 +156,7 @@ export function compileLighting(T,renderer,scene,camera){
   renderer.localClippingEnabled,renderer.clippingPlanes?.length,camera.layers.mask]);
  return {scene:lightScene,key};
 }
-export async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false,stopped=()=>false,software=false,lighting=null,bindingContext=null,skipBindings=false}={}){
+export async function compileSlices(T,renderer,scene,camera,objects,target,{depth=false,stopped=()=>false,software=false,lighting=null,bindingContext=null,skipBindings=false,onProgress}={}){
  const previous=renderer.getRenderTarget(),pause=framePause();
  const lightScene=lighting?.scene??scene;
  let known;
@@ -206,6 +206,7 @@ export async function compileSlices(T,renderer,scene,camera,objects,target,{dept
    if(depth)lightScene.fog=fog;
   }
   i+=slice.length;
+  onProgress?.(i/objects.length);
   // Drivers can block even with hardware acceleration. Shrink the next
   // compile batch on a slow call, and grow only after three cheap calls.
   const elapsed=performance.now()-begin;

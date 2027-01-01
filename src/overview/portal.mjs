@@ -7,7 +7,7 @@ import {lightPreset} from './clock.mjs';
 import {campusPlan} from './plan.mjs';
 import {portalPlaces,wirePortal,applyLighting} from './portal-places.mjs';
 import {prepareMap,mapRebuild} from './portal-model.mjs';
-import {mapProgress} from '../loading/map-progress.mjs';
+import {gateStartup} from './gate-startup.mjs';
 import {viewSwap,warmWhenIdle} from './view-swap.mjs';
 import {makeCamera} from './camera.mjs';
 import {setupUI,control} from './ui.mjs';
@@ -82,6 +82,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  }});
  let resolveWalk,step,destination;
  const walkReady=new Promise(resolve=>{resolveWalk=resolve;});
+ const startup=gateStartup({enabled:initial&&!ownerHome&&!preload&&!__QA__,renderer,loading,boot:bootStart,request:onWalkRequest});
  let walkFraction=0;
  const transfer=handoff({
   async prepare(action,done,currentRequest){
@@ -121,7 +122,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    }else if(state==='idle')el('stage').focus({preventScroll:true});
   }
  });
- const start=a=>{if(!entry.committed)transfer.start(a);},reveal=()=>{loading.rendered('world');swap.reveal();};
+ const start=a=>{if(!entry.committed)transfer.start(a);},reveal=()=>{if(startup.reveal())return;entry.reveal();loading.rendered('world');swap.reveal();};
  const {addPin,choose,search,stats,more,layers}=portalPlaces({
   root,el,pins,previews,corrections,dismiss,tool,endTool,panel,start,report,admin,
   get camera(){return camera;},get ctx(){return ctx;},get plan(){return plan;},
@@ -168,7 +169,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  }
  const lighting=value=>applyLighting({env,model,el,camera},value);
  async function init(){
-  plan=campusPlan();step=mapProgress(loading);
+  plan=campusPlan();step=startup.start();
   if(initial&&!ownerHome&&!preload)expectGate(renderer);
   let base,draft,badge;
   const result=await prepareMap({T,plan,lite,renderer,getGate,step,loading,student:()=>student?.(camera.schedule),
@@ -186,7 +187,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
     if(el('query').disabled)el('query').disabled=false;
     if(step){
      step('frame');step=null;
-     if(!ownerHome&&!preload)prepareWalk();
+     if(!game&&!ownerHome&&!preload)prepareWalk();
     }
     loading.rendered('map');
    }});
@@ -204,12 +205,10 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   if(!camera){
    setOpen(true);loading.begin('map','Opening campus…');await paintLoading();
    await init();step('camera');loading.progress('Drawing the map…','map');
-   // Start the independent ground worker after the map worker retires.
-   if(initial&&!ownerHome&&!preload&&!lite&&!__QA__){bootStart(true);prepareWalk();}
    const rig=software?null:student?.(camera.schedule)?.model;
    const r=await camera.prepare(rig);
    if(!r.ready)throw Error('Map graphics preparation: '+r.reason);
-   step('graphics');
+   step('graphics');await startup.prepare(walkReady);
   }
   if(holdForPreload){loading.begin('world','Loading walking scene…');bootStart(true);return;}
   function present(){
@@ -234,14 +233,15 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  return {show,boot,reveal,beginWalk(a){if(entry.committed)return;dismiss();start(a);},...(__OWNER__?{openStudio}:{}),
   async finishPreload(){await show(null);},
   setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();},
-  get active(){return !root.hidden&&!entry.committed;},
+  get active(){return !root.hidden&&!entry.committed&&!startup.drawing;},
   get cameraIdle(){return !!step||!camera||camera.idle;},
   progress(m,fraction){
    if(Number.isFinite(fraction))walkFraction=fraction;
    if(m)phase=({'Loading Jalan Malinja…':'Loading surrounding area…','Preparing campus views…':'Preparing walking views…'})[m]||m;
    if(transfer.busy&&!game&&m&&!el('wait').firstChild.hidden)el('wait').firstChild.textContent=phase;
+   startup.progress(m&&phase,fraction);
    loading.progress(transfer.busy||preload&&!game?phase:m,'world',walkFraction);
   },
-  ready(api){game=api;resolveWalk();transfer.ready();}
+  ready(api){game=api;resolveWalk(api);transfer.ready();}
  };
 }

@@ -10,12 +10,24 @@ export function beforeWalkFrame(ready){
  const entry=pendingEntry={ready};
  return ()=>{if(pendingEntry===entry)pendingEntry=null;};
 }
+// The reveal fence resolves before the normal input lock is released.
+// Deliver buffered movement inside the very next eligible game tick.
+let landingInput=null;
+export function onFirstControlFrame(callback){
+ landingInput=callback;
+ return ()=>{if(landingInput===callback)landingInput=null;};
+}
 function wantsFrame({ hidden, paused, elapsed, forced = !1, renderMs = 0 }) {
  if(!hidden&&pendingEntry){
   const ready=pendingEntry.ready;
   pendingEntry.ready=null;
   ready?.();
   return false;
+ }
+ if(!hidden&&landingInput){
+  const resume=landingInput;
+  landingInput=null;
+  resume(paused);
  }
  return !hidden && (!paused || forced || elapsed >= menuInterval(renderMs));
 }

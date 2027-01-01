@@ -1,3 +1,4 @@
+import {landingKeys} from './landing-keys.mjs';
 import {beginGate,endGate} from '../startup-idle.mjs';
 import {beforeWalkFrame} from '../frame-policy.mjs';
 import {deferWalkFit} from '../frame-budget.mjs';
@@ -13,9 +14,9 @@ export function gateDive(camera,point,onWait){
  camera.approach(point,()=>{
   if(stopped)return;
   arrived=true;
-  performance.mark('campus-dive-landed');
+  performance.mark('campus-dive-approach-complete');
   if(ready)ready();else onWait?.();
- });
+ },undefined,undefined,()=>!!ready);
  return {
   get arrived(){return arrived;},
   ready(land,fail){
@@ -28,7 +29,8 @@ export function gateDive(camera,point,onWait){
 }
 
 export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
- let cancel=null,dive=null;
+ const keys=landingKeys();
+ let cancel=null,dive=null,landing=false;
  const blockKeys=e=>{
   if(!cancel||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape')el('cancel').click();
@@ -43,7 +45,7 @@ export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
   const applySize=deferWalkFit(renderer);
   let release;
   const stop=cancel=()=>{
-   cancel=null;endGate(renderer);release();applySize(false);swap.clear();
+   cancel=null;keys.cancel();endGate(renderer);release();applySize(false);swap.clear();
   };
   function abort(error){
    if(cancel!==stop)return;
@@ -56,7 +58,7 @@ export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
     const held=await camera.hold();
     if(cancel!==stop)return;
     if(!held)throw Error('Aerial frame did not retire');
-    camera.hide();finish();cancel=dive=null;endGate(renderer,true);
+    landing=!!dive;camera.hide();finish();cancel=dive=null;endGate(renderer,true);
     applySize();release();
    }catch(error){abort(error);}
   }
@@ -74,14 +76,17 @@ export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
  return {
   launch,
   begin(action,camera,point){
-   if(action!=='gate-1'||!point||reduce)return;
+   if(action!=='gate-1'||!point)return;
+   keys.begin();
+   if(reduce)return;
    el('wait').firstChild.hidden=true;
-   dive=gateDive(camera,point,()=>{
-    const status=el('wait').firstChild;
-    status.textContent='Preparing your walk…';status.hidden=false;
-   });
+   dive=gateDive(camera,point);
   },
-  cancel(){dive?.stop();dive=null;cancel?.();},
+  reveal(){
+   if(landing){performance.mark('campus-dive-landed');landing=false;}
+   keys.reveal();
+  },
+  cancel(){keys.cancel();dive?.stop();dive=null;cancel?.();},
   get committed(){return !!cancel;}
  };
 }
