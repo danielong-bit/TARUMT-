@@ -1,3 +1,4 @@
+import {glassTime} from '../glass-time.mjs';
 import {campusExposure} from '../daylight.mjs';
 import {expectGate} from '../startup-idle.mjs';
 import {walkEntry} from './walk-entry.mjs';
@@ -23,15 +24,14 @@ import {albumPanel} from './album.mjs';
 import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {inspect} from './tools.mjs';
 import {openCampusTours} from './player-discovery.mjs';
-import './portal.css';
-import './tools.css';
+import './portal.css';import './tools.css';
 export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,smooth,software,corrections,student,initial,preload=false,ownerHome=false,onWalkRequest}){
  const root=document.getElementById('campus-portal'),el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
  let studio=null,studioDock=null,studioActive=false,studioTool='inbox',phase='Entering campus…',pendingFlight=null;
  const env=lightPreset('auto'),boot=new Promise(r=>{bootStart=r;}),pins=new Map();
  const tools={nav:routePanel,weather:weatherPanel,flight:flightPanel,...(__OWNER__?{editor:editorPanel}:{}),album:albumPanel,bus:busSchedulePanel};
- const setOpen=on=>{root.hidden=!on;document.body.classList.toggle('oa-open',on);document.getElementById('entry').inert=on;};
+ const setOpen=on=>{if(on)glassTime(env.hour);root.hidden=!on;document.body.classList.toggle('oa-open',on);document.getElementById('entry').inert=on;};
  function endTool(){
   cleanup?.();cleanup=null;camera.overlay(null);
   if(previous){const {flat,...pose}=previous;camera.view(pose,flat);previous=null;}
@@ -168,7 +168,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   });
   studio.show();
  }
- const expose=()=>{renderer.toneMappingExposure=campusExposure(env.hour);};
+ const expose=()=>{glassTime(env.hour);renderer.toneMappingExposure=campusExposure(env.hour);};
  const lighting=value=>{applyLighting({env,model,el,camera},value);expose();};
  async function init(){
   plan=campusPlan();step=startup.start();

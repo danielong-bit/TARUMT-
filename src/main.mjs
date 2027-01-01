@@ -156,6 +156,10 @@ import {installFriends} from './friends/friends.mjs';
 import {meetAtGate} from './friends/avatars.mjs';
 import {stops as partyStops} from './friends/room.mjs';
 import './compact.css';
+import './glass.css';
+import {walkTimetable} from './walk-bus.mjs';
+import {glassTime,shortArrival} from './glass-time.mjs';
+import {setupPostcard,postcardScale,printCard} from './postcard.mjs';
 
 await openCampus();
 async function openCampus(){
@@ -801,7 +805,9 @@ function syncBusAction(){
  if(busAction.textContent!==label)busAction.textContent=label;
 }
 
-const campusCats=installCampusCats(T,scene,{mover,lite,reduce,url:import.meta.env.VITE_CAMPUS_CAT_URL});
+const campusCats=installCampusCats(T,scene,{mover,lite,reduce,canvas:renderer.domElement,camera,
+ active:()=>!paused&&!portal.active&&!studentDialogue.isOpen()&&!document.body.classList.contains('framing'),
+ volume:()=>mute?0:playerAudio.volume});
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{if(busRide){lifeSwitch.checked=true;return;}campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
 const airMover=createVerticalMover({field,colliders:colliders.filter(b=>Number.isFinite(b.minY)&&Number.isFinite(b.maxY)),world:worldV7});
 const tourEnv=$('tour-environment'),envLabel=$('tour-env-label'),envChoices=[...tourEnv.querySelectorAll('[data-env]')];
@@ -998,7 +1004,7 @@ const entryNotice=deferredWalkNotice(entryNoticeDeferred,notice=>{
  $('world-caption').classList.remove('show');
  zoneMeta.textContent=[number!==null?String(number).padStart(2,'0'):null,
   target?'2126':'2026',v?TOUR_WEATHER[v.weather].label:null,v?TOUR_TIME[v.period]:null].filter(Boolean).join('  ·  ');
- zoneName.textContent=name;zoneTitle.classList.add('show');
+ zoneName.textContent=shortArrival(name);zoneTitle.classList.add('show');
  zoneTimer=setTimeout(()=>zoneTitle.classList.remove('show'),2450);
 });
 function locationTitle(name,number=null){
@@ -1351,7 +1357,7 @@ function cycle(t,prepare=false,preloading=false){
  const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
  // The exposure meter uses persistent 1x1 targets. Keep its history across
  // adaptive resolution changes to avoid a brightness jump during movement.
- if(!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed))fitBuffer();
+ if(!capturePending&&!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed))fitBuffer();
  if(trailer){showShot(trailerT);trailerT+=1/24;}
  const airborne=flight?.phase==='air';
  const wasRiding=!!busRide;if(wasRiding){campusBus.tick(time,paused?0:dt,null,camera,blend);currentBusRide();}
@@ -1554,8 +1560,8 @@ function cycle(t,prepare=false,preloading=false){
  story.tick(p,socialAllowed,studentDialogue.isOpen());syncStory();
  const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen()&&
   (!portalWeather||metStudent||Math.hypot(p.x+32,p.z+81)<18);if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
- const campusHour=flight?.mode==='tour'?({day:14,dusk:18.75,night:21})[tourWeather.target.period]
-  :portalWeather?walkHour:glowSwitch.checked?18.75:15;
+ const campusHour=sceneHour();
+ if(!portal.active)glassTime(campusHour);
  campusLife.tick(time,dt,p,camera,blend,{hour:campusHour,interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
  if(studentDialogue.isOpen()&&campusLife.talkingId&&campusLife.talkingId()===null)studentDialogue.close('range');
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed});
@@ -1818,10 +1824,12 @@ const onlineRooms=!!document.querySelector('meta[name="campus-friends"][content=
 const keyCap=key=>'<kbd aria-hidden="true">'+key+'</kbd>';
 $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Campus map · M','<span>Map</span>'+keyCap('M'))+
  overviewControl('route','path','Route arrow · N','<span>Route</span>'+keyCap('N'))+
+ overviewControl('postcard','camera','Postcard camera · O')+
  overviewControl('actions','more','More walking options','<span>More</span>')+
  '<div id="walk-actions" hidden>'+
  overviewControl('hints','help','Show controls','<span>How to play</span>')+
  overviewControl('back','layers','3D overview · B','<span>3D overview</span>'+keyCap('B'))+
+ overviewControl('schedule','bus','Shuttle timetable','<span>Shuttle timetable</span>')+
  (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
  overviewControl('time','moon','Lighting · L')+
  overviewControl('shoot-walk','photo','Save to campus album','<span>Take photo</span>')+
@@ -1840,6 +1848,32 @@ if(__OWNER__){
  $('oa-walk-studio').onclick=()=>overviewFromWalk(false,true);
 }
 $('oa-report').onclick=correctWalk;
+walkTimetable($('oa-schedule'),()=>{closeWalkTools();clearWalkInput();});
+function sceneHour(){
+ return flight?.mode==='tour'?({day:14,dusk:18.75,night:21})[tourWeather.target.period]
+  :portalWeather?walkHour:glowSwitch.checked?18.75:15;
+}
+const photoReady=()=>!disposed&&!paused&&!portal.active&&!graphics.lost()&&!overviewPending&&!entryWarmPending&&
+ !eraController.pending&&!eraGraphicsBlocked&&!studentDialogue.isOpen()&&!document.querySelector('dialog[open]');
+setupPostcard({
+ button:$('oa-postcard'),canOpen:()=>!capturePending&&photoReady(),
+ enter(){closeWalkTools();clearWalkInput();hadLock=false;document.exitPointerLock?.();},
+ async capture(blur){
+  capturePending=true;
+  let changed=false;
+  try{
+   if(!await readyForCapture(photoReady))throw Error('View unavailable');
+   const ratio=postcardScale(innerWidth,innerHeight,renderer.capabilities.maxTextureSize,touch);
+   fitOnDraw=false;changed=true;
+   fitCanvas(renderer,innerWidth,innerHeight,ratio);
+   cycle(performance.now());
+   return printCard(renderer.domElement,sceneHour(),blur,innerWidth);
+  }finally{
+   capturePending=false;forceFrame=true;
+   if(changed){fitBuffer();cycle(performance.now());}
+  }
+ }
+});
 async function readyForCapture(allowed){
  // Paint the status immediately. Do not submit another GPU frame while the
  // previous one is outstanding on software/low-end systems.

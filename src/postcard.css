@@ -1,0 +1,31 @@
+body.framing>:not(#world,#postcard,script){visibility:hidden!important;pointer-events:none!important}
+#postcard:not([hidden]){
+ position:fixed;inset:0;pointer-events:none;z-index:300;display:grid;place-items:center;
+ font:500 14px/1.4 system-ui,sans-serif;color:var(--type)
+}
+#postcard:before{content:"";position:absolute;inset:0;backdrop-filter:blur(var(--defocus,0px));mask-image:linear-gradient(black,transparent 37% 63%,black)}
+#postcard .pc-frame{
+ position:absolute;inset:5%;border:1px solid #ffffff57;
+ background:linear-gradient(90deg,transparent 33.25%,#ffffff33 33.33%,transparent 33.42% 66.58%,#ffffff33 66.66%,transparent 66.75%),
+ linear-gradient(transparent 33.25%,#ffffff33 33.33%,transparent 33.42% 66.58%,#ffffff33 66.66%,transparent 66.75%);
+}
+#postcard .pc-bar{
+ position:absolute;bottom:max(6vh,env(safe-area-inset-bottom));pointer-events:auto;display:flex;align-items:center;
+ padding:6px;gap:14px;border-radius:30px;max-width:96vw;
+}
+#postcard button{color:inherit;background:none;min-height:44px;border:0;font:600 14px system-ui;cursor:pointer;padding:0 18px}
+#postcard .pc-exit{font:24px system-ui;width:44px;padding:0;border-radius:50%}
+#postcard .pc-exit:hover{background:var(--wash)}
+#postcard label:not([hidden]){display:flex;gap:9px;align-items:center;font-size:13px}
+#postcard input{width:clamp(60px,16vw,135px);accent-color:var(--accent)}
+#postcard output:not(:empty),#cat-find:not([hidden]){
+ position:fixed;bottom:calc(7vh + 68px);left:50%;transform:translateX(-50%);
+ background:var(--pane);border-radius:24px;padding:10px 18px;font:600 14px system-ui;
+ white-space:nowrap;pointer-events:none;z-index:302;
+}
+.cat-heart{font:24px Georgia;color:#ff5367;text-shadow:0 1px 3px #5926309c;position:fixed;pointer-events:none;z-index:301}
+@media(max-width:440px){
+ #postcard .pc-bar{gap:5px}
+ #postcard label:not([hidden]){flex-direction:column;gap:0;font-size:11px}
+ #postcard .pc-save{padding-inline:12px;font-size:13px}
+}

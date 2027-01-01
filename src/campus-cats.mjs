@@ -1,3 +1,4 @@
+import {catHunt,dens} from './cat-hunt.mjs';
 import {campusVisitors} from './campus-visitors.mjs';
 // Two private-demo ambient cats. No respawn, physics obstacle, or road wandering.
 // The supplied asset's authored morph sequence is reused; no rigid-body fake gait.
@@ -6,8 +7,8 @@ export const CAT_SPOTS=Object.freeze([
  {label:'Main Library',candidates:[[-33.6,-81.25],[-34.05,-81.64],[-33.3,-81.64]],yaw:.8,phase:0},
  {label:'Yum Yum',candidates:[[-54.85,6.12],[-55.15,7.1],[-55.40,6.45],[-56.2,8.25]],yaw:2.25,phase:3.7}
 ]);
-export function selectCatSpots(mover){
- return CAT_SPOTS.flatMap(site=>{
+export function selectCatSpots(mover,sites=CAT_SPOTS){
+ return sites.flatMap(site=>{
   for(const [x,z] of site.candidates){
    const candidates=mover.field.at(x,z),ground=candidates.find(f=>f.id==='ground');
    for(const f of candidates.slice().sort((a,b)=>b.y-a.y)){
@@ -24,9 +25,11 @@ export function selectCatSpots(mover){
  });
 }
 export function catVisible(enabled,era,distance,dy,lite=false){return enabled&&era<.45&&distance<(lite?25:35)&&Math.abs(dy)<5;}
-export function installCampusCats(T,scene,{mover,url,lite,reduce}){
+export function installCampusCats(T,scene,options){
+ const {mover,url,lite,reduce}=options;
  const visitors=campusVisitors(T,scene,mover,reduce);
- const spots=url?selectCatSpots(mover):[],root=new T.Group();root.name='Campus cats · present only';scene.add(root);
+ const spots=url?selectCatSpots(mover):selectCatSpots(mover,dens.map(([label,,candidates])=>({label,candidates,yaw:.6}))),root=new T.Group();root.name='Campus cats · present only';scene.add(root);
+ const hunt=!url&&options.canvas?catHunt(T,root,spots,options):null;
  let enabled=true,dead=false,status=url?'waiting':'disabled',error='',asset=null,pending=null;const cats=[];
  let shadowTex,shadowGeo,shadowMat;
  function mount(gltf){
@@ -56,7 +59,7 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
  return {prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
   tick(t,dt,p,camera,era){
    root.visible=enabled&&era<.45;
-   visitors.tick(t,dt,p,root.visible);
+   visitors.tick(t,dt,p,root.visible);hunt?.tick(t,p);
    if(root.visible&&status==='waiting'&&spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<58))start();
    for(const c of cats){
     const s=c.spot,d=Math.hypot(s.x-p.x,s.z-p.z);c.wrapper.visible=catVisible(enabled,era,d,s.y-p.y,lite);
@@ -64,7 +67,7 @@ export function installCampusCats(T,scene,{mover,url,lite,reduce}){
    }
   },
   stats:()=>({status,error,spots:spots.map(({label,x,y,z,supportId})=>({label,x,y,z,supportId})),visible:root.visible?cats.filter(c=>c.wrapper.visible).length:0,poses:cats.map(c=>({label:c.spot.label,visible:root.visible&&c.wrapper.visible,time:c.t,clipTime:c.action.time}))}),
-  dispose(){visitors.dispose();dead=true;scene.remove(root);for(const c of cats){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());}shadowTex?.dispose();shadowGeo?.dispose();shadowMat?.dispose();
+  dispose(){visitors.dispose();hunt?.dispose();dead=true;scene.remove(root);for(const c of cats){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());}shadowTex?.dispose();shadowGeo?.dispose();shadowMat?.dispose();
    const gs=new Set(),ms=new Set(),ts=new Set();asset?.scene.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}});for(const g of gs)g.dispose();for(const m of ms){for(const v of Object.values(m))if(v?.isTexture)ts.add(v);m.dispose();}for(const t of ts)t.dispose();}
  };
 }

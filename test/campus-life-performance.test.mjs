@@ -47,7 +47,7 @@ test('off-district route fast-path advances exact clocks and reduced birds avoid
   }};
   life=installCampusLife(T,scene,{mover,lite:false,reduce:true,loadStudent:()=>Promise.resolve(template)});
   await new Promise(resolve=>setImmediate(resolve));
-  const remote={x:500,y:0,z:-300},near={x:-6,y:0,z:92};
+  const remote={x:500,y:0,z:-300},near={x:-5,y:0,z:60};
   const options={interactionAllowed:false};
   life.tick(0,.025,remote,camera,0,options);
   const birds=scene.getObjectByName('Living campus · independent ambient scene').children.filter(m=>m.isInstancedMesh);
@@ -56,9 +56,9 @@ test('off-district route fast-path advances exact clocks and reduced birds avoid
   const steps=400,dt=.025;
   for(let i=1;i<=steps;i++)life.tick(i*dt,dt,remote,camera,0,options);
   assert.deepEqual(birds.map(m=>m.instanceMatrix.version),versions);
-  // Gate 1 west route is actor 0; all earlier updates were beyond 48m.
+  // Gate 1 Arena footpath is actor 0; all earlier updates were beyond 48m.
   // Use the original seeded phase and exact accumulated movement clock.
-  const route=preflightLifeRoute(campusLifeRoutes[0][1],mover),walkers=campusLifeRoutes[0][2]+1;
+  const route=preflightLifeRoute(campusLifeRoutes[0][1],mover),walkers=campusLifeRoutes[0][2]+(route.length>=20?1:0);
   let clock=route.length/1.02*.45/walkers;
   for(let i=0;i<steps+1;i++)clock+=dt;
   const expected=sampleLifeRoute(route,lifeRouteClock(route.length,clock,1.02).s);

@@ -3,8 +3,8 @@ import {studentFriend} from './campus-friends.mjs';
 
 // Anchors along the existing Gate 1, CITC and library pedestrian routes.
 export const stops=[
- ['Nailoong',-16.74,71.54,.72],
- ['Amir',-19.74,66.84,.91],
+ ['Nailoong',-13.75,42.48,1.78],
+ ['Amir',-8.1,44.11,-1.9],
  ['Mei',-98.1,120.68,1.9],
  ['Dev',-31.94,-81.18,1.54]
 ];
@@ -61,7 +61,7 @@ export function campusVisitors(T,scene,mover,reduce){
   }
   active=clips.Idle.play();mixer.update(0);
   const [x,y,z]=spots[0],yaw=stops[0][3],dx=Math.sin(yaw),dz=Math.cos(yaw);
-  const safe=[.3,.6,.9].every(s=>Math.abs(floor(mover,x-dx*s,z-dz*s)-y)<.07);
+  const safe=Array.from({length:10},(_,n)=>n/10).every(s=>Math.abs(floor(mover,x-dx*s,z-dz*s)-y)<.07);
   let step=0;
   place(0,{root,pose(t,d,angle,dt){
    age+=dt;

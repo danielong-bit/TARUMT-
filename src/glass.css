@@ -1,0 +1,131 @@
+@import './postcard.css';
+:root{
+ --frost:rgba(246,250,255,.87);--wash:#e4eff9d4;--pane:#f6faffed;
+ --type:#122b41;--hint:#405c73;--accent:#1264a7;--action:#075da9;
+ --hairline:#ffffffc9;--rule:#355b782e;--terrain:#edece4;
+ --depth:0 5px 22px #102f511c,0 1px 3px #102e4720;
+}
+:root[data-glass=night]{
+ --frost:rgba(7,18,33,.86);--wash:#1a3451cc;--pane:#0c1b2ff5;
+ --type:#f3f7fc;--hint:#b3c8df;--accent:#8bcaff;--action:#1669af;
+ --hairline:#74baff59;--rule:#8fbce333;--terrain:#172c42;
+ --depth:0 8px 25px #0005,0 0 12px #248bff1c,inset 0 1px #b8daff0d;
+}
+html body :is(#campus-portal,#guide-dialog,.oa-dialog){
+ --paper:var(--pane);--paper-soft:var(--wash);--ink:var(--type);--muted:var(--hint);--soft:var(--hint);
+ --line:var(--rule);--edge:var(--rule);--blue:var(--accent);--lift:var(--depth);--float:var(--depth);
+ color:var(--type);
+}
+html[data-glass=night] :is(#campus-portal,.oa-dialog,#guide-dialog){color-scheme:dark}
+body #campus-portal :is(.oa-tools,nav,#oa-panel,#oa-lights,#oa-timeline,.oa-search label,#oa-layers,.oa-rail>*,#oa-friends,#oa-dock),
+body #oa-walk-tools:not([hidden]),body #oa-walk-tools #walk-actions,body #oa-paused button,
+body:not(.tour-airborne,.tour-landed):has(#oa-walk-tools:not([hidden])) :is(#mute,#pause),
+body :is(.oa-dialog,#entry .glass-popover,#entry .spatial-dock,#campus-story-hud,#malinja-hint,#guide-dialog),
+#postcard .pc-bar,#cat-find{
+ background:var(--frost);color:var(--type);border:1px solid var(--hairline);
+ box-shadow:var(--depth);backdrop-filter:blur(14px) saturate(130%);
+ -webkit-backdrop-filter:blur(14px) saturate(130%);
+}
+#campus-portal #oa-brand{background:#f9fcfff2;border-color:#fff9;box-shadow:var(--depth)}
+#campus-portal #oa-pins .oa-pin{background:var(--pane);color:var(--type);border:1px solid var(--hairline)}
+#campus-portal #oa-panel{border-radius:20px}
+#campus-portal #oa-panel :is(select,input,textarea),#campus-portal #oa-panel .oa-distance{
+ background:var(--wash);color:var(--type);border-color:var(--rule);border-radius:10px;
+}
+#campus-portal #oa-panel[data-section=bus] .oa-bus-next :is(small,strong,[data-bus=next]),
+#campus-portal #oa-panel a,#campus-portal #oa-panel summary{color:var(--accent)}
+#campus-portal #oa-panel option{color:var(--type);background:var(--terrain)}
+#campus-portal nav #oa-start,#oa-panel #oa-walk,body #guide-dialog :is(header form button,.atlas-teleport),
+body #oa-walk-tools #oa-route[aria-pressed=true],#postcard .pc-save{
+ color:white;background:var(--action);border-radius:22px;
+}
+body #oa-walk-tools button,body #oa-walk-tools #walk-actions button,body #entry .glass-popover :is(button,label,p,small),
+#campus-portal .oa-search #oa-query,#campus-portal #oa-panel .oa-title{color:var(--type)}
+body #oa-walk-tools #walk-actions svg,body #oa-walk-tools button svg{color:inherit}
+body #oa-walk-tools button:hover,body #oa-walk-tools #walk-actions button:hover,
+body #campus-portal #oa-lights button:hover,body #campus-portal #oa-panel>button:hover{background:var(--wash)}
+body #oa-walk-tools kbd,body #oa-paused kbd{color:var(--hint);background:var(--wash);border-color:var(--rule)}
+body #oa-walk-tools:not([hidden]) #oa-postcard{padding:0;width:44px}
+body #oa-walk-tools #oa-postcard svg{display:block;width:20px;height:20px}
+body #guide-dialog{border-radius:20px;background:var(--frost);color:var(--type)}
+body #guide-dialog::backdrop,.oa-dialog::backdrop{background:#04102380}
+body #guide-dialog .guide-map-pane{background:none}
+body #guide-dialog #guide-svg{background:var(--terrain)}
+body #guide-dialog :is(.atlas-drawer,.atlas-card,.atlas-about,.atlas-reference,.atlas-reference-head,.guide-return,.atlas-toolbar,.atlas-zoom,.guide-regions){
+ background:var(--pane);border:1px solid var(--rule);border-radius:13px;color:var(--type);
+}
+body #guide-dialog :is(.atlas-search,.atlas-search input,.atlas-result,.atlas-sheet-head,.atlas-card-close,.atlas-sheet-head button){
+ color:var(--type);background:transparent;border-color:var(--rule);
+}
+body #guide-dialog :is(.atlas-result:hover,.atlas-toolbar button:hover,.atlas-toolbar button[aria-expanded=true],
+ .guide-regions button:hover,.guide-regions button[aria-pressed=true],.atlas-zoom button:hover){
+ background:var(--wash);color:var(--accent);
+}
+body #guide-dialog :is(h2,h3,.atlas-result b,.atlas-hint-title,.guide-location,.atlas-sheet-head strong,.atlas-search input::placeholder){color:var(--type)}
+body #guide-dialog :is(.atlas-result small,.atlas-result span,.atlas-legend,.guide-location:before,.atlas-map-hint p){color:var(--hint)}
+html[data-glass=night] #guide-dialog .guide-kicker img{background:#f2f7fc;padding:5px 9px;border-radius:8px}
+html[data-glass=night] #guide-dialog #guide-svg .atlas-label{fill:#f5faff;stroke:#081527}
+html[data-glass=night] #guide-dialog #guide-svg .guide-path.road{stroke:#476077}
+html[data-glass=night] #guide-dialog #guide-svg .atlas-building{fill:#6485a7;stroke:#a1c4e2}
+html[data-glass=night] #guide-dialog #guide-svg .guide-relief-shade{opacity:.08}
+html[data-glass=night] #guide-dialog #guide-svg .guide-path:not(.road){stroke:#92adc8}
+body #zone-caption#zone-caption{
+ left:0;right:0;top:auto;bottom:16%;transform:none;margin:auto;background:none;border:0;
+ width:max-content;max-width:90vw;text-align:center;color:#fffaf1;
+ text-shadow:0 2px 7px #000,0 0 26px #000b;transition:opacity .48s ease;
+}
+body #zone-caption #zone-caption-name{font:400 clamp(20px,2vw,32px)/1.25 Georgia,serif;letter-spacing:.02em}
+body #zone-caption #zone-caption-name:before{content:"TAR UMT · "}
+body #zone-caption :is(i,#zone-caption-meta){display:none}
+body:not(.oa-open,.framing):has(#entry[hidden]) #zone-caption.show:before,
+body:not(.oa-open,.framing):has(#entry[hidden]) #zone-caption.show:after{
+ position:fixed;content:"";height:3.5dvh;width:100vw;left:0;background:#0309169c;
+}
+body #zone-caption.show:before{top:0}
+body #zone-caption.show:after{bottom:0}
+@media(max-height:630px),(max-width:960px){
+ body #guide-dialog :is(.atlas-map-hint,.guide-location){background:var(--pane);color:var(--type)}
+}
+@media(max-width:560px){
+ body #oa-walk-tools:not([hidden])>button:is(#oa-route,#oa-actions,#oa-guide,#oa-postcard){width:42px;min-width:40px;padding:0}
+ body #oa-walk-tools:not([hidden])>button:is(#oa-route,#oa-actions,#oa-guide) span{display:none}
+ body #oa-walk-tools:not([hidden])>button:is(#oa-guide,#oa-route,#oa-actions,#oa-postcard) svg{display:block;width:19px;height:19px}
+}
+@media(max-width:325px){
+ body #oa-walk-tools:not([hidden])>button:is(#oa-route,#oa-actions,#oa-guide,#oa-postcard){width:38px;min-width:36px}
+ body:not(.tour-airborne,.tour-landed) #pause{min-width:54px;padding-inline:7px}
+ body:not(.tour-airborne,.tour-landed) #mute{right:72px;width:40px}
+}
+@media(prefers-reduced-motion:reduce){body #zone-caption#zone-caption{transition:none}}
+
+body #entry .spatial-dock :is(.dock-btn,.dock-icon,.era-segment button){color:var(--type)}
+body #entry .spatial-dock #enter{background:var(--action);color:white}
+body #entry .spatial-dock .era-segment{background:var(--wash)}
+body #entry .spatial-dock .era-thumb{background:var(--pane)}
+html[data-glass=night] body #guide-dialog .guide-location:before{color:#ff93a4}
+body #walk-bus{
+ box-sizing:border-box;position:fixed;inset:max(14px,env(safe-area-inset-top)) auto auto max(14px,env(safe-area-inset-left));
+ width:min(386px,calc(100vw - 28px));max-height:calc(100dvh - 48px);padding:20px;
+ border:1px solid var(--hairline);border-radius:22px;margin:0;background:var(--frost);
+ color:var(--type);font:500 14px/1.5 system-ui;box-shadow:var(--depth);backdrop-filter:blur(18px);
+}
+html[data-glass=night] #walk-bus{color-scheme:dark}
+#walk-bus::backdrop{background:#04102355}
+#walk-bus header,#walk-bus label,#walk-bus .oa-bus-head{
+ display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;
+}
+#walk-bus header{font-size:17px;margin-bottom:16px}
+#walk-bus button,#walk-bus select{
+ color:inherit;background:var(--wash);border:1px solid var(--rule);border-radius:10px;min-height:40px;padding:0 8px;
+}
+#walk-bus select{width:67%;font:inherit}
+#walk-bus option{background:var(--terrain)}
+#walk-bus button{font-size:21px;width:40px;border-radius:50%;cursor:pointer}
+#walk-bus .oa-bus-next{background:var(--wash);padding:14px;border-radius:14px;margin:14px 0}
+#walk-bus [data-bus=next]{font-size:21px;color:var(--accent)}
+#walk-bus :is(p,small){color:var(--hint);margin:4px 0}
+#walk-bus details{border-block:1px solid var(--rule);padding:12px 0;margin:14px 0}
+#walk-bus summary{cursor:pointer}
+#walk-bus .oa-links{display:grid;gap:5px;margin-top:12px}
+#walk-bus a{color:var(--accent)}
+#walk-bus [hidden]{display:none}

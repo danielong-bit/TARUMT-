@@ -1,10 +1,11 @@
+import {promenade} from './overview/arena-access.mjs';
 import {buildNow} from './build-stages.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
 // and collision mover to preflight their entire route, never a second terrain map.
 const ROUTES=[
- ['Gate 1 · west footway',[[-8.70351,78.31337],[-26.73502,49.48865]],2],
- ['Gate 1 · east footway',[[-1.6245,73.88504],[-19.65601,45.06032]],2],
- ['Arena · east promenade',[[32.45,-5.3],[31.64,5.18],[31.64,29.06],[31.81,34.65]],3],
+ ['Gate 1 · Arena footpath',[[-16.77,42.23],[-11.7,43.7],[-8.1,43.42],[-1.2,43.25]],2],
+ ['Gate 1 · covered promenade',promenade.slice(2,8),2],
+ ['Arena · east promenade',promenade.slice(8),3],
  ['Arena · Bayu Walk',[[0,0],[-20.1,0],[-20.1,10.19],[-22.06,10.19]],2],
  ['South court bus stops',[[-78.2,52.55],[-78.2,98.5],[-83.6,103]],3],
  ['CITC approach',[[-92.6,135.3],[-92.6,130.52],[-92.6,124.4],[-92.6,120],[-97.31,120],[-100.42,120]],2],

@@ -46,7 +46,7 @@ async function students(t,{lite=false,reduce=false,allow=true}={}){
  };
 }
 
-test('three detached idle rigs eliminate the Gate 1 sprint clones with the same actors on each frame',async t=>{
+test('two detached idle rigs eliminate the Gate 1 sprint clones with the same actors on each frame',async t=>{
  const run=async allow=>{
   const sim=await students(t,{allow}),timeline=[];
   for(let i=0;i<90;i++){
@@ -63,7 +63,7 @@ test('three detached idle rigs eliminate the Gate 1 sprint clones with the same 
  };
  const before=await run(false),after=await run(true);
  assert.deepEqual(after.timeline,before.timeline);
- assert.equal(before.total-before.initial,3);
+ assert.equal(before.total-before.initial,2);
  assert.equal(after.total,after.initial);
  assert.equal(after.total,before.total);
 });
