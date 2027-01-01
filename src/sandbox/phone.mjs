@@ -1,4 +1,6 @@
 import './phone.css';
+import selipar from '../assets/selipar.webp?inline';
+import trainers from '../assets/trainers.webp?inline';
 import {portalView,launcher} from './campusApps.mjs';
 import {campusTime} from './studentScreen.mjs';
 const icons={
@@ -93,13 +95,19 @@ export function installPhone(state,lock,volume){
     ambient.map(([name,place,text],i)=>'<article>'+heading(name,place,['8 min','23 min','1 hr'][i])+'<p>'+text+'</p></article>').join('');
    updateLikes();likes=setInterval(updateLikes,720);
   }else{
-   screen.innerHTML='<h2>Wardrobe</h2><p>Choose what to wear on campus.</p>'+
-    [['violator','Short pants + Selipar','T-shirt · No student ID'],['compliant','Long pants + Trainers','T-shirt · Student ID worn']].map(([id,title,note])=>
-     `<button data-wear="${id}" aria-pressed="${player.outfit===id}"><svg class="sb-fit" viewBox="0 0 54 80" aria-hidden="true">
-     <path fill="#438fde" d="M17 6 5 12 1 28l9 3 4-8v17h26V23l4 8 9-3-4-16-12-6q-10 13-20 0Z"/>
-     ${id==='compliant'?'<path d="m18 8 9 17 9-17"/><rect x="21" y="23" width="12" height="9" fill="white"/><path fill="#344665" d="M14 41h26v28H29l-2-19-2 19H14Z"/>':
-     '<path fill="#dbb582" d="M14 41h26v17H29l-2-8-2 8H14Z"/>'}
-     <path d="M12 74h11m8 0h11" stroke="${id==='compliant'?'white':'#4cdac4'}" stroke-width="6"/></svg><span>${title}<small>${note}</small></span>${player.outfit===id?icon('check'):''}</button>`).join('');
+   const looks=[
+    ['violator',selipar,'Short pants','Selipar','No student ID'],
+    ['compliant',trainers,'Long pants','Trainers','Student ID worn']
+   ];
+   screen.innerHTML='<h2>Wardrobe</h2><p>Tap an outfit to wear it.</p><div class="sb-outfits">'+
+    looks.map(([id,image,title,shoes,note])=>{
+     const worn=player.outfit===id;
+     return `<button data-wear="${id}" aria-pressed="${worn}">
+      <span class="sb-studio"><img src="${image}" alt=""></span>
+      <strong>${title}</strong><span>${shoes}</span><small>${note}</small>
+      <span class="sb-wear-label">${worn?icon('check')+' Wearing':'Wear outfit'}</span>
+     </button>`;
+    }).join('')+'</div>';
   }
   screen.scrollTop=0;
  }
