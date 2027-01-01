@@ -10,9 +10,10 @@
  border:1px solid transparent;border-radius:14px;font:650 13px system-ui;color:#bed7f5;background:transparent;min-height:40px;touch-action:manipulation}
 .sb-phone button:hover,.sb-phone button:focus-visible{background:#223853;color:white}
 .sb-phone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sb-speaker{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:75px;height:17px;background:#030711;border-radius:16px}
+.sb-speaker{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:75px;height:17px;background:#030711;border-radius:16px}
 .sb-title,.sb-phone header,.sb-phone nav{display:flex;align-items:center}
-.sb-title{padding:8px 12px 0 21px;justify-content:space-between;font-size:11px;letter-spacing:.13em;color:#9ddcff}
+.sb-title{padding:4px 9px 0 23px;font:650 13px system-ui;font-variant-numeric:tabular-nums;color:#edf7ff}
+.sb-title .sb-signal{margin-left:auto;width:49px;height:14px;stroke-width:1.7}
 .sb-title button{width:40px}
 .sb-phone nav{gap:4px;background:#051225bd;border-radius:16px;padding:4px;margin:6px 14px}
 .sb-phone nav button{flex:1}

@@ -934,7 +934,7 @@ const sandboxAllowed=()=>!paused&&!portal.active&&!busRide&&!trailer&&!reel&&
  flight?.phase!=='air'&&flight?.mode!=='tour'&&!studentDialogue.isOpen()&&!friends?.modal&&
  !corrections.active&&!document.body.classList.contains('framing')&&!$('guide-dialog').open&&target===0&&blend<.45;
 const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
- renderer,scene,mirror,mover,volume:()=>mute||paused?0:playerAudio.volume,
+ renderer,scene,mirror,mover,direct:!film,mobile:touch||compact,volume:()=>mute||paused?0:playerAudio.volume,
  lock(){
   closeWalkTools();autoWalk=null;clearWalkInput();hadLock=false;
   document.exitPointerLock?.();$('help').hidden=true;
@@ -1413,7 +1413,8 @@ function cycle(t,prepare=false,preloading=false){
  campusLife.resolveQueueWalk(p,queueBefore);
  const walkDx=p.x-lastPos.x,walkDz=p.z-lastPos.z;const walked=airborne||wasRiding?0:Math.hypot(walkDx,walkDz);lastPos.x=p.x;lastPos.z=p.z;distance=walked>1?0:distance+walked;eyeStep+=walked;
  for(const arm of entranceArms){
-  arm.open=blend<.985&&p.y<3.2&&wantsGateBoomOpen(p.x,p.z,arm.open,arm.side);
+  // Keep the escorted lane clear even when the player was caught far inside.
+  arm.open=blend<.985&&p.y<3.2&&(sandbox.chaos.escortSide===arm.side||wantsGateBoomOpen(p.x,p.z,arm.open,arm.side));
   const angle=gateBoomAngle(arm.hinge.rotation.z,arm.open,dt,reduce);
   arm.hinge.rotation.z=angle;
   const boomShadowAngle=arm.shadow;

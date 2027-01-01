@@ -7,7 +7,7 @@ import {campusAudio} from './voices.mjs';
 import {installPhone} from './phone.mjs';
 
 
-export function installChaos(state,guard,place,field,{renderer,scene,mirror,mover,lock,restore,volume}){
+export function installChaos(state,guard,place,field,{renderer,scene,mirror,mover,lock,restore,volume,direct,mobile}){
  const hud=document.querySelector('#sandbox-hud'),player=state.player;
  const skip=document.createElement('button');skip.id='sb-skip';skip.hidden=true;
  skip.textContent='Skip  ›';hud.append(skip);
@@ -15,9 +15,15 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
  alarm.innerHTML='<b>!</b><span></span>';hud.append(alarm);
  let previous='';
  const audio=campusAudio(volume),phone=installPhone(state,lock,audio);
- const photo=witnessCamera(renderer,scene,mirror);
+ const photo=witnessCamera(renderer,scene,mirror,{direct,mobile});
  const avatar=new CharacterAdapter({role:'violator'});
- guard.root.parent.add(avatar.root);avatar.root.visible=false;
+ const contact=place(avatar.root,0,0,.34);
+ contact.visible=avatar.root.visible=false;
+ function seatShadow(){
+  contact.visible=avatar.root.visible;
+  contact.position.copy(avatar.root.position);
+  contact.position.y=guard.root.position.y+.014;
+ }
  const cut=escort(guard,avatar,field);
  const students=[-1,1].flatMap(side=>[0,1].map(i=>{
   const actor=new CharacterAdapter({role:'student',shirt:i?0xed9a51:0x329b88,
@@ -34,8 +40,8 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   return {actor,side,idle,i};
  }));
  const position=guard.root.position,home=position.clone(),returned=new Vector3();
- let camera,p,skipNow=false,record=false,pending=false,photoTask,disposed=false,pointed=false;
- let witness,exitAge=0,incident=0;
+ let camera,p,skipNow=false,record=false,pending=false,photoTask,pointed=false;
+ let witness,exitAge=0,incident=0,deadline;
  function say(speaker,text,duration,key,from=position){
   state.emit('subtitle',{speaker,text,duration,priority:true});
   if(key)audio.speak(key,from);
@@ -55,15 +61,18 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
     phone.close();lock();skip.hidden=false;skipNow=false;incident=player.offenseCount;
     photoTask=null;record=false;pending=false;
     cut.begin(p,camera,side);
+    // Independent of the simulation delta cap, RAF delivery and JPEG readback.
+    deadline=setTimeout(()=>{if(machine.phase==='DRAG_OUT')finish();},3900);
     say('Student','Eh record first, upload TAR UMT Confessions!',2.35,'record',witness.root.position);
     audio.speak('laugh',students.find(s=>s.side===side&&s.i).actor.root.position);
    }
    if(next==='RELEASE'){
+    clearTimeout(deadline);pending=false;
     guard.play('Idle');exitAge=0;returned.copy(position);
-    skip.hidden=true;avatar.root.visible=false;
+    skip.hidden=true;contact.visible=avatar.root.visible=false;
    }
    if(next==='PATROL'){
-    guard.play('Idle');skip.hidden=true;avatar.root.visible=false;pending=false;
+    guard.play('Idle');skip.hidden=true;contact.visible=avatar.root.visible=false;pending=false;
    }
   },
   approve(){guard.play('Point');say('Security','ID ready, kasut okay. Masuk lah!',2.1,'approve');},
@@ -95,11 +104,11 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
  }
  function finish(){
   const count=incident;
-  const notice=photoTask??Promise.resolve(null);
+  const notice=photoTask;
   machine.release(p);restore();
   if(count===1)say('Tip','Phone → Wardrobe · Change to long pants to enter.',3.8);
   else say('Security','Outside first. Change and come back!',1.7);
-  notice.then(photo=>{if(!disposed)phone.receive({count,photo});});
+  phone.receive({count,photo:notice});
  }
  function tick(dt,person,eye,active,nearby){
   p=person;camera=eye;audio.tick(camera);
@@ -118,11 +127,12 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   if(phase==='DRAG_OUT'){
    if(skipNow&&!record){
     // Even an immediate skip must render a real pose, never a placeholder.
-    cut.pose(2.94);avatar.root.visible=true;avatar.update(.2);guard.update(.2);cut.attach();pending=record=true;capture();
+    cut.pose(2.94);avatar.root.visible=true;avatar.update(.2);guard.update(.2);cut.attach();seatShadow();pending=record=true;capture();
    }
    guard.update(dt);
    const done=cut.step(dt,camera,skipNow);
-   if(!record&&cut.time>.8&&(gateV(position)>1.65||cut.time>2.91))pending=record=true;
+   seatShadow();
+   if(!done&&!record&&cut.time>.8&&(gateV(position)>1.65||cut.time>2.75))pending=record=true;
    if(done)finish();
   }else if(phase==='RELEASE'){
    exitAge+=dt;
@@ -148,11 +158,11 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   e.preventDefault();e.stopImmediatePropagation();
  }
  window.addEventListener('keydown',input,true);
- return {tick,capture,audio,
+ return {tick,capture,audio,get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
   get locked(){return !!state.scene.phone||machine.phase==='DRAG_OUT';},
   get phase(){return machine.phase;},
   dispose(){
-   disposed=true;window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
+   clearTimeout(deadline);window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
    for(const {actor} of students)actor.dispose();
    avatar.dispose();phone.dispose();audio.dispose();photo.dispose();
   }

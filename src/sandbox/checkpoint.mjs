@@ -61,22 +61,22 @@ export function checkpoint(state,mover,guard,events){
   }
   if(phase==='DRAG_OUT')return;
   if(phase==='WARN'){
-   if(age>.95)set('CHASE');
+   if(age>=1)set('CHASE');
    return;
   }
   if(!shout&&age>.35){events.shout();shout=true;}
   if(waypoints.length&&distance(feet,waypoints[0])<.26)waypoints.shift();
   const aim=waypoints[0]??p;
-  const d=distance(feet,aim),speed=Math.min(8.7,6.9+age*.56);
+  const d=distance(feet,aim),speed=Math.min(4.72,2.65+age*3.3);
   const k=Math.min(1,dt*speed/Math.max(.001,d));
   mover.move(feet,(aim.x-feet.x)*k,(aim.z-feet.z)*k,dt);
   guard.set(feet.x,feet.y+.089,feet.z);
   const seen=visible(feet,p,mover);
   lost=seen?0:lost+dt;
-  if(v>4.5||lost>2.4||age>8||Math.abs(u)>18||v< -32||distance(feet,p)>25){
+  if(v>4.5||lost>2.4||age>10||Math.abs(u)>18||v< -34||distance(feet,p)>25){
    cooldown=2.5;retreat=true;set('RELEASE');events.escaped();return;
   }
-  if(seen&&distance(feet,p)<1.03&&age>.22){
+  if(seen&&distance(feet,p)<1.03&&age>.65){
    goal=atGate(side*4.7,8.45);
    const safe={};
    if(!mover.place(safe,goal)){reset();return;}

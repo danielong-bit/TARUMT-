@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Vector3} from 'three';
+import {PerspectiveCamera,Vector3} from 'three';
+import {escort,escortPath} from '../src/sandbox/escort.mjs';
 import {createSupportField,createVerticalMover} from '../src/vertical-motion.mjs';
 import {atGate,checkpoint,gateV,gateU,warning} from '../src/sandbox/checkpoint.mjs';
 import {createSandbox} from '../src/sandbox/state.mjs';
@@ -24,7 +25,7 @@ function encounter(side=-1,hidden=false){
    assert.ok(mover.open(guard.x,0,guard.z));
   }
  }
- return {player,ai,events,enter,advance,walk,state};
+ return {player,ai,events,enter,advance,walk,state,guard,mover,field};
 }
 
 for(const side of [-1,1])test('entry, safe release, repeat, wardrobe and approval on side '+side,()=>{
@@ -54,4 +55,47 @@ test('held cutscene actions loop until explicitly released',()=>{
  assert.equal(actor.animation.name,'Dragged');
  actor.play('Idle');actor.update(.3);assert.equal(actor.animation.name,'Idle');
  actor.dispose();
+});
+
+for(const side of [-1,1])test('one-second warning, walking catch and sprint escape '+side,()=>{
+ for(const speed of [3.12,5]){
+  const {enter,walk,guard,events,state}=encounter(side);
+  const start=guard.clone();enter();
+  for(let i=1;i<=660;i++){
+   const before=guard.clone();
+   walk(-speed*i/60);
+   if(i<60)assert.equal(guard.distanceTo(start),0);
+   if(events.includes('escape')||events.includes('DRAG_OUT'))break;
+   assert.ok(guard.distanceTo(before)<.08);
+  }
+  assert.ok(events.includes(speed===5?'escape':'DRAG_OUT'),events.join(', '));
+  assert.equal(state.player.offenseCount,Number(speed<5));
+ }
+});
+
+test('escort crosses neither the booth nor its corner pillars',()=>{
+ const {field,mover}=encounter(),out=new Vector3();
+ for(const side of [-1,1])for(const u of [0,3.9,8.55,15]){
+  const path=escortPath({...atGate(side*u,-24),y:0},side,field);
+  for(let frame=0;frame<=200;frame++){
+   path(frame/200,out);
+   assert.ok(mover.open(out.x,0,out.z));
+   assert.ok(Math.abs(gateU(out))<=6.16);
+   assert.ok(Math.abs(gateU(out))>=3.84);
+  }
+ }
+});
+
+test('escort uses real time when simulation delta is clamped',()=>{
+ const {field,player}=encounter(),guard=new CharacterAdapter(),avatar=new CharacterAdapter({role:'violator'});
+ const camera=new PerspectiveCamera();
+ let now=1200;
+ const cut=escort(guard,avatar,field,()=>now);
+ cut.begin(player,camera,-1);
+ now+=1780;assert.equal(cut.step(.055,camera,false),false);
+ assert.ok(Math.abs(cut.time-1.78)<.001);
+ now+=2000;assert.equal(cut.step(.055,camera,false),true);
+ assert.ok(!avatar.root.visible);
+ cut.begin(player,camera,-1);assert.equal(cut.step(.01,camera,true),true);
+ guard.dispose();avatar.dispose();
 });

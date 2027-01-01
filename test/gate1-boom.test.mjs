@@ -15,6 +15,13 @@ const world = (u, v) => gatePoint(gateCenter[0] + u, gateCenter[1] + v); test("A
  assert.equal(angle, 0), assert.equal(gateBoomAngle(0, !0, 1 / 60, !0), 1.33);
 });
 
+test("pedestrian bypass stays outside the vehicle sensor on either side",()=>{
+ for(const side of [-1,1])for(const opened of [true,false]){
+  assert.equal(wantsGateBoomOpen(...world(7.65*side,-2.83),opened,side),false);
+  assert.equal(wantsGateBoomOpen(...world(2.7*side,-2.83),opened,side),false);
+ }
+});
+
 test("the left arm opens independently for the Yum Yum approach",()=>{
  assert(wantsGateBoomOpen(...world(-4.5,-2),false,-1));
  assert(!wantsGateBoomOpen(...world(4.5,-2),false,-1));

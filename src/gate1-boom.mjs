@@ -4,7 +4,7 @@ export const LEFT_PIVOT="Gate 1 / Yum Yum-side boom hinge";
 const BOOM_PIVOT = "Gate 1 / Arena-side boom hinge", BOOM_ANCHOR = Object.freeze({ u: 3.02, v: -2.83, y: 1.03, span: 3.9 }), OPEN = 1.33, cos = Math.cos(gateAngle), sin = Math.sin(gateAngle);
 function wantsGateBoomOpen(x, z, previouslyOpen = !1, side = 1) {
  if (!finite(x) || !finite(z)) return !1; const dx = x - gateCenter[0], dz = z - gateCenter[1], u = side * (dx * cos - dz * sin), v = dx * sin + dz * cos, offset = previouslyOpen ? 0.85 : 0;
- return u > BOOM_ANCHOR.u - 0.33 - offset && u < BOOM_ANCHOR.u + BOOM_ANCHOR.span + 0.95 + offset && Math.abs(v - BOOM_ANCHOR.v) < 5.25 + offset;
+ return u > BOOM_ANCHOR.u - 0.2 && u < BOOM_ANCHOR.u + BOOM_ANCHOR.span + 0.24 && Math.abs(v - BOOM_ANCHOR.v) < 5.25 + offset;
 }
 function gateBoomAngle(angle, isOpen, seconds, reducedMotion = !1) {
  const target = isOpen ? OPEN : 0; if (reducedMotion) return target;

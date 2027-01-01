@@ -34,7 +34,7 @@ export function interactionHud(bus,targets,allowed){
  const caption=hud.querySelector('.sb-caption'),speaker=caption.querySelector('b'),line=caption.querySelector('span');
  const actions=button.parentElement,hint=actions.querySelector('small');
  const ray=new Ray(),queue=[];
- let remaining=0,lock=0;
+ let remaining=0,lock=0,hintUntil=null;
  function advance(){
   const message=queue.shift();
   caption.hidden=!message;
@@ -51,13 +51,13 @@ export function interactionHud(bus,targets,allowed){
  const offFocus=bus.on('focus',id=>{
   const item=targets.find(t=>t.id===id);
   hud.classList.toggle('locked',!!item);
-  button.hidden=!item;hint.hidden=!!item;
+  button.hidden=!item;hint.hidden=!!item||performance.now()>=hintUntil;
   label.textContent=item?.label??'';
  });
  function interact(){
   if(hud.hidden||!bus.player.focus||!allowed()||document.querySelector('dialog[open]'))return false;
   if(lock>0)return true;
-  lock=.35;
+  lock=.35;hintUntil=0;hint.hidden=true;
   bus.emit('interact',bus.player.focus);
   return true;
  }
@@ -73,6 +73,9 @@ export function interactionHud(bus,targets,allowed){
   if(remaining>0&&(remaining-=dt)<=0)advance();
   if(actions.hidden===near)actions.hidden=!near;
   if(!near){bus.focus(null);return;}
+  const now=performance.now();
+  if(hintUntil===null)hintUntil=now+3500;
+  if(now>=hintUntil&&!hint.hidden)hint.hidden=true;
   ray.origin.copy(camera.position);
   ray.direction.set(0,0,-1).applyQuaternion(camera.quaternion);
   bus.focus(pickTarget(ray,targets)?.id??null);

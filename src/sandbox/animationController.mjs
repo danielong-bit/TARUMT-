@@ -41,7 +41,9 @@ function pose(name,t){
   leftforearm:[-.15],rightforearm:[-.15]
  };
  switch(name){
-  case 'Whistle':p.rightarm=[-.44*ease,0,-.18];p.rightforearm=[-2.18*ease,-.32*ease,.36*ease];p.head=[.13*ease];break;
+  case 'Whistle':
+   p.rightarm=[-.44*ease,0,-.18];p.rightforearm=[-2.18*ease,-.32*ease,.36*ease];
+   p.leftarm=[-1.5*ease,.15,.18];p.head=[.13*ease];break;
   case 'Point':p.rightarm=[-1.49*ease,-.78*ease,-.13];p.head=[0,-.47*ease];break;
   case 'Stumble':p.spine=[.55*ease];p.leftarm=[-.7*ease,0,.7*ease];break;
   case 'Laugh':p.spine=[.23*ease+.08*wave];p.head=[-.27*ease];break;
@@ -49,17 +51,18 @@ function pose(name,t){
   case 'Grab':p.leftarm=p.rightarm=[-1.35*ease];break;
   case 'Drag':p.rightarm=[.64,0,-.37];p.rightforearm=[.08];p.spine=[.12];break;
   case 'Dragged':
-   p.leftupleg=[-1.27+.1*wave];p.rightupleg=[-1.27-.1*wave];
-   p.leftleg=p.rightleg=[.17];p.spine=[-.37];p.head=[.25,0,.12*wave];
-   p.leftarm=[-1.41,0,.18];p.leftforearm=[-.16];
-   p.rightarm=[-1.81+.33*wave,0,-.93];p.rightforearm=[-.8];break;
+   p.leftupleg=[-1.84-.32*wave];p.rightupleg=[-1.84+.32*wave];
+   p.leftleg=[.22+.17*wave];p.rightleg=[.22-.17*wave];
+   p.spine=[-.436+.035*wave,.055*wave,.055*wave];p.head=[.25,0,.18*wave];
+   p.leftarm=[-1.87,0,.18];p.leftforearm=[-.32];
+   p.rightarm=[-1.85+.72*wave,0,-.95+.28*wave];p.rightforearm=[-.9+.44*wave];break;
   case 'Recover':p.spine=[.64*(1-t)];p.leftleg=[.85*(1-t)];break;
  }
  return p;
 }
 
 function fallback(name,bones){
- const duration=({Idle:3,Drag:.57,Walk:1.04,Run:.72,Sprint:.54,Whistle:1.48,Point:1.9})[name]??1.2;
+ const duration=({Idle:3,Drag:.57,Dragged:.68,Walk:1.04,Run:.72,Sprint:.54,Whistle:1.48,Point:1.9})[name]??1.2;
  const times=Array.from({length:13},(_,i)=>duration*i/12);
  const frames=times.map(t=>pose(name,t/duration)),tracks=[];
  for(const key of Object.keys(frames[0])){

@@ -30,7 +30,11 @@ export function installPhone(state,lock,volume){
  const hud=document.getElementById('sandbox-hud'),feed=[],player=state.player;
  const layer=document.createElement('section');layer.id='sb-device';layer.hidden=true;
  layer.innerHTML=`<div class="sb-phone" role="dialog" aria-modal="true" aria-label="Campus phone">
- <div class="sb-speaker"></div><div class="sb-title"><span>TAR UMT</span><button aria-label="Close phone" data-close>${icon('close')}</button></div>
+ <div class="sb-title"><span>08:03</span><div class="sb-speaker" aria-hidden="true"></div>
+ <svg class="sb-signal" aria-hidden="true" viewBox="0 0 50 14">
+ <path d="M2 12v-2m4 2V8m4 4V5m4 7V2M47 6v2"/>
+ <rect x="23" y="2" width="21" height="10" rx="2"/><path d="M26 5h13v4H26Z" fill="currentColor"/></svg>
+ <button aria-label="Close phone" data-close>${icon('close')}</button></div>
  <nav><button data-app="feed">${icon('posts')} Confessions</button><button data-app="wear">${icon('wardrobe')} Wardrobe</button></nav>
  <div class="sb-screen"></div></div>`;
  const island=document.createElement('button');island.id='sb-island';island.hidden=true;
@@ -75,7 +79,18 @@ export function installPhone(state,lock,volume){
   render(unread?'feed':app);layer.querySelector('[data-close]').focus({preventScroll:true});
  }
  function receive(item){
-  feed.unshift({...item,since:performance.now(),liked:false});feed.length=Math.min(feed.length,6);
+  const entry={count:item.count,photo:null,since:performance.now(),liked:false};
+  feed.unshift(entry);feed.length=Math.min(feed.length,6);
+  // Notify on release even when the GPU or JPEG encoder is still busy.
+  Promise.resolve(item.photo).then(url=>{
+   if(!url||!feed.includes(entry))return;
+   entry.photo=url;
+   if(!layer.hidden&&app==='feed'){
+    const card=screen.querySelectorAll('article')[feed.indexOf(entry)];
+    const img=new Image();img.alt='Witness photo of the Gate 1 incident';img.src=url;
+    card?.querySelector('header')?.after(img);
+   }
+  });
   if(state.scene.phone&&app==='feed'){render('feed');return;}
   unread=true;trigger().classList.add('sb-unread');
   island.textContent='Someone mentioned you on Confessions';
