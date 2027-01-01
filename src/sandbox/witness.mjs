@@ -28,10 +28,10 @@ export function witnessCamera(renderer,scene,mirror,{direct,mobile}){
    },'image/jpeg',.86);
   });
  }
- async function snap(witness,player,guard){
+ async function snap(witness,player,guard,kind){
   const old=renderer.getRenderTarget(),visible=mirror?.visible,shadow=renderer.shadowMap;
   const auto=shadow.autoUpdate,dirty=shadow.needsUpdate,clear=renderer.autoClear;
-  const recording=witness.visible;
+  const recording=witness.visible,background=scene.background;
   if(!renderer.readRenderTargetPixelsAsync)return null;
   const pixels=new Uint8Array(w*h*4);
   let read;
@@ -47,15 +47,18 @@ export function witnessCamera(renderer,scene,mirror,{direct,mobile}){
     }
    }
    camera.position.copy(witness.position);camera.position.y+=1.59;
-   look.copy(player.position).lerp(guard.position,.42);look.y=guard.position.y+.87;
-   camera.fov=360/Math.PI*Math.atan(1.44/camera.position.distanceTo(look));
+   look.copy(player.position).lerp(guard.position,kind?.5:.42);look.y=guard.position.y+.87;
+   const span=kind?Math.max(1.55,player.position.distanceTo(guard.position)*.75+1):1.44;
+   camera.fov=Math.min(105,360/Math.PI*Math.atan(span/camera.position.distanceTo(look)));
    camera.lookAt(look);camera.updateProjectionMatrix();
+   // Match the horizon beyond the 68 m snapshot frustum without drawing the full campus.
+   if(!background&&scene.fog)scene.background=scene.fog.color;
    witness.visible=false;if(mirror)mirror.visible=false;
    shadow.autoUpdate=shadow.needsUpdate=false;renderer.autoClear=true;
    renderer.setRenderTarget(target);renderer.render(scene,camera);
    read=renderer.readRenderTargetPixelsAsync(target,0,0,w,h,pixels);
   }finally{
-   renderer.setRenderTarget(old);witness.visible=recording;if(mirror)mirror.visible=visible;
+   renderer.setRenderTarget(old);scene.background=background;witness.visible=recording;if(mirror)mirror.visible=visible;
    shadow.autoUpdate=auto;shadow.needsUpdate=dirty;renderer.autoClear=clear;
   }
   await read;return encode(pixels);

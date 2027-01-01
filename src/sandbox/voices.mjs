@@ -48,6 +48,7 @@ export function campusAudio(volume,clips=voiceClips){
   osc.onended=()=>{osc.disconnect();g.disconnect();};
  }
  return {tick,speak,sync,
+  buzz(){tone(154,122,0,.11,.074);tone(950,1050,.12,.13,.032);},
   whistle(){tone(2060,2450,0,.17,.065);tone(2440,2210,.2,.36,.06);},
   ping(){if(volume()){tone(880,880,0,.12,.065);tone(1320,1320,.1,.24,.05);navigator.vibrate?.([38,42,38]);}},
   dispose(){

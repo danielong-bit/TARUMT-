@@ -18,13 +18,18 @@ function heading(handle,location){
  return `<header><i>${handle[0].toUpperCase()}</i><div><strong>@${handle}</strong><small>${icon('pin')}${location}</small></div></header>`;
 }
 function post(item,index){
+ const bin=item.kind==='bin',crowd=bin||item.kind==='bumps';
+ const caption=bin?'Bro really threw someone’s phone into the Gate 1 rubbish bin 😭':
+  crowd?'Three students in one sprint. Gate 1 become bowling alley already ah?':captions[Math.min(item.count-1,2)];
+ const comments=bin?['Report to DSA already','Bro that’s e-waste lah','My group assignment in there 😭']:
+  ['You training for SUKMA ah?','My teh ais gone already','Attendance still closes at 8 bro'];
  return `<article>${heading('anonymous_student','Gate 1')}
  ${item.photo?'<img alt="Witness photo of the Gate 1 incident" src="'+item.photo+'">':''}
- <p>${captions[Math.min(item.count-1,2)]}</p>
+ <p>${caption}</p>
  <button data-like="${index}" aria-label="Like post" aria-pressed="${item.liked}">${icon('heart')}<span></span></button>
- <div class="sb-comments"><p><b>kai_kl</b> Uncle running faster than T250 😂</p>
+ <div class="sb-comments">${crowd?comments.map((c,i)=>'<p><b>'+['kai_kl','tehping','lab_partner'][i]+'</b> '+c+'</p>').join(''):`<p><b>kai_kl</b> Uncle running faster than T250 😂</p>
  <p><b>tehping</b> The selipar survived ah?</p><p><b>lab_partner</b> Bro we got presentation in 5 mins</p>
- <p><b>milo_ais</b> Long pants lah next time!</p></div></article>`;
+ <p><b>milo_ais</b> Long pants lah next time!</p>`}</div></article>`;
 }
 export function installPhone(state,lock,volume){
  const hud=document.getElementById('sandbox-hud'),feed=[],player=state.player;
@@ -79,7 +84,7 @@ export function installPhone(state,lock,volume){
   render(unread?'feed':app);layer.querySelector('[data-close]').focus({preventScroll:true});
  }
  function receive(item){
-  const entry={count:item.count,photo:null,since:performance.now(),liked:false};
+  const entry={kind:item.kind,count:item.count,photo:null,since:performance.now(),liked:false};
   feed.unshift(entry);feed.length=Math.min(feed.length,6);
   // Notify on release even when the GPU or JPEG encoder is still busy.
   Promise.resolve(item.photo).then(url=>{

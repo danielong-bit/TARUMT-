@@ -1,0 +1,98 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Group,PerspectiveCamera,Vector3} from 'three';
+import {impact,bumpWindow} from '../src/sandbox/crowd.mjs';
+import {lostPhones} from '../src/sandbox/lostPhones.mjs';
+import {createSandbox} from '../src/sandbox/state.mjs';
+
+test('only sprint impacts count, separating and cooling down rearms the same NPC',()=>{
+ const n={hits:0,cool:0};
+ assert.equal(impact(n,.5,false),null);
+ assert.match(impact(n,.5,true),/watch out/);
+ assert.equal(impact(n,.6,true),null);
+ impact(n,2,true);
+ assert.equal(impact(n,.5,true),null);
+ n.cool=0;
+ assert.match(impact(n,.6,true),/blind/);
+ n.cool=0;
+ assert.equal(impact(n,.6,true),null);
+ impact(n,1,false);
+ assert.match(impact(n,.5,true),/purpose/);
+});
+
+test('Confessions needs three distinct students inside seven seconds and resets',()=>{
+ const bump=bumpWindow();
+ for(const [id,t] of [['a',0],['a',1],['b',2],['c',8.5]])assert.equal(bump(id,t),false);
+ assert.equal(bump('a',8.6),true);
+ assert.equal(bump('b',9),false);
+});
+
+function fixture(t){
+ const ctx={fillRect(){},fillText(){}};
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ t.after(()=>{delete globalThis.document;});
+ const state=createSandbox(),world=new Group(),hand=new Group(),cam=new PerspectiveCamera();
+ const actor=()=>({sockets:{right:new Group()},play(){}});
+ const owner={pos:new Vector3(0,.09,-.55),job:'scroll',actor:actor()};
+ const cleaner={pos:new Vector3(4,0,1),actor:actor()};
+ const posts=[],lines=[],bins=[];
+ const api=lostPhones({state,people:[owner],world,cleaner,
+  place(bin){world.add(bin);bin.position.set(-1,0,-1.45);bins.push(bin);},
+  field:{at:()=>[{id:'ground',y:0}]},incident:k=>posts.push(k),audio:{buzz(){}},
+  say:(_,line)=>lines.push(line)});
+ t.after(()=>api.dispose());
+ const tick=dt=>api.tick(dt,cam,true);
+ const aim=pos=>{cam.lookAt(pos);tick(.016);};
+ cam.position.y=1.65;
+ api.bindHand(hand);
+ const item=owner.item;
+ api.drop(owner,cam);tick(.6);
+ assert.equal(item.mode,'GROUND');
+ assert.ok(item.ring.visible);
+ aim(item.to);
+ assert.equal(api.target.id,'pickup');
+ return {api,owner,cleaner,lines,state,hand,item,posts,aim,tick,bins};
+}
+
+test('same lit prop transfers to player and back, or arcs into bin with one post',t=>{
+ const {api,owner,state,hand,item,posts,aim,tick,bins}=fixture(t);
+ state.emit('interact','pickup');
+ assert.equal(owner.mode,'FOLLOW_BEGGING');
+ assert.equal(item.group.parent,hand);
+ aim(new Vector3(0,1.27,-.55));
+ assert.equal(api.target.id,'return');
+ state.emit('interact','return');
+ assert.equal(item.group.parent,owner.actor.sockets.right);
+ assert.equal(state.player.borrowed,false);
+ const cam=new PerspectiveCamera();
+ api.drop(owner,cam);tick(.6);aim(item.to);state.emit('interact','pickup');
+ aim(bins[0].position);
+ assert.equal(api.target.id,'toss');
+ state.emit('interact','toss');tick(.42);tick(.43);
+ assert.equal(state.player.borrowed,false);
+ assert.equal(owner.mode,'BIN');
+ assert.ok(item.group.position.distanceTo(bins[0].position)<.9);
+ assert.deepEqual(posts,['bin']);
+ tick(10);assert.equal(owner.mode,'PATROL');
+});
+
+test('cleaner waits for space, collects, then resumes patrol',t=>{
+ const {item,state,cleaner,lines,tick}=fixture(t);
+ state.player.z=-1;tick(11);
+ assert.notEqual(cleaner.mode,'FETCH');
+ state.player.z=3;tick(.1);
+ assert.equal(cleaner.mode,'FETCH');
+ cleaner.pos.copy(item.to);tick(.1);tick(.6);
+ assert.equal(item.group.parent,cleaner.actor.sockets.right);
+ assert.ok(lines.some(line=>line.includes('Aiya')));
+ tick(3);assert.equal(cleaner.mode,'PATROL');
+ assert.equal(item.mode,'OWNED');
+});
+
+test('leaving Gate 1 clears the borrowed item and focused action',t=>{
+ const {api,state,item}=fixture(t);
+ state.emit('interact','pickup');api.leave();
+ assert.equal(state.player.borrowed,false);
+ assert.equal(item.mode,'OWNED');
+ assert.equal(api.target,undefined);
+});

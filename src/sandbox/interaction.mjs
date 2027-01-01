@@ -25,6 +25,7 @@ export function interactionHud(bus,targets,allowed){
  hud.innerHTML=`
   <i class="sb-ring" aria-hidden="true"></i>
   <div class="sb-caption" role="status" aria-live="polite" hidden><b></b><span></span></div>
+  <div class="sb-reactions" role="status"></div>
   <div class="sb-actions" hidden>
    <small>Aim at the guard or blue intercom</small>
    <button type="button" hidden><kbd>E</kbd><span></span></button>
@@ -34,6 +35,15 @@ export function interactionHud(bus,targets,allowed){
  const caption=hud.querySelector('.sb-caption'),speaker=caption.querySelector('b'),line=caption.querySelector('span');
  const actions=button.parentElement,hint=actions.querySelector('small');
  const ray=new Ray(),queue=[];
+ const reactions=hud.querySelector('.sb-reactions');
+ const offReaction=bus.on('crowdLine',({speaker,text})=>{
+  const row=document.createElement('div'),who=document.createElement('b');
+  who.textContent=speaker;row.append(who,text);
+  while(reactions.childElementCount>=3)reactions.firstChild.remove();
+  reactions.append(row);
+  setTimeout(()=>row.remove(),2450);
+ });
+ let dynamic=null;
  let remaining=0,lock=0,hintUntil=null;
  function advance(){
   const message=queue.shift();
@@ -49,7 +59,8 @@ export function interactionHud(bus,targets,allowed){
   if(caption.hidden)advance();
  });
  const offFocus=bus.on('focus',id=>{
-  const item=targets.find(t=>t.id===id);
+  const item=dynamic?.id===id?dynamic:targets.find(t=>t.id===id);
+  button.classList.toggle('sb-toss',id==='toss');
   hud.classList.toggle('locked',!!item);
   button.hidden=!item;hint.hidden=!!item||performance.now()>=hintUntil;
   label.textContent=item?.label??'';
@@ -62,7 +73,8 @@ export function interactionHud(bus,targets,allowed){
   return true;
  }
  button.onclick=interact;
- function tick(dt,camera,active,near){
+ function tick(dt,camera,active,near,extra){
+  dynamic=extra;
   if(hud.hidden===active)hud.hidden=!active;
   if(!active){
    bus.focus(null);
@@ -71,6 +83,7 @@ export function interactionHud(bus,targets,allowed){
   }
   lock=Math.max(0,lock-dt);
   if(remaining>0&&(remaining-=dt)<=0)advance();
+  if(extra){actions.hidden=false;bus.focus(extra.id);return;}
   if(actions.hidden===near)actions.hidden=!near;
   if(!near){bus.focus(null);return;}
   const now=performance.now();
@@ -80,5 +93,5 @@ export function interactionHud(bus,targets,allowed){
   ray.direction.set(0,0,-1).applyQuaternion(camera.quaternion);
   bus.focus(pickTarget(ray,targets)?.id??null);
  }
- return {tick,interact,dispose(){offCaption();offFocus();hud.remove();}};
+ return {tick,interact,dispose(){offCaption();offReaction();offFocus();hud.remove();}};
 }

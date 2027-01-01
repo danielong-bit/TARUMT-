@@ -5,6 +5,8 @@ import {escort} from './escort.mjs';
 import {witnessCamera} from './witness.mjs';
 import {campusAudio} from './voices.mjs';
 import {installPhone} from './phone.mjs';
+import {crowd} from './crowd.mjs';
+import {crowdCapture} from './crowdCapture.mjs';
 
 
 export function installChaos(state,guard,place,field,{renderer,scene,mirror,mover,lock,restore,volume,direct,mobile}){
@@ -25,20 +27,23 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   contact.position.y=guard.root.position.y+.014;
  }
  const cut=escort(guard,avatar,field);
- const students=[-1,1].flatMap(side=>[0,1].map(i=>{
-  const actor=new CharacterAdapter({role:'student',shirt:i?0xed9a51:0x329b88,
+ const students=[-1,1].flatMap(side=>[0,1,2].map(i=>{
+  const actor=new CharacterAdapter({role:'student',shirt:[0x329b88,0xed9a51,0x7166aa][i],
    skin:i?0x94583d:0xe2ac79,hair:i?0x171518:0x502726});
   actor.root.scale.setScalar(i?.91:.97);
-  place(actor.root,side*(i?8.33:7.54),i?6.58:5.5,.31);
+  place(actor.root,side*[7.54,8.33,10.42][i],[5.5,6.58,12.52][i],.31);
   actor.root.rotation.y+=side*-.92;
   const idle=actor.root.rotation.y;
-  if(!i){
+  if(i!==1){
    const device=new Mesh(new BoxGeometry(.092,.17,.026),new MeshStandardMaterial({color:0x28324b}));
    device.position.y=-.037;device.rotation.x=2.55;actor.sockets.right.add(device);
   }
   actor.standby(true);
   return {actor,side,idle,i};
  }));
+ const world=guard.root.parent;
+ const reporter=crowdCapture({state,students,scene,world,photo,phone,audio});
+ const community=crowd({students,state,place,field,mover,world,audio,incident:reporter.start});
  const position=guard.root.position,home=position.clone(),returned=new Vector3();
  let camera,p,skipNow=false,record=false,pending=false,photoTask,pointed=false;
  let witness,exitAge=0,incident=0,deadline;
@@ -81,9 +86,10 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
  });
  function studentsTick(dt){
   const busy=machine.phase!=='PATROL'&&machine.phase!=='RELEASE';
+  if(!busy)return;
   for(const {actor,idle,i} of students){
    const obj=actor.root;
-   actor.standby(!busy);
+   actor.standby(false);
 
    const aim=machine.phase==='DRAG_OUT'?avatar.root.position:p;
    const angle=busy?Math.atan2(aim.x-obj.position.x,aim.z-obj.position.z):idle;
@@ -98,7 +104,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   if(busy)pointed=true;
  }
  function capture(){
-  if(!pending)return;
+  if(!pending){reporter.capture(camera);return;}
   pending=false;
   photoTask=photo.snap(witness.root,avatar.root,guard.root).catch(()=>null);
  }
@@ -117,7 +123,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
    if(machine.phase!=='DRAG_OUT'&&(state.scene.era!==2026||!nearby))machine.reset();
    return;
   }
-  if(!nearby&&machine.phase==='PATROL'){machine.reset();return;}
+  if(!nearby&&machine.phase==='PATROL'){machine.reset();community.leave();reporter.reset();return;}
   machine.step(dt,p);
   const phase=machine.phase;
   if(!alarm.hidden){
@@ -142,6 +148,8 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
    const d=angle-guard.root.rotation.y;
    guard.root.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-12*dt));
   }
+  reporter.step(dt);
+  community.tick(dt,eye,phase!=='PATROL',reporter.recorder);
   studentsTick(dt);
  }
  skip.onclick=()=>{skipNow=true;};
@@ -158,11 +166,13 @@ export function installChaos(state,guard,place,field,{renderer,scene,mirror,move
   e.preventDefault();e.stopImmediatePropagation();
  }
  window.addEventListener('keydown',input,true);
- return {tick,capture,audio,get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
+ return {tick,capture,audio,bindHand:community.bindHand,get target(){return community.target;},
+  get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
   get locked(){return !!state.scene.phone||machine.phase==='DRAG_OUT';},
   get phase(){return machine.phase;},
   dispose(){
    clearTimeout(deadline);window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
+   community.dispose();reporter.dispose();
    for(const {actor} of students)actor.dispose();
    avatar.dispose();phone.dispose();audio.dispose();photo.dispose();
   }

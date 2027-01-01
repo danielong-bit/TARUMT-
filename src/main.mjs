@@ -946,6 +946,7 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  }
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
+sandbox.chaos.bindHand(embodied.sockets.right);
 const kit=installKit(sandbox.state,sandboxAllowed,()=>crouch,toggleCrouch);
 const trialBlue=C('#628288'),trialHorizon=C('#ffda9e'),trialHaze=C('#d3b989'),trialGround=C('#605547'),trialSun=C(duskSun.color),trialAmbient=C('#a1bec6'),trialDayAmbient=hemi.color.clone(),libraryWarm=C(librarySun.color),libraryCool=C('#c6dcec');
 let trialDusk=0,trialShadow=-1,lastLibraryLight=-1;

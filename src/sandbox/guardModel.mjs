@@ -41,6 +41,10 @@ export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251
  round(chest,gold,-.125,.366,.134,.059,.074,.024);
  box(chest,boot,.183,.19,.10,.083,.132,.065);
  box(chest,boot,.192,.29,.105,.013,.115,.017);
+ }else if(role==='cleaner'){
+  taper(chest,0xbedd25,0,.26,0,.502,.48,.326);
+  for(const side of [-1,1])box(chest,0xf8f4bf,side*.14,.32,.136,.044,.36,.048,side*.14);
+  for(const y of [.1,.18])taper(chest,0xfff5c4,0,y,0,.483,.032,.332);
  }else if(!short){
   for(const side of [-1,1])box(chest,0x195391,.06*side,.39,.159,.018,.28,.012,-side*.42);
   box(chest,0xf2f8ff,0,.22,.173,.14,.092,.012);

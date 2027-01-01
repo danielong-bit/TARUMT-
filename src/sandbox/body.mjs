@@ -118,10 +118,10 @@ export function firstPerson(scene,state,reduce,brandUrl){
   raise+=((showing?1:0)-raise)*k;
   for(const h of hands){
    const {side,wrist,arm,open,closed,from,rest,grip}=h;
-   const right=side===1,carrying=held===(right?'id':'tea');
+   const right=side===1,borrowed=right&&state.player.borrowed,carrying=borrowed||held===(right?'id':'tea');
    h.blend+=((carrying?1:0)-h.blend)*(reduce?1:k);
    const t=h.blend;
-   const present=right?raise:0,up=eye+gait.bob;
+   const present=borrowed?.54:right?raise:0,up=eye+gait.bob;
    const moving=reduce?0:swing;
    wrist.visible=arm.visible=pitch<-.5||t>.015||gait.run>.2;
    if(!wrist.visible){(right?id:tea).visible=false;continue;}
@@ -150,7 +150,8 @@ export function firstPerson(scene,state,reduce,brandUrl){
    span(arm,from,wrist.position);
    arm.scale.x=arm.scale.z=1-.42*t;
    open.visible=t<.48&&pump<.55;closed.visible=!open.visible;
-   (right?id:tea).visible=t>=.48;
+   (right?id:tea).visible=t>=.48&&!borrowed;
+   if(right)sockets.right.visible=t>=.48;
    if(!right)tea.rotation.z=reduce?0:Math.sin(clock*2.4)*.037+moving*.19;
   }
  }

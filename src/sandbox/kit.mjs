@@ -52,6 +52,9 @@ export function installKit(state,allowed,crouched,toggleCrouch){
  function act(command){
   if(hud.hidden||!allowed()||document.querySelector('dialog[open]'))return false;
   if(command==='phone'){state.emit('phone');return true;}
+  if(player.borrowed&&command==='id'){
+   state.emit('subtitle',{speaker:'Hands full',text:'Return the phone or find a bin.'});return true;
+  }
   if(command==='sprint'&&crouched()){
    toggleCrouch();
    if(crouched())return false;

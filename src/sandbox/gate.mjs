@@ -73,7 +73,7 @@ export function installGateSandbox(scene,field,allowed,options){
    const dx=p.x-pos.x,dz=p.z-pos.z,d2=dx*dx+dz*dz;
    group.visible=active&&(!patrol||d2<36*36);
    const near=group.visible&&patrol&&!chaos.locked&&d2<7*7&&Math.abs(p.y-pos.y)<2&&dx*front.x+dz*front.z>-.38;
-   hud.tick(dt,camera,active,near);
+   hud.tick(dt,camera,active,near,active&&patrol&&!chaos.locked?chaos.target:null);
    if(group.visible){
     guardShade.position.copy(pos);guardShade.position.y+=.012;
     if(patrol){
