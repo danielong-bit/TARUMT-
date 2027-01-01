@@ -8,6 +8,7 @@ import {createSandbox} from './state.mjs';
 import {gateFootprint} from './footprint.mjs';
 import {interactionHud,targetBox} from './interaction.mjs';
 import './hud.css';
+import {installChaos} from './chaos.mjs';
 
 function callBox(){
  const post=new Group(),steel=new MeshStandardMaterial({color:0x193650});
@@ -28,7 +29,7 @@ function callBox(){
  face.position.set(0,1.32,.092);post.add(face);return post;
 }
 
-export function installGateSandbox(scene,field,allowed){
+export function installGateSandbox(scene,field,allowed,options){
  const state=createSandbox(),guard=new CharacterAdapter(),station=callBox(),group=new Group();
  group.name='Gate 1 · security desk';group.visible=false;scene.add(group);
  const shade=new MeshBasicMaterial({color:0x071120,transparent:true,opacity:.32,depthWrite:false});
@@ -42,8 +43,9 @@ export function installGateSandbox(scene,field,allowed){
   shadow.rotation.x=-Math.PI/2;shadow.scale.set(size,size*.7,1);
   shadow.position.copy(obj.position);shadow.position.y+=.012;
   group.add(obj,shadow);
+  return shadow;
  }
- place(guard.root,-1.65,3.55,.41);
+ const guardShade=place(guard.root,-1.65,3.55,.41);
  place(station,-.27,3.76,.3);
  const pos=guard.root.position;
  const targets=[
@@ -51,6 +53,7 @@ export function installGateSandbox(scene,field,allowed){
   targetBox('intercom','Call guard',station.position,.42,1.63,.22,gateAngle)
  ];
  const hud=interactionHud(state,targets,allowed);
+ const chaos=installChaos(state,guard,place,field,options);
  const off=state.on('interact',id=>{
   if(id==='guard'){
    if(guard.play('Whistle'))state.emit('subtitle',{speaker:'Guard',text:'Selamat datang! Student ID ready?'});
@@ -61,23 +64,28 @@ export function installGateSandbox(scene,field,allowed){
  });
  const front=new Vector3(Math.sin(gateAngle),0,Math.cos(gateAngle));
  return {
-  state,interact:hud.interact,open:gateFootprint(pos,station.position),
+  state,chaos,interact:hud.interact,open:gateFootprint(pos,station.position),
   tick(dt,p,camera,speed,hour,era,live){
    const active=live&&allowed();
    state.update(p,speed,active,hour,era);
+   chaos.tick(dt,p,camera,active,(p.x-pos.x)**2+(p.z-pos.z)**2<36*36);
+   const patrol=chaos.phase==='PATROL';
    const dx=p.x-pos.x,dz=p.z-pos.z,d2=dx*dx+dz*dz;
-   group.visible=active&&d2<36*36;
-   const near=group.visible&&d2<7*7&&Math.abs(p.y-pos.y)<2&&dx*front.x+dz*front.z>-.38;
+   group.visible=active&&(!patrol||d2<36*36);
+   const near=group.visible&&patrol&&!chaos.locked&&d2<7*7&&Math.abs(p.y-pos.y)<2&&dx*front.x+dz*front.z>-.38;
    hud.tick(dt,camera,active,near);
    if(group.visible){
-    const angle=near?Math.atan2(dx,dz):gateAngle;
-    const diff=angle-guard.root.rotation.y;
-    guard.root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-7*dt));
-    guard.update(dt);
+    guardShade.position.copy(pos);guardShade.position.y+=.012;
+    if(patrol){
+     const angle=near?Math.atan2(dx,dz):gateAngle;
+     const diff=angle-guard.root.rotation.y;
+     guard.root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-7*dt));
+    }
+    if(chaos.phase!=='DRAG_OUT')guard.update(dt,chaos.phase==='CHASE'?6:chaos.phase==='RELEASE'?3:0);
    }
   },
   dispose(){
-   off();hud.dispose();group.removeFromParent();guard.dispose();shade.dispose();disc.dispose();
+   chaos.dispose();off();hud.dispose();group.removeFromParent();guard.dispose();shade.dispose();disc.dispose();
    station.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
   }
  };

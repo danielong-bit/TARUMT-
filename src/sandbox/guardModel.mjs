@@ -5,10 +5,11 @@ import {
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Metres, +Z forward. Each moving joint costs one draw, including its uniform details.
-export function guardModel(){
+export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251817}={}){
+ const staff=role==='guard',short=role==='violator';
  const root=new Group(),parts=new Map(),matrix=new Object3D();
  const mat=new MeshStandardMaterial({vertexColors:true,roughness:.86});
- const ink=0x101b2e,navy=0x24446b,skin=0xb9784c,boot=0x171c26,gold=0xffc747,trim=0xd2e4ed;
+ const ink=short?0xc19763:0x101b2e,navy=staff?0x24446b:shirt,boot=0x171c26,gold=0xffc747,trim=0xd2e4ed;
  function joint(parent,name,x,y,z){
   const j=new Group();j.name=name;j.position.set(x,y,z);j.userData.joint=true;
   parent.add(j);parts.set(j,[]);return j;
@@ -28,30 +29,45 @@ export function guardModel(){
  round(hips,ink,0,-.005,0,.41,.27,.28);
  taper(chest,navy,0,.239,0,.48,.516,.302);
  round(chest,navy,0,.48,0,.519,.145,.283);
- taper(chest,boot,0,.012,0,.45,.078,.31);
- box(chest,gold,0,.012,.154,.085,.048,.014);
+ if(staff){
+  taper(chest,boot,0,.012,0,.45,.078,.31);
+  box(chest,gold,0,.012,.154,.085,.048,.014);
+ }
  taper(chest,skin,0,.55,0,.168,.15,.155);
+ if(staff){
  taper(chest,ink,0,.515,0,.22,.061,.2);
  box(chest,ink,0,.305,.147,.044,.302,.016);
  box(chest,gold,.128,.37,.129,.084,.032,.013);
  round(chest,gold,-.125,.366,.134,.059,.074,.024);
  box(chest,boot,.183,.19,.10,.083,.132,.065);
  box(chest,boot,.192,.29,.105,.013,.115,.017);
+ }else if(!short){
+  for(const side of [-1,1])box(chest,0x195391,.06*side,.39,.159,.018,.28,.012,-side*.42);
+  box(chest,0xf2f8ff,0,.22,.173,.14,.092,.012);
+  box(chest,0xe33045,.033,.235,.181,.068,.019,.005);
+  box(chest,0x1b5d91,-.039,.21,.181,.035,.048,.005);
+  round(chest,0x263349,0,.26,-.19,.392,.45,.217);
+ }
  const head=joint(chest,'Head',0,.598,0);
  round(head,skin,0,.084,.008,.265,.324,.266);
- round(head,ink,0,.134,-.038,.275,.27,.234);
+ round(head,staff?ink:hair,0,.134,-.038,.275,.27,.234);
  round(head,skin,0,.063,.141,.045,.056,.043);
  round(head,boot,0,.015,.134,.072,.012,.01);
+ if(staff){
  taper(head,ink,0,.207,0,.30,.09,.30);
  round(head,navy,0,.239,0,.31,.104,.32);
  round(head,ink,0,.178,.128,.292,.026,.237);
  round(head,gold,0,.222,.152,.048,.055,.014);
+ }else{
+  round(head,hair,0,.194,.017,.304,.162,.287);
+  round(head,hair,.069,.167,.106,.17,.099,.091);
+ }
  for(const side of [-1,1]){
   const label=side===1?'Left':'Right',x=side*.052;
   round(head,skin,side*.13,.079,0,.048,.081,.042);
   round(head,boot,x,.094,.129,.024,.029,.015);
   box(head,ink,x,.119,.126,.047,.009,.012,-side*.12);
-  box(chest,trim,side*.099,.25,.136,.105,.016,.016);
+  if(staff)box(chest,trim,side*.099,.25,.136,.105,.016,.016);
   const arm=joint(chest,label+'Arm',side*.257,.464,0);
   round(arm,navy,0,-.042,0,.17,.197,.178);
   taper(arm,navy,0,-.119,0,.174,.205,.17);
@@ -65,14 +81,34 @@ export function guardModel(){
   const leg=joint(hips,label+'UpLeg',side*.109,0,0);
   taper(leg,ink,0,-.22,0,.205,.428,.246);
   const shin=joint(leg,label+'Leg',0,-.426,0);
+  if(short){
+   taper(leg,skin,0,-.388,0,.164,.126,.19);
+   round(shin,skin,0,0,0,.158,.15,.189);
+   taper(shin,skin,0,-.19,0,.156,.392,.176);
+   round(shin,skin,0,-.406,.045,.13,.102,.24);
+   round(shin,0xffefc6,0,-.464,.06,.172,.052,.32);
+   round(shin,0x159caa,0,-.448,.06,.161,.034,.31);
+   for(const a of [-1,1])shape(shin,new BoxGeometry().rotateY(-a*.57),0x143765,.03*a,-.387,.106,.031,.022,.106);
+  }else{
   round(shin,ink,0,0,0,.177,.17,.212);
   taper(shin,ink,0,-.19,0,.181,.393,.214);
-  round(shin,boot,0,-.411,.044,.17,.135,.306);
+  round(shin,staff?boot:0xf2f2ee,0,-.411,.044,.17,.135,.306);
   box(shin,boot,0,-.46,.043,.155,.048,.268);
+  }
  }
  for(const [j,geos] of parts){
   j.add(new Mesh(mergeGeometries(geos),mat));
   geos.forEach(g=>g.dispose());
+ }
+ // Combine resting witness joints once. The live skeleton only draws
+ // while reacting and still owns the prop sockets used by replacement rigs.
+ if(role==='student'){
+  root.updateMatrixWorld(true);
+  const models=[];
+  root.traverse(o=>{if(o.isMesh)models.push(o.geometry.clone().applyMatrix4(o.matrixWorld));});
+  const still=new Mesh(mergeGeometries(models),mat);
+  models.forEach(g=>g.dispose());
+  still.name='Resting student';still.visible=false;root.add(still);
  }
  return root;
 }

@@ -933,7 +933,18 @@ const studentDialogue=installStudentDialogue({
 const sandboxAllowed=()=>!paused&&!portal.active&&!busRide&&!trailer&&!reel&&
  flight?.phase!=='air'&&flight?.mode!=='tour'&&!studentDialogue.isOpen()&&!friends?.modal&&
  !corrections.active&&!document.body.classList.contains('framing')&&!$('guide-dialog').open&&target===0&&blend<.45;
-const sandbox=installGateSandbox(scene,field,sandboxAllowed);
+const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
+ renderer,scene,mirror,mover,volume:()=>mute||paused?0:playerAudio.volume,
+ lock(){
+  closeWalkTools();autoWalk=null;clearWalkInput();hadLock=false;
+  document.exitPointerLock?.();$('help').hidden=true;
+ },
+ restore(){
+  clearWalkInput();yaw=vyaw=gateAngle;pitch=vpitch=-.04;
+  crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');
+  lastPos.x=p.x;lastPos.z=p.z;footShown=p.y;distance=eyeStep=0;
+ }
+});
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
 const kit=installKit(sandbox.state,sandboxAllowed,()=>crouch,toggleCrouch);
 const trialBlue=C('#628288'),trialHorizon=C('#ffda9e'),trialHaze=C('#d3b989'),trialGround=C('#605547'),trialSun=C(duskSun.color),trialAmbient=C('#a1bec6'),trialDayAmbient=hemi.color.clone(),libraryWarm=C(librarySun.color),libraryCool=C('#c6dcec');
@@ -1245,7 +1256,7 @@ function syncPlayerAudio(){
 syncPlayerAudio();
 $('campus-atmosphere').onchange=()=>{playerAudio.atmosphere=$('campus-atmosphere').checked;syncPlayerAudio();};
 $('campus-volume').oninput=()=>{playerAudio.volume=Number($('campus-volume').value)/100;syncPlayerAudio();};
-$('mute').onclick=()=>{mute=!mute;playerAudio.muted=mute;syncPlayerAudio();sound.mute(mute);syncSoundButton();syncTourSound();};
+$('mute').onclick=()=>{mute=!mute;playerAudio.muted=mute;syncPlayerAudio();sound.mute(mute);sandbox.chaos.audio.sync();syncSoundButton();syncTourSound();};
 function touchAction(id,action){const b=$(id);b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){e.preventDefault();action();}});b.addEventListener('click',e=>{if(e.pointerType!=='touch')action();});}
 function toggleCrouch(){if(busRide||crouch&&!mover.open(p.x,p.y,p.z,1.76))return;kit.reset();crouch=!crouch;p.bodyHeight=crouch?1.18:1.76;pressed($('low'),crouch);}
 const manualAir=()=>flight?.mode==='manual'&&flight.phase==='air';
@@ -1257,7 +1268,7 @@ for(const [id,key] of [['shift','KeyE'],['low','KeyQ']]){
 }
 const flightButtons=active=>{$('shift').hidden=!active;$('low').textContent=active?'Lower':'Crouch';};
 addEventListener('keydown',e=>{const {code}=e;
- if(portal.active||corrections.active)return;
+ if(portal.active||corrections.active||sandbox.chaos.locked)return;
  if((entryRevealRequired||entryRevealPending)&&code!=='Escape'&&code!=='KeyP')return;
  if(!reel&&!trailer&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!studentDialogue.isOpen()&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){
   if((code==='KeyM'||code==='KeyG')&&!busRide){
@@ -1379,7 +1390,7 @@ function cycle(t,prepare=false,preloading=false){
  const queueBefore=!airborne&&!wasRiding&&!paused&&!trailer?campusLife.queueWalkStart(p):null;
  const hideGateDirection=paused||trailer||airborne||flight?.mode==='tour'||!isAtGateApproach(p.x,p.z);
  if(gateDirection.hidden!==hideGateDirection)gateDirection.hidden=hideGateDirection;
- if(!paused&&!trailer&&!busRide&&!studentDialogue.isOpen()&&!friends?.modal){
+ if(!paused&&!trailer&&!busRide&&!studentDialogue.isOpen()&&!friends?.modal&&!sandbox.chaos.locked){
   const f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','ArrowDown'))-joystick.y, s=Number(has('KeyD','ArrowRight'))-Number(has('KeyA','ArrowLeft'))+joystick.x;
   if(airborne){if(flight.mode==='tour')updateTour(dt);else updateFlight(dt,f,s);}
   else if(autoWalk&&!f&&!s){
@@ -1436,6 +1447,7 @@ function cycle(t,prepare=false,preloading=false){
  gait.step(dt,walking?walked:0,stride,running,crouch,reduce);
  camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+(walking?gait.bob:0),p.z);
  camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:walking?gait.roll:0,'YXZ');
+ sandbox.tick(dt,p,camera,walked/Math.max(.001,dt),sceneHour(),target?2126:2026,!prepare&&!preloading&&!entryRevealPending&&!entryRevealRequired);
  showFlightPin();sky.position.copy(camera.position);
  blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,isSoftwareGl?Math.max(dt,.25):dt,reduce);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
  fog.color.copy(colors.pFog).lerp(colors.aFog,blend);fog.density=.00345+.0079*blend;
@@ -1575,7 +1587,7 @@ function cycle(t,prepare=false,preloading=false){
   const visible=!paused&&!airborne&&!trailer&&!busRide&&!reel;
   friends.frame(visible?{x:p.x,y:p.y,z:p.z,yaw:vyaw,moving:walked>.002,era:target?2126:2026}:null,dt);
  }
- const socialAllowed=canChat();
+ const socialAllowed=canChat()&&!sandbox.chaos.locked;
  story.tick(p,socialAllowed,studentDialogue.isOpen());syncStory();
  const showStory=socialAllowed&&storySwitch.checked&&!studentDialogue.isOpen()&&
   (!portalWeather||metStudent||Math.hypot(p.x+32,p.z+81)<18);if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
@@ -1583,8 +1595,7 @@ function cycle(t,prepare=false,preloading=false){
  if(!portal.active)glassTime(campusHour);
  campusLife.tick(time,dt,p,camera,blend,{hour:campusHour,interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
  if(studentDialogue.isOpen()&&campusLife.talkingId&&campusLife.talkingId()===null)studentDialogue.close('range');
- sandbox.tick(dt,p,camera,walked/Math.max(.001,dt),campusHour,target?2126:2026,!prepare&&!preloading&&!entryRevealPending&&!entryRevealRequired);
- embodied.update(dt,camera,ey,walkDx,walkDz,sandbox.state.scene.walking);
+ embodied.update(dt,camera,ey,walkDx,walkDz,sandbox.state.scene.walking&&sandbox.chaos.phase!=='DRAG_OUT');
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed&&!sandbox.state.player.focus});
  const reaction=campusLife.takeReaction();if(reaction&&!studentDialogue.isOpen()&&socialAllowed)studentDialogue.bump({id:reaction.id,role:reaction.role,model:reaction.model,location:reaction.location,storyId:reaction.storyId,storyAge:reaction.storyAge});
 
@@ -1626,6 +1637,7 @@ function cycle(t,prepare=false,preloading=false){
  renderInView(scene,camera,mirror,sun,()=>{
   if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower,tier:filmTier});else renderer.render(scene,camera);
  });
+ sandbox.chaos.capture();
  if(!trailer&&blend===target&&eraViewStable()){
   if(target!==lastMarkedEra||eraPoseChanged()){lastMarkedEra=target;preparedEraViews.mark(target,eraPoseKey());}
  }

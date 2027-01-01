@@ -31,9 +31,10 @@ function release(model){
 
 // root owns world motion. Replace only the rig so anchors, interaction and orientation survive a swap.
 export class CharacterAdapter{
- constructor(){
+ constructor(style){
   this.root=new Group();
-  this.model=guardModel();
+  this.model=guardModel(style);
+  this.still=this.model.getObjectByName('Resting student');
   this.root.add(this.model);
   this.animation=new AnimationController(this.model);
   this.sockets=handSockets(this.animation.bones);
@@ -75,6 +76,7 @@ export class CharacterAdapter{
    }
    this.sockets=sockets;
    this.animation.dispose();this.root.remove(this.model);release(this.model);
+   this.still=null;
    this.animation=controller;this.model=wrap;this.root.add(wrap);
    return true;
   }catch{
@@ -82,7 +84,12 @@ export class CharacterAdapter{
    return false;
   }
  }
- play(name){return this.animation.play(name);}
+ standby(rest){
+  if(!this.still||this.still.visible===rest)return;
+  this.still.visible=rest;
+  this.animation.bones.get('hips').visible=!rest;
+ }
+ play(name,hold=false){return this.animation.play(name,hold);}
  update(dt,speed=0){this.animation.update(dt,speed);}
  dispose(){
   if(this.disposed)return;

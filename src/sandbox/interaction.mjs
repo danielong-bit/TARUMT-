@@ -43,6 +43,7 @@ export function interactionHud(bus,targets,allowed){
   remaining=message.duration??2.2;
  }
  const offCaption=bus.on('subtitle',message=>{
+  if(message.priority){queue.length=0;caption.hidden=true;}
   if(queue.length>=3)return;
   queue.push(message);
   if(caption.hidden)advance();

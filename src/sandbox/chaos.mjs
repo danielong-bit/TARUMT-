@@ -1,0 +1,160 @@
+import {BoxGeometry,Mesh,MeshStandardMaterial,Vector3} from 'three';
+import {CharacterAdapter} from './characterAdapter.mjs';
+import {checkpoint,gateV,warning} from './checkpoint.mjs';
+import {escort} from './escort.mjs';
+import {witnessCamera} from './witness.mjs';
+import {campusAudio} from './voices.mjs';
+import {installPhone} from './phone.mjs';
+
+
+export function installChaos(state,guard,place,field,{renderer,scene,mirror,mover,lock,restore,volume}){
+ const hud=document.querySelector('#sandbox-hud'),player=state.player;
+ const skip=document.createElement('button');skip.id='sb-skip';skip.hidden=true;
+ skip.textContent='Skip  ›';hud.append(skip);
+ const alarm=document.createElement('div');alarm.id='sb-alarm';alarm.hidden=true;
+ alarm.innerHTML='<b>!</b><span></span>';hud.append(alarm);
+ let previous='';
+ const audio=campusAudio(volume),phone=installPhone(state,lock,audio);
+ const photo=witnessCamera(renderer,scene,mirror);
+ const avatar=new CharacterAdapter({role:'violator'});
+ guard.root.parent.add(avatar.root);avatar.root.visible=false;
+ const cut=escort(guard,avatar,field);
+ const students=[-1,1].flatMap(side=>[0,1].map(i=>{
+  const actor=new CharacterAdapter({role:'student',shirt:i?0xed9a51:0x329b88,
+   skin:i?0x94583d:0xe2ac79,hair:i?0x171518:0x502726});
+  actor.root.scale.setScalar(i?.91:.97);
+  place(actor.root,side*(i?8.33:7.54),i?6.58:5.5,.31);
+  actor.root.rotation.y+=side*-.92;
+  const idle=actor.root.rotation.y;
+  if(!i){
+   const device=new Mesh(new BoxGeometry(.092,.17,.026),new MeshStandardMaterial({color:0x28324b}));
+   device.position.y=-.037;device.rotation.x=2.55;actor.sockets.right.add(device);
+  }
+  actor.standby(true);
+  return {actor,side,idle,i};
+ }));
+ const position=guard.root.position,home=position.clone(),returned=new Vector3();
+ let camera,p,skipNow=false,record=false,pending=false,photoTask,disposed=false,pointed=false;
+ let witness,exitAge=0,incident=0;
+ function say(speaker,text,duration,key,from=position){
+  state.emit('subtitle',{speaker,text,duration,priority:true});
+  if(key)audio.speak(key,from);
+ }
+ const machine=checkpoint(state,mover,position,{
+  phase(next,side){
+   hud.dataset.phase=next;
+   alarm.hidden=next!=='WARN'&&next!=='CHASE';
+   if(next==='WARN'){
+    phone.close();phone.hideIsland();guard.play('Whistle');audio.whistle();
+    witness=students.find(s=>s.side===side&&!s.i).actor;
+    pointed=false;
+    say('Security',warning(player.offenseCount),1.35,['warn','repeat','dsa'][Math.min(2,player.offenseCount)]);
+   }
+   if(next==='CHASE')guard.play('Sprint');
+   if(next==='DRAG_OUT'){
+    phone.close();lock();skip.hidden=false;skipNow=false;incident=player.offenseCount;
+    photoTask=null;record=false;pending=false;
+    cut.begin(p,camera,side);
+    say('Student','Eh record first, upload TAR UMT Confessions!',2.35,'record',witness.root.position);
+    audio.speak('laugh',students.find(s=>s.side===side&&s.i).actor.root.position);
+   }
+   if(next==='RELEASE'){
+    guard.play('Idle');exitAge=0;returned.copy(position);
+    skip.hidden=true;avatar.root.visible=false;
+   }
+   if(next==='PATROL'){
+    guard.play('Idle');skip.hidden=true;avatar.root.visible=false;pending=false;
+   }
+  },
+  approve(){guard.play('Point');say('Security','ID ready, kasut okay. Masuk lah!',2.1,'approve');},
+  shout(){say('Security','Oi! Jangan lari lah!',1.6,'chase');},
+  escaped(){say('Security','Next time wear shoes, ah!',1.8);}
+ });
+ function studentsTick(dt){
+  const busy=machine.phase!=='PATROL'&&machine.phase!=='RELEASE';
+  for(const {actor,idle,i} of students){
+   const obj=actor.root;
+   actor.standby(!busy);
+
+   const aim=machine.phase==='DRAG_OUT'?avatar.root.position:p;
+   const angle=busy?Math.atan2(aim.x-obj.position.x,aim.z-obj.position.z):idle;
+   obj.rotation.y+=Math.atan2(Math.sin(angle-obj.rotation.y),Math.cos(angle-obj.rotation.y))*(1-Math.exp(-8*dt));
+   if(busy){
+    if(!i)actor.play('Record',true);
+    else if(!pointed)actor.play('Point');
+    else if(machine.phase==='DRAG_OUT')actor.play('Laugh',true);
+   }else if(actor.animation.held)actor.play('Idle');
+   if(busy||actor.animation.name!=='Idle'||actor.animation.current.time<.2)actor.update(dt);
+  }
+  if(busy)pointed=true;
+ }
+ function capture(){
+  if(!pending)return;
+  pending=false;
+  photoTask=photo.snap(witness.root,avatar.root,guard.root).catch(()=>null);
+ }
+ function finish(){
+  const count=incident;
+  const notice=photoTask??Promise.resolve(null);
+  machine.release(p);restore();
+  if(count===1)say('Tip','Phone → Wardrobe · Change to long pants to enter.',3.8);
+  else say('Security','Outside first. Change and come back!',1.7);
+  notice.then(photo=>{if(!disposed)phone.receive({count,photo});});
+ }
+ function tick(dt,person,eye,active,nearby){
+  p=person;camera=eye;audio.tick(camera);
+  if(!active){
+   phone.close();
+   if(machine.phase!=='DRAG_OUT'&&(state.scene.era!==2026||!nearby))machine.reset();
+   return;
+  }
+  if(!nearby&&machine.phase==='PATROL'){machine.reset();return;}
+  machine.step(dt,p);
+  const phase=machine.phase;
+  if(!alarm.hidden){
+   const message=phase==='WARN'?'Dress code · Gate 1':'Guard chasing · '+Math.ceil(Math.hypot(p.x-position.x,p.z-position.z))+' m';
+   if(previous!==message)alarm.lastElementChild.textContent=previous=message;
+  }
+  if(phase==='DRAG_OUT'){
+   if(skipNow&&!record){
+    // Even an immediate skip must render a real pose, never a placeholder.
+    cut.pose(2.94);avatar.root.visible=true;avatar.update(.2);guard.update(.2);cut.attach();pending=record=true;capture();
+   }
+   guard.update(dt);
+   const done=cut.step(dt,camera,skipNow);
+   if(!record&&cut.time>.8&&(gateV(position)>1.65||cut.time>2.91))pending=record=true;
+   if(done)finish();
+  }else if(phase==='RELEASE'){
+   exitAge+=dt;
+   position.lerpVectors(returned,home,Math.min(1,exitAge/.88));
+  }else if(phase!=='PATROL'){
+   const angle=Math.atan2(p.x-position.x,p.z-position.z);
+   const d=angle-guard.root.rotation.y;
+   guard.root.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-12*dt));
+  }
+  studentsTick(dt);
+ }
+ skip.onclick=()=>{skipNow=true;};
+ function input(e){
+  if(state.scene.phone){
+   if(['Escape','KeyI'].includes(e.code)&&!e.repeat)phone.close();
+   else if(e.code==='Tab'){
+    const buttons=Array.from(hud.querySelectorAll('#sb-device button'));
+    buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+   }else if(['Enter','Space','ArrowDown','ArrowUp'].includes(e.code))return;
+  }else if(machine.phase==='DRAG_OUT'){
+   if(['Escape','Space','Enter'].includes(e.code)&&!e.repeat)skipNow=true;
+  }else return;
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+ window.addEventListener('keydown',input,true);
+ return {tick,capture,audio,
+  get locked(){return !!state.scene.phone||machine.phase==='DRAG_OUT';},
+  get phase(){return machine.phase;},
+  dispose(){
+   disposed=true;window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
+   for(const {actor} of students)actor.dispose();
+   avatar.dispose();phone.dispose();audio.dispose();photo.dispose();
+  }
+ };
+}

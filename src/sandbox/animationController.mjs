@@ -5,6 +5,7 @@ import {
 export const motions=['Idle','Walk','Run','Sprint','Stumble','Point','Laugh','Record',
  'Whistle','Grab','Drag','Dragged','Recover'];
 const locomotion=motions.slice(0,4);
+const sustained=new Set(['Drag','Dragged','Record','Laugh']);
 const canonical=name=>name.split(/[|/]/).pop().replace(/^.*mixamorig\d*:?/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
 
 export function mapBones(root){
@@ -44,17 +45,21 @@ function pose(name,t){
   case 'Point':p.rightarm=[-1.49*ease,-.78*ease,-.13];p.head=[0,-.47*ease];break;
   case 'Stumble':p.spine=[.55*ease];p.leftarm=[-.7*ease,0,.7*ease];break;
   case 'Laugh':p.spine=[.23*ease+.08*wave];p.head=[-.27*ease];break;
-  case 'Record':p.rightarm=[-.96*ease];p.rightforearm=[-1.16*ease];break;
+  case 'Record':p.rightarm=[-1.12+.03*wave];p.rightforearm=[-1.44];break;
   case 'Grab':p.leftarm=p.rightarm=[-1.35*ease];break;
-  case 'Drag':p.rightarm=[.77,0,-.2];break;
-  case 'Dragged':p.leftupleg=p.rightupleg=[-1.4];p.spine=[-.26];break;
+  case 'Drag':p.rightarm=[.64,0,-.37];p.rightforearm=[.08];p.spine=[.12];break;
+  case 'Dragged':
+   p.leftupleg=[-1.27+.1*wave];p.rightupleg=[-1.27-.1*wave];
+   p.leftleg=p.rightleg=[.17];p.spine=[-.37];p.head=[.25,0,.12*wave];
+   p.leftarm=[-1.41,0,.18];p.leftforearm=[-.16];
+   p.rightarm=[-1.81+.33*wave,0,-.93];p.rightforearm=[-.8];break;
   case 'Recover':p.spine=[.64*(1-t)];p.leftleg=[.85*(1-t)];break;
  }
  return p;
 }
 
 function fallback(name,bones){
- const duration=({Idle:3,Walk:1.04,Run:.72,Sprint:.54,Whistle:1.48,Point:1.9})[name]??1.2;
+ const duration=({Idle:3,Drag:.57,Walk:1.04,Run:.72,Sprint:.54,Whistle:1.48,Point:1.9})[name]??1.2;
  const times=Array.from({length:13},(_,i)=>duration*i/12);
  const frames=times.map(t=>pose(name,t/duration)),tracks=[];
  for(const key of Object.keys(frames[0])){
@@ -81,12 +86,13 @@ export class AnimationController{
    const source=clips.find(c=>canonical(c.name)===canonical(aliases[name]??name));
    const clip=(source&&mapped(source,this.bones,name))||fallback(name,this.bones);
    const action=this.mixer.clipAction(clip);
-   if(!locomotion.includes(name)){action.setLoop(LoopOnce,1);action.clampWhenFinished=true;}
+   if(!locomotion.includes(name)&&!sustained.has(name)){action.setLoop(LoopOnce,1);action.clampWhenFinished=true;}
    this.actions.set(name,action);
   }
   this.play('Idle');
  }
- play(name){
+ play(name,hold=false){
+  this.held=hold&&sustained.has(name);
   const next=this.actions.get(name);
   if(!next||next===this.current)return false;
   next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
@@ -102,7 +108,7 @@ export class AnimationController{
  update(dt,speed=0){
   this.speed=Math.max(0,speed);
   const moving=this.speed<.03?'Idle':this.speed<2.7?'Walk':this.speed<5?'Run':'Sprint';
-  if(locomotion.includes(this.name)||this.current.time+dt>=this.current.getClip().duration-.18)
+  if(!this.held&&(locomotion.includes(this.name)||this.current.time+dt>=this.current.getClip().duration-.18))
    this.play(moving);
   this.mixer.update(dt);
   for(const a of this.actions.values())if(a!==this.current&&!a.enabled&&a.isScheduled())a.stop();
