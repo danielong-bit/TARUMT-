@@ -31,9 +31,6 @@
 }
 .sb-grip:has(.sb-lightbox:not([hidden])){animation:none;isolation:auto}
 .sb-phone[data-tab=home] .sb-screen,.sb-phone[data-tab=campus] .sb-screen{padding:0}
-.sb-screen .sb-hub small{display:block;color:#c8d9f4;font:500 11px system-ui;margin-top:3px;letter-spacing:0}
-.sb-screen .sb-hub{padding-left:54px;position:relative;font-size:19px;margin:10px 3px 18px}
-.sb-hub:before{content:'';position:absolute;left:0;width:44px;height:44px;border-radius:50%;background:url('../assets/confessionhub.png') center/cover}
 .sb-phone[data-tab=campus]{background:#073b7f}
 .sb-phone[data-tab=campus] .sb-screen{background:#f7f9fd}
 .sb-phone[data-tab=campus] .sb-home{background:#f7f9fd}

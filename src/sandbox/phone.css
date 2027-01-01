@@ -24,8 +24,6 @@
 .sb-screen small svg{width:13px;height:13px}
 .sb-screen img{display:block;width:100%;border-radius:11px;aspect-ratio:4/5;object-fit:cover}
 .sb-screen p{margin:9px 0 2px}
-.sb-comments{border-top:1px solid #78aee32e;font-size:13px;color:#d4e4fb}
-.sb-comments b{color:#85caff;margin-right:4px}
 .sb-phone [data-like][aria-pressed=true]{color:#ff728e}
 .sb-phone [data-like][aria-pressed=true] svg{fill:currentColor}
 .sb-kit .sb-unread{position:relative}
@@ -70,8 +68,6 @@ body:has(#sb-device:not([hidden])) #sandbox-hud{z-index:81}
 .sb-phone .sb-lightbox{position:fixed;inset:0;z-index:9;background:#010713ef;border:none;cursor:zoom-out}
 .sb-lightbox img{max-width:95%;width:min(640px,74vh);max-height:93vh;object-fit:contain;border-radius:12px}
 .sb-phone:has(.sb-lightbox:not([hidden])){backdrop-filter:none;animation:none}
-.sb-post-actions{display:flex;justify-content:space-between}
-.sb-post-actions button{padding-inline:4px;font-size:12px}
 .sb-phone.sb-inspect{height:min(86dvh,716px);width:auto;aspect-ratio:400/860;background:#05080c;overflow:visible}
 .sb-inspect .sb-screen{padding:0;overflow:hidden}
 .sb-inspect .sb-view{border:0;padding:0;width:100%;height:100%;display:block;background:none}
