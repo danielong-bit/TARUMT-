@@ -38,11 +38,18 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   const r = rect(b), minY = r.minY ?? -1 / 0, maxY = r.maxY ?? 1 / 0; if (minY >= maxY || Number.isNaN(minY) || Number.isNaN(maxY)) throw Error("Malformed collision vertical range");
   return { ...r, minY, maxY };
  }), grid = solids.length ? buildObbGrid(solids, 8, radius) : null;
+ // Last failed support probe, consumed immediately by move. No new per-step collections.
+ const contact={x:0,z:0};
  function blocked(list, x, y, z, height, sight = false) {
   for (let i = 0; i < list.length; i++) {
    const b = list[i]; if (y >= (sight && finite(b.raw.sightMaxY) ? b.raw.sightMaxY : b.maxY) - EPS || y + height <= b.minY + EPS) continue;
    const dx = x - b.x, dz = z - b.z, u = b.rot ? b.c * dx - b.s * dz : dx, v = b.rot ? b.s * dx + b.c * dz : dz, xx = Math.abs(u) - b.hw, zz = Math.abs(v) - b.hd, ox = xx > 0 ? xx : 0, oz = zz > 0 ? zz : 0;
-   if (ox * ox + oz * oz < R2) return !0;
+   if (ox * ox + oz * oz < R2) {
+    const nx=Math.sign(u)*ox,nz=Math.sign(v)*oz;
+    contact.x=b.c*nx+b.s*nz;
+    contact.z=b.c*nz-b.s*nx;
+    return true;
+   }
   }
   return !1;
  }
@@ -72,6 +79,7 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   return !1;
  }
  function advance(p, x, z, extraOpen) {
+  contact.x=contact.z=0;
   const distance = Math.hypot(x - p.x, z - p.z), py = p.y, sid = p.supportId, lo = py - stepDown - EPS, hi = py + stepUp + EPS;
   const list = field.at(x, z);
   opts.length = 0;
@@ -82,20 +90,32 @@ function createVerticalMover({ field, colliders = [], stepUp = 0.235, stepDown =
   const n = opts.length;
   if (!n) return !1;
   const h = heightOf(p);
-  if (n === 1) return open(x, opts[0].y, z, h) && (!extraOpen || extraOpen(x, opts[0].y, z, h)) ? (set(p, x, z, opts[0]), !0) : !1;
+  if (n === 1) return open(x, opts[0].y, z, h) && (!extraOpen || extraOpen(x, opts[0].y, z, h, contact)) ? (set(p, x, z, opts[0]), !0) : !1;
   for (let k = 0; k < n; k++) {
    let best = k;
    for (let i = k + 1; i < n; i++) if (better(opts[i], opts[best], sid, py)) best = i;
    const s = opts[best];
-   if (open(x, s.y, z, h) && (!extraOpen || extraOpen(x, s.y, z, h))) return set(p, x, z, s), !0;
+   if (open(x, s.y, z, h) && (!extraOpen || extraOpen(x, s.y, z, h, contact))) return set(p, x, z, s), !0;
    if (best !== k) opts[best] = opts[k];
   }
   return !1;
  }
  function move(p, dx, dz, _dt, extraOpen) {
   if (!p || ![p.x, p.z, p.y, dx, dz].every(finite)) return p; const length = Math.hypot(dx, dz); if (length < EPS || length > 128) return p;
-  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n; for (let i = 0; i < n; i++)
-   advance(p, p.x + sx, p.z + sz, extraOpen) || (Math.abs(sx) > EPS && advance(p, p.x + sx, p.z, extraOpen), Math.abs(sz) > EPS && advance(p, p.x, p.z + sz, extraOpen));
+  const n = Math.ceil(length / maxIncrement), sx = dx / n, sz = dz / n;
+  for (let i = 0; i < n; i++){
+   if(advance(p,p.x+sx,p.z+sz,extraOpen))continue;
+   const {x,z}=contact,normal2=x*x+z*z,dot=sx*x+sz*z;
+   if(normal2>EPS*EPS&&dot<0){
+    const tx=sx-x*dot/normal2,tz=sz-z*dot/normal2;
+    if(tx*tx+tz*tz<EPS*EPS)continue;
+    // Keep only tangential velocity. A second obstruction stops a corner slide.
+    advance(p,p.x+tx,p.z+tz,extraOpen);
+    continue;
+   }
+   if(Math.abs(sx)>EPS)advance(p,p.x+sx,p.z,extraOpen);
+   if(Math.abs(sz)>EPS)advance(p,p.x,p.z+sz,extraOpen);
+  }
   return p;
  }
  return Object.freeze({ field, open, openSight: (x,y,z,height) => open(x,y,z,height,true), place, move });

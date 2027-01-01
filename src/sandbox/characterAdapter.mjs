@@ -3,6 +3,19 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {AnimationController,mapBones,motions} from './animationController.mjs';
 import {guardModel} from './guardModel.mjs';
 
+// Stable sockets for the local first-person rig or normalized Mixamo bone maps.
+export function handSockets(bones){
+ const sockets={};
+ for(const side of ['left','right']){
+  const hand=bones.get(side+'hand'),parent=hand??bones.get(side+'forearm');
+  if(!parent)continue;
+  const socket=new Group();socket.name=side+'Grip';
+  if(!hand)socket.position.y=-.30;
+  parent.add(socket);sockets[side]=socket;
+ }
+ return sockets;
+}
+
 function release(model){
  const resources=new Set();
  model.traverse(o=>{
@@ -23,6 +36,7 @@ export class CharacterAdapter{
   this.model=guardModel();
   this.root.add(this.model);
   this.animation=new AnimationController(this.model);
+  this.sockets=handSockets(this.animation.bones);
   this.version=0;
   this.disposed=false;
  }
@@ -54,6 +68,12 @@ export class CharacterAdapter{
    }));
    if(this.disposed||request!==this.version){release(scene);return false;}
    const controller=new AnimationController(wrap,[...clips.filter(Boolean),...file.animations],aliases);
+   const sockets=handSockets(controller.bones);
+   for(const side of ['left','right']){
+    const old=this.sockets[side];
+    if(old?.children.length&&sockets[side])sockets[side].add(...old.children.slice());
+   }
+   this.sockets=sockets;
    this.animation.dispose();this.root.remove(this.model);release(this.model);
    this.animation=controller;this.model=wrap;this.root.add(wrap);
    return true;

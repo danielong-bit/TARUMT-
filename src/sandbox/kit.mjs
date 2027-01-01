@@ -1,0 +1,73 @@
+export const outfits=Object.freeze({
+ violator:{shirt:'tee',pants:'shorts',shoes:'selipar',lanyard:false},
+ compliant:{shirt:'tee',pants:'trousers',shoes:'trainers',lanyard:true}
+});
+
+export function changeKit(player,command){
+ switch(command){
+  case 'outfit':
+   player.outfit=player.outfit==='violator'?'compliant':'violator';
+   if(player.held==='id')player.held=null;
+   break;
+  case 'id':case 'tea':
+   player.held=player.held===command?null:command;
+   break;
+  case 'away':player.held=null;break;
+  case 'show':
+   if(player.held!=='id')return false;
+   player.showing=!player.showing;return true;
+  case 'sprint':player.sprint=!player.sprint;return true;
+  default:return false;
+ }
+ player.showing=false;
+ return true;
+}
+const shortcuts={KeyI:'outfit',Digit1:'id',Digit2:'tea',KeyR:'show',KeyQ:'away'};
+const icons={
+ outfit:'<path d="m8 3-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z"/>',
+ id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16q3-5 6 0m3-6h5m-5 4h4"/>',
+ tea:'<path d="M4 7h16M6 7l2 14h8l2-14m-6 0 2-5h4M7 13q2-2 5 0t5 0"/>'
+};
+const control=(id,key,text)=>`<button type="button" data-kit="${id}" aria-keyshortcuts="${key}">${icons[id]?
+ `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[id]}</svg>`:''}<span>${text}</span><kbd>${key}</kbd></button>`;
+
+export function installKit(state,allowed,crouched,toggleCrouch){
+ const hud=document.querySelector('#sandbox-hud'),player=state.player;
+ const bar=document.createElement('div');bar.className='sb-kit';
+ bar.innerHTML=`<div class="sb-held" hidden>${control('show','R','Show ID')}${control('away','Q','Put away')}</div>
+ <div class="sb-items" role="group" aria-label="Outfit and inventory">
+ ${control('outfit','I','Outfit')}${control('id','1','ID')}${control('tea','2','Teh Ice')}</div>`;
+ hud.append(bar);
+ const sprint=document.createElement('button');sprint.type='button';sprint.id='sb-sprint';sprint.textContent='Sprint';
+ document.querySelector('#low').before(sprint);
+ const get=name=>bar.querySelector('[data-kit='+name+']');
+ function sync(){
+  get('outfit').setAttribute('aria-pressed',String(player.outfit==='compliant'));
+  for(const item of ['tea','id'])get(item).setAttribute('aria-pressed',String(player.held===item));
+  get('show').hidden=player.held!=='id';
+  get('show').querySelector('span').textContent=player.showing?'Lower ID':'Show ID';
+  get('away').parentElement.hidden=!player.held;
+  sprint.setAttribute('aria-pressed',String(player.sprint));
+ }
+ function act(command){
+  if(hud.hidden||!allowed()||document.querySelector('dialog[open]'))return false;
+  if(command==='sprint'&&crouched()){
+   toggleCrouch();
+   if(crouched())return false;
+  }
+  if(!changeKit(player,command))return false;
+  if(command==='outfit')state.emit('subtitle',{speaker:'Outfit',text:player.outfit==='violator'?
+   'Shorts · Selipar · No ID':'Long pants · Trainers · Student ID',duration:1.55});
+  state.emit('kit',command);sync();return true;
+ }
+ bar.onclick=e=>{const b=e.target.closest('[data-kit]');if(b)act(b.dataset.kit);};
+ sprint.onclick=()=>act('sprint');sync();
+ return {
+  key(e){
+   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||!shortcuts[e.code])return false;
+   return act(shortcuts[e.code]);
+  },
+  reset(){if(player.sprint){player.sprint=false;sync();}},
+  dispose(){bar.remove();sprint.remove();}
+ };
+}

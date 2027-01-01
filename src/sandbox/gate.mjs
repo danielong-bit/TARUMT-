@@ -5,6 +5,7 @@ import {
 import {gateAngle,gateCenter,gatePoint} from '../gate-alignment.mjs';
 import {CharacterAdapter} from './characterAdapter.mjs';
 import {createSandbox} from './state.mjs';
+import {gateFootprint} from './footprint.mjs';
 import {interactionHud,targetBox} from './interaction.mjs';
 import './hud.css';
 
@@ -60,7 +61,7 @@ export function installGateSandbox(scene,field,allowed){
  });
  const front=new Vector3(Math.sin(gateAngle),0,Math.cos(gateAngle));
  return {
-  state,interact:hud.interact,
+  state,interact:hud.interact,open:gateFootprint(pos,station.position),
   tick(dt,p,camera,speed,hour,era,live){
    const active=live&&allowed();
    state.update(p,speed,active,hour,era);
