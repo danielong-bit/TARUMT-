@@ -37,8 +37,9 @@ function edges(pts,pitch,emit){
   for(let j=0;j<n;j++)emit(t=>[a[0]+dx*(j+t)/n,a[1]+dz*(j+t)/n],len/n,yaw,j===n-1&&i===pts.length-1);
  }
 }
-export function* arenaDrive(T,scene,box,face,level,gateYaw){
- const part=(u,v,y,w,h,d,c)=>{const [x,z]=gate(u,v);box(x,level(x,z)+y,z,w,h,d,c,gateYaw);};
+export function* arenaDrive(T,scene,box,face,level,gateYaw,timeline,presentBox){
+ const partFor=emit=>(u,v,y,w,h,d,c)=>{const [x,z]=gate(u,v);emit(x,level(x,z)+y,z,w,h,d,c,gateYaw);};
+ const part=partFor(box),canopy=partFor(presentBox);
  const kerb=pts=>{let k=0;edges(pts,.92,(at,len,yaw)=>{const [x,z]=at(.5);box(x,level(x,z)-.02,z,len+.012,.28,.19,k++%2?charcoal:ivory,yaw);});};
  kerb([gate(8.22,3.96),gate(8.58,6.47),gate(9.06,7.19),gate(9.84,7.57),gate(14.31,7.57),gate(14.31,4.75),gate(22.5,4.75),bayPoint(0,bayDepth),bayPoint(bayCount,bayDepth)]);
  for(const run of overviewFence)kerb(run.map(([x,z],i)=>[x-(i?.23:.32),z-.59]));
@@ -52,15 +53,19 @@ export function* arenaDrive(T,scene,box,face,level,gateYaw){
  });
  for(const [idx,variant,color] of parked){yield;parkedCar(face,level,...bayPoint(idx+.5,bayDepth*.5),gateYaw,variant,color);}
  const [x,z]=gate(12.37,.84);
- buildArenaMark(T,scene,x,level(x,z)-.34,z,gateYaw-.77).scale.setScalar(.66);
+ const sign=buildArenaMark(T,scene,x,level(x,z)-.34,z,gateYaw-.77);
+ sign.scale.setScalar(.66);
+ for(const letter of sign.children)timeline.stage(letter,2);
  for(let j=0;j<17;j++){const h=.31+.054*Math.cos(j*5.11);part(9.18+j*.28,3.43,h/2,.31,h,.8,j%3?'#677f30':'#80983a');}
  for(let j=0;j<13;j++){const u=11.2+j*.33,h=.39+.06*Math.cos(j*3.4);part(u,1.08+(u-12)*.22,h*.5,.39,h,.48,j%3?'#728937':'#697f3b');}
+ // Keep the junction, street furniture and parking independent of the
+ // Arena. Both canopies and their supports belong to its 2026 batch.
  for(const [u,start,depth,width] of [[18.17,-10.59,17.52,7.65],[48.15,-3.43,10.78,6.52]]){
   yield;const mid=start+depth/2;
-  part(u,mid,3.84,width,.126,depth,'#627775');
-  for(let i=-3;i<=3;i++){const a=u+width*i/6;part(a,mid,3.63,.15,.33,depth+.18,'#8d5232');part(a,mid,3.93,.078,.066,depth+.08,'#c5b5a3');}
-  for(let i=0;i<6;i++)part(u,start+(i+.5)*depth/6,3.75,width+.12,.13,.095,charcoal);
-  for(const s of [-1,1]){part(u+s*width*.42,start+depth*.3,1.63,.48,3.97,.53,stone);part(u+s*width*.42,mid,3.4,.13,.07,depth*.74,'#f5d598');}
+  canopy(u,mid,3.84,width,.126,depth,'#627775');
+  for(let i=-3;i<=3;i++){const a=u+width*i/6;canopy(a,mid,3.63,.15,.33,depth+.18,'#8d5232');canopy(a,mid,3.93,.078,.066,depth+.08,'#c5b5a3');}
+  for(let i=0;i<6;i++)canopy(u,start+(i+.5)*depth/6,3.75,width+.12,.13,.095,charcoal);
+  for(const s of [-1,1]){canopy(u+s*width*.42,start+depth*.3,1.63,.48,3.97,.53,stone);canopy(u+s*width*.42,mid,3.4,.13,.07,depth*.74,'#f5d598');}
  }
  for(const u of [11.7,13.05,14.35]){part(u,7.25,.46,.085,.93,.085,charcoal);for(const y of [.23,.62])part(u,7.25,y,.092,.18,.092,ivory);}
  const [X,Z]=gate(12.68,6.88),h=level(X,Z),a=gateYaw-1.22;

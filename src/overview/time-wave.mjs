@@ -1,3 +1,5 @@
+import {arena} from './arena-plan.mjs';
+
 // One clock for every map batch. The scan is evaluated in metres, so
 // floors, fences and roofs change on the same vertical cut in 2D and 3D.
 export const waveSeconds=1.2;
@@ -94,7 +96,16 @@ const rim=`
 `;
 // Low-frequency interference gives soft cloud banks without a shadow map,
 // scrolling texture or additional pass. Dusk retains a hint of movement.
+// The shadow used to be painted permanently into the landscape texture.
+// Use the same projection offset as that painting and fade at the roof edge.
 const clouds=`
+ if(siteYear>1.5){
+  vec2 offset=mapXZ-vec2(${(arena.x+5).toFixed(3)},${(arena.z+3.1).toFixed(3)});
+  vec2 axis=vec2(${Math.cos(arena.yaw).toFixed(6)},${Math.sin(arena.yaw).toFixed(6)});
+  vec2 roof=vec2(dot(offset,vec2(axis.x,-axis.y)),dot(offset,axis.yx));
+  vec2 split=max(abs(roof-vec2(2.,0.))-vec2(7.,25.),vec2(0.));
+  outgoingLight*=mix(vec3(.54,.59,.64),vec3(1.),smoothstep(20.,22.,length(split)));
+ }
  if(cityGlow<.99){
   vec2 drift=mapXZ*.037+vec2(-.058,.023)*mapTime;
   float bank=sin(drift.x+sin(drift.y))+.65*cos(drift.y*1.7+.3*drift.x)+.32*sin(dot(drift,vec2(2.7,1.8)));

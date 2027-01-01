@@ -16,7 +16,7 @@ import {atmosphere} from './weather.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {arenaDrive} from './arena-drive.mjs';
 import {buildArena} from './arena-model.mjs';
-import {historicSite} from './arena-history.mjs';
+import {historicSite,historicPad} from './arena-history.mjs';
 import {timeWave} from './time-wave.mjs';
 import {scanSection} from './scan-section.mjs';
 import {shuttleLoop} from './shuttle-loop.mjs';
@@ -160,12 +160,12 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  terraceStairs(plan,box,face,terrainLevel(terrain));
  yield* amenities(plan,box,face);step?.();yield;
  entrances(T,scene,box,face);rail(T,plan,streets,box,face);gateStreet(plan,box);
- yield* arenaDrive(T,scene,box,face,terrainLevel(terrain),plan.gates[0].bearing);
+ const arenaBlocks=[],arenaBox=(...a)=>arenaBlocks.push(a);
+ yield* arenaDrive(T,scene,box,face,terrainLevel(terrain),plan.gates[0].bearing,timeline,arenaBox);
  junctionSignals(box);yield;
- const cut=blocks.length,start=scene.children.length,split=verts.length;
- yield* buildArena(T,scene,box,face);step?.();yield;
+ const start=scene.children.length,split=verts.length;
+ yield* buildArena(T,scene,arenaBox,face);step?.();yield;
  for(const mesh of scene.children.slice(start))timeline.stage(mesh,2);
- const arenaBlocks=blocks.splice(cut);
  const shell=new T.BufferGeometry();
  shell.setAttribute('position',new T.Float32BufferAttribute(verts.splice(split),3));
  shell.setAttribute('color',new T.Float32BufferAttribute(colors.splice(split),3));
@@ -209,7 +209,11 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  }
  yield;yield* batch(blocks,new T.BoxGeometry());yield;yield* batch(plants,crownGeometry(T,lite),true);
  yield* batch(arenaBlocks,new T.BoxGeometry(),false,2);
- for(const phase of [0,1])yield* batch(historicSite(phase),new T.BoxGeometry(),false,phase);
+ for(const phase of [0,1]){
+  const pad=historicPad(T,phase);
+  scene.add(pad);timeline.stage(pad,phase);
+  yield* batch(historicSite(phase),new T.BoxGeometry(),false,phase);
+ }
  step?.();
  const {p:[x,z],bearing}=plan.gates[0],entry=new T.Group();
  entry.name='Gate 1 · Main Entrance';entry.position.set(x,ground(x,z),z);entry.rotation.y=bearing;scene.add(entry);

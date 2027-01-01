@@ -1,4 +1,5 @@
 import {gateProgress} from './loading/map-progress.mjs';
+import {prepareWalkStream} from './walk-stream.mjs';
 import {drainGpu,warmStates,warmState,uploadMaps} from './startup-resources.mjs';
 import {deferTurn,preparingGate,primingTurn} from './startup-idle.mjs';
 import {softwareContext,representativeMeshes} from './startup-materials.mjs';
@@ -145,6 +146,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs,progress?.link)<0||stopped())return failed('program-fence');
    progress?.textures();
    await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
+   if(walking&&!stopped())prepareWalkStream(T,renderer,scene,camera,offscreen,lighting,ahead,state,student);
    return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}
  }

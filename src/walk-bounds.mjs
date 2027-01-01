@@ -1,5 +1,6 @@
 import {terrainRuns,terrainRunSize,reflectionClipped} from './frame-budget.mjs';
 import {fragmentOnlyHooks} from './cinematic.mjs';
+import {streamWalkFrame} from './walk-stream.mjs';
 
 // Three tests a sphere per mesh. For a long row of railings or a low,
 // wide ground tile that sphere reaches far beyond the actual triangles.
@@ -170,7 +171,7 @@ export function* walkBoundStages(T,roots){
   let nested=null,base=0;
   scene.onBeforeRender=function(renderer,world,eye,target){
    previous.call(this,renderer,world,eye,target);
-   if(eye===camera)begin(eye,mirror,sun);
+   if(eye===camera){streamWalkFrame(renderer,world,eye,target);begin(eye,mirror,sun);}
    else if(!nested&&target?.scissorTest&&target===mirror?.getRenderTarget?.()){
     nested=eye;base=hidden.length;restrictReflection(eye,target);
    }

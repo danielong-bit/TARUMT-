@@ -1,6 +1,44 @@
 import {arena,arenaWorld} from './arena-plan.mjs';
 import {campusProfile} from '../campus-height.mjs';
 
+// Join the stripes along the curve itself. Shared edge positions keep
+// the pitch and its skirt watertight even at a grazing camera angle.
+export function historicPad(T,phase){
+ const pos=[],colors=[],base=campusProfile(0,0)+.34;
+ const edge=v=>23*Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(v)-24)/19)**2));
+ const at=(u,v,h=0)=>{const [x,z]=arenaWorld(u,v);return [x,base+h,z];};
+ const grass=['#57915c','#619b66'].map(c=>new T.Color(c));
+ const rim=new T.Color(phase?'#936444':'#486f42'),soil=new T.Color('#b88760');
+ const tri=(a,b,c,col)=>{
+  pos.push(...a,...b,...c);
+  for(let i=0;i<3;i++)colors.push(col.r,col.g,col.b);
+ };
+ const cuts=[-24,24];
+ for(let i=0;i<=32;i++){
+  const v=24+19*Math.sin(i*Math.PI/64);
+  cuts.push(-v,v);
+ }
+ for(let v=-40;v<=40;v+=4)cuts.push(v);
+ const rows=[...new Set(cuts)].sort((a,b)=>a-b);
+ for(let i=1;i<rows.length;i++){
+  const a=rows[i-1],b=rows[i],w=edge(a),d=edge(b);
+  const tint=phase?soil:grass[Math.floor((a+b)/8)&1];
+  if(w>0)tri(at(-w,a),at(-d,b),at(w,a),tint);
+  if(d>0)tri(at(w,a),at(-d,b),at(d,b),tint);
+  for(const k of [-1,1]){
+   const p=at(k*w,a),q=at(k*d,b),r=at(k*w,a,-2),s=at(k*d,b,-2);
+   tri(p,q,r,rim);tri(r,q,s,rim);
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();
+ const pad=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,toneMapped:false,side:T.DoubleSide}));
+ pad.name=phase?'Arena site · earthworks':'Arena site · original pitch';
+ return pad;
+}
+
 // Illustrative map-only stages, in the same local frame as the Sky Field.
 // These aren't survey records and must never replace walking collisions.
 export function historicSite(phase){
@@ -11,12 +49,6 @@ export function historicSite(phase){
  };
  const chalk='#f4f0de',ink='#294660',gold='#f4b13b',red='#c45939';
  const track=phase===0;
- // Follow the rounded ends of the pad instead of covering adjacent roads.
- for(let i=-42;i<=42;i++){
-  const k=Math.max(0,Math.abs(i)-24)/19;
-  const width=46*Math.sqrt(1-k*k);
-  put(0,-.95,i,width,1.9,1,track?(Math.floor(i/4)%2?'#57915c':'#619b66'):'#b88760');
- }
  if(track){
   const stripe=(u,v,w,d,a)=>put(u,.018,v,w,.034,d,chalk,a);
   stripe(0,0,32,.16);

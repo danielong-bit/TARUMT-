@@ -41,12 +41,14 @@ export function* viewCellStages(T,roots,lite){
   }
  }
  const binList = [...bins.values()];
+ let scout=null;
  let px = 1 / 0, pz = 1 / 0, lastFogR = -1;
  function update(x, z, density = 0){
   if (!Number.isFinite(x) || !Number.isFinite(z)) return;
   const fogR = Number.isFinite(density) && density > 0 ? 2.65 / Math.max(0.001, density) : 1 / 0;
   if ((x - px) ** 2 + (z - pz) ** 2 < 4 && (fogR === lastFogR || Math.abs(fogR - lastFogR) < 6)) return;
   px = x, pz = z, lastFogR = fogR;
+  scout?.(x,z,binList);
   for (let i = 0; i < binList.length; i++) {
    const b = binList[i], dx = x - b.x, dz = z - b.z, eff = fogR < 1 / 0 ? Math.min(b.dist, fogR + b.pad) : b.dist, lim = b.on ? eff + 6 : eff, on = dx * dx + dz * dz < lim * lim;
    if (on !== b.on) { b.on = on; const mask = on ? 1 : 0; for (let j = 0; j < b.list.length; j++) b.list[j].layers.mask = mask; }
@@ -61,6 +63,7 @@ export function* viewCellStages(T,roots,lite){
  // that would already be behind the player at the end of the run.
  update.ahead=(x,z,yaw,distance)=>{
   const dx=-Math.sin(yaw),dz=-Math.cos(yaw),result=new Set();
+  Object.defineProperty(result,'watchCells',{value:fn=>{scout=fn;}});
   for(const b of binList){
    if(b.on)continue;
    const u=b.x-x,v=b.z-z,t=Math.max(0,Math.min(distance,u*dx+v*dz));
