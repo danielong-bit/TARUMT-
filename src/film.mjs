@@ -177,31 +177,26 @@ void main(){
    bScale = Math.max(.85, sz.y / 900) * (divisor > 2 ? (2 / divisor) * Math.sqrt(2.68 / .60) : 1);
   }
  }
- return {
-  prepare(){
+ function prepare(){
    // Both full-screen passes and half-res bloom/AO/shafts are independent of campus meshes.
    const prior=renderer.getRenderTarget(), priorMaterial=surface.material;
    try{
-    surface.material=bloomExtract;
-    renderer.setRenderTarget(bloomA);
-    renderer.compile(screen,ortho);
-    surface.material=bloomBlur;
-    renderer.setRenderTarget(bloomB);
-    renderer.compile(screen,ortho);
-    surface.material=fxPass;
-    renderer.setRenderTarget(fxHalf);
-    renderer.compile(screen,ortho);
-    surface.material=meter;
-    renderer.setRenderTarget(history[0]);
-    renderer.compile(screen,ortho);
-    surface.material=composite;
-    renderer.setRenderTarget(null);
-    renderer.compile(screen,ortho);
+    const passes=[[bloomExtract,bloomA],[bloomBlur,bloomB],[fxPass,fxHalf],[meter,history[0]],[composite,null]];
+    for(const [material,target] of passes){
+     surface.material=material;
+     renderer.setRenderTarget(target);
+     renderer.compile(screen,ortho);
+    }
    }finally{
     surface.material=priorMaterial;
     renderer.setRenderTarget(prior);
    }
-  },
+ }
+ // Submit independent effects while the walking geometry is building.
+ // The normal prepare call still handles a restored WebGL context.
+ if(renderer.isWebGLRenderer&&renderer.extensions.has('KHR_parallel_shader_compile'))prepare();
+ return {
+  prepare,
   render(scene, { dt, blend, light, grade, fast = !1, power = 1, tier = 0 } = {}) {
    resize(tier);
    renderer.setRenderTarget(rt);

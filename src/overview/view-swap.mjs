@@ -35,10 +35,16 @@ export function viewSwap(source,reduce){
 
 // The existing startup queue wakes once, then yields whenever the aerial
 // camera is moving. A real request takes priority over this idle pass.
+const started=new WeakSet();
 export function warmWhenIdle(request,allowed){
  if(!request)return;
  const prepare=()=>{
-  if(!allowed()||document.hidden)return;
+  if(started.has(request)||!allowed())return;
+  if(document.hidden){
+   document.addEventListener('visibilitychange',prepare,{once:true});
+   return;
+  }
+  started.add(request);
   request(true);
   request(false);
  };

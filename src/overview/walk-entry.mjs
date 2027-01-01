@@ -1,26 +1,49 @@
+import {beginGate,endGate} from '../startup-idle.mjs';
 import {beforeWalkFrame} from '../frame-policy.mjs';
 import {deferWalkFit} from '../frame-budget.mjs';
 
 // Shader preparation uses transient targets and restores them after each
 // compile slice. The aerial camera retains the screen until the walking
 // loop requests its first real draw, including on a cached return.
+// The map knows the Gate 1 spawn before the walking world exists. Whichever
+// side finishes last must acquire a freshly drawn frame for the crossfade.
+export function gateDive(camera,point,onWait){
+ let arrived=false,ready=null,stopped=false;
+ performance.mark('campus-dive-start');
+ camera.approach(point,()=>{
+  if(stopped)return;
+  arrived=true;
+  performance.mark('campus-dive-landed');
+  if(ready)ready();else onWait?.();
+ });
+ return {
+  get arrived(){return arrived;},
+  ready(land,fail){
+   if(stopped)return;
+   if(arrived)camera.capture(land).catch(fail);
+   else ready=land;
+  },
+  stop(){stopped=true;ready=null;}
+ };
+}
+
 export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
- let cancel=null;
+ let cancel=null,dive=null;
  const blockKeys=e=>{
   if(!cancel||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape')el('cancel').click();
-  if(!e.target.closest?.('#oa-cancel'))e.stopImmediatePropagation();
+  if(!['Enter',' '].includes(e.key)||!e.target.closest?.('#oa-cancel'))e.stopImmediatePropagation();
  };
  document.addEventListener('keydown',blockKeys,true);
  function launch(game,camera,point,spawn){
-
   const box=el('wait');
+  if(dive)beginGate(renderer);
   box.firstChild.textContent=point?.arrival==='gate-1'?'Entering Gate 1…':'Entering campus…';
-  box.firstChild.hidden=false;
+  box.firstChild.hidden=!!dive&&!dive.arrived;
   const applySize=deferWalkFit(renderer);
   let release;
   const stop=cancel=()=>{
-   cancel=null;release();applySize(false);swap.clear();
+   cancel=null;endGate(renderer);release();applySize(false);swap.clear();
   };
   function abort(error){
    if(cancel!==stop)return;
@@ -33,19 +56,32 @@ export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
     const held=await camera.hold();
     if(cancel!==stop)return;
     if(!held)throw Error('Aerial frame did not retire');
-    camera.hide();finish();cancel=null;
+    camera.hide();finish();cancel=dive=null;endGate(renderer,true);
     applySize();release();
    }catch(error){abort(error);}
   }
   release=beforeWalkFrame(()=>{
    box.firstChild.hidden=true;
+   if(dive)return dive.ready(landed,abort);
    if(point&&!reduce&&!software){
     performance.mark('campus-dive-start');
     camera.approach(point,landed,spawn?.yaw,spawn);
    }else camera.capture(landed).catch(abort);
   });
-  camera.cancelApproach();
+  if(dive)camera.resumeApproach();else camera.cancelApproach();
   game.fit();
  }
- return {launch,cancel(){cancel?.();},get committed(){return !!cancel;}};
+ return {
+  launch,
+  begin(action,camera,point){
+   if(action!=='gate-1'||!point||reduce)return;
+   el('wait').firstChild.hidden=true;
+   dive=gateDive(camera,point,()=>{
+    const status=el('wait').firstChild;
+    status.textContent='Preparing your walk…';status.hidden=false;
+   });
+  },
+  cancel(){dive?.stop();dive=null;cancel?.();},
+  get committed(){return !!cancel;}
+ };
 }

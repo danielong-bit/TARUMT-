@@ -44,15 +44,35 @@ function nextMacrotask(fn){
 // paint (and before input handlers). Put the continuation *after* a frame.
 // A background tab stops receiving frames, so release the waiter on hide.
 export function afterPaint(){
+ return nextSlice();
+}
+
+// A construction slice can start before the next paint if the browser has
+// an entire spare budget plus room for input. Fence polls and forced paints
+// always wait for a real frame, even on browsers that report idle time.
+function nextSlice(budgetMs){
  if(typeof requestAnimationFrame!=='function'||document.hidden)return new Promise(resolve=>setTimeout(resolve,0));
  return new Promise(resolve=>{
+  let idle;
   const id=requestAnimationFrame(resume);
-  function resume(){
+  function clear(){
    cancelAnimationFrame(id);
+   if(idle!==undefined)cancelIdleCallback(idle);
    document.removeEventListener('visibilitychange',resume);
+  }
+  function resume(){
+   clear();
    nextMacrotask(resolve);
   }
   document.addEventListener('visibilitychange',resume,{once:true});
+  if(budgetMs>0&&typeof requestIdleCallback==='function'&&typeof cancelIdleCallback==='function'){
+   idle=requestIdleCallback(deadline=>{
+    idle=undefined;
+    if(deadline.timeRemaining()<budgetMs+2)return;
+    clear();
+    resolve();
+   });
+  }
  });
 }
 
@@ -63,7 +83,7 @@ export function framePause(budgetMs=7){
  function pauseDue(now){return now-start>=budgetMs;}
  async function pause(force=false){
   if(force||pauseDue(performance.now())){
-   await afterPaint();
+   await nextSlice(force?0:budgetMs);
    start=performance.now();
   }else if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
   else await new Promise(resolve=>nextMacrotask(resolve));

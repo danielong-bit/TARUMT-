@@ -107,28 +107,29 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   }else rendered();
   // Keep traffic on the display clock even during a stationary drag. Input
   // upgrades this queued frame in place, and software still waits on its fence.
-  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching){lifeOnly=true;queueFrame();}
+  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching?.done){lifeOnly=true;queueFrame();}
   return true;
  }
  function tick(now){
   frame=0;if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed||(lifeOnly&&document.hidden)||!frameAvailable())return;
   if(animate?.(now,pose))schedule();
   if(transition){
-   const {from,to,start,duration}=transition,u=clamp((now-start)/duration,0,1),f=u*u*(3-2*u);
+   const {from,to,start,duration}=transition,u=clamp(((approaching?Math.max(now,performance.now()):now)-start)/duration,0,1),f=u*u*(3-2*u);
    for(const k of Object.keys(to))pose[k]=from[k]+(to[k]-from[k])*f;
    if(approaching){
+    if(u>0&&!approaching.moved){approaching.moved=true;performance.mark('campus-dive-motion');}
     perspective.fov=diveLens(u,innerWidth,innerHeight,touch);
     pose.height+=Math.min(12,from.d*.055)*4*f*(1-f);
    }
    if(u===1){transition=null;if(!pointerMap.size)settle();}else schedule();
   }
-  if(draw(now)&&approaching?.done&&!transition){const r=approaching.done;approaching.done=null;r();}
+  if(draw(now)&&approaching?.done&&!transition){const r=approaching.done;approaching.done=null;r();schedule();}
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  const queueFrame=()=>{if(!frame&&active&&!held&&!contextLost&&!mapGraphicsFailed)frame=requestAnimationFrame(tick);};
  const schedule=()=>{lifeOnly=false;queueFrame();};
  function fly(to,duration=640){
-  if(reduce||software||Object.keys(to).every(k=>pose[k]===to[k])){Object.assign(pose,to);transition=null;}else{beginInteract();transition={from:{...pose},to,start:performance.now(),duration};}
+  if(reduce||software&&!approaching||Object.keys(to).every(k=>pose[k]===to[k])){Object.assign(pose,to);transition=null;}else{beginInteract();transition={from:{...pose},to,start:performance.now(),duration};}
   schedule();
  }
  const offsetXZ=(p,a,u,v2)=>({x:p.x+u*Math.cos(a)+v2*Math.sin(a),z:p.z-u*Math.sin(a)+v2*Math.cos(a)});
@@ -222,6 +223,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
    fly(diveTarget(pose,point,heading??pose.a,spawn),diveDuration);
    if(!transition)perspective.fov=diveLens(1,innerWidth,innerHeight,touch);
   },
+  resumeApproach(){held=false;fitPending=true;schedule();},
   cancelApproach(){if(mapGraphicsFailed)return;held=false;perspective.fov=overviewFov;if(approaching){({pose,atHome}=approaching);flatten(approaching.flat);transition=approaching=null;}resize();},
   clear(){if(selected?.arrival==='gate-1'&&pose.t<.5)fly({d:106,t:.73,height:5});selected=null;markLayout();},focus,excluded,schedule,draw,layout:markLayout,
   locate(x,z){atHome=false;flatten(false);fly({x,z,d:166,height:5,t:.75});},

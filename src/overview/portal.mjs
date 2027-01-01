@@ -1,3 +1,4 @@
+import {expectGate} from '../startup-idle.mjs';
 import {walkEntry} from './walk-entry.mjs';
 import {ownerPanel,ownerWorkspace} from './owner.mjs';
 import {paintLoading} from '../loading/loading.mjs';
@@ -73,6 +74,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   if(title)el('close').onclick=closePanel;p.scrollTop=0;return p;
  }
  const report=()=>corrections.open({capture:camera.capture,place:current?.label});
+ const prepareWalk=()=>warmWhenIdle(onWalkRequest,()=>!game&&!root.hidden&&!transfer.busy&&!loading.failed);
  const swap=viewSwap(renderer.domElement,reduce);
  const entry=walkEntry({renderer,el,swap,reduce,software,fail:error=>failStartup(error),finish(){
   setOpen(false);root.classList.remove('oa-waiting');el('wait').hidden=true;
@@ -87,11 +89,12 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    pendingFlight=flightSelection(key);
    const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===approachKey);
    if(cleanup)dismiss();
+   entry.begin(action,camera,point);
    if(!game){
     onWalkRequest?.(true);
     await walkReady;
-    if(!currentRequest())return;
-   }
+   }else if(action==='gate-1'&&!reduce)await paintLoading();
+   if(!currentRequest())return;
    destination={point,spawn:game.arrivals.find(p=>p.key===approachKey)};
    const drained=camera.hold();
    const ready=await drained;
@@ -166,6 +169,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  const lighting=value=>applyLighting({env,model,el,camera},value);
  async function init(){
   plan=campusPlan();step=mapProgress(loading);
+  if(initial&&!ownerHome&&!preload)expectGate(renderer);
   let base,draft,badge;
   const result=await prepareMap({T,plan,lite,renderer,getGate,step,loading,student:()=>student?.(camera.schedule),
    async buildPanel(pause){
@@ -182,7 +186,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
     if(el('query').disabled)el('query').disabled=false;
     if(step){
      step('frame');step=null;
-     if(!ownerHome&&!preload)warmWhenIdle(onWalkRequest,()=>!game&&!root.hidden&&!transfer.busy&&!loading.failed);
+     if(!ownerHome&&!preload)prepareWalk();
     }
     loading.rendered('map');
    }});
@@ -200,6 +204,8 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   if(!camera){
    setOpen(true);loading.begin('map','Opening campus…');await paintLoading();
    await init();step('camera');loading.progress('Drawing the map…','map');
+   // Start the independent ground worker after the map worker retires.
+   if(initial&&!ownerHome&&!preload&&!lite&&!__QA__){bootStart(true);prepareWalk();}
    const rig=software?null:student?.(camera.schedule)?.model;
    const r=await camera.prepare(rig);
    if(!r.ready)throw Error('Map graphics preparation: '+r.reason);
@@ -229,11 +235,11 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   async finishPreload(){await show(null);},
   setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();},
   get active(){return !root.hidden&&!entry.committed;},
-  get cameraIdle(){return !camera||camera.idle;},
+  get cameraIdle(){return !!step||!camera||camera.idle;},
   progress(m,fraction){
    if(Number.isFinite(fraction))walkFraction=fraction;
    if(m)phase=({'Loading Jalan Malinja…':'Loading surrounding area…','Preparing campus views…':'Preparing walking views…'})[m]||m;
-   if(transfer.busy&&!game&&m)el('wait').firstChild.textContent=phase;
+   if(transfer.busy&&!game&&m&&!el('wait').firstChild.hidden)el('wait').firstChild.textContent=phase;
    loading.progress(transfer.busy||preload&&!game?phase:m,'world',walkFraction);
   },
   ready(api){game=api;resolveWalk();transfer.ready();}

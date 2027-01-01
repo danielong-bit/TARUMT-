@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {gateDive} from '../src/overview/walk-entry.mjs';
+import {expectGate,beginGate,endGate,preparingGate} from '../src/startup-idle.mjs';
+import {prepareStartupView,warmCampusIdle} from '../src/startup-view.mjs';
+
+function race(){
+ const events=[];
+ let arrived;
+ const camera={
+  approach(point,done){events.push(point.arrival);arrived=done;},
+  async capture(call){events.push('fresh');call();}
+ };
+ const dive=gateDive(camera,{arrival:'gate-1'},()=>events.push('waiting'));
+ assert.deepEqual(events,['gate-1']);
+ return {events,arrived,dive,ready:()=>dive.ready(()=>events.push('landed'),assert.fail)};
+}
+test('immediate Gate 1 dive uses the final draw when the game is ready first',()=>{
+ const {events,ready,arrived}=race();
+ ready();assert.deepEqual(events,['gate-1']);
+ arrived();assert.deepEqual(events,['gate-1','landed']);
+});
+test('cold arrival captures a fresh frame after actual preparation',()=>{
+ const {events,ready,arrived}=race();
+ arrived();assert.deepEqual(events,['gate-1','waiting']);
+ ready();assert.deepEqual(events,['gate-1','waiting','fresh','landed']);
+});
+test('a cancelled arrival cannot enter a newer request in either ordering',()=>{
+ const first=race(),second=race();
+ first.ready();first.dive.stop();first.arrived();
+ second.arrived();second.dive.stop();second.ready();
+ assert.deepEqual(first.events,['gate-1']);
+ assert.deepEqual(second.events,['gate-1','waiting']);
+});
+
+test('Gate 1 limits speculative compilation to the opening view, then warms behind the player',async t=>{
+ const renderer={},world=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,200);
+ const geometry=new T.BoxGeometry();
+ const front=new T.Mesh(geometry,new T.MeshStandardMaterial());
+ const back=new T.Mesh(geometry,new T.MeshLambertMaterial());
+ front.position.z=-8;back.position.z=8;world.add(front,back);
+ const compiled=[],gl={isContextLost:()=>false,ALREADY_SIGNALED:1,
+  fenceSync:()=>({}),clientWaitSync:()=>1,deleteSync(){},flush(){}};
+ Object.assign(renderer,{getContext:()=>gl,getRenderTarget:()=>null,setRenderTarget(){},
+  info:{programs:[]},shadowMap:{enabled:false},compileAsync(){assert.fail('unexpected legacy path');},
+  compile(view){for(const object of view.children)compiled.push(object.material);}});
+ const prior=globalThis.requestIdleCallback;
+ globalThis.requestIdleCallback=fn=>setImmediate(fn);
+ t.after(()=>{if(prior)globalThis.requestIdleCallback=prior;else delete globalThis.requestIdleCallback;});
+ beginGate(renderer);assert.equal(preparingGate(renderer),false);
+ expectGate(renderer);
+ await warmCampusIdle(T,renderer,world,camera,false,{idleMs:0});
+ assert.deepEqual(compiled,[front.material]);
+ compiled.length=0;
+ beginGate(renderer);assert.equal(preparingGate(renderer),true);
+ const result=await prepareStartupView(T,renderer,world,camera,false,{walking:true});
+ assert.equal(result.ready,true);
+ assert.deepEqual(compiled,[front.material]);
+ endGate(renderer,true);
+ compiled.length=0;
+ await warmCampusIdle(T,renderer,world,camera,false,{idleMs:0});
+ assert.equal(compiled[0],back.material);
+ assert.equal(back.visible,true);
+ assert.equal(front.parent,world);assert.equal(back.parent,world);
+ beginGate(renderer);assert.equal(preparingGate(renderer),false);
+});
