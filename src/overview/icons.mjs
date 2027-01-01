@@ -34,6 +34,7 @@ const icons={
  gate:'M3 21V5l9-2 9 2v16M7 21V9h10v12M1 21h8m6 0h8',
  home:'M3 11 12 3l9 8m-16-1v11h14V10m-9 11v-7h4v7',
  bus:'M5 18V5q0-2 7-2t7 2v13H5Zm0-6h14m-11 3h.1m8 0h.1M7 18v3m10-3v3',
+ spark:'M10 3Q9 11 2 12Q9 13 10 21Q11 13 18 12Q11 11 10 3ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5',
  edit:'M13 4H5a2 2 0 0 0-2 2v13q0 2 2 2h13q2 0 2-2v-7M10 14l.5-3L19 2.5l3 3L13 14l-3 .5ZM17 5l3 3',
  camera:'M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
  photo:'M17 3h5m-2.5-2.5v5M13 4H4q-2 0-2 2v13q0 2 2 2h15q2 0 2-2V9M2 17l6-6 5 5 3-3 5 5M13 8h.1',
@@ -43,5 +44,11 @@ const icons={
  download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',arrow:'M9 6l6 6-6 6'
 };
 export const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
-export const control=(id,k,label,content='')=>'<button type="button" id="oa-'+id+'" aria-label="'+label+'" title="'+label+'">'+(k?icon(k):'')+content+'</button>';
+export const control=(id,k,label,content='')=>{
+ if(id==='report'||id==='issue'){
+  k='spark';label='Help Map Campus · F';
+  content=id==='report'?'<span>Help Map Campus</span><kbd aria-hidden="true">F</kbd>':'+ Contribute';
+ }
+ return '<button type="button" id="oa-'+id+'" aria-label="'+label+'" title="'+label+'">'+(k?icon(k):'')+content+'</button>';
+};
 export const chip=p=>'<i class="oa-chip oa-'+p.kind+'">'+icon(p.kind)+'</i>';

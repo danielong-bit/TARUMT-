@@ -1,3 +1,5 @@
+import {openContribution,contributing} from '../contribute/dialog.mjs';
+import {findSpot} from '../contribute/landmarks.mjs';
 import {localLoading,paintLoading} from '../loading/loading.mjs';
 import {encodePhoto} from './album.mjs';
 import {icon,control} from './ui.mjs';
@@ -27,7 +29,7 @@ export function createCorrections(){
   find('close').onclick=()=>dialog.close();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;return session;
  }
  function result(item,text){
-  show('Report map issue','<div class="oa-receipt">'+icon('check')+'<strong></strong><div>'+btn('export','Export report bundle','download')+btn('done','Done')+'</div></div>');
+  show('Mark a screenshot','<div class="oa-receipt">'+icon('check')+'<strong></strong><div>'+btn('export','Export report bundle','download')+btn('done','Done')+'</div></div>');
   dialog.querySelector('strong').textContent=text;find('export').onclick=()=>download(item,item.id);find('done').onclick=()=>dialog.close();
  }
  async function list(onClose){
@@ -66,7 +68,7 @@ export function createCorrections(){
   }
  }
  async function compose(item,point,editing=false){
-  const id=show(editing?'Edit map report':'Report map issue',`<form class="oa-compose"><div><div class="oa-frame"><canvas aria-label="Click or drag to mark the issue"></canvas></div><div class="oa-instructions"><span>Click or drag to mark the issue</span>${btn('undo','Undo','undo')}</div></div><div class="oa-details"><strong></strong><small></small><textarea aria-label="Issue description" maxlength="800" required placeholder="What is wrong, and what should it look like? Describe one issue at a time and include measurements or errors if available."></textarea><div class="oa-photos"><input hidden type="file" id="oa-feedback-file" accept="image/jpeg,image/png,image/webp">${btn('attach','Attach reference photo','photo')}<img alt="Attached reference photo" hidden>${control('feedback-remove','close','Remove photo')}</div><p role="status"></p><div class="oa-send">${btn('local','Save locally')}${inbox?'<button type="submit">Submit report</button>':''}</div></div></form>`);
+  const id=show(editing?'Edit map report':'Mark a screenshot',`<form class="oa-compose"><div><div class="oa-frame"><canvas aria-label="Click or drag to mark the issue"></canvas></div><div class="oa-instructions"><span>Click or drag to mark the issue</span>${btn('undo','Undo','undo')}</div></div><div class="oa-details"><strong></strong><small></small><textarea aria-label="Issue description" maxlength="800" required placeholder="What is wrong, and what should it look like? Describe one issue at a time and include measurements or errors if available."></textarea><div class="oa-photos"><input hidden type="file" id="oa-feedback-file" accept="image/jpeg,image/png,image/webp">${btn('attach','Attach reference photo','photo')}<img alt="Attached reference photo" hidden>${control('feedback-remove','close','Remove photo')}</div><p role="status"></p><div class="oa-send">${btn('local','Save locally')}${inbox?'<button type="submit">Submit report</button>':''}</div></div></form>`);
   const form=dialog.querySelector('form'),canvas=form.querySelector('canvas'),ctx=canvas.getContext('2d');
   const note=form.querySelector('textarea'),status=form.querySelector('[role=status]'),file=find('file'),photo=form.querySelector('img');
   const local=find('local'),send=form.querySelector('button[type=submit]');
@@ -131,10 +133,15 @@ export function createCorrections(){
   if(id===session){canvas.width=scene.width;canvas.height=scene.height;draw();}
  }
  return {
-  get active(){return dialog.open;},list,
-  open({source,view,place,point,onClose,capture}){
+  get active(){return dialog.open||contributing();},list,
+  open(options){
+   if(dialog.open||contributing())return;
+   const {place,view,onClose}=options;
+   openContribution(findSpot(place,view),{onClose,annotate:()=>this.annotate(options)});
+  },
+  annotate({source,view,place,point,onClose,capture}){
    if(dialog.open)return;after=onClose;
-   const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),own=show('Report map issue','<div role="status" class="oa-history"></div>');
+   const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),own=show('Mark a screenshot','<div role="status" class="oa-history"></div>');
    const notice=dialog.querySelector('[role=status]');localLoading(notice,'Capturing…');
    const build=({source:s,view:v,point:p})=>jpeg(s).then(scene=>({view:v,point:p,scene}));
    (capture?(async()=>{await paintLoading();return session===own?capture(build):null;})():build({source,view,point}))

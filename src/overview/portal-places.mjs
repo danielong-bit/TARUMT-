@@ -1,3 +1,4 @@
+import {spotFooter,openBuilders} from '../contribute/dialog.mjs';
 import {lightPreset,lightMode} from './clock.mjs';
 import {campusImage} from '../loading/loading.mjs';
 import {icon,control,chip} from './ui.mjs';
@@ -27,12 +28,17 @@ export function portalPlaces(state){
   state.current=p;
   if(p.detail){const pin=addPin(p,el('pins'));p.width=pin.offsetWidth;pin.hidden=true;state.cleanup=()=>{pin.remove();pins.delete(p);state.current=null;camera.clear();};}
   camera.focus(p);
+  if(p.status==='unmapped'){
+   spotFooter(panel('place',chip(p)+p.title,''),p);
+   return;
+  }
   const img=previews[p.preview],nearest=p.start||p.arrival?null:plan.places.filter(q=>q.arrival&&q.arrival!=='arena-roof').sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];
   const walk=p.walk??(nearest?'Walk from nearby '+nearest.title:p.arrival==='arena-roof'?'Enter the rooftop sports field':'Walk from here'),dest=p.route||p.arrival;
   const box=panel('place',chip(p)+p.title,(img?'<img class="oa-view" alt="In-game view">':'')+
    '<p>'+(p.detail||p.label+' · '+categories[p.kind])+'</p>'+(p.details?'<div class="oa-choice" role="group" aria-label="Choose a number"></div>':'')+
    control('walk','walk',walk,walk)+(dest?button('nav-to','path',p.route?'Route to DK walkway':'Plan a route here'):'')+
-   (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):'')+control('mark','edit','Report a map issue','Report map issue'));
+   (p.kind==='bus'?button('bus-times','path','Published shuttle timetable'):''));
+  spotFooter(box,p);
   if(p.details){
    const grp=box.querySelector('.oa-choice');
    p.details.forEach((pl,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.title=pl.title;b.setAttribute('aria-label',pl.title);b.onclick=()=>choose(pl);grp.append(b);});
@@ -40,7 +46,7 @@ export function portalPlaces(state){
   if(img)campusImage(box.querySelector('.oa-view'),img);
   if(dest)el('nav-to').onclick=()=>tool('nav',dest);
   if(p.kind==='bus')el('bus-times').onclick=()=>tool('bus');
-  el('walk').onclick=()=>start(p.start||p.arrival||nearest.arrival);el('mark').onclick=report;
+  el('walk').onclick=()=>start(p.start||p.arrival||nearest.arrival);
  }
  function search(){
   const {plan}=state;
@@ -65,7 +71,7 @@ export function portalPlaces(state){
   if(section==='more')return dismiss();dismiss();
   openPlayerMore(ctx,{owner:__OWNER__,protocol:location.protocol,online:navigator.onLine,resume:!!lastSpot,fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,actions:{
    studio:admin,login:()=>{if(navigator.onLine!==false&&/^https?:$/.test(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
-   story:storyPanel,bus:()=>tool('bus'),directions:()=>tool('nav'),stats,fix:report,'my-reports':()=>corrections.list(),
+   story:storyPanel,bus:()=>tool('bus'),directions:()=>tool('nav'),stats,fix:report,builders:()=>openBuilders(state.plan.places),'my-reports':()=>corrections.list(),
    'go-gate-1':()=>start('gate-1'),'go-arena-roof':()=>start('arena-roof'),'go-classic':()=>start('classic'),
    full:()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).then(dismiss).catch(()=>{if(el('full'))el('full').disabled=true;}),
    help:()=>{dismiss();openOverviewHelp(ctx,more);}

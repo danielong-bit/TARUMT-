@@ -1,3 +1,4 @@
+import {decorateLandmarks} from '../contribute/landmarks.mjs';
 import {campusProfile as ground} from '../campus-height.mjs';
 import {arena} from './arena-plan.mjs';
 import {librarySteps,libraryRamp,fitArenaAccess} from './arena-access.mjs';
@@ -125,6 +126,7 @@ export function campusPlan({walking=false}={}){
  }
  for(const [label,px,pz] of LEGACY_MAP_BUILDINGS)if(!places.some(p=>p.label===label))place(label,'Teaching Block '+label.slice(-1),'study',...mapRoad(px,pz),HEIGHTS[label]);
  numberPlaces(places,wings);
+ decorateLandmarks(places);
  return {index,roads,wings,pools,courts,places,gates};
 }
 

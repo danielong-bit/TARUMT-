@@ -42,12 +42,13 @@ test('public player menu comes first; owner dashboard remains first in its build
 });
 
 test('campus menu distinguishes walking starts, controls, map reports and administration',()=>{
- const hits=[],c=ui(),ids=['help','directions','story','bus','go-gate-1','go-arena-roof','go-classic','fix','login'];
+ const hits=[],c=ui(),ids=['help','directions','story','bus','builders','fix','go-gate-1','go-arena-roof','go-classic','my-reports','login'];
  const actions=Object.fromEntries(ids.map(id=>[id,()=>hits.push(id)]));
  openPlayerMore(c,{protocol:'https:',resume:true,actions});
  assert.equal(c.title,'Campus menu');
  assert.deepEqual([...c.nodes.keys()],ids);
  assert.match(c.html,/<summary>More ways to walk<\/summary>/);
+ assert.match(c.html,/Campus Builders[\s\S]*Help Map Campus/);
  assert.match(c.html,/<summary>Map info and reports<\/summary>/);
  assert.doesNotMatch(c.html,/Owner dashboard|Guided flight|Free flight/);
  for(const id of ids)c.el(id).onclick();

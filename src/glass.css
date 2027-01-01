@@ -1,3 +1,4 @@
+@import './contribute/contributions.css';
 @import './postcard.css';
 :root{
  --frost:rgba(246,250,255,.87);--wash:#e4eff9d4;--pane:#f6faffed;

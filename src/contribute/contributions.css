@@ -1,0 +1,72 @@
+body dialog.tip-sheet{
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:23px;
+ width:min(464px,calc(100vw - 24px));max-height:calc(100dvh - 28px);
+ overflow:auto;overscroll-behavior:contain;border:1px solid var(--hairline);border-radius:22px;
+ background:var(--pane);color:var(--type);backdrop-filter:blur(16px);
+ box-shadow:var(--depth);font:500 14px/1.45 system-ui,sans-serif;text-align:left;letter-spacing:0;
+}
+.tip-sheet::backdrop{background:rgba(3,17,34,.46)}
+.tip-sheet *{box-sizing:border-box}
+.tip-sheet [hidden],body :is(#oa-panel,#walk-bus) [data-bus][hidden],
+body :is(#oa-panel,#walk-bus) :is(.oa-bus-next,.oa-bus-controls label)[hidden]{display:none!important}
+.tip-sheet header,.tip-sheet .tip-target,.tip-sheet .tip-grid label{display:flex;align-items:center;gap:10px}
+.tip-sheet h2{margin:0;font:700 21px/1.3 system-ui;letter-spacing:-.04em}
+.tip-sheet svg{width:20px;height:20px;color:var(--accent);flex:none}
+.tip-sheet header svg{width:25px;height:25px}
+.tip-sheet button,.tip-sheet input,.tip-sheet textarea{
+ color:inherit;font:inherit;border-radius:11px;border:1px solid var(--rule);background:var(--wash);
+ padding:9px 12px;min-height:38px;
+}
+.tip-sheet button{cursor:pointer;font-weight:650}
+.tip-sheet button:hover{border-color:var(--accent)}
+.tip-sheet button.tip-close{margin-left:auto;border-radius:50%;padding:0;width:36px;min-height:36px;font-size:20px}
+.tip-sheet form,.tip-sheet section{margin:16px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.tip-sheet .tip-target{font-size:13px;border-block:1px solid var(--rule);padding:10px 0}
+.tip-target strong{overflow-wrap:anywhere}
+.tip-sheet .tip-target button,.tip-sheet .tip-secondary{
+ background:none;border:0;font-size:12px;color:var(--accent);padding:0;min-height:30px;
+}
+.tip-sheet .tip-target button{margin-left:auto;flex:none;max-width:42%}
+.tip-sheet fieldset,.tip-sheet legend{border:0;padding:0;margin:0;min-width:0}
+.tip-sheet label,.tip-sheet legend{font-size:13px;font-weight:650}
+.tip-sheet .tip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.tip-sheet .tip-grid label{
+ cursor:pointer;background:var(--frost);border:1px solid var(--rule);border-radius:12px;
+ padding:10px;min-height:57px;font-size:13px;line-height:1.28;position:relative;
+}
+.tip-sheet .tip-grid input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;margin:0}
+.tip-sheet .tip-grid label:has(:checked){border-color:var(--accent);background:var(--wash);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tip-sheet :is(button,input,textarea):focus-visible,.tip-grid label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.tip-sheet textarea,.tip-sheet input:not([type=radio]){
+ display:block;width:100%;margin:5px 0 0;font-size:14px;font-weight:450;
+ background:var(--frost);resize:vertical;user-select:text;
+}
+.tip-sheet input[type=file]{font-size:12px}
+.tip-sheet :is(input,textarea)::placeholder{color:var(--hint);opacity:.92}
+.tip-sheet small,.tip-sheet p{color:var(--hint);margin:0;font-size:12px;line-height:1.45;font-weight:500}
+.tip-sheet small:not(:first-child){margin-top:5px}
+.tip-sheet small:only-child,.tip-sheet input+small,.tip-sheet article small{display:block}
+.tip-sheet [role=status]:empty{display:none}
+.tip-sheet button.tip-primary{background:var(--action);color:white;width:100%;min-height:45px;border:none}
+.tip-sheet button.tip-primary:hover{filter:brightness(1.08)}
+.tip-sheet h3{margin:0;font-size:16px}
+.tip-sheet>p,.tip-sheet>article{margin:15px 0;font-size:14px}
+.tip-sheet article{padding:12px;background:var(--wash);border-radius:12px;overflow-wrap:anywhere}
+.tip-sheet article p{margin:6px 0}
+.tip-sheet article div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}
+body :is(#guide-dialog,#oa-panel) .tip-footer{display:block;position:static;margin:12px 0 0;padding:6px 0 0;border-top:1px solid var(--rule)}
+body :is(#guide-dialog,#oa-panel,#walk-bus) :is(.tip-footer button,button.tip-route){
+ background:none;border:none;display:block;width:100%;height:auto;min-height:40px;text-align:left;white-space:normal;
+ color:var(--accent);cursor:pointer;font:650 13px/1.45 system-ui;letter-spacing:0;padding:7px 3px;border-radius:7px;
+}
+body :is(#guide-dialog,#oa-panel,#walk-bus) :is(.tip-footer button,button.tip-route):hover{background:var(--wash)}
+body :is(#guide-dialog,#oa-panel) .tip-footer small{font-size:12px;color:var(--hint);overflow-wrap:anywhere}
+body :is(#oa-panel,#walk-bus) button[data-bus=update]{padding:10px;background:var(--wash);margin-top:10px}
+body :is(#oa-panel,#walk-bus) [data-bus=unverified] summary{cursor:pointer;font-size:13px;padding:7px 0}
+@media(max-width:480px){
+ body dialog.tip-sheet{padding:16px}
+ .tip-sheet .tip-grid label{gap:6px;font-size:12px;padding:8px}
+ .tip-sheet form{gap:10px}
+ .tip-sheet textarea,.tip-sheet input:not([type=radio]){font-size:16px}
+}
+@media(max-width:350px){.tip-sheet .tip-grid{grid-template-columns:1fr}.tip-sheet .tip-grid label{min-height:40px}}

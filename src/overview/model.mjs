@@ -1,3 +1,4 @@
+import {blueprintLayer} from '../contribute/blueprint.mjs';
 import {visibleMap} from './visible-map.mjs';
 import {preparedTerrainTexture} from './prepared-terrain-texture.mjs';
 import {buildNow} from '../build-stages.mjs';
@@ -156,7 +157,8 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  visibility.registerFaces(boundary.mesh);
  scene.add(visibility.surface,boundary.mesh,apron(T,plan.gates[0],lite));
  seed=13887;step?.();yield;
- yield* buildings(plan,box,face,rng,terrain);
+ const {renderPlan,pickBlueprint}=blueprintLayer(T,scene,plan,timeline.clock);
+ yield* buildings(renderPlan,box,face,rng,terrain);
  terraceStairs(plan,box,face,terrainLevel(terrain));
  yield* amenities(plan,box,face);step?.();yield;
  entrances(T,scene,box,face);rail(T,plan,streets,box,face);gateStreet(plan,box);
@@ -220,7 +222,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  const booth=new T.Mesh(new T.BoxGeometry(3.4,6,4.1),new T.MeshLambertMaterial({color:0x285a62}));
  booth.position.y=3;entry.add(booth);
  const level=terrainLevel(terrain);yield;
- const avenues=installEvening(T,scene,plan,level,{map:true,lite,streets,lightReach:campusLightWeight,timeline});
+ const avenues=installEvening(T,scene,renderPlan,level,{map:true,lite,streets,lightReach:campusLightWeight,timeline});
  let updateGate,gatePower=0;
  const gateLighting=power=>{cityGlow.value=gatePower=power;updateGate?.(power);};
  function upgrade({entrance}){
@@ -232,7 +234,7 @@ export function* modelStages(T,plan,lite,assets={},prepared=null,maxTextureSize,
  yield;upgrade(assets);yield;
  const cars=traffic(T,scene,plan.roads,level,true,lite),students=walkers(T,scene,level,assets,lite);
  const shuttles=shuttleLoop(T,scene,level);
- return {scene,terrain,pick:visibility.pick,upgrade,boundary,timeline,life(time,cam){
+ return {scene,terrain,pickBlueprint,pick:visibility.pick,upgrade,boundary,timeline,life(time,cam){
   timeline.tick(time);section();visibility.update(cam);shuttles(time);
   cars(time,null,true,cityGlow.value,cam);students.update(time,cam,this.hour);
  },startupTextures:[avenues.texture],release:students.release,haze:0,gateLighting,light:atmosphere(T,scene,sky,sun,plan,lite,avenues,timeline)};

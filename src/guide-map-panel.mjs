@@ -1,3 +1,5 @@
+import {spotFooter} from './contribute/dialog.mjs';
+import {findSpot} from './contribute/landmarks.mjs';
 // Native controls and SVG interaction, no external map services or runtime assets required.
 import {campusImage} from './loading/loading.mjs';
 import {cardPreviews,clampView,layoutLabels,zoomAt} from './guide-atlas.mjs';
@@ -141,6 +143,9 @@ export function atlasTools({dialog,svg,list,head,top,mapPane,body,last,note,disc
   activeNode=node??null;sub.textContent=node?.detail||g.stop.detail||'Marked on the campus map';go.disabled=!node;go.hidden=!node;
   go.textContent=node?'Teleport':'Map only';go.setAttribute('aria-label',node?'Teleport to '+node.label:'No arrival is available');
   for(const b of chips.children)b.setAttribute('aria-pressed',String(b.dataset.key===node?.key));
+  const spot=findSpot(g.stop);
+  spotFooter(card,spot);
+  if(spot.status==='unmapped')go.hidden=true;
   if(refresh)drawThumb(g,node);positionCard();
  }
  function showCard(g,keyboard=false){

@@ -165,6 +165,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   rotateBy(dx,dy){pose.a-=dx*.006;pose.t=clamp(pose.t+dy*.005,.065,1.45);},
   tap(e){
    const pt=at(e.clientX,e.clientY);if(overlay?.tap){overlay.tap(at(e.clientX,e.clientY,true));return;}
+   const blueprint=model.pickBlueprint?.(ray);if(blueprint)return choose(blueprint);
    if(pt){
     let hit=null,best=Infinity;
     const w=innerWidth,h=innerHeight,scale=Math.min(1,w/h,810/pose.d);
