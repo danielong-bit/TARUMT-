@@ -118,8 +118,9 @@ bool ok3(vec3 c){return ok1(c.r)&&ok1(c.g)&&ok1(c.b);}
 vec3 sane(vec3 c){return vec3((c.r>0.&&c.r<65000.)?min(c.r,16.):0.,(c.g>0.&&c.g<65000.)?min(c.g,16.):0.,(c.b>0.&&c.b<65000.)?min(c.b,16.):0.);}
 vec3 aces(vec3 c){return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
 void main(){
- vec2 lens=vUv-.5;
- vec2 uv=clamp(.5+lens*(1.0+.016*dot(lens,lens)),vec2(.0002),vec2(.9998)),px=1./size;
+ // The scene target is already the size of the final buffer. Sample texel
+ // centres so tiny lettering and foliage survive the final colour grade.
+ vec2 uv=vUv,px=1./size;
  vec3 raw=texture2D(colorTex,uv).rgb;
  vec3 color;
  if(ok3(raw)){

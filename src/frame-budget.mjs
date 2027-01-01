@@ -11,6 +11,7 @@ export function baseRatio(width,height,dpr,lite,native=false){
 export function frameBudget(){
  const levels=[1,.90,.80,.71];
  let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
+ let detail=false,backoff=0,late=0;
  let pressure=0,severe=0,hold=0,heavy=0,overloaded=false,frames=0,missed=0,elapsed=0;
  function reset(){frames=missed=elapsed=slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
  function resize(next){
@@ -18,7 +19,8 @@ export function frameBudget(){
   return true;
  }
  return {
-  reset(){reset();heavy=0;overloaded=false;},
+  reset(){reset();heavy=0;overloaded=false;late=0;},
+  get detail(){return detail;},
   get scale(){return levels[level];},
   get tier(){return level;},
   get heavy(){return overloaded;},
@@ -34,8 +36,17 @@ export function frameBudget(){
    else return false;
    reset();return true;
   },
-  sample(ms){
+  sample(ms,allowDetail=false){
    if(!(ms>0)||ms>500){reset();return false;}
+   // Probe extra detail only after a stable baseline. Back off before the
+   // regular resolution tiers, and avoid oscillating on marginal devices.
+   if(backoff>0)backoff--;
+   if(detail){
+    late=ms>20?late+2:Math.max(0,late-1);
+    if(!allowDetail||late>=10){
+     detail=false;late=0;backoff=1800;reset();return true;
+    }
+   }
    // Track sustained >33 ms contention even at the floor DPR tier so callers
    // can relax secondary post-fx & reflection cadence without breaking DPR contract.
    heavy=ms>=33?Math.min(40,heavy+1):ms<24?Math.max(0,heavy-2):Math.max(0,heavy-1);
@@ -65,6 +76,9 @@ export function frameBudget(){
    fast=ms<18.4?fast+1:Math.max(0,fast-6);
    if(slow>=28&&level<levels.length-1)return resize(level+1);
    if(fast>=165&&level>0)return resize(level-1);
+   if(allowDetail&&!detail&&!backoff&&fast>=120){
+    detail=true;reset();return true;
+   }
    return false;
   }
  };

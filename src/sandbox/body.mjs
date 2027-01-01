@@ -1,6 +1,7 @@
 import {Group,Vector3,MathUtils} from 'three';
 import {handSockets} from './characterAdapter.mjs';
 import {kitModel} from './kitModel.mjs';
+import {stepDrink} from './drink.mjs';
 
 const down=new Vector3(0,-1,0),axis=new Vector3(1,0,0),upAxis=new Vector3(0,1,0),dir=new Vector3();
 function span(mesh,a,b){
@@ -86,10 +87,13 @@ export function firstPerson(scene,state,reduce,brandUrl){
  sockets.right.add(id);sockets.left.add(tea);
  id.position.set(-.065,.118,-.012);tea.position.set(.014,.071,-.044);
  lanyard.scale.setScalar(.55);
- const cardOffset=new Vector3();
+ const cardOffset=new Vector3(),mouth=new Vector3();
+ const tipOffset=tea.tip.clone().add(tea.position).applyAxisAngle(new Vector3(0,0,1),-.09)
+  .applyAxisAngle(upAxis,.19).applyAxisAngle(axis,-.035).negate();
  let raise=0,clock=0,forward=0,lateral=0;
  function update(dt,camera,eye,dx,dz,active){
   root.visible=active;
+  const sip=stepDrink(state,dt,active,tea);
   if(!active)return;
   root.position.copy(camera.position);root.position.y-=(eye+gait.bob)*viewScale;
   const {outfit,held,showing}=state.player;
@@ -144,6 +148,14 @@ export function firstPerson(scene,state,reduce,brandUrl){
    }else{
     const dist=.59+.105*portrait;
     grip.set(-dist*tan*Math.min(camera.aspect,1.45)*.60,-dist*tan*.075+moving*.009,-dist);
+    tea.rotation.z=(reduce?0:Math.sin(clock*2.4)*.037+moving*.19)*(1-sip);
+    if(sip&&!reduce){
+     // Position the straw at the bottom centre of the camera even in portrait.
+     const depth=.26;
+     mouth.copy(tipOffset);
+     mouth.y-=depth*tan*1.04;mouth.z-=depth;
+     grip.lerp(mouth,sip);
+    }
    }
    grip.multiplyScalar(heldScale).applyAxisAngle(axis,pitch);grip.y+=up;
    const pump=(reduce?0:gait.run)*MathUtils.smoothstep(pitch,-1.1,-.42);
@@ -155,7 +167,7 @@ export function firstPerson(scene,state,reduce,brandUrl){
     MathUtils.lerp(.118-drive*.17,-reach,pump));
    wrist.position.lerpVectors(rest,grip,t);
    wrist.scale.setScalar(1+(heldScale-1)*t);
-   wrist.rotation.set((1-t)*(Math.PI-.27-pump*2.93)+t*(pitch-.035),-side*.19,side*(.09-moving*.055),'XYZ');
+   wrist.rotation.set((1-t)*(Math.PI-.27-pump*2.93)+t*(pitch-.035),-side*.19,side*(.09-moving*.055*(right?1:1-sip)),'XYZ');
    from.set(side*(.268+.032*t),up-.29+.08*t,.264-.24*t);
    span(arm,from,wrist.position);
    arm.scale.x=arm.scale.z=(.93-.44*t);
@@ -171,7 +183,6 @@ export function firstPerson(scene,state,reduce,brandUrl){
    closed.visible=!runner.visible&&!open.visible&&!borrowed;
    (right?id:tea).visible=t>=.48&&!borrowed;
    if(right)sockets.right.visible=t>=.48;
-   if(!right)tea.rotation.z=reduce?0:Math.sin(clock*2.4)*.037+moving*.19;
   }
  }
  return {gait,sockets,update,dispose(){

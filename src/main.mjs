@@ -235,7 +235,8 @@ const smooth=lite&&!native&&!qa;
 const shouldRefreshShadow=shadowCadence();
 function fitBuffer(){
  const base=baseRatio(innerWidth,innerHeight,devicePixelRatio,lite,native);
- const ratio=walkBufferRatio(innerWidth,innerHeight,base,budget.scale,{smooth,software:isSoftwareGl});
+ const ratio=walkBufferRatio(innerWidth,innerHeight,base,budget.scale,{smooth,software:isSoftwareGl,
+  detail:budget.detail,dpr:devicePixelRatio});
  fitCanvas(renderer,innerWidth,innerHeight,ratio);
 }
 let fitOnDraw=false;
@@ -1384,7 +1385,8 @@ function cycle(t,prepare=false,preloading=false){
  const {wx,glow,tourAfterglow}=flightLighting(glowSwitch.checked,weather);
  // The exposure meter uses persistent 1x1 targets. Keep its history across
  // adaptive resolution changes to avoid a brightness jump during movement.
- if(!capturePending&&!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&budget.sample(frameElapsed))fitBuffer();
+ if(!capturePending&&!qa&&!native&&!isSoftwareGl&&!paused&&!reel&&!trailer&&
+    budget.sample(frameElapsed,smooth&&devicePixelRatio>1&&innerWidth*innerHeight<=720000))fitBuffer();
  if(trailer){showShot(trailerT);trailerT+=1/24;}
  const airborne=flight?.phase==='air';
  const wasRiding=!!busRide;if(wasRiding){campusBus.tick(time,paused?0:dt,null,camera,blend);currentBusRide();}

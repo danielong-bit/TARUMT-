@@ -13,6 +13,11 @@ export function changeKit(player,command){
    player.held=player.held===command?null:command;
    break;
   case 'away':player.held=null;break;
+  case 'drink':
+   if(player.held!=='tea'||player.tea.elapsed!==null)return false;
+   if(!player.tea.remaining)player.tea.remaining=3;
+   else player.tea.elapsed=0;
+   return true;
   case 'show':
    if(player.held!=='id')return false;
    player.showing=!player.showing;return true;
@@ -20,9 +25,10 @@ export function changeKit(player,command){
   default:return false;
  }
  player.showing=false;
+ if(player.held!=='tea')player.tea.elapsed=null;
  return true;
 }
-const shortcuts={KeyI:'phone',Digit1:'id',Digit2:'tea',KeyR:'show',KeyQ:'away'};
+const shortcuts={KeyI:'phone',Digit1:'id',Digit2:'tea',Digit3:'drink',KeyR:'show',KeyQ:'away'};
 const icons={
  phone:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/>',
  id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16q3-5 6 0m3-6h5m-5 4h4"/>',
@@ -34,9 +40,9 @@ const control=(id,key,text)=>`<button type="button" data-kit="${id}" aria-keysho
 export function installKit(state,allowed,crouched,toggleCrouch){
  const hud=document.querySelector('#sandbox-hud'),player=state.player;
  const bar=document.createElement('div');bar.className='sb-kit';
- bar.innerHTML=`<div class="sb-held" hidden>${control('show','R','Show ID')}${control('away','Q','Put away')}</div>
+ bar.innerHTML=`<div class="sb-held" hidden>${control('show','R','Show ID')}${control('drink','3','Drink')}${control('away','Q','Put away')}</div>
  <div class="sb-items" role="group" aria-label="Phone and inventory">
- ${control('phone','I','Phone')}${control('id','1','ID')}${control('tea','2','Teh Ice')}</div>`;
+ ${control('phone','I','Phone')}${control('id','1','ID')}${control('tea','2','Teh Ais')}</div>`;
  hud.append(bar);
  const sprint=document.createElement('button');sprint.type='button';sprint.id='sb-sprint';sprint.textContent='Sprint';
  document.querySelector('#low').before(sprint);
@@ -46,7 +52,11 @@ export function installKit(state,allowed,crouched,toggleCrouch){
   for(const item of ['tea','id'])get(item).setAttribute('aria-pressed',String(player.held===item));
   get('show').hidden=!player.borrowed&&player.held!=='id';
   get('show').querySelector('span').textContent=player.borrowed?'View phone':player.showing?'Lower ID':'Show ID';
-  get('away').hidden=!player.held;
+  const drink=get('drink');
+  drink.hidden=player.held!=='tea';
+  drink.disabled=player.tea.elapsed!==null;
+  drink.querySelector('span').textContent=drink.disabled?'Sipping…':player.tea.remaining?'Drink':'Refill';
+  get('away').hidden=!player.held||player.borrowed;
   get('away').parentElement.hidden=!player.held&&!player.borrowed;
   sprint.setAttribute('aria-pressed',String(player.sprint));
  }
@@ -54,6 +64,7 @@ export function installKit(state,allowed,crouched,toggleCrouch){
   if(hud.hidden||!allowed()||document.querySelector('dialog[open]'))return false;
   if(command==='phone'){state.emit('phone');return true;}
   if(player.borrowed&&command==='show'){state.emit('inspect');return true;}
+  if(command==='show'&&player.held==='tea')command='drink';
   if(player.borrowed&&command==='id'){
    state.emit('subtitle',{speaker:'Hands full',text:'Return the phone or find a bin.'});return true;
   }
@@ -62,12 +73,15 @@ export function installKit(state,allowed,crouched,toggleCrouch){
    if(crouched())return false;
   }
   if(!changeKit(player,command))return false;
+  if(command==='drink'&&player.tea.elapsed===null)
+   state.emit('subtitle',{speaker:'Teh Ais',text:'Fresh bag, extra ice!',duration:1.2});
   if(command==='outfit')state.emit('subtitle',{speaker:'Outfit',text:player.outfit==='violator'?
    'Shorts · Selipar · No ID':'Long pants · Trainers · Student ID',duration:1.55});
   state.emit('kit',command);sync();return true;
  }
  const off=state.on('wardrobe',name=>{if(outfits[name]&&name!==player.outfit)act('outfit');});
  const refresh=state.on('phoneSync',sync);
+ const sip=state.on('sipEnd',sync);
  bar.onclick=e=>{const b=e.target.closest('[data-kit]');if(b)act(b.dataset.kit);};
  sprint.onclick=()=>act('sprint');sync();
  return {
@@ -76,6 +90,6 @@ export function installKit(state,allowed,crouched,toggleCrouch){
    return act(shortcuts[e.code]);
   },
   reset(){if(player.sprint){player.sprint=false;sync();}},
-  dispose(){off();refresh();bar.remove();sprint.remove();}
+  dispose(){off();refresh();sip();bar.remove();sprint.remove();}
  };
 }

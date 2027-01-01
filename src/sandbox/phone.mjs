@@ -3,8 +3,6 @@ import {portalView,launcher} from './campusApps.mjs';
 import {campusTime} from './studentScreen.mjs';
 const icons={
  heart:'M12 21 3 12C-3 5 7 0 12 6c5-6 15-1 9 6Z',
- wardrobe:'M8 3 2 7l3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z',
- posts:'M4 3h16v14H9l-5 4zM8 8h8M8 12h5',
  close:'M6 6l12 12M6 18 18 6',pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
  check:'m5 12 4 4L19 6'
 };
@@ -29,7 +27,7 @@ function post(item,index){
  ${item.photo?'<button class="sb-photo" aria-label="Enlarge photo"><img alt="Witness photo of the Gate 1 incident" src="'+item.photo+'"></button>':''}
  <p>${caption}</p>
  <div class="sb-post-actions"><button data-like="${index}" aria-label="Like post" aria-pressed="${item.liked}">${icon('heart')}<span></span></button>
- <button data-comments aria-expanded="true">${icon('posts')} ${crowd?3:4} replies</button></div>
+ <button data-comments aria-expanded="true">${crowd?3:4} replies</button></div>
  <div class="sb-comments">${crowd?comments.map((c,i)=>'<p><b>'+['kai_kl','tehping','lab_partner'][i]+'</b> '+c+'</p>').join(''):`<p><b>kai_kl</b> Uncle running faster than T250 😂</p>
  <p><b>tehping</b> The selipar survived ah?</p><p><b>lab_partner</b> Bro we got presentation in 5 mins</p>
  <p><b>milo_ais</b> Long pants lah next time!</p>`}</div></article>`;
@@ -43,7 +41,7 @@ export function installPhone(state,lock,volume){
  <path d="M2 12v-2m4 2V8m4 4V5m4 7V2M47 6v2"/>
  <rect x="23" y="2" width="21" height="10" rx="2"/><path d="M26 5h13v4H26Z" fill="currentColor"/></svg>
  <button aria-label="Close phone" data-close>${icon('close')}</button></div>
- <div class="sb-screen"></div><nav><button data-app="feed">${icon('posts')} Confessions</button><button data-app="wear">${icon('wardrobe')} Wardrobe</button></nav>
+ <div class="sb-screen"></div><nav><button data-app="feed">Confessions</button><button data-app="wear">Wardrobe</button></nav>
  <button class="sb-home" aria-label="Put phone away" data-home></button>
  <button class="sb-lightbox" aria-label="Close full photo" hidden></button></div></div>`;
  const island=document.createElement('button');island.id='sb-island';island.hidden=true;
@@ -86,12 +84,12 @@ export function installPhone(state,lock,volume){
   clearInterval(likes);
   if(tab==='found'){inspect();return;}
   if(tab==='home'){
-   screen.innerHTML=launcher(icon,clock.textContent,player.outfit,unread);
+   screen.innerHTML=launcher(clock.textContent,player.outfit,unread);
   }else if(tab==='campus'){
    screen.innerHTML=portalView('Campus player',page,player.borrowed,player.outfit==='compliant');
   }else if(tab==='feed'){
    unread=false;trigger().classList.remove('sb-unread');
-   screen.innerHTML='<h2><em>TAR UMT</em> Confessions</h2>'+feed.map(post).join('')+
+   screen.innerHTML='<h2 class="sb-hub">Confessions<small>@tarumt_confessionhub</small></h2>'+feed.map(post).join('')+
     ambient.map(([name,place,text],i)=>'<article>'+heading(name,place,['8 min','23 min','1 hr'][i])+'<p>'+text+'</p></article>').join('');
    updateLikes();likes=setInterval(updateLikes,720);
   }else{

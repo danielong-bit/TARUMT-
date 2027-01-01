@@ -108,8 +108,7 @@ export function kitModel(brandUrl){
  }
  function tea(){
   const bag=new Group();
-  // Off-centre gathered neck, pinched corners and irregular creases. The mesh
-  // moves as a single object so the liquid and ice never leave the pouch.
+  // The pouch keeps its shape as the meniscus and floating ice sink.
   function pouch(rings){
    const count=20,points=[],indices=[];
    rings.forEach(([height,r,fold],row)=>{
@@ -142,12 +141,26 @@ export function kitModel(brandUrl){
    colors.push(shade.r,shade.g,shade.b);
   }
   tea.setAttribute('color',new Float32BufferAttribute(colors,3));
-  bag.add(new Mesh(tea,surface));
+  const liquid=new Mesh(tea,surface);
   for(let i=0;i<8;i++){
    const a=i*2.4;
    box(i%2?0xf8d6a3:0xffedce,.032+Math.sin(a)*.047,-.133,Math.cos(a)*.037,.032,.023,.032,a,.25,a*.7);
   }
-  tube(.5,.5,0x187fae,.082,-.078,-.009,.011,.211,.011,.04,0,-.42);
+  const ice=finish();
+  bag.add(liquid,ice);
+  bag.fill=level=>{
+   liquid.visible=level>0;
+   liquid.scale.y=level;
+   liquid.position.y=-.30*(1-level);
+   ice.position.y=-.145*(1-level);
+  };
+  const straw=new CatmullRomCurve3([
+   new Vector3(.037,-.282,-.009),new Vector3(.059,-.073,-.009),
+   new Vector3(.094,.028,.005),new Vector3(.104,.036,.021),
+   new Vector3(.122,-.093,.175)
+  ]);
+  add(new TubeGeometry(straw,28,.0065,9,false),0x36b8ca,0,0,0,1,1,1);
+  bag.tip=straw.points.at(-1);
   // Raffia runs from the pinched neck over the curled index finger.
   const path=new CatmullRomCurve3([
    new Vector3(.03,-.057,.016),new Vector3(-.025,.007,.045),
