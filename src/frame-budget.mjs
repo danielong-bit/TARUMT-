@@ -209,7 +209,21 @@ export function cacheReflection(T,mirror,readState,hooks){
 
 // WebGLRenderer.setPixelRatio also calls setSize. Resizing the drawing
 // buffer twice discards the visible frame and reallocates GPU memory.
-export function fitCanvas(renderer,width,height,ratio){
+// Resizing clears the default framebuffer. Keep the last walking request
+// until its first draw owns the screen, leaving aerial resize independent.
+const suspended=new WeakMap();
+export function deferWalkFit(renderer){
+ const pending={};
+ suspended.set(renderer,pending);
+ return (apply=true)=>{
+  if(suspended.get(renderer)!==pending)return;
+  suspended.delete(renderer);
+  if(apply&&pending.size)fitCanvas(renderer,...pending.size);
+ };
+}
+export function fitCanvas(renderer,width,height,ratio,aerial=false){
+ const pending=!aerial&&suspended.get(renderer);
+ if(pending){pending.size=[width,height,ratio];return;}
  const canvas=renderer.domElement;
  if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio)){
   renderer.setDrawingBufferSize(width,height,ratio);

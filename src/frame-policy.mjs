@@ -3,7 +3,20 @@ function menuInterval(lastRenderMs = 0) {
  const cost = Number.isFinite(lastRenderMs) && lastRenderMs > 0 ? lastRenderMs : 0;
  return cost > 45 ? Math.min(2000, Math.max(MENU_FRAME_MS, cost * 2.5)) : MENU_FRAME_MS;
 }
+// A committed entry must finish the aerial approach before the walking
+// loop submits to the shared canvas. This runs after shader preparation.
+let pendingEntry=null;
+export function beforeWalkFrame(ready){
+ const entry=pendingEntry={ready};
+ return ()=>{if(pendingEntry===entry)pendingEntry=null;};
+}
 function wantsFrame({ hidden, paused, elapsed, forced = !1, renderMs = 0 }) {
+ if(!hidden&&pendingEntry){
+  const ready=pendingEntry.ready;
+  pendingEntry.ready=null;
+  ready?.();
+  return false;
+ }
  return !hidden && (!paused || forced || elapsed >= menuInterval(renderMs));
 }
 // Pointer lock deliberately has no drag object. Keep the renderer active

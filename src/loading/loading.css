@@ -73,7 +73,7 @@
 .kl-breeze{opacity:.8;will-change:transform}
 @media(min-aspect-ratio:1/1){.kl-sky-birds{display:none}}
 @media(max-aspect-ratio:1/1){
- .kl-bough{width:38vw}.kl-fronds{width:33vw}.kl-air{width:175%;left:-44%;height:65%}
+ .kl-bough{width:min(27vw,18vh)}.kl-fronds{width:min(24vw,16vh)}.kl-air{width:175%;left:-44%;height:65%}
  .kl-library{transform:translate(291px,80px) scale(.52,.75)}
  .kl-arena{transform:translate(509px,80px) scale(.48,.75)}
  .kl-library-palm{transform:translate(589px,332px) scale(.43,.62)}
@@ -84,7 +84,10 @@
  #loading-view .kl-lockup{height:calc(100% - var(--land)*.74 - var(--ledge))}
  #loading-view{--cat-x:81%}
 }
+/* Fit the landmark silhouettes, including narrow landscape windows. */
+@media(aspect-ratio > 13/10){#loading-view{--land:min(43vh,29vw)}}
 @media(aspect-ratio > 1/1) and (max-aspect-ratio:13/10){
+ #loading-view{--land:min(43vh,35vw)}
  .kl-library{transform:translate(156px,82px) scale(.75)}
  .kl-arena{transform:translate(254px,82px) scale(.75)}
 }
@@ -157,8 +160,14 @@
 @keyframes kl-notice{from{opacity:0}to{opacity:1}}
 
 @media(max-width:450px){
+ .kl-feedback{flex-direction:column-reverse;gap:4px}
+ #loading-percent{padding:0;border:0;font-size:15px}
+ .kl-bough,.kl-fronds{max-width:22vw}
  #loading-view strong{font-size:clamp(10px,3vw,12px);gap:10px;letter-spacing:.12em}
  #loading-view strong::before,#loading-view strong::after{width:5vw}
+}
+@media(max-height:370px){
+ .kl-bough,.kl-fronds{display:none}
 }
 @media(max-height:490px){
  #loading-view .kl-mark{width:min(54vh,60vw)}
