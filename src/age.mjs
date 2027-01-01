@@ -34,6 +34,14 @@ const patina = `
  // Both eras use the base grain. The third texture fetch and moss only
  // contribute during the fade and in 2126. Both guards are draw uniforms.
  diffuseColor.rgb *= .97+.14*(bbAge.g-.5)+.11*(bbAge.b-.5);
+ // Reuse the existing mip-filtered fleck and dampness fields. World coordinates
+ // keep the aggregate continuous across road strips and modular paving.
+ float paveAge=flatAge*step(.89,(normal*mat3(viewMatrix)).y);
+ paveAge*=1.-smoothstep(.065,.21,abs(diffuseColor.r-diffuseColor.b));
+ paveAge*=smoothstep(.52,.83,roughnessFactor)*(1.-smoothstep(16.,43.,vViewPosition.z));
+ float gritAge=(bbAge.b-.5)*.16+(aaAge.g-.5)*.11;
+ diffuseColor.rgb*=1.+paveAge*gritAge;
+ roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor+gritAge*.71-.046,.04,1.),paveAge);
  float washAge=aaAge.r*.58+bbAge.r*.24+aaAge.g*.18;
  if(uCampusEra>0.0){
   float dampAge=smoothstep(.28,.68,washAge);

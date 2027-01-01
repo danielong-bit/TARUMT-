@@ -1,9 +1,13 @@
+import {nightSign} from './campus-night-signs.mjs';
 import {entranceRoofs,entranceBays} from './arena-forecourt.mjs';
 import { gateLocal } from "./campus-packs/campus-road-plan.mjs";
 import { crossingBars } from "./arena-frontage-plan.mjs";
 import { sportKit } from "./sports-kit.mjs";
 const { sin, cos, PI } = Math;
 function crown(T, k) {
+ // The grandstand detail group is culled from the road. Keep the actual
+ // light faces and their housings in the main arena instances.
+ const flood=nightSign(k.material('Sky Field floodlights',0xffffff),2.55,{colour:'#d2e9ff'});
  const { root, H, B, C, material, path, panel, growth, wild, api, brick } = k, trim = 14212057, charcoal = 2700087, rack = sportKit(T, root, "Arena \xB7 east grandstand"), { beam, box, sign } = rack, shutters = (x, y, z, w, h, yaw) => {
   box(x, y, z, w, h, 0.08, 1524548, yaw); for (let i = -6; i <= 6; i++) box(x + 0.05 * sin(yaw), y + i * h / 13, z + 0.05 * cos(yaw), w, 0.022, 0.022, 4087902, yaw);
  }; B(28.45, H + 4.26, 2.05, 3.46, 8.52, 27.9, 15199211), B(28.45, H + 8.46, 2.05, 3.77, 0.38, 28.24, 12963793), B(28.44, H + 8.16, 2.05, 3.65, 0.085, 28.08, 5333868);
@@ -38,7 +42,8 @@ function crown(T, k) {
   }
   const yaw = Math.atan2(-x, -z); for (let i = -2; i <= 2; i++) for (let j = 0; j < 3; j++) {
    const px = x + i * 0.51 * cos(yaw), pz = z - i * 0.51 * sin(yaw), py = H + 12.23 + j * 0.505;
-   box(px, py, pz, 0.478, 0.454, 0.274, 3422778, yaw, 0, 0.37), box(px + 0.139 * sin(yaw), py - 0.054, pz + 0.139 * cos(yaw), 0.364, 0.345, 0.036, 12370870, yaw, 0, 0.37);
+   B(px,py,pz,.478,.454,.274,3422778,yaw,0,.37);
+   B(px+.139*sin(yaw),py-.054,pz+.139*cos(yaw),.364,.345,.036,12370870,yaw,0,.37,root,flood);
   }
  }
  rack.end(), root.userData.standDetail = rack.root;

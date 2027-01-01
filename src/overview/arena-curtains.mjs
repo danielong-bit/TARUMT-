@@ -1,3 +1,4 @@
+import {hangingPlant} from '../arena-foliage.mjs';
 import {skyPath,SKY} from '../sports-plan.mjs';
 
 // The maintained walking Arena's first vine planes are the spatial oracle.
@@ -15,7 +16,7 @@ export function* arenaCurtains(face,groundY){
    const u=cos*w/2,v=-sin*w/2,h=2.42/2;
    // One distant-color face per primary vine plane, no extra mesh/material,
    // shadow caster, wall, collider, geometric leaves or second close-up plane.
-   face([x-u,y-h,z-v],[x+u,y-h,z+v],[x+u,y+h,z+v],[x-u,y+h,z-v],tones[(i*3+row*5)%tones.length]);
+   face([x-u,y-h,z-v],[x+u,y-h,z+v],[x+u,y+h,z+v],[x-u,y+h,z-v],hangingPlant(i,row).color);
   }
  }
 }

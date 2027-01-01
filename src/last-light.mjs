@@ -58,7 +58,7 @@ function standLights(T, arena) {
     gl_FragColor=vec4(vec3(1.,.43,.105)*halo*.4+vec3(3.2,1.86,.74)*core,power);
    }`
  })); let lastEm = -1; return halos.name = "Sky Field \xB7 under-canopy lamps", arena.add(halos), (evening, era, onRoof, height) => {
-  const em = (evening ? 1.96 : 0.84) * (1 - era);
+  const em = (evening ? 2.28 : 0.10) * (1 - era);
   if (em !== lastEm) { lastEm = em; for (const m of fixtures) m.emissiveIntensity = em; }
   halos.visible = evening && onRoof && era < 0.98, power.value = 1 - era, pixels.value = height;
  };

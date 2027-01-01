@@ -1,5 +1,7 @@
+import {filmBudget} from './film-budget.mjs';
 function cameraFilm(T, renderer, camera, { lite } = {}) {
  if (lite || !renderer.extensions.has("EXT_color_buffer_float")) return null;
+ const budget=filmBudget();
  const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: !0, stencilBuffer: !1 });
  rt.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
  const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), screen = new T.Scene(), vertex = new T.PlaneGeometry(2, 2), surface = new T.Mesh(vertex); surface.frustumCulled = !1, screen.add(surface);
@@ -29,12 +31,12 @@ void main(){
    float a=(float(j)+.5)*.785398;vec2 d=vec2(cos(a),sin(a))*rad*px;
    float q=depth(vUv+d),r=depth(vUv-d),t=min(q,r);
    float diff=max(0.,z-t);
-   float local=.021+z*.0062;
+   float local=.014+z*.0054;
    float bend=max(0.,z-(q+r)*.5);
-   ao+=smoothstep(local,local*4.,diff)*smoothstep(local*.14,local*.99,bend)*(1.-smoothstep(.36,1.4,diff));
+   ao+=smoothstep(local,local*4.,diff)*smoothstep(local*.14,local*.99,bend)*(1.-smoothstep(.39,1.35,diff));
   }
  }
- float aoFactor=1.-min(.31,ao*(power<.65?.182:.091))*power;
+ float aoFactor=1.-min(.34,ao*(power<.65?.207:.104))*power;
  float rays=0.;
  if(sunUV.z>0.&&sw>.01){
   vec2 delta=sunUV.xy-vUv;
@@ -63,7 +65,7 @@ vec3 hot(vec2 p){
  float luma=dot(c,vec3(.2126,.7152,.0722));
  float peak=max(c.r,max(c.g,c.b));
  float energy=max(luma,peak*.80);
- return c*smoothstep(.92,2.35,energy);
+ return c*smoothstep(1.32,2.65,energy);
 }
 void main(){
  vec2 h=px*.5;
@@ -82,9 +84,10 @@ void main(){
   return;
  }
  vec3 c=texture2D(tex,vUv).rgb*.22;
- c+=(texture2D(tex,clamp(vUv+dir,vec2(.001),vec2(.999))).rgb+texture2D(tex,clamp(vUv-dir,vec2(.001),vec2(.999))).rgb)*.19;
- c+=(texture2D(tex,clamp(vUv+dir*2.,vec2(.001),vec2(.999))).rgb+texture2D(tex,clamp(vUv-dir*2.,vec2(.001),vec2(.999))).rgb)*.13;
- c+=(texture2D(tex,clamp(vUv+dir*3.,vec2(.001),vec2(.999))).rgb+texture2D(tex,clamp(vUv-dir*3.,vec2(.001),vec2(.999))).rgb)*.07;
+ // Combine the .19 and .13 weights using the sampler's linear filter.
+ vec2 nearTap=dir*1.40625;
+ c+=(texture2D(tex,vUv+nearTap).rgb+texture2D(tex,vUv-nearTap).rgb)*.32;
+ c+=(texture2D(tex,vUv+dir*3.).rgb+texture2D(tex,vUv-dir*3.).rgb)*.07;
  gl_FragColor=vec4(c,1.);
 }` });
  const meter = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
@@ -106,10 +109,10 @@ void main(){
  gl_FragColor=vec4(mix(prior,dest,f),0.,0.,1.);
 }` }), composite = new T.ShaderMaterial({ vertexShader, depthTest: !1, depthWrite: !1, toneMapped: !1, uniforms: {
   colorTex: { value: rt.texture }, fxTex: { value: fxHalf.texture }, meterTex: { value: null }, bloomTex: { value: bloomA.texture }, size: { value: new T.Vector2() },
-  evening: { value: 0 }, gradeStrength: { value: 0 }, gradeWarmth: { value: 1 }, gradeNight: { value: 0 }, gradeShafts: { value: 0 }, gradeClarity: { value: 0 },
+  sceneExposure: { value: 1 }, evening: { value: 0 }, gradeStrength: { value: 0 }, gradeWarmth: { value: 1 }, gradeNight: { value: 0 }, gradeShafts: { value: 0 }, gradeClarity: { value: 0 },
   blend: { value: 0 }, power: { value: 1 }
   }, fragmentShader: `
-varying vec2 vUv;uniform sampler2D colorTex,fxTex,meterTex,bloomTex;uniform vec2 size;uniform float blend,power,evening,gradeStrength,gradeWarmth,gradeNight,gradeShafts,gradeClarity;
+varying vec2 vUv;uniform sampler2D colorTex,fxTex,meterTex,bloomTex;uniform vec2 size;uniform float sceneExposure,blend,power,evening,gradeStrength,gradeWarmth,gradeNight,gradeShafts,gradeClarity;
 bool ok1(float v){return v>=0.&&v<65000.;}
 bool ok3(vec3 c){return ok1(c.r)&&ok1(c.g)&&ok1(c.b);}
 vec3 sane(vec3 c){return vec3((c.r>0.&&c.r<65000.)?min(c.r,16.):0.,(c.g>0.&&c.g<65000.)?min(c.g,16.):0.,(c.b>0.&&c.b<65000.)?min(c.b,16.):0.);}
@@ -132,13 +135,13 @@ void main(){
  vec2 fx=texture2D(fxTex,uv).rg;
  color*=ok1(fx.x)?clamp(fx.x,0.6,1.0):1.0;
  vec3 bloom=sane(texture2D(bloomTex,uv).rgb*0.407);
- color+=bloom*(1.0+.65*gradeNight)*power;
+ color+=bloom*(1.0+.38*gradeNight)*power;
  float gs=max(gradeStrength,evening);
  if(gs>.001){
    float luma=dot(color,vec3(.21,.72,.07));
    float shade=1.-smoothstep(.035,.48,luma);
    vec3 hiTint=mix(mix(vec3(1.03,.98,.94),vec3(1.02,.94,.94),gradeWarmth),vec3(1.07,.95,.89),gradeNight);
-   vec3 loTint=mix(mix(vec3(.75,.88,1.13),vec3(.67,.84,1.15),gradeWarmth),vec3(.62,.77,1.18),gradeNight);
+   vec3 loTint=mix(mix(vec3(.75,.88,1.13),vec3(.67,.84,1.15),gradeWarmth),vec3(.80,.91,1.13),gradeNight);
    vec3 graded=color*mix(hiTint,loTint,shade)+mix(vec3(.003,.007,.018),vec3(.004,.009,.024),gradeWarmth)*shade;
    // Preserve crisp contrast and color richness through rain and mist haze.
    if(gradeClarity>.001){
@@ -147,12 +150,13 @@ void main(){
      dehazed=max(vec3(0.),(dehazed-vec3(.028*gradeClarity))/(1.-.04*gradeClarity));
      graded=mix(graded,dehazed,gradeClarity);
    }
+   graded+=gradeNight*shade*vec3(.002,.003,.004);
    color=mix(color,graded,gs);
    if(ok1(fx.y)&&fx.y>0.0)color+=vec3(1.,.57,.30)*fx.y;
  }
  float rawExp=texture2D(meterTex,vec2(.5)).x;
  float exposure=(rawExp>=.77&&rawExp<=1.29)?rawExp:1.;
- color*=exposure*mix(1.,.99,blend);
+ color*=exposure*mix(sceneExposure,.99,blend);
  color=mix(color,color*vec3(1.046,1.009,.937),.20+.31*blend);
  color*=1.-.10*pow(min(1.,length((uv-.5)*vec2(1.16,1.37))),1.85);
  gl_FragColor=vec4(aces(sane(color)),1.);
@@ -198,11 +202,12 @@ void main(){
  return {
   prepare,
   render(scene, { dt, blend, light, grade, fast = !1, power = 1, tier = 0 } = {}) {
-   resize(tier);
+   resize(budget.sample(dt,tier));
    renderer.setRenderTarget(rt);
    if (!renderer.autoClear || !renderer.autoClearColor || !renderer.autoClearDepth) renderer.clear();
    renderer.render(scene, camera);
    const u = composite.uniforms, fu = fxPass.uniforms;
+   u.sceneExposure.value=(renderer.toneMappingExposure??1.06)/1.06;
    if (grade) {
     u.evening.value = 0;
     u.gradeStrength.value = grade.strength ?? 0;
@@ -238,7 +243,7 @@ void main(){
     meter.uniforms.prev.value = history[i].texture, meter.uniforms.dt.value = Math.min(0.08, (dt || 1 / 60) * (initialized ? 4 : 1)), meter.uniforms.fresh.value = initialized ? 0 : 1, surface.material = meter, renderer.setRenderTarget(history[next]), renderer.render(screen, ortho), i = next, initialized = !0;
    }
    u.meterTex.value = history[i].texture, u.bloomTex.value = bloomA.texture, u.fxTex.value = fxHalf.texture, u.blend.value = blend || 0, u.power.value = pwr, surface.material = composite, renderer.setRenderTarget(null), renderer.render(screen, ortho);
-  }, reset() { initialized = !1; meterFrame = 0; }, dispose() { rt.dispose(), fxHalf.dispose(), bloomA.dispose(), bloomB.dispose(), history.forEach((s) => s.dispose()), bloomExtract.dispose(), bloomBlur.dispose(), fxPass.dispose(), meter.dispose(), composite.dispose(), vertex.dispose(); }
+  }, reset() { budget.reset(); initialized = !1; meterFrame = 0; }, dispose() { rt.dispose(), fxHalf.dispose(), bloomA.dispose(), bloomB.dispose(), history.forEach((s) => s.dispose()), bloomExtract.dispose(), bloomBlur.dispose(), fxPass.dispose(), meter.dispose(), composite.dispose(), vertex.dispose(); }
  };
 }
 export { cameraFilm };

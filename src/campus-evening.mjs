@@ -1,3 +1,4 @@
+import {surfaceLight} from './campus-spill.mjs';
 // Both views use the same lighting layout, evaluated against their own road
 // alignment. No lights are added to Three's per-fragment PointLight loop.
 import {distanceToLine} from './overview/perimeter.mjs';
@@ -125,62 +126,6 @@ export function lightAtlas(pools,map=false){
  return data;
 }
 
-const surfaceLight=`
- if(uEvening>0.001){
-  vec3 ray=-vViewPosition*mat3(viewMatrix);
-  vec3 at=cameraPosition+ray;
-  vec3 N=normal*mat3(viewMatrix);
-  vec2 uv=(at.xz+vec2(320.,216.))/vec2(768.,480.);
-  vec4 pool=texture2D(uAvenues,uv);
-  float dy=at.y-pool.w*31.875+16.;
-  float fade=1.-smoothstep(3.2,9.,abs(dy));
-  if(any(greaterThan(abs(uv-.5),vec2(.5))))fade=0.;
-  vec3 warm=vec3(1.,.545,.225),cool=vec3(.69,.88,1.);
-  vec3 energy=(warm*pool.r+cool*pool.g)*fade;
-  #ifdef KL_MAP
-   // Direct overhead views see diffuse spill, with less contrast at each fixture.
-   energy*=isOrthographic?.52:.90;
-  #endif
-  vec2 infield=vec2(at.x,max(0.,abs(at.z)-12.5));
-  float rim=length(infield);
-  if(rim<31. && at.y>17.){
-   // Roof athletics and east stand sit 20.5 m above the lower passages.
-   vec2 d=(abs(at.xz)-vec2(12.,16.))/vec2(19.,22.);
-   float flood=.22+.72*max(0.,1.-dot(d,d));
-   energy=cool*flood*(1.-smoothstep(21.,30.,rim))*(1.-smoothstep(24.,34.,at.y));
-   energy+=vec3(1.,.78,.51)*smoothstep(19.,22.,at.x)*(1.-smoothstep(15.,18.,abs(at.z)))*.34;
-  }
-  if(rim>20. && rim<30.6 && at.y>3.8 && at.y<20.75){
-   float tier=fract((at.y-5.18)/3.22);
-   energy+=vec3(.31,.19,.09)*(.4+.6*tier)*(1.-smoothstep(26.,30.6,rim));
-  }
-  vec3 albedo=diffuseColor.rgb;
-  float facing=.48+.52*max(N.y,0.);
-  vec3 lit=(albedo*.76+.019)*energy*facing;
-  #ifdef KL_GLASS
-   if(abs(N.y)<.28){
-    vec2 pane=vec2((abs(N.x)>.64?at.z:at.x)*.72,at.y*.31);
-    vec2 id=floor(pane);
-    float occupied=fract(52.982*fract(dot(id,vec2(.06711,.00584))));
-    float edge=smoothstep(.015,.08,abs(fract(pane.x)-.5));
-    lit+=vec3(1.,.73,.39)*smoothstep(.62,.74,occupied)*(.21+edge*.34);
-   }
-  #endif
-  if(fade>0. && uWetNight>.01 && N.y>.86 && abs(dy)<1.2 && abs(albedo.g-albedo.r)<.095){
-   // Reflected lamp footprint is compressed toward the viewer on wet ground.
-   vec3 grain=fract(floor(at.xzx*35.)*vec3(.1031,.103,.0973));
-   grain+=dot(grain,grain.yzx+33.33);
-   vec2 ripple=fract((grain.xx+grain.yz)*grain.zy)-.5;
-   vec2 drift=ray.xz/max(1.6,-ray.y)*4.6;
-   float metallic=1.-smoothstep(.035,.095,abs(albedo.g-albedo.r));
-   float asphalt=1.-smoothstep(.27,.48,albedo.r);
-   float strip=texture2D(uAvenues,uv+(drift+1.15*ripple)/vec2(768.,480.)).b;
-   float fresnel=1.-clamp(-ray.y/max(.01,length(ray)),0.,1.);
-   lit+=vec3(.82,.54,.29)*uWetNight*strip*fresnel*fresnel*(.065+.022*ripple.y)*metallic*asphalt;
-  }
-  outgoingLight+=lit*uEvening;
- }`;
-
 export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=[],lightReach}={}){
  const {pools,posts,lights}=lightPlan(plan,level,streets,lightReach);
  const atlas=new T.DataTexture(lightAtlas(pools,map),width,height);
@@ -190,7 +135,7 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
  function illuminate(m){
   if(!m||materials.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial))return;
   materials.add(m);
-  const window=!map&&/Teaching \/ glass|upper blue glass|tinted curtain wall|opaque curtained glass|shaded glazing|smoked window lights|Infill \/ transom|apartment glazing/.test(m.name);
+  const window=!map&&/Teaching \/ glass|upper blue glass|tinted curtain wall|opaque curtained glass|shaded glazing|smoked window lights|[Hh]ostel.*(?:glass|window|glazing)|Infill \/ transom|apartment glazing/.test(m.name);
   const key=m.customProgramCacheKey()+'|evening-'+Number(window)+'-'+Number(map);
   const compile=m.onBeforeCompile;
   m.onBeforeCompile=function(shader,renderer){
@@ -242,13 +187,14 @@ export function installEvening(T,scene,plan,level,{map=false,lite=false,streets=
    void main(){
     vec2 uv=gl_PointCoord-.5;
     float r=dot(uv,uv);
-    float bloom=.42*exp(-r*29.)+1.3*exp(-r*390.)+2.3*exp(-r*2400.);
+    float bloom=.26*exp(-r*34.)+.96*exp(-r*450.)+2.9*exp(-r*3100.);
+    if(source.x>.96)bloom=.125*exp(-r*34.)+.75*exp(-r*600.)+3.7*exp(-r*4400.);
     #ifdef KL_MAP
      // No direct view of downward-facing bulbs from above. Limit additive
      // overlap of the three lenses on each stadium mast in perspective.
      bloom=isOrthographic?0.:(.22*exp(-r*22.)+.58*exp(-r*180.))*mix(1.,.42,source.x);
     #endif
-    gl_FragColor=vec4(mix(vec3(1.,.67,.32),vec3(.68,.85,1.),source.x)*bloom,power*source.y);
+    gl_FragColor=vec4(mix(vec3(1.,.56,.205),vec3(.77,.9,1.),source.x)*bloom,power*source.y);
    }`
  }));
  halos.name='Campus · lamp halation';halos.renderOrder=6;

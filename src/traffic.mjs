@@ -95,7 +95,7 @@ export function traffic(T,scene,roads,level,overview,lite,pavement=null){
   shader.vertexShader='attribute float lamp;attribute float tyreIndex;attribute vec4 tyreLift;varying float signal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nsignal=lamp; if(tyreIndex>0.5) transformed.y += tyreIndex<1.5?tyreLift.x:tyreIndex<2.5?tyreLift.y:tyreIndex<3.5?tyreLift.z:tyreLift.w;');
   shader.fragmentShader='uniform float headlights;varying float signal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-   outgoingLight+=headlights*(vec3(2.6,2.52,2.16)*max(0.,signal)+vec3(1.55,.034,.009)*max(0.,-signal));
+   outgoingLight+=sqrt(headlights)*(vec3(3.18,3.23,3.35)*max(0.,signal)+vec3(2.32,.023,.006)*max(0.,-signal));
    #include <opaque_fragment>
   `);
  };

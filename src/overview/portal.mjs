@@ -1,3 +1,4 @@
+import {campusExposure} from '../daylight.mjs';
 import {expectGate} from '../startup-idle.mjs';
 import {walkEntry} from './walk-entry.mjs';
 import {ownerPanel,ownerWorkspace} from './owner.mjs';
@@ -167,7 +168,8 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   });
   studio.show();
  }
- const lighting=value=>applyLighting({env,model,el,camera},value);
+ const expose=()=>{renderer.toneMappingExposure=campusExposure(env.hour);};
+ const lighting=value=>{applyLighting({env,model,el,camera},value);expose();};
  async function init(){
   plan=campusPlan();step=startup.start();
   if(initial&&!ownerHome&&!preload)expectGate(renderer);
@@ -232,7 +234,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  else if(initial)show(null,false,preload).catch(failStartup);else bootStart(true);
  return {show,boot,reveal,beginWalk(a){if(entry.committed)return;dismiss();start(a);},...(__OWNER__?{openStudio}:{}),
   async finishPreload(){await show(null);},
-  setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();},
+  setLight(hour,weather,sync=false){Object.assign(env,{hour,weather,manual:!sync,sync});if(model)lighting();else expose();},
   get active(){return !root.hidden&&!entry.committed&&!startup.drawing;},
   get cameraIdle(){return !!step||!camera||camera.idle;},
   progress(m,fraction){

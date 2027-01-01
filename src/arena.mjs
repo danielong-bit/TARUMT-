@@ -1,3 +1,4 @@
+import {hangingPlant,shadeVines} from './arena-foliage.mjs';
 import {solarBay} from "./solar-bay.mjs";
 import {buildNow} from "./build-stages.mjs";
 import {makeNightMask,nightSign} from "./campus-night-signs.mjs";
@@ -29,6 +30,7 @@ export function* buildArenaStages(THREE,host){
  const concrete=fairConcrete(T),columnFinish=fairConcrete(T,{column:!0}),zinc=galvanisedRail(T),firedClay=runningBrick(T,{x:2.2,y:10.9}),podiumClay=firedClay.clone();
  for(const k of ["map","bumpMap","roughnessMap"]){podiumClay[k]=firedClay[k].clone();podiumClay[k].repeat.set(4.5,2.4);}
  yield;
+ const plants=[];
  const vineMap=over=>material(over?"wild creepers":"curtains of vines",6850359,1024,256,(g,w,h)=>{
   const pal=over?["#465227","#58612d","#333f1d","#81913a","#94a342","#768b33"]:["#496530","#647e38","#829a40","#97ae49","#aec659","#c3d469","#d9e78d"];
   for(let k=0;k<320;k++){
@@ -37,6 +39,7 @@ export function* buildArenaStages(THREE,host){
    const tn=Math.floor(rnd()*(pal.length-2));
    for(let y=0;y<en;y+=6+rnd()*5){const side=rnd()<.5?-1:1;g.fillStyle=pal[tn+(rnd()*3|0)];g.beginPath();g.ellipse(st+4*sin(s+y*.052)+side*3,y,2.8+1.8*rnd(),4+rnd()*3,-side*.67,0,PI*2);g.fill();}
   }
+  if(!over)g.clearRect(0,h-2,w,2);
  },.32);
  const vines=vineMap(!1),wild=vineMap(!0),meshNet=material("roof ball-stop net",9607828,128,128,(g,w,h)=>{g.fillStyle="rgba(71,86,86,.85)";for(let i=0;i<8;i++){g.fillRect(i*16,0,1,w);g.fillRect(0,i*16,h,1);}},.32);
  const floor=bayuPaving(T);floor.color.set("#e4e3e1");floor.roughness=.555;
@@ -84,7 +87,12 @@ export function* buildArenaStages(THREE,host){
   for(let i=0;i<N;i++){const [x,z,a]=path(i,apron?apron.rim(i,26.28,y):26.28);B(x,y+.76,z,.058,.58,.06,14475739,a,0,0,root,zinc);}
   if(row>0)for(let i=0;i<64;i++){
    if(i===12||i>=40&&i<=48||i>23&&i<31&&i%3===0)continue;const [x,z,a]=path(i,26.62),w=i>=56||i>=24&&i<=32?2.44:2.82;
-   B(x,y+.57,z,w,.235,.365,4081713,a);panel(vines,x+.19*sin(a),y-.469,z+.19*cos(a),w,2.42,a);panel(vines,x+.26*sin(a),y-.339,z+.26*cos(a),w*.965,2.14+.21*sin(i*2.1+row*3.8),a+.036);
+   const plant=hangingPlant(i,row-1);
+   plants.push(plant);
+   B(x,y+.57,z,w,.235,.365,4081713,a);
+   panel(vines,x+.19*sin(a),y-.469,z+.19*cos(a),w,2.42,a);
+   panel(vines,x+.26*sin(a)+plant.offset*cos(a),y+.72-plant.length/2,
+    z+.26*cos(a)-plant.offset*sin(a),w*.94,plant.length,a+.036);
   }
   skin(wild,26.96,y-(row?2.57:4.13),26.71,y+.74,.185,row*.3,growth,i=>(i*19+row*5)%13<10&&!clearEnd(i)&&!(row===0&&[27,28,59,60].includes(i)));
  }
@@ -150,6 +158,7 @@ export function* buildArenaStages(THREE,host){
  yield;
  for(const {m,group,p,uv,idx} of surfaces.values()){
   const g=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(p,3)).setAttribute("uv",new T.Float32BufferAttribute(uv,2)).setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  if(m===vines)shadeVines(T,g,m,plants);
   const mesh=new T.Mesh(g,group===root?m:m.clone());mesh.name=m.name;mesh.receiveShadow=!0;mesh.castShadow=group===root&&(m===soffit||m===concrete||m===slab);group.add(mesh);
  }
  for(const {geo,group,rows,finish} of instances.values()){
