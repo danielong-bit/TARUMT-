@@ -2,15 +2,18 @@ import {drainGpu,hasUploaded,rememberUpload,MAP_KEYS,waitIdle,textureBytes,mater
 import {programSignature} from './startup-materials.mjs';
 import {shadowViews,settlePrograms,buildLightScene,visibleLights,compileSlices} from './startup-programs.mjs';
 
-const firstVisit=new WeakSet(),gateRequests=new WeakSet(),deferred=new WeakMap();
+const firstVisit=new WeakSet(),gateRequests=new WeakMap(),deferred=new WeakMap();
 export function expectGate(renderer){firstVisit.add(renderer);}
-export function beginGate(renderer){if(firstVisit.has(renderer))gateRequests.add(renderer);}
+export function beginGate(renderer,{primeTurn=false}={}){
+ if(firstVisit.has(renderer))gateRequests.set(renderer,primeTurn);
+}
 export function endGate(renderer,entered=false){
  gateRequests.delete(renderer);
  if(entered)firstVisit.delete(renderer);
  else deferred.delete(renderer);
 }
 export const preparingGate=renderer=>gateRequests.has(renderer);
+export const primingTurn=renderer=>gateRequests.get(renderer)===true;
 export function deferTurn(renderer,near,upcoming,visible){
  const visibleSet=new Set(visible);
  deferred.set(renderer,near.filter(o=>!visibleSet.has(o)).concat(upcoming));

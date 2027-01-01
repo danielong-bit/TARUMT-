@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {gateDive} from '../src/overview/walk-entry.mjs';
+import {gateStartup} from '../src/overview/gate-startup.mjs';
 import {expectGate,beginGate,endGate,preparingGate} from '../src/startup-idle.mjs';
 import {prepareStartupView,warmCampusIdle} from '../src/startup-view.mjs';
 
@@ -34,7 +35,43 @@ test('a cancelled arrival cannot enter a newer request in either ordering',()=>{
  assert.deepEqual(second.events,['gate-1','waiting']);
 });
 
-test('Gate 1 limits speculative compilation to the opening view, then warms behind the player',async t=>{
+test('Gate 1 primes a full turn and only the shaders on the path ahead before showing the map',async()=>{
+ const world=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,200);
+ const geometry=new T.BoxGeometry(),map=new T.Texture({width:8,height:8});
+ const front=new T.Mesh(geometry,new T.MeshStandardMaterial());
+ const back=new T.Mesh(geometry,new T.MeshLambertMaterial({map}));
+ const next=new T.Mesh(geometry,new T.MeshPhongMaterial({map:new T.Texture({width:8,height:8})}));
+ const hidden=new T.Mesh(geometry,new T.MeshBasicMaterial());
+ front.position.z=-8;back.position.z=8;next.layers.disableAll();hidden.visible=false;
+ world.add(front,back,next,hidden);
+ const compiled=[],uploaded=[],gl={isContextLost:()=>false,ALREADY_SIGNALED:1,
+  fenceSync:()=>({}),clientWaitSync:()=>1,deleteSync(){},flush(){}};
+ const renderer={getContext:()=>gl,getRenderTarget:()=>null,setRenderTarget(){},
+  info:{programs:[]},shadowMap:{enabled:false},compileAsync(){assert.fail('unexpected legacy path');},
+  compile(view){compiled.push(...view.children.map(o=>o.material));},initTexture(t){uploaded.push(t);}};
+ expectGate(renderer);
+ const startup=gateStartup({enabled:true,renderer,loading:{progress(){}},boot(){},request(){}});
+ startup.start();
+ let preparing;
+ const ready=startup.prepare({fit(){
+  preparing=prepareStartupView(T,renderer,world,camera,true,{walking:true,ahead:new Set([next])});
+ }});
+ await Promise.resolve();
+ assert.equal((await preparing).ready,true);
+ assert.deepEqual(compiled,[front.material,back.material,next.material]);
+ assert.deepEqual(uploaded,[map]);
+ assert.equal(back.parent,world);assert.equal(next.layers.mask,0);assert.equal(hidden.visible,false);
+ assert.equal(startup.reveal(),true);
+ await ready;
+ beginGate(renderer);
+ compiled.length=0;
+ await prepareStartupView(T,renderer,world,camera,true,{walking:true});
+ assert.deepEqual(compiled,[]);
+ assert.deepEqual(uploaded,[map]);
+ endGate(renderer,true);
+});
+
+test('a live Gate 1 dive limits preparation to the opening view and defers unseen scenery',async t=>{
  const renderer={},world=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,200);
  const geometry=new T.BoxGeometry();
  const front=new T.Mesh(geometry,new T.MeshStandardMaterial());

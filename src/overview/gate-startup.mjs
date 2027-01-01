@@ -27,7 +27,7 @@ export function gateStartup({enabled,renderer,loading,boot,request}){
   const game=await walkReady;
   if(loading.failed)return;
   loading.progress('Preparing Gate 1 graphics…','map');
-  beginGate(renderer);
+  beginGate(renderer,{primeTurn:true});
   gateProgress.set(renderer,{
    layout:n=>step('layout',n),
    link:n=>step('link',n),

@@ -1,6 +1,6 @@
 import {gateProgress} from './loading/map-progress.mjs';
 import {drainGpu,warmStates,warmState,uploadMaps} from './startup-resources.mjs';
-import {deferTurn,preparingGate} from './startup-idle.mjs';
+import {deferTurn,preparingGate,primingTurn} from './startup-idle.mjs';
 import {softwareContext,representativeMeshes} from './startup-materials.mjs';
 import {shadowViews,settlePrograms,compileLighting,compileSlices} from './startup-programs.mjs';
 import {reflectionObjects} from './startup-era.mjs';
@@ -32,6 +32,9 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
  const frustum = new T.Frustum().setFromProjectionMatrix(
   new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
  );
+ // Prepare the full turn once under the initial loading screen. Keep the
+ // live dive, other destinations and software rendering on their usual budgets.
+ const primeTurn=walking&&!software&&primingTurn(renderer);
  const view = new T.Group(),near=[],upcoming=[];
  scene.traverseVisible(o => {
   if (!(o.isMesh || o.isLine || o.isPoints))return;
@@ -40,7 +43,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    return;
   }
   near.push(o);
-  if (o.frustumCulled && !frustum.intersectsObject(o)) return;
+  if (!primeTurn && o.frustumCulled && !frustum.intersectsObject(o)) return;
   // Read-only references. Object3D.add would reparent live campus geometry.
   view.children.push(o);
  });
@@ -102,12 +105,11 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    student?.traverseVisible(o=>{
     if(o.isMesh&&o.material&&o.layers.test(camera.layers)){turn.push(o);colorMeshes.push(o);}
    });
-   // Prime the first Gate 1 view before opening the overview.
-   // Queue off-axis and next-cell variants first in the idle pass. Their
-   // materials stay intact and are always drawable if the player turns.
-   const defer=walking&&preparingGate(renderer);
+   // Only queue idle work on the actual dive. The initial warm-up covers
+   // every active layer and has no player idle period before the overview.
+   const defer=walking&&!primeTurn&&preparingGate(renderer);
    if(defer)deferTurn(renderer,near,upcoming,view.children);
-   if(walking&&!defer){
+   if(walking&&!defer&&!primeTurn){
     // The shuttle and roadside signs start behind the player. A turn can
     // expose their entire material set in one frame. Limit extra texture
     // uploads to meshes whose world bounds reach the immediate area.
