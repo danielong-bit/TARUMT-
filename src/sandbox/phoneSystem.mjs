@@ -73,17 +73,62 @@ export function inbox(state){
  const chat=conversations(state,messages,text=>state.scene.kids?soften(text):text,()=>phoneTime(state.scene));
  return {tick,...chat,dispose:off,rows,get unseen(){return messages.filter(m=>m.unread).length;}};
 }
+const glyphs={
+ quality:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+ reduceMotion:'<path d="M3 6h8m-9 6h5m-4 6h8"/><circle cx="15" cy="12" r="6"/>',
+ kids:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1m6-1v1m-6 4q3 3 6 0M12 3q-3 3 1 4"/>',
+ muted:'<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 9q3 3 0 6m3-9q5 6 0 12"/>',
+ bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M9 6h6M7 19v2m10-2v2M8 15h.1m7.9 0h.1"/>',
+ check:'<path d="m5 12 4 4L19 6"/>'
+};
+const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24">${glyphs[name]}</svg>`;
+
 export function shuttle(rows){
- return '<h2>Shuttle</h2><p class="os-muted">Gate 1 · Simulated arrivals</p>'+rows.map(({line,to,eta})=>
- '<div class="os-stop"><b>'+line+'</b><span>'+to+'</span><strong data-eta="'+line+'">'+eta+'</strong></div>').join('');
+ return `<h2>Shuttle</h2><div class="os-board">
+  <div class="os-station">Gate 1 <span>Simulated arrivals</span></div>
+  ${rows.map(({line,to,eta})=>{
+   const loop=line!=='T250';
+   return `<section class="os-route ${loop?'os-loop':''}">
+    <div><b>${icon('bus')}${loop?'Campus Loop '+line:line}</b>
+     <strong data-eta="${line}" aria-live="polite">${eta}</strong></div>
+    <ol><li>Gate 1</li><li>${line==='A'?'Block H <span>· '+to+'</span>':to}</li></ol>
+   </section>`;
+  }).join('')}
+ </div>`;
 }
+
 export function settings(scene){
- return '<h2>Settings</h2><section class="os-settings"><h3>Graphics quality</h3><div>'+
- ['auto','low','high'].map(q=>'<button data-quality="'+q+'" aria-pressed="'+(q===scene.quality)+'">'+q+'</button>').join('')+
- '</div><p>Walking resolution adapts to frame rate.</p>'+
- [['reduceMotion','Reduce motion','Less head bob and UI animation'],['kids','Kids mode','Gentler student and guard dialogue'],
- ['muted','Mute audio','Campus sounds and notifications']].map(([key,label,desc])=>
- '<button role="switch" data-pref="'+key+'" aria-checked="'+!!scene[key]+'"><span>'+label+'<small>'+desc+'</small></span><i></i></button>').join('')+'</section>';
+ const switches=[['reduceMotion','Reduce Motion'],['kids','Kids Mode'],['muted','Sound']];
+ return `<h2>Settings</h2><div class="os-settings">
+  <section role="group" aria-label="Graphics Quality">
+   <div class="os-setting">${icon('quality')}Graphics Quality</div>
+   <div class="os-quality">${['Auto','Low','High'].map(label=>{
+    const key=label.toLowerCase();
+    return `<button data-quality="${key}" aria-pressed="${key===(scene.quality??'auto')}">${label}</button>`;
+   }).join('')}</div>
+  </section>
+  <p>Walking resolution adapts to frame rate.</p>
+  <section>${switches.map(([key,label])=>`<button class="os-setting" role="switch" data-pref="${key}" aria-checked="${key==='muted'?!scene.muted:!!scene[key]}">
+    ${icon(key)}${label}<i aria-hidden="true"></i></button>`).join('')}
+  </section>
+  <p>Kids Mode softens student and guard dialogue.</p>
+ </div>`;
+}
+
+export function wardrobe(outfit,selipar,trainers){
+ const looks=[
+  ['violator',selipar,'Violator','Guard Risk','Short Pants','Selipar','No ID'],
+  ['compliant',trainers,'Compliant','Gate 1 Safe','Long Pants','Trainers','Student ID']
+ ];
+ return `<h2>Wardrobe</h2><div class="sb-outfits">${looks.map(([id,src,title,badge,pants,shoes,card])=>{
+  const active=outfit===id;
+  return `<button data-wear="${id}" aria-pressed="${active}" ${active?'disabled':''}>
+   <span class="os-look"><b>${badge}</b><img src="${src}" alt=""></span>
+   <strong>${title}</strong>
+   <span class="os-pieces">T-shirt · ${pants}<br>${shoes} · ${card}</span>
+   <span class="os-wear">${active?icon('check')+' Wearing':'Wear Now'}</span>
+  </button>`;
+ }).join('')}</div>`;
 }
 export function lockScreen(scene){
  const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',

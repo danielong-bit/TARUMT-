@@ -1,15 +1,102 @@
-.os-settings [aria-pressed=true]{background:#9ae5ff;color:#052039}
-.os-muted,.os-settings p{color:#aec6df;font-size:12px}
-.os-stop,.os-settings button[data-pref]{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:9px;padding:15px 8px;
- text-align:left;border-bottom:1px solid #b2dfff24;font-size:13px}
-.os-stop strong,.os-settings i{margin-left:auto;flex:none}
-.os-stop b,.os-mail strong{color:#8cdeff}
-.os-settings h3{font-size:14px;margin:14px 0 8px}
-.os-settings>div{display:flex;background:#162b43;border-radius:14px}
-.os-settings>div button{flex:1;text-transform:capitalize}
-.os-settings button[data-pref]{margin-top:11px;color:white}
-.os-settings small{display:block;font:500 11px system-ui;color:#a9bdd5;margin-top:4px}
-.os-settings i{height:23px;width:40px;border-radius:20px;background:#35506d;padding:3px;box-sizing:border-box}
-.os-settings i:before{content:'';display:block;width:17px;height:17px;background:#fff;border-radius:50%}
-.os-settings [aria-checked=true] i{background:#167fd2}
-.os-settings [aria-checked=true] i:before{margin-left:auto}
+/* The three utility screens share a system canvas, including the clock and home indicator. */
+.sb-phone:is([data-tab=settings],[data-tab=shuttle],[data-tab=wear]){
+ background:#f2f2f7;color:#101013;font:500 15px/1.28 var(--ios);letter-spacing:-.02em;color-scheme:light
+}
+.sb-phone:is([data-tab=settings],[data-tab=shuttle],[data-tab=wear]) :is(.sb-title,button.sb-home){color:#08080a}
+.sb-phone:is([data-tab=settings],[data-tab=shuttle],[data-tab=wear]) .sb-screen{
+ display:flex;flex-direction:column;padding:4px clamp(10px,4.6cqw,18px) 12px
+}
+.sb-phone:is([data-tab=settings],[data-tab=shuttle],[data-tab=wear]) h2{
+ margin:3px 0 18px;color:#0a0a0b;font:740 clamp(26px,9.4cqw,34px)/1.15 var(--ios);letter-spacing:-.052em
+}
+.sb-phone :is(.os-settings,.sb-outfits) button{border:0;color:inherit;letter-spacing:inherit;min-height:0}
+.sb-phone :is(.os-settings,.sb-outfits) button:focus-visible{outline:2px solid #007aff;outline-offset:-2px}
+.os-settings section,.os-route{background:white;border-radius:12px;overflow:hidden}
+.os-settings section:first-child{padding-bottom:13px}
+.os-settings .os-setting,.os-settings button.os-setting{
+ position:relative;display:flex;width:100%;align-items:center;justify-content:flex-start;
+ padding:11px 13px;gap:11px;border-radius:0;font:450 clamp(14px,4.75cqw,17px) var(--ios)
+}
+.os-setting+.os-setting:before{content:'';position:absolute;top:0;left:54px;right:0;height:1px;background:#3c3c4345;transform:scaleY(.55)}
+.os-settings .os-setting svg{background:#5856d6;color:#fff;width:30px;height:30px;box-sizing:border-box;padding:5px;border-radius:7px}
+.os-settings [data-pref=reduceMotion] svg{background:#007aff}
+.os-settings [data-pref=kids] svg{background:#ff9500}
+.os-settings [data-pref=muted] svg{background:#ff375f}
+.os-settings .os-quality{display:flex;border-radius:10px;background:#eeeef0;margin:0 12px;padding:2px}
+.os-settings .os-quality button{flex:1;background:transparent;font:550 13px var(--ios);height:31px;border-radius:8px;padding:0}
+.os-settings .os-quality button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0002,0 0 0 .5px #0000000c}
+.os-settings button.os-setting:hover{background:#f9f9fb}
+.os-settings button.os-setting:active{background:#e9e9ec}
+.os-settings i{margin-left:auto;flex:none;width:49px;height:30px;box-sizing:border-box;padding:2px;
+ border-radius:20px;background:#e5e5ea;transition:background .18s}
+.os-settings i:before{content:'';display:block;width:26px;height:26px;background:#fff;border-radius:50%;
+ box-shadow:0 2px 4px #0003,0 0 1px #0002;transition:transform .2s cubic-bezier(.22,.74,.29,1)}
+.os-settings [aria-checked=true] i{background:#34c759}
+.os-settings [aria-checked=true] i:before{transform:translateX(19px)}
+.os-settings p{margin:7px 12px 22px;font:400 12px/1.35 var(--ios);color:#61616a}
+
+/* Use the same wardrobe renders as the ground character, with a floor shadow. */
+.sb-outfits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,3cqw,12px);flex:auto;min-height:338px;max-height:510px;margin:auto 0}
+.sb-outfits button[data-wear]{
+ position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:0;background:white;
+ padding:5px 5px 10px;border-radius:19px;box-shadow:0 2px 7px #19284e0a;font-family:var(--ios);opacity:1
+}
+.sb-outfits button[data-wear]:disabled{box-shadow:0 0 0 2px #007aff;cursor:default}
+.sb-outfits button[data-wear]:enabled:is(:hover,:focus-visible){background:#fafaff;box-shadow:0 0 0 1px #98c6ff}
+.os-look{position:relative;width:100%;flex:1;background:#f9f1ea;border-radius:15px;overflow:hidden}
+.os-look:before{content:'';position:absolute;bottom:3%;left:14%;width:72%;height:7%;
+ background:radial-gradient(ellipse,#38292140,transparent 70%)}
+[data-wear=compliant] .os-look{background:#e6f1ff}
+.sb-screen .os-look img{position:absolute;top:32px;left:0;height:calc(94% - 32px);width:100%;object-fit:contain;object-position:center bottom}
+.os-look b{display:inline-block;margin:7px 0 0;padding:4px 8px;border-radius:20px;font-size:clamp(10px,3.4cqw,12px);color:#b51f26;background:#ffdfdc}
+[data-wear=compliant] .os-look b{color:#086c3d;background:#caf4dd}
+.sb-outfits strong{font-size:clamp(15px,5.3cqw,19px);margin:11px 0 4px;letter-spacing:-.04em}
+.os-pieces{color:#565861;font:450 clamp(10px,3.48cqw,12px)/1.45 var(--ios);letter-spacing:-.03em}
+.os-wear{display:flex;align-items:center;justify-content:center;gap:4px;width:94%;height:37px;
+ margin-top:13px;border-radius:24px;background:#0074ed;color:white;font:650 13px var(--ios)}
+[data-wear]:disabled .os-wear{background:#e9f3ff;color:#0064c9}
+.os-wear svg{width:16px;height:16px;stroke-width:2.5}
+
+.os-station,.os-route>div,.os-route b{display:flex;align-items:center}
+.os-station,.os-route>div{justify-content:space-between}
+.os-station{margin:0 3px 10px;font-size:16px;font-weight:650}
+.os-station span,.os-route li span{font:450 12px var(--ios);color:#656670}
+.os-route{--line:#0769dc;--ink:white;margin-bottom:11px;padding:14px 15px;box-shadow:0 1px 2px #19284e08}
+.os-loop{--line:#ffb427;--ink:#382000}
+.os-route b{background:var(--line);color:var(--ink);gap:5px;padding:5px 9px;border-radius:8px;font:720 clamp(12px,4cqw,14px) var(--ios)}
+.os-route b svg{width:17px;height:17px;stroke-width:2}
+.os-route strong{font-size:clamp(19px,6.6cqw,24px);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.os-route ol{list-style:none;padding:0;margin:12px 0 0 5px}
+.os-route li{position:relative;padding-left:22px;font-size:clamp(13px,4.5cqw,16px);font-weight:600}
+.os-route li:first-child{margin-bottom:8px;color:#656670;font-weight:450}
+.os-route li:before{content:'';position:absolute;top:50%;left:0;transform:translateY(-50%);
+ width:6px;height:6px;box-sizing:content-box;border:2px solid var(--line);border-radius:50%;background:white}
+.os-route li:first-child:after{content:'';position:absolute;top:calc(50% + 4px);left:4px;width:2px;height:100%;background:var(--line)}
+.os-route li:last-child:before{background:var(--line)}
+@container (max-width:290px){
+ .os-route{padding:10px;margin-bottom:7px}.os-route li span{font-size:10px}
+ .os-settings p{margin:6px 7px 13px}
+ .os-setting+.os-setting:before{left:49px}
+ .os-settings button.os-setting{padding:9px 8px}
+ .sb-outfits button[data-wear]{padding-inline:3px}
+ .os-wear{font-size:12px}
+}
+@media(max-height:560px){
+ .sb-phone:is([data-tab=settings],[data-tab=shuttle],[data-tab=wear]) h2{margin:0 0 8px;font-size:22px}
+ .sb-outfits{min-height:225px}
+ .os-station{margin-bottom:5px;font-size:13px}
+ .os-route{padding:6px 10px;margin-bottom:5px}
+ .os-route b{font-size:12px;padding:3px 7px}
+ .os-route strong{font-size:17px}
+ .os-route ol{display:flex;align-items:center;gap:6px;margin:4px 0 0}
+ .os-route li,.os-route li:first-child{margin:0;padding:0;font-size:12px}
+ .os-route li:before,.os-route li span{display:none}
+ .os-route li:first-child:after{content:'→';position:static;background:none;color:#34343d;margin-left:6px}
+ .os-wear{margin-top:5px;height:29px}
+ .sb-outfits strong{font-size:14px;margin:4px 0 1px}
+ .os-pieces{font-size:10px}
+ .os-settings p{display:none}
+ .os-settings section:last-of-type{margin-top:8px}
+ .os-settings .os-setting,.os-settings button.os-setting{padding-block:5px}
+ .os-settings section:first-child{padding-bottom:7px}
+}

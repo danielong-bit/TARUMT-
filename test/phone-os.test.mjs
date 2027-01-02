@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {arrivals,inbox,phoneTime,walkRatio,lockScreen,settings} from '../src/sandbox/phoneSystem.mjs';
+import {arrivals,inbox,phoneTime,walkRatio,lockScreen,settings,wardrobe,shuttle} from '../src/sandbox/phoneSystem.mjs';
 import {createSandbox} from '../src/sandbox/state.mjs';
 
 test('phone clock uses Malaysia time only when following the real clock',()=>{
@@ -62,4 +62,34 @@ test('Auntie and student quick replies remain in their own local conversations',
  assert.doesNotMatch(mail.view(),/Jangan tumpah<time/);
  mail.reset();assert.doesNotMatch(mail.view(),/Got lah, check/);
  mail.dispose();
+});
+test('Sound is the inverse of mute and the three quality levels share one choice',()=>{
+ for(const muted of [true,false])for(const quality of ['auto','low','high']){
+  const ui=settings({quality,muted,kids:true,reduceMotion:false});
+  assert.equal(ui.match(/role="switch"/g).length,3);
+  assert.match(ui,new RegExp('data-pref="muted" aria-checked="'+!muted+'"'));
+  assert.match(ui,/data-pref="reduceMotion" aria-checked="false"/);
+  assert.equal(ui.match(/aria-pressed="true"/g).length,1);
+  assert.ok(ui.includes('data-quality="'+quality+'" aria-pressed="true"'));
+ }
+});
+test('Wardrobe marks only the current outfit and offers the other one',()=>{
+ for(const current of ['violator','compliant']){
+  const ui=wardrobe(current,'shorts.webp','pants.webp');
+  assert.equal(ui.match(/Wear Now/g).length,1);
+  assert.ok(ui.includes('data-wear="'+current+'" aria-pressed="true" disabled'));
+  assert.match(ui,/Guard Risk.*shorts.webp/);
+  assert.match(ui,/Gate 1 Safe.*pants.webp/);
+ }
+});
+test('Shuttle renders every live arrival under its existing update key',()=>{
+ for(const elapsed of [0,105,315,478]){
+  const rows=arrivals(elapsed),ui=shuttle(rows);
+  for(const {line,eta,to} of rows){
+   assert.ok(ui.includes('data-eta="'+line+'" aria-live="polite">'+eta));
+   assert.ok(ui.includes(to));
+  }
+  assert.match(ui,/Block H/);
+  assert.match(ui,/Campus Loop A/);
+ }
 });

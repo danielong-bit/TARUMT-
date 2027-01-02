@@ -2,14 +2,13 @@ import './phone.css';
 import selipar from '../assets/selipar.webp?inline';
 import trainers from '../assets/trainers.webp?inline';
 import {portalView,launcher,searchApps} from './campusApps.mjs';
-import {phoneTime,settings,lockScreen,shuttle,savePrefs} from './phoneSystem.mjs';
+import {phoneTime,settings,lockScreen,shuttle,wardrobe,savePrefs} from './phoneSystem.mjs';
 import './phoneOS.css';
 import './gallery.css';
 import './messages.css';
 import {hardware,installShell} from './phoneShell.mjs';
 import {confessions} from './confessions.mjs';
 import './confessions.css';
-const check='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>';
 export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const hud=document.getElementById('sandbox-hud'),feed=[],player=state.player;
  const layer=document.createElement('section');layer.id='sb-device';layer.hidden=true;
@@ -20,7 +19,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const screen=layer.querySelector('.sb-screen'),trigger=()=>hud.querySelector('[data-kit="phone"]');
  let unread=false,timer,likes,app='home',found;
  const clock=layer.querySelector('.sb-title span'),lightbox=layer.querySelector('.sb-lightbox');
- const nav=layer.querySelector('nav'),device=layer.querySelector('.sb-phone');
+ const device=layer.querySelector('.sb-phone');
  const pill=layer.querySelector('.sb-speaker');
  let notice,interval;
  const readTime=()=>phoneTime(state.scene);
@@ -66,7 +65,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
    if(tab==='messages')messages.reset();
   }
   app=tab;
-  device.dataset.tab=tab;state.scene.inspectPhone=tab==='found';nav.hidden=tab!=='wear';
+  device.dataset.tab=tab;state.scene.inspectPhone=tab==='found';
   device.classList.toggle('sb-inspect',tab==='found');pill.hidden=tab==='found';
   layer.querySelector('.sb-home').setAttribute('aria-label',tab==='found'?'Put phone away':'Home screen');
   clock.textContent=readTime();
@@ -89,19 +88,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
    unread=false;trigger().classList.remove('sb-unread');
    threads.open();likes=setInterval(threads.tick,720);
   }else{
-   const looks=[
-    ['violator',selipar,'Short pants','Selipar','No student ID'],
-    ['compliant',trainers,'Long pants','Trainers','Student ID worn']
-   ];
-   screen.innerHTML='<h2>Wardrobe</h2><p>Tap an outfit to wear it.</p><div class="sb-outfits">'+
-    looks.map(([id,image,title,shoes,note])=>{
-     const worn=player.outfit===id;
-     return `<button data-wear="${id}" aria-pressed="${worn}">
-      <span class="sb-studio"><img src="${image}" alt=""></span>
-      <strong>${title}</strong><span>${shoes}</span><small>${note}</small>
-      <span class="sb-wear-label">${worn?check+' Wearing':'Wear outfit'}</span>
-     </button>`;
-    }).join('')+'</div>';
+   screen.innerHTML=wardrobe(player.outfit,selipar,trainers);
   }
   screen.scrollTop=0;shell.paint();status();
  }
@@ -154,7 +141,10 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
    scene[key]=b.dataset.quality??!scene[key];
    device.classList.toggle('os-still',!!scene.reduceMotion);
    savePrefs(scene);state.emit('preference',key);
-   const top=screen.scrollTop;render('settings');screen.scrollTop=top;
+   if(key==='quality'){
+    for(const option of screen.querySelectorAll('[data-quality]'))
+     option.setAttribute('aria-pressed',String(option.dataset.quality===scene.quality));
+   }else b.setAttribute('aria-checked',String(key==='muted'?!scene.muted:scene[key]));
    return;
   }
   if(b===lightbox){lightbox.hidden=true;return;}

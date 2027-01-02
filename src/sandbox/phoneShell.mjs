@@ -22,7 +22,6 @@ export function hardware(layer,overlay=handOverlayUrl){
      </svg></div>
    </div>
    <div class="sb-screen"></div>
-   <nav><button data-app="feed">Confessions</button><button data-app="wear">Wardrobe</button></nav>
    <button class="sb-home" data-home aria-label="Home screen"></button>
    <button class="sb-lightbox" aria-label="Close full photo" hidden></button>
   </div>
