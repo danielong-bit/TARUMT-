@@ -1,3 +1,5 @@
+// Service bay on the north wall. Leave the east entrance and centre aisle open.
+export const washBay=Object.freeze({x:-48.41,z:-20.64,binX:-47.04,binZ:-20.47});
 const anchor = Object.freeze([-49.75, 6.16]), roadApron = 0.2, top = -0.85, tile = 0.132, branch = Object.freeze({
  cPad: [-69.4, 4.36, 9, 10.7, 4.4], yardPad: [-57.14, 25.44, 6, 1.8, 5.2],
  // Keep the two unequal rectangles: a single wider pad distorts the C slope.

@@ -1,6 +1,7 @@
 import {Vector3,MathUtils,Group,Mesh,BoxGeometry,MeshStandardMaterial,CircleGeometry,MeshBasicMaterial} from 'three';
 import {CharacterAdapter} from './characterAdapter.mjs';
 import {sites} from './places.mjs';
+import {washBay} from '../block-l/placement.mjs';
 import {broom,binModel} from './streetProps.mjs';
 import {sandboxEvents as events} from './contracts.mjs';
 
@@ -81,7 +82,13 @@ export function installZones(ctx){
    n.root.position.copy(q);n.root.rotation.y=sites[k][2];n.alert=null;n.cleanGoal=null;n.stun=0;n.flee=0;
    if(!mover.place(n.feet,q))Object.assign(n.feet,q,{supportId:'ground'});n.actor.play('Idle');
   }
-  bin.position.copy(hall?clearSite(k,4.97,.49):clearSite(k,3.8,1));bin.rotation.y=sites[k][2];
+  if(hall){
+   const {binX,binZ}=washBay;
+   bin.position.set(binX,ground(binX,binZ,point(k).y),binZ);
+   bin.rotation.y=0;
+  }else{
+   bin.position.copy(clearSite(k,3.8,1));bin.rotation.y=sites[k][2];
+  }
  }
  function steer(n,q,speed,dt,margin=.18){
   const root=n.root,pos=root.position,dx=q.x-pos.x,dz=q.z-pos.z,d=Math.hypot(dx,dz);

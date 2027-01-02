@@ -1,4 +1,5 @@
 import {MART,miniMart} from "./mini-mart.mjs";
+import {washBay} from "./placement.mjs";
 import {AF,BX,CN,CT,DR,GL,H,LM,MT,PL,PN,PR,PT,RB,SL,boxes,pieces} from "./kit.mjs";
 const pale=0xede9df,st=0xb3b9b7,bk=0x25282c,ir=0x666968;
 function frame(k,X,Z,a){
@@ -53,7 +54,7 @@ const slots=[-17.39,-14.81,-12.03,-9.35,-6.52];
 export const YUM_SERVICE_STALLS=Object.freeze([...slots.slice(1).map((e,i)=>[3-i,-58.28,(slots[i]+e)/2,e-slots[i],H]),[4,-58.16,-19.495,2.94,0],[5,-53.812,-19.575,2.42,0]].map(Object.freeze));
 // Along the outer table row, leaving the cross aisle and Arena approach open.
 function handWash(k){
- const {box,sign,solid}=frame(k,-47.78,-9.94,0);
+ const {box,sign,solid}=frame(k,washBay.x,washBay.z,0);
  k.set(SL);solid(0,0,1.74,.57);
  box(0,.39,0,1.62,.78,.46,0xc1d2c8,CT);
  box(0,.8,0,1.74,.08,.57,st,MT);

@@ -11,10 +11,13 @@ function instances(T,scene,name,accept){
    if(accept(s))found.push({x:p.x,y:p.y,z:p.z,w:s.x,h:s.y,d:s.z,yaw:Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.x*q.x))});}
  });return found;
 }
-export function locateActivityStations(T,scene,mover){
- const places=[],chairs=instances(T,scene,'Block L / salon/poly/round',s=>Math.abs(s.x-.427)<.008&&Math.abs(s.y-.057)<.005);
+export function diningFurniture(T,scene){
+ const chairs=instances(T,scene,'Block L / salon/poly/round',s=>Math.abs(s.x-.427)<.008&&Math.abs(s.y-.057)<.005);
  const trays=instances(T,scene,'Block L / present/poly/round',s=>Math.abs(s.x-.461)<.008&&Math.abs(s.y-.031)<.005);
- const used=new Set();
+ return {chairs,trays};
+}
+export function locateActivityStations(T,scene,mover,{chairs,trays}=diningFurniture(T,scene)){
+ const places=[],used=new Set();
  for(const z of [1.28,-12.36,11.55,3.52]){
   const tray=trays.find(o=>Math.abs(o.z-z)<.05);if(!tray)continue;
   const choices=chairs.filter(c=>{

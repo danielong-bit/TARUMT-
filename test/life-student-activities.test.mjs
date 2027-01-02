@@ -2,23 +2,53 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
-import {locateActivityStations,activityBeat,makeActivityRig} from '../src/life-student-activities.mjs';
+import {locateActivityStations,activityBeat,makeActivityRig,diningFurniture} from '../src/life-student-activities.mjs';
 import {StudentGroup} from '../src/life-student-model.mjs';
+import {installDiners,tableGroups} from '../src/block-l/table-life.mjs';
+import {washBay} from '../src/block-l/placement.mjs';
 import {buildYumYum} from '../src/yum-yum.mjs';
 import {gradeLegacyScene} from '../src/grade-scene.mjs';
 import {campusProfile,campusGroundHeight,worldV7} from '../src/campus-height.mjs';
 import {createVerticalMover,createSupportField} from '../src/vertical-motion.mjs';
-function findStations(lite){
+function diningHall(lite){
  const root=new T.Group(),scene=new T.Group(),present=new T.Group(),after=new T.Group(),surfaces=[],colliders=[];
  root.add(scene,present,after);
  buildYumYum(T,{scene,present,after,lite,highRelief:true,block:(x,z,w,d,yaw)=>colliders.push({x,z,w,d,yaw}),support:s=>surfaces.push({...s,y:s.y+campusProfile(...s.gradeAnchor)})});
  gradeLegacyScene(T,{roots:[scene,present,after],grade:campusProfile,makeGround:false});
  const field=createSupportField({surfaces,ground:campusGroundHeight}),mover=createVerticalMover({field,colliders,world:worldV7});
- return locateActivityStations(T,root,mover);
+ return {root,mover,stations:locateActivityStations(T,root,mover)};
 }
+for(const lite of [true,false])test('Yum Yum · clear east aisle, shared meals and study groups · lite='+lite,()=>{
+ const {root,mover,stations}=diningHall(lite);
+ const seats=tableGroups(diningFurniture(T,root),stations);
+ for(const task of ['lunch','phone','laptop'])assert.ok(seats.filter(s=>s.task===task).length>=3,task);
+ for(const seat of seats){
+  assert(!stations.some(s=>Math.hypot(s.x-seat.x,s.z-seat.z)<.49));
+  for(const z of [-2.63,2.95])assert(Math.hypot(seat.x+51.01,seat.z-z)>.49);
+ }
+ for(const [x,z,d] of [[-49.72,5.9,-25],[-47.78,-8.7,-2.4],[-46.8,-8.7,-2.4]]){
+  const p={bodyHeight:1.76};
+  assert(mover.place(p,{x,z,id:z<0?'yum-rear':'yum-hall'}));
+  mover.move(p,0,d,1);
+  assert(Math.abs(p.z-z-d)<.01,'blocked at '+p.x+' '+p.z);
+ }
+ const p={x:-49.72,y:seats[0].y,z:-3.75};
+ assert(!mover.open(washBay.x,p.y,washBay.z,1.76));
+ assert(mover.open(washBay.binX,p.y,washBay.binZ,1.76));
+ const diners=installDiners(T,root,seats,false),group=root.getObjectByName('Yum Yum / table groups');
+ diners.tick(1,p,0,12.5,true);
+ const count=group.getObjectByName('Head').count;
+ assert(count>=10);
+ assert(group.children.length<=14);
+ for(const m of group.children)assert(m.count<=m.instanceMatrix.count&&m.instanceMatrix.array.every(Number.isFinite));
+ diners.tick(2,p,0,18,true);assert(group.getObjectByName('Head').count<count);
+ diners.tick(3,p,0,1,true);assert(!group.visible);
+ diners.tick(4,p,1,12,true);assert(!group.visible);
+ diners.dispose();assert(!group.parent);
+});
 test('in both campus presets each diner occupies an actual furnished seat, facing a real meal',()=>{
  for(const lite of [true,false]){
-  const diners=findStations(lite).filter(p=>p.kind==='eat');assert.equal(diners.length,4);
+  const diners=diningHall(lite).stations.filter(p=>p.kind==='eat');assert.equal(diners.length,4);
   for(const p of diners){
    assert(Math.abs(p.seat-.4665)<.003);assert(Math.abs(p.tray.y-p.y-.794)<.004);
    const dx=p.tray.x-p.x,dz=p.tray.z-p.z,d=Math.hypot(dx,dz);

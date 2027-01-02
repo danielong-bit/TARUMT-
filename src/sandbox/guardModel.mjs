@@ -51,7 +51,7 @@ export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251
   box(chest,0xf2f8ff,0,.22,.173,.14,.092,.012);
   box(chest,0xe33045,.033,.235,.181,.068,.019,.005);
   box(chest,0x1b5d91,-.039,.21,.181,.035,.048,.005);
-  round(chest,0x263349,0,.26,-.19,.392,.45,.217);
+  if(role!=='diner')round(chest,0x263349,0,.26,-.19,.392,.45,.217);
  }
  const head=joint(chest,'Head',0,.598,0);
  round(head,skin,0,.084,.008,.265,.324,.266);

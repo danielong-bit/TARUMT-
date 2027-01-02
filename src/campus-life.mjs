@@ -2,7 +2,8 @@ import {densityAt,onCampus} from './student-flow.mjs';
 import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook,glance} from './life-student-social.mjs';
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
-import {locateActivityStations,stopOnWalk,makeActivityProps} from './life-student-activities.mjs';
+import {installDiners,tableGroups} from './block-l/table-life.mjs';
+import {diningFurniture,locateActivityStations,stopOnWalk,makeActivityProps} from './life-student-activities.mjs';
 import {prepareStudentModel,directionYaw,easeTurn,makeLunchWardrobe,patchStudentSkeletons} from './life-student-model.mjs';
 import {buildNow} from './build-stages.mjs';
 import {locateYumQueues,yumQueueScheduled,yumQueueMayDraw,installYumStaff,resolveYumQueueStep} from './block-l/service-life.mjs';
@@ -68,7 +69,9 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    samples.push({idx,h,route,location:name,clock:phase,speed,stop});
   }
  }
- const stations=[...locateActivityStations(T,scene,mover),...locateYumQueues(mover)];
+ const furniture=diningFurniture(T,scene);
+ const stations=[...locateActivityStations(T,scene,mover,furniture),...locateYumQueues(mover)];
+ const diners=installDiners(T,people,tableGroups(furniture,stations),reduce);
  const staff=installYumStaff(T,people,mover,lite,reduce);
  for(const place of stations){const idx=serial++;samples.push({idx,h:1.61+(idx%4)*.025,place});}
  const storyActor=samples.find(a=>a.place?.kind==='read'),dateSeat=samples.find(a=>a.place?.kind==='eat');
@@ -233,6 +236,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    camera.getWorldDirection(view);
    social.tick(t,visibleActors,p,view,camera.position.y,mover.openSight||mover.open,options);
   }
+  diners.tick(t,p,era,options.hour,enabled&&people.visible);
   staff.tick(t,p,era,options.hour,enabled&&people.visible);
   if(idleRigs&&warmed<3){
    quiet=socialOn&&people.visible&&!options.walking&&activeId==null;
@@ -247,5 +251,5 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  return {get ready(){return readyPromise??ready;},prepareModel,tick,queueWalkStart(p){
    return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
   },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;if(warmRequest!==null)globalThis.cancelIdleCallback?.(warmRequest);scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;if(warmRequest!==null)globalThis.cancelIdleCallback?.(warmRequest);scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();diners.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }
