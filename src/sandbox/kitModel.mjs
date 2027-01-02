@@ -26,8 +26,12 @@ export function kitModel(brandUrl){
   for(const g of pending)g.dispose();
   pending.length=0;return mesh;
  }
- function tee(){
-  tube(.53,.48,blue,0,.255,.018,.47,.49,.353);
+ function tee(apron=false){
+  tube(.53,.48,apron?0x146e58:blue,0,.255,.018,.47,.49,.353);
+  if(apron){
+   tube(.51,.51,cream,0,.14,.018,.475,.03,.36);
+   box(0,.23,-.157,.18,.11,.016,0x084535);
+  }
   return finish();
  }
  function thigh(short){

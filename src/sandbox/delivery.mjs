@@ -27,7 +27,7 @@ export function installDelivery(state,scene,camera){
  const message=(text,from='Auntie')=>state.emit('mobileMessage',{from,text});
  const island=text=>state.emit('mobileEvent',{text,app:'delivery'});
  const notify=(key,text)=>state.emit(sandboxEvents.voice,{key,speaker:'Auntie',text,duration:2});
- function submit(item){
+ function submit(item,repeat=false){
   if(!Object.hasOwn(products,item)||order&&!order.delivered)return;
   const line=(item==='tea'?'Teh Ice':products[item].name)+' coming ah! Look up!';
   order={id:++serial,item,sugar,line,delivered:false,rating:0};
@@ -41,12 +41,13 @@ export function installDelivery(state,scene,camera){
   prompt.hidden=false;
   state.emit('phoneRefresh','delivery');
   message('Order #'+serial+' · '+line);island('Auntie on the way · #'+serial);
-  notify(item==='tissue'?'pack':item,line);
+  if(repeat)notify('usual','Same as usual ah? Coming!');
+  else notify(item==='tissue'?'pack':item,line);
  }
  function click(button){
   const b=button.dataset;
   if(b.order){submit(b.order);return;}
-  if(b.reorder!==undefined&&order){sugar=order.sugar;submit(order.item);return;}
+  if(b.reorder!==undefined&&order){sugar=order.sugar;submit(order.item,true);return;}
   if(flavours.includes(b.sugar))sugar=b.sugar;
   if(b.product||b.category||b.dismiss!==undefined||b.sugar){
    if(button.closest)menuClick(button,sugar);

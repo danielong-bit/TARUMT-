@@ -68,5 +68,7 @@ export default defineConfig({
   __CAMPUS_PREVIEWS__:JSON.stringify(previews)
  },
  esbuild:{legalComments:'none'},
- build:{target:'es2022',assetsInlineLimit:2000000,cssCodeSplit:false,rollupOptions:{output:{inlineDynamicImports:true}}}
+ // pack.mjs requires one self-contained JS module, including the embedded models.
+ // Track growth against its actual offline size budget instead of Vite's web chunk default.
+ build:{target:'es2022',chunkSizeWarningLimit:17000,assetsInlineLimit:2000000,cssCodeSplit:false,rollupOptions:{output:{inlineDynamicImports:true}}}
 });

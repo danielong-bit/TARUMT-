@@ -134,6 +134,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  function receive(item){
   const entry={kind:item.kind,place:item.location,time:readTime(),count:item.count,photo:null,since:performance.now(),liked:false};
   feed.unshift(entry);feed.length=Math.min(feed.length,6);
+  if(item.kind==='zone'||(!item.kind&&item.count))state.emit(sandboxEvents.escortPost);
   // Notify on release even when the GPU or JPEG encoder is still busy.
   Promise.resolve(item.photo).then(url=>{
    if(!url||!feed.includes(entry))return;

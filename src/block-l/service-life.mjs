@@ -2,7 +2,12 @@ import {YUM_SERVICE_STALLS} from "./counters.mjs";
 import {radius as playerRadius} from "../motion.mjs";
 export const YUM_QUEUE_PERSON_RADIUS=.34;
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),smooth=x=>{const v=clamp(x,0,1);return v*v*(3-2*v);};
-const floorAt=(f,x,z)=>f.at(x,z).find(s=>/^yum-rear(?:-\d+)?$/.test(s.id)),wp=([,x,z,,y],u,v)=>({x:x+Math.cos(y)*u+Math.sin(y)*v,z:z-Math.sin(y)*u+Math.cos(y)*v});
+const floorAt=(f,x,z)=>f.at(x,z).find(s=>/^yum-rear(?:-\d+)?$/.test(s.id));
+/** @param {readonly number[]} stall */
+function wp(stall,u,v){
+ const [,x,z,,y]=stall;
+ return {x:x+Math.cos(y)*u+Math.sin(y)*v,z:z-Math.sin(y)*u+Math.cos(y)*v};
+}
 export const yumServiceOpen=h=>h==null||((h%24+24)%24>=7.5&&(h%24+24)%24<17);
 export function locateYumQueues(mv){
  const out=[];for(const ly of YUM_SERVICE_STALLS.filter(([id])=>id===3||id===1)){

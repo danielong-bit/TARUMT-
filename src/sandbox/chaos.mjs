@@ -184,6 +184,9 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
    if(['Escape','Tab','KeyP'].includes(e.code)){
     if(!e.repeat)phone.close();
    }else if(['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight','Enter','Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))return;
+  }else if(e.code==='KeyP'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&state.scene.walking&&machine.phase==='PATROL'&&
+   !hud.hidden&&!state.scene.activity&&!document.querySelector('dialog[open]')&&!e.target?.closest?.('input,textarea,[contenteditable]')){
+   if(!e.repeat)state.emit('phone');
   }else if(machine.phase==='DRAG_OUT'){
    if(['Escape','Space','Enter'].includes(e.code)&&!e.repeat)skipNow=true;
   }else return;

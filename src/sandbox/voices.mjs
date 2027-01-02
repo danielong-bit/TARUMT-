@@ -1,10 +1,36 @@
-import {AudioListener,PositionalAudio,Quaternion} from 'three';
+import {AudioContext as ThreeAudio,AudioListener,PositionalAudio,Quaternion} from 'three';
 import {campusSfx} from './campusSfx.mjs';
 import {voiceFiles,voiceLine} from './voiceBank.mjs';
 import {media} from './rigLibrary.mjs';
 import {sandboxEvents,phoneAnomalyEvents} from './contracts.mjs';
 
-export const voiceClips=voiceFiles(media.voices);
+function recordings(){
+ const raw=globalThis.document?.querySelector?.('meta[name="campus-voices"]')?.getAttribute?.('content');
+ if(raw)try{
+  const {files,map}=JSON.parse(decodeURIComponent(raw));
+  return {...voiceFiles(files),...map};
+ }catch{}
+ return {...voiceFiles(media.voices),...media.voiceMap};
+}
+export const voiceClips=recordings();
+
+// The first tap can happen on the overview, before the walking world exists.
+let primed=false;
+const input=['keydown','pointerdown','touchend'];
+function primeAudio(){
+ if(!globalThis.AudioContext&&!globalThis.webkitAudioContext)return;
+ try{
+  const context=ThreeAudio.getContext();
+  const ready=()=>{
+   if(context.state!=='running')return;
+   primed=true;
+   for(const type of input)window.removeEventListener(type,primeAudio,true);
+  };
+  if(context.state==='running')ready();
+  else context.resume().then(ready).catch(()=>{});
+ }catch{}
+}
+for(const type of input)globalThis.window?.addEventListener?.(type,primeAudio,{capture:true,passive:true});
 
 // Use a session-local WebAudio listener at the origin. Positions are transformed
 // into camera space, so unrelated Three.js views need no audio nodes or traversal.
@@ -78,10 +104,10 @@ export function campusAudio(volume,clips=voiceClips,state){
     for(const key of loops)sfx.play(key);
     preload();preload();
    }
-   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
   }catch{/* The subtitle bus is independent of Web Audio permission. */}
  }
- const input=['keydown','pointerdown'];
+ if(primed)unlock();
  for(const name of input)globalThis.window?.addEventListener(name,unlock,true);
  function tick(eye){
   camera=eye;sync();
@@ -90,7 +116,11 @@ export function campusAudio(volume,clips=voiceClips,state){
  function speak(key,from,id){
   const line=voiceLine(key,state?.scene.kids);
   const clip=buffers.get(line?.variant??key);
-  if(!clip||!volume())return false;
+  if(!volume())return false;
+  if(!clip){
+   if(line)effect({key:line.speaker==='01:23'?'rustle':'murmur',position:from});
+   return false;
+  }
   return pool.play(clip,from,id);
  }
  function dialogue({key,position=null,id=null,speaker=null,text=null,duration=undefined,priority=false,channel='subtitle'}){
@@ -112,7 +142,8 @@ export function campusAudio(volume,clips=voiceClips,state){
   off.push(state.on(sandboxEvents.voice,dialogue),state.on(sandboxEvents.sfx,effect),
    state.on('phone:volume',sync),
    state.on('mobileEvent',e=>{if(e.app==='shuttle')dialogue({key:'pa'});}),
-   state.on(phoneAnomalyEvents.shuttle,()=>{if(!state.scene.kids)dialogue({key:'anomaly'});}));
+   state.on(phoneAnomalyEvents.steps,()=>{if(!state.scene.kids)dialogue({key:'steps'});}),
+   state.on(phoneAnomalyEvents.shuttle,()=>{if(!state.scene.kids)dialogue({key:'behind'});}));
  }
  return {tick,speak,sync,
   buzz(){effect({key:'buzz'});},

@@ -121,7 +121,7 @@ export function installProps(ctx){
   if(!n)return;
   const side=Math.sign(n.root.worldToLocal(temp.copy(camera.position)).z)||1;
   n.react?.('spray');stained.set(n,{until:clock+18,side});
-  say(n.role==='guard'?'Security':'Student','Woi! My shirt all tea already!');
+  state.emit(events.voice,{key:'stain',speaker:n.role==='guard'?'Security':'Student',position:targetPoint.clone(),channel:'crowdLine'});
   incident(events.spray,targetPoint,n);
  }
  function drop(){

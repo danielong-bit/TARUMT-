@@ -1,0 +1,22 @@
+{
+  "guard_warn_1": {"event":"warn","files":["guard_warn_1.mp3","guard_warn_1.ogg"]},
+  "guard_warn_2": {"event":"repeat","files":["guard_warn_2.mp3","guard_warn_2.ogg"]},
+  "guard_chase_1": {"event":"chase","files":["guard_chase_1.mp3","guard_chase_1.ogg"]},
+  "guard_drag_1": {"event":"drag","files":["guard_drag_1.mp3","guard_drag_1.ogg"]},
+  "guard_pass_1": {"event":"approve","files":["guard_pass_1.mp3","guard_pass_1.ogg"]},
+  "student_bump_1": {"event":"bump1","files":["student_bump_1.mp3","student_bump_1.ogg"]},
+  "student_bump_2": {"event":"bump2","files":["student_bump_2.mp3","student_bump_2.ogg"]},
+  "student_theft_1": {"event":"beg","files":["student_theft_1.mp3","student_theft_1.ogg"]},
+  "student_theft_2": {"event":"plead","files":["student_theft_2.mp3","student_theft_2.ogg"]},
+  "student_stain_1": {"event":"stain","files":["student_stain_1.mp3","student_stain_1.ogg"]},
+  "student_sticky_1": {"event":"sticky","files":["student_sticky_1.mp3","student_sticky_1.ogg"]},
+  "witness_confess_1": {"event":"record","files":["witness_confess_1.mp3","witness_confess_1.ogg"]},
+  "witness_confess_2": {"event":"viral","files":["witness_confess_2.mp3","witness_confess_2.ogg"]},
+  "auntie_order_1": {"event":"tea","files":["auntie_order_1.mp3","auntie_order_1.ogg"]},
+  "auntie_repeat_1": {"event":"usual","files":["auntie_repeat_1.mp3","auntie_repeat_1.ogg"]},
+  "cleaner_mop_1": {"event":"mop","files":["cleaner_mop_1.mp3","cleaner_mop_1.ogg"]},
+  "toilet_tissue_1": {"event":"tissue","files":["toilet_tissue_1.mp3","toilet_tissue_1.ogg"]},
+  "night_whisper_1": {"event":"whisper","files":["night_whisper_1.mp3","night_whisper_1.ogg"]},
+  "night_behind_1": {"event":"behind","files":["night_behind_1.mp3","night_behind_1.ogg"]},
+  "night_steps_1": {"event":"steps","files":["night_steps_1.mp3","night_steps_1.ogg"]}
+}

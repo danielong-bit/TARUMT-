@@ -135,7 +135,7 @@ export function floorChaos(ctx,root,model,incident,sfx){
    const p=n.root.getWorldPosition(actorAt);
    if(Math.abs(p.x-t.spot.x)>.86||Math.abs(p.z-t.spot.z)>.68||Math.abs(p.y-t.spot.y)>.55)continue;
    t.contacts.add(n);
-   n.react?.('slip');say('Student','Eh, my shoes sticky already lah!');
+   n.react?.('slip');state.emit(events.voice,{key:'sticky',position:p.clone(),channel:'crowdLine'});
    wet.set(n,{left:4,p:p.clone(),age:0});
   }
  }

@@ -46,6 +46,8 @@ export function campusSfx(ctx,output){
   if(now-(recent.get(key)??-1)<.065)return;
   recent.set(key,now);
   switch(key){
+   case 'murmur':note(340,390,0,.054,.016);note(372,290,.077,.075,.012);break;
+   case 'rustle':band(1100,440,0,.32,.03);break;
    case 'whistle':note(2060,2450,0,.17,.065);note(2440,2210,.20,.36,.060);break;
    case 'buzz':note(154,122,0,.11,.074);note(950,1050,.12,.13,.032);break;
    case 'ping':note(880,880,0,.12,.065);note(1320,1320,.10,.24,.05);break;

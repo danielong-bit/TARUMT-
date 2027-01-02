@@ -67,8 +67,9 @@ export function firstPerson(scene,state,reduced,brandUrl){
  const viewScale=.88;
  root.scale.setScalar(viewScale);
  root.name='Local first person';root.visible=false;scene.add(root);root.add(body);
- const tee=model.tee(),lanyard=model.card(true);
- body.add(tee,lanyard);
+ const shirt=model.tee(),apron=model.tee(true),lanyard=model.card(true);
+ body.add(apron);
+ body.add(shirt,lanyard);
  const legs=[leg(model,-1),leg(model,1)];
  for(const leg of legs)for(const set of leg.sets)body.add(set.group);
  const bones=new Map(),hands=[-1,1].map(side=>{
@@ -154,6 +155,8 @@ export function firstPerson(scene,state,reduced,brandUrl){
   const swing=Math.sin(gait.phase)*gait.weight;
   body.visible=pitch<-.34;
   if(body.visible){
+   const tee=state.player.apron?apron:shirt;
+   apron.visible=tee===apron;shirt.visible=!apron.visible;
    // The rig faces -Z, so +Z moves the pelvis away from the lens.
    body.position.z=.048*crouch;
    tee.position.set(0,hip,.343-.061*crouch+.04*portrait);

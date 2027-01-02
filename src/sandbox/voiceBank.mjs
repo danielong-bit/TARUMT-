@@ -23,6 +23,7 @@ group('Librarian',{library:['Shhh! Long pants and ID please. Even the slippers a
 group('Arena staff',{arena:['Eh, trainers only on the track!']});
 group('DTAR staff',{dtar:['Formal hall, boss. Student ID and proper shoes please.']});
 group('Student',{
+ stain:['Woi! My shirt all tea already!'],sticky:['Eh, my shoes sticky already lah!'],
  bump1:['Eh watch out lah!','Careful, let’s share the path!'],
  bump2:['Oi, blind ah?!','Careful, let’s share the path!'],
  bump3:['Walao, you doing this on purpose right?!','Careful, let’s share the path!'],
@@ -35,6 +36,7 @@ group('Student',{
 });
 group('Cleaner',{sweep:['Aiya, every day people drop phone here...'],mop:['Aiya! I just mop this floor only!']});
 group('Auntie',{
+ usual:['Same as usual ah? Coming!'],
  tea:['Teh Ice coming ah! Look up!'],umbrella:['Foldable Umbrella coming ah! Look up!'],
  pants:['Borrowed Long Pants coming ah! Look up!'],selipar:['Selipar (Pair) coming ah! Look up!'],
  pack:['Tissue Pack coming ah! Look up!'],chat:['Welcome, come again ah!'],doubleBag:['Steady lah, double bag for you!']
@@ -45,6 +47,8 @@ group('From the stall',{
 });
 group('Campus PA',{pa:['Attention please. The campus shuttle is arriving at Gate 1.']});
 group('01:23',{
+ behind:['The one behind you is looking too.','Night shuttle is resting.'],
+ steps:['Those footsteps are not yours.','Keep counting your steps.'],
  whisper:['Why did you sign twice?','Another signature?'],
  anomaly:['You missed the last bus. Or did you?','The night shuttle is on its way.']
 });

@@ -75,6 +75,7 @@ function occupiedStall(ctx){
   if(complete)return;
   if(state.player.held!=='tissue'){if(next<16)call();return;}
   state.player.held=null;state.emit('phoneSync');
+  state.emit(events.tissue);
   complete=true;lock.material.color.setHex(0x51dc87);
   plate.paint(label('THANK YOU!','#126d50'));
   speak('tissueThanks','Wah, saved my life lah! Five stars for delivery!');

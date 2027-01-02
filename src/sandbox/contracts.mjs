@@ -19,6 +19,8 @@ export const phoneAnomalyEvents=Object.freeze({
 // time carries a preset id, festival a boolean. voice:play carries
 // {key,position,speaker?,text?,id?}, sfx:play carries {key,position?}.
 export const sandboxEvents=Object.freeze({
+ escortPost:'chaos:escortedPost',bin:'chaos:phoneBinned',tissue:'chaos:tissuePassed',
+ served:'chaos:orderServed',survived:'chaos:patrolComplete',
  spray:'player:sprayedNpc',hit:'player:seliparHit',spill:'player:spilledDrink',
  roaches:'player:cockroachChaos',alarm:'player:alarmTriggered',time:'timeMode:changed',
  festival:'festival:toggled',voice:'voice:play',sfx:'sfx:play'

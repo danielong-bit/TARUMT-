@@ -39,6 +39,11 @@
 .cf-meta svg{width:13px;height:13px;stroke-width:2}
 .cf-scroll .cf-copy,.sb-comments p{margin:3px 0 5px;overflow-wrap:anywhere}
 .cf-image:not(:empty){margin:8px 0 2px}
+.sb-phone .cf-receipt{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:10;pointer-events:none;
+ font:600 13px system-ui;white-space:nowrap;padding:9px 16px;border-radius:30px;background:#0a182eea;color:#fff}
+.sb-phone[data-tab=feed] .cf-image [data-share]{display:block;margin:5px 0 0 auto;min-height:34px;
+ padding:0 12px;background:#eff3f8;color:#174d82;font-size:12px;font-weight:670;border-radius:17px}
+.sb-phone[data-tab=feed] .cf-image [data-share]:disabled{opacity:.6}
 .sb-phone[data-tab=feed] .cf-image .sb-photo{display:block;border-radius:14px;overflow:hidden}
 .cf-image img{border-radius:0;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#080808}
 .cf-actions{display:flex;align-items:center;column-gap:5cqw;padding:3px 0;font-variant-numeric:tabular-nums;font-size:.94em}

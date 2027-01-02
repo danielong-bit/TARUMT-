@@ -81,6 +81,7 @@ export function afterHours(ctx){
    say('Torch required. It saw you in the dark.');stalker.begin();return;
   }
   done.add(i);
+  if(done.size===patrol.length)state.emit(events.survived);
   const nextBook=patrol.find((row,index)=>!done.has(index));
   say('Signed '+done.size+'/5 · '+(nextBook?'Next: '+nextBook[1]:'Shift complete. You can go home.'));
   if(!nextBook){

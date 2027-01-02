@@ -17,7 +17,7 @@ export function campusMedia(root=base){
  }
  scan(models,/^(?:manifest\.json|[\w.-]+\.glb)$/);
  scan(models+'animations/',/^[\w.-]+\.glb$/);
- scan('audio/voices/',/^[\w.-]+\.(mp3|ogg)$/);
+ scan('audio/voices/',/^(?:manifest\.json|[\w.-]+\.(mp3|ogg))$/);
  const file=files.get(models+'manifest.json');
  const manifest=file?JSON.parse(readFileSync(file,'utf8')):{};
  const available=path=>files.has(models+path);
@@ -26,9 +26,14 @@ export function campusMedia(root=base){
   if(available(data.url))roles[role]={...data,url:models+data.url};
  for(const [name,path] of Object.entries(manifest.animations??{}))
   if(available(path))animations[name]=models+path;
- const voices=[...files.keys()].filter(p=>p.startsWith('audio/voices/'));
+ const voices=[...files.keys()].filter(p=>p.startsWith('audio/voices/')&&!p.endsWith('.json'));
+ const voiceMap={},config=files.get('audio/voices/manifest.json');
+ if(config)for(const {event,files:formats} of Object.values(JSON.parse(readFileSync(config,'utf8')))){
+  const path=formats.map(file=>'audio/voices/'+file).find(url=>voices.includes(url));
+  if(path&&/^\w+$/.test(event))voiceMap[event]=path;
+ }
  return {
-  index:{roles,animations,voices},
+  index:{roles,animations,voices,voiceMap},
   async serve(path,req,res){
    const key=path.replace(/^\/(?:play\/)?/,'');
    if(!files.has(key))return false;

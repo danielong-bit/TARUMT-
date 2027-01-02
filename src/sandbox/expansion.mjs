@@ -8,6 +8,9 @@ import {campusFixtures} from './fixtures.mjs';
 import {incidentCamera} from './incidentCamera.mjs';
 import {sandboxEvents as events} from './contracts.mjs';
 import './campusActions.css';
+import {bucket} from './bucket.mjs';
+import {juiceCounter} from './juiceCounter.mjs';
+import './bucket.css';
 
 export function expansion(ctx){
  const {state,scene,hud,community,guard,photo}=ctx,env=state.scene;
@@ -41,7 +44,7 @@ export function expansion(ctx){
   world.visible=active;
   // Construct only on first entry, after the preset and audio state are bound.
   if(active&&!modules.length){
-   for(const factory of [installZones,campusFixtures,installProps,installAtmosphere,incidentCamera])
+   for(const factory of [bucket,juiceCounter,installZones,campusFixtures,installProps,installAtmosphere,incidentCamera])
     modules.push(factory(ctx));
   }
   if(mode!==env.machine){mode=env.machine;state.emit(events.time,mode);}

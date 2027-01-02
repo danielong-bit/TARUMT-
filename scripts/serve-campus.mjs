@@ -270,6 +270,9 @@ if(!network?.saveData&&!/2g|3g/.test(network?.effectiveType)&&!document.hidden){
 
 export function campusServer(page,directory,student,ownerPage=null){
  const media=campusMedia();
+ // Refresh recording availability on server restart, even for an older packed page.
+ const voiceIndex=encodeURIComponent(JSON.stringify({files:media.index.voices,map:media.index.voiceMap}));
+ page=page.replace('<head>','<head><meta name="campus-voices" content="'+voiceIndex+'">');
  // Some checked-in releases already advertise the owner's upload endpoint.
  // Strip that marker as well as disabling the route on a shared server.
  const inbox=directory===null?'':'<meta name="campus-inbox" content="enabled">';
@@ -355,6 +358,11 @@ export function campusServer(page,directory,student,ownerPage=null){
   const path=qIndex<0?req.url:req.url.slice(0,qIndex);
   const query=qIndex<0?null:new URLSearchParams(req.url.slice(qIndex+1));
   const read=req.method==='GET'||req.method==='HEAD';
+  if(read&&/^\/(?:play\/)?map-previews\/gate-1\.webp$/.test(path)){
+   const data=await readFile(new URL('../public/map-previews/gate-1.webp',import.meta.url));
+   res.writeHead(200,{'Content-Type':'image/webp','Content-Length':data.length});
+   res.end(req.method==='HEAD'?undefined:data);return;
+  }
   if(read&&/^\/(?:play\/)?(?:models\/characters|audio\/voices)\//.test(path)&&await media.serve(path,req,res))return;
   if(read&&path==='/api/friends/online'){
    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});

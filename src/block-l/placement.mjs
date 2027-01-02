@@ -1,3 +1,4 @@
+export const juiceStall=Object.freeze([5,-53.812,-19.575,2.42,0]);
 // Service bay on the north wall. Leave the east entrance and centre aisle open.
 export const washBay=Object.freeze({x:-48.41,z:-20.64,binX:-47.04,binZ:-20.47});
 const anchor = Object.freeze([-49.75, 6.16]), roadApron = 0.2, top = -0.85, tile = 0.132, branch = Object.freeze({

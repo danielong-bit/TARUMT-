@@ -2,6 +2,7 @@ import {phoneAnomalyEvents as anomaly} from './contracts.mjs';
 import {campusTime} from './studentScreen.mjs';
 import {selfieRig} from './selfie.mjs';
 import {wallpaper} from './wallpaper.mjs';
+import {readPhotos,storePhoto} from './phoneStorage.mjs';
 
 const LIMIT=18;
 
@@ -70,8 +71,10 @@ export function installGallery(state,scene,camera,renderer){
  function release(item){
   if(item.owned)URL.revokeObjectURL(item.src);
  }
- function add(src,time,owned,portrait=false){
-  const entry={id:++id,src,time,owned,label:owned?'Camera':portrait?'Student':'Confessions'};
+ function add(src,time,owned,portrait=false,restored=''){
+  const label=restored==='Camera'||owned?'Camera':restored==='Student'||portrait?'Student':'Confessions';
+  const entry={id:++id,src,time,owned,label};
+  if(!owned&&!restored)storePhoto(src,time,label);
   photos.unshift(entry);
   if(photos.length>LIMIT){
    const last=photos.pop();
@@ -80,6 +83,7 @@ export function installGallery(state,scene,camera,renderer){
   }
   return entry;
  }
+ for(const photo of readPhotos().reverse())add(photo.src,photo.time,false,false,photo.label||'Camera');
  const stopWitness=state.on('witnessPhoto',({photo=null,time=null,portrait=false}={})=>{
   if(typeof photo!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo))return;
   if(photos.some(x=>x.src===photo))return;
@@ -94,6 +98,11 @@ export function installGallery(state,scene,camera,renderer){
   saving=false;
   if(blob){
    add(URL.createObjectURL(blob),time,true);
+   if(typeof FileReader!=='undefined'){
+    const reader=new FileReader();
+    reader.onload=()=>{if(!disposed)storePhoto(reader.result,time,'Camera');};
+    reader.readAsDataURL(blob);
+   }
    message='';
   }else message='Couldn’t save. Try again.';
   if(state.scene.phone)refresh();

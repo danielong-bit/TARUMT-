@@ -1,3 +1,4 @@
+import {writeLocal} from './phoneStorage.mjs';
 const key='tarumt.phone.wallpaper.1';
 function apply(device,url){
  if(!device)return;
@@ -25,7 +26,8 @@ export async function wallpaper(button,src){
   c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const url=c.toDataURL('image/jpeg',.83);
-  localStorage.setItem(key,url);apply(phone,url);msg.textContent='Wallpaper set';
+  if(!writeLocal(key,url))throw Error('Full');
+  apply(phone,url);msg.textContent='Wallpaper set';
  }catch{msg.textContent='Couldn’t save wallpaper';}
  finally{button.disabled=false;}
 }

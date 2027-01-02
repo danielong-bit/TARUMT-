@@ -1,6 +1,7 @@
 import {Ray,Vector3} from 'three';
 import {binModel,smartphone,releaseProp} from './streetProps.mjs';
 import {gateAngle} from '../gate-alignment.mjs';
+import {sandboxEvents} from './contracts.mjs';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function lostPhones({state,place,world,field,people,cleaner,say,audio,incident}){
@@ -111,6 +112,7 @@ export function lostPhones({state,place,world,field,people,cleaner,say,audio,inc
     group.position.y+=Math.sin(f*Math.PI)*(throwing?.54:.32);
     group.rotation.set(-Math.PI*.5*f,0,Math.PI*2*f+.28);
     if(throwing&&f>.48&&item.bin){
+     state.emit(sandboxEvents.bin);
      incident('bin',item.bin.position);item.bin=null;
     }
     if(f===1){

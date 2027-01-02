@@ -4,7 +4,7 @@ export function startsInOverview(query,qa=false){
 
 // One modal owns the shared canvas; only a frame from the requested scene dismisses it.
 export function campusLoading({reduce=false,qa=false}={}){
- const view=document.getElementById('loading-view');
+ const view=/** @type {HTMLDialogElement & {setFlightProgress?:(n:number)=>void}} */(document.getElementById('loading-view'));
  const label=document.getElementById('loading-status'),cancel=document.getElementById('loading-cancel');
  const retry=document.getElementById('loading-retry');
  const meter=document.getElementById('loading-percent');
@@ -12,6 +12,7 @@ export function campusLoading({reduce=false,qa=false}={}){
  function setProgress(next){
   if(percent===next)return;
   percent=next;
+  view.style?.setProperty?.('--campus-progress',String(percent/100));
   if(meter){meter.textContent=percent+'%';meter.setAttribute('aria-valuenow',String(percent));}
   view.setFlightProgress?.(percent);
  }
@@ -32,7 +33,7 @@ export function campusLoading({reduce=false,qa=false}={}){
   label.textContent=message;retry.hidden=false;
   if(!view.open)view.showModal();
  }
- function begin(scene,message,{delay=0,onCancel,fraction=0}={}){
+ function begin(scene,message,{delay=0,onCancel=undefined,fraction=0}={}){
   if(lost||view.hasAttribute('data-error'))return;
   // A cold walk changes from geometry to graphics under the same modal.
   if(pending!==scene)setProgress(0);
@@ -47,7 +48,7 @@ export function campusLoading({reduce=false,qa=false}={}){
   clear();pending=null;setProgress(100);
   if(!view.open||reduce||qa||!view.animate){close();return;}
   const reveal=view.querySelector?.('.kl-original')?.getAnimations?.()[0];
-  const delay=first&&reveal?Math.max(0,reveal.effect.getComputedTiming().endTime-reveal.currentTime):0;
+  const delay=first&&reveal?Math.max(0,Number(reveal.effect.getComputedTiming().endTime)-Number(reveal.currentTime)):0;
   view.onclick=close;
   fade=view.animate([{opacity:1},{opacity:0}],{duration:220,delay,easing:'ease-out',fill:'forwards'});
   fade.onfinish=close;

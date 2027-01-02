@@ -1,5 +1,5 @@
 import {MART,miniMart} from "./mini-mart.mjs";
-import {washBay} from "./placement.mjs";
+import {washBay,juiceStall} from "./placement.mjs";
 import {AF,BX,CN,CT,DR,GL,H,LM,MT,PL,PN,PR,PT,RB,SL,boxes,pieces} from "./kit.mjs";
 const pale=0xede9df,st=0xb3b9b7,bk=0x25282c,ir=0x666968;
 function frame(k,X,Z,a){
@@ -51,7 +51,7 @@ function juiceKiosk(k,X,Z,w){
  k.set(AF);sign("juiceSign",-.098,2.61,.26,1.658,.453,"poster",0x6b6c69);k.set(SL);
 }
 const slots=[-17.39,-14.81,-12.03,-9.35,-6.52];
-export const YUM_SERVICE_STALLS=Object.freeze([...slots.slice(1).map((e,i)=>[3-i,-58.28,(slots[i]+e)/2,e-slots[i],H]),[4,-58.16,-19.495,2.94,0],[5,-53.812,-19.575,2.42,0]].map(Object.freeze));
+export const YUM_SERVICE_STALLS=Object.freeze([...slots.slice(1).map((e,i)=>[3-i,-58.28,(slots[i]+e)/2,e-slots[i],H]),[4,-58.16,-19.495,2.94,0],juiceStall].map(row=>Object.freeze(row)));
 // Along the outer table row, leaving the cross aisle and Arena approach open.
 function handWash(k){
  const {box,sign,solid}=frame(k,washBay.x,washBay.z,0);
@@ -115,7 +115,9 @@ function foyer(k){
  for(let i=0;i<6;i++){const v=(i+.5)*w/6;k.bar([x0+v-w/12,4.848,11.107],[x0+v+w/12,5.265,11.107],.034,0xd4dbce,MT);k.bar([x0+v+w/12,5.265,11.107],[x0+v+w/12,4.85,11.107],.045,0xb6bebd,MT);}
  const dsp=(kd,cl=0xffffff)=>{artFace("openDay",(fX+x1)/2,fC,fZ,x1-fX,fH,0,kd,cl);artFace("campus",fX,fC,(fZ+z2)/2,z2-fZ,fH,H,kd,cl);};
  k.set(PR);dsp("screen");k.set(AF);dsp("poster",0x292934);
- for(const [org,sc,pr] of [[[c+.46,fC-.04],1.25,(x,y)=>[x,y,fZ+.006]],[[(z0+z2)/2-.48,fC+.055],.88,(z,y)=>[fX+.006,y,z]]])
+ /** @type {Array<[number[],number,(x:number,y:number)=>number[]]>} */
+ const faces=[[[c+.46,fC-.04],1.25,(x,y)=>[x,y,fZ+.006]],[[(z0+z2)/2-.48,fC+.055],.88,(z,y)=>[fX+.006,y,z]]];
+ for(const [org,sc,pr] of faces)
   for(const ch of [[[0,0],[.28,-.17],[.51,-.12],[.77,-.38],[.9,-.65]],[[.28,-.17],[.37,-.39],[.25,-.62]],[[0,0],[-.31,.13],[-.53,.09],[-.83,.25]],[[.51,-.12],[.52,.17],[.75,.39]]]){const pts=ch.map(([u,y])=>pr(org[0]+u*sc,org[1]+y*sc));for(let i=1;i<pts.length;i++)k.bar(pts[i-1],pts[i],9e-3,0x808183,MT,6e-3);}
  k.set("detail");pieces(k,[[DR,-48.391,.483,11.259,.165,.57,.165,0xad3326],[CN,-48.391,.774,11.259,.161,.067,.161,0xbe3926]],null,PL);
  boxes(k,[[-48.391,.867,11.259,.161,.065,.078,0x493e32,MT],[-48.395,.534,11.342,.098,.167,7e-3,0xe4d7bc],[-48.621,.166,11.58,.41,.298,.38,0xa9693c,"clay"],[-48.04,.634,15.147,.346,.061,.065,0xf1c525,PL]]);

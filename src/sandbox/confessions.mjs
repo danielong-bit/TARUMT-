@@ -1,3 +1,4 @@
+import {shareCard} from './shareCard.mjs';
 const paths={
  home:'M3 10 12 2.8 21 10v10q0 1-1 1h-5v-6a3 3 0 0 0-6 0v6H4q-1 0-1-1Z',
  search:'M18.2 10.4a7.8 7.8 0 1 1-15.6 0 7.8 7.8 0 0 1 15.6 0ZM16 16l5 5',
@@ -71,7 +72,8 @@ const tabs=[['home','For you'],['search','Search'],['heart','Liked'],['saved','S
 const bar=(tab)=>'<div class="cf-bar">'+tabs.map(([id,title])=>
  `<button data-cf="${id}" aria-label="${title}" aria-pressed="${id===tab||id==='home'&&tab==='mentions'}">${id==='profile'?avatar(hub):icon(id)}</button>`).join('')+'</div>';
 function photo(url){
- return url?`<button class="sb-photo" aria-label="Enlarge photo"><img alt="Witness photo of the Gate 1 incident" src="${escape(url)}"></button>`:'';
+ return url?`<button class="sb-photo" aria-label="Enlarge photo"><img alt="Campus witness photo" src="${escape(url)}"></button>
+ <button data-share aria-live="polite">Save / Share</button>`:'';
 }
 export function confessions(screen,feed,scene){
  const campus=campusPosts();
@@ -158,6 +160,10 @@ export function confessions(screen,feed,scene){
   }
   const id=b.closest('article')?.dataset.post,item=all().find(i=>String(key(i))===id);
   if(!item)return;
+  if(b.hasAttribute('data-share')&&item.photo){
+   shareCard(b,{...content(item),src:item.photo,place:item.place,likes:likes(item)});
+   return;
+  }
   if(b.hasAttribute('data-comments')){
    if(!thread){offset=screen.querySelector('.cf-scroll').scrollTop;thread=item;paint();}
    showComments();return;
