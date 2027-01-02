@@ -16,3 +16,28 @@ test('cat paws land on a finished walk slab rather than the raw earth under it',
  const mover=createVerticalMover({field,world:{left:-300,right:300,near:-300,far:300}});
  const spot=selectCatSpots(mover)[0];assert.equal(spot.supportId,'library-apron');assert.equal(spot.y,2.132);
 });
+
+test('companion waits across Malinja, follows the player inside and stays out of the collectible count',async t=>{
+ const T=await import('three');
+ const {catHunt,dens}=await import('../src/cat-hunt.mjs');
+ const scene=new T.Group(),camera=new T.PerspectiveCamera();
+ const mover=createVerticalMover({field:createSupportField()});
+ const p={x:-11,y:0,z:79,supportId:'ground'};
+ const toast={remove(){}};
+ const previous=globalThis.document;
+ globalThis.document={createElement:()=>toast,body:{append(){}}};
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const hunt=catHunt(T,scene,[],{canvas:new EventTarget(),camera,active:()=>true,mover});
+ t.after(()=>hunt.dispose());
+ hunt.tick(0,p,.016);
+ const cat=scene.getObjectByName('Campus companion');
+ assert.ok(cat.visible&&cat.position.z<75);
+ const start=cat.position.clone();
+ for(let i=1;i<=300;i++){
+  p.z-=.05;
+  hunt.tick(i/60,p,1/60);
+ }
+ assert.ok(cat.position.distanceTo(start)>6);
+ assert.ok(Math.abs(cat.position.z-p.z)<2);
+ assert.equal(dens.length,5);
+});

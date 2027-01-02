@@ -6,7 +6,7 @@ import {
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Metres, +Z forward. Rigid weights preserve the authored pivots and hand sockets.
-export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251817}={}){
+export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251817,ponytail=false}={}){
  const staff=role==='guard',short=role==='violator';
  const root=new Group(),parts=new Map(),matrix=new Object3D();
  const mat=new MeshStandardMaterial({vertexColors:true,roughness:.86});
@@ -65,7 +65,14 @@ export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251
  round(head,gold,0,.222,.152,.048,.055,.014);
  }else{
   round(head,hair,0,.194,.017,.304,.162,.287);
-  round(head,hair,.069,.167,.106,.17,.099,.091);
+  if(ponytail){
+   round(head,hair,0,.13,-.108,.315,.31,.213);
+   round(head,hair,-.047,.184,.101,.213,.092,.094,.25);
+   round(head,hair,.098,.136,.099,.076,.15,.070,.4);
+   round(head,navy,0,.135,-.21,.112,.103,.103);
+   round(head,hair,0,-.003,-.236,.167,.362,.133);
+   for(const s of [-1,1])round(head,hair,.13*s,.052,.02,.037,.252,.098);
+  }else round(head,hair,.069,.167,.106,.17,.099,.091);
  }
  for(const side of [-1,1]){
   const label=side===1?'Left':'Right',x=side*.052;

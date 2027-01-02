@@ -208,3 +208,4 @@ body:has(#friends-hud:not([hidden])):has(#oa-walk-tools:not([hidden])):not(:has(
 #friend-room #fr-grid button:enabled:hover{border-color:var(--marine)}
 #friend-room #fr-grid button:focus-visible{outline-offset:-3px}
 #friend-room #fr-grid button:disabled{opacity:.72;cursor:not-allowed}
+.friend-tag{top:0;left:0;will-change:transform} #fr-avatar{font:inherit;color:inherit;background:transparent;padding:7px;border:1px solid #8196ac;border-radius:9px}

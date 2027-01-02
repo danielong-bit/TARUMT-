@@ -1,3 +1,4 @@
+import {roomPhone} from '../friends/phone-chat.mjs';
 import './phone.css';
 import {controlCenter} from './phoneControl.mjs';
 import {phoneAnomalyEvents as anomaly,sandboxEvents} from './contracts.mjs';
@@ -78,6 +79,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  }
  const threads=confessions(screen,feed,state.scene);
  function render(tab,page=-1){
+  roomPhone.restore();
   if(tab!=='messages')messages.stopNote();
   gallery.mount(null);
   controls.hide();
@@ -113,7 +115,16 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   screen.scrollTop=0;shell.paint();status();
  }
  function hideIsland(){clearTimeout(timer);island.hidden=true;}
+ roomPhone.close=close;
+ roomPhone.launch=()=>{
+  if(!state.scene.walking||!roomPhone.title())return false;
+  if(!state.scene.phone)toggle();
+  if(!state.scene.phone)return false;
+  render('messages');messages.stopNote();roomPhone.mount(screen);
+  return true;
+ };
  function close(){
+  roomPhone.restore();
   if(!state.scene.phone)return;
   messages.stopNote();
   gallery.mount(null);
@@ -161,7 +172,12 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.app){render(b.dataset.app);return;}
   if(app==='gallery'){gallery.click(b);return;}
-  if(app==='messages'){messages.click(b);return;}
+  if(app==='messages'){
+   if(b.hasAttribute('data-live-room'))roomPhone.launch();
+   else if(roomPhone.active&&b.hasAttribute('data-inbox'))render('messages');
+   else if(!roomPhone.active)messages.click(b);
+   return;
+  }
   if(app==='delivery'){delivery.click(b);return;}
   if(b.dataset.pref||b.dataset.quality){
    const key=b.dataset.pref||'quality',scene=state.scene;
@@ -204,7 +220,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
    shuttleAlert=null;state.emit('phoneRefresh','shuttle');
   }),
   state.on('mobileEvent',announce),state.on('phoneClose',close),state.on('phoneRefresh',tab=>{
-  if(layer.hidden||app!==tab)return;
+  if(layer.hidden||app!==tab||roomPhone.active)return;
   if(app==='gallery'&&gallery.update(screen))return;
   if(app==='messages'&&messages.update(screen))return;
   render(app);
@@ -212,5 +228,5 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const off=state.on('phone',()=>toggle());
  const unbind=state.on('foundDevice',item=>{found=item;if(!item&&app==='found')close();});
  const stopInspect=state.on('inspect',()=>{if(found)toggle(true);});
- return {close,receive,hideIsland,motion:shell.motion,dispose(){close();controls.dispose();shell.finish();hooks.forEach(stop=>stop());off();unbind();stopInspect();clearInterval(likes);hideIsland();island.remove();layer.remove();}};
+ return {close,receive,hideIsland,motion:shell.motion,dispose(){close();roomPhone.launch=()=>false;roomPhone.close=()=>{};controls.dispose();shell.finish();hooks.forEach(stop=>stop());off();unbind();stopInspect();clearInterval(likes);hideIsland();island.remove();layer.remove();}};
 }

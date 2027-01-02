@@ -19,7 +19,7 @@ export function collection(store){
  };
 }
 
-function kitten(T,color,i){
+function kitten(T,color,i,walking=false){
  const root=new T.Group(),parts=[],white='#fff2d8',pink='#e99789',dark='#281f33';
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
  function piece(c,x,y,z,w,h,d,ear=false,tilt=0){
@@ -33,6 +33,17 @@ function kitten(T,color,i){
   const mesh=new T.Mesh(mergeGeometries(parts),material);root.add(mesh);
   for(const p of parts)p.dispose();parts.length=0;return mesh;
  }
+ const paws=[];
+ if(walking){
+  piece(color,0,.24,-.04,.143,.154,.28);
+  piece(white,0,.233,.13,.112,.127,.10);
+  join();
+  for(const x of [-.085,.085])for(const z of [-.195,.103]){
+   piece(color,0,-.086,0,.046,.116,.048);
+   piece(white,0,-.177,.012,.05,.035,.064);
+   const paw=join();paw.position.set(x,.212,z);paws.push(paw);
+  }
+ }else{
  piece(color,0,.201,-.062,.169,.202,.206);
  piece(white,0,.223,.078,.097,.143,.076);
  for(const s of [-1,1]){
@@ -41,11 +52,13 @@ function kitten(T,color,i){
   piece(white,s*.081,.043,.115,.058,.043,.079);
  }
  join();
+ }
  piece(color,0,0,0,.195,.159,.153);
  for(const s of [-1,1]){
   piece(color,s*.121,.135,-.025,.083,.119,.093,true,-s*.28);
   piece(pink,s*.124,.142,.018,.046,.068,.062,true,-s*.28);
   piece(white,s*.04,-.044,.121,.068,.052,.048);
+  for(const k of [-1,1])piece(white,s*.126,-.043+k*.016,.135,.065,.003,.004,false,s*k*.16);
   piece(dark,s*.081,.013,.14,.022,.031,.014);
   piece('#ffffff',s*.081-.006,.025,.153,.007,.008,.004);
   piece(i===0?'#ba602d':white,s*.045,.108,.102,.012,.032,.01,false,s*.23);
@@ -56,7 +69,57 @@ function kitten(T,color,i){
  const tail=join();tail.position.set(.105,.082,-.127);
  const shadow=new T.Mesh(new T.CircleGeometry(.26,18),new T.MeshBasicMaterial({color:0x171529,transparent:true,opacity:.28,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.008;root.add(shadow);
- return {root,head,tail};
+ if(walking){
+  head.position.z=.195;tail.position.set(.04,.27,-.248);
+  tail.rotation.z=.64;
+ }
+ return {root,head,tail,paws};
+}
+
+// Walk the player's actual trail, resolving stairs and obstacles with the campus mover.
+function companion(T,group,mover,camera){
+ const {root,head,tail,paws}=kitten(T,'#e78b35',0,true);
+ root.name='Campus companion';root.visible=false;group.add(root);
+ const trail=[],dir=new T.Vector3(),body={bodyHeight:.48};
+ // Campus-side edge of Jalan Malinja by Gate 1, outside both car lanes.
+ const edge=x=>52.972-.69*(x-25.527)-4.6;
+ const inTraffic=(x,z)=>x>-32&&x<10&&z>edge(x)&&z<edge(x)+10;
+ let phase=0,stride=0,stuck=0,startX,startZ;
+ function tick(t,p,dt,reduce){
+  if(!group.visible){root.visible=false;return;}
+  if(!root.visible||Math.hypot(body.x-p.x,body.z-p.z)>14||Math.abs(body.y-p.y)>3||stuck>2){
+   camera.getWorldDirection(dir);dir.y=0;dir.normalize();
+   if(!mover.place(body,{x:p.x,z:p.z,id:p.supportId}))return;
+   startX=p.x;startZ=p.z;
+   mover.move(body,3.1*dir.x-.72*dir.z,3.1*dir.z+.72*dir.x,dt);
+   if(inTraffic(body.x,body.z))mover.move(body,0,edge(body.x)-body.z-.3,dt);
+   trail.length=0;stuck=0;root.visible=true;
+  }
+  const waiting=inTraffic(p.x,p.z);
+  if(waiting)trail.length=0;
+  const last=trail.at(-1);
+  if(!last||Math.hypot(p.x-last.x,p.z-last.z)>.32)trail.push({x:p.x,z:p.z});
+  if(trail.length>48)trail.shift();
+  const x=body.x,z=body.z,d=Math.hypot(p.x-x,p.z-z);
+  while(trail.length>1&&Math.hypot(trail[0].x-x,trail[0].z-z)<.25)trail.shift();
+  const goal=d>1.25?trail[0]:p,dx=goal.x-x,dz=goal.z-z;
+  if(Math.hypot(startX-p.x,startZ-p.z)>.3)startX=Infinity;
+  const step=waiting||Number.isFinite(startX)?0:Math.min(Math.max(0,d-1.25),dt*Math.min(7,d*1.55));
+  if(step){
+   const w=Math.min(1,step/Math.max(.001,Math.hypot(dx,dz)));
+   mover.move(body,w*dx,w*dz,dt,(x,z)=>!inTraffic(x,z));
+  }
+  const delta=Math.hypot(body.x-x,body.z-z);
+  stuck=step>.008&&delta<.002?stuck+dt:0;
+  const angle=Math.atan2(dx,dz)-root.rotation.y;
+  root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-10*dt));
+  root.position.set(body.x,body.y+.012,body.z);
+  phase+=delta*10;stride+=(Math.min(1,delta/Math.max(.001,dt)*.6)-stride)*(1-Math.exp(-14*dt));
+  for(let i=0;i<4;i++)paws[i].rotation.x=(i===1||i===2?-1:1)*stride*.62*Math.sin(phase);
+  head.rotation.x=-.36*(1-stride);head.position.y=.388+(reduce?0:.016*stride*Math.sin(phase*2));
+  tail.rotation.y=reduce?0:.51*Math.sin(t*2);
+ }
+ return {root,tick};
 }
 
 function meow(volume){
@@ -74,6 +137,7 @@ function meow(volume){
 }
 
 export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover,motion}){
+ const buddy=companion(T,group,mover,camera);
  const cats=spots.map(({label,x,y,z,yaw})=>{
   const i=dens.findIndex(([name])=>name===label);
   const cat=kitten(T,dens[i][1],i);
@@ -124,7 +188,8 @@ export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover,
  }
  canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointerup',up);
  return {
-  tick(t,p){
+  tick(t,p,dt=.016){
+   if(active())buddy.tick(t,p,Math.min(.06,dt),motion?.reduceMotion??reduce);
    if(stop&&(!volume()||!active())){stop();stop=null;}
    for(const {root,head,tail,i,yaw,until} of cats){
     const x=p.x-root.position.x,z=p.z-root.position.z,d=Math.hypot(x,z);
@@ -139,7 +204,7 @@ export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover,
   dispose(){
    clearTimeout(hide);stop?.();toast.remove();
    canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointerup',up);
-   for(const {root} of cats)root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+   for(const {root} of [...cats,buddy])root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
   }
  };
 }

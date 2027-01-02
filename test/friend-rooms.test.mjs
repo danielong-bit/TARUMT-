@@ -640,3 +640,17 @@ test('numbered lobby shows empty and occupied slots, rejects full rooms and hide
  await guests[0].close();
  assert.deepEqual((await lobby()).rooms[6],{id:7,count:5,full:false});
 });
+
+test('room members see avatar choices and invalid choices fall back to Auto',async t=>{
+ const {connect}=await setup(t);
+ const host=await connect();
+ host.send({type:'create',name:'Host',avatar:'female'});
+ const {code}=await host.next('welcome');
+ for(const avatar of ['male','yuri','other']){
+  const guest=await connect();
+  guest.send({type:'join',code,name:avatar,avatar});
+  await guest.next('welcome');
+ }
+ const {players}=await host.next('state',s=>s.players.length===4);
+ assert.deepEqual(players.map(p=>p.avatar),['female','male','yuri',undefined]);
+});

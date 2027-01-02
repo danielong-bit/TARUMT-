@@ -59,7 +59,7 @@ export function installCampusCats(T,scene,options){
  return {visitorsReady:visitors.ready,prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
   tick(t,dt,p,camera,era){
    root.visible=enabled&&era<.45;
-   visitors.tick(t,dt,p,root.visible,options.motion?.reduceMotion);hunt?.tick(t,p);
+   visitors.tick(t,dt,p,root.visible,options.motion?.reduceMotion);hunt?.tick(t,p,dt);
    if(root.visible&&status==='waiting'&&spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<58))start();
    for(const c of cats){
     const s=c.spot,d=Math.hypot(s.x-p.x,s.z-p.z);c.wrapper.visible=catVisible(enabled,era,d,s.y-p.y,lite);

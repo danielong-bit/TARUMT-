@@ -13,6 +13,7 @@ const answers={
  Shuttle:['See you at Gate 1!','Hold on to your drink!','Meet at the Gate 1 bus stop.'],
  Student:['Auntie? I’m your classmate lah 😂','Okay okay, holding it with both hands.','Got lah, check Confessions 👀']
 };
+import {roomPhone} from '../friends/phone-chat.mjs';
 import {portrait} from './portraits.mjs';
 function avatar(who){
  if(who==='Mei'||who==='Dan')return portrait(who,'im-avatar');
@@ -57,7 +58,7 @@ export function conversations(state,items,display,clock){
  const lines=()=>items.filter(m=>contactOf(m)===contact);
  function list(){
   const names=new Set([...items.map(contactOf),'Auntie','Shuttle','Jun']);
-  return `<section class="im-list"><h2>Messages</h2>${Array.from(names,who=>{
+  return `<section class="im-list"><h2>Messages</h2>${roomPhone.entry()}${Array.from(names,who=>{
    const row=items.find(m=>contactOf(m)===who);
    const count=items.filter(m=>contactOf(m)===who&&m.unread).length;
    return `<button data-thread="${escape(who)}">${avatar(who)}
@@ -130,5 +131,5 @@ export function conversations(state,items,display,clock){
   const screen=button.closest('.sb-screen');
   screen.innerHTML=view();bind(screen);
  }
- return {view,bind,update,click,stopNote,reset(){contact=items.find(m=>m.unread&&['Unknown','Pedometer'].includes(m.from))?.from||'Auntie';}};
+ return {view,bind,update,click,stopNote,reset(){contact=roomPhone.title()?null:items.find(m=>m.unread&&['Unknown','Pedometer'].includes(m.from))?.from||'Auntie';}};
 }

@@ -1,4 +1,5 @@
 import {makeStandRig} from '../life-student-social.mjs';
+import {CharacterAdapter} from '../sandbox/characterAdapter.mjs';
 import {colors} from './room.mjs';
 
 // Spawn in opposite pairs looking into a small circle. Check the real floor
@@ -21,6 +22,20 @@ export function friendAvatars({T,scene,camera,model}){
   tag.style.setProperty('--player',colors[peer.color]);
   tag.textContent=peer.name;
   document.body.append(tag);
+  // Every client derives the same default for older and Auto clients.
+  const kind=peer.avatar||(['female','male','yuri','male','female','male'][peer.color]??'female');
+  if(kind!=='yuri'){
+   const rig=new CharacterAdapter({role:'student',ponytail:kind==='female',
+    shirt:parseInt((colors[peer.color]||colors[0]).slice(1),16),
+    skin:[0xcc8e60,0xb9784c,0xdba57c][peer.color%3]});
+   const wrapper=rig.root;
+   wrapper.name='Friend '+peer.id;wrapper.visible=false;
+   wrapper.scale.setScalar(kind==='female'?.91:.96);
+   scene.add(wrapper);
+   return {tag,av:{wrapper},rig,waveTimer:0,remove(){
+    clearTimeout(this.waveTimer);tag.remove();rig.dispose();
+   }};
+  }
   const av=model.instantiate(),scale=1.67/model.originalHeight;
   const stand=makeStandRig(T,av,model.walk,true);
   av.mixer.update(0);
@@ -71,30 +86,50 @@ export function friendAvatars({T,scene,camera,model}){
    if(d>85||d<.62){tag.hidden=true;wrapper.visible=false;continue;}
    const pos=wrapper.position,dx=to.x-pos.x,dy=to.y-pos.y,dz=to.z-pos.z;
    const snap=!wrapper.visible||dx*dx+dy*dy+dz*dz>20;
-   const w=snap?1:1-Math.exp(-dt*14);
+   // Spread a new position over the publisher interval. Never extrapolate through a wall.
+   if(actor.tx!==to.x||actor.ty!==to.y||actor.tz!==to.z){
+    actor.tx=to.x;actor.ty=to.y;actor.tz=to.z;
+    actor.remaining=.10;
+   }
+   const w=snap||!actor.remaining?1:Math.min(1,dt/actor.remaining);
+   actor.remaining=snap?0:Math.max(0,actor.remaining-dt);
    pos.set(pos.x+w*dx,pos.y+w*dy,pos.z+w*dz);
    const angle=to.yaw+Math.PI-wrapper.rotation.y;
-   wrapper.rotation.y+=w*Math.atan2(Math.sin(angle),Math.cos(angle));
+   wrapper.rotation.y+=(snap?1:1-Math.exp(-dt*15))*Math.atan2(Math.sin(angle),Math.cos(angle));
    wrapper.visible=true;
-   stand.restore();
    const travel=snap?0:Math.min(dt*4.5,Math.hypot(dx,dz)*w);
-   const walking=to.moving&&travel>.0001;
+   const walking=to.moving&&(travel>.0001||actor.walkGrace>0);
+   actor.walkGrace=travel>.0001?.08:Math.max(0,(actor.walkGrace||0)-dt);
+   if(actor.rig){
+    if(travel>.0001)actor.speed=travel/Math.max(.001,dt);
+    actor.rig.update(dt,walking?actor.speed:0);
+   }else if(snap||walking||actor.rest!==1){
+   stand.restore();
    if(walking)av.mixer.update(travel*model.walk.duration/(model.stride*scale));
    const rest=walking?0:1;
    actor.rest=snap?1:rest+(actor.rest-rest)*Math.exp(-dt*14);
    if(Math.abs(actor.rest-rest)<.002)actor.rest=rest;
    stand.apply(actor.rest);
    av.skelCtrl?.markDirty();
+   wrapper.cacheActivityPose?.(true,true);
+   }else wrapper.cacheActivityPose?.(true,false);
    point.copy(pos);point.y+=1.88;point.project(camera);
    tag.hidden=point.z>1||point.z< -1||Math.abs(point.x)>1||point.y< -1;
    if(!tag.hidden){
-    tag.style.left=Math.max(49,Math.min(innerWidth-49,(1+point.x)*innerWidth/2))+'px';
-    tag.style.top=Math.max(45,(1-point.y)*innerHeight/2)+'px';
+    const x=Math.max(49,Math.min(innerWidth-49,(1+point.x)*innerWidth/2));
+    const y=Math.max(45,(1-point.y)*innerHeight/2);
+    tag.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-100%)';
    }
   }
   return near;
  }
- return {sync,render,clear,wave(id){
+ function move(players){
+  for(const peer of players){
+   const actor=actors.get(peer.id);
+   if(actor)actor.peer=peer;
+  }
+ }
+ return {sync,move,render,clear,wave(id){
   const actor=actors.get(id);
   if(!actor)return;
   clearTimeout(actor.waveTimer);

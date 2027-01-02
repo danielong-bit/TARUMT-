@@ -114,7 +114,7 @@ export function connectRoom(hello,events){
     events.state(state);
    }else if(msg.type==='moves'&&state){
     state=applyMoves(state,msg);
-    events.state(state);
+    events.state(state,true);
    }else if(msg.type==='signal')voice.signal(msg);
    else if(msg.type==='wave'||msg.type==='chat')events.message(msg);
   };

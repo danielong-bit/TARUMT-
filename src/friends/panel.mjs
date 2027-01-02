@@ -22,6 +22,7 @@ export function mountPanel(image){
      ${button('single','Single player','walk')}${button('multi','Multiplayer','friends')}
     </div>
     <label>Nickname<input id="fr-name" placeholder="Optional for public campus" autocapitalize="words" autocomplete="off" maxlength="32" required></label>
+    <div id="fr-profile"><label>Avatar<select id="fr-avatar"><option value="auto">Auto</option><option value="female">Female student</option><option value="male">Male student</option><option value="yuri">Yuri</option></select></label></div>
     <section id="fr-lobby">
      <div><strong>Public rooms</strong><span id="fr-total" aria-live="polite">Connecting…</span></div>
      <div id="fr-grid"></div>

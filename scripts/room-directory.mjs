@@ -313,6 +313,7 @@ export function roomDirectory({ice,turnSecret,resumeMs=30_000}={}){
    let color=0;
    while(used.has(color))color++;
    player={id:randomUUID(),name,color,pose:null,mic:false,listening:false};
+   if(['male','female','yuri'].includes(msg.avatar))player.avatar=msg.avatar;
    member=newMember(player,msg.reconnect===true);
    room.members.add(member);
    welcome(msg);
