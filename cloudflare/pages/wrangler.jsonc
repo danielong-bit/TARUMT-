@@ -1,0 +1,6 @@
+{
+  "name":"tarumt-campus",
+  "pages_build_output_dir":"../../release/cloudflare",
+  "compatibility_date":"2026-01-15",
+  "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"CampusRooms","script_name":"tarumt-campus-rooms"}]}
+}
