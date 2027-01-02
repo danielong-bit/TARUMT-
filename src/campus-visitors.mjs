@@ -49,8 +49,9 @@ export function campusVisitors(T,scene,mover,reduce){
  // Inline GLB keeps the offline player independent of external asset URLs.
  const files=import.meta.env?.MODE?import.meta.glob('./assets/nailoong.glb',{query:'?inline',import:'default',eager:true}):{};
  const url=files['./assets/nailoong.glb'];
- if(url&&spots[0])new GLTFLoader().loadAsync(url).then(({scene:model,animations})=>{
+ const ready=url&&spots[0]&&new GLTFLoader().loadAsync(url).then(({scene:model,animations})=>{
   if(disposed){release(model);return;}
+  model.traverse(o=>{if(o.isSkinnedMesh)o.userData.warmWalk=true;});
   const root=new T.Group();model.scale.setScalar(.046);model.position.y=.017;root.add(model);
   mixer=new T.AnimationMixer(model);
   const clips=Object.fromEntries(animations.map(a=>[a.name,mixer.clipAction(a)]));
@@ -79,6 +80,7 @@ export function campusVisitors(T,scene,mover,reduce){
   }});
  }).catch(e=>console.warn('Nailoong model',e.message));
  return {
+  ready,
   tick(t,dt,p,visible,reduced=reduce){
    group.visible=visible;
    if(!visible)return;

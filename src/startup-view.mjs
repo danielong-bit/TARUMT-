@@ -13,6 +13,21 @@ export {shadowProgramMaterial} from './startup-programs.mjs';
 export {prepareEraView} from './startup-era.mjs';
 export {warmCampusIdle} from './startup-idle.mjs';
 
+// From Block B the camera can see across cells to Block H, the Library
+// forecourt and CITC. Submit only shader layouts, never the geometry or
+// distant maps. representativeMeshes deduplicates repeated instances.
+const junctionMaterials=new Set([
+ 'Library ceramic pavers','apartment glazing','Teaching / signs',
+ 'Teaching / leaf','Teaching / paint','Hot-dip galvanized steel',
+ 'walkway galvanized metal'
+]);
+function junctionLayout(o,film){
+ if(!o.isMesh)return false;
+ if(o.userData?.warmWalk||o.name.startsWith('Shuttle / ')||
+    o.name.startsWith('Library / outer / ')||o.name==='Library / contact floor')return true;
+ return film&&junctionMaterials.has(o.material?.name);
+}
+
 export async function prepareStartupView(T, renderer, scene, camera, offscreen, {walking=false,reflection=false,software=false,student=null,ahead=null,textures:extraTextures=[],fenceTimeoutMs=STARTUP_FENCE_TIMEOUT_MS,compilerTimeoutMs=STARTUP_COMPILER_TIMEOUT_MS}={}) {
  const gl=renderer.getContext();
  const progress=walking?gateProgress.get(renderer):null;
@@ -48,12 +63,10 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
   near.push(o);
   if(o.frustumCulled&&!frustum.intersectsObject(o)){
    if(!primeTurn)return;
-   // Compile distant layouts too, but defer their texture uploads until
-   // the existing background compiler or walking stream needs them.
+   // Distant cells behind the camera use the idle compiler. First-turn
+   // and known junction layouts are included even behind inactive layers.
    const b=o.boundingSphere??o.geometry?.boundingSphere;
-   if(b&&bound.copy(b).applyMatrix4(o.matrixWorld).distanceToPoint(origin)>70){
-    upcoming.push(o);return;
-   }
+   if(b&&bound.copy(b).applyMatrix4(o.matrixWorld).distanceToPoint(origin)>55)return;
   }
   // Read-only references. Object3D.add would reparent live campus geometry.
   view.children.push(o);
@@ -61,7 +74,9 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
  // Environment map preparation can flush pending GPU work. Do it before
  // submitting the other shaders to the driver for parallel compilation.
  view.children.sort((a,b) => Number(!!b.material?.envMap) - Number(!!a.material?.envMap));
- if(primeTurn)scene.traverse(o=>{if(o.userData?.warmWalk)upcoming.push(o);});
+ if(primeTurn)scene.traverse(o=>{
+  if(junctionLayout(o,offscreen))upcoming.push(o);
+ });
  const previous = renderer.getRenderTarget();
  // Real WebGL can warm both output types and its separate shadow pass.
  // The small renderer fixture / fallback path below still checks the exact
@@ -154,9 +169,13 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
     textures.children.push(...depth.casters);
    }
    if(stopped())return failed('context-lost');
+   // Feed the texture queue while the driver is still compiling. A single
+   // final fence protects both queues. Legacy drivers retain serial uploads.
+   const overlap=primeTurn&&renderer.extensions?.has?.('KHR_parallel_shader_compile');
+   if(overlap)await uploadMaps(renderer,textures,gl,{stopped,extraTextures,serialFences:false});
    if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs,progress?.link)<0||stopped())return failed('program-fence');
    progress?.textures();
-   await uploadMaps(renderer,textures,gl,{stopped,extraTextures,serialFences:!primeTurn||!renderer.extensions?.has?.("KHR_parallel_shader_compile")});
+   if(!overlap)await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
    if(walking&&!stopped())prepareWalkStream(T,renderer,scene,camera,offscreen,lighting,ahead,state,student);
    return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}

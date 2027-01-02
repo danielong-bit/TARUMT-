@@ -176,7 +176,11 @@ function arrivalKit(T, a, materials, zone, anchor, angle, seed) {
    for (const d2 of S2) { const w = d2 * (.093 + rng() * .12), d = .089 + rng() * .1; surface("leaf", [[x, k, z], [x + w * .7, k - .009, z + .076], [x + w, k - d, z + .107], [x + w * .18, k - d * .72, z + .05]], [0x56662e, 0x7b8d3b, 0x36512c, 0x5b7431][Math.floor(rng() * 4)], [0, 0, 1, 1], [.56, 1, .85, .74]); }
   }
  });
- const emit = (o, id, grp, fin, tris) => { o.name = "Arrival \xB7 " + zone + " / " + id; o.receiveShadow = fin !== "text" && fin !== "lamp"; o.castShadow = grp === "shell" && !["text", "skylight", "lamp"].includes(fin); o.computeBoundingSphere?.(); layers[grp].add(o); stats.draws++; stats.triangles += tris; stats.levels[grp] = (stats.levels[grp] || 0) + tris; };
+ const emit = (o, id, grp, fin, tris) => {
+  o.name = "Arrival \xB7 " + zone + " / " + id;
+  if ((grp === "shell" && ["glass","skylight","metal"].includes(fin)) ||
+      (zone === "block-b" && grp !== "after")) o.userData.warmWalk = true;
+  o.receiveShadow = fin !== "text" && fin !== "lamp"; o.castShadow = grp === "shell" && !["text", "skylight", "lamp"].includes(fin); o.computeBoundingSphere?.(); layers[grp].add(o); stats.draws++; stats.triangles += tris; stats.levels[grp] = (stats.levels[grp] || 0) + tris; };
  const finish = () => {
   for (const b of batches.values()) {
    const g = shape[b.shape], o = new T.InstancedMesh(g, materials[b.finish], b.items.length);

@@ -56,7 +56,7 @@ export function installCampusCats(T,scene,options){
   pending=new GLTFLoader().loadAsync(url).then(mount).catch(e=>{status='error';error=String(e.message||e)});
   return pending;
  }
- return {prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
+ return {visitorsReady:visitors.ready,prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
   tick(t,dt,p,camera,era){
    root.visible=enabled&&era<.45;
    visitors.tick(t,dt,p,root.visible,options.motion?.reduceMotion);hunt?.tick(t,p);

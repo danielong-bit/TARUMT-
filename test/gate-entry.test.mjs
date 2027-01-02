@@ -71,6 +71,44 @@ test('Gate 1 primes a full turn and only the shaders on the path ahead before sh
  endGate(renderer,true);
 });
 
+test('Block B turn warms hidden junction shaders without drawing fixtures or pulling distant maps forward',async()=>{
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.1,400);
+ const far=new T.Mesh(new T.BoxGeometry(),new T.MeshLambertMaterial());
+ far.position.z=150;
+ const hidden=new T.Group();hidden.visible=false;
+ const map=new T.Texture({width:64,height:64});
+ const glass=new T.Mesh(far.geometry,new T.MeshStandardMaterial({map}));
+ glass.userData.warmWalk=true;glass.layers.disableAll();
+ const seat=new T.InstancedMesh(far.geometry,new T.MeshStandardMaterial(),2);
+ seat.userData.warmWalk=true;
+ const shuttle=new T.Mesh(far.geometry,new T.MeshBasicMaterial({map}));
+ shuttle.name='Shuttle / curved panorama glazing';
+ const tree=new T.InstancedMesh(far.geometry,new T.MeshStandardMaterial({map,name:'Teaching / leaf'}),2);
+ hidden.add(glass,seat,shuttle,tree);scene.add(far,hidden);
+ const compiled=[],uploads=[],gl={isContextLost:()=>false,ALREADY_SIGNALED:1,
+  fenceSync:()=>({}),clientWaitSync:()=>1,deleteSync(){},flush(){}};
+ const renderer={getContext:()=>gl,getRenderTarget:()=>null,setRenderTarget(){},
+  info:{programs:[]},extensions:{has:()=>true},shadowMap:{enabled:false},compileAsync(){},
+  compile(view){for(const o of view.children)compiled.push(o.material);},initTexture(t){uploads.push(t);}};
+ expectGate(renderer);beginGate(renderer,{primeTurn:true});
+ const result=await prepareStartupView(T,renderer,scene,camera,false,{walking:true});
+ endGate(renderer,true);
+ assert.equal(result.ready,true);
+ assert.deepEqual(compiled,[glass.material,seat.material,shuttle.material]);
+ assert.deepEqual(uploads,[]);
+ assert.equal(hidden.visible,false);
+ assert.equal(glass.layers.mask,0);
+ assert.equal(seat.parent,hidden);
+ // Desktop film uses a separate linear shader variant and a wider view.
+ compiled.length=0;
+ expectGate(renderer);beginGate(renderer,{primeTurn:true});
+ const film=await prepareStartupView(T,renderer,scene,camera,true,{walking:true});
+ endGate(renderer,true);
+ assert.equal(film.ready,true);
+ assert.deepEqual(compiled,[glass.material,seat.material,shuttle.material,tree.material]);
+ assert.deepEqual(uploads,[]);
+});
+
 test('a live Gate 1 dive limits preparation to the opening view and defers unseen scenery',async t=>{
  const renderer={},world=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,200);
  const geometry=new T.BoxGeometry();

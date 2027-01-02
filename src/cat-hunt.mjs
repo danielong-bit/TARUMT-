@@ -78,6 +78,7 @@ export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover,
   const i=dens.findIndex(([name])=>name===label);
   const cat=kitten(T,dens[i][1],i);
   cat.root.name='Campus cat · '+label;cat.root.position.set(x,y+.012,z);
+  cat.root.traverse(o=>{if(o.isMesh)o.userData.warmWalk=true;});
   cat.root.rotation.y=yaw;cat.root.visible=false;group.add(cat.root);
   return {...cat,i,label,yaw,until:0};
  });

@@ -7,6 +7,7 @@ import {sites} from './places.mjs';
 function furniture(g,chair){
  const w=chair ? .48 : 1.8,frame=0x284353,wood=chair?0xe68936:0xaf6439;
  const parts=batch(g,new BoxGeometry(),16);
+ parts.mesh.userData.warmWalk=true;
  for(const side of [-1,1]){
   const x=side*(w/2-.07);
   parts.put(x,.44,0,frame,.055,.055,.48);

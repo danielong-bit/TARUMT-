@@ -2,13 +2,15 @@ import {beginGate,endGate} from '../startup-idle.mjs';
 import {gateProgress,mapProgress} from '../loading/map-progress.mjs';
 
 // Keep the first modal in charge until both scenes can draw. The ground worker
-// can start when the terrain worker finishes, but only one view owns GL at once.
+// can overlap map terrain on capable hardware. Render passes stay serialized.
 export function gateStartup({enabled,renderer,loading,boot,request}){
  let step,confirm;
+ const parallel=(globalThis.navigator?.hardwareConcurrency??0)>=6&&
+  (!globalThis.navigator?.deviceMemory||navigator.deviceMemory>4);
  function start(){
   step=mapProgress(loading,enabled);
   return item=>{
-   if(enabled&&item==='landscape'){
+   if(enabled&&item===(parallel?'labels':'landscape')){
     boot(true);
     request(true);
    }

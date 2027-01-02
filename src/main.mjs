@@ -357,8 +357,8 @@ async function waitForOverview(){
 if(initialOverview&&!ownerHome&&!lowRam&&!qa&&!isSoftwareGl&&navigator.hardwareConcurrency>=6)warmGround();
 if(ownerHome)await waitForOverview();
 else if(initialOverview){
- // Let the map worker and its first frame finish before constructing a
- // second scene. Any destination, including a tour or route, can wake it.
+ // Wait for the map to schedule walking construction. Hardware with
+ // spare cores can prepare both datasets while the loading screen owns GL.
  if(!await overviewShown||loading.failed)throw Error('Campus overview preparation failed');
  if(!lowRam&&!qa)warmGround();
  if(!walkRequested&&!qa)await walkSignal;
@@ -976,6 +976,13 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  }
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
+// The optional inline model can still be decoding when building finishes.
+// Bound the wait so a missing visitor can never hold the loading screen.
+if(campusCats.visitorsReady&&!qa){
+ let deadline;
+ try{await Promise.race([campusCats.visitorsReady,new Promise(resolve=>{deadline=setTimeout(resolve,180);})]);}
+ finally{clearTimeout(deadline);}
+}
 const finishes=campusSurfaces(T,scene,lite);
 const detailedSurfaces=()=>!isSoftwareGl&&phonePrefs.quality!=='low';
 if(detailedSurfaces())for(let i=0;i<4;i++){finishes.prepare(i);await yieldStartup();}
@@ -1690,7 +1697,7 @@ function cycle(t,prepare=false,preloading=false){
  updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time,reduce);cinematic.update(blend,glow,wx?.night??0,filmTier);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{
   walking:true,reflection:mirror,software:isSoftwareGl,student:studentReady?.model,textures:[avenues.texture,cinematic.grain,...(detailedSurfaces()?finishes.maps:[])],
-  ahead:isSoftwareGl?null:updateVisibility.ahead(p.x,p.z,yaw,50)
+  ahead:isSoftwareGl?null:updateVisibility.ahead(p.x,p.z,yaw,20)
  }));
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
  renderer.info.reset();renderer.info.autoReset=false;

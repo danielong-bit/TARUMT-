@@ -24,6 +24,9 @@ export function expansion(ctx){
  const places=makePlaces(ctx.field);
  Object.assign(ctx,places,{torch:createTorch(scene),world,actors,bins:new Set(community.bins),
   offer:commands.offer,action:commands.action,mirrorFrame:photo.mirrorFrame});
+ // These seats are geometry-only until tick. Build before shader warmup
+ // so the first turn towards Rimba never has to compile the bench layout.
+ const fixtures=campusFixtures(ctx);
  const modules=[];
  let mode,activity,focus=null;
  const off=state.on(events.festival,on=>env.festival=!!on);
@@ -45,7 +48,7 @@ export function expansion(ctx){
   // Construct only on first entry, after the preset and audio state are bound.
   if(active&&!modules.length){
    for(const factory of [bucket,juiceCounter,installZones,campusFixtures,installProps,installAtmosphere,incidentCamera])
-    modules.push(factory(ctx));
+    modules.push(factory===campusFixtures?fixtures:factory(ctx));
   }
   if(mode!==env.machine){mode=env.machine;state.emit(events.time,mode);}
   const usable=active&&!env.phone&&!env.activity&&env.phase==='PATROL';
@@ -59,7 +62,7 @@ export function expansion(ctx){
  }
  return {tick,open,get target(){return focus;},dispose(){
   off();commands.dispose();for(const mod of modules.reverse())mod.dispose();
-  if(!modules.length){ctx.torch.removeFromParent();ctx.torch.target.removeFromParent();ctx.torch.dispose();}
+  if(!modules.length){fixtures.dispose();ctx.torch.removeFromParent();ctx.torch.target.removeFromParent();ctx.torch.dispose();}
   actors.clear();world.removeFromParent();
  }};
 }
