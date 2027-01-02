@@ -152,7 +152,7 @@ export function lostPhones({state,place,world,field,people,cleaner,say,audio,inc
   }
   select(camera,enabled);
  }
- return {tick,drop,bindHand:socket=>{hand=socket;},get target(){return choice?.action;},
+ return {bins,tick,drop,bindHand:socket=>{hand=socket;},get target(){return choice?.action;},
   leave(){choice=null;for(const item of phones)if(item.mode!=='OWNED')reset(item);},
   dispose(){
    off();for(const item of phones){releaseProp(item.group);releaseProp(item.ring);}

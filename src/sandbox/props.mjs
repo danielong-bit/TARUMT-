@@ -64,7 +64,14 @@ export function installProps(ctx){
    if(err>1||err+d*.09>=score||!clearLine(camera.position,pos))return;
    best=item;score=err+d*.09;targetPoint.copy(pos);
   }
-  if(bugs)for(const task of floor.tasks)if(task.active&&task.alive)consider(task,task.bug,.37);
+  if(bugs){
+   for(const bin of ctx.bins??[]){
+    if(!visibleActor(bin))continue;
+    bin.getWorldPosition(chest);chest.y+=.86;
+    consider({bin},chest,.48);
+   }
+   for(const task of floor.tasks)if(task.active&&task.alive)consider(task,task.bug,.37);
+  }
   for(const n of actors){
    if(!visibleActor(n.root)||n.root.getWorldPosition(chest).distanceToSquared(player)>(range+1)**2)continue;
    chest.y+=1.28*n.root.scale.y;
@@ -158,6 +165,10 @@ export function installProps(ctx){
   item.target=aim(7,true);
   if(item.target)item.b.copy(targetPoint);
   else groundAhead(5.2,item.b);
+  if(item.target?.bin){
+   item.b.y-=.15;
+   item.b.x+=item.index ? .085 : -.085;
+  }
   item.time=.26+item.a.distanceTo(item.b)*.055;
   p.slippers--;
   if(!p.slippers){
@@ -174,13 +185,23 @@ export function installProps(ctx){
   for(const item of slippers){
    const {mesh,a,b,target}=item;
    if(!mesh.visible)continue;
+   const bin=target?.bin;
+   if(bin){
+    // Regional bins are pooled. Leave the shoe at this site when the bin moves.
+    bin.getWorldPosition(temp);temp.y+=.71;
+    if(!visibleActor(bin)||temp.distanceToSquared(b)>.04){
+     item.target=null;item.t=1;mesh.position.copy(b);mesh.position.y=surfaceY(ctx,b);
+     mesh.rotation.set(0,0,0);continue;
+    }
+   }
    if(item.t<1){
     const t=item.t=Math.min(1,item.t+dt/item.time);
-    mesh.position.lerpVectors(a,b,t);
-    mesh.position.y+=t*(1-t)*(state.scene.reduceMotion?1.2:3.15);
+    mesh.position.lerpVectors(a,b,bin?Math.min(1,t*1.28):t);
+    mesh.position.y=a.y+(b.y-a.y)*t+t*(1-t)*(state.scene.reduceMotion?1.45:3.15);
     mesh.rotation.set(state.scene.reduceMotion?0:t*2*Math.PI,t*3,0);
     if(t<1)continue;
     sfx('slap',b);
+    if(bin){mesh.rotation.set(0,0,0);continue;}
     if(target?.alive&&target.bug.distanceToSquared(b)<1)floor.stomp(target);
     else if(target?.actor&&actors.has(target)&&target.root.getWorldPosition(temp).distanceToSquared(b)<4){
      target.react?.('slap');incident(events.hit,b,target);
@@ -217,10 +238,10 @@ export function installProps(ctx){
   const shoes=p.held==='selipar',tea=p.held==='tea';
   if(!shoes&&!tea&&p.held!=='extinguisher')return;
   if(tea&&(!p.tea.remaining||p.tea.elapsed!==null))return;
-  const label=shoes?'Throw · '+p.slippers+' / 2':tea?'Spray':'Spray foam';
   const use=shoes?throwShoe:spray,range=shoes?7:tea?5.3:4.3;
   const target=aim(range,shoes);
-  if(target)offer('prop-hit-'+p.held,label,targetPoint,use,range,target.bug ? .37 : .59,8);
+  const label=shoes?(target?.bin?'Throw into bin':'Throw')+' · '+p.slippers+' / 2':tea?'Spray':'Spray foam';
+  if(target)offer('prop-hit-'+p.held,label,targetPoint,use,range,target.bug ? .37 : target.bin ? .48 : .59,8);
   action('use-item',label,'KeyV',use,6);
   if(tea)action('drop-tea','Drop','KeyT',drop,5);
  }

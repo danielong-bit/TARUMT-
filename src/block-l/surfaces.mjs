@@ -18,9 +18,9 @@ function wallMaps(T,lite){
   ceramic:tl(false),checker:tl(true)
  };
 }
-const foods=Object.freeze(["MASAKAN MALAYSIA","WESTERN","NOODLES","CHICKEN RICE","MIXED RICE"]);
+const foods=Object.freeze(["MASAKAN MALAYSIA","ROTI CANAI","NOODLES","CHICKEN RICE","MIXED RICE"]);
 const ltr={A:"M0 10V4Q0 0 3 0Q6 0 6 4V10M0 5H6",C:"M6 1Q5 0 4 0C-1 0 -1 10 4 10Q5 10 6 9",D:"M0 0V10C8 10 8 0 0 0Z",E:"M6 1Q5 0 4 0C-1 0 -1 10 4 10Q5 10 6 9M.3 5H5",H:"M0 0V10M6 0V10M0 5H6",I:"M0 0V10",K:"M0 0V10M6 0L.3 5L6 10",L:"M0 0V10H6",M:"M0 10V0Q3 .8 3 4V10M3 4Q3 .8 6 0V10",N:"M0 10V0L6 10V0",O:"M3 0C7 0 7 10 3 10C-1 10 -1 0 3 0",R:"M0 10V0H2.4C7 0 7 5 2.4 5H.5L6 10",S:"M6 1C1 -2 -2 2 2.5 4.6C9 8 5 12 0 9",T:"M0 0H6M3 0V10",W:"M0 0V10Q3 9.2 3 6V0M3 6Q3 9.2 6 10V0",X:"M0 0C0 5 6 5 6 10M6 0C6 5 0 5 0 10",Y:"M0 0Q0 5 3 5Q6 5 6 0M3 5V10"};
-const menuItems=[[["Nasi Lemak","RM 2.00"],["Roti Canai","RM 1.50"],["Chicken Kebab","RM 6.20"]],[["Chicken Chop","RM 7.50"],["Fish & Chips","RM 8.00"],["Pasta","RM 6.50"]],[["Curry Noodle","RM 6.00"],["Wantan Mee","RM 5.50"],["Pan Mee","RM 5.50"]],[["Chicken Rice","RM 5.50"],["Roasted","RM 6.00"],["Char Siew","RM 6.00"]],[["Veg. Fried Rice","RM 5.50"],["Mixed Rice","RM 6.00"],["2 Veg + 1 Meat","RM 6.50"]]];
+const menuItems=[[["Nasi Lemak","RM 2.00"],["Roti Canai","RM 1.50"],["Chicken Kebab","RM 6.20"]],[["Roti Kosong","RM 1.50"],["Roti Telur","RM 2.50"],["Roti Bawang","RM 2.00"]],[["Curry Noodle","RM 6.00"],["Wantan Mee","RM 5.50"],["Pan Mee","RM 5.50"]],[["Chicken Rice","RM 5.50"],["Roasted","RM 6.00"],["Char Siew","RM 6.00"]],[["Veg. Fried Rice","RM 5.50"],["Mixed Rice","RM 6.00"],["2 Veg + 1 Meat","RM 6.50"]]];
 function createArt(T,lite){
  const tier=lite?.75:1,cv=globalThis.document?.createElement?.("canvas");if(cv)cv.width=cv.height=Math.floor(2048*tier);
  const ctx=cv?.getContext?.("2d"),g=ctx?.createLinearGradient?ctx:null,uv={};if(g){g.scale(tier,tier);g.fillStyle="#303030";g.fillRect(0,0,2048,2048);}
@@ -59,7 +59,9 @@ function createArt(T,lite){
   ["off",1704,1489,336,211,(w,h)=>{gr(w,h,[[0,"#18222c"],[.49,"#2a3544"],[1,"#17252f"]]);grd(w,h,6);}],
   ["estates",720,1920,1290,118,(w,h)=>{rc(0,0,w,h,"#f4f3ea");for(const o of [3,0])tx("FACILITIES MANAGEMENT",645+o,59+o,64,o?"#a2a7ab":"#134987",800,1200);}],
   ["yes",1330,1812,700,90,(w,h)=>{rc(0,0,w,h,"#056ac1");tx("yes",106,42,74,"white",900);rc(210,18,3,54,"#94dbff");tx("Yum Yum",456,46,42,"#eef7ff",700,420);}],
-  ["directions",1710,1710,323,90,(w,h)=>{rc(0,0,w,h,"#163d72");tx("\u2191  Yum Yum",161,26,26,"white",700,290);tx("\u2190 Rimba    Arena \u2192",161,66,22,"#edf7ff",600,296);}]
+  ["directions",1710,1710,323,90,(w,h)=>{rc(0,0,w,h,"#163d72");tx("\u2191  Yum Yum",161,26,26,"white",700,290);tx("\u2190 Rimba    Arena \u2192",161,66,22,"#edf7ff",600,296);}],
+  ["wash",930,1740,390,70,(w,h)=>{rc(0,0,w,h,"#19665f");tx("BASUH TANGAN",195,36,36,"#fff",700,345);}],
+  ["bento",930,1818,390,84,(w,h)=>{rc(0,0,w,h,"#fff4dc");el(41,42,22,22,"#bc3d33");tx("JAPANESE FOOD",221,42,35,"#34231e",800,297);}],
  ])pn(nm,x,y,w,h,fn);
  ["CILI","JAGUNG","PANDAN","SUSU","KOKO","MADU","KARI","GARAM"].forEach((fl,i)=>{const wr=["#c53523","#ea9523","#188163","#274783","#693523","#e1b55b","#d95d16","#187f98"][i];pn("snack"+i,1392+i%4*77,1489+Math.floor(i/4)*154,72,148,(w,h)=>{gr(w,h,[[0,wr],[.36,"#fff2cf"],[.68,wr],[1,wr]]);for(const y of [5,10,138,143])ln(1,y,w-1,y,"#ffffff70",1.5);el(36,48,33,21,wr);tx(fl,36,48,16,"#fffbe8",900,58);for(let j=0;j<4;j++){const cx=19+j*11,cy=96+12*Math.sin(j*2.1);el(cx,cy+3,13,11,"#763718");el(cx,cy,12,10,"#f4bb61");ln(cx-7,cy,cx+5,cy-4,"#ffdc92",3);}rc(12,124,48,3,"#fff1c0");});});
  foods.forEach((nm,i)=>{

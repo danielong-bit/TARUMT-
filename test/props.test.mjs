@@ -14,7 +14,8 @@ function fixture(t){
  state.scene.walking=true;
  camera.position.set(0,1.28,0);
  const mover={openSight:()=>true};
- const api=installProps({world,state,camera,actors,player,mover,
+ const bins=new Set();
+ const api=installProps({world,state,camera,actors,player,mover,bins,
   point:()=>new Vector3(0,0,-2),ground:()=>0,location:()=> 'Gate 1',
   action:(name,label,key,fn)=>actions.set(name,fn),
   offer:(name,label,point,fn)=>offers.set(name,fn)
@@ -35,8 +36,20 @@ function fixture(t){
   changeKit(p,'away');p.held=item;state.emit('kit',item);frames();
  }
  t.after(()=>api.dispose());
- return {state,p,actors,actions,offers,player,mover,world,add,events,frames,equip};
+ return {state,p,actors,actions,offers,player,mover,world,add,events,frames,equip,bins,camera};
 }
+
+test('a normal bin catches a thrown selipar, with no game or scoring prompt',t=>{
+ const {bins,camera,equip,world,offers,frames,p,mover}=fixture(t);
+ const bin=new Group();bin.position.z=-4;world.add(bin);bins.add(bin);
+ camera.lookAt(0,.86,-4);equip('selipar');
+ bin.visible=false;frames();assert.ok(!offers.has('prop-hit-selipar'));
+ bin.visible=true;mover.openSight=()=>false;frames();assert.ok(!offers.has('prop-hit-selipar'));
+ mover.openSight=()=>true;frames();offers.get('prop-hit-selipar')();frames(50);
+ assert.equal(p.slippers,1);
+ assert.ok(world.children[0].children.some(m=>m.visible&&m.position.z===-4&&Math.abs(m.position.y-.71)<.001));
+ offers.get('pickup-shoe-0')();assert.equal(p.slippers,2);
+});
 
 test('tea spray checks walls, consumes one sip and stains only its target',t=>{
  const {p,actions,offers,add,mover,events,frames,equip}=fixture(t);

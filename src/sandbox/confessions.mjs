@@ -46,7 +46,9 @@ function campusPosts(){
   ['last_bus','Gate 1','The shuttle arrived the moment I gave up and started walking. Every time.','1h',119,['T250 knows when you give up.','Can you start walking now?']]
  ].map(([name,place,text,time,base,replies],n)=>({name,place,text,time,base,replies,id:'a'+n}));
 }
+import {portrait} from './portraits.mjs';
 function avatar(name){
+ if(name==='You')return '<span class="cf-face">'+portrait(name,'cf-player')+'</span>';
  if(name===hub)return '<span class="cf-face cf-hub" role="img" aria-label="TARUMT Confession"></span>';
  const n=['yumyum_regular','library_ghost','last_bus',...handle,'You'].indexOf(name);
  const shade=['#f7bb70','#99acc3','#94c8b4','#ed9993','#c6b3e4','#90b6ee','#f5cc9a','#b4c8b3'][n];

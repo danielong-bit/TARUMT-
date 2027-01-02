@@ -1,3 +1,4 @@
+import {paintPortrait} from './portraits.mjs';
 // Render once into the actual prop texture. The inspection view reuses this same canvas.
 export function campusTime(hour){
  const minutes=Math.floor(hour*60+.001)%1440;
@@ -29,8 +30,7 @@ export function studentScreen(canvas,type,owner,hour){
  }
  function student(){
   rect(0,0,400,194,0,'#073774');
-  rect(26,71,82,82,41,'#ccdff7');
-  label(owner[0],67,127,41,'#154282',700,'center');
+  paintPortrait(c,owner,26,71,82);
   label(owner,128,99,25,white,750);
   label('KL Campus · Student',128,128,17,'#deeaff');
   rect(0,173,400,690,28,white);

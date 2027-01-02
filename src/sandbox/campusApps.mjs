@@ -23,6 +23,7 @@ const info=[
  [['Cyber Centre','Discussion Room'],['Library','Discussion Room / Individual Study Room'],['TAR UMT Arena','Discussion Room']],
  [['Gate 1','Look for the cleaner in a yellow vest.']]
 ];
+import {portrait} from './portraits.mjs';
 const glyph=i=>'<span class="ta-symbol" aria-hidden="true" style="background-position:'+i*100/9+'% center"></span>';
 export function portalView(name,page,hasPhone,wearing,checked){
  const shell='<section class="ta-app">';
@@ -32,7 +33,7 @@ export function portalView(name,page,hasPhone,wearing,checked){
  if(page<0){
   return shell+`<h2>TARCApp</h2><div class="ta-id">
    <div><i></i>Virtual Student ID</div>
-   <header><b>${name[0]}</b><div><strong>${name}</strong>
+   <header>${portrait(name,'ta-portrait')}<div><strong>${name}</strong>
     <small>KL Campus · Student</small><small>${wearing?'Student ID worn':'ID stored in phone'}</small></div></header>
    <div><small>GAME PASS · 001</small><span aria-hidden="true"></span></div>
   </div>`+attendance+'<p>Student services</p><div class="ta-services">'+

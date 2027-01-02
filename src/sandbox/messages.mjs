@@ -8,7 +8,9 @@ const answers={
  Shuttle:['See you at Gate 1!','Hold on to your drink!','Meet at the Gate 1 bus stop.'],
  Student:['Auntie? I’m your classmate lah 😂','Okay okay, holding it with both hands.','Got lah, check Confessions 👀']
 };
+import {portrait} from './portraits.mjs';
 function avatar(who){
+ if(who==='Mei'||who==='Dan')return portrait(who,'im-avatar');
  const art=who==='Shuttle'?`<rect x="10" y="8" width="28" height="30" rx="6" fill="white"/>
  <path d="M14 16h20v11H14zM19 11h10v2H19zM14 37h5v4h-5zm15 0h5v4h-5z" fill="#246bc3"/>
  <circle cx="17" cy="32" r="2" fill="#246bc3"/><circle cx="31" cy="32" r="2" fill="#246bc3"/>`:

@@ -48,7 +48,7 @@ export function installZones(ctx){
    n.stun=kind==='mop'?1.4:.75;actor.play(kind==='mop'?'Sweep':'Stumble',kind==='mop');
    if(kind==='smoke')n.flee=1.5;
   };
-  if(role==='cleaner')actor.sockets.left.add(broom());
+  if(role==='cleaner')n.sweep=broom(actor);
   if(role==='student'){n.device=portablePhone();n.device.name="Walkway witness phone";actor.sockets.right.add(n.device);}
   actors.add(n);party.push(n);return n;
  }
@@ -58,7 +58,7 @@ export function installZones(ctx){
   add('student',0xe16e50,0);add('student',0x317aa8,1);add('cleaner',0x118569,2);
   staff=add('guard',0x234976,3);subject=new CharacterAdapter({role:'violator'});
   group.add(subject.root);subject.root.visible=false;
-  bin=binModel();group.add(bin);
+  bin=binModel();group.add(bin);ctx.bins?.add(bin);
  }
  function clearSite(k,r,f){
   for(const [a,b] of [[0,0],[.7,.2],[-.8,-.5],[0,-1.5],[0,1.5],[1.5,0],[-1.5,0],[0,0]]){
@@ -96,7 +96,7 @@ export function installZones(ctx){
   n.stun=Math.max(0,n.stun-dt);
   if(n.device)n.device.visible=!!n.recording||layouts[key]==='queue'||layouts[key]==='vlog'&&!n.index;
   if(n.recording){steer(n,p,0,dt);motion='Record';}
-  else if(n.stun>0){n.actor.update(dt);return;}
+  else if(n.stun>0){n.actor.update(dt);n.sweep?.(clock);return;}
   else if(n===staff&&phase==='warn'){steer(n,p,0,dt);}
   else if(n===staff&&phase==='chase'){speed=steer(n,p,4.42,dt,.62);}
   else if(n.alert&&clock<n.alert.until){speed=steer(n,n.alert.pos,2.8,dt,.8);if(!speed)motion='Point';}
@@ -111,7 +111,7 @@ export function installZones(ctx){
    steer(n,target,0,dt);motion=layouts[key]==='vlog'&&!n.index?'Record':layouts[key]==='queue'?'Scroll':'Chat';
   }
   if(motion)n.actor.play(motion,true);else if(n.actor.animation.held)n.actor.play('Idle');
-  n.actor.update(dt,speed);
+  n.actor.update(dt,speed);n.sweep?.(clock);
   n.shadow.position.copy(pos);n.shadow.position.y+=.033;
  }
  function remember(){
@@ -181,9 +181,6 @@ export function installZones(ctx){
   if(!nearest){if(group&&key)reset(null);return;}
   if(!group)build();
   if(nearest.key!==key)reset(nearest.key);
-  // Keep passers-by out of the fixed arcade camera, especially in portrait.
-  group.visible=env.activity!=='games';
-  if(!group.visible)return;
   const d=distance(p,nearest.at);
   visit+=dt;
   if(key==='bus'&&distance(p,party[0].root.position)<1.7&&visit<120&&visit>.1){
@@ -196,6 +193,7 @@ export function installZones(ctx){
  return {tick,dispose(){
   off();button.remove();window.removeEventListener('keydown',input,true);
   if(group){for(const n of party){actors.delete(n);n.actor.dispose();}
+   ctx.bins?.delete(bin);
    subject.dispose();bin.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});group.removeFromParent();}
   disc.dispose();shadowMat.dispose();
  }};

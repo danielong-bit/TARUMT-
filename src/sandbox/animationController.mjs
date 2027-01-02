@@ -53,7 +53,7 @@ function pose(name,t){
   case 'Beg':
    p.spine=[.14];p.rightarm=[-1.46+.09*wave,0,-.08];p.rightforearm=[-.34];p.head=[-.23];break;
   case 'Sweep':
-   p.spine=[.16];p.head=[.29];p.rightarm=[-.28,0,.32*wave];p.rightforearm=[-.41];break;
+   p.spine=[.12];p.head=[.29];p.leftarm=[-.23,0,.14+.11*wave];p.leftforearm=[-.36];break;
   case 'Retrieve':
    p.spine=[1.28*ease];p.rightarm=[-.99*ease];p.leftarm=[-1.02*ease];p.head=[.2*ease];break;
   case 'Despair':

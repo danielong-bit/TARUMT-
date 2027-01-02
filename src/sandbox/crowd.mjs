@@ -56,7 +56,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
  add('Ash','walk',0x4799d0,0xb07553,1.01,-7.78,-8.8,3.35);
  add('Lin','walk',0xf8af35,0xe3a579,.95,7.7,3.2,-8.85);
  const cleaner=add('Cleaner','cleaner',0x0e6670,0xbb7754,.94,-10.2,9.3,3.85);
- cleaner.actor.sockets.left.add(broom());
+ cleaner.sweep=broom(cleaner.actor);
  for(const s of students){
   const n=add(['Kay','Jun','Lee'][s.i],'chat',0,0,1,0,0,0,s.actor);
   n.dayOnly=s.i===1;n.shadow=s.shadow;
@@ -123,7 +123,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
    !state.scene.reduceMotion&&!n.stumble&&n.mode==='PATROL'&&n.job!=='scroll');
   if(motion&&a.animation.name!=='Grab')a.play(motion,true);
   else if(!motion&&a.animation.held)a.play('Idle');
-  a.update(n.elapsed,speed,gaze);n.elapsed=0;
+  a.update(n.elapsed,speed,gaze);n.sweep?.(clock);n.elapsed=0;
  }
  function bump(n,d,camera){
   const line=impact(n,d,player.speed>3.92&&player.speed<6&&Math.abs(n.pos.y-player.y)<1.3);
@@ -156,7 +156,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   }
   devices.tick(dt,camera,enabled);
  }
- return {people,tick,bindHand:devices.bindHand,get target(){return devices.target;},
+ return {people,bins:devices.bins,tick,bindHand:devices.bindHand,get target(){return devices.target;},
   leave(){
    if(!awake)return;
    awake=false;devices.leave();

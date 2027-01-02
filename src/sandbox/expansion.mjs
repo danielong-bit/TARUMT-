@@ -3,7 +3,6 @@ import {makePlaces} from './places.mjs';
 import {campusActions} from './campusActions.mjs';
 import {installProps} from './props.mjs';
 import {createTorch,installAtmosphere} from './atmosphere.mjs';
-import {installGames} from './games.mjs';
 import {installZones} from './zones.mjs';
 import {campusFixtures} from './fixtures.mjs';
 import {incidentCamera} from './incidentCamera.mjs';
@@ -20,7 +19,8 @@ export function expansion(ctx){
  }};
  actors.add(security);
  const places=makePlaces(ctx.field);
- Object.assign(ctx,places,{torch:createTorch(scene),world,actors,offer:commands.offer,action:commands.action,mirrorFrame:photo.mirrorFrame});
+ Object.assign(ctx,places,{torch:createTorch(scene),world,actors,bins:new Set(community.bins),
+  offer:commands.offer,action:commands.action,mirrorFrame:photo.mirrorFrame});
  const modules=[];
  let mode,activity,focus=null;
  const off=state.on(events.festival,on=>env.festival=!!on);
@@ -41,7 +41,7 @@ export function expansion(ctx){
   world.visible=active;
   // Construct only on first entry, after the preset and audio state are bound.
   if(active&&!modules.length){
-   for(const factory of [installZones,campusFixtures,installProps,installAtmosphere,installGames,incidentCamera])
+   for(const factory of [installZones,campusFixtures,installProps,installAtmosphere,incidentCamera])
     modules.push(factory(ctx));
   }
   if(mode!==env.machine){mode=env.machine;state.emit(events.time,mode);}

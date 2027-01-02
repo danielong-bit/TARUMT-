@@ -1,4 +1,5 @@
 import {
+ Matrix4,Quaternion,Vector3,
  BoxGeometry,CanvasTexture,Color,CylinderGeometry,DoubleSide,Float32BufferAttribute,
  Shape,ExtrudeGeometry,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,PlaneGeometry,RingGeometry,SRGBColorSpace
 } from 'three';
@@ -26,14 +27,32 @@ function parts(){
   }
  };
 }
-export function broom(){
+export function broom(actor){
  const kit=parts();
  kit.box(0xf9bc5b,0,.14,0,.028,1.39,.028);
  kit.box(0x144250,0,.8,0,.036,.16,.036);
  kit.box(0xff9646,0,.86,0,.41,.065,.1);
  for(let i=-5;i<=5;i++)kit.box(i%2?0x343d59:0x253048,i*.036,.942,0,.032,.135,.084);
  const obj=kit.bake();
- obj.rotation.x=Math.PI+.15;obj.position.x=-.045;return obj;
+ obj.name='Cleaner · broom';
+ const root=actor.root;
+ actor.sockets.left.add(obj);
+ const grip=new Vector3(),axis=new Vector3(),cross=new Vector3(),flat=new Vector3(),basis=new Matrix4(),inverse=new Quaternion();
+ // Work in body space so the grip stays in the hand while the brush skims the tiles.
+ return time=>{
+  const socket=obj.parent;
+  root.worldToLocal(socket.getWorldPosition(grip));
+  axis.set(grip.x+.21*Math.sin(4.13*time),.036,.57).sub(grip);
+  obj.scale.y=axis.length()/1.0095;
+  axis.normalize();
+  cross.set(axis.y,-axis.x,0).normalize().negate();
+  flat.crossVectors(cross,axis);
+  basis.makeBasis(cross,axis,flat);
+  obj.quaternion.setFromRotationMatrix(basis);
+  inverse.identity();
+  for(let joint=socket;joint&&joint!==root;joint=joint.parent)inverse.premultiply(joint.quaternion);
+  obj.quaternion.premultiply(inverse.invert());
+ };
 }
 function art(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));

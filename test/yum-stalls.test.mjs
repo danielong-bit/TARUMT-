@@ -23,7 +23,8 @@ for (const lite of [false, true]) test((lite ? "Lite" : "Full") + " service sign
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.isMesh) meshes.push(o); });
  }
- assert.deepEqual(foods, ["MASAKAN MALAYSIA","WESTERN","NOODLES","CHICKEN RICE","MIXED RICE"]);
+ assert.deepEqual(foods, ["MASAKAN MALAYSIA","ROTI CANAI","NOODLES","CHICKEN RICE","MIXED RICE"]);
+ assert.ok(panels.has("bento") && panels.has("wash"));
  for (const [id, x, z, , yaw] of YUM_SERVICE_STALLS) {
   if (id >= foods.length) continue;
   const c = Math.cos(yaw), s = Math.sin(yaw);

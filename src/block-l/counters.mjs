@@ -51,7 +51,54 @@ function juiceKiosk(k,X,Z,w){
 }
 const slots=[-17.39,-14.81,-12.03,-9.35,-6.52];
 export const YUM_SERVICE_STALLS=Object.freeze([...slots.slice(1).map((e,i)=>[3-i,-58.28,(slots[i]+e)/2,e-slots[i],H]),[4,-58.16,-19.495,2.94,0],[5,-53.812,-19.575,2.42,0]].map(Object.freeze));
+// Along the outer table row, leaving the cross aisle and Arena approach open.
+function handWash(k){
+ const {box,sign,solid}=frame(k,-47.78,-9.94,0);
+ k.set(SL);solid(0,0,1.74,.57);
+ box(0,.39,0,1.62,.78,.46,0xc1d2c8,CT);
+ box(0,.8,0,1.74,.08,.57,st,MT);
+ box(0,1.04,-.24,1.74,.53,.075,0xd7e6df,CT);
+ sign('wash',0,1.2,-.198,.83,.15);
+ for(const x of [-.42,.42]){
+  box(x,.844,.03,.68,.013,.37,0x616f72,MT);
+  box(x,.852,.03,.56,.012,.28,0x96acaf,MT);
+  box(x,.86,.03,.075,.009,.075,0x384543,MT);
+  box(x,.95,-.175,.037,.25,.037,st,MT);
+  box(x,1.06,-.091,.037,.038,.195,st,MT);
+  box(x,1.035,0,.037,.073,.037,st,MT);
+ }
+ // Plant troughs sit inside the existing open timber screens.
+ for(const [x,z] of [[-46.78,-15.07],[-46.31,3.56]]){
+  k.box(x,.19,z,.34,.38,1.41,0x99563b,CT);
+  k.box(x,.38,z,.31,.02,1.36,0x453522,CT);
+  k.solid(x,z,.34,1.41);
+  for(let i=-4;i<=4;i++)for(const side of [-1,1]){
+   const h=.2+.034*((i+5)%4);
+   k.piece(BX,x+.064*side,.37+h*.44,z+i*.143,.043,h,.091,
+    side===1?0x55813e:0x739847,PT,0,0,-side*.51);
+  }
+ }
+}
+function bentoCounter(k){
+ // Shallow takeaway shelf against the back wall. Keep the corner entrance clear.
+ const {box,sign,solid}=frame(k,-55.86,-20.47,0);
+ k.set(SL);solid(0,0,1.48,.62);
+ box(0,1.55,-.3,1.49,3.11,.06,pale,CT);
+ box(0,2.16,-.19,1.49,.45,.27,0x714033,CT);
+ sign('bento',0,2.16,-.05,1.43,.32);
+ box(0,1.48,-.245,1.45,.94,.044,0x504237,CT);
+ for(const x of [-.7,0,.7])box(x,1.48,-.208,.026,.96,.04,st,MT);
+ box(0,.45,0,1.48,.9,.62,0x714033,CT);
+ box(0,.92,0,1.5,.06,.69,st,MT);
+ k.set(PR);
+ for(const x of [-.46,0,.46]){
+  box(x,.99,0,.39,.08,.26,0x33292c,PL);
+  box(x-.077,1.04,0,.17,.04,.21,0xfff4e1,PL);
+  box(x+.095,1.04,0,.14,.04,.21,0xc36935,PL);
+ }
+}
 function counters(k){
+ handWash(k);bentoCounter(k);
  for(const [id,x,z,w,yaw] of YUM_SERVICE_STALLS)id===5?juiceKiosk(k,x,z,w):stall(k,id,x,z,w,yaw);
  k.set(SL);k.solid(-59.63,-11.76,2.72,9.75);k.box(-60.25,1.504,-11.695,1.156,3.023,9.938,0xc2b8a5,CT);
  for(const [x,z] of [[-56.04,-5.57],[-53.75,7.601]]){
