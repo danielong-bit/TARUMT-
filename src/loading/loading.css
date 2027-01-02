@@ -4,7 +4,7 @@
  --cat-x:76%;--pet-size:max(46px,var(--land)*.15);
  position:fixed;inset:0;z-index:1000;margin:0;padding:0;border:0;box-sizing:border-box;outline:none;
  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;contain:strict;
- background:#061223;color:#f7fbff;color-scheme:dark;text-align:center;user-select:none;
+ background:#fff;color:#10304a;color-scheme:light;text-align:center;user-select:none;
  font:500 14px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 #loading-view[open]{display:block}
@@ -15,9 +15,9 @@
  position:absolute;inset:0 0 auto;display:grid;justify-items:center;align-content:center;
  z-index:1;outline:none;width:min(92vw,440px);margin:auto;height:calc(100% - var(--land)*.74 - var(--ledge));
 }
-#loading-view .kl-mark{display:block;width:min(358px,75vw,61vh);height:auto;padding:3% 4%;background:#fff;border-radius:16px}
+#loading-view .kl-mark{display:block;width:min(358px,75vw,61vh);height:auto}
 #loading-view strong{
- display:flex;align-items:center;gap:14px;margin-top:clamp(14px,2.6vh,24px);color:#f0f7ff;
+ display:flex;align-items:center;gap:14px;margin-top:clamp(14px,2.6vh,24px);color:#183d60;
  font:650 clamp(11px,1.55vh,14px)/1.4 system-ui,sans-serif;text-transform:uppercase;
  letter-spacing:.16em;white-space:nowrap;animation:kl-caption .42s ease-out .5s both;
 }
@@ -28,10 +28,8 @@
 .kl-motion-plane{position:absolute;display:block;left:0;top:0;width:12.5%;aspect-ratio:32/24;pointer-events:none;will-change:transform,opacity}
 .kl-motion-plane svg{display:block;width:100%;height:100%;overflow:visible}
 .kl-feedback{display:flex;gap:10px;align-items:center;justify-content:center}
-.kl-track{width:min(64vw,238px);height:4px;overflow:hidden;background:#ffffff2b;border-radius:6px;margin:3px 0 12px}
-.kl-track::after{content:"";display:block;background:#62ddff;height:100%;transform-origin:left;transform:scaleX(var(--campus-progress,0))}
-#loading-view #loading-status{color:#d2e5fc}
-#loading-view #loading-percent{color:#77ddff;border-color:#7493b4}
+.kl-track{width:min(64vw,238px);height:4px;overflow:hidden;background:#d9e7f1;border-radius:6px;margin:3px 0 12px}
+.kl-track::after{content:"";display:block;background:#0086b6;height:100%;transform-origin:left;transform:scaleX(var(--campus-progress,0))}
 #loading-view[data-error] .kl-track{display:none}
 #loading-percent{font-size:clamp(13px,1.65vh,15px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:#00699c;padding-left:10px;border-left:1px solid #9dbace}
 #loading-view[data-error] #loading-percent{display:none}
@@ -68,10 +66,9 @@
 
 .kl-sky{
  position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:layout style;
- background:linear-gradient(#040c19,#0b2544 48%,#23547b 74%,#ffca8d);
+ background:radial-gradient(ellipse 54% 50% at 50% 34%,#fff 2%,#fcfdffdc 36%,transparent 100%),
+  linear-gradient(#82c4ed,#d0edff 32%,#e9f6ff 57%,#fff2d4 77%);
 }
-#loading-view .kl-air{opacity:.11}
-#loading-view .kl-line-wrap{filter:brightness(1.6)}
 .kl-air,.kl-bough,.kl-fronds{position:absolute;top:0;display:block}
 .kl-air{left:0;opacity:.78}
 .kl-bough{left:0;width:min(30vw,53vh)}
