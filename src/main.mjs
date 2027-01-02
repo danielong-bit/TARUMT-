@@ -1,6 +1,7 @@
 import {installLibraryLink} from './library-link.mjs';
 import {createCampusRenderer,probeRendererCanvas,softwareGL} from './renderer-context.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {addLawnSplat} from './campus-packs/lawn-splat.mjs';
 import {addEveningSky} from './evening-sky.mjs';
 import {evening,installEvening} from './campus-evening.mjs';
 import {installCampusLife,prepareCampusLifeRoutes} from './campus-life.mjs';
@@ -493,6 +494,7 @@ function mat(name,color){
   m=surfaces.test(name)?canvasMat(name,color,(c,w,h)=>{for(let i=0;i<1800;i++){c.fillStyle=i%2?'rgba(225,208,166,.13)':'rgba(33,26,13,.12)';c.fillRect(rng()*w,rng()*h,rng()*2.3+.25,rng()*2+.25);}},name==='laterite'?[360,360]:[2,2]):new T.MeshStandardMaterial({name,color,roughness:/glass|metal/.test(name)?.38:.84});
   if(spec)rasterFill(m,spec[0],spec[1]);
  }
+ if(name==='grass'||name==='campus grass verge'||name==='laterite')addLawnSplat(T,m);
  materialCache.set(key,m);return m;
 }
 function box(x,y,z,w,h,d,m,angle=0){const o=new T.Mesh(boxGeo,m);o.position.set(x,y,z);o.rotation.y=angle||0;o.scale.set(w,h,d);return mark(o,h>.11);}

@@ -1,3 +1,4 @@
+import { roomPane, addInteriors } from "./interior-mapping.mjs";
 import { arrivalKit } from "./arrival-kit.mjs";
 import { materialPrng, masonryCell, swatchSample } from "../campus-materials.mjs";
 import { PI, S2, mid, pixelTex, putAll } from "./pack-util.mjs";
@@ -26,6 +27,7 @@ function finishes(T, lite) {
   const a = "#include <opaque_fragment>";
   sh.fragmentShader = sh.fragmentShader.replace(a, `vec3 bEye=normalize(vViewPosition);vec3 bRefl=inverseTransformDirection(reflect(-bEye,normal),viewMatrix);float bD=pow(1.-clamp(dot(bEye,normal),0.,1.),2.5),bU=dot(bRefl.xz,vec2(6.21,13.37)),bL=.07+.045*sin(bU)+.025*sin(bU*6.7)+.012*cos(bU*13.),bSky=smoothstep(bL-.03,bL+.035,bRefl.y);outgoingLight+=mix(vec3(.05,.078,.051),vec3(.24,.35,.415),bSky)*(.38+.63*bD);\n` + a);
  };
+ addInteriors(T,glass);
  return { wall: M("painted render", { map: powder, ...both }), glass, brick: M("orange clay", { map: clay }), metal: M("brushed grey alloy", { map: metal, metalness: .18, roughness: .57 }), fascia: M("weathered deep fascia", { map: weather, ...both }), lamp: M("working lamps", { emissive: 0xf4eccc, emissiveIntensity: 1.6 }), weather: M("after: creeper and run-off", both) };
 }
 function elev(k, sd) {
@@ -35,7 +37,7 @@ function elev(k, sd) {
 const fBase = (e) => { const w = e.wide * 2; e.face("brick", 0, 3.6, .014, w, 7.117, 0xd0734d, [0, 0, w / 1.45, 5.22], [.75, .89, .97, .81]); e.box(0, .123, .04, w, .16, .071, BASE); for (const x of S2) e.box(x * (w / 2 - .112), 3.634, .049, .214, 7.11, .102, IVORY); };
 function bay(k, e, x, y, w, h, idx, n, vent = !1) {
  const { box, face } = e, p = w / n; box(x, y, .046, w + .048, h + .054, .045, INK);
- for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * p; face("glass", u, y, .083, p - .016, h - .035, (idx + i) % 4 ? 0x414e51 : 0x455557); i < n - 1 && box(u + p / 2, y, .104, .028, h, .036, 0x9b9e8f, "metal"); !k.lite && i % 3 === 0 && box(u + p / 2 - .045, y - .075, .114, .019, .128, .017, SHADE); }
+ for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * p; face("glass", u, y, .083, p - .016, h - .035, (idx + i) % 4 ? 0x414e51 : 0x455557, roomPane(i,n,w,h,idx)); i < n - 1 && box(u + p / 2, y, .104, .028, h, .036, 0x9b9e8f, "metal"); !k.lite && i % 3 === 0 && box(u + p / 2 - .045, y - .075, .114, .019, .128, .017, SHADE); }
  for (const s of S2) box(x + w * s / 2, y, .096, .048, h + .074, .077, ASH), box(x, y + h * s / 2, .096, w + .09, .055, .092, 0xbebba9);
  box(x, y - h / 2 - .105, .135, w + .164, .092, .249, 0xb0ad9e); vent && box(x, y + h * .328, .105, w, .022, .043, TRIM);
 }

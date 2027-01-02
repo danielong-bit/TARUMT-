@@ -19,6 +19,8 @@ Three.js 的 [MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardM
 | 11 · Emissive Bloom 发光泛光 | 保留夜灯局部光晕和电影模式泛光。检查校牌小字、车灯和白色 UI 是否过曝。 |
 | 12 · ACES Filmic Tone Mapping 电影色调映射 | 主渲染器已开启。以正午白墙和傍晚高光调曝光，避免重复色调映射。 |
 | 17 · Image Based Lighting 基于图像的照明 | 车漆、玻璃和水面已有局部天空环境贴图。后续可对照白天和夜间的环境色，避免运行时每帧重拍整个环境。 |
+| 15 · Texture Splatting 纹理混合 | 草叶、红土颗粒和两张遮罩共用一张 256² 贴图。按世界坐标采样，跨地块连续，45 米外淡回原材质。停车位标线在混合后绘制。 |
+| 20 · Interior Mapping 虚拟室内映射 | Block B 同一窗组共用一间模拟教室。部分封闭式窗户也使用同一张 512² 图集。横移时前排电脑桌和后墙产生视差，32 米外淡回原玻璃。可进入的房间保留实体室内。 |
 
 ## 适合小范围试验，尚未新增
 
@@ -26,10 +28,8 @@ Three.js 的 [MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardM
 |---|---|
 | 6 · Subsurface Scattering 次表面散射 | 先给雨树逆光叶片加少量透光。人物通常较小，全屏皮肤散射的收益很有限。 |
 | 10 · Volumetric Fog 体积雾 | 目前是 FogExp2 距离雾。只建议在雨夜路灯附近试局部薄雾，避免全屏逐像素多步采样。 |
-| 15 · Texture Splatting 纹理混合 | Rimba 草地、裸土和路肩最值得试。先用静态遮罩混合两层，保留人行道笔直边界。 |
 | 16 · Rayleigh Scattering 瑞利散射 | 晨昏远景可用预计算的天空色表。先核对它和现有天空、KL 天际线及日夜切换的颜色是否协调。 |
 | 18 · Crepuscular Rays 斜射光束 | 雨后夕阳透过树冠时可试低分辨率遮罩。只有太阳在画面内且有遮挡时才需要。 |
-| 20 · Interior Mapping 虚拟室内映射 | 值得优先尝试在远处无法进入的教学楼窗户里模拟教室深度。可进入的楼层保留真实室内和门窗。 |
 
 ## 当前不建议引入
 

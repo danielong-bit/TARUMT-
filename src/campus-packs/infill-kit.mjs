@@ -1,3 +1,4 @@
+import { addInteriors } from "./interior-mapping.mjs";
 import { PI, TAU, S2, clamp255, geoCache, makeGeo, makeTex, lcg, instancer } from "./pack-util.mjs";
 function paintStudy(c, id) {
  const n = id % 6, o = id * 5 % 7, ink = "#293f44", gr = "#4c5b5f", sl = "#9d8775", pp = "#fbf8ef";
@@ -121,7 +122,7 @@ export function infillKit(T, a, map) {
  }
  const patina = makeTex(T, buf, n, n, { repeat: true });
  const shell = new T.MeshStandardMaterial({ name: "Infill / mineral wash", map: patina, roughness: .83 });
- const glass = shadedGlazing(T), sash = new T.Color("#9fb5bb"), fern = fernRosette(T, a.lite);
+ const glass = addInteriors(T, shadedGlazing(T), true), sash = new T.Color("#9fb5bb"), fern = fernRosette(T, a.lite);
  const foliage = new T.MeshStandardMaterial({ name: "Infill / shaded fern", side: T.DoubleSide, roughness: .78, vertexColors: true });
  const geos = { box: gc.box, disc: gc.cyl(12), rod: gc.cyl(7), hip: gc.hip, fern };
  const push = (mat, hex, label, anchor) => {

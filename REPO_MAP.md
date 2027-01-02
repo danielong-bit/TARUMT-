@@ -4,6 +4,7 @@ This is an index to the existing implementation, not a proposed replacement stru
 
 | Area | Entry points |
 |---|---|
+| Walking view surfaces | `src/campus-packs/interior-mapping.mjs` and `classroom-atlas.mjs` shade opaque bays in Block B and infill buildings. `src/campus-packs/lawn-splat.mjs` blends grass and laterite before parking paint. See `test/campus-detail.test.mjs`. |
 | Browser startup and scene ownership | `index.html`, `src/main.mjs`, `src/loading/`, `src/startup-view.mjs`, `src/startup-readiness.mjs`, `src/renderer-context.mjs`, `src/graphics-recovery.mjs`, `src/build-stages.mjs` |
 | Hidden-era preparation and transition | `src/era-materials.mjs`, `src/era-transition.mjs`, selective phase warm-up in `src/startup-view.mjs`; local readiness, actual GPU completion and cancellation |
 | Walking, terrain and collisions | `src/campus-height.mjs`, `src/campus-dem.mjs`, `src/vertical-motion.mjs`, `src/world.mjs`, `src/campus-packs/`, `src/render-cells.mjs` |

@@ -1,3 +1,4 @@
+import {addLawnSplat} from './campus-packs/lawn-splat.mjs';
 import {prepareParkingGround,surfaceParkingGround} from './campus-packs/parking-ground.mjs';
 import {buildNow} from './build-stages.mjs';
 import { groundData } from "./ground-data.mjs";
@@ -12,7 +13,8 @@ function makeCampusGround(T, profile, options={}) {
  for(const [name,size] of [['position',3],['uv',2],['color',3]])g.setAttribute(name,new T.BufferAttribute(data[name],size));
  g.setIndex(new T.BufferAttribute(data.index,1));
  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
- const tinted = material?.clone(); tinted && (tinted.vertexColors = !0); const mesh = new T.Mesh(g, tinted); if(data.parking)surfaceParkingGround(T,mesh,data.parking); return mesh.name = "V7 \xB7 terrain mesh", mesh.receiveShadow = !0, mesh;
+ const tinted = material?.clone(); tinted && (tinted.vertexColors = !0); if(tinted?.name==='laterite')addLawnSplat(T,tinted);
+ const mesh = new T.Mesh(g, tinted); if(data.parking)surfaceParkingGround(T,mesh,data.parking); return mesh.name = "V7 \xB7 terrain mesh", mesh.receiveShadow = !0, mesh;
 }
 const pathMesh = (o) => /^Campus streets \/ /.test(o.name) || o.userData.gradeSurface === !0 || /^(?:Campus|V7) \/ .*?(?:pavement|road|walkway|path)/i.test(o.name), flatRoad = (m) => /asphalt|long road|road edge|road paint|laterite/i.test(m?.name ?? "");
 function gradeLegacyScene(...args){return buildNow(gradeStages(...args));}
