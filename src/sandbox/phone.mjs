@@ -15,7 +15,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const hud=document.getElementById('sandbox-hud'),feed=[],player=state.player;
  const layer=document.createElement('section');layer.id='sb-device';layer.hidden=true;
  hardware(layer);
- const shell=installShell(layer,state,render,close);
+ const shell=installShell(layer,state,render,close,()=>launcher(unread,messages));
  layer.addEventListener('focusin',e=>{
   if(e.target instanceof Element&&e.target.closest('textarea,input,[contenteditable]'))state.emit('phone:typing');
  });
@@ -78,6 +78,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  }
  const threads=confessions(screen,feed,state.scene);
  function render(tab,page=-1){
+  if(tab!=='messages')messages.stopNote();
   gallery.mount(null);
   controls.hide();
   if(tab!==app){
@@ -87,7 +88,6 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   app=tab;
   device.dataset.tab=tab;state.scene.inspectPhone=tab==='found';
   device.classList.toggle('sb-inspect',tab==='found');pill.hidden=tab==='found';
-  layer.querySelector('.sb-home').setAttribute('aria-label',tab==='found'?'Put phone away':'Home screen');
   clock.textContent=readTime();
   lightbox.hidden=true;
   layer.querySelectorAll('[data-app]').forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute('data-app')===tab)));
@@ -115,8 +115,9 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  function hideIsland(){clearTimeout(timer);island.hidden=true;}
  function close(){
   if(!state.scene.phone)return;
+  messages.stopNote();
   gallery.mount(null);
-  lightbox.hidden=true;if(app==='found'){screen.replaceChildren();app='feed';}
+  lightbox.hidden=true;
   clearInterval(interval);
   controls.hide();shell.hide();state.scene.phone=false;state.scene.inspectPhone=false;clearInterval(likes);
   state.emit('phoneSync');trigger()?.focus({preventScroll:true});
@@ -186,7 +187,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
    render('campus',0);return;
   }
   if(b.hasAttribute('data-service')){render('campus',Number(b.dataset.service));return;}
-  if(b.dataset.wear){state.emit('wardrobe',b.dataset.wear);close();}
+  if(b.dataset.wear){state.emit('wardrobe',b.dataset.wear);render('wear');}
 
  };
  const hooks=[

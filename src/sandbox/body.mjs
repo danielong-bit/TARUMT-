@@ -119,14 +119,23 @@ export function firstPerson(scene,state,reduced,brandUrl){
  const tipOffset=tea.tip.clone().add(tea.position).applyAxisAngle(new Vector3(0,0,1),-.09)
   .applyAxisAngle(upAxis,.19).applyAxisAngle(axis,-.035).negate();
  let raise=0,clock=0,forward=0,lateral=0;
+ const equipped=[null,null];
  function update(dt,camera,eye,dx,dz,active){
   const reduce=state.scene.reduceMotion??reduced;
-  root.visible=active&&!state.scene.phone&&!state.scene.cameraPending;
+  root.visible=active&&!state.scene.phoneCamera&&!state.scene.cameraPending;
   const sip=stepDrink(state,dt,active,tea);
   if(!active)return;
   root.position.copy(camera.position);root.position.y-=(eye+gait.bob)*viewScale;
-  const {outfit,held,showing}=state.player;
-  if(held==='extinguisher'||held==='selipar')equip(held);
+  const {outfit,held:requested,showing}=state.player;
+  const wanted=state.scene.phone?null:requested;
+  if(wanted&&wanted!=='id')equip(wanted);
+  for(let i=0;i<2;i++){
+   const h=hands[i],next=i?(state.player.borrowed&&!state.scene.phone?'phone':wanted==='id'?'id':null):wanted==='id'?null:wanted;
+   if(reduce||h.blend<=0||!equipped[i])equipped[i]=next;
+   const lifting=next&&equipped[i]===next;
+   h.blend=reduce?Number(!!lifting):MathUtils.clamp(h.blend+dt*(lifting?3.3:-4.8),0,1);
+  }
+  const held=equipped[0];
   for(const [name,prop] of parcels){
    prop.visible=name===held;
    if(prop.visible&&prop.open)prop.open(showing,dt,reduce);
@@ -150,7 +159,7 @@ export function firstPerson(scene,state,reduced,brandUrl){
    tee.position.set(0,hip,.343-.061*crouch+.04*portrait);
    tee.rotation.x=.15;
    tee.scale.y=1-.19*crouch;
-   lanyard.visible=outfit==='compliant'&&held!=='id';
+   lanyard.visible=outfit==='compliant'&&equipped[1]!=='id';
    lanyard.position.set(0,hip+.19-.023*crouch,tee.position.z-.173-.033*crouch);
    lanyard.rotation.set(-.29,Math.PI,swing*.035,'YXZ');
    for(let i=0;i<2;i++){
@@ -163,13 +172,11 @@ export function firstPerson(scene,state,reduced,brandUrl){
   raise+=((showing?1:0)-raise)*k;
   for(const h of hands){
    const {side,wrist,arm,open,closed,runner,from,rest,grip}=h;
-   const right=side===1,borrowed=right&&state.player.borrowed;
-   const carrying=borrowed||(right?held==='id':held==='tea'||parcels.has(held));
-   h.blend+=((carrying?1:0)-h.blend)*(reduce?1:k);
-   const t=h.blend;
+   const right=side===1,borrowed=right&&equipped[1]==='phone';
+   const t=MathUtils.smoothstep(h.blend,0,1);
    const present=borrowed?.54:right?raise:0,up=eye+gait.bob;
    const moving=reduce?0:swing;
-   wrist.visible=arm.visible=!(right&&state.scene.inspectPhone)&&(pitch<-.5||t>.015||gait.run>.2);
+   wrist.visible=arm.visible=t>0||(!state.scene.phone&&(pitch<-.5||gait.run>.2));
    if(!wrist.visible){(right?id:tea).visible=false;continue;}
    const heldScale=.49*(.8+wide*.2)*(1-.18*portrait);
    if(right){
@@ -202,9 +209,14 @@ export function firstPerson(scene,state,reduced,brandUrl){
    rest.set(side*MathUtils.lerp(.292+.035*crouch,inward-.033*drive*wide,pump),
     MathUtils.lerp(hip+.039,up-reach*tan*(1.01-.34*drive),pump),
     MathUtils.lerp(.118-drive*.17,-reach,pump));
+   const arc=Math.sin(t*Math.PI);
    wrist.position.lerpVectors(rest,grip,t);
-   wrist.scale.setScalar(1+(heldScale-1)*t);
-   wrist.rotation.set((1-t)*(Math.PI-.27-pump*2.93)+t*(pitch-.035),-side*.19,side*(.09-moving*.055*(right?1:1-sip)),'XYZ');
+   wrist.position.y-=arc*.22;
+   wrist.position.x+=side*arc*.075;
+   wrist.position.z-=arc*.135;
+   const turn=MathUtils.smoothstep(t,0,.63);
+   wrist.scale.setScalar(1+(heldScale-1)*turn);
+   wrist.rotation.set((1-turn)*(Math.PI-.27-pump*2.93)+turn*(pitch-.035),-side*.19,side*(.09+arc*.16-moving*.055*(right?1:1-sip)),'XYZ');
    from.set(side*(.268+.032*t),up-.29+.08*t,.264-.24*t);
    span(arm,from,wrist.position);
    arm.scale.x=arm.scale.z=(.93-.44*t);
@@ -218,9 +230,10 @@ export function firstPerson(scene,state,reduced,brandUrl){
    }
    open.visible=t<.48&&!runner.visible&&!borrowed;
    closed.visible=!runner.visible&&!open.visible&&!borrowed;
-   (right?id:tea).visible=t>=.48&&!borrowed&&(right||held==='tea');
-   if(!right)sockets.left.visible=t>=.48;
-   if(right)sockets.right.visible=t>=.48;
+   (right?id:tea).visible=t>0&&!borrowed&&(right?equipped[1]==='id':held==='tea');
+   const socket=right?sockets.right:sockets.left;
+   socket.visible=t>0;
+   socket.scale.setScalar(MathUtils.smoothstep(t,.08,.46));
   }
  }
  return {gait,sockets,update,dispose(){

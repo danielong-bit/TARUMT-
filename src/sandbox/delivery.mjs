@@ -31,6 +31,7 @@ export function installDelivery(state,scene,camera){
   if(!Object.hasOwn(products,item)||order&&!order.delivered)return;
   const line=(item==='tea'?'Teh Ice':products[item].name)+' coming ah! Look up!';
   order={id:++serial,item,sugar,line,delivered:false,rating:0};
+  state.scene.deliveryRating=false;
   const request={item};
   state.emit('parcelMesh',request);
   parcel=request.mesh;
@@ -38,7 +39,7 @@ export function installDelivery(state,scene,camera){
   elapsed=0;timer=0;
   prompt.textContent='↑  Right above you — look up to catch!';
   prompt.hidden=false;
-  state.emit('phoneClose');
+  state.emit('phoneRefresh','delivery');
   message('Order #'+serial+' · '+line);island('Auntie on the way · #'+serial);
   notify(item==='tissue'?'pack':item,line);
  }
@@ -59,6 +60,7 @@ export function installDelivery(state,scene,camera){
    notify(order.reply?'doubleBag':'chat',order.response);
   }else if(order?.delivered&&/^[1-5]$/.test(b.rating)){
    order.rating=+b.rating;
+   state.scene.deliveryRating=false;
    message(order.rating>=4?'Wah, thank you! Next time I give extra ice.':'Aiya, next one I pack better.');
    timer=0;prompt.hidden=true;
   }else return;
@@ -73,6 +75,7 @@ export function installDelivery(state,scene,camera){
  prompt.onclick=e=>{if(!(e.target instanceof Element))return;const button=e.target.closest('[data-rating]');if(button)click(button);};
  function arrive(){
   order.delivered=true;
+  state.scene.deliveryRating=true;
   parcel?.removeFromParent();parcel=null;
   receiveItem(state,order);
   if(order.item==='pants')pants=.55;
@@ -86,8 +89,8 @@ export function installDelivery(state,scene,camera){
  function tick(dt){
   if(!order)return;
   const {walking,phase,phone,reduceMotion}=state.scene;
-  const active=walking&&!phone&&(phase==='PATROL'||phase==='RELEASE');
-  prompt.hidden=!active||order.delivered&&timer<=0;
+  const active=walking&&(phase==='PATROL'||phase==='RELEASE');
+  prompt.hidden=phone||!active||order.delivered&&timer<=0;
   if(!active){if(parcel)parcel.visible=false;return;}
   if(order.delivered){
    if(timer>0)timer-=dt;
@@ -110,7 +113,9 @@ export function installDelivery(state,scene,camera){
   rotation.setFromAxisAngle(up, camera.rotation.y+(reduceMotion?0:elapsed*2.5));
   parcel.quaternion.copy(rotation).slerp(camera.quaternion,t);
  }
+ const offRate=state.on('delivery:rate',rating=>click({dataset:{rating}}));
  return {tick,view:()=>deliveryView(order),click,dispose(){
+  offRate();
   prompt.remove();parcel?.removeFromParent();
  }};
 }

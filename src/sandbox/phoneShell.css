@@ -41,12 +41,12 @@
 #sb-device.os-lowering{pointer-events:none;background:transparent}
 #sb-device.os-lowering .sb-grip{animation:os-out .2s cubic-bezier(.48,.02,.77,.47) both}
 @keyframes os-in{
- 0%{transform:translateY(112%) rotate(4deg)}
+ 0%{transform:translateY(108dvh) rotate(4deg)}
  60%{transform:translateY(-2.1%) rotate(-.65deg)}
  82%{transform:translateY(.5%) rotate(.1deg)}
  100%{transform:none}}
 @keyframes os-idle{50%{transform:translateY(-1.8px) rotate(.13deg)}}
-@keyframes os-out{10%{transform:translateY(-.4%)}100%{transform:translateY(120%) rotate(4deg)}}
+@keyframes os-out{10%{transform:translateY(-.4%)}100%{transform:translateY(108dvh) rotate(4deg)}}
 #sb-device .sb-grip:has(.os-still),.os-still *{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){#sb-device .sb-grip{animation:none!important}}
 @media(max-width:600px){

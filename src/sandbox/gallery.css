@@ -45,6 +45,13 @@
 .sg-photo a{justify-content:center;width:38px}
 .sg-photo img{flex:1;min-height:0;aspect-ratio:auto;object-fit:contain;border-radius:0}
 .sg-photo span{padding:10px;text-align:center;font-size:12px;color:#ddd}
+.sg-photo footer{display:flex;justify-content:space-evenly}
+#sb-device .sg-photo [data-wall]{min-height:44px;color:#8dc5ff;font:600 clamp(11px,4cqw,15px) var(--ios)}
+#sb-device .sg-camera :is([data-flip],[data-flash]){height:44px;width:44px;color:white;background:#232328c9;border-radius:50%}
+#sb-device .sg-lens [data-flash]{position:absolute;top:5px;right:5px;display:grid;place-items:center}
+.sg-lens [data-flash] svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.8}
+#sb-device .sg-lens [data-flash][aria-pressed=true]{color:#ffda53}
+#sb-device .sg-controls [data-flip][aria-pressed=true]{background:#f5f5f7;color:#16161b}
 @media(max-height:560px){
  .sg-lens{aspect-ratio:4/3}
  .sg-camera{gap:2px}

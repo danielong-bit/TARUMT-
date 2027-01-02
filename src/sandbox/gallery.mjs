@@ -1,9 +1,12 @@
 import {phoneAnomalyEvents as anomaly} from './contracts.mjs';
 import {campusTime} from './studentScreen.mjs';
+import {selfieRig} from './selfie.mjs';
+import {wallpaper} from './wallpaper.mjs';
 
 const LIMIT=18;
 
 const icons={
+ flip:'M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6',
  gallery:'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8a1 1 0 1 0 .01 0',
  flash:'M14 2 4.5 13h6L9 22l10-12h-6Z',
  back:'M15 5 8 12l7 7',
@@ -50,6 +53,8 @@ function drawSilhouette(ctx,w,h,zoom){
 
 export function installGallery(state,scene,camera,renderer){
  const photos=[];
+ const selfie=selfieRig(scene,camera,state);
+ let front=false;
  let id=0,selected=null,preview=false,pending=null,saving=false,disposed=false;
  let mode='camera',message='',zoom=1,flash=false;
  const compact=globalThis.matchMedia?.('(max-height: 560px)');
@@ -94,7 +99,17 @@ export function installGallery(state,scene,camera,renderer){
   if(state.scene.phone)refresh();
  }
  let live=null;
- function mount(canvas){live=canvas;preview=!!canvas;}
+ function mount(canvas){
+  live=canvas;preview=!!canvas;state.scene.phoneCamera=!!canvas;
+ }
+ function orbit(dx,dy){
+  if(!front||!live)return false;
+  selfie.orbit(dx,dy);return true;
+ }
+ function frame(dt,draw){
+  if(!(pending?.front??(front&&live&&state.scene.phone))||state.mode==='CUTSCENE')return draw();
+  try{selfie.begin(dt);draw();}finally{selfie.end();}
+ }
  function capture(){
   if(disposed||(!pending&&!preview&&!live))return;
   if(pending){
@@ -120,14 +135,20 @@ export function installGallery(state,scene,camera,renderer){
   catch{live=null;lens.replaceWith('Preview unavailable');}
  }
  function reset(){
+  front=false;selfie.reset();
   selected=null;preview=false;mode='camera';message='';zoom=1;flash=false;
  }
  function click(button){
   if(disposed)return;
   const b=button.dataset;
+  if(b.wall!==undefined&&selected){wallpaper(button,b.wall==='reset'?null:selected.src);return;}
+  if(b.flip!==undefined){
+   front=!front;selfie.reset();button.setAttribute('aria-pressed',String(front));
+   return;
+  }
   if(b.shutter!==undefined){
    if(saving||mode!=='camera')return;
-   pending=options();state.scene.cameraPending=true;saving=true;message='';button.disabled=true;
+   pending={...options(),front};state.scene.cameraPending=true;saving=true;message='';button.disabled=true;
    const curtain=button.closest?.('.sg-camera')?.querySelector('.sg-curtain');
    if(!state.scene.reduceMotion&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
     curtain?.animate([{opacity:.95},{opacity:0}],{duration:220,easing:'ease-out'});
@@ -157,7 +178,8 @@ export function installGallery(state,scene,camera,renderer){
    return `<section class="sg-photo">
     <div><button data-roll>${icon('back')}Back</button>
      <a href="${src}" download="TAR-UMT-${label}-${time.replace(':','')}.jpg" aria-label="Save JPEG">${icon('save')}</a></div>
-    ${image(selected)}<span>${label} · ${time}</span></section>`;
+    ${image(selected)}<span role="status">${label} · ${time}</span>
+    <footer><button data-wall="set">Use as Wallpaper</button><button data-wall="reset">Reset</button></footer></section>`;
   }
   if(mode==='recents'){
    return `<section class="sg-roll">
@@ -168,12 +190,13 @@ export function installGallery(state,scene,camera,renderer){
   }
   preview=true;
   return `<section class="sg-camera">
-   <div class="sg-lens"><canvas data-lens aria-label="Campus view"></canvas><div class="sg-curtain"></div></div>
+   <div class="sg-lens"><canvas data-lens aria-label="Campus view"></canvas><div class="sg-curtain"></div>
+    <button data-flash aria-label="Flash" aria-pressed="${flash}">${icon('flash')}</button></div>
    <div class="sg-zoom">${[1,2].map(z=>`<button data-zoom="${z}" aria-pressed="${zoom===z}">${z}×</button>`).join('')}</div>
    <div class="sg-controls">
     <button data-roll aria-label="Open Recents">${thumb(photos[0])}</button>
     <button data-shutter aria-label="Take photo" ${saving?'disabled':''}></button>
-    <button data-flash aria-label="Flash" aria-pressed="${flash}">${icon('flash')}</button>
+    <button data-flip aria-label="Flip camera" aria-pressed="${front}">${icon('flip')}</button>
    </div><span role="status">${message}</span>
   </section>`;
  }
@@ -187,9 +210,11 @@ export function installGallery(state,scene,camera,renderer){
   return true;
  }
  function dispose(){
+  mount(null);pending=null;state.scene.cameraPending=false;
+  selfie.dispose();
   disposed=true;stopGhost();stopReset();stopSync();stopWitness();
   compact?.removeEventListener('change',reframe);
   photos.forEach(release);photos.length=0;selected=null;
  }
- return {capture,view,click,dispose,update,reset,mount};
+ return {capture,view,click,dispose,update,reset,mount,frame,orbit};
 }

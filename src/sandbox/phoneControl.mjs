@@ -35,21 +35,59 @@ export function controlCenter(device,state){
  }
  function show(open){
   if(open===!center.hidden)return;
+  center.classList.remove('os-pulled');
   center.hidden=!open;
   screen.inert=open;
   trigger.setAttribute('aria-expanded',String(open));
   if(open){sync();center.querySelector('button').focus({preventScroll:true});}
  }
- // Pointer capture keeps the pull gesture local to the right status area.
- let start;
- trigger.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  start=e.clientY;trigger.setPointerCapture(e.pointerId);
- };
- trigger.onpointercancel=()=>start=null;
- trigger.onpointerup=e=>{if(start!=null&&e.clientY-start>22)show(true);start=null;};
- trigger.onclick=e=>{e.stopPropagation();show(true);};
+ // A pull owns one pointer, independently of walking and world look.
+ let pull,settling,ignoreUntil=0;
+ const reduced=()=>scene.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const clear=()=>{center.style.transform=center.style.opacity='';center.classList.remove('os-pulling');};
+ function stop(){
+  settling?.cancel();settling=null;pull=null;clear();show(false);
+ }
+ function begin(e){
+  if(pull||e.button!==0||e.target.closest('input,label'))return;
+  const opening=center.hidden;
+  if(opening&&!e.target.closest('.os-signal'))return;
+  if(!opening&&!center.contains(e.target))return;
+  settling?.cancel();settling=null;clear();
+  pull={id:e.pointerId,y:e.clientY,opening,drag:false,dy:0};
+  e.target.setPointerCapture(e.pointerId);
+ }
+ device.addEventListener('pointerdown',begin);
+ device.addEventListener('pointermove',e=>{
+  if(!pull||pull.id!==e.pointerId)return;
+  const dy=e.clientY-pull.y;
+  if(!pull.drag&&Math.abs(dy)<7)return;
+  if(pull.opening&&dy<0&&!pull.drag)return;
+  pull.drag=true;pull.dy=dy;
+  center.classList.add('os-pulling');
+  center.hidden=false;
+  const progress=Math.min(1,Math.max(0,Math.abs(dy)/Math.max(1,device.clientHeight*.62)));
+  const shift=pull.opening?Math.min(0,dy/device.clientHeight*100-100):dy/device.clientHeight*100;
+  center.style.transform=reduced()?'':`translateY(${shift}%)`;
+  center.style.opacity=String(pull.opening?.32+.68*progress:1-.75*progress);
+ });
+ function finish(e,cancel=false){
+  if(!pull||e.pointerId!==pull.id)return;
+  const {opening,drag,dy}=pull;pull=null;
+  if(!drag)return;
+  ignoreUntil=performance.now()+260;
+  const open=cancel?!opening:opening?dy>=28:Math.abs(dy)<36;
+  const from={transform:center.style.transform||'none',opacity:center.style.opacity};
+  const to={transform:open||reduced()?'none':'translateY('+(dy>0&&!opening?100:-100)+'%)',opacity:open?'1':'0'};
+  settling=center.animate([from,to],{duration:reduced()?150:230,easing:'cubic-bezier(.32,.72,0,1)'});
+  settling.onfinish=()=>{center.classList.toggle('os-pulled',open);clear();center.hidden=!open;screen.inert=open;
+   trigger.setAttribute('aria-expanded',String(open));if(open)sync();settling=null;};
+ }
+ device.addEventListener('pointerup',e=>finish(e));
+ for(const ev of ['pointercancel','lostpointercapture'])device.addEventListener(ev,e=>finish(e,true));
+ trigger.onclick=e=>{e.stopPropagation();if(performance.now()>=ignoreUntil)show(true);};
  center.onclick=e=>{
+  if(performance.now()<ignoreUntil){e.stopPropagation();return;}
   e.stopPropagation();
   if(!(e.target instanceof Element))return;
   const key=e.target.closest('button')?.dataset.control;
@@ -76,8 +114,8 @@ export function controlCenter(device,state){
  device.addEventListener('keydown',e=>{
   if(!center.hidden&&e.key==='Escape'){e.stopPropagation();show(false);trigger.focus();}
  });
- return {hide:()=>show(false),sync(){if(!center.hidden)sync();},dispose(){
-  if(music)state.emit(sandboxEvents.sfx,{key:'music',active:false});
+ return {hide:stop,sync(){if(!center.hidden)sync();},dispose(){
+  stop();if(music)state.emit(sandboxEvents.sfx,{key:'music',active:false});
   center.remove();
  }};
 }

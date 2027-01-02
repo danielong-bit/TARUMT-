@@ -4,8 +4,11 @@
  height:var(--unit);min-height:42px;border-radius:24px;padding:0 16px;gap:7px;
  background:#074e54;color:#fff;font-weight:680;box-shadow:var(--lift);border:1px solid #ffffff47;
 }
-#campus-portal #oa-friends:hover{background:#08646a}
-#campus-portal #oa-friends.connected{background:#0a7175}
+body #campus-portal #oa-friends:is(:hover,:focus-visible,:active,.connected){
+ background:#085962;color:#fff;border-color:#248a93
+}
+body #campus-portal #oa-friends :is(span,output,svg){color:inherit}
+body #campus-portal #oa-friends:is(:hover,:focus-visible,.connected) output::before{background:#6fffc7}
 #campus-portal:is(.oa-owner-workspace,.oa-recording) #oa-friends{display:none}
 @media(max-width:680px){
  #campus-portal #oa-friends{right:calc(var(--pad) + 52px);font-size:13px;padding:0 10px;min-height:44px;gap:5px}

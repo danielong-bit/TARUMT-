@@ -946,7 +946,7 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  renderer,scene,mirror,mover,player:p,direct:!film,mobile:touch||compact,volume:()=>mute||paused?0:playerAudio.volume,
  lock(keepWalking=false){
   closeWalkTools();autoWalk=null;
-  if(!keepWalking||touch)clearWalkInput();
+  if(!keepWalking)clearWalkInput();
   hadLock=false;
   document.exitPointerLock?.();$('help').hidden=true;
  },
@@ -958,8 +958,10 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
 // Use the same yaw/pitch integrator as the exposed campus canvas.
-sandbox.state.on('phone:aim',({dx,dy})=>look(dx,dy));
-sandbox.state.on('phone:typing',clearWalkInput);
+sandbox.state.on('phone:aim',({dx,dy})=>{
+ if(!sandbox.chaos.gallery.orbit(dx,dy))look(dx,dy);
+});
+sandbox.state.on('phone:typing',()=>{keys.clear();velX=velZ=0;});
 Object.assign(sandbox.state.scene,phonePrefs,{muted:mute,volume:playerAudio.volume});
 sandbox.state.on('phone:volume',v=>{
  if(Number.isFinite(v)){playerAudio.volume=T.MathUtils.clamp(v,0,1);syncPlayerAudio();sandbox.chaos.audio.sync();}
@@ -1351,7 +1353,7 @@ document.addEventListener('mousemove',e=>{
  if(skipLockMove){skipLockMove=false;return;}
  lockedLook(e.movementX,e.movementY,look);
 });
-renderer.domElement.addEventListener('pointerdown',e=>{if(paused||studentDialogue.isOpen()||document.pointerLockElement)return;tryCapturePointer(renderer.domElement,e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerdown',e=>{if(drag||paused||studentDialogue.isOpen()||document.pointerLockElement)return;tryCapturePointer(renderer.domElement,e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
 renderer.domElement.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){look(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;}});
 onEv(renderer.domElement,['pointerup','pointercancel','lostpointercapture'],e=>{if(e.pointerId===drag?.id)drag=null;});
 const stick=$('stick');let stickRect=null;
@@ -1675,9 +1677,9 @@ function cycle(t,prepare=false,preloading=false){
  reflState.moveInterval=movingView&&!isSoftwareGl?(budget.heavy?.14:budget.tier>=2?.11:.065):0;
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  const filmPower=budget.heavy?0.58:budget.tier>=3?0.78:1;
- renderInView(scene,camera,mirror,sun,()=>{
+ sandbox.chaos.gallery.frame(dt,()=>renderInView(scene,camera,mirror,sun,()=>{
   if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower,tier:filmTier});else renderer.render(scene,camera);
- });
+ }));
  sandbox.chaos.gallery.capture();
  sandbox.chaos.capture();
  if(!trailer&&blend===target&&eraViewStable()){

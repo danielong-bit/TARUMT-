@@ -181,7 +181,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  function input(e){
   if(state.scene.phone){
    if(e.code!=='Escape'&&e.code!=='Tab'&&e.target?.closest?.('textarea,input:not([type=range]),[contenteditable]'))return;
-   if(['Escape','Tab','KeyI','KeyP'].includes(e.code)){
+   if(['Escape','Tab','KeyP'].includes(e.code)){
     if(!e.repeat)phone.close();
    }else if(['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight','Enter','Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))return;
   }else if(machine.phase==='DRAG_OUT'){
@@ -192,7 +192,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  window.addEventListener('keydown',input,true);
  return {tick,capture,audio,open:campus.open,bindHand:community.bindHand,get target(){return community.target??campus.target;},
   gallery,get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
-  get motionLocked(){return !!state.scene.activity||machine.phase==='DRAG_OUT';},
+  get motionLocked(){return state.mode==='CUTSCENE'||machine.phase==='DRAG_OUT';},
   get locked(){return !!state.scene.phone||this.motionLocked;},
   get phase(){return machine.phase;},
   dispose(){

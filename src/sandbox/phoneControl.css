@@ -3,7 +3,7 @@
 .sb-phone .os-controls{position:absolute;inset:0;z-index:18;background:#18202d91;backdrop-filter:blur(23px) saturate(1.45);
  color:#fff;overflow:auto;overscroll-behavior:contain;padding:15% 7% 36px;box-sizing:border-box}
 .os-controls[hidden]{display:none}
-.sb-phone:not(.os-still) .os-controls{animation:os-pull .19s ease-out}
+.sb-phone:not(.os-still) .os-controls:not(.os-pulled,.os-pulling){animation:os-pull .19s ease-out}
 @keyframes os-pull{from{opacity:.45;transform:translateY(-8%)}}
 .os-panel{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .sb-phone .os-panel button,.os-panel label{border:1px solid #ffffff32;border-radius:26px;padding:16px 12px;

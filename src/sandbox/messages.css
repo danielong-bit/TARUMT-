@@ -43,6 +43,13 @@
 .im-line.im-out{justify-content:flex-end;--bubble:#0578e6;--ink:white;--time:#eef6ff}
 .im-out>div:before,.im-out>div:after{left:auto;right:-4px;transform:scaleX(-1)}
 .im-out>div:after{right:-12px}
+.sb-phone .im-chat .im-line [data-note]{display:flex;align-items:center;gap:7px;width:100%;min-height:42px;color:#0767ca}
+.im-line [data-note] b{display:grid;place-items:center;flex:none;background:#0874de;color:white;width:29px;height:29px;border-radius:50%;font-size:12px}
+.im-line [data-note] span{display:flex;align-items:center;justify-content:space-between;flex:1}
+.im-line [data-note] i{background:currentColor;width:2px;border-radius:2px}
+.im-line [data-note] small{font-size:11px;font-variant-numeric:tabular-nums}
+.im-stars{display:flex;justify-content:center}
+#sb-device .im-stars button{width:19%;min-height:44px;color:#df8300;font-size:23px}
 .im-line time{display:block;text-align:right;font-size:.7em;color:var(--time);font-weight:450;
  margin:2px 0 0;font-variant-numeric:tabular-nums}
 .im-chips{display:flex;gap:1.5cqw;padding:8px 3%;flex:none;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}

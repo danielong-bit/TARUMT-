@@ -41,6 +41,22 @@ test('catalog, drop, reply, rating and exact reorder have one live parcel',t=>{
  click({sugar:'Biasa'});click({reorder:''});advance(4);
  assert.equal(p.tea.sugar,'Kaw');assert.match(delivery.view(),/#430/);
 });
+test('ordering and rating through chat keep the phone open, then ease the prop into view',t=>{
+ const {state,rig,click,delivery,p,advance}=setup(t);
+ let closes=0;state.on('phoneClose',()=>closes++);
+ state.scene.phone=true;click({order:'tea'});advance(4);
+ assert.equal(closes,0);assert.equal(p.held,'tea');
+ assert.equal(rig.sockets.left.parent.visible,false);
+ state.emit('delivery:rate','4');
+ assert.match(delivery.view(),/4 stars/);
+ state.scene.phone=false;advance(.05);
+ const wrist=rig.sockets.left.parent;
+ assert.ok(wrist.visible);
+ const halfway=wrist.position.clone();advance(.4);
+ assert.ok(wrist.position.distanceTo(halfway)>.1);
+ state.scene.phone=true;advance(.04);assert.ok(wrist.visible);
+ advance(.4);assert.equal(wrist.visible,false);
+});
 test('borrowed pants protect immediately, preserve borrowed phone, selipar are wearable',t=>{
  const {state,p,cam,click,advance}=setup(t);
  cam.rotation.x=1;p.borrowed=true;click({order:'pants'});

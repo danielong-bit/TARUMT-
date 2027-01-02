@@ -1,0 +1,71 @@
+/* Only the handset and its hardware button receive pointer events. */
+#sandbox-hud #sb-device{
+ --h:min(clamp(460px,68dvh,660px),calc(100dvh - 38px - env(safe-area-inset-bottom)));
+ padding:10px max(26px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom));
+ align-items:flex-end;justify-content:flex-end;pointer-events:none;background:none
+}
+#sandbox-hud #sb-device .sb-grip{
+ width:clamp(236px,calc(var(--h) * 6 / 13),350px);height:var(--h);
+ --radius:44px;--lip:6px;pointer-events:auto
+}
+#sandbox-hud #sb-device.os-lowering .sb-grip{pointer-events:none;animation-duration:.28s}
+#sandbox-hud #sb-device .os-put{
+ left:-60px;top:auto;bottom:2px;transform:none;background:#fff;color:#101a2b;display:grid;place-items:center;
+ padding:0;border:none;box-shadow:0 2px 12px #010a224f;width:46px;height:46px;border-radius:50%
+}
+#sb-device .os-put:active{scale:.95}
+#sb-device .os-signal,#sb-device .os-controls{touch-action:none}
+#sb-device .os-controls.os-pulling{animation:none}
+#sb-device .os-controls .os-dismiss{touch-action:none}
+#sb-device .os-controls .os-panel{gap:8px}
+#sb-device .os-panel button{padding:12px 5px;font-size:clamp(12px,4.4cqw,14px)}
+#sb-device .os-panel button[data-control=music]{padding-inline:10px;gap:7px}
+#sb-device .os-panel [data-control=music] svg{padding:7px}
+#sb-device .os-panel [data-control=music] b{margin-right:2px}
+#sb-device .sb-launcher{gap:4cqw;padding-top:2%}
+#sb-device .sb-title .os-back{font-size:clamp(12px,4.6cqw,14px);padding-left:6px}
+#sb-device .sb-title .os-signal{padding-right:8px;gap:3px}
+#sb-device .os-reveal{position:absolute;inset:0;overflow:hidden;pointer-events:none;
+ background:var(--wall,var(--city)) center/cover;filter:blur(3px);padding-top:44px}
+#sb-device .os-reveal .sb-launcher{height:calc(100% - 48px)}
+#sb-device .os-lifting .sb-screen{position:relative;background:inherit;transform-origin:center;box-shadow:0 6px 25px #0005}
+#sb-device .os-lifting[data-tab=lock] .sb-screen{background:var(--wall,var(--sky,var(--auto))) center/cover}
+#sb-device .sb-phone[data-wall]:is([data-tab=home],[data-tab=lock],[data-tab=search]){background-image:var(--wall)}
+#sb-device .sb-grip:has(.os-still){animation:os-fade .15s!important}
+#sb-device.os-lowering .sb-grip:has(.os-still){animation:os-fade .15s reverse both!important}
+@keyframes os-fade{from{opacity:0}to{opacity:1}}
+/* Preserve independent movement and the phone shortcut while hiding other tools. */
+body:has(#sb-device:not([hidden])) #touch:not([hidden]) #stick,
+body:has(#sb-device:not([hidden])) #sandbox-hud .sb-kit button[data-kit=phone]{visibility:visible!important}
+body:has(#sb-device:not([hidden])) #sandbox-hud .sb-kit{bottom:auto;top:80px;right:auto;left:16px;pointer-events:none}
+body:has(#sb-device:not([hidden])) #sandbox-hud [data-kit=phone]{background:#0b2039ed;color:white}
+body:has(#sb-device:not([hidden])) #sandbox-hud [data-kit=phone] kbd{display:none}
+@media(max-width:600px),(pointer:coarse) and (orientation:portrait){
+ #sandbox-hud #sb-device{
+  --h:min(79dvh,calc(100dvh - 110px - env(safe-area-inset-bottom)),calc((100vw - 42px)*2.1667));
+  align-items:flex-start;padding:calc(14px + env(safe-area-inset-top)) 14px 0 0
+ }
+ #sandbox-hud #sb-device .sb-grip{
+  width:min(100vw - 32px,max(230px,calc(var(--h)*6/13)));
+  height:min(var(--h),calc(100dvh - 122px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))
+ }
+ #sandbox-hud #sb-device .os-put{right:6px;left:auto;bottom:-62px}
+ body:has(#sb-device:not([hidden])) #touch #stick{width:86px;height:86px;bottom:calc(12px + env(safe-area-inset-bottom));left:12px}
+ body:has(#sb-device:not([hidden])) #sandbox-hud .sb-kit{top:auto;left:calc(50vw - 24px);bottom:calc(19px + env(safe-area-inset-bottom))}
+}
+@media(max-height:560px){
+ #sandbox-hud #sb-device .sb-grip{width:min(290px,72vw);--radius:30px}
+ #sb-device .os-panel button{min-height:52px;padding-block:4px;gap:1px}
+ #sb-device .os-controls{padding-top:8px}
+ #sb-device .os-controls .os-panel{gap:4px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #sandbox-hud #sb-device{--h:calc(100dvh - 28px - env(safe-area-inset-bottom));padding:10px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom));align-items:flex-end}
+ #sandbox-hud #sb-device .sb-grip{width:min(280px,54vw);height:var(--h)}
+ #sandbox-hud #sb-device .os-put{right:auto;left:-58px;bottom:0}
+ body:has(#sb-device:not([hidden])) #sandbox-hud .sb-kit{left:14px;top:12px;bottom:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ #sandbox-hud #sb-device .sb-grip{animation:os-fade .15s!important}
+ #sandbox-hud #sb-device.os-lowering .sb-grip{animation:os-fade .15s reverse both!important}
+}

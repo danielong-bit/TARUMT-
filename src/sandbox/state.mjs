@@ -1,11 +1,17 @@
 import {soften} from './phoneSystem.mjs';
+export function inputMode(scene){
+ if(scene.activity||scene.phase==='DRAG_OUT')return 'CUTSCENE';
+ if(!scene.phone)return 'WORLD';
+ return scene.phoneCamera?'PHONE_CAMERA':'PHONE_OPEN';
+}
 // One session per walking world. Events are local, never sent to friend rooms.
 export function createSandbox(){
  const events=new EventTarget();
  const player={x:0,y:0,z:0,speed:0,focus:null,offenseCount:0,borrowed:false,outfit:'violator',held:null,showing:false,sprint:false};
  player.tea={remaining:3,elapsed:null};
- const scene={walking:false,phase:'PATROL',hour:0,era:0};
+ const scene={walking:false,phase:'PATROL',hour:0,era:0,phone:false,phoneCamera:false};
  return {
+  get mode(){return inputMode(scene);},
   player,scene,
   on(type,fn){
    const receive=e=>fn(e.detail);

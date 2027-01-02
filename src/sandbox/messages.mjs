@@ -3,6 +3,11 @@ const titles=new Map([['Auntie','Yum Yum Auntie'],['Shuttle','Campus Shuttle']])
 const title=who=>escape(titles.get(who)??who);
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>';
 const replies=['Thanks Auntie!','Jangan tumpah','Where got!'];
+function note(text){
+ const seconds=Math.max(2,Math.round(text.split(/\s+/).length/2.8));
+ const bars=Array.from({length:22},(_,i)=>'<i style="height:'+(4+Math.round(16*Math.abs(Math.sin(i*2.2)*Math.cos(i*.45))))+'px"></i>').join('');
+ return `<button data-note aria-label="Play voice note"><b>▶</b><span>${bars}</span><small>0:${String(seconds).padStart(2,'0')}</small></button>`;
+}
 const answers={
  Auntie:['Welcome, come again ah!','Steady lah, double bag for you!','Auntie saw you at Gate 1 lah 😂'],
  Shuttle:['See you at Gate 1!','Hold on to your drink!','Meet at the Gate 1 bus stop.'],
@@ -27,6 +32,27 @@ function avatar(who){
 export function conversations(state,items,display,clock){
  const drafts=new Map();
  let contact='Auntie',welcome;
+ let playing,utterance;
+ function stopNote(){
+  if(!playing)return;
+  playing.querySelector('b').textContent='▶';playing.setAttribute('aria-label','Play voice note');
+  playing=null;utterance=null;
+  globalThis.speechSynthesis?.cancel();
+ }
+ function playNote(button){
+  const same=playing===button;stopNote();if(same)return;
+  const synth=globalThis.speechSynthesis;
+  const icon=button.querySelector('b');
+  if(!synth||state.scene.muted||state.scene.volume===0){
+   icon.textContent='–';setTimeout(()=>icon.textContent='▶',900);return;
+  }
+  const msg=utterance=new SpeechSynthesisUtterance(button.nextElementSibling.textContent);
+  const voices=synth.getVoices().filter(v=>v.localService&&v.lang.startsWith('en'));
+  msg.voice=voices.find(v=>/en-(MY|SG)/.test(v.lang))??voices[0]??null;
+  msg.lang=msg.voice?.lang??'en-MY';msg.volume=state.scene.volume??1;
+  playing=button;icon.textContent='Ⅱ';button.setAttribute('aria-label','Stop voice note');
+  msg.onend=msg.onerror=()=>{if(utterance===msg)stopNote();};synth.speak(msg);
+ }
  const contactOf=m=>m.from==='You'?m.to||'Auntie':m.from;
  const lines=()=>items.filter(m=>contactOf(m)===contact);
  function list(){
@@ -43,10 +69,12 @@ export function conversations(state,items,display,clock){
   const log=lines().reverse();
   if(contact==='Auntie'&&!log.length)welcome??={from:'Auntie',text:'Hungry ah? Order from Yum Yum, I send straight to you!',time:clock()};
   if(contact==='Auntie'&&welcome&&log.length<36)log.unshift(welcome);
-  return log.map(m=>{
+  const html=log.map(m=>{
    m.unread=false;
-   return `<div class="im-line${m.from==='You'?' im-out':''}"><div>${escape(display(m.text))}<time>${m.time}</time></div></div>`;
+   const text=display(m.text);
+   return `<div class="im-line${m.from==='You'?' im-out':''}"><div>${m.from==='Auntie'?note(text):''}<span>${escape(text)}</span><time>${m.time}</time></div></div>`;
   }).join('');
+  return html+(contact==='Auntie'&&state.scene.deliveryRating?`<div class="im-stars">${[1,2,3,4,5].map(n=>`<button data-rating="${n}" aria-label="${n} stars">★</button>`).join('')}</div>`:'');
  }
  function view(){
   if(!contact)return list();
@@ -94,11 +122,13 @@ export function conversations(state,items,display,clock){
  }
  function click(button){
   const b=button.dataset;
+  if(b.note!==undefined){playNote(button);return;}
+  if(b.rating){state.emit('delivery:rate',b.rating);return;}
   if(b.quick!==undefined){send(replies[b.quick],+b.quick);return;}
   if(b.inbox===undefined&&!b.thread)return;
-  contact=b.thread||null;
+  stopNote();contact=b.thread||null;
   const screen=button.closest('.sb-screen');
   screen.innerHTML=view();bind(screen);
  }
- return {view,bind,update,click,reset(){contact=items.find(m=>m.unread&&['Unknown','Pedometer'].includes(m.from))?.from||'Auntie';}};
+ return {view,bind,update,click,stopNote,reset(){contact=items.find(m=>m.unread&&['Unknown','Pedometer'].includes(m.from))?.from||'Auntie';}};
 }
