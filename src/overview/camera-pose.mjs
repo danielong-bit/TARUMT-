@@ -9,6 +9,11 @@ export const overviewFov=34;
 // If the lighting or viewport changed after the Gate 1 warm-up, reserve
 // the final descent until the walking loop can actually submit a frame.
 export function approachProgress(transition,now,canLand){
+ // Don't count an interrupted render loop or a GPU handoff as visible flight.
+ if(transition.lastDraw!=null){
+  transition.start+=Math.max(0,now-transition.lastDraw-100);
+  transition.lastDraw=now;
+ }
  const elapsed=(now-transition.start)/transition.duration;
  if(canLand&&!canLand()&&elapsed>.65){
   const u=.65+.2*(1-Math.exp((.65-elapsed)/.2));

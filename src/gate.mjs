@@ -1,3 +1,4 @@
+import {paintPaving,finishPaving} from './gate-paving.mjs';
 import {makeNightMask,nightSign} from "./campus-night-signs.mjs";
 import {BOOM_ANCHOR,buildGateBoom} from "./gate1-boom.mjs";
 import {gateAngle,gatePoint} from "./gate-alignment.mjs";
@@ -6,19 +7,8 @@ import {buildGateNotices,drawGateNotices} from "./gate-notices.mjs";
 import {gatePlacement} from "./gate-model.mjs";
 import {gateGlass,galvanisedRail} from "./campus-materials.mjs";
 
-const apronW=28.1,apronD=23.1,bandW=27.9,bandD=1.58,apronRep=[7,5.75],patSz=240,settSz=256;
-const bandRep=[apronRep[0]*patSz*bandW/(apronW*settSz),apronRep[1]*patSz*bandD/(apronD*settSz)];
-const HEX=[[0,6],[3.6,0],[10.9,0],[14.5,6],[10.9,12],[3.6,12]];
-function paintHex(ctx,w,h,fillAt){
- for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24)for(let j=0;j<2;j++){
-  const ox=x+j*12+(y%24?6:0),oy=y+(j?6:0),col=fillAt(x,y,j);
-  for(const wrap of [-h,0,h]){
-   ctx.fillStyle=col;ctx.beginPath();
-   for(const [i,[u,k]] of HEX.entries()){const xx=ox+.5+u*.92,yy=oy+wrap+.45+k*.925;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
-   ctx.closePath();ctx.fill();
-  }
- }
-}
+const apronW=28.1,apronD=23.1,bandW=27.9,bandD=1.58,apronRep=[7,5.75],settSz=256;
+const bandRep=[apronRep[0]*bandW/apronW,apronRep[1]*bandD/apronD];
 function finishApronInset(T,motif,stone,lite){
  if(typeof document>"u")return;
  const cv=document.createElement("canvas"),w=cv.width=336,h=cv.height=592,c=cv.getContext("2d");
@@ -45,25 +35,17 @@ export function buildGate(T,a,gx,gz){
   ["brushed metal","#939d98"],["guard laminate","#aaa18c"],["guard electronics","#303335"],["guard paper","#cac5b6"]
  ].map(([n,c])=>mat(n,c));
  const brick=a.canvasMat("Gate 1 terracotta setts","#a08b7f",(ctx,w,h)=>{
-  for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24){
-   const v=49.5+rng()*8.5;
-   for(let j=0;j<2;j++){
-    const ox=x+j*12+(y%24?6:0),oy=y+(j?6:0);
-    for(const wrap of [-h,0,h]){
-     ctx.fillStyle=`hsl(17,38%,${v+j*1.3}%)`;ctx.beginPath();
-     for(const [i,[u,k]] of HEX.entries()){const xx=ox+.5+u*.92,yy=oy+wrap+.45+k*.925;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
-     ctx.closePath();ctx.fill();
-    }
-   }
-  }
+  // Preserve the seeded stream used by the rest of the campus.
+  for(let y=0;y<h;y+=12)for(let x=-18;x<w;x+=24)rng();
+  paintPaving(ctx,w,true);
  },bandRep);
  let apron=asphalt;
  if(typeof document<"u"){
   const cv=document.createElement("canvas");cv.width=cv.height=settSz;const c=cv.getContext("2d");
-  c.scale(settSz/patSz,settSz/patSz);c.fillStyle="#676863";c.fillRect(0,0,patSz,patSz);
-  paintHex(c,patSz,patSz,(x,y,j)=>`hsl(40,3%,${45+(((Math.imul(x+319,73244475)^Math.imul(y+j+23,295559667))>>>0)%5)}%)`);
+  paintPaving(c,settSz,false);
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...apronRep);t.anisotropy=a.lite?2:8;
   apron=asphalt.clone();apron.map=t;
+  finishPaving(T,c,apron,brick,a.lite);
  }
  const darkGlass=gateGlass(T),broken=gateGlass(T,!0),galvanised=galvanisedRail(T);
  const rimY=6.2,rx=10.1,rz=3.65,n=88,cylGeo=new T.CylinderGeometry(1,1,1,40),rodGeo=new T.CylinderGeometry(1,1,1,8),rods=new Map();

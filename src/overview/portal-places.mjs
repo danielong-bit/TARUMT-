@@ -71,7 +71,10 @@ export function portalPlaces(state){
  function more(){
   const {ctx,section,lastSpot}=state;
   if(section==='more')return dismiss();dismiss();
-  openPlayerMore(ctx,{owner:__OWNER__,protocol:location.protocol,online:navigator.onLine,resume:!!lastSpot,fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,actions:{
+  openPlayerMore(ctx,{reduced:state.motion.reduceMotion,owner:__OWNER__,protocol:location.protocol,online:navigator.onLine,resume:!!lastSpot,fullscreenEnabled:document.fullscreenEnabled,fullscreen:!!document.fullscreenElement,actions:{
+   motion:()=>{state.setReduced(!state.motion.reduceMotion);state.camera.schedule();
+    const button=el('motion'),label='Reduce Motion · '+(state.motion.reduceMotion?'On':'Off');
+    button.lastChild.textContent=button.title=label;button.setAttribute('aria-label',label);},
    studio:admin,login:()=>{if(navigator.onLine!==false&&/^https?:$/.test(location.protocol))window.open('/admin','_top');else{dismiss();more();}},
    story:storyPanel,bus:()=>tool('bus'),directions:()=>tool('nav'),stats,fix:report,builders:()=>openBuilders(state.plan.places),'my-reports':()=>corrections.list(),
    'go-gate-1':()=>start('gate-1'),'go-arena-roof':()=>start('arena-roof'),'go-classic':()=>start('classic'),

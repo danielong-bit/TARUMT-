@@ -25,7 +25,7 @@ import {busSchedulePanel} from './bus-schedule-panel.mjs';
 import {inspect} from './tools.mjs';
 import {openCampusTours} from './player-discovery.mjs';
 import './portal.css';import './tools.css';
-export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,smooth,software,corrections,student,initial,preload=false,ownerHome=false,onWalkRequest}){
+export function portalUI({T,getGate,renderer,loading,previews,lite,touch,motion,setReduced,smooth,software,corrections,student,initial,preload=false,ownerHome=false,onWalkRequest}){
  const root=document.getElementById('campus-portal'),el=id=>root.querySelector('#oa-'+id);
  let camera,plan,model,current=null,section='',game=null,bootStart,lastSpot=null,ctx,cleanup=null,previous=null;
  let studio=null,studioDock=null,studioActive=false,studioTool='inbox',phase='Entering campus…',pendingFlight=null;
@@ -76,8 +76,8 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  }
  const report=()=>corrections.open({capture:camera.capture,place:current?.label});
  const prepareWalk=()=>warmWhenIdle(onWalkRequest,()=>!game&&!root.hidden&&!transfer.busy&&!loading.failed);
- const swap=viewSwap(renderer.domElement,reduce);
- const entry=walkEntry({renderer,el,swap,reduce,software,fail:error=>failStartup(error),finish(){
+ const swap=viewSwap(renderer.domElement);
+ const entry=walkEntry({renderer,el,swap,motion,software,fail:error=>failStartup(error),finish(){
   setOpen(false);root.classList.remove('oa-waiting');el('wait').hidden=true;
   for(const ch of root.children)ch.inert=false;
  }});
@@ -91,11 +91,11 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    pendingFlight=flightSelection(key);
    const point=key==='resume'&&lastSpot?{...lastSpot,arrival:key}:plan.places.find(p=>p.arrival===approachKey);
    if(cleanup)dismiss();
-   entry.begin(action,camera,point);
+   entry.begin(key,camera,point);
    if(!game){
     onWalkRequest?.(true);
     await walkReady;
-   }else if(action==='gate-1'&&!reduce)await paintLoading();
+   }else if(key==='gate-1'&&!motion.reduceMotion)await paintLoading();
    if(!currentRequest())return;
    destination={point,spawn:game.arrivals.find(p=>p.key===approachKey)};
    const drained=camera.hold();
@@ -125,7 +125,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
  });
  const start=a=>{if(!entry.committed)transfer.start(a);},reveal=()=>{if(startup.reveal())return;entry.reveal();loading.rendered('world');swap.reveal();};
  const {addPin,choose,search,stats,more,layers}=portalPlaces({
-  root,el,pins,previews,corrections,dismiss,tool,endTool,panel,start,report,admin,
+  root,el,pins,previews,corrections,dismiss,tool,endTool,panel,start,report,admin,motion,setReduced,
   get camera(){return camera;},get ctx(){return ctx;},get plan(){return plan;},
   get section(){return section;},get game(){return game;},get lastSpot(){return lastSpot;},
   set current(value){current=value;},set cleanup(value){cleanup=value;},
@@ -169,7 +169,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
   studio.show();
  }
  const expose=()=>{glassTime(env.hour);renderer.toneMappingExposure=campusExposure(env.hour);};
- const lighting=value=>{applyLighting({env,model,el,camera,renderer,active:()=>!root.hidden},value);glassTime(env.hour);};
+ const lighting=value=>{applyLighting({env,model,el,camera,renderer,motion,active:()=>!root.hidden},value);glassTime(env.hour);};
  async function init(){
   plan=campusPlan();step=startup.start();
   if(initial&&!ownerHome&&!preload)expectGate(renderer);
@@ -184,7 +184,7 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,reduce,
    }
   });
   model=result.model;
-  camera=makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,software,touch,choose,dismiss,failed:m=>loading.fail(m),progress:m=>loading.progress(m,'map'),
+  camera=makeCamera({T,root,renderer,model,plan,pins,motion,smooth,software,touch,choose,dismiss,failed:m=>loading.fail(m),progress:m=>loading.progress(m,'map'),
    rendered(){
     if(el('query').disabled)el('query').disabled=false;
     if(step){

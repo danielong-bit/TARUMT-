@@ -42,7 +42,7 @@ export function installShell(layer,state,render,close,homePreview){
  restoreWallpaper(device);
  let start,hideTimer,suppress=0,angle,tilt=0,spring=0,phase=0,bob=0;
  const calm=matchMedia('(prefers-reduced-motion: reduce)');
- const still=()=>state.scene.reduceMotion||calm.matches;
+ const still=()=>state.scene.reduceMotion??calm.matches;
  function finish(){
   clearTimeout(hideTimer);
   layer.hidden=true;layer.classList.remove('os-lowering');

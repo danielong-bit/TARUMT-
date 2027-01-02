@@ -20,6 +20,15 @@ test('a ready gate retains the original timing and a late gate reserves the desc
  assert.equal(at(1.6,true),1);
 });
 
+test('a stalled render loop never consumes the entire Gate 1 flight',()=>{
+ const flight={start:0,lastDraw:0,duration:diveDuration};
+ assert.equal(approachProgress(flight,16,()=>true),.01);
+ const after=approachProgress(flight,2600,()=>true);
+ assert.ok(after>.01&&after<.1);
+ for(let now=2616;now<=4200;now+=16)approachProgress(flight,now,()=>true);
+ assert.equal(approachProgress(flight,4216,()=>true),1);
+});
+
 function fixture(t){
  const target=new EventTarget(),replay=[];
  target.document=new EventTarget();

@@ -13,7 +13,7 @@ const text=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 const caption=(id,value)=>text(el(id).querySelector('span'),value);
 const empty=()=>({players:[],stage:0,arrived:[]});
 
-export function installFriends({T,scene,camera,getModel,reduce,image,release,travel,onStage,requestFrame}){
+export function installFriends({T,scene,camera,getModel,image,release,travel,onStage,requestFrame}){
  const {dialog,hud,mute}=mountPanel(image);
  let user=null,room=null,voice=null,avatars=null,me=null,state=empty(),lastStage=0;
  let joining=false,chat=false,unread=0,toastTimer,sharing=false,lastVoice='',lastList='',reconnecting=false;
@@ -236,7 +236,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
  function stateChanged(next){
   state=next;
   for(const id of muted)if(!next.players.some(p=>p.id===id))muted.delete(id);
-  if(!avatars&&getModel())avatars=friendAvatars({T,scene,camera,model:getModel(),reduce});
+  if(!avatars&&getModel())avatars=friendAvatars({T,scene,camera,model:getModel()});
   avatars?.sync(next.players.filter(p=>p.id!==user.id));
   if(lastStage!==next.stage){
    if(next.stage>lastStage){

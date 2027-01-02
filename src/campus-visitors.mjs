@@ -79,13 +79,13 @@ export function campusVisitors(T,scene,mover,reduce){
   }});
  }).catch(e=>console.warn('Nailoong model',e.message));
  return {
-  tick(t,dt,p,visible){
+  tick(t,dt,p,visible,reduced=reduce){
    group.visible=visible;
    if(!visible)return;
    for(const {root,yaw,pose} of actors){
     const x=p.x-root.position.x,z=p.z-root.position.z,d=Math.hypot(x,z);
     root.visible=d<42&&Math.abs(p.y-root.position.y)<7;
-    if(root.visible&&!reduce)pose(t,d,Math.atan2(x,z)-yaw,Math.max(0,Math.min(.06,dt)));
+    if(root.visible&&!reduced)pose(t,d,Math.atan2(x,z)-yaw,Math.max(0,Math.min(.06,dt)));
    }
   },
   dispose(){disposed=true;mixer?.stopAllAction();scene.remove(group);release(group);}

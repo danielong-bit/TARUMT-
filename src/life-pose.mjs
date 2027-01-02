@@ -5,8 +5,9 @@ import {yumQueueBeat} from './block-l/service-life.mjs';
 // Route motion and gait use the same elapsed time. Near walkers already
 // upload world-space bones every step, so sample those bones on every draw.
 // Farther walkers get independent deadlines, never a nearest-first queue.
-export function walkPose(av,slot,model,{fresh,moving,pace,s,d,inView,elapsed,reduce,a}){
- const walking=moving&&!reduce&&pace>0;
+export function walkPose(av,slot,model,{fresh,moving,pace,s,d,inView,elapsed,a}){
+ // Reduced camera motion must never detach the stride from route travel.
+ const walking=moving&&pace>0;
  if(fresh){
   av.action.reset().play();
   av.action.time=(a.idx*.137)%model.walk.duration;

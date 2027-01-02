@@ -40,7 +40,11 @@ test('driver, passengers and newly seated boarders keep their GPU skin on the mo
   const bus=installCampusBus(T,world,{lite,reduce:lite,loadStudent:()=>template,grade:(x,z)=>.02*x-.01*z});
   try{
    await new Promise(resolve=>setImmediate(resolve));
-   assert.equal(actors.length,lite?5:9);
+   assert.equal(actors.length,lite?3:4,'only one seated student, driver and boarders need the GLB');
+   assert.equal(bus.stats().occupants.seated,lite?3:6);
+   const seat=world.getObjectByName('Coach passenger 2');
+   assert.ok(seat.getObjectByName('LeftUpLeg').rotation.x < -1.3);
+   assert.ok(seat.getObjectByName('RightLeg').rotation.x > 1.3);
    let time=0;
    function tick(dt,p=null){bus.tick(time+=dt,dt,p);world.updateMatrixWorld(true);}
    const expected=new T.Matrix4();

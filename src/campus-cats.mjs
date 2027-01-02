@@ -59,11 +59,11 @@ export function installCampusCats(T,scene,options){
  return {prepare:start,enable(on){enabled=!!on;if(!enabled)root.visible=false;},
   tick(t,dt,p,camera,era){
    root.visible=enabled&&era<.45;
-   visitors.tick(t,dt,p,root.visible);hunt?.tick(t,p);
+   visitors.tick(t,dt,p,root.visible,options.motion?.reduceMotion);hunt?.tick(t,p);
    if(root.visible&&status==='waiting'&&spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<58))start();
    for(const c of cats){
     const s=c.spot,d=Math.hypot(s.x-p.x,s.z-p.z);c.wrapper.visible=catVisible(enabled,era,d,s.y-p.y,lite);
-    if(c.wrapper.visible&&!reduce){const elapsed=Math.min(.055,Math.max(0,dt));c.mixer.update(elapsed);c.t+=elapsed;}
+    if(c.wrapper.visible&&!(options.motion?.reduceMotion??reduce)){const elapsed=Math.min(.055,Math.max(0,dt));c.mixer.update(elapsed);c.t+=elapsed;}
    }
   },
   stats:()=>({status,error,spots:spots.map(({label,x,y,z,supportId})=>({label,x,y,z,supportId})),visible:root.visible?cats.filter(c=>c.wrapper.visible).length:0,poses:cats.map(c=>({label:c.spot.label,visible:root.visible&&c.wrapper.visible,time:c.t,clipTime:c.action.time}))}),

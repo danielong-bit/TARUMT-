@@ -125,6 +125,7 @@ test('walking rig samples every nearby frame and returns both feet to rest from 
   walkPose(av,slot,{walk,stride:1.6},params);
  };
  for(const frames of [7,19,33]){
+  params.reduce=frames===19;
   params.moving=true;params.d=6;
   for(let j=0;j<frames;j++){
    params.fresh=j===0;

@@ -1,5 +1,5 @@
 const phases=[['2025','Before','Open field'],['2025','After','Under construction'],['2026','Present','TAR UMT Arena']];
-export function bindTimeline(root,model,schedule,reduce){
+export function bindTimeline(root,model,schedule,motion){
  if(!model.timeline)return ()=>{};
  const rail=document.createElement('div');
  rail.id='oa-timeline';
@@ -15,7 +15,7 @@ export function bindTimeline(root,model,schedule,reduce){
   const wave=model.timeline;
   if(!reset&&wave.selected===i)return;
   const [year,name,detail]=phases[i];
-  wave.change(i,performance.now()/1000,reset||reduce);
+  wave.change(i,performance.now()/1000,reset||motion.reduceMotion);
   rail.style.setProperty('--step',i);
   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
   root.classList.toggle('oa-history',i!==2);

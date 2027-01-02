@@ -1,4 +1,5 @@
 import {makeStandRig} from '../life-student-social.mjs';
+import {featuredWalker} from '../life-classmates.mjs';
 import {walkPose} from '../life-pose.mjs';
 import {campusLifeRoutes,lifeRouteClock} from '../campus-life.mjs';
 import {onCampus} from '../student-flow.mjs';
@@ -20,12 +21,12 @@ export function walkers(T,scene,level,assets,lite){
  }
  for(const [location,points,n] of campusLifeRoutes){
   // Stop behind the crossing, away from through traffic and the booth.
-  const side=location.startsWith('Gate 1')?(location.includes('west')?-1:1):0;
+  const side=location.startsWith('Gate 1 · Arena')?(location.includes('west')?-1:1):0;
   const path=lane(side?[gateLocal(side*6.45,14),gateLocal(side*6.45,-8)]:points);
   for(let j=0;j<n+1;j++){
    const i=actors.length,speed=1.03+(i*7%11)*.042;
    const phase=(j+.42)/(n+1)*path.length/speed+(j%2?path.length/speed+1.8:0);
-   actors.push({i,location,path,speed,phase,h:1.58+i%6*.039,colors:outfit(i)});
+   actors.push({i,featured:featuredWalker(location,j),location,path,speed,phase,h:1.58+i%6*.039,colors:outfit(i)});
   }
  }
  const mesh=new T.InstancedMesh(new T.CapsuleGeometry(.5,.95,2,6),new T.MeshLambertMaterial({toneMapped:false}),actors.length*10);
@@ -50,7 +51,7 @@ export function walkers(T,scene,level,assets,lite){
    scheduled=actors.filter(a=>onCampus(hour,a.i,a.location));
   }
   for(const slot of slots)slot.wrapper.visible=false;
-  for(const {i,path,speed,phase,h,colors} of scheduled){
+  for(const {i,featured,path,speed,phase,h,colors} of scheduled){
    const {s,dir,moving,waiting=0}=lifeRouteClock(path.length,time,speed,phase);
    // Change lanes and heading during the scheduled rest, not on the first step out.
    const f=Math.min(1,Math.max(0,(waiting-.34)/1.16)),turn=f*f*(3-2*f);
@@ -58,7 +59,7 @@ export function walkers(T,scene,level,assets,lite){
    view.set(x,y+.9,z).project(camera);
    if(view.z>1||view.z< -1||Math.abs(view.x)>1.1||Math.abs(view.y)>1.1)continue;
    const yaw=Math.atan2(dx*dir,dz*dir)+Math.PI*turn;
-   if(camera.position.distanceToSquared(view.set(x,y,z))<1024&&near<maxRigs){
+   if(featured&&camera.position.distanceToSquared(view.set(x,y,z))<1024&&near<maxRigs){
     const model=assets.student?.();
     if(model){
      if(!slots[near]){

@@ -168,7 +168,7 @@ b(side*1.13,1.34,3.37,.044,.07,.14,0xc19a54);
  return {shell,interior,wheels,doors,steeringWheel:cabinKit.steeringWheel,cabinDetails:cabinKit.details,exteriorDetails:exteriorKit,visualMode,dispose:()=>resources.forEach(a=>a.dispose())};
 }
 
-export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,badgeUrl,loadStudent,pavementIndex,assistBoarding=false}={}){
+export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=false,motion,badgeUrl,loadStudent,pavementIndex,assistBoarding=false}={}){
  const root=new CoachGroup();root.name='TAR UMT / living shuttle';scene.add(root);
  const kit=makeBus(T,root,lite,badgeUrl),pose={},look={},samples=[0,0,0,0];
  const riders=createCoachPassengers(T,kit.interior,{loadStudent,lite,reduce});
@@ -246,6 +246,7 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
   return false;
  }
  function tick(_t,dt,p,_camera,era=0){
+  reduce=motion?.reduceMotion??reduce;
   if(disposed)return 0;
   root.visible=enabled&&era<.5;if(!root.visible){status='hidden';boarders.update(0,stopsSeen,door,passenger,false,p);return 0;}
   if(playerBoard&&dwell<1.1)dwell=1.1;
@@ -291,13 +292,13 @@ export function installCampusBus(T,scene,{grade=campusProfile,lite=false,reduce=
    if(progress===1&&Math.abs(turn)<.035)playerBoard=null;
   }
   if(!playerBoard){const d=p?Math.hypot(p.x-pose.x,p.z-pose.z):0,near=d<(lite?25:40),people=d<(lite?16:25);showCabin(passenger,near||passenger,people||passenger);}
-  boarders.update(elapsed,stopsSeen,door,passenger,root.visible,p);
+  boarders.update(elapsed,stopsSeen,door,passenger,root.visible,p,reduce);
   steering=pick(steering,steerTarget,Math.min(1,elapsed*4));kit.steeringWheel.rotation.z=steering;
   if(kit.interior.visible){
    if(lastCabinSpeed!==speed||lastCabinDoor!==door){
     kit.cabinDetails.update(speed,door,reduce);lastCabinSpeed=speed;lastCabinDoor=door;
    }
-   riders.tick(_t,steering);
+   riders.tick(_t,steering,reduce);
   }
   kit.exteriorDetails.update(speed,door);return speed;
  }

@@ -155,19 +155,19 @@ export function installDiners(T,parent,seats,reduce){
   }
   visible++;
  }
- function tick(t,p,era,h,enabled){
+ function tick(t,p,era,h,enabled,reduced=reduce){
   const hour=h==null?12.5:(h%24+24)%24;
   const zone=enabled&&era<.45&&hour>=7.5&&hour<20&&seats.length&&
    Math.abs(p.y-seats[0].y)<3&&Math.abs(p.x+51)<20&&Math.abs(p.z)<33;
   if(!zone){room.visible=false;return;}
   const lunch=hour>=10.5&&hour<15.5,periodNow=lunch?'lunch':hour<17?'day':'evening';
-  if(room.visible&&period===periodNow&&t-last<(reduce?.5:1/20))return;
+  if(room.visible&&period===periodNow&&t-last<(reduced?.5:1/20))return;
   if(!actor)init();
   last=t;period=periodNow;visible=0;box.count=ball.count=0;
   for(let i=0;i<seats.length;i++){
    const s=seats[i];
    if(!lunch&&(i%3===2||hour>=17&&s.meal))continue;
-   if(Math.hypot(p.x-s.x,p.z-s.z)<19)student(s,i,reduce?0:t);
+   if(Math.hypot(p.x-s.x,p.z-s.z)<19)student(s,i,reduced?0:t);
   }
   for(const {mesh} of batches)mesh.count=visible;
   for(const m of room.children){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}

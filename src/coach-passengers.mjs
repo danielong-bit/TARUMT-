@@ -1,7 +1,28 @@
-// Actual seated, rigged campus avatars. They share the existing GLB decode;
-// only the clothing materials are cloned (the source geometry/textures stay shared).
+// Leave the articulated driver's wheel grip and a single GLB passenger intact.
+// The remaining seats use the same low-cost joints as the canteen diners.
+import {CharacterAdapter} from './sandbox/characterAdapter.mjs';
 import {makeActivityRig} from './life-student-activities.mjs';
 import {coachPassengerSeats} from './coach-cabin.mjs';
+
+function seatedClassmate(i,shirt){
+ const actor=new CharacterAdapter({role:'diner',shirt,skin:[0xc68655,0x905933,0xe1a879][i%3],hair:i%2?0x321e18:0x151a20});
+ const joints=actor.animation.bones;
+ const scale=(1.58+i%3*.035)/1.84;
+ actor.root.scale.setScalar(scale);
+ joints.get('hips').position.y=.42/scale+.118;
+ for(const side of ['left','right']){
+  joints.get(side+'upleg').rotation.x=-1.44;
+  joints.get(side+'leg').rotation.x=1.46;
+  joints.get(side+'arm').rotation.x=-.32;
+  joints.get(side+'forearm').rotation.x=-1.04;
+ }
+ const av={wrapper:actor.root,clear:()=>actor.dispose()};
+ const rig={usable:true,pose(_station,{look,breath}){
+  joints.get('head').rotation.y=look;
+  joints.get('spine').rotation.x=.06+breath;
+ },reset(){}};
+ return {av,rig};
+}
 
 export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=false}={}){
  const host=new T.Group();host.name='Shuttle / seated passengers';host.visible=false;cabin.add(host);
@@ -25,15 +46,19 @@ export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=fal
  function populate(){
   if(!template||dead||riders.length)return;
   for(const [i,seat] of seats.entries()){
-   const av=template.instantiate();av.action.stop();
+   const classmate=i?seatedClassmate(i,tints[i]):null;
+   const av=classmate?.av??template.instantiate();
+   if(!classmate){
+    av.action.stop();
+    av.wrapper.scale.setScalar(1.58/template.originalHeight);
+    materializeAvatar(av,i);
+   }
    av.wrapper.name='Coach passenger '+(i+1);
    av.wrapper.position.set(seat.x,.681,seat.z-.04);
-   av.wrapper.scale.setScalar((1.58+(i%3)*.035)/template.originalHeight);
    av.wrapper.rotation.y=i%3===1?.035:i%3===2?-.035:0;
-   materializeAvatar(av,i);
    host.add(av.wrapper);
    const shadow=new T.Mesh(contactGeo,contactMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(seat.x,.688,seat.z+.31);host.add(shadow);
-   const rig=makeActivityRig(T,av);if(!rig.usable){av.clear();av.wrapper.removeFromParent();continue;}
+   const rig=classmate?.rig??makeActivityRig(T,av);if(!rig.usable){av.clear();av.wrapper.removeFromParent();continue;}
    riders.push({av,rig,seat,id:i});
    // The hips are anchored to the real seat cushion; knees and feet bend into the row's leg space.
    rig.pose({kind:'ride',seat:.42},{lift:0,look:seat.look,breath:0});
@@ -52,11 +77,11 @@ export function createCoachPassengers(T,cabin,{loadStudent,lite=false,reduce=fal
  if(loadStudent)Promise.resolve().then(loadStudent).then(t=>{if(dead)return;template=t;status='ready';if(visible)populate();}).catch(()=>{status='error';});
  return {
   setVisible(on){visible=!!on;host.visible=visible;if(visible)populate();},
-  tick(t,steer=0){if(!visible)return;
+  tick(t,steer=0,reduced=reduce){if(!visible)return;
    // A steering update must not consume the next passenger animation sample.
-   const sample=!reduce&&t-last>=1/(lite?10:12);
+   const sample=!reduced&&t-last>=1/(lite?10:12);
    if(driver&&(Math.abs(steer-lastSteering)>.012||sample)){
-    driver.rig.pose(driver.station,{lift:0,look:steer*.22,breath:reduce?0:Math.sin(t*1.3)*.006,steer});
+    driver.rig.pose(driver.station,{lift:0,look:steer*.22,breath:reduced?0:Math.sin(t*1.3)*.006,steer});
     driver.av.skelCtrl?.markDirty();lastSteering=steer;
    }
    if(!sample)return;

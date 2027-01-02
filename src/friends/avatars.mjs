@@ -12,7 +12,7 @@ export function meetAtGate(mover,player,slot){
  return a;
 }
 
-export function friendAvatars({T,scene,camera,model,reduce}){
+export function friendAvatars({T,scene,camera,model}){
  const actors=new Map(),point=new T.Vector3();
  function make(peer){
   const tag=document.createElement('div');
@@ -22,7 +22,7 @@ export function friendAvatars({T,scene,camera,model,reduce}){
   tag.textContent=peer.name;
   document.body.append(tag);
   const av=model.instantiate(),scale=1.67/model.originalHeight;
-  const stand=makeStandRig(T,av,model.walk);
+  const stand=makeStandRig(T,av,model.walk,true);
   av.mixer.update(0);
   av.wrapper.name='Friend '+peer.id;
   av.wrapper.visible=false;
@@ -37,7 +37,7 @@ export function friendAvatars({T,scene,camera,model,reduce}){
    }
   });
   scene.add(av.wrapper);
-  return {tag,av,scale,stand,waveTimer:0,remove(){
+  return {tag,av,scale,stand,rest:1,waveTimer:0,remove(){
    clearTimeout(this.waveTimer);tag.remove();av.wrapper.removeFromParent();av.clear();
    for(const mat of fabric)mat.dispose();
   }};
@@ -62,22 +62,29 @@ export function friendAvatars({T,scene,camera,model,reduce}){
   if(!actors.size)return;
   const near=[];
   camera.updateMatrixWorld();
-  for(const {av,scale,tag,peer,stand} of actors.values()){
+  for(const actor of actors.values()){
+   const {av,scale,tag,peer,stand}=actor;
    const {wrapper}=av,to=peer.pose;
    const d=me&&to&&me.era===to.era?Math.hypot(to.x-me.x,to.y-me.y,to.z-me.z):Infinity;
    // Hide a coincident avatar rather than drawing inside the camera.
    if(d<.62)near.push(peer.name);
    if(d>85||d<.62){tag.hidden=true;wrapper.visible=false;continue;}
    const pos=wrapper.position,dx=to.x-pos.x,dy=to.y-pos.y,dz=to.z-pos.z;
-   const snap=!wrapper.visible||reduce||dx*dx+dy*dy+dz*dz>20;
+   const snap=!wrapper.visible||dx*dx+dy*dy+dz*dz>20;
    const w=snap?1:1-Math.exp(-dt*14);
    pos.set(pos.x+w*dx,pos.y+w*dy,pos.z+w*dz);
    const angle=to.yaw+Math.PI-wrapper.rotation.y;
    wrapper.rotation.y+=w*Math.atan2(Math.sin(angle),Math.cos(angle));
    wrapper.visible=true;
    stand.restore();
-   if(to.moving&&!reduce)av.mixer.update(Math.min(dt*4.5,Math.hypot(dx,dz)*w)*model.walk.duration/(model.stride*scale));
-   else stand.apply(1);
+   const travel=snap?0:Math.min(dt*4.5,Math.hypot(dx,dz)*w);
+   const walking=to.moving&&travel>.0001;
+   if(walking)av.mixer.update(travel*model.walk.duration/(model.stride*scale));
+   const rest=walking?0:1;
+   actor.rest=snap?1:rest+(actor.rest-rest)*Math.exp(-dt*14);
+   if(Math.abs(actor.rest-rest)<.002)actor.rest=rest;
+   stand.apply(actor.rest);
+   av.skelCtrl?.markDirty();
    point.copy(pos);point.y+=1.88;point.project(camera);
    tag.hidden=point.z>1||point.z< -1||Math.abs(point.x)>1||point.y< -1;
    if(!tag.hidden){

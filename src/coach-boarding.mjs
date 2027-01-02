@@ -72,7 +72,7 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
   if(a.avatar){a.avatar.wrapper.position.copy(world);if(a.yaw===null)a.yaw=heading;else{const delta=Math.atan2(Math.sin(heading-a.yaw),Math.cos(heading-a.yaw));a.yaw+=clamp(delta,-3.2*dt,3.2*dt);}a.avatar.wrapper.rotation.y=a.yaw;}
   a.pace=a.last&&dt>0?Math.hypot(local.x-a.last.x,local.z-a.last.z)/dt:0;a.last=local;
  }
- function update(dt,stops,door,passenger,visible,p){
+ function update(dt,stops,door,passenger,visible,p,reduced=reduce){
   if(dead)return;host.visible=visible;
   if(stops>=1&&door>.8&&clock===null)clock=0;
   if(clock!==null)clock+=dt;
@@ -97,7 +97,7 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
     let dirty=a.renderPhase!==actorPhase;
     if(walking){
      if(a.renderPhase!=='walking'){a.rig.reset();av.action.reset().play();}
-     av.action.timeScale=reduce?.2:Math.max(.15,a.pace)*model.walk.duration/(model.stride*av.wrapper.scale.x);av.mixer.update(dt);
+     av.action.timeScale=Math.max(.15,a.pace)*model.walk.duration/(model.stride*av.wrapper.scale.x);av.mixer.update(dt);
      if(t<.38&&a.idle){
       // The mixer has already written the target pose. Keep just the current
       // joint in scratch space instead of cloning the whole rig every frame.
@@ -119,7 +119,7 @@ export function createCoachBoarders(T,scene,root,cabin,{loadStudent,lite=false,r
      // Once seated, the legs stay fixed. Keep the route and seat clock live
      // while hidden and solve the current upper-body pose on reappearance.
      if(!sitting&&av.wrapper.visible){
-      if(reduce){if(a.renderPhase!=='seated'){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:0,breath:0});dirty=true;}}
+      if(reduced){if(a.renderPhase!=='seated'){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:0,breath:0});dirty=true;}}
       else if(a.renderPhase!=='seated'||clock-a.poseAt>=.12){a.rig.pose({kind:'ride',seat:.42},{lift:0,look:Math.sin(clock*.3+a.id)*.20,breath:Math.sin(clock*1.5+a.id)*.008});a.poseAt=clock;dirty=true;}
      }
     }

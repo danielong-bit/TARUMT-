@@ -132,9 +132,9 @@ export function firstPerson(scene,state,reduced,brandUrl){
   if(wanted&&wanted!=='id')equip(wanted);
   for(let i=0;i<2;i++){
    const h=hands[i],next=i?(state.player.borrowed&&!state.scene.phone?'phone':wanted==='id'?'id':null):wanted==='id'?null:wanted;
-   if(reduce||h.blend<=0||!equipped[i])equipped[i]=next;
+   if(h.blend<=0||!equipped[i])equipped[i]=next;
    const lifting=next&&equipped[i]===next;
-   h.blend=reduce?Number(!!lifting):MathUtils.clamp(h.blend+dt*(lifting?3.3:-4.8),0,1);
+   h.blend=MathUtils.clamp(h.blend+dt*(lifting?(reduce?7:3.3):(reduce?-7:-4.8)),0,1);
   }
   const held=equipped[0];
   for(const [name,prop] of parcels){
@@ -212,7 +212,7 @@ export function firstPerson(scene,state,reduced,brandUrl){
    rest.set(side*MathUtils.lerp(.292+.035*crouch,inward-.033*drive*wide,pump),
     MathUtils.lerp(hip+.039,up-reach*tan*(1.01-.34*drive),pump),
     MathUtils.lerp(.118-drive*.17,-reach,pump));
-   const arc=Math.sin(t*Math.PI);
+   const arc=reduce?0:Math.sin(t*Math.PI);
    wrist.position.lerpVectors(rest,grip,t);
    wrist.position.y-=arc*.22;
    wrist.position.x+=side*arc*.075;

@@ -43,7 +43,7 @@ export function controlCenter(device,state){
  }
  // A pull owns one pointer, independently of walking and world look.
  let pull,settling,ignoreUntil=0;
- const reduced=()=>scene.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=()=>scene.reduceMotion??matchMedia('(prefers-reduced-motion: reduce)').matches;
  const clear=()=>{center.style.transform=center.style.opacity='';center.classList.remove('os-pulling');};
  function stop(){
   settling?.cancel();settling=null;pull=null;clear();show(false);

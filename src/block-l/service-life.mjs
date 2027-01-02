@@ -60,9 +60,9 @@ export function installYumStaff(T,host,mv,lite,red){
  }
  let last=-Infinity,on=false;
  return{
-  tick(t,p,era,hr,en=true){
-   const vis=en&&era<.45&&yumServiceOpen(hr)&&Math.abs(p.y-(ws[0]?.wk.position.y??0))<5&&Math.hypot(p.x+58.28,p.z+13)<22;staff.visible=vis;if(!vis){on=false;return;}if(on&&(red||t-last<1/12))return;last=t;on=true;
-   for(const w of ws){const ps=yumStaffPose(t,w.ph,red);w.wk.visible=true;w.hd.rotation.set(ps.head,ps.turn,0);w.hd.updateMatrix();w.ds.position.set(ps.left[0],ps.left[1]+.041,ps.left[2]+.074);w.ds.updateMatrix();for(const a of w.arms){const wr=a.s<0?ps.right:ps.left;lnk(a.sl,[a.s*.188,1.42,-.62],[a.s*.205,1.18,-.5],.058);lnk(a.fa,[a.s*.205,1.18,-.5],wr,.038);a.hn.position.fromArray(wr);}const [x,y,z]=ps.right,ed=[x,y-.074,z+.105];lnk(w.ut,ps.right,ed,.012);w.sc.position.fromArray(ed);w.rn.upd();}
+  tick(t,p,era,hr,en=true,reduced=red){
+   const vis=en&&era<.45&&yumServiceOpen(hr)&&Math.abs(p.y-(ws[0]?.wk.position.y??0))<5&&Math.hypot(p.x+58.28,p.z+13)<22;staff.visible=vis;if(!vis){on=false;return;}if(on&&(reduced||t-last<1/12))return;last=t;on=true;
+   for(const w of ws){const ps=yumStaffPose(t,w.ph,reduced);w.wk.visible=true;w.hd.rotation.set(ps.head,ps.turn,0);w.hd.updateMatrix();w.ds.position.set(ps.left[0],ps.left[1]+.041,ps.left[2]+.074);w.ds.updateMatrix();for(const a of w.arms){const wr=a.s<0?ps.right:ps.left;lnk(a.sl,[a.s*.188,1.42,-.62],[a.s*.205,1.18,-.5],.058);lnk(a.fa,[a.s*.205,1.18,-.5],wr,.038);a.hn.position.fromArray(wr);}const [x,y,z]=ps.right,ed=[x,y-.074,z+.105];lnk(w.ut,ps.right,ed,.012);w.sc.position.fromArray(ed);w.rn.upd();}
   },
   hide(){staff.visible=false;on=false;},stats:()=>({workers:ws.length,visible:staff.visible?ws.length:0}),
   dispose(){staff.removeFromParent();for(const g of Object.values(geo))g.dispose();for(const w of ws)for(const {dr} of w.rn.bt)dr.dispose();mat.dispose();}

@@ -1,6 +1,6 @@
 // Store exactly one submitted frame while the walking scene takes ownership.
 // Capture inside the draw callback. WebGL may discard its buffer after paint.
-export function viewSwap(source,reduce){
+export function viewSwap(source){
  let still;
  function clear(){still?.remove();still=null;}
  function capture(){
@@ -18,14 +18,14 @@ export function viewSwap(source,reduce){
  function reveal(){
   if(!still)return;
   const image=still;still=null;
-  if(reduce||!image.animate)return image.remove();
+  if(!image.animate)return image.remove();
   const fade=image.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'});
   fade.onfinish=fade.oncancel=()=>image.remove();
  }
  // A previously presented walking frame cannot be read back reliably. The
  // browser can snapshot its composited pixels without another WebGL draw.
  async function toMap(draw){
-  if(reduce||!document.startViewTransition)return draw();
+  if(!document.startViewTransition)return draw();
   const swap=document.startViewTransition(draw);
   swap.ready.catch(()=>{}); // An interrupted animation still runs the update.
   await swap.updateCallbackDone;

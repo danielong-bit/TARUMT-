@@ -12,7 +12,7 @@ export function skyTarget({hour,weather}){
   intensity:(night?.51:dusk?1.75:hour>=11&&hour<14?2.45:2.05)*(1-cloud*.61),
   exposure:campusExposure(hour)};
 }
-export function fadeOverview({model,camera,env,renderer,active}){
+export function fadeOverview({model,camera,env,renderer,motion,active}){
  const prev=states.get(camera);
  if(prev?.frame)cancelAnimationFrame(prev.frame);
  const target=skyTarget(env),from=prev?.mix;
@@ -34,7 +34,7 @@ export function fadeOverview({model,camera,env,renderer,active}){
   draw(f);
   if(f<1)state.frame=requestAnimationFrame(step);
  }
- if(!from||!active()||matchMedia('(prefers-reduced-motion: reduce)').matches||
+ if(!from||!active()||(motion?.reduceMotion??matchMedia('(prefers-reduced-motion: reduce)').matches)||
     Object.keys(target).every(k=>target[k]===from[k]))draw(1);
  else step(start);
 }

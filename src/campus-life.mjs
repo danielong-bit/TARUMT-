@@ -1,3 +1,4 @@
+import {classmates,featuredWalker,updateClassmate} from './life-classmates.mjs';
 import {densityAt,onCampus} from './student-flow.mjs';
 import {STORY_ID,STORY_AGE} from './campus-story.mjs';
 import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook,glance} from './life-student-social.mjs';
@@ -17,12 +18,13 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const c=shadowCanvas.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(5,10,12,.44)');g.addColorStop(.45,'rgba(5,10,12,.22)');g.addColorStop(1,'rgba(5,10,12,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
  const shadowTex=new T.CanvasTexture(shadowCanvas),plane=new T.PlaneGeometry(1,1),samples=[],valid=[];
  const slots=[],limit=lite?6:10,props=makeActivityProps(T),pool=new Map(),templates=new Map();
- const wardrobe=makeLunchWardrobe();
+ const wardrobe=makeLunchWardrobe(),peers=classmates();
  const variants=[{url:modelUrl,label:'Yuri'},...modelUrls.map(m=>typeof m==='string'?{url:m,label:'Student'}:m)
   .filter((m,i,list)=>m?.url&&m.url!==modelUrl&&list.findIndex(v=>v?.url===m.url)===i)];
  let template=null,loadState='loading',dead=false,loadError=null,readyPromise=null;
  const modelErrors=[];
  function createAvatar(model){
+  if(model===peers)return peers.instantiate();
   const avatar=model.instantiate(),tools=props.instantiate(),toolList=Object.values(tools);
   const skelCtrl=avatar.skelCtrl??patchStudentSkeletons(avatar.pivot);
   const skinnedMeshes=[];avatar.pivot.traverse(o=>{if(o.isSkinnedMesh)skinnedMeshes.push(o);});
@@ -32,8 +34,10 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  function borrow(model){return pool.get(model)?.pop()??createAvatar(model);}
  function free(slot){
   if(!slot.avatar)return;const av=slot.avatar;
-  av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();
-  for(let i=0;i<av.toolList.length;i++)av.toolList[i].visible=false;
+  if(!av.peer){
+   av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();
+   for(const tool of av.toolList)tool.visible=false;
+  }
   av.wrapper.removeFromParent();av.wrapper.visible=false;
   const bin=pool.get(slot.model)||[];pool.set(slot.model,bin);
   if(bin.length<limit)bin.push(av);else av.clear();slot.avatar=null;
@@ -66,12 +70,18 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    // before continuing past the shelter. Do not invent a path into a vehicle.
    const stop=name==='South court bus stops'&&j===0
     ?{kind:'wait',label:'South court · waiting en route',s:Math.min(route.length,79.56-points[0][1]),duration:17.5,heading:-Math.PI/2}:null;
-   samples.push({idx,h,route,location:name,clock:phase,speed,stop});
+   samples.push({idx,h,route,featured:featuredWalker(name,j),location:name,clock:phase,speed,stop});
   }
  }
  const furniture=diningFurniture(T,scene);
- const stations=[...locateActivityStations(T,scene,mover,furniture),...locateYumQueues(mover)];
- const diners=installDiners(T,people,tableGroups(furniture,stations),reduce);
+ const activities=locateActivityStations(T,scene,mover,furniture);
+ const lunch=activities.find(p=>p.kind==='eat');
+ const stations=[...activities.filter(p=>p.kind!=='eat'||p===lunch),...locateYumQueues(mover)];
+ const seats=tableGroups(furniture,activities);
+ for(const p of activities)if(p.kind==='eat'&&p!==lunch){
+  seats.push({task:'lunch',meal:p.tray,x:p.x,y:p.y,z:p.z,side:p.z>p.tray.z?1:-1});
+ }
+ const diners=installDiners(T,people,seats,reduce);
  const staff=installYumStaff(T,people,mover,lite,reduce);
  for(const place of stations){const idx=serial++;samples.push({idx,h:1.61+(idx%4)*.025,place});}
  const storyActor=samples.find(a=>a.place?.kind==='read'),dateSeat=samples.find(a=>a.place?.kind==='eat');
@@ -85,21 +95,22 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  // Three more students can enter range in the last few metres of the Gate 1
  // sprint. Prepare one detached rig at a time during genuine browser idle
  // periods. Empty slots and the existing pool share the same ten-rig cap.
- const idleRigs=canWarm&&!lite&&!reduce&&variants.length===1&&typeof globalThis.requestIdleCallback==='function';
+ const idleRigs=canWarm&&!lite&&variants.length===1&&typeof globalThis.requestIdleCallback==='function';
  let warmRequest=null,nextWarm=.3,quiet=false,warmed=0;
  function needsRig(){
-  if(!enabled||!quiet||visibleCount<2||!Number.isFinite(cachedHour)||densityAt(cachedHour)<.5)return false;
-  let allocated=pool.get(template)?.length??0;
+  if(!enabled||reduce||!quiet||visibleCount<2||!Number.isFinite(cachedHour)||densityAt(cachedHour)<.5)return false;
+  let allocated=pool.get(peers)?.length??0;
   for(const slot of slots)if(slot.avatar)allocated++;
   return allocated<Math.min(limit,visibleCount+3);
  }
  function warmOne(deadline){
   warmRequest=null;
   if(dead||document.hidden||!needsRig()||!canWarm()||deadline.timeRemaining()<8)return;
-  const bin=pool.get(template)??[];
-  bin.push(createAvatar(template));pool.set(template,bin);warmed++;
+  const bin=pool.get(peers)??[];
+  bin.push(createAvatar(peers));pool.set(peers,bin);warmed++;
  }
  function tick(t,dt,p,camera,era,options={}){
+  reduce=options.reduce??reduce;
   const socialOn=enabled&&era<.45&&options.interactionAllowed!==false;
   if(!socialOn)social.reset();
   if(!enabled){staff.tick(t,p,era,options.hour,false);visibleCount=crowd=0;visibleIds=[];visibleActors=[];visibleSet.clear();return 0;}
@@ -188,56 +199,62 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
   for(let k=0;k<take;k++){
    const {a,pos,d,moving,pace,heading,sep,station}=candidates[k];
    const activity=station||a.place;
-   const variant=(a.place&&a.place.kind!=='queue')||a.stop?0:a.idx%variants.length,model=templates.get(variant)||template;
+   const featured=a.featured||a.stop||a.place?.kind==='read'||a===dateSeat||(a.place?.kind==='queue'&&a.place.stall===1&&a.place.position===0);
+   const variant=featured?0:a.idx%variants.length;
+   const model=featured?template:(variant&&templates.get(variant))||peers;
    const slot=slots.find(x=>x.idx===a.idx)||slots.find(x=>x.idx===-1&&x.model===model)||slots.find(x=>x.idx===-1);if(!slot||!model)continue;
    const fresh=slot.idx!==a.idx||slot.model!==model||slot.kind!==activity?.kind;slot.idx=a.idx;slot.kind=activity?.kind;
    if(slot.model!==model){free(slot);slot.model=model;slot.avatar=borrow(model);people.add(slot.avatar.wrapper);}
    const av=slot.avatar,s=a.h/model.originalHeight;
    if(fresh&&model===template)wardrobe.dress(av.pivot,activity?.kind==='queue'?activity:null);
-   av.socialRig.restore();av.standRig.restore();
+   if(!av.peer){av.socialRig.restore();av.standRig.restore();}
    const attention=social.state(a.idx,t),engaged=attention.talking||attention.surprised;
    const toward=Math.atan2(p.x-pos.x,p.z-pos.z),seated=activity?.kind==='eat';
    const face=engaged&&!seated?toward:heading;
    let action=a.yieldFeet?'giving way':moving?'walking':'pausing';
    slot.yaw=fresh?face:easeTurn(slot.yaw,face,elapsed);
    const prevPosX=av.wrapper.position.x,prevPosY=av.wrapper.position.y,prevPosZ=av.wrapper.position.z,prevYaw=av.wrapper.rotation.y;
-   const wy=pos.y+(a.place?0:.025*(1-(slot.standWeight||0)));
+   const wy=pos.y+(av.peer||a.place ? 0 : .025*(1-(slot.standWeight||0)));
    const moved=Math.abs(pos.x-prevPosX)>1e-4||Math.abs(wy-prevPosY)>1e-4||Math.abs(pos.z-prevPosZ)>1e-4||Math.abs(slot.yaw-prevYaw)>1e-4;
    av.wrapper.rotation.y=slot.yaw;av.wrapper.scale.setScalar(s);av.wrapper.position.set(pos.x,wy,pos.z);
    slot.shadow.position.set(pos.x,pos.y+.029,pos.z);slot.shadow.material.opacity=.59;
    const inView=!hasFrustum||engaged||d<5||frustum.intersectsSphere(tmpSphere.set(tmpCenter.set(pos.x,wy+.85,pos.z),1.1));
-   let skelDirty=fresh||moved;
-   if(fresh){av.socialRig.restore();av.standRig.restore();av.action.stop();av.rig?.reset();for(let j=0;j<av.toolList.length;j++)av.toolList[j].visible=false;slot.poseAt=-Infinity;slot.standWeight=0;}
-   if(d>20)av.castOn=false;
-   if(!av.castOn)for(let j=0;j<av.skinnedMeshes.length;j++)if(av.skinnedMeshes[j].castShadow)av.skinnedMeshes[j].castShadow=false;
-   const {posing,sampled,dirty,label}=studentPose(T,av,slot,model,template,
-    {activity,t,reduce,d,a,sep,engaged,fresh,inView,budget:boneBudget,elapsed,moving,pace,s});
-   if(dirty)skelDirty=true;
-   if(sampled&&!fresh)boneBudget--;
-   if(label)action=label;
    if(fresh)slot.gaze=slot.watch=slot.sightIn=0;
    const wasLooking=slot.gaze;
    const glanceYaw=glance(slot,a.idx,elapsed,pos,p,camera?.position?.y??p.y+1.6,
     mover.openSight||mover.open,slot.yaw,socialOn&&inView&&!reduce&&!activity&&!engaged);
-   if(wasLooking)skelDirty=true;
-   if(engaged||glanceYaw){
-    const look=engaged?socialLook(slot.yaw,toward):glanceYaw;
-    av.socialRig.apply(look,reduce?0:attention.flinch,reduce?0:attention.nod);
-    if(engaged)action=attention.talking?'speaking with you':'startled';
-    skelDirty=true;
+   const look=engaged?socialLook(slot.yaw,toward):glanceYaw;
+   if(av.peer){
+    const label=updateClassmate(av.peer,slot,{activity,t,reduce,d,fresh,inView,elapsed,moving,pace,look});
+    if(label)action=label;
+   }else{
+    let skelDirty=fresh||moved;
+    if(fresh){av.action.stop();av.rig?.reset();for(let j=0;j<av.toolList.length;j++)av.toolList[j].visible=false;slot.poseAt=-Infinity;slot.standWeight=0;}
+    if(d>20)av.castOn=false;
+    if(!av.castOn)for(let j=0;j<av.skinnedMeshes.length;j++)if(av.skinnedMeshes[j].castShadow)av.skinnedMeshes[j].castShadow=false;
+    const {posing,sampled,dirty,label}=studentPose(T,av,slot,model,template,
+     {activity,t,reduce,d,a,sep,engaged,fresh,inView,budget:boneBudget,elapsed,moving,pace,s});
+    if(dirty)skelDirty=true;
+    if(sampled&&!fresh)boneBudget--;
+    if(label)action=label;
+    if(wasLooking)skelDirty=true;
+    if(engaged||glanceYaw){
+     av.socialRig.apply(look,reduce?0:attention.flinch,reduce?0:attention.nod);
+     skelDirty=true;
+    }
+    if(skelDirty)av.skelCtrl?.markDirty();
+    av.wrapper.cacheActivityPose?.(posing&&!engaged,sampled);
    }
-   if(av.castOn&&d>20){av.castOn=false;for(let j=0;j<av.skinnedMeshes.length;j++)av.skinnedMeshes[j].castShadow=false;}
-   if(skelDirty)av.skelCtrl?.markDirty();
-   av.wrapper.cacheActivityPose?.(posing&&!engaged,sampled);
+   if(engaged)action=attention.talking?'speaking with you':'startled';
    av.wrapper.visible=slot.shadow.visible=true;visibleCount++;visibleIds.push(a.idx);visibleSet.add(a.idx);
-   visibleActors.push({id:a.idx,storyId:storyState.enabled&&a===storyActor?STORY_ID:undefined,storyAge:storyState.enabled&&a===storyActor?STORY_AGE:undefined,x:pos.x,y:pos.y,z:pos.z,distance:d,moving,yielding:!!a.yieldFeet,role:activity?.kind||'walk',action,location:activity?.label||a.location,heading:slot.yaw,standWeight:slot.standWeight||0,model:variants[templates.has(variant)?variant:0].label});
+   visibleActors.push({id:a.idx,storyId:storyState.enabled&&a===storyActor?STORY_ID:undefined,storyAge:storyState.enabled&&a===storyActor?STORY_AGE:undefined,x:pos.x,y:pos.y,z:pos.z,distance:d,moving,yielding:!!a.yieldFeet,role:activity?.kind||'walk',action,location:activity?.label||a.location,heading:slot.yaw,standWeight:slot.standWeight||0,model:av.peer?'Student':variants[variant].label});
   }
   if(socialOn&&people.visible){
    camera.getWorldDirection(view);
    social.tick(t,visibleActors,p,view,camera.position.y,mover.openSight||mover.open,options);
   }
-  diners.tick(t,p,era,options.hour,enabled&&people.visible);
-  staff.tick(t,p,era,options.hour,enabled&&people.visible);
+  diners.tick(t,p,era,options.hour,enabled&&people.visible,reduce);
+  staff.tick(t,p,era,options.hour,enabled&&people.visible,reduce);
   if(idleRigs&&warmed<3){
    quiet=socialOn&&people.visible&&!options.walking&&activeId==null;
    if(!quiet)nextWarm=t+.3;
@@ -251,5 +268,5 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
  return {get ready(){return readyPromise??ready;},prepareModel,tick,queueWalkStart(p){
    return enabled&&visibleActors.some(a=>a.role==='queue'&&Math.abs(a.y-p.y)<.75&&Math.hypot(a.x-p.x,a.z-p.z)<3)?{...p}:null;
   },resolveQueueWalk(p,before){return resolveYumQueueStep(mover,p,before,visibleActors);},setStoryState(state){storyState=state||{enabled:false,phase:'library'};},socialTarget:social.target,beginTalk:social.begin,endTalk(){const id=social.active();if(id!=null&&samples[id])samples[id].departing=true;social.end();},talkingId:social.active,
-  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;if(warmRequest!==null)globalThis.cancelIdleCallback?.(warmRequest);scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();diners.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
+  noteReply:id=>social.note(id),getReaction:social.getReaction,takeReaction:social.takeReaction,enable(on){enabled=!!on;root.visible=enabled;if(!enabled){staff.hide();social.reset();visibleCount=crowd=0;visibleIds=[];visibleActors=[];}},stats:()=>({socialTargetId:social.target()?.id??null,talkingId:social.active(),reactionCount:social.count(),lastReaction:social.getReaction(),routes:valid,students:samples.length,visible:visibleCount,birds:birds.count,crowd,peopleVisible:enabled&&people.visible,enabled,model:loadState,modelError:loadError,modelErrors,modelsReady:[...templates.keys()].map(i=>variants[i].label),activityStations:stations,foodService:staff.stats(),allocatedRigs:slots.filter(s=>s.avatar).length+[...pool.values()].reduce((count,bin)=>count+bin.length,0),animatedSlots:slots.length,visibleIds,visibleActors}),dispose(){dead=true;if(warmRequest!==null)globalThis.cancelIdleCallback?.(warmRequest);scene.remove(root);for(const s of slots){free(s);s.shadow.material.dispose();}for(const bin of pool.values())for(const av of bin)av.clear();wardrobe.dispose();for(const m of templates.values())m.dispose();props.dispose();diners.dispose();staff.dispose();shadowTex.dispose();plane.dispose();birds.dispose();}};
 }

@@ -15,7 +15,7 @@ import {bindTimeline} from './timeline-ui.mjs';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),half=Math.tan(17*Math.PI/180);
 
-export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,software,touch=false,choose,dismiss,rendered,failed=()=>{},progress=()=>{}}){
+export function makeCamera({T,root,renderer,model,plan,pins,reduce=false,motion={reduceMotion:reduce},smooth,software,touch=false,choose,dismiss,rendered,failed=()=>{},progress=()=>{}}){
  const find=id=>root.querySelector('#oa-'+id),stage=find('stage'),compass=find('compass'),mode=find('flat'),header=root.querySelector('header');
  const panelEl=find('panel'),studioDockEl=find('owner-dock'),pinsEl=find('pins'),markerEl=find('here');
  const perspective=new T.PerspectiveCamera(34,1,.4,3000),ortho=new T.OrthographicCamera(-1,1,1,-1,.4,3000);
@@ -85,7 +85,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
  function draw(now=performance.now()){
   if(!active||held||contextLost||firstDrawPending||mapGraphicsFailed||!frameAvailable())return false;
   if(fitPending){fitPending=false;fit();}
-  place();model.life?.(reduce?0:now/1000,camera);
+  place();model.life?.(motion.reduceMotion?0:now/1000,camera);
   renderer.info.reset();renderer.render(model.scene,camera);
   if(captures.length){
    const saved=camera.clone(),pick=model.pick;saved.updateMatrixWorld();
@@ -108,7 +108,7 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
   }else rendered();
   // Keep traffic on the display clock even during a stationary drag. Input
   // upgrades this queued frame in place, and software still waits on its fence.
-  if(!firstDrawPending&&!reduce&&!document.hidden&&!frame&&!approaching?.done){lifeOnly=true;queueFrame();}
+  if(!firstDrawPending&&!motion.reduceMotion&&!document.hidden&&!frame&&!approaching?.done){lifeOnly=true;queueFrame();}
   return true;
  }
  function tick(now){
@@ -129,9 +129,9 @@ export function makeCamera({T,root,renderer,model,plan,pins,reduce,smooth,softwa
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  const queueFrame=()=>{if(!frame&&active&&!held&&!contextLost&&!mapGraphicsFailed)frame=requestAnimationFrame(tick);};
  const schedule=()=>{lifeOnly=false;queueFrame();};
- const present=bindTimeline(root,model,schedule,reduce);
+ const present=bindTimeline(root,model,schedule,motion);
  function fly(to,duration=640){
-  if(reduce||software&&!approaching||Object.keys(to).every(k=>pose[k]===to[k])){Object.assign(pose,to);transition=null;}else{beginInteract();transition={from:{...pose},to,start:performance.now(),duration};}
+  if(motion.reduceMotion||Object.keys(to).every(k=>pose[k]===to[k])){Object.assign(pose,to);transition=null;}else{beginInteract();const start=performance.now();transition={from:{...pose},to,start,duration,lastDraw:approaching?start:null};}
   schedule();
  }
  const offsetXZ=(p,a,u,v2)=>({x:p.x+u*Math.cos(a)+v2*Math.sin(a),z:p.z-u*Math.sin(a)+v2*Math.cos(a)});

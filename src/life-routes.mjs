@@ -3,7 +3,10 @@ import {buildNow} from './build-stages.mjs';
 // Non-colliding, era-aware ambient life. Pedestrians use the real support field
 // and collision mover to preflight their entire route, never a second terrain map.
 const ROUTES=[
- ['Gate 1 · Arena footpath',[[-16.77,42.23],[-11.7,43.7],[-8.1,43.42],[-1.2,43.25]],2],
+ // Separate the two walkers for the entire turn, including the end pauses.
+ // Both lines go through the same terrain and obstacle preflight below.
+ ['Gate 1 · Arena footpath',[[-16.77,42.23],[-11.7,43.7],[-8.1,43.42],[-1.2,43.25]],1],
+ ['Gate 1 · Arena west path',[[-15.37,43.63],[-11.7,44.76],[-8.1,44.48],[-2.6,44.36]],1],
  ['Gate 1 · covered promenade',promenade.slice(2,8),2],
  ['Arena · east promenade',promenade.slice(8),3],
  ['Arena · Bayu Walk',[[0,0],[-20.1,0],[-20.1,10.19],[-22.06,10.19]],2],

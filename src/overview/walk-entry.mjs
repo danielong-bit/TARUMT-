@@ -28,7 +28,7 @@ export function gateDive(camera,point,onWait){
  };
 }
 
-export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
+export function walkEntry({renderer,el,swap,motion,software,finish,fail}){
  const keys=landingKeys();
  let cancel=null,dive=null,landing=false;
  const blockKeys=e=>{
@@ -65,7 +65,7 @@ export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
   release=beforeWalkFrame(()=>{
    box.firstChild.hidden=true;
    if(dive)return dive.ready(landed,abort);
-   if(point&&!reduce&&!software){
+   if(point&&!motion.reduceMotion&&!software){
     performance.mark('campus-dive-start');
     camera.approach(point,landed,spawn?.yaw,spawn);
    }else camera.capture(landed).catch(abort);
@@ -78,7 +78,7 @@ export function walkEntry({renderer,el,swap,reduce,software,finish,fail}){
   begin(action,camera,point){
    if(action!=='gate-1'||!point)return;
    keys.begin();
-   if(reduce)return;
+   if(motion.reduceMotion)return;
    el('wait').firstChild.hidden=true;
    dive=gateDive(camera,point);
   },

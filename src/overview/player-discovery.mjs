@@ -6,11 +6,12 @@ import {button} from './tools.mjs';
 
 const focusTitle=p=>{const t=p?.querySelector?.('.oa-title strong');if(t){t.setAttribute('role','heading');t.setAttribute('aria-level','2');t.tabIndex=-1;t.focus({preventScroll:true});}};
 
-export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenEnabled=false,fullscreen=false,resume=false}={}){
+export function moreMenuEntries({owner=false,protocol='',online=true,fullscreenEnabled=false,fullscreen=false,resume=false,reduced=false}={}){
  const player=[['story','book','First Lunch story'],['bus','bus','Shuttle times and boarding'],['builders','friends','Campus Builders'],['fix','spark','Help Map Campus']];
  const controls=[['help','help','How to play'],['directions','path','Get walking directions']];
  const walking=[...(resume?[['go-gate-1','walk','Walk from Gate 1']]:[]),['go-arena-roof','sport','Walk from Sky Field'],['go-classic','layers','Walking menu · 2026 / 2126']];
  const display=fullscreenEnabled?[['full','full',fullscreen?'Exit fullscreen':'Fullscreen']]:[];
+ display.unshift(['motion','camera','Reduce Motion · '+(reduced?'On':'Off')]);
  const campus=[['stats','stats','Campus statistics'],['my-reports','book','My saved reports']];
  const login=!owner&&online!==false&&(protocol==='http:'||protocol==='https:');
  return {owner:owner?[['studio','edit','Owner dashboard']]:login?[['login','','Admin login']]:[],controls,player,walking,display,campus,ownerFirst:owner,offlineNote:!owner&&!login};

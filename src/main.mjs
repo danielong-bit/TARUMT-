@@ -14,7 +14,7 @@ import {vehiclePavementStages} from './vehicle-pavement.mjs';
 import {installCampusBus} from './life-campus-bus.mjs';
 import {installCampusCats} from './campus-cats.mjs';
 import {installGateSandbox} from './sandbox/gate.mjs';
-import {preferences,walkRatio} from './sandbox/phoneSystem.mjs';
+import {preferences,savePrefs,walkRatio} from './sandbox/phoneSystem.mjs';
 import {firstPerson} from './sandbox/body.mjs';
 import {installKit} from './sandbox/kit.mjs';
 import './sandbox/kit.css';
@@ -306,7 +306,12 @@ function requestWalk(requested){
  walkRequested=requested;
  if(requested)wakeBuild();
 }
-const portal=portalUI({T,getGate,renderer,loading:portalLoading,student,previews:mapPreviewUrls,lite,touch,reduce,smooth,software:isSoftwareGl,corrections,initial:initialOverview,preload:false,ownerHome,onWalkRequest:requestWalk});
+let syncMotion;
+const portal=portalUI({T,getGate,renderer,loading:portalLoading,student,previews:mapPreviewUrls,lite,touch,motion:phonePrefs,setReduced(value){
+ reduce=phonePrefs.reduceMotion=value;
+ syncMotion?.(value);
+ savePrefs(phonePrefs);
+},smooth,software:isSoftwareGl,corrections,initial:initialOverview,preload:false,ownerHome,onWalkRequest:requestWalk});
 // Fetch one shared rig while the landscape worker builds the terrain. A
 // missing or slow optional model must never block either entry point.
 if(!ownerHome&&!isSoftwareGl&&!qa)loadStudent().catch(()=>{});
@@ -323,7 +328,7 @@ const lens=()=>campusCameraFov(innerWidth,innerHeight,{touch});
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(lens(),innerWidth/innerHeight,.065,1250);
 camera.rotation.order='YXZ';
 friends=installFriends({
- T,scene,camera,getModel:()=>studentReady,reduce,image:mapPreviewUrls['gate-1'],
+ T,scene,camera,getModel:()=>studentReady,image:mapPreviewUrls['gate-1'],
  release(){
   if(!walkInitialized)return;
   clearWalkInput();hadLock=false;
@@ -749,7 +754,7 @@ const pedestrianPlan=campusPlan({walking:true});
 const avenues=installEvening(T,scene,pedestrianPlan,campusProfile,{lite});
 const passingCars=traffic(T,scene,pedestrianPlan.roads,roadSurface,false,lite,drivePavement);
 await yieldStartup();
-const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,badgeUrl:busBadgeUrl,loadStudent,pavementIndex:drivePavement,assistBoarding:true});
+const campusBus=installCampusBus(T,scene,{mover,field,grade:campusProfile,lite,reduce,motion:phonePrefs,badgeUrl:busBadgeUrl,loadStudent,pavementIndex:drivePavement,assistBoarding:true});
 // Only the live player movement consults the bus. Static route verification
 // and campus crowds must not bake a transient coach position into their paths.
 function walkOpen(x,y,z,h,normal){
@@ -820,7 +825,7 @@ function syncBusAction(){
  if(busAction.textContent!==label)busAction.textContent=label;
 }
 
-const campusCats=installCampusCats(T,scene,{mover,lite,reduce,canvas:renderer.domElement,camera,
+const campusCats=installCampusCats(T,scene,{mover,lite,reduce,motion:phonePrefs,canvas:renderer.domElement,camera,
  active:()=>!paused&&!portal.active&&!studentDialogue.isOpen()&&!document.body.classList.contains('framing'),
  volume:()=>mute?0:playerAudio.volume});
 const lifeSwitch=$('living-campus');lifeSwitch.checked=query.get('life')!=='0';lifeSwitch.onchange=()=>{if(busRide){lifeSwitch.checked=true;return;}campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);forceFrame=true;};campusLife.enable(lifeSwitch.checked);campusBus.enable(lifeSwitch.checked);campusCats.enable(lifeSwitch.checked);
@@ -962,6 +967,7 @@ sandbox.state.on('phone:aim',({dx,dy})=>{
  if(!sandbox.chaos.gallery.orbit(dx,dy))look(dx,dy);
 });
 sandbox.state.on('phone:typing',()=>{keys.clear();velX=velZ=0;});
+syncMotion=value=>{sandbox.state.scene.reduceMotion=value;};
 Object.assign(sandbox.state.scene,phonePrefs,{muted:mute,volume:playerAudio.volume});
 sandbox.state.on('phone:volume',v=>{
  if(Number.isFinite(v)){playerAudio.volume=T.MathUtils.clamp(v,0,1);syncPlayerAudio();sandbox.chaos.audio.sync();}
@@ -1636,7 +1642,7 @@ function cycle(t,prepare=false,preloading=false){
  const campusHour=sceneHour();
  if(!portal.active)glassTime(campusHour);
  const afterHours=sandbox.state.scene.walking&&sandbox.state.scene.machine==='night';
- campusLife.tick(time,dt,p,camera,afterHours?1:blend,{hour:campusHour,interactionAllowed:socialAllowed&&!afterHours,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
+ campusLife.tick(time,dt,p,camera,afterHours?1:blend,{reduce,hour:campusHour,interactionAllowed:socialAllowed&&!afterHours,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
  if(studentDialogue.isOpen()&&campusLife.talkingId&&campusLife.talkingId()===null)studentDialogue.close('range');
  embodied.update(dt,camera,ey,walkDx,walkDz,sandbox.state.scene.walking&&sandbox.chaos.phase!=='DRAG_OUT'&&!sandbox.state.scene.activity);
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed&&!sandbox.state.player.focus});
@@ -1659,7 +1665,7 @@ function cycle(t,prepare=false,preloading=false){
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
  const filmTier=qa||native||reel||trailer?0:Math.max(smooth?1:0,budget.tier);
- updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time);cinematic.update(blend,glow,wx?.night??0,filmTier);
+ updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time,reduce);cinematic.update(blend,glow,wx?.night??0,filmTier);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{
   walking:true,reflection:mirror,software:isSoftwareGl,student:studentReady?.model,textures:[avenues.texture,cinematic.grain],
   ahead:isSoftwareGl?null:updateVisibility.ahead(p.x,p.z,yaw,50)

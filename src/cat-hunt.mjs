@@ -73,7 +73,7 @@ function meow(volume){
  }catch{}
 }
 
-export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover}){
+export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover,motion}){
  const cats=spots.map(({label,x,y,z,yaw})=>{
   const i=dens.findIndex(([name])=>name===label);
   const cat=kitten(T,dens[i][1],i);
@@ -115,7 +115,7 @@ export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover}
    for(const k of [-1,0,1]){
     const heart=document.createElement('i');heart.className='cat-heart';heart.textContent='♥';
     heart.style.left=x+box.left+'px';heart.style.top=y+box.top+'px';document.body.append(heart);
-    heart.animate([{opacity:1},{opacity:0,transform:reduce?'none':'translate('+k*35+'px,'+(-90+25*Math.abs(k))+'px) scale(1.35)'}],
+    heart.animate([{opacity:1},{opacity:0,transform:(motion?.reduceMotion??reduce)?'none':'translate('+k*35+'px,'+(-90+25*Math.abs(k))+'px) scale(1.35)'}],
      {duration:760,easing:'ease-out'}).onfinish=()=>heart.remove();
    }
    break;
@@ -128,7 +128,7 @@ export function catHunt(T,group,spots,{canvas,camera,active,volume,reduce,mover}
    for(const {root,head,tail,i,yaw,until} of cats){
     const x=p.x-root.position.x,z=p.z-root.position.z,d=Math.hypot(x,z);
     root.visible=d<29&&Math.abs(p.y-root.position.y)<5;
-    if(!root.visible||reduce)continue;
+    if(!root.visible||(motion?.reduceMotion??reduce))continue;
     root.rotation.y=d<10?Math.atan2(x,z):yaw;
     head.position.y=.407+.007*Math.sin(t*2+i);
     head.rotation.z=performance.now()<until?.34:.055*Math.sin(t*1.6+i);

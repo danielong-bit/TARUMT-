@@ -31,7 +31,7 @@ async function students(t,{lite=false,reduce=false,allow=true}={}){
  await life.ready;
  return {
   setQuiet(on){quiet=on;},
-  pending:()=>pending.size,clones:()=>clones,
+  pending:()=>pending.size,clones:()=>life.stats().allocatedRigs,
   idle(ms=12){
    assert.equal(pending.size,1);
    const [id,fn]=pending.entries().next().value;pending.delete(id);fn({timeRemaining:()=>ms});
@@ -63,6 +63,12 @@ test('two detached idle rigs eliminate the Gate 1 sprint clones with the same ac
  };
  const before=await run(false),after=await run(true);
  assert.deepEqual(after.timeline,before.timeline);
+ assert.ok(after.timeline.some(frame=>frame.some(a=>a.model==='Student'&&a.moving)));
+ assert.ok(after.timeline.some(frame=>frame.some(a=>a.model==='Yuri'&&a.moving)));
+ for(const frame of after.timeline){
+  assert.ok(frame.filter(a=>a.location.startsWith('Gate 1')&&a.model==='Yuri').length<=1);
+  for(const a of frame)if(a.model==='Student')assert.equal(a.storyId,undefined);
+ }
  assert.equal(before.total-before.initial,2);
  assert.equal(after.total,after.initial);
  assert.equal(after.total,before.total);

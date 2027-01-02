@@ -6,7 +6,7 @@ import {sandboxEvents} from './contracts.mjs';
 
 export const rainCount=(quality,reduced)=>reduced?96:quality==='low'?260:quality==='high'?1250:680;
 export const coversRain=p=>p.held==='umbrella'&&!!p.showing;
-const roadPattern=/asphalt|walkway|footpath|paving|pavement|sidewalk|paver|concrete path|pedestrian|campus road/i;
+const roadPattern=/asphalt|walkway|footpath|paving|pavement|terracotta setts|herringbone|sidewalk|paver|concrete path|pedestrian|campus road/i;
 
 // Keep the pre-existing texture and shader, and restore the original surface on exit.
 export function wetRoads(scene){
