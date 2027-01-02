@@ -69,8 +69,28 @@ function kitten(T,color,i,walking=false){
  }
  piece('#ad5d59',0,-.026,.171,.019,.013,.009);
  const head=join();head.position.set(0,.407,.056);
- for(let j=0;j<8;j++)piece(j>5?white:color,.038*j,.012*j+.006*j*j,-.015*j,.045,.062,.046);
- const tail=join();tail.position.set(.105,.082,-.127);
+ // A continuous tapered curve with a rounded white tip, sharing the fur material.
+ const spine=new T.CatmullRomCurve3([
+  new T.Vector3(),new T.Vector3(.115,.076,-.055),
+  new T.Vector3(.209,.22,-.087),new T.Vector3(.23,.36,-.106),
+  new T.Vector3(.18,.46,-.13)
+ ]);
+ const tube=new T.TubeGeometry(spine,20,.046,10,false);
+ const pos=tube.attributes.position,colors=new Float32Array(pos.count*3);
+ const centre=new T.Vector3(),vertex=new T.Vector3();
+ const fur=new T.Color(color),tip=new T.Color(white);
+ for(let row=0;row<=20;row++){
+  spine.getPointAt(row/20,centre);
+  const radius=(1-.2*row/20)*Math.sqrt(1-Math.max(0,(row-18)/2)**2);
+  for(let j=0;j<=10;j++){
+   const i=row*11+j;
+   vertex.fromBufferAttribute(pos,i).sub(centre).multiplyScalar(radius).add(centre);
+   pos.setXYZ(i,vertex.x,vertex.y,vertex.z);
+   (row>=15?tip:fur).toArray(colors,i*3);
+  }
+ }
+ tube.setAttribute('color',new T.BufferAttribute(colors,3));
+ const tail=new T.Mesh(tube,material);root.add(tail);tail.position.set(.105,.082,-.127);
  const shadow=new T.Mesh(new T.CircleGeometry(.26,18),new T.MeshBasicMaterial({color:0x171529,transparent:true,opacity:.28,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.008;root.add(shadow);
  if(walking){

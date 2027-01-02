@@ -8,8 +8,7 @@
 .sb-screen .yy button{-webkit-tap-highlight-color:transparent;min-height:34px;gap:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;background:none;border:none}
 .sb-screen .yy button:focus-visible{outline:2px solid #159959;outline-offset:-2px}
 .sb-screen .yy button:active:not(:disabled,.yy-shade){transform:scale(.97)}
-.yy-top{display:flex;align-items:center;justify-content:space-between}
-.yy-top button[data-app]{font-weight:650;gap:2px;padding-right:8px}
+.yy-top{display:flex;align-items:center;justify-content:flex-end}
 .yy-top span{display:flex;gap:4px;align-items:center;font-size:.81em;font-weight:650;padding:6px 10px;background:#edf8f0;color:#005637;border-radius:20px}
 .yy-top span svg{width:14px;height:14px;stroke:none;fill:var(--chilli)}
 .sb-screen .yy h2{font:900 8.5cqw/1.15 var(--ios);letter-spacing:-.055em;margin:2.8cqw 0 2cqw;color:var(--chilli)}

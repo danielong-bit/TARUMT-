@@ -102,7 +102,8 @@ function counters(k){
  handWash(k);bentoCounter(k);
  for(const [id,x,z,w,yaw] of YUM_SERVICE_STALLS)id===5?juiceKiosk(k,x,z,w):stall(k,id,x,z,w,yaw);
  k.set(SL);k.solid(-59.63,-11.76,2.72,9.75);k.box(-60.25,1.504,-11.695,1.156,3.023,9.938,0xc2b8a5,CT);
- for(const [x,z] of [[-56.04,-5.57],[-53.75,7.601]]){
+ {
+  const x=-56.04,z=-5.57;
   boxes(k,[[x,.459,z,1.106,.919,.564,0x69756d,MT],[x,1.198,z-.185,1.07,.823,.072,0x9a9e90,MT],[x,.95,z,1.161,.061,.617,0xbab7a8,MT],[x,.99,z,.71,.027,.348,0x222929]]);
   k.artFace("sorting",x,1.337,z-.137,.457,.408);k.solid(x,z,1.162,.618);k.set(PR);for(let i=0;i<3;i++)k.piece("round",x-.13,1.0125+i*.019,z,.54,.018,.31,0x876858,PL);
   k.set(AF);k.piece("round",x+.083,1.0175,z,.46,.028,.27,0x65594e,PL,.125);k.set(SL);

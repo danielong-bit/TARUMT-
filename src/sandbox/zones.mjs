@@ -18,7 +18,7 @@ export function gateCheck(zone,p,outfit,cover){
 }
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const approach=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
-const layouts={red:'friends',yum:'vlog',citc:'couple',bus:'queue',library:'friends',arena:'vlog',dtar:'friends'};
+const layouts={red:'friends',yum:'dining',citc:'couple',bus:'queue',library:'friends',arena:'vlog',dtar:'friends'};
 function portablePhone(){
  const phone=new Mesh(new BoxGeometry(.09,.18,.024),new MeshStandardMaterial({color:0x37405b}));
  phone.rotation.x=2.55;phone.position.y=-.04;return phone;
@@ -78,7 +78,8 @@ export function installZones(ctx){
   for(const n of party){
    const [r,f]=spots[n.index],q=clearSite(k,r,f);
    n.home=q;n.away=hall&&n.role==='cleaner'?clearSite(k,6.6,3.65):clearSite(k,r-.4,f-3.7);
-   n.root.visible=n.shadow.visible=n!==staff||!!posts[k]||k==='red';
+   // The hall already has seated diners. Keep the shared witness pair out of the serving aisle.
+   n.root.visible=n.shadow.visible=hall?n.role==='cleaner':n!==staff||!!posts[k]||k==='red';
    n.root.position.copy(q);n.root.rotation.y=sites[k][2];n.alert=null;n.cleanGoal=null;n.stun=0;n.flee=0;
    if(!mover.place(n.feet,q))Object.assign(n.feet,q,{supportId:'ground'});n.actor.play('Idle');
   }

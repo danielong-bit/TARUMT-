@@ -25,7 +25,7 @@ export function deliveryView(order){
  const queued=order&&!order.delivered;
  return `<div class="yy">
  <div class="yy-catalog">
-  <div class="yy-top"><button data-app="home" aria-label="Back to Home"><svg viewBox="0 0 20 20"><path d="m13 3-7 7 7 7"/></svg>Back</button>
+  <div class="yy-top">
   <span>${pin}TAR UMT Gate 1</span></div>
   <h2>Yum Yum <span>· Campus Airdrop</span></h2>
   ${order?previous(order):''}

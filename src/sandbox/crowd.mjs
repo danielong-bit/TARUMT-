@@ -53,6 +53,9 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
  // approach clear so a straight run still reaches the dress-code checkpoint.
  add('Mei','scroll',0xc35283,0xedb188,.91,-7.84,10.75,7.65);
  add('Dan','scroll',0x5b62c3,0xaf6744,.98,7.9,8,10.9);
+ // Independent handsets on the inner part of both pedestrian strips.
+ add('Aina','scroll',0x278878,0xbc7850,.94,-7.78,-2.3,-7.6);
+ add('Ravi','scroll',0xbe692e,0x97542f,1,7.7,-6.8,-1.8);
  add('Ash','walk',0x4799d0,0xb07553,1.01,-7.78,-8.8,3.35);
  add('Lin','walk',0xf8af35,0xe3a579,.95,7.7,3.2,-8.85);
  const cleaner=add('Cleaner','cleaner',0x0e6670,0xbb7754,.94,-10.2,9.3,3.85);

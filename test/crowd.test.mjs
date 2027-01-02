@@ -59,9 +59,9 @@ test('even far Gate 1 walkers, scrolling students and cleaner move on every simu
   roots.push(root);world.add(root);return new Group();
  };
  const mover={move(p,dx,dz){p.x+=dx;p.z+=dz;},openSight:()=>true};
- const actors=crowd({students:[],state,place,mover,world,audio:{},incident(){}});
+ const actors=crowd({students:[],state,place,mover,world,field:{at:()=>[]},audio:{speak(){},buzz(){}},incident(){}});
  t.after(()=>actors.dispose());
- const walkers=roots.slice(0,5),prev=walkers.map(o=>o.position.clone());
+ const walkers=actors.people.map(n=>n.root),prev=walkers.map(o=>o.position.clone());
  for(let i=0;i<36;i++){
   actors.tick(1/60,camera,false,null);
   walkers.forEach((o,k)=>{
@@ -70,6 +70,17 @@ test('even far Gate 1 walkers, scrolling students and cleaner move on every simu
    prev[k].copy(o.position);
   });
  }
+ const owners=actors.people.filter(n=>n.item);
+ assert.equal(owners.length,4);
+ assert.equal(new Set(owners.map(n=>n.item.group)).size,4);
+ for(const n of owners){
+  Object.assign(state.player,{x:n.pos.x+.4,y:n.pos.y,z:n.pos.z,speed:4.8});
+  actors.tick(1/60,camera,false,null);
+  assert.equal(n.item.mode,'FALL',n.name);
+ }
+ state.player.speed=0;
+ for(let i=0;i<36;i++)actors.tick(1/60,camera,false,null);
+ assert.ok(owners.every(n=>n.item.mode==='GROUND'));
 });
 
 function fixture(t){

@@ -110,6 +110,7 @@ test("Block L \xB7 public axes, food queue, Arena link, C dogleg, lawn and end a
   const occupied = instances("present/poly/round").filter((p) => Math.abs(p.y - 0.794) < 1e-3 && Math.abs(p.d - 0.305) < 1e-3), abandoned = instances("after/poly/round").filter((p) => Math.abs(p.y - 0.795) < 1e-3 && Math.abs(p.d - 0.305) < 1e-3);
   assert.equal(occupied.length, 9), assert.equal(abandoned.length, 3); for (const tray of [...occupied, ...abandoned]) assert(supported(tray), "float in dining aisle at " + [tray.x, tray.z]);
   assert(!occupied.some((t) => t.x > -48 && Math.abs(t.z + 5.44) < 0.1), "objects left in the open stair aisle");
+  assert(!m.colliders.some(q=>Math.abs(q.x+53.75)<.001&&Math.abs(q.z-7.601)<.001));
   const top2 = m.colliders.find((q) => Math.abs(q.x + 56.04) < 1e-3 && Math.abs(q.z + 5.57) < 1e-3);
   assert(top2, "usable return fixture missing"), assert(top2.x - top2.w / 2 > -56.67, "return still intersects the old service wall");
   const { n } = walk(m, [[-55.07, -5.9], [-55.07, -4.93], [-55.98, -4.86]], "public aisle to tray return"); assert(n > 15);
