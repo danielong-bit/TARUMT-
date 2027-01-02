@@ -78,11 +78,16 @@ export function* walkBoundStages(T,roots){
    item.instanceVersion===o.instanceMatrix?.version&&item.count===o.count&&
    !o.matrixWorldNeedsUpdate&&item.world.equals(o.matrixWorld);
  }
- function trim(item){
+ // The same draw range feeds the camera and its puddle reflection.
+ // Reject only runs outside both projections, retaining original instance IDs.
+ function outside(box,wet){
+  return !view.intersectsBox(box)&&(!wet||!water.intersectsBox(box));
+ }
+ function trim(item,wet){
   const {o,g,runs}=item;
   let start=0,end=runs.length;
-  while(end&&!view.intersectsBox(runs[end-1]))end--;
-  if(!o.isInstancedMesh)while(start<end-1&&!view.intersectsBox(runs[start]))start++;
+  while(end&&outside(runs[end-1],wet))end--;
+  if(!o.isInstancedMesh)while(start<end-1&&outside(runs[start],wet))start++;
   if(!start&&end===runs.length)return;
   if(!unchanged(item,o)||o.material.displacementMap)return;
   if(!o.isInstancedMesh&&(g.index!==item.index||item.indexVersion!==g.index?.version||
@@ -113,18 +118,19 @@ export function* walkBoundStages(T,roots){
    if(camera.projectionMatrix.elements[8]!==0)return;
    reflectedView(mirror);
   }
+  // Only horizontal water has the known reflection geometry. Keep full
+  // draw ranges for vertical and arbitrarily tilted secondary cameras.
+  const trimSafe=!shadow&&(!wet||Math.abs(normal.y)>.999999);
   // Skip the entire hidden era. During a transition both roots still run.
   for(const {root,items} of groups){
    if(!root.visible)continue;
    for(let i=0;i<items.length;i++){
     const item=items[i],o=item.o;
     if(!o.visible||!o.layers.test(camera.layers)||shadow&&o.castShadow&&shadow.getFrustum().intersectsBox(item.box))continue;
-    if(view.intersectsBox(item.box)){
-     // Supply complete batches to nested cameras and shadow refreshes.
-     if(item.runs&&!wet&&!shadow)trim(item);
+    if(!outside(item.box,wet)){
+     if(item.runs&&trimSafe)trim(item,wet);
      continue;
     }
-    if(wet&&water.intersectsBox(item.box))continue;
     // A changed buffer or moving parent invalidates the immutable box.
     if(!unchanged(item,o))continue;
     hidden.push(o);o.visible=false;

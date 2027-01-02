@@ -82,3 +82,20 @@ test('Edited instance buffers and deformed materials fall back to the normal ren
  mesh.setMatrixAt(0,new T.Matrix4().makeTranslation(0,0,-5));mesh.instanceMatrix.needsUpdate=true;
  draw(()=>assert(mesh.visible));
 });
+
+test('wet frames keep reflected instances but skip an off-camera suffix and restore the count',()=>{
+ const {root,scene,camera,prepare}=fixture();
+ const water=new T.Mesh(new T.PlaneGeometry(9,10));
+ water.rotation.x=-Math.PI/2;scene.add(water);
+ camera.position.y=2;camera.lookAt(0,-1,-4);
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),96);
+ for(let i=0;i<96;i++){
+  mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(i>=64?70:0,i<32?0:6,-9));
+ }
+ mesh.computeBoundingSphere();mesh.matrixAutoUpdate=false;root.add(mesh);
+ const draw=prepare();
+ draw(()=>assert.equal(mesh.count,32));
+ assert.equal(mesh.count,96);
+ draw(()=>assert.equal(mesh.count,64),water);
+ assert.equal(mesh.count,96);
+});

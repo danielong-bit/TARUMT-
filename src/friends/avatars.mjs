@@ -14,7 +14,7 @@ export function meetAtGate(mover,player,slot){
 }
 
 export function friendAvatars({T,scene,camera,model}){
- const actors=new Map(),point=new T.Vector3();
+ const actors=new Map(),point=new T.Vector3(),near=[];
  function make(peer){
   const tag=document.createElement('div');
   tag.className='friend-tag';tag.hidden=true;
@@ -74,8 +74,10 @@ export function friendAvatars({T,scene,camera,model}){
   }
  }
  function render(me,dt){
-  if(!actors.size)return;
-  const near=[];
+  near.length=0;
+  if(!actors.size)return near;
+  // Read viewport dimensions once, before the first tag write.
+  const width=innerWidth,height=innerHeight;
   camera.updateMatrixWorld();
   for(const actor of actors.values()){
    const {av,scale,tag,peer,stand}=actor;
@@ -83,7 +85,7 @@ export function friendAvatars({T,scene,camera,model}){
    const d=me&&to&&me.era===to.era?Math.hypot(to.x-me.x,to.y-me.y,to.z-me.z):Infinity;
    // Hide a coincident avatar rather than drawing inside the camera.
    if(d<.62)near.push(peer.name);
-   if(d>85||d<.62){tag.hidden=true;wrapper.visible=false;continue;}
+   if(d>85||d<.62){if(!tag.hidden)tag.hidden=true;wrapper.visible=false;continue;}
    const pos=wrapper.position,dx=to.x-pos.x,dy=to.y-pos.y,dz=to.z-pos.z;
    const snap=!wrapper.visible||dx*dx+dy*dy+dz*dz>20;
    // Spread a new position over the publisher interval. Never extrapolate through a wall.
@@ -114,11 +116,14 @@ export function friendAvatars({T,scene,camera,model}){
    wrapper.cacheActivityPose?.(true,true);
    }else wrapper.cacheActivityPose?.(true,false);
    point.copy(pos);point.y+=1.88;point.project(camera);
-   tag.hidden=point.z>1||point.z< -1||Math.abs(point.x)>1||point.y< -1;
+   const clipped=point.z>1||point.z< -1||Math.abs(point.x)>1||point.y< -1;
+   if(tag.hidden!==clipped)tag.hidden=clipped;
    if(!tag.hidden){
-    const x=Math.max(49,Math.min(innerWidth-49,(1+point.x)*innerWidth/2));
-    const y=Math.max(45,(1-point.y)*innerHeight/2);
-    tag.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-100%)';
+    const x=Math.round(10*Math.max(49,Math.min(width-49,(1+point.x)*width/2)));
+    const y=Math.round(10*Math.max(45,(1-point.y)*height/2));
+    if(x===actor.labelX&&y===actor.labelY)continue;
+    actor.labelX=x;actor.labelY=y;
+    tag.style.transform='translate3d('+x/10+'px,'+y/10+'px,0) translate(-50%,-100%)';
    }
   }
   return near;

@@ -63,6 +63,10 @@ function kitten(T,color,i,walking=false){
   piece('#ffffff',s*.081-.006,.025,.153,.007,.008,.004);
   piece(i===0?'#ba602d':white,s*.045,.108,.102,.012,.032,.01,false,s*.23);
  }
+ if(walking)for(const s of [-1,1]){
+  piece('#ab5021',s*.155,.022,.081,.031,.009,.026,false,-s*.29);
+  piece('#ab5021',s*.157,-.004,.079,.028,.008,.025,false,-s*.14);
+ }
  piece('#ad5d59',0,-.026,.171,.019,.013,.009);
  const head=join();head.position.set(0,.407,.056);
  for(let j=0;j<8;j++)piece(j>5?white:color,.038*j,.012*j+.006*j*j,-.015*j,.045,.062,.046);
@@ -84,7 +88,8 @@ function companion(T,group,mover,camera){
  // Campus-side edge of Jalan Malinja by Gate 1, outside both car lanes.
  const edge=x=>52.972-.69*(x-25.527)-4.6;
  const inTraffic=(x,z)=>x>-32&&x<10&&z>edge(x)&&z<edge(x)+10;
- let phase=0,stride=0,stuck=0,startX,startZ;
+ let phase=0,stride=0,stuck=0,startX,startZ,trot=0,tailLag=0;
+ const clearLane=(x,z)=>!inTraffic(x,z);
  function tick(t,p,dt,reduce){
   if(!group.visible){root.visible=false;return;}
   if(!root.visible||Math.hypot(body.x-p.x,body.z-p.z)>14||Math.abs(body.y-p.y)>3||stuck>2){
@@ -96,7 +101,7 @@ function companion(T,group,mover,camera){
    trail.length=0;stuck=0;root.visible=true;
   }
   const waiting=inTraffic(p.x,p.z);
-  if(waiting)trail.length=0;
+  if(waiting&&trail.length>1)trail.length=0;
   const last=trail.at(-1);
   if(!last||Math.hypot(p.x-last.x,p.z-last.z)>.32)trail.push({x:p.x,z:p.z});
   if(trail.length>48)trail.shift();
@@ -107,17 +112,31 @@ function companion(T,group,mover,camera){
   const step=waiting||Number.isFinite(startX)?0:Math.min(Math.max(0,d-1.25),dt*Math.min(7,d*1.55));
   if(step){
    const w=Math.min(1,step/Math.max(.001,Math.hypot(dx,dz)));
-   mover.move(body,w*dx,w*dz,dt,(x,z)=>!inTraffic(x,z));
+   mover.move(body,w*dx,w*dz,dt,clearLane);
   }
   const delta=Math.hypot(body.x-x,body.z-z);
   stuck=step>.008&&delta<.002?stuck+dt:0;
   const angle=Math.atan2(dx,dz)-root.rotation.y;
   root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-10*dt));
   root.position.set(body.x,body.y+.012,body.z);
-  phase+=delta*10;stride+=(Math.min(1,delta/Math.max(.001,dt)*.6)-stride)*(1-Math.exp(-14*dt));
-  for(let i=0;i<4;i++)paws[i].rotation.x=(i===1||i===2?-1:1)*stride*.62*Math.sin(phase);
-  head.rotation.x=-.36*(1-stride);head.position.y=.388+(reduce?0:.016*stride*Math.sin(phase*2));
-  tail.rotation.y=reduce?0:.51*Math.sin(t*2);
+  // Hajimi's forepaw delay shortens into diagonal pairs at a trot.
+  const speed=delta/Math.max(.001,dt),ease=1-Math.exp(-12*dt);
+  trot+=(Math.min(1,Math.max(0,(speed-1.1)/1.6))-trot)*ease;
+  stride+=(Math.min(1,speed*1.5)-stride)*ease;
+  phase=(phase+delta*2*Math.PI/(.58+.22*trot))%(2*Math.PI);
+  for(let i=0;i<4;i++){
+   const beat=phase+(i>=2?Math.PI:0)-(i%2?2*Math.PI*(.282+.218*trot):0);
+   const swing=Math.sin(beat)*stride, lift=Math.max(0,Math.cos(beat))*stride;
+   paws[i].rotation.x=.44*swing;
+   paws[i].position.y=.212+.039*lift-.018*swing*swing;
+  }
+  const yaw=Math.atan2(Math.sin(angle),Math.cos(angle));
+  tailLag+=(Math.max(-.8,Math.min(.8,yaw))-tailLag)*(1-Math.exp(-5*dt));
+  head.rotation.y=reduce?0:tailLag*.45;
+  head.rotation.x=-.36*(1-stride);
+  head.position.y=.388+(reduce?0:.009*stride*Math.sin(phase*2)+.004*(1-stride)*Math.sin(t*2));
+  tail.rotation.y=reduce?0:.51*Math.sin(t*2)-tailLag;
+  tail.rotation.z=.64-.38*trot;
  }
  return {root,tick};
 }
