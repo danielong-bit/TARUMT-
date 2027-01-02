@@ -1,7 +1,7 @@
 import {Group} from 'three';
 import {makePlaces} from './places.mjs';
 import {campusActions} from './campusActions.mjs';
-import {installProps} from './props.mjs';
+import {installProps,createPropRack} from './props.mjs';
 import {createTorch,installAtmosphere} from './atmosphere.mjs';
 import {installZones} from './zones.mjs';
 import {campusFixtures} from './fixtures.mjs';
@@ -27,6 +27,9 @@ export function expansion(ctx){
  // These seats are geometry-only until tick. Build before shader warmup
  // so the first turn towards Rimba never has to compile the bench layout.
  const fixtures=campusFixtures(ctx);
+ // CITC can see the rack on its first turn. Only create its static mesh
+ // here. Input, sound and spill logic still start on the first walk.
+ const rack=createPropRack(ctx);
  const modules=[];
  let mode,activity,focus=null;
  const off=state.on(events.festival,on=>env.festival=!!on);
@@ -48,7 +51,7 @@ export function expansion(ctx){
   // Construct only on first entry, after the preset and audio state are bound.
   if(active&&!modules.length){
    for(const factory of [bucket,juiceCounter,installZones,campusFixtures,installProps,installAtmosphere,incidentCamera])
-    modules.push(factory===campusFixtures?fixtures:factory(ctx));
+    modules.push(factory===campusFixtures?fixtures:factory===installProps?installProps(ctx,rack):factory(ctx));
   }
   if(mode!==env.machine){mode=env.machine;state.emit(events.time,mode);}
   const usable=active&&!env.phone&&!env.activity&&env.phase==='PATROL';
@@ -62,7 +65,7 @@ export function expansion(ctx){
  }
  return {tick,open,get target(){return focus;},dispose(){
   off();commands.dispose();for(const mod of modules.reverse())mod.dispose();
-  if(!modules.length){fixtures.dispose();ctx.torch.removeFromParent();ctx.torch.target.removeFromParent();ctx.torch.dispose();}
+  if(!modules.length){rack.dispose();fixtures.dispose();ctx.torch.removeFromParent();ctx.torch.target.removeFromParent();ctx.torch.dispose();}
   actors.clear();world.removeFromParent();
  }};
 }

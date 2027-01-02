@@ -12,9 +12,17 @@ function release(root){
  resources.forEach(r=>r.dispose());root.removeFromParent();
 }
 
-export function installProps(ctx){
+export function createPropRack({world,point}){
+ const models=kitModel(),extinguisher=models.parcel('extinguisher');
+ extinguisher.name='Red Bricks · extinguisher';extinguisher.position.copy(point('red',2,3));extinguisher.position.y+=.43;
+ extinguisher.scale.setScalar(1.32);world.add(extinguisher);
+ return {models,extinguisher,dispose:()=>release(extinguisher)};
+}
+
+export function installProps(ctx,rack=createPropRack(ctx)){
  const {world,state,actors,camera,player,point,action,offer,mover}=ctx,p=state.player;
- const models=kitModel(),root=new Group();root.name='Canteen · interactive props';world.add(root);
+ const {models,extinguisher}=rack,root=new Group();root.name='Canteen · interactive props';world.add(root);
+ root.add(extinguisher);
  const incident=(type,pos,n)=>state.emit(type,{position:pos.clone(),location:ctx.location(pos),actor:n?.actor});
  const sfx=(key,position)=>state.emit(events.sfx,{key,position});
  const say=(speaker,text)=>state.emit('crowdLine',{speaker,text});
@@ -25,9 +33,6 @@ export function installProps(ctx){
  const stained=new Map(),start=new Vector3(),end=new Vector3(),temp=new Vector3(),dir=new Vector3();
  const chest=new Vector3(),miss=new Vector3(),targetPoint=new Vector3();
  let elapsed=1,duration=0,isSmoke=false,clock=0;
- const extinguisher=models.parcel('extinguisher'),rack=point('red',2,3);
- extinguisher.name='Red Bricks · extinguisher';extinguisher.position.copy(rack);extinguisher.position.y+=.43;
- extinguisher.scale.setScalar(1.32);root.add(extinguisher);
  const trail=models.slipper();root.add(trail);trail.visible=false;
  const slippers=Array.from({length:2},(_,i)=>{
   const mesh=models.slipper(i?1:-1);

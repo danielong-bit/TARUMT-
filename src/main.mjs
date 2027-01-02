@@ -1716,7 +1716,7 @@ function cycle(t,prepare=false,preloading=false){
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  const filmPower=budget.heavy?0.58:budget.tier>=3?0.78:1;
  sandbox.chaos.gallery.frame(dt,()=>renderInView(scene,camera,mirror,sun,()=>{
-  if(entryRevealRequired)flushRigDraw(T,renderer,camera);
+  if(entryRevealRequired&&!film)flushRigDraw(T,renderer,camera,()=>renderer.render(scene,camera));
   if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower,tier:filmTier});else renderer.render(scene,camera);
  }));
  sandbox.chaos.gallery.capture();
@@ -2321,9 +2321,9 @@ function warmWalkEntry(preloading=false){
   ensureFilmPrepared();
   let signature=entrySignature();
   try{
-   let result=await cycle(last,true);
+   let result=await cycle(last,true,preloading);
    if(result?.ready&&allowed()&&signature!==entrySignature()){
-    signature=entrySignature();result=await cycle(last,true);
+    signature=entrySignature();result=await cycle(last,true,preloading);
    }
    if(result?.ready&&allowed()&&signature===entrySignature()){
     walkingPrepared=true;preparedEntry=signature;performance.mark('campus-walking-shaders-ready');
@@ -2365,6 +2365,10 @@ function partyPath(stage){
 walkInitialized=true;
 portal.ready({
  arrivals:travel.nodes,
+ prepareGround:()=>warmWalkEntry(true).then(result=>{
+  if(result.ready&&portal.cameraIdle)startOverviewTrickleWarm();
+  return result;
+ }),
  // Expose only local gameplay state; the map's optional story guide is read-only.
  storyStatus:()=>({story:story.snapshot(),living:lifeSwitch.checked,era:target}),
  enter(action,environment){
@@ -2392,7 +2396,7 @@ if(!qa&&!disposed){
  overviewShown.then(()=>{
   if(!disposed){
    campusLife.prepareModel().then(()=>{performance.mark('campus-actors-ready');forceFrame=true;}).catch(()=>{});
-   if(portal.active&&!isSoftwareGl&&!smooth)startOverviewTrickleWarm();
+   if(portal.active&&!isSoftwareGl)portal.prepareGround();
   }
  });
 }

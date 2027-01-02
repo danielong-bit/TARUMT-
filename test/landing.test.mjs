@@ -7,6 +7,25 @@ import {expectGate,preparingGate} from '../src/startup-idle.mjs';
 import {wantsFrame} from '../src/frame-policy.mjs';
 import {landingKeys} from '../src/overview/landing-keys.mjs';
 
+test('interactive overview reaches 100% without a walking frame, then entry owns the renderer',async()=>{
+ const renderer={},events=[],ratios=[];
+ expectGate(renderer);
+ const startup=gateStartup({enabled:true,background:true,renderer,
+  loading:{progress(message,scene,n){assert.equal(scene,'map');ratios.push(n);}},
+  boot:()=>events.push('boot'),request:()=>events.push('request')});
+ const step=startup.start();
+ for(const id of ['plan','gate','labels','landscape','terrain','buildings','arena','batches','entrance','camera','graphics'])step(id);
+ startup.progress('walking',.3);
+ await startup.prepare({then(){assert.fail('overview must not wait for walkReady');}});
+ assert.equal(startup.drawing,false);
+ assert.equal(preparingGate(renderer),false);
+ assert.deepEqual(events,['boot','request']);
+ assert.ok(ratios.at(-1)<1);
+ step('frame');
+ assert.equal(ratios.at(-1),1);
+ assert.equal(startup.reveal(),false);
+});
+
 test('a ready gate retains the original timing and a late gate reserves the descent',()=>{
  const transition={start:100,duration:diveDuration};
  const at=(t,ready)=>approachProgress(transition,100+t*diveDuration,()=>ready);

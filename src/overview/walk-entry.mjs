@@ -39,7 +39,7 @@ export function walkEntry({renderer,el,swap,motion,software,finish,fail}){
  document.addEventListener('keydown',blockKeys,true);
  function launch(game,camera,point,spawn){
   const box=el('wait');
-  if(dive)beginGate(renderer);
+  if(dive)beginGate(renderer,{primeTurn:true});
   box.firstChild.textContent=point?.arrival==='gate-1'?'Entering Gate 1…':'Entering campus…';
   box.firstChild.hidden=!!dive&&!dive.arrived;
   const applySize=deferWalkFit(renderer);
@@ -76,8 +76,8 @@ export function walkEntry({renderer,el,swap,motion,software,finish,fail}){
  return {
   launch,
   begin(action,camera,point){
-   if(action!=='gate-1'||!point)return;
-   keys.begin();
+   if(!point||!['gate-1','yum-yum','citc'].includes(action))return;
+   if(action==='gate-1')keys.begin();
    if(motion.reduceMotion)return;
    el('wait').firstChild.hidden=true;
    dive=gateDive(camera,point);

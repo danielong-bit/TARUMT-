@@ -22,8 +22,13 @@ const junctionMaterials=new Set([
  'Teaching / leaf','Teaching / paint','Hot-dip galvanized steel',
  'walkway galvanized metal'
 ]);
-function junctionLayout(o,film){
+const citcMaterials=new Set(['Teaching / tile','moss','laterite']);
+const citcDetails=new Set(['Red Bricks · extinguisher','Block A · sheltered crossing details']);
+function junctionLayout(o,film,yum,citc){
  if(!o.isMesh)return false;
+ if(yum&&o.material?.name==='Library ceramic pavers')return true;
+ if(citc&&(citcMaterials.has(o.material?.name)||citcDetails.has(o.parent?.name)||
+    o.name==='CPUS north / soffit'||o.name==='CPUS north / fascia'))return true;
  if(o.userData?.warmWalk||o.name.startsWith('Shuttle / ')||
     o.name.startsWith('Library / outer / ')||o.name==='Library / contact floor')return true;
  return film&&junctionMaterials.has(o.material?.name);
@@ -75,9 +80,15 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
  // Environment map preparation can flush pending GPU work. Do it before
  // submitting the other shaders to the driver for parallel compilation.
  view.children.sort((a,b) => Number(!!b.material?.envMap) - Number(!!a.material?.envMap));
- if(primeTurn)scene.traverse(o=>{
-  if(junctionLayout(o,offscreen))upcoming.push(o);
- });
+ if(primeTurn){
+  // These entrances face away from the next visible block. Compile only
+  // local turn layouts, without uploading distant textures at Gate 1.
+  const yum=Math.hypot(origin.x+42.48,origin.z-17.45)<25;
+  const citc=Math.hypot(origin.x+105.4,origin.z-117.6)<25;
+  scene.traverse(o=>{
+   if(junctionLayout(o,offscreen,yum,citc))upcoming.push(o);
+  });
+ }
  const previous = renderer.getRenderTarget();
  // Real WebGL can warm both output types and its separate shadow pass.
  // The small renderer fixture / fallback path below still checks the exact
@@ -179,7 +190,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    if(!overlap)await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
    // The first pass has no shadow textures yet. Bind the final set during
    // the hidden landing pass once the spawn shadow map has been rendered.
-   if(defer&&!offscreen&&camera.aspect<1&&student&&!stopped())queueRigDraw(renderer,lighting.scene,student);
+   if((defer||primeTurn)&&!offscreen&&camera.aspect<1&&student&&!stopped())queueRigDraw(renderer,lighting.scene,student);
    if(walking&&!stopped())prepareWalkStream(T,renderer,scene,camera,offscreen,lighting,ahead,state,student);
    return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}

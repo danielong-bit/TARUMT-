@@ -4,10 +4,13 @@ const pending=new WeakMap();
 export function queueRigDraw(renderer,lights,student){
  pending.set(renderer,{lights,student});
 }
-export function flushRigDraw(T,renderer,camera){
+export function flushRigDraw(T,renderer,camera,drawGround){
  const job=pending.get(renderer);
  if(!job)return;
  pending.delete(renderer);
+ // On a map-first launch no ground pass has run yet. Establish the actual
+ // shadow textures before binding the rig, all behind the same landing still.
+ drawGround?.();
  primeRigDraw(T,renderer,job.lights,camera,job.student);
 }
 

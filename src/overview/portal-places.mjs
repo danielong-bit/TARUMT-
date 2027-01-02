@@ -53,7 +53,7 @@ export function portalPlaces(state){
  function search(){
   const {plan}=state;
   endTool();const q=el('query').value.trim();
-  const results=q?filterPlaces(plan.places,q):['gate-1','arena-roof','library','rimba','yum-yum','swimming-pool'].map(id=>plan.places.find(p=>p.arrival===id)).filter(Boolean);
+  const results=q?filterPlaces(plan.places,q):['gate-1','yum-yum','citc','arena-roof','library','rimba','swimming-pool'].map(id=>plan.places.find(p=>p.arrival===id)).filter(Boolean);
   root.classList.toggle('oa-searching',!!q);
   const list=panel('search','',!results.length?'<p>No matching places found</p>':'');
   for(const p of results){

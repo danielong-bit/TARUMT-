@@ -15,8 +15,11 @@ export function approachProgress(transition,now,canLand){
   transition.lastDraw=now;
  }
  const elapsed=(now-transition.start)/transition.duration;
- if(canLand&&!canLand()&&elapsed>.65){
-  const u=.65+.2*(1-Math.exp((.65-elapsed)/.2));
+ if(canLand&&!canLand()&&elapsed>.42){
+  // A cold build may take several seconds. Keep descending at a diminishing
+  // rate instead of reaching a visually stationary pose after two seconds.
+  const remaining=elapsed-.42;
+  const u=.42+.46*remaining/(remaining+.46);
   transition.delay=elapsed-u;
   return u;
  }
