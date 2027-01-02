@@ -1,34 +1,8 @@
 import {Vector3,Quaternion,MathUtils} from 'three';
 import {changeKit} from './kit.mjs';
 
-const products={
- tea:['Ikat Tepi Teh Ice','Fresh milk tea · 3 sips'],
- selipar:['Selipar (Pair)','Wear them with short pants'],
- umbrella:['Foldable Umbrella','Open and fold by hand'],
- pants:['Borrowed Long Pants','Includes trainers and student ID']
-};
-const flavours=['Biasa','Kurang Manis','Kaw'];
-const replies=['Thanks Auntie!','Jangan tumpah'];
-const title=o=>products[o.item][0]+(o.item==='tea'?' · '+o.sugar:'');
-const stars=o=>`<div class="yy-stars" role="group" aria-label="Rate your order">${[1,2,3,4,5].map(n=>
- `<button data-rating="${n}" aria-label="${n} stars" aria-pressed="${n===o.rating}" class="${n<=o.rating?'yy-lit':''}">★</button>`
-).join('')}</div>`;
-
-export function deliveryView(order,sugar){
- const queued=order&&!order.delivered;
- const show=o=>`<section><small>Order #${o.id} · ${queued?'In flight':'Delivered'}</small>
- <strong>${title(o)}</strong>
- ${queued?'<p>Right above you — look up to catch!</p>':`
- <button class="yy-again" data-reorder>Same as usual ah? <b>Reorder</b></button>
- ${o.rating?'<p>Thanks for the '+o.rating+' stars!</p>':'<small>Rate your delivery</small>'}${stars(o)}`}
- <p>Auntie · ${o.response??o.line}</p>
- <div class="yy-choice">${replies.map((text,i)=>`<button data-reply="${i}" aria-pressed="${o.reply===i}">${text}</button>`).join('')}</div></section>`;
- return `<div class="yy"><h2>Yum Yum</h2><p>Campus airdrop · Free delivery</p>
- ${order?show(order):''}
- ${Object.entries(products).map(([key,[name,note]])=>`<section><strong>${name}</strong><small>${note}</small>
- ${key==='tea'?`<div class="yy-choice">${flavours.map(v=>`<button data-sugar="${v}" aria-pressed="${v===sugar}">${v}</button>`).join('')}</div>`:''}
- <button class="yy-order" data-order="${key}" ${queued?'disabled':''}>Order free <span>↑</span></button></section>`).join('')}</div>`;
-}
+import {products,flavours,replies,title,stars,deliveryView,menuClick} from './deliveryMenu.mjs';
+export {deliveryView};
 
 export function receiveItem(state,order){
  const {player:p}=state;
@@ -54,7 +28,7 @@ export function installDelivery(state,scene,camera){
  const notify=(text,speaker='Auntie')=>state.emit('subtitle',{speaker,text,duration:2});
  function submit(item){
   if(!Object.hasOwn(products,item)||order&&!order.delivered)return;
-  const line=(item==='tea'?'Teh Ice':products[item][0])+' coming ah! Look up!';
+  const line=(item==='tea'?'Teh Ice':products[item].name)+' coming ah! Look up!';
   order={id:++serial,item,sugar,line,delivered:false,rating:0};
   const request={item};
   state.emit('parcelMesh',request);
@@ -72,7 +46,11 @@ export function installDelivery(state,scene,camera){
   if(b.order){submit(b.order);return;}
   if(b.reorder!==undefined&&order){sugar=order.sugar;submit(order.item);return;}
   if(flavours.includes(b.sugar))sugar=b.sugar;
-  else if(order&&replies[+b.reply]){
+  if(b.product||b.category||b.dismiss!==undefined||b.sugar){
+   if(button.closest)menuClick(button,sugar);
+   return;
+  }
+  if(order&&replies[+b.reply]){
    if(order.reply===+b.reply)return;
    order.reply=+b.reply;
    order.response=order.reply?'Steady lah, double bag for you!':'Welcome, come again ah!';
@@ -82,7 +60,13 @@ export function installDelivery(state,scene,camera){
    message(order.rating>=4?'Wah, thank you! Next time I give extra ice.':'Aiya, next one I pack better.');
    timer=0;prompt.hidden=true;
   }else return;
+  const before=button.closest?.('.yy-catalog');
+  const scroll=before?.scrollTop;
   state.emit('phoneRefresh','delivery');
+  if(scroll){
+   const after=hud.querySelector('.yy-catalog');
+   if(after)after.scrollTop=scroll;
+  }
  }
  prompt.onclick=e=>{const button=e.target.closest('[data-rating]');if(button)click(button);};
  function arrive(){
@@ -124,7 +108,7 @@ export function installDelivery(state,scene,camera){
   rotation.setFromAxisAngle(up, camera.rotation.y+(reduceMotion?0:elapsed*2.5));
   parcel.quaternion.copy(rotation).slerp(camera.quaternion,t);
  }
- return {tick,view:()=>deliveryView(order,sugar),click,dispose(){
+ return {tick,view:()=>deliveryView(order),click,dispose(){
   prompt.remove();parcel?.removeFromParent();
  }};
 }

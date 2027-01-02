@@ -4,6 +4,7 @@ import {Scene,PerspectiveCamera} from 'three';
 import {createSandbox} from '../src/sandbox/state.mjs';
 import {firstPerson} from '../src/sandbox/body.mjs';
 import {installDelivery} from '../src/sandbox/delivery.mjs';
+import {checkout,deliveryView,products} from '../src/sandbox/deliveryMenu.mjs';
 import {changeKit} from '../src/sandbox/kit.mjs';
 
 function setup(t){
@@ -27,7 +28,7 @@ test('catalog, drop, reply, rating and exact reorder have one live parcel',t=>{
  const {state,p,scene,delivery,click,advance}=setup(t);
  const messages=[];
  state.on('mobileMessage',m=>messages.push(m));
- assert.equal(delivery.view().match(/data-order=/g).length,4);
+ assert.equal(delivery.view().match(/data-product=/g).length,4);
  click({sugar:'Kaw'});p.tea.remaining=0;p.borrowed=true;
  click({order:'tea'});click({order:'pants'});advance(2);
  assert.equal(scene.children.length,2);assert.equal(p.held,null);
@@ -59,4 +60,23 @@ test('umbrella folds, reuses socket and stows without removing ID',t=>{
  assert.equal(prop.visible,false);assert.equal(p.outfit,'compliant');
  click({reorder:''});advance(4);assert.equal(rig.sockets.left.children.at(-1),prop);
  assert.equal(prop.children[1].visible,false);
+});
+test('product previews have their own checkout, tea options and no premature order',()=>{
+ const html=deliveryView(null);
+ assert.doesNotMatch(html,/data-order=|data-reorder/);
+ assert.equal(html.match(/class="yy-art"/g).length,4);
+ for(const key of Object.keys(products)){
+  const view=checkout(key,'Kaw');
+  assert.ok(view.includes('data-order="'+key+'"'));
+  assert.match(view,/<s>RM .*<\/s><b>RM 0<\/b>/);
+  if(key==='tea')assert.match(view,/data-sugar="Kaw" aria-pressed="true"/);
+  else assert.doesNotMatch(view,/data-sugar/);
+ }
+});
+test('in-flight items cannot be reordered through the menu',()=>{
+ const order={id:429,item:'tea',sugar:'Kurang Manis',delivered:false,line:'On the way'};
+ const menu=deliveryView(order);
+ assert.equal(menu.match(/disabled/g).length,4);
+ assert.doesNotMatch(menu,/data-reorder/);
+ assert.match(deliveryView({...order,delivered:true}),/Ikat Tepi Teh Ice · Kurang Manis/);
 });

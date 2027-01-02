@@ -1,19 +1,84 @@
-.sb-screen .yy{padding:6px 2px 14px;text-align:left;color:#eff7ff}
-.sb-screen .yy h2{margin:0}
-.sb-screen .yy p{font-size:13px;line-height:1.45;margin:4px 0 7px;color:#badaf9}
-.sb-screen .yy section{display:grid;gap:6px;margin:11px 0;padding:12px;background:linear-gradient(120deg,#103356,#0d1f36);
- border-radius:18px;border:1px solid #66b7ff4b}
-.sb-screen .yy strong{font:680 15px system-ui}
-.sb-screen .yy small{color:#bbd5f0;font:500 12px system-ui}
-.sb-screen .yy-order,.sb-screen .yy-again{color:#062042;background:#84ddff;border-radius:12px;
- justify-content:space-between;padding:9px 13px;margin-top:3px}
-.sb-screen .yy-order:disabled{background:#2b496a;color:#b2c7de;cursor:default}
-.sb-screen .yy-again{background:#123457;color:white;border:1px solid #74cfff66;flex-wrap:wrap}
-.sb-screen .yy-again b{color:#9bdcff}
+/* Scope the white shop to the delivery app. The airdrop prompt lives in the walking HUD. */
+#sb-device .sb-phone[data-tab=delivery]{background:#fff;color:#161915;--leaf:#007748;--chilli:#e83323}
+.sb-phone[data-tab=delivery] .sb-title,.sb-phone[data-tab=delivery] button.sb-home{color:#111;background:#fff}
+.sb-phone[data-tab=delivery] .sb-title .os-time:hover{color:#111}
+.sb-phone[data-tab=delivery] .sb-screen{overflow:hidden;padding:0;display:flex;position:relative}
+.sb-screen .yy{width:100%;min-height:0;color:#151915;text-align:left;font:500 clamp(12px,4cqw,15px)/1.25 var(--ios);letter-spacing:-.02em}
+.yy-catalog{height:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 4cqw 12px}
+.sb-screen .yy button{-webkit-tap-highlight-color:transparent;min-height:34px;gap:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;background:none;border:none}
+.sb-screen .yy button:focus-visible{outline:2px solid #159959;outline-offset:-2px}
+.sb-screen .yy button:active:not(:disabled,.yy-shade){transform:scale(.97)}
+.yy-top{display:flex;align-items:center;justify-content:space-between}
+.yy-top button[data-app]{font-weight:650;gap:2px;padding-right:8px}
+.yy-top span{display:flex;gap:4px;align-items:center;font-size:.81em;font-weight:650;padding:6px 10px;background:#edf8f0;color:#005637;border-radius:20px}
+.yy-top span svg{width:14px;height:14px;stroke:none;fill:var(--chilli)}
+.sb-screen .yy h2{font:900 8.5cqw/1.15 var(--ios);letter-spacing:-.055em;margin:2.8cqw 0 2cqw;color:var(--chilli)}
+.yy h2 span{color:var(--leaf);font-size:.68em;letter-spacing:-.05em;font-weight:760}
+.yy-tabs{display:flex;align-items:center;gap:7cqw;border-bottom:1px solid #e8e9e6;margin-bottom:3.4cqw}
+.yy-tabs button[data-category]{font-size:.95em;font-weight:650;color:#676d67;min-height:40px;border-radius:0;position:relative}
+.yy-tabs button[data-category]:hover,.yy-tabs button[data-category][aria-pressed=true]{color:var(--leaf)}
+.yy-tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;width:100%;height:3px;border-radius:3px;background:var(--leaf)}
+.yy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3cqw}
+.yy [data-product=tea]{--tint:#fff3e0}
+.yy [data-product=selipar]{--tint:#e3f2fd}
+.yy [data-product=umbrella]{--tint:#f3e5f5}
+.yy [data-product=pants]{--tint:#e8f5e9}
+.yy-grid button.yy-tile{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ text-align:left;min-width:0;padding:1.5cqw 3.4cqw 3.4cqw;gap:1cqw;background:var(--tint);border-radius:5.5cqw}
+.yy-grid button.yy-tile:hover{box-shadow:inset 0 0 0 2px #0001}
+.yy-grid button:disabled{cursor:default;opacity:.7}
+.yy svg.yy-art{width:100%;height:auto;display:block;stroke:none;fill:none;stroke-width:1;overflow:visible}
+.yy-tile svg.yy-art{width:calc(100% + 4cqw);margin:0 -2cqw 1cqw}
+.yy-tile strong{font-weight:770;letter-spacing:-.035em;font-size:1em;line-height:1.09}
+.yy-tile span{font-size:.82em;color:#50524e;margin-bottom:2.8cqw}
+.yy-tile b{font-size:.96em;font-weight:800;margin-top:auto;line-height:8cqw}
+.yy-tile i{position:absolute;bottom:3cqw;right:3cqw;width:9cqw;height:9cqw;border-radius:100%;background:#fff;box-shadow:0 2px 4px #0001}
+.yy-tile i:before,.yy-tile i:after{content:'';position:absolute;inset:calc(50% - 1px) 26%;background:#141714;border-radius:3px}
+.yy-tile i:after{transform:rotate(90deg)}
+.yy-usual{background:#fff2de;display:flex;align-items:center;border-radius:4cqw;gap:1cqw;padding:2.4cqw 2.5cqw 2.4cqw 0;margin:3cqw 0 1cqw}
+.yy-usual svg.yy-art{width:16cqw;flex:none}
+.yy-usual div{flex:1;min-width:0}
+.yy-usual strong{display:block;color:#63270f;font-size:.94em;letter-spacing:-.04em}
+.yy-usual span{display:block;color:#744122;font-size:.78em}
+.yy-usual button[data-reorder],.yy-usual button[data-app]{background:#ce331d;color:white;padding:0 2.5cqw;border-radius:24px;font-size:.83em;font-weight:700}
+.yy-receipt{border-top:1px solid #eee;margin-top:15px;padding:14px 0 0}
+.yy .yy-receipt p,.yy-details p{font-size:.91em;margin:5px 0 10px;color:#515451}
 .yy-choice,.yy-stars{display:flex;gap:4px;flex-wrap:wrap}
 .yy-stars{gap:0;justify-content:center}
-.yy .yy-choice button{padding:6px 8px;min-height:37px;font:600 12px system-ui;background:#13253d;color:#dbedff;flex:1 1 auto}
-.yy .yy-choice [aria-pressed=true]{background:#a4e1ff;color:#0b2843}
+.yy .yy-choice button{padding:6px 2cqw;font-weight:650;font-size:.84em;background:#fff;color:#272b27;flex:1;border:1px solid #d9ddd9;border-radius:24px;white-space:nowrap}
+.yy .yy-choice button[aria-pressed=true]{background:#e3f7e9;color:#006d39;border-color:#078a4e}
+.yy .yy-receipt .yy-stars button{font-size:23px;color:#c7cbc6}
+.yy .yy-receipt .yy-stars button.yy-lit,.yy .yy-receipt .yy-stars button:hover{color:#e57900}
+.yy-overlay{position:absolute;inset:0;display:flex;align-items:flex-end;z-index:2}
+.yy-overlay button.yy-shade{position:absolute;inset:0;background:#15171061;border-radius:0}
+.yy-sheet{position:relative;width:100%;max-height:100%;display:flex;flex-direction:column;border-radius:7cqw 7cqw 0 0;
+ background:#fff;box-shadow:0 -10px 32px #19160417;overflow:hidden;animation:yy-rise .26s cubic-bezier(.22,.82,.27,1) both}
+@keyframes yy-rise{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.yy-sheet{animation:none}}
+.yy-sheet button.yy-close{position:absolute;top:3cqw;right:3cqw;width:34px;background:#ffffffeb;border-radius:100%;box-shadow:0 1px 4px #0001}
+.yy-hero{background:var(--tint);display:grid;place-items:center;min-height:0;height:min(33dvh,75cqw);overflow:hidden}
+.yy-hero svg.yy-art{width:100%;height:100%;min-height:0}
+.yy-details{padding:5cqw 5cqw 1cqw;flex:none}
+.yy-details strong{font-size:1.45em;letter-spacing:-.05em;font-weight:800}
+.yy-details .yy-price{display:flex;align-items:center;gap:8px;margin:5cqw 0 3.5cqw;font-weight:650}
+.yy-price s{margin-left:auto;color:#757875;font-size:.9em;font-weight:500}
+.yy-price b{font-size:1.35em;color:var(--leaf)}
+.yy-sheet button.yy-order{width:100%;min-height:46px;background:#080808;color:white;border-radius:16px;font-size:1.06em;font-weight:750}
+@container (max-width:250px){
+ .yy-grid button.yy-tile{gap:1px}
+ .yy-grid .yy-tile svg.yy-art{max-height:28cqw}
+ .yy-tile span{margin-bottom:1.6cqw}
+ .yy-tabs button[data-category]{min-height:35px}
+ .yy-usual svg.yy-art{display:none}
+ .yy-usual{padding-left:3cqw}
+}
+@media(max-height:530px){
+ .yy-details{padding:6px 4cqw 0}.yy-details strong{font-size:1.12em}
+ .yy-details .yy-price,.yy-details p{margin:3px 0;font-size:.83em}
+ .yy-sheet button.yy-order{min-height:36px}
+ .yy-hero{height:32dvh}
+ .yy-grid .yy-tile svg.yy-art{max-height:23dvh}
+}
 .yy-prompt{position:absolute;bottom:31%;left:50%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;
  width:max-content;max-width:90%;color:#071d37;background:#98e4ff;text-align:center;box-shadow:0 8px 20px #00173855;
  border-radius:19px;padding:10px 14px;font-size:14px;font-weight:700}
@@ -22,5 +87,5 @@
 .yy-stars button[data-rating]{background:none;border:0;padding:0;color:#b0c5d9;cursor:pointer;font-size:24px;min-height:39px;
  width:36px;pointer-events:auto;touch-action:manipulation}
 .yy-stars button:is(:hover,.yy-lit,:focus-visible){color:#ffcf59}
-@media(max-width:375px){.yy-stars button[data-rating]{width:30px}.sb-screen .yy section{padding:8px}}
+@media(max-width:375px){.yy-stars button[data-rating]{width:30px}}
 @media(max-height:500px){.yy-prompt{bottom:38%}.yy-prompt:has(.yy-stars){top:20%;left:25%}}
