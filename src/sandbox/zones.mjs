@@ -71,15 +71,17 @@ export function installZones(ctx){
   key=k;check=false;phase='idle';cool=0;trail.length=0;visit=0;
   group.visible=!!k;
   if(!k)return;
-  const spots=[[1.6,3.8],[2.5,4.4],[-2,5.4],[1.4,2.8]];
+  const hall=k==='yum';
+  const spots=hall?[[7,9.83],[8.25,9.83],[-3.1,3.65],[1.4,2.8]]:
+   [[1.6,3.8],[2.5,4.4],[-2,5.4],[1.4,2.8]];
   for(const n of party){
    const [r,f]=spots[n.index],q=clearSite(k,r,f);
-   n.home=q;n.away=clearSite(k,r-.4,f-3.7);
+   n.home=q;n.away=hall&&n.role==='cleaner'?clearSite(k,6.6,3.65):clearSite(k,r-.4,f-3.7);
    n.root.visible=n.shadow.visible=n!==staff||!!posts[k]||k==='red';
    n.root.position.copy(q);n.root.rotation.y=sites[k][2];n.alert=null;n.cleanGoal=null;n.stun=0;n.flee=0;
    if(!mover.place(n.feet,q))Object.assign(n.feet,q,{supportId:'ground'});n.actor.play('Idle');
   }
-  bin.position.copy(clearSite(k,3.8,1));bin.rotation.y=sites[k][2];
+  bin.position.copy(hall?clearSite(k,4.97,.49):clearSite(k,3.8,1));bin.rotation.y=sites[k][2];
  }
  function steer(n,q,speed,dt,margin=.18){
   const root=n.root,pos=root.position,dx=q.x-pos.x,dz=q.z-pos.z,d=Math.hypot(dx,dz);

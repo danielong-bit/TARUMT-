@@ -944,8 +944,10 @@ const sandboxAllowed=()=>!paused&&!portal.active&&!busRide&&!trailer&&!reel&&
 const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  camera,
  renderer,scene,mirror,mover,player:p,direct:!film,mobile:touch||compact,volume:()=>mute||paused?0:playerAudio.volume,
- lock(){
-  closeWalkTools();autoWalk=null;clearWalkInput();hadLock=false;
+ lock(keepWalking=false){
+  closeWalkTools();autoWalk=null;
+  if(!keepWalking||touch)clearWalkInput();
+  hadLock=false;
   document.exitPointerLock?.();$('help').hidden=true;
  },
  restore(heading=gateAngle){
@@ -955,6 +957,9 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  }
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
+// Use the same yaw/pitch integrator as the exposed campus canvas.
+sandbox.state.on('phone:aim',({dx,dy})=>look(dx,dy));
+sandbox.state.on('phone:typing',clearWalkInput);
 Object.assign(sandbox.state.scene,phonePrefs,{muted:mute,volume:playerAudio.volume});
 sandbox.state.on('phone:volume',v=>{
  if(Number.isFinite(v)){playerAudio.volume=T.MathUtils.clamp(v,0,1);syncPlayerAudio();sandbox.chaos.audio.sync();}
@@ -1299,7 +1304,8 @@ for(const [id,key] of [['shift','KeyE'],['low','KeyQ']]){
 }
 const flightButtons=active=>{$('shift').hidden=!active;$('low').textContent=active?'Lower':'Crouch';};
 addEventListener('keydown',e=>{const {code}=e;
- if(portal.active||corrections.active||sandbox.chaos.locked)return;
+ if(portal.active||corrections.active||sandbox.chaos.motionLocked)return;
+ if(sandbox.state.scene.phone&&!['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight'].includes(code))return;
  if((entryRevealRequired||entryRevealPending)&&code!=='Escape'&&code!=='KeyP')return;
  if(!reel&&!trailer&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!studentDialogue.isOpen()&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){
   if((code==='KeyM'||code==='KeyG')&&!busRide){
@@ -1310,7 +1316,7 @@ addEventListener('keydown',e=>{const {code}=e;
  if(code==='KeyU'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')&&busControlsAvailable()&&!busAction.hidden&&!busAction.disabled){e.preventDefault();requestBusRide();return;}
  if(busRide&&!paused&&!studentDialogue.isOpen()&&!$('guide-dialog')?.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target?.closest?.('input,textarea,select,[contenteditable]')){if(code==='KeyP'||code==='Escape'){e.preventDefault();setPause(true);}else if(code==='KeyV'&&!e.repeat){e.preventDefault();cycleBusSeat();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){e.preventDefault();look(code==='ArrowLeft'?-75:code==='ArrowRight'?75:0,code==='ArrowUp'?-45:code==='ArrowDown'?45:0);}return;}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!reel&&!trailer&&!studentDialogue.isOpen()&&!$('guide-dialog').open&&!e.target?.closest?.('input,textarea,[contenteditable]')){
-  if(!paused&&flight?.phase!=='air'&&(code==='KeyV'||code==='KeyK')&&friends){
+  if(!paused&&flight?.phase!=='air'&&code==='KeyK'&&friends){
    e.preventDefault();friends.open(code==='KeyK');return;
   }
   if(code==='KeyJ'&&!paused&&!e.shiftKey&&!storyHud.hidden&&!$('campus-story-map').hidden){
@@ -1422,7 +1428,7 @@ function cycle(t,prepare=false,preloading=false){
  const queueBefore=!airborne&&!wasRiding&&!paused&&!trailer?campusLife.queueWalkStart(p):null;
  const hideGateDirection=paused||trailer||airborne||flight?.mode==='tour'||!isAtGateApproach(p.x,p.z);
  if(gateDirection.hidden!==hideGateDirection)gateDirection.hidden=hideGateDirection;
- if(!paused&&!trailer&&!busRide&&!studentDialogue.isOpen()&&!friends?.modal&&!sandbox.chaos.locked){
+ if(!paused&&!trailer&&!busRide&&!studentDialogue.isOpen()&&!friends?.modal&&!sandbox.chaos.motionLocked){
   const f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','ArrowDown'))-joystick.y, s=Number(has('KeyD','ArrowRight'))-Number(has('KeyA','ArrowLeft'))+joystick.x;
   if(airborne){if(flight.mode==='tour')updateTour(dt);else updateFlight(dt,f,s);}
   else if(autoWalk&&!f&&!s){
@@ -1900,7 +1906,7 @@ $('oa-walk-tools').innerHTML=overviewControl('guide','fold','Campus map · M','<
  overviewControl('back','layers','3D overview · B','<span>3D overview</span>'+keyCap('B'))+
  overviewControl('walk-year','clock','Switch year · T','<span>Switch year</span>'+keyCap('T'))+
  overviewControl('schedule','bus','Shuttle timetable','<span>Shuttle timetable</span>')+
- (onlineRooms?overviewControl('join-room','friends','Play with friends · V','<span>Friends</span>'):'')+
+ (onlineRooms?overviewControl('join-room','friends','Multiplayer · K','<span>Multiplayer</span>'):'')+
  '<label class="walk-light"><span aria-hidden="true"></span><select id="oa-time" aria-label="Lighting" title="Lighting · L">'+
  '<option value="auto">Malaysia time · Auto</option><option value="day">Day</option>'+
  '<option value="dusk">Afterglow</option><option value="night">Night</option></select></label>'+

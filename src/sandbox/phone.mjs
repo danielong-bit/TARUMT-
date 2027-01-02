@@ -16,6 +16,9 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const layer=document.createElement('section');layer.id='sb-device';layer.hidden=true;
  hardware(layer);
  const shell=installShell(layer,state,render,close);
+ layer.addEventListener('focusin',e=>{
+  if(e.target instanceof Element&&e.target.closest('textarea,input,[contenteditable]'))state.emit('phone:typing');
+ });
  const island=document.createElement('button');island.id='sb-island';island.hidden=true;
  hud.append(layer,island);
  const screen=/** @type {HTMLElement} */(layer.querySelector('.sb-screen'));
@@ -75,7 +78,8 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  }
  const threads=confessions(screen,feed,state.scene);
  function render(tab,page=-1){
-  if(tab!==app)controls.hide();
+  gallery.mount(null);
+  controls.hide();
   if(tab!==app){
    if(tab==='gallery')gallery.reset();
    if(tab==='messages')messages.reset();
@@ -96,7 +100,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   }else if(tab==='delivery'){screen.innerHTML=delivery.view();
   }else if(tab==='settings'){screen.innerHTML=settings(state.scene);
   }else if(tab==='messages'){screen.innerHTML=messages.view();messages.bind(screen);
-  }else if(tab==='gallery'){screen.innerHTML=gallery.view();
+  }else if(tab==='gallery'){screen.innerHTML=gallery.view();gallery.mount(screen.querySelector('canvas[data-lens]'));
   }else if(tab==='shuttle'){screen.innerHTML=shuttle(messages.rows(),shuttleAlert);
   }else if(tab==='campus'){
    screen.innerHTML=portalView('Campus player',page,player.borrowed,player.outfit==='compliant',attendance.get(day()));
@@ -111,6 +115,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  function hideIsland(){clearTimeout(timer);island.hidden=true;}
  function close(){
   if(!state.scene.phone)return;
+  gallery.mount(null);
   lightbox.hidden=true;if(app==='found'){screen.replaceChildren();app='feed';}
   clearInterval(interval);
   controls.hide();shell.hide();state.scene.phone=false;state.scene.inspectPhone=false;clearInterval(likes);
@@ -121,7 +126,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   if(['WARN','CHASE','DRAG_OUT'].includes(state.scene.phase)){
    state.emit('subtitle',{speaker:'Phone',text:'Get clear of security first.',duration:1});return;
   }
-  lock();hideIsland();shell.show();state.scene.phone=true;state.emit('phoneSync');
+  lock(true);hideIsland();shell.show();state.scene.phone=true;state.emit('phoneSync');
   interval=setInterval(status,1000);
   render(inspecting&&found?'found':unread?'feed':'lock');device.focus({preventScroll:true});
  }
@@ -205,5 +210,5 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  const off=state.on('phone',()=>toggle());
  const unbind=state.on('foundDevice',item=>{found=item;if(!item&&app==='found')close();});
  const stopInspect=state.on('inspect',()=>{if(found)toggle(true);});
- return {close,receive,hideIsland,dispose(){close();controls.dispose();shell.finish();hooks.forEach(stop=>stop());off();unbind();stopInspect();clearInterval(likes);hideIsland();island.remove();layer.remove();}};
+ return {close,receive,hideIsland,motion:shell.motion,dispose(){close();controls.dispose();shell.finish();hooks.forEach(stop=>stop());off();unbind();stopInspect();clearInterval(likes);hideIsland();island.remove();layer.remove();}};
 }

@@ -356,6 +356,10 @@ export function campusServer(page,directory,student,ownerPage=null){
   const query=qIndex<0?null:new URLSearchParams(req.url.slice(qIndex+1));
   const read=req.method==='GET'||req.method==='HEAD';
   if(read&&/^\/(?:play\/)?(?:models\/characters|audio\/voices)\//.test(path)&&await media.serve(path,req,res))return;
+  if(read&&path==='/api/friends/online'){
+   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+   return res.end(JSON.stringify({online:stopRooms.publicCount()}));
+  }
   if(read&&path==='/healthz'){
    res.setHeader('Content-Type','application/json');
    return res.end('{"ok":true}');

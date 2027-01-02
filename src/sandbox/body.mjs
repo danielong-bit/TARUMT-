@@ -121,7 +121,7 @@ export function firstPerson(scene,state,reduced,brandUrl){
  let raise=0,clock=0,forward=0,lateral=0;
  function update(dt,camera,eye,dx,dz,active){
   const reduce=state.scene.reduceMotion??reduced;
-  root.visible=active;
+  root.visible=active&&!state.scene.phone&&!state.scene.cameraPending;
   const sip=stepDrink(state,dt,active,tea);
   if(!active)return;
   root.position.copy(camera.position);root.position.y-=(eye+gait.bob)*viewScale;

@@ -143,10 +143,12 @@ export function campusFixtures(ctx){
  const items=[alarm(ctx,'library',-1.6,1),alarm(ctx,'dtar',-1.2,1.15),alarm(ctx,'red',-.95,1.4),occupiedStall(ctx),tabby(ctx)];
  let seat,progress=0;
  const start=new Vector3(),turn=new Quaternion();
- for(const [key,x,z] of [['library',2.4,-1],['rimba',-2,1.7],['yum',-.14,1.55],['yum',-3.7,1.1]]){
+ // Bind to the two aisle seats in the existing dining rows instead of adding loose chairs.
+ for(const [key,x,z] of [['library',2.4,-1],['rimba',-2,1.7],['yum',-1.12,4.70],['yum',-6.70,4.70]]){
   const g=station(ctx,key,Number(x),Number(z)),chair=key==='yum';
   g.name=sites[key][3]+(chair?' · chair':' · bench');
-  furniture(g,chair);
+  if(chair)g.rotation.y=x===-1.12?Math.PI:0;
+  else furniture(g,false);
   const target=g.localToWorld(new Vector3(0,.62,0));
   const eye=g.localToWorld(new Vector3(0,1.25,.08));
   const rotation=g.quaternion.clone().multiply(new Quaternion(0,1,0,0));

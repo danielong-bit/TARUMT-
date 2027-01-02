@@ -177,3 +177,21 @@ body:has(#friends-hud:not([hidden])):has(#oa-walk-tools:not([hidden])):not(:has(
  #friend-room #fr-close{top:7px}
  #friends-hud{top:70px;width:151px}
 }
+#campus-portal #oa-friends output:not(:empty){display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+#campus-portal #oa-friends output:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:#21bb83;box-shadow:0 0 0 2px #21bb831e}
+#friend-room header{height:64px;padding:10px 20px;align-items:center;background:#102a40}
+#friend-room header h2{font-size:20px;margin:0}
+#friend-room .fr-title{position:relative}
+#friend-room #fr-modes{margin:0}
+#friend-room #fr-modes button{min-height:44px}
+#friend-room #fr-backup summary{cursor:pointer;min-height:38px;display:flex;align-items:center;gap:6px}
+#friend-room #fr-backup summary:after{content:"›";font-size:20px}
+#friend-room #fr-backup[open] summary:after{transform:rotate(90deg)}
+#friend-room #fr-count{text-transform:none;letter-spacing:.03em}
+#friend-room .fr-voice:has(#fr-backup:not([hidden])){display:flex;flex-direction:column;gap:2px}
+#friend-room #fr-voice-info:empty{display:none}
+@media(max-width:680px){
+ #campus-portal #oa-friends{max-width:none;gap:6px;right:calc(var(--pad) + 50px);padding:0 10px;font-size:12px}
+ #campus-portal #oa-friends svg{display:none}
+ #campus-portal:has(#oa-friends:not([hidden])) .oa-search label{width:calc(100vw - 260px);min-width:64px}
+}

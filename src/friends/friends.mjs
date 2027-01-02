@@ -29,19 +29,41 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
  function mode(join,code=''){
   joining=join;show('invite-field',join);el('code').required=join;
   if(code)el('code').value=code;
-  show('public',!join);show('public-note',!join);
+  show('public',!join);
   el('name').placeholder=join?'Your nickname':'Optional for public campus';
-  text(el('intro'),join?'Enter an 8-character room code or paste an invite link.':'Meet at Gate 1 or start a private room.');
   el('connect').classList.toggle('fr-main',join);
   caption('connect',join?'Join room':'Create private room');
   caption('switch',join?'Create a new room':'Join with a code');
  }
  const unreadLabel=()=>unread?', '+unread+' unread message'+(unread===1?'':'s'):'';
+ let online=null,loading=false,stopped=false;
+ const present=()=>state.players.filter(p=>!p.reconnecting).length;
+ async function countPublic(){
+  if(stopped||loading||!enabled()||user||document.hidden)return;
+  loading=true;
+  try{
+   const response=await fetch('/api/friends/online',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+   const data=response.ok?await response.json():null;
+   online=Number.isSafeInteger(data?.online)&&data.online>=0?data.online:null;
+  }catch{online=null;}
+  finally{loading=false;}
+  if(!stopped&&!user)mapLabel();
+ }
+ const poll=enabled()?setInterval(countPublic,15000):null;
+ document.addEventListener('visibilitychange',countPublic);
+ if(enabled()){setTimeout(countPublic,0);mode(false);}
  function mapLabel(){
   const b=mapButton();if(!b)return;
   b.classList.toggle('connected',!!user);b.classList.toggle('new-message',!!unread);
-  text(b.querySelector('span'),reconnecting?'Retrying':user?(user.campus?'Public · ':'Room · ')+Math.max(state.players.length,1):'Friends');
-  b.setAttribute('aria-label',user?'Open friend room'+unreadLabel():'Play with friends');
+  const label=reconnecting?'Retrying':user?(user.campus?'Public':'Private'):'Multiplayer';
+  const number=user?present()+'/6':online===null?'':String(online);
+  text(b.querySelector('span'),label);
+  text(b.querySelector('output'),number);
+  const info=user?label+' room · '+number:online===null?label:label+' · '+number+' online';
+  b.setAttribute('aria-label',info+unreadLabel());b.title=info;
+  const walk=document.querySelector('#oa-join-room span');
+  if(walk)text(walk,info);
+  if(!room)caption('public',online===null?'Join public campus':'Join public campus · '+online+' online');
  }
  function updateUnread(){
   caption('chat',unread?'Chat ('+unread+')':'Chat');
@@ -64,6 +86,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   dialog.scrollTop=0;
  }
  function open(wantChat=false){
+  if(!user){text(el('title'),'Play mode');countPublic();mapLabel();}
   release();
   show('alert',false);show('toast',false);
   show('offline',!enabled());show('entry',enabled()&&!user);show('room',!!user);
@@ -105,10 +128,10 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   show('backup',!!canRelay);
   const offer=el('backup');
   if(!canRelay)offer.open=false;
-  else if(publicRoom||failed||joined)offer.open=true;
-  text(offer.querySelector('summary'),joined?'Friends are using server audio':'Server audio');
+  else offer.open=!!(failed||joined);
+  text(offer.querySelector('summary'),joined?'Server voice active':publicRoom?'Voice chat · Mic off':'Use server voice');
   text(el('voice-info'),!window.isSecureContext?'Voice needs HTTPS or localhost.':
-   publicRoom&&!viaServer?(canRelay?'Optional voice · Anyone here can listen.':'Voice unavailable here.'):
+   publicRoom&&!viaServer?(canRelay?'':'Voice unavailable here.'):
    !listening?'Optional direct voice (shares IP with room).':
    (pending?'Waiting for microphone…':on?'Mic on':'Listening · Mic off')+
    (viaServer?' · Server audio':'')+
@@ -159,7 +182,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
  }
  function render(){
   if(!user)return;
-  const {stage,players,arrived}=state,goal=stops[stage],total=players.length;
+  const {stage,arrived,players}=state,goal=stops[stage],total=present();
   mapLabel();
   const action=!goal?'Walk complete':me?.era===2126?'Return to 2026':goal.name+' · '+arrived.length+'/'+Math.max(2,total);
   caption('open',reconnecting?'Reconnecting…':user.campus?'Campus '+user.campus+' · '+total+'/6':action);
@@ -167,13 +190,13 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   show('code-line',!user.campus);show('progress',!user.campus);
   text(el('number'),user.code||'');
   el('walk').disabled=!total||reconnecting;
-  text(el('count'),(user.campus?'PUBLIC CAMPUS':'IN THIS ROOM')+' · '+total+'/6');
+  text(el('count'),total+' / 6 players');
   if(user.campus){
-   text(el('goal'),'Explore together');
-   text(el('next'),total===1?'First here — others can join anytime.':'Mute hides chat, waves, and voice for you.');
+   show('goal',false);show('next',false);
    caption('walk','Meet at Gate 1');show('follow',false);
    roster();return;
   }
+  show('goal',true);show('next',true);
   text(el('goal'),goal?'Meet at '+goal.name:'Walk complete!');
   text(el('next'),!goal?'All three stops reached. Play again or keep exploring.':
    players.some(p=>p.reconnecting)?'Waiting for a friend to reconnect.':
@@ -224,7 +247,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(spawn){
    spawn=false;dialog.close();
    if(!me)travel(0,false);
-   notice('Public campus '+user.campus+' · Open Friends for chat & voice.');
+   notice('Public campus '+user.campus+' · '+present()+'/6');
   }
  }
  function network(waiting){
@@ -246,7 +269,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   avatars?.clear();avatars=null;hud.hidden=true;mute.hidden=true;show('near',false);show('toast',false);
   el('log').replaceChildren();el('text').value='';el('number').textContent='';
   el('connect').disabled=false;el('public').disabled=false;el('switch').disabled=false;show('share-tip',false);
-  caption('public','Join public campus');
+  caption('public','Join public campus');countPublic();
   unread=0;tab(false);requestFrame();
   if(reason){open();notice(reason);}
   else dialog.close();
@@ -277,7 +300,7 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
     },
     state:stateChanged,voice:voiceState,message,notice,
     end(reason){
-     text(el('title'),'Walk with friends');
+     text(el('title'),'Multiplayer');
      caption('connect',joining?'Join room':'Create private room');
      reset(reason);
     }
@@ -320,6 +343,9 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   if(parsed&&parsed.length===8){e.preventDefault();el('code').value=parsed;}
  });
  el('close').onclick=el('solo').onclick=()=>dialog.close();
+ el('single').onclick=()=>dialog.close();
+ el('multi').setAttribute('aria-pressed','true');
+ el('multi').onclick=()=>{mode(false);el('name').focus();};
  el('switch').onclick=()=>{mode(!joining);notice();(joining?el('code'):el('name')).focus();};
  el('entry').onsubmit=join;
  el('public').onclick=event=>join(event,true);
@@ -366,7 +392,8 @@ export function installFriends({T,scene,camera,getModel,reduce,image,release,tra
   },
   away(){me=null;hud.hidden=true;room?.publish(null);avatars?.render(null,0);},
   dispose(){
-   clearTimeout(toastTimer);
+   stopped=true;clearInterval(poll);clearTimeout(toastTimer);
+   document.removeEventListener('visibilitychange',countPublic);
    window.visualViewport?.removeEventListener('resize',fitDialog);
    window.visualViewport?.removeEventListener('scroll',fitDialog);
    document.removeEventListener('visibilitychange',readVisibleChat);

@@ -15,7 +15,7 @@ function table(k,l,r,z,col,n=2){
 function dining(k){
  const {box,piece,fan,counts}=k,tops=[];k.set(SL);
  [-16.84,-14.6,-12.36,-10.12,-7.66,-5.44,-3.2,-.96,1.28,3.52,9.29,11.55,13.81,16.07].forEach((z,i)=>{
-  const sp=[],col=lam[Math.floor(i/2)%4];
+  const sp=[],col=lam[i<4?0:i<10?3:1];
   if(i<4)sp.push([-54.86,-53.65,1,2,16]);if(i>=4&&i%2===1)sp.push([-54.54,-53.27,1]);if(!k.a.highRelief||i!==5)sp.push([-53.15,-50.7,2]);
   if(i<3)sp.push([-48.82,-46.99,1,3]);if(i>=4&&i<10&&(!k.a.highRelief||i>8))sp.push([-48.82,-46.42,2]);
   for(const [a,b,n=1,ch=2,ret=0] of sp){

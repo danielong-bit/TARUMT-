@@ -48,6 +48,20 @@ async function setup(t,options){
  return {root,connect,player};
 }
 
+test('lobby counts connected public players only, without exposing room or member data',async t=>{
+ const {root,connect,player}=await setup(t);
+ const count=async n=>assert.deepEqual(await (await fetch(root+'/api/friends/online')).json(),{online:n});
+ await player('Private');
+ await count(0);
+ const a=await connect(),b=await connect();
+ for(const client of [a,b]){
+  client.send({type:'public',name:'Student'});await client.next('welcome');
+ }
+ await count(2);
+ await a.close();await count(1);
+ await b.close();await count(0);
+});
+
 function at(key,extra={}){
  const [x,z]=graph.rows[graph.stops[key]];
  return {type:'pose',pose:{x,y:0,z,yaw:0,moving:false,era:2026,...extra}};

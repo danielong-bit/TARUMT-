@@ -16,9 +16,7 @@
 }
 #sandbox-hud .sb-actions{right:var(--kit-right);bottom:calc(var(--kit-bottom) + 60px)}
 #sandbox-hud:has(.sb-held:not([hidden])) .sb-actions{bottom:calc(var(--kit-bottom) + 118px)}
-@media(min-width:721px) and (pointer:fine){
- #sandbox-hud:has(.sb-held:not([hidden])) .sb-actions{bottom:calc(var(--kit-bottom) + 60px);right:calc(var(--kit-right) + 220px)}
-}
+.sb-held{max-width:calc(100vw - 2 * var(--kit-right));flex-wrap:wrap;justify-content:flex-end}
 body:has(#sandbox-hud[hidden]) #sb-sprint,body:is(.tour-airborne,.tour-landed,.framing,.oa-open) #sb-sprint{display:none}
 #touch .actions #sb-sprint{background:#0a2039f5;color:#e9f6ff;border:1px solid #76baff77;font:650 13px system-ui}
 body:has(#touch:not([hidden])) #sandbox-hud{--kit-right:calc(102px + env(safe-area-inset-right))}

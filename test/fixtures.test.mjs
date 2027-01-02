@@ -76,8 +76,8 @@ test('occupied stall calls out once, takes only tissues, syncs inventory and ret
 
 test('bench and chair move only the camera, then release on E, tap or exit',t=>{
  const {aim,use,tick,key,state,controls,camera,player}=fixture(t);
- for(const [site,x,z,stop] of [['rimba',-2,1.7,()=>key('KeyE')],['yum',-.14,1.55,()=>controls.at(-1).onclick()],
-  ['library',2.4,-1,()=>tick(.1,false)],['yum',-3.7,1.1,()=>key('Escape')]]){
+ for(const [site,x,z,stop] of [['rimba',-2,1.7,()=>key('KeyE')],['yum',-1.12,4.70,()=>controls.at(-1).onclick()],
+  ['library',2.4,-1,()=>tick(.1,false)],['yum',-6.70,4.70,()=>key('Escape')]]){
   const a=aim(site,x,z,.62);assert.match(a.label,/Sit on/);
   const start=camera.position.clone(),feet=player.clone();
   use(a);tick();assert.equal(state.scene.activity,'seat');

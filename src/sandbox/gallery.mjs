@@ -16,15 +16,16 @@ const thumb=p=>p?image(p):icon('gallery');
 
 // A single crop shared by the lens and the JPEG. Read the graded frame
 // before WebGL discards it. The camera does not render a second scene.
-export function copyFrame(source,target,{zoom,ratio,flash,ghost=false}){
+export function copyFrame(source,target,{zoom,ratio,flash,ghost=false},limit=800){
  const {width,height}=source;
  if(!width||!height)throw new Error('No frame');
  const w=Math.min(width,height*ratio)/zoom,h=w/ratio;
- const scale=Math.min(1,800/Math.max(w,h));
- target.width=Math.max(1,Math.round(w*scale));
- target.height=Math.max(1,Math.round(h*scale));
+ const scale=Math.min(1,limit/Math.max(w,h));
+ const widthOut=Math.max(1,Math.round(w*scale)),heightOut=Math.max(1,Math.round(h*scale));
+ if(target.width!==widthOut)target.width=widthOut;
+ if(target.height!==heightOut)target.height=heightOut;
  const ctx=target.getContext('2d',{alpha:false});
- if(flash)ctx.filter='brightness(1.25) contrast(1.04)';
+ ctx.filter=flash?'brightness(1.25) contrast(1.04)':'none';
  ctx.drawImage(source,(width-w)/2,(height-h)/2,w,h,0,0,target.width,target.height);
  if(ghost)drawSilhouette(ctx,target.width,target.height,zoom);
 }
@@ -92,9 +93,12 @@ export function installGallery(state,scene,camera,renderer){
   }else message='Couldn’t save. Try again.';
   if(state.scene.phone)refresh();
  }
+ let live=null;
+ function mount(canvas){live=canvas;preview=!!canvas;}
  function capture(){
-  if(disposed||(!pending&&!preview))return;
+  if(disposed||(!pending&&!preview&&!live))return;
   if(pending){
+   state.scene.cameraPending=false;
    const shot=pending;pending=null;
    const time=campusTime(state.scene.hour);
    try{
@@ -109,12 +113,11 @@ export function installGallery(state,scene,camera,renderer){
    }catch{finish(null,time);}
    return;
   }
-  // One still preview per view, since walking and looking are locked with
-  // the phone open. The shutter always requests a fresh frame.
+  // Crop the main render only while the viewfinder is mounted.
   preview=false;
-  const lens=document.querySelector('#sb-device:not([hidden]) canvas[data-lens]');
-  if(lens)try{copyFrame(renderer.domElement,lens,options());}
-  catch{lens.replaceWith('Preview unavailable');}
+  const lens=live||document.querySelector('#sb-device:not([hidden]) canvas[data-lens]');
+  if(lens)try{copyFrame(renderer.domElement,lens,options(),live?512:800);}
+  catch{live=null;lens.replaceWith('Preview unavailable');}
  }
  function reset(){
   selected=null;preview=false;mode='camera';message='';zoom=1;flash=false;
@@ -124,7 +127,7 @@ export function installGallery(state,scene,camera,renderer){
   const b=button.dataset;
   if(b.shutter!==undefined){
    if(saving||mode!=='camera')return;
-   pending=options();saving=true;message='';button.disabled=true;
+   pending=options();state.scene.cameraPending=true;saving=true;message='';button.disabled=true;
    const curtain=button.closest?.('.sg-camera')?.querySelector('.sg-curtain');
    if(!state.scene.reduceMotion&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
     curtain?.animate([{opacity:.95},{opacity:0}],{duration:220,easing:'ease-out'});
@@ -188,5 +191,5 @@ export function installGallery(state,scene,camera,renderer){
   compact?.removeEventListener('change',reframe);
   photos.forEach(release);photos.length=0;selected=null;
  }
- return {capture,view,click,dispose,update,reset};
+ return {capture,view,click,dispose,update,reset,mount};
 }

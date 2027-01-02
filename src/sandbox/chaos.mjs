@@ -174,18 +174,16 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  }
  function tick(dt,person,eye,active,nearby){
   gateTick(dt,person,eye,active,nearby);
+  if(state.scene.phone)phone.motion(dt,eye);
   campus.tick(dt,active);
  }
  skip.onclick=()=>{skipNow=true;};
  function input(e){
   if(state.scene.phone){
-   if(e.target?.matches?.('[data-find]')&&e.code!=='Escape'&&e.code!=='Tab'){e.stopImmediatePropagation();return;}
-   if(['Escape','KeyI'].includes(e.code)&&!e.repeat)phone.close();
-   else if(e.code==='Tab'){
-    const buttons=Array.from(hud.querySelectorAll('#sb-device button')).filter(b=>b instanceof HTMLButtonElement&&!b.disabled&&b.getClientRects().length);
-    const next=buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length];
-    if(next instanceof HTMLButtonElement)next.focus();
-   }else if(['Enter','Space','ArrowDown','ArrowUp'].includes(e.code))return;
+   if(e.code!=='Escape'&&e.code!=='Tab'&&e.target?.closest?.('textarea,input:not([type=range]),[contenteditable]'))return;
+   if(['Escape','Tab','KeyI','KeyP'].includes(e.code)){
+    if(!e.repeat)phone.close();
+   }else if(['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight','Enter','Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))return;
   }else if(machine.phase==='DRAG_OUT'){
    if(['Escape','Space','Enter'].includes(e.code)&&!e.repeat)skipNow=true;
   }else return;
@@ -194,7 +192,8 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  window.addEventListener('keydown',input,true);
  return {tick,capture,audio,open:campus.open,bindHand:community.bindHand,get target(){return community.target??campus.target;},
   gallery,get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
-  get locked(){return !!state.scene.phone||!!state.scene.activity||machine.phase==='DRAG_OUT';},
+  get motionLocked(){return !!state.scene.activity||machine.phase==='DRAG_OUT';},
+  get locked(){return !!state.scene.phone||this.motionLocked;},
   get phase(){return machine.phase;},
   dispose(){
    clearTimeout(deadline);window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();

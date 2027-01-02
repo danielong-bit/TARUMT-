@@ -19,7 +19,15 @@ function setup(t){
  return {gallery,frames,encoders,changes,state,renderer};
 }
 
-test('camera samples only on opening and shutter, throttles a double tap and saves in-session',t=>{
+test('mounted camera uses the main frame, unmount stops all live copies',t=>{
+ const {gallery,frames}=setup(t);
+ gallery.view();gallery.mount(document.createElement('canvas'));
+ for(let i=0;i<3;i++)gallery.capture();
+ assert.deepEqual(frames,[[410,512],[410,512],[410,512]]);
+ gallery.mount(null);gallery.capture();assert.equal(frames.length,3);
+});
+
+test('unmounted preview samples once, throttles a double tap and saves in-session',t=>{
  const {gallery,frames,encoders,changes}=setup(t);
  const shutter=()=>gallery.click({dataset:{shutter:''}});
  gallery.capture();assert.equal(frames.length,0);

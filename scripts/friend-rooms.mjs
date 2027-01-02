@@ -448,5 +448,13 @@ export function attachFriendRooms(server,{
   wss.close();
  }
  server.once('close',stop);
+ // Count live public connections only. Reserved reconnect slots aren't people online.
+ stop.publicCount=()=>{
+  let count=0;
+  for(const room of rooms.values())if(room.campus){
+   for(const m of room.members)if(m.ws?.readyState===WebSocket.OPEN)count++;
+  }
+  return count;
+ };
  return stop;
 }

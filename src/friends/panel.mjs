@@ -9,27 +9,25 @@ export function mountPanel(image){
  dialog.innerHTML=`
   <header>
    <img alt=""><div class="fr-scrim"></div>
-   <div class="fr-title"><div>TAR UMT &nbsp; / &nbsp; KL CAMPUS</div><h2 id="fr-title">Walk with friends</h2></div>
+   <div class="fr-title"><h2 id="fr-title">Multiplayer</h2></div>
    ${action('close','Close friends','close')}
   </header>
   <div class="fr-body">
    <section id="fr-offline" hidden>
-    <h3>Open a shared campus link</h3>
-    <p>Standalone offline copy. Open your friend’s campus server link for shared walks, chat, and voice.</p>
-    <p>Hosting? Run <code>npm run friends</code> and share the same HTTPS server link.</p>
+    <p>Multiplayer requires a campus server link.</p>
     ${button('solo','Continue solo','walk','fr-main')}
    </section>
    <form id="fr-entry" hidden>
-    <p id="fr-intro">Meet at Gate 1 or start a private room.</p>
+    <div class="fr-tabs" id="fr-modes">
+     ${button('single','Single player','walk')}${button('multi','Multiplayer','friends')}
+    </div>
     <label>Nickname<input id="fr-name" placeholder="Optional for public campus" autocapitalize="words" autocomplete="off" maxlength="32" required></label>
     ${button('public','Join public campus','friends','fr-main')}
-    <p class="fr-muted" id="fr-public-note">Up to 6 players · Mic off by default.</p>
     <div id="fr-invite-field" hidden>
      <label>Room code<input id="fr-code" placeholder="8-character code or link" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label>
     </div>
     <button type="submit" id="fr-connect">${icon('friends')}<span>Create private room</span></button>
     ${button('switch','Join with a code')}
-    <p class="fr-muted">Use a nickname (never your student ID).</p>
    </form>
    <section id="fr-room" hidden>
     <div class="fr-tabs">
@@ -68,9 +66,8 @@ export function mountPanel(image){
      </div>
      <p class="fr-muted" id="fr-voice-info"></p>
      <details id="fr-backup" hidden>
-      <summary>Server audio</summary>
-      <p id="fr-audio-note">Relays live voice through the server without recording. Mic starts off.</p>
-      ${button('relay','Use server audio')}
+      <summary>Voice chat</summary>
+      ${button('relay','Join voice · Mic off','muted')}
      </details>
     </div>
     <div class="fr-foot">${button('greet','Wave','wave')}${button('leave','Leave room')}</div>
@@ -81,7 +78,7 @@ export function mountPanel(image){
  const hud=document.createElement('aside');
  hud.id='friends-hud';hud.hidden=true;hud.setAttribute('aria-label','Friend room');
  hud.innerHTML=`
-  <button type="button" id="fr-open" title="Room and directions · V">${icon('friends')}<span></span>${icon('arrow')}</button>
+  <button type="button" id="fr-open" title="Room and directions">${icon('friends')}<span></span>${icon('arrow')}</button>
   <div class="fr-controls">${action('say-hi','Wave to friends','wave')}${action('messages','Room chat · K','chat')}${action('talk','Turn microphone on','muted')}</div>
   <div id="fr-near" hidden></div>
   <div id="fr-toast" hidden role="status"></div>`;
