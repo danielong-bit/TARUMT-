@@ -89,7 +89,7 @@ export function sampleLifeRoute(route,s){
 export function lifeRouteClock(length,clock,speed,phase=0){
  const walk=length/speed,wait=1.8,total=2*(walk+wait),t=((clock+phase)%total+total)%total;
  if(t<walk)return {s:t*speed,dir:1,moving:true};
- if(t<walk+wait)return {s:length,dir:1,moving:false};
+ if(t<walk+wait)return {s:length,dir:1,moving:false,waiting:t-walk};
  if(t<2*walk+wait)return {s:length-(t-walk-wait)*speed,dir:-1,moving:true};
- return {s:0,dir:-1,moving:false};
+ return {s:0,dir:-1,moving:false,waiting:t-2*walk-wait};
 }

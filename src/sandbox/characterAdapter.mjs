@@ -1,4 +1,4 @@
-import {Box3,Group,Vector3} from 'three';
+import {Box3,Group,Quaternion,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {AnimationController,mapBones,motions} from './animationController.mjs';
 import {guardModel} from './guardModel.mjs';
@@ -38,6 +38,7 @@ export class CharacterAdapter{
   this.root.add(this.model);
   this.animation=new AnimationController(this.model);
   this.sockets=handSockets(this.animation.bones);
+  this.neutralHead=new Quaternion();
   this.version=0;
   this.disposed=false;
  }
@@ -90,7 +91,15 @@ export class CharacterAdapter{
   this.animation.bones.get('hips').visible=!rest;
  }
  play(name,hold=false){return this.animation.play(name,hold);}
- update(dt,speed=0){this.animation.update(dt,speed);}
+ update(dt,speed=0,gaze=0){
+  if(this.looking)this.looking.quaternion.copy(this.neutralHead);
+  this.animation.update(dt,speed);
+  const head=this.looking=gaze?this.animation.bones.get('head'):null;
+  if(head){
+   this.neutralHead.copy(head.quaternion);
+   head.rotateY(gaze);
+  }
+ }
  dispose(){
   if(this.disposed)return;
   this.disposed=true;this.version++;

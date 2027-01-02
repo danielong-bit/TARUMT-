@@ -14,7 +14,7 @@ export function polish(image,random=Math.random){
 
 // The film pipeline draws linear colour. Direct-to-screen phones already
 // have tone-mapped sRGB programs and should never compile a second set.
-export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[]}){
+export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[],onShot}){
  const w=360,h=450,camera=new PerspectiveCamera(37,w/h,.07,68);
  let booms;
  const lut=Uint8Array.from({length:256},(_,i)=>{
@@ -46,7 +46,7 @@ export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[]})
   if(!renderer.readRenderTargetPixelsAsync)return null;
   booms??=['Yum Yum','Arena'].map(side=>scene.getObjectByName('Gate 1 / '+side+'-side automatic boom')).filter(Boolean);
   const clearRay=sightTest(mover,booms);
-  const eyes=[witness,...observers.filter(o=>o!==witness)];
+  const eyes=kind==='portrait'?[witness]:[witness,...observers.filter(o=>o!==witness)];
   const actors=player.parent.children.filter(o=>o.visible&&o.isGroup&&o!==player&&o!==guard);
   const body=new Vector3(),ray=new Vector3(),relative=new Vector3();
   const sight=(eye,target,observer)=>{
@@ -89,6 +89,7 @@ export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[]})
    renderer.setRenderTarget(old);scene.background=background;witness.visible=recording;if(mirror)mirror.visible=visible;
    shadow.autoUpdate=auto;shadow.needsUpdate=dirty;renderer.autoClear=clear;
   }
+  onShot?.(witness);
   await read;return encode(pixels);
  }
  return {snap,dispose:()=>target?.dispose()};

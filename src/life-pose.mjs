@@ -47,7 +47,7 @@ export function studentPose(T,av,slot,model,template,params){
   label:activity?.kind==='queue'?yumQueueBeat(activity,t,reduce).action:null};
  const beat=activity.kind==='queue'?yumQueueBeat(activity,t,reduce):activityBeat(activity.kind,t,a.idx,reduce,d<YIELD_NEAR&&sep<1.3);
  if(engaged){beat.lift=0;beat.look=0;}
- const interval=reduce?.5:d<=16?1/10:d<=35?1/4:.5;
+ const interval=reduce?.5:d<=7?1/30:d<=16?1/16:d<=35?1/6:.5;
  const sampled=fresh||(budget>0&&inView&&d<=40&&t-slot.poseAt>=interval);
  if(sampled){
   beat.handPhase=reduce?0:t*1.67+a.idx*1.26;

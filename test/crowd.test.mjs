@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Group,PerspectiveCamera,Vector3} from 'three';
-import {impact,bumpWindow} from '../src/sandbox/crowd.mjs';
+import {crowd,impact,bumpWindow} from '../src/sandbox/crowd.mjs';
+import {atGate} from '../src/sandbox/checkpoint.mjs';
 import {lostPhones} from '../src/sandbox/lostPhones.mjs';
 import {createSandbox} from '../src/sandbox/state.mjs';
 import {studentScreen} from '../src/sandbox/studentScreen.mjs';
@@ -45,6 +46,29 @@ test('each student app repaints its own content, retaining progress when campus 
   assert.ok(surface.labels.includes(after)&&!surface.labels.includes(before));
   app.draw(18.75);
   assert.ok(surface.labels.includes('18:45')&&surface.labels.includes(after));
+ }
+});
+
+test('even far Gate 1 walkers, scrolling students and cleaner move on every simulation tick',t=>{
+ globalThis.document={createElement:canvas};
+ t.after(()=>{delete globalThis.document;});
+ const state=createSandbox(),world=new Group(),camera=new PerspectiveCamera(),roots=[];
+ Object.assign(state.player,atGate(0,32));
+ const place=(root,u,v)=>{
+  const p=atGate(u,v);root.position.set(p.x,.089,p.z);
+  roots.push(root);world.add(root);return new Group();
+ };
+ const mover={move(p,dx,dz){p.x+=dx;p.z+=dz;},openSight:()=>true};
+ const actors=crowd({students:[],state,place,mover,world,audio:{},incident(){}});
+ t.after(()=>actors.dispose());
+ const walkers=roots.slice(0,5),prev=walkers.map(o=>o.position.clone());
+ for(let i=0;i<36;i++){
+  actors.tick(1/60,camera,false,null);
+  walkers.forEach((o,k)=>{
+   const delta=prev[k].distanceTo(o.position);
+   assert.ok(delta>.005&&delta<.025,'unexpected step '+delta);
+   prev[k].copy(o.position);
+  });
  }
 });
 

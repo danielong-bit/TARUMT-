@@ -41,8 +41,8 @@ export function installGallery(state,scene,camera,renderer){
  function release(item){
   if(item.owned)URL.revokeObjectURL(item.src);
  }
- function add(src,time,owned){
-  const entry={id:++id,src,time,owned,label:owned?'Camera':'Confessions'};
+ function add(src,time,owned,portrait=false){
+  const entry={id:++id,src,time,owned,label:owned?'Camera':portrait?'Student':'Confessions'};
   photos.unshift(entry);
   if(photos.length>LIMIT){
    const last=photos.pop();
@@ -51,10 +51,10 @@ export function installGallery(state,scene,camera,renderer){
   }
   return entry;
  }
- const stopWitness=state.on('witnessPhoto',({photo,time}={})=>{
+ const stopWitness=state.on('witnessPhoto',({photo,time,portrait}={})=>{
   if(typeof photo!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo))return;
   if(photos.some(x=>x.src===photo))return;
-  add(photo,typeof time==='string'&&/^\d\d:\d\d$/.test(time)?time:campusTime(state.scene.hour),false);
+  add(photo,typeof time==='string'&&/^\d\d:\d\d$/.test(time)?time:campusTime(state.scene.hour),false,portrait);
   if(state.scene.phone)refresh();
  });
  const stopSync=state.on('phoneSync',()=>{

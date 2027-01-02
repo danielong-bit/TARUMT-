@@ -17,6 +17,25 @@ export function visibleToPlayer(actor,p,eyeY,open){
  }
  return true;
 }
+// A short glance on approach. Stagger repeat glances, cap neck travel and
+// recheck walls at a lower frequency than the head animation.
+export function glance(slot,id,dt,actor,player,eyeY,open,yaw,enabled){
+ const dx=player.x-actor.x,dz=player.z-actor.z;
+ const angle=delta(yaw,Math.atan2(dx,dz));
+ const near=enabled&&dx*dx+dz*dz<30&&Math.abs(angle)<1.65&&Math.abs(actor.y-player.y)<1;
+ if(!near){slot.watch=0;slot.sightIn=0;}
+ else{
+  slot.watch=(slot.watch||0)+dt;
+  if(!(slot.sightIn>0)){
+   slot.clear=visibleToPlayer(actor,player,eyeY,open);
+   slot.sightIn=.24+id%4*.045;
+  }
+  slot.sightIn-=dt;
+ }
+ const look=near&&slot.clear&&slot.watch%(5+id%4)<1.2+id%3*.35?clamp(angle,-.76,.76):0;
+ const value=look+((slot.gaze||0)-look)*Math.exp(-7*dt);
+ return slot.gaze=Math.abs(value)<.002?0:value;
+}
 export function pickTalkTarget(actors,p,view,eyeY,open,previousId=null){
  let best=null,score=-Infinity;
  for(const a of actors){

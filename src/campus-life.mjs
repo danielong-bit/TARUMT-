@@ -1,6 +1,6 @@
 import {densityAt,onCampus} from './student-flow.mjs';
 import {STORY_ID,STORY_AGE} from './campus-story.mjs';
-import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook} from './life-student-social.mjs';
+import {makeStudentSocial,makeSocialRig,makeStandRig,socialLook,glance} from './life-student-social.mjs';
 import {chooseYieldStep,rejoinYield,studentProximity,YIELD_NEAR,YIELD_CLEAR} from './life-student-yield.mjs';
 import {locateActivityStations,stopOnWalk,makeActivityProps} from './life-student-activities.mjs';
 import {prepareStudentModel,directionYaw,easeTurn,makeLunchWardrobe,patchStudentSkeletons} from './life-student-model.mjs';
@@ -180,7 +180,7 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    frustum.setFromProjectionMatrix(projScreen);
   }
   const hasFrustum=!!(camera?.projectionMatrix&&camera?.matrixWorldInverse);
-  let boneBudget=1; // Stagger expensive activity IK only.
+  let boneBudget=lite?1:2; // Stagger expensive activity IK only.
   visibleIds=[];visibleActors=[];visibleSet.clear();
   for(let k=0;k<take;k++){
    const {a,pos,d,moving,pace,heading,sep,station}=candidates[k];
@@ -212,10 +212,15 @@ export function installCampusLife(T,scene,{mover,lite,reduce,modelUrl,modelUrls=
    if(dirty)skelDirty=true;
    if(sampled&&!fresh)boneBudget--;
    if(label)action=label;
-   if(engaged){
-    const look=socialLook(slot.yaw,toward);
+   if(fresh)slot.gaze=slot.watch=slot.sightIn=0;
+   const wasLooking=slot.gaze;
+   const glanceYaw=glance(slot,a.idx,elapsed,pos,p,camera?.position?.y??p.y+1.6,
+    mover.openSight||mover.open,slot.yaw,socialOn&&inView&&!reduce&&!activity&&!engaged);
+   if(wasLooking)skelDirty=true;
+   if(engaged||glanceYaw){
+    const look=engaged?socialLook(slot.yaw,toward):glanceYaw;
     av.socialRig.apply(look,reduce?0:attention.flinch,reduce?0:attention.nod);
-    action=attention.talking?'speaking with you':'startled';
+    if(engaged)action=attention.talking?'speaking with you':'startled';
     skelDirty=true;
    }
    if(av.castOn&&d>20){av.castOn=false;for(let j=0;j<av.skinnedMeshes.length;j++)av.skinnedMeshes[j].castShadow=false;}

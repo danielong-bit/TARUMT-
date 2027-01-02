@@ -1,3 +1,4 @@
+import {witnessFlash} from './witnessFlash.mjs';
 import {BoxGeometry,Mesh,MeshStandardMaterial,Vector3} from 'three';
 import {CharacterAdapter} from './characterAdapter.mjs';
 import {checkpoint,warning} from './checkpoint.mjs';
@@ -40,17 +41,19 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   const shadow=place(actor.root,side*[7.54,8.33,10.42][i],[5.5,6.58,12.52][i],.31);
   actor.root.rotation.y+=side*-.92;
   const idle=actor.root.rotation.y;
+  let device;
   if(i!==1){
-   const device=new Mesh(new BoxGeometry(.092,.17,.026),new MeshStandardMaterial({color:0x28324b}));
+   device=new Mesh(new BoxGeometry(.092,.17,.026),new MeshStandardMaterial({color:0x28324b}));
    device.position.y=-.037;device.rotation.x=2.55;actor.sockets.right.add(device);
   }
   actor.standby(true);
-  return {actor,side,idle,i,shadow};
+  return {actor,side,idle,i,shadow,device};
  }));
  const world=guard.root.parent;
  const observers=students.filter(s=>s.i!==1).map(s=>s.actor.root);
- const photo=witnessCamera(renderer,scene,mirror,{direct,mover,observers});
- const reporter=crowdCapture({state,students,scene,world,photo,phone,audio});
+ const flash=witnessFlash(students,state.scene);
+ const photo=witnessCamera(renderer,scene,mirror,{direct,mover,observers,onShot:flash.fire});
+ const reporter=crowdCapture({state,students,scene,world,photo,phone,audio,mover});
  const community=crowd({students,state,place,field,mover,world,audio,incident:reporter.start});
  const position=guard.root.position,home=position.clone(),returned=new Vector3();
  let camera,p,skipNow=false,record=false,pending=false,photoTask,pointed=false;
@@ -64,7 +67,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
    hud.dataset.phase=next;
    alarm.hidden=next!=='WARN'&&next!=='CHASE';
    if(next==='WARN'){
-    phone.close();phone.hideIsland();guard.play('Whistle');audio.whistle();
+    reporter.cancelPortrait();phone.close();phone.hideIsland();guard.play('Whistle');audio.whistle();
     witness=students.find(s=>s.side===side&&!s.i).actor;
     pointed=false;
     say('Security',warning(player.offenseCount),1.35,['warn','repeat','dsa'][Math.min(2,player.offenseCount)]);
@@ -125,14 +128,15 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   phone.receive({count,photo:notice});
  }
  function tick(dt,person,eye,active,nearby){
-  p=person;camera=eye;audio.tick(camera);
+  p=person;camera=eye;audio.tick(camera);flash.tick(dt);
   delivery.tick(dt);messages.tick(dt);
   if(!active){
-   phone.close();
+   reporter.cancelPortrait();phone.close();
    if(machine.phase!=='DRAG_OUT'&&(state.scene.era!==2026||!nearby))machine.reset();
    return;
   }
   if(!nearby&&machine.phase==='PATROL'){machine.reset();community.leave();reporter.reset();return;}
+  const oldX=position.x,oldZ=position.z;
   machine.step(dt,p);
   const phase=machine.phase;
   if(!alarm.hidden){
@@ -151,13 +155,17 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
    if(done)finish();
   }else if(phase==='RELEASE'){
    exitAge+=dt;
-   position.lerpVectors(returned,home,Math.min(1,exitAge/.88));
+   const f=Math.min(1,exitAge/.88);
+   position.lerpVectors(returned,home,f*f*(3-2*f));
+   const turn=Math.atan2(home.x-returned.x,home.z-returned.z)-guard.root.rotation.y;
+   guard.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-10*dt));
   }else if(phase!=='PATROL'){
-   const angle=Math.atan2(p.x-position.x,p.z-position.z);
+   const angle=phase==='CHASE'&&(position.x!==oldX||position.z!==oldZ)?
+    Math.atan2(position.x-oldX,position.z-oldZ):Math.atan2(p.x-position.x,p.z-position.z);
    const d=angle-guard.root.rotation.y;
    guard.root.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-12*dt));
   }
-  reporter.step(dt);
+  reporter.step(dt,camera,phase==='PATROL'&&!state.scene.phone);
   community.tick(dt,eye,phase!=='PATROL',reporter.recorder);
   studentsTick(dt);
  }
@@ -182,7 +190,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   get phase(){return machine.phase;},
   dispose(){
    clearTimeout(deadline);window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
-   community.dispose();reporter.dispose();
+   flash.dispose();community.dispose();reporter.dispose();
    gallery.dispose();delivery.dispose();messages.dispose();
    for(const {actor} of students)actor.dispose();
    avatar.dispose();phone.dispose();audio.dispose();photo.dispose();

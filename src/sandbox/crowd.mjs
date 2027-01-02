@@ -1,3 +1,4 @@
+import {glance} from '../life-student-social.mjs';
 import {CharacterAdapter} from './characterAdapter.mjs';
 import {atGate} from './checkpoint.mjs';
 import {lostPhones} from './lostPhones.mjs';
@@ -39,6 +40,8 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   const n={actor,root,pos,shadow,name,job,hits:0,cool:0,stumble:0,elapsed:0,mode:'PATROL',
    route:[atGate(u,v),atGate(u,end)],leg:1,feet:{x:pos.x,y:pos.y-.089,z:pos.z,supportId:'ground'},
    pushX:0,pushZ:0,paired,stuck:0};
+  n.id=people.length;
+  if(!paired)root.rotation.y=Math.atan2(n.route[1].x-pos.x,n.route[1].z-pos.z);
   people.push(n);return n;
  }
  // The two walking strips flank the vehicle arms. Keep the default spawn
@@ -59,6 +62,9 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   const {feet,pos,root}=n,d=dist(pos,goal);
   const dx=goal.x-pos.x,dz=goal.z-pos.z,turn=Math.atan2(dx,dz)-root.rotation.y;
   root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-9*dt));
+  // Pivot before advancing on the return leg. Do not slide backwards on a U-turn.
+  const patrol=n.mode==='PATROL';
+  if(patrol)speed*=Math.max(0,Math.cos(turn))*Math.min(1,Math.sqrt(d/.42));
   const k=Math.min(Math.max(0,d-margin),dt*speed)/Math.max(d,.001);
   if(!k)return 0;
   mover.move(feet,dx*k,dz*k,dt);
@@ -74,7 +80,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   if(dist(n.pos,goal)<.08||n.stuck>.55){n.leg=1-n.leg;n.stuck=0;}
   return speed;
  }
- function move(n,dt){
+ function move(n,dt,range,camera){
   const d=n.goal?dist(n.pos,n.goal):0;
   let motion,speed=0;
   if(n.stumble>0){
@@ -98,10 +104,16 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
    steer(n,n.goal,0,dt,0);motion='Despair';
   }
   if(n.shadow&&!n.paired){n.shadow.position.copy(n.pos);n.shadow.position.y+=.012;}
+  // Collision, phone ownership and root position follow every simulation step.
+  // Only sample the far skeleton less frequently.
+  n.elapsed+=dt;
+  if(n.mode==='PATROL'&&!n.stumble&&n.elapsed<(range>23?1/20:range>14?1/30:0))return;
   const a=n.actor;
+  const gaze=glance(n,n.id,n.elapsed,n.pos,player,camera.position.y,mover.openSight,n.root.rotation.y,
+   !state.scene.reduceMotion&&!n.stumble&&n.mode==='PATROL'&&n.job!=='scroll');
   if(motion&&a.animation.name!=='Grab')a.play(motion,true);
   else if(!motion&&a.animation.held)a.play('Idle');
-  a.update(dt,speed);
+  a.update(n.elapsed,speed,gaze);n.elapsed=0;
  }
  function bump(n,d,camera){
   const line=impact(n,d,player.speed>3.92&&player.speed<6&&Math.abs(n.pos.y-player.y)<1.3);
@@ -125,15 +137,12 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
     if(n.shadow)n.shadow.visible=show;
     if(!show)continue;
    }
-   if(n.paired&&(busy||recording===n.actor))continue;
+   if(n.paired&&(busy||recording===n.actor)){n.elapsed=0;continue;}
    const d=dist(player,n.pos);
    if(enabled&&n.mode!=='RETRIEVE')bump(n,d,camera);
-   const far=d>14&&n.mode==='PATROL';
-   if(far&&n.paired){n.actor.standby(true);continue;}
-   n.actor.standby(far);
-   n.elapsed+=dt;
-   if(n.elapsed<(far?.25:d>10?.095:0))continue;
-   move(n,n.elapsed);n.elapsed=0;
+   const resting=n.paired&&d>(n.resting?16:18)&&!n.stumble;
+   n.actor.standby(resting);n.resting=resting;
+   if(!resting)move(n,dt,d,camera);
   }
   devices.tick(dt,camera,enabled);
  }

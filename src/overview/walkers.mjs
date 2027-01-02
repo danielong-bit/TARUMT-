@@ -1,3 +1,5 @@
+import {makeStandRig} from '../life-student-social.mjs';
+import {walkPose} from '../life-pose.mjs';
 import {campusLifeRoutes,lifeRouteClock} from '../campus-life.mjs';
 import {onCampus} from '../student-flow.mjs';
 import {gateLocal} from '../campus-packs/campus-road-plan.mjs';
@@ -33,7 +35,7 @@ export function walkers(T,scene,level,assets,lite){
  mesh.instanceColor.setUsage(T.DynamicDrawUsage);
  const transform=new T.Object3D(),pelvis=new T.Object3D();
  const owners=new Int32Array(actors.length).fill(-1);
- let previousHour=Symbol(),scheduled=[],prevCount=0,rigUpdates=0;
+ let previousHour=Symbol(),scheduled=[],prevCount=0;
  const slots=[],view=new T.Vector3(),slotTime=new WeakMap(),maxRigs=lite?2:3;
  function part(x,y,z,w,h,d,tilt=0){
   transform.position.set(x,y,z);
@@ -42,30 +44,39 @@ export function walkers(T,scene,level,assets,lite){
   mesh.setMatrixAt(mesh.count++,transform.matrix);
  }
  function update(time,camera,hour){
-  mesh.count=0;let near=0,distant=0,colorsChanged=false;rigUpdates=0;
+  mesh.count=0;let near=0,distant=0,colorsChanged=false;
   if(!Object.is(hour,previousHour)){
    previousHour=hour;
    scheduled=actors.filter(a=>onCampus(hour,a.i,a.location));
   }
   for(const slot of slots)slot.wrapper.visible=false;
   for(const {i,path,speed,phase,h,colors} of scheduled){
-   const {s,dir,moving}=lifeRouteClock(path.length,time,speed,phase);
-   const {x,z,dx,dz}=path.at(s,dir*.26,.6),y=level(x,z);
+   const {s,dir,moving,waiting=0}=lifeRouteClock(path.length,time,speed,phase);
+   // Change lanes and heading during the scheduled rest, not on the first step out.
+   const f=Math.min(1,Math.max(0,(waiting-.34)/1.16)),turn=f*f*(3-2*f);
+   const {x,z,dx,dz}=path.at(s,dir*.26*Math.cos(Math.PI*turn),.6),y=level(x,z);
    view.set(x,y+.9,z).project(camera);
    if(view.z>1||view.z< -1||Math.abs(view.x)>1.1||Math.abs(view.y)>1.1)continue;
-   const yaw=Math.atan2(dx*dir,dz*dir);
+   const yaw=Math.atan2(dx*dir,dz*dir)+Math.PI*turn;
    if(camera.position.distanceToSquared(view.set(x,y,z))<1024&&near<maxRigs){
     const model=assets.student?.();
     if(model){
-    if(!slots[near]){const av=model.instantiate();slots.push(av);scene.add(av.wrapper);}
-    const av=slots[near++],sc=h/model.originalHeight,target=moving?(time+phase)*speed/(model.stride*sc)%1*model.walk.duration:0;
-    av.wrapper.visible=true;av.wrapper.position.set(x,y+.035,z);av.wrapper.scale.setScalar(sc);av.wrapper.rotation.y=yaw;
-    const prev=slotTime.get(av);
-    if(!prev||prev.i!==i||(moving&&rigUpdates<1&&Math.abs(time-prev.t)>=.08)){av.mixer.setTime(target);av.skelCtrl?.markDirty();slotTime.set(av,{i,t:time});rigUpdates++;}
+     if(!slots[near]){
+      const av=model.instantiate();
+      av.standRig=makeStandRig(T,av,model.walk,true);
+      slots.push(av);scene.add(av.wrapper);
+     }
+     const av=slots[near++],sc=h/model.originalHeight;
+     av.wrapper.visible=true;av.wrapper.position.set(x,y+.035,z);av.wrapper.scale.setScalar(sc);av.wrapper.rotation.y=yaw;
+     const prev=slotTime.get(av)??{},fresh=prev.i!==i||time-prev.t>.2||time<prev.t;
+     av.standRig.restore();
+     walkPose(av,prev,model,{fresh,moving,pace:speed,s:sc,d:camera.position.distanceTo(av.wrapper.position),
+      inView:true,elapsed:fresh?0:time-prev.t,reduce:!time,a:{idx:i}});
+     av.skelCtrl?.markDirty();prev.i=i;prev.t=time;slotTime.set(av,prev);
      continue;
     }
    }
-   const swing=moving?Math.sin((time+phase)*speed*4.8)*.45:0;
+   const swing=moving?Math.sin((time+phase)*speed*4.8)*.45*Math.min(1,s*4,(path.length-s)*4):0;
    pelvis.position.set(x,y+.025,z);pelvis.rotation.y=yaw;pelvis.scale.setScalar(h/1.7);pelvis.updateMatrix();
    // Camera changes compact the visible walkers. Only a new occupant
    // needs to replace a slot's ten colours, even as the limbs keep moving.
