@@ -1,3 +1,4 @@
+import {phoneAnomalyEvents as anomaly} from './contracts.mjs';
 import {campusTime} from './studentScreen.mjs';
 
 const LIMIT=18;
@@ -15,7 +16,7 @@ const thumb=p=>p?image(p):icon('gallery');
 
 // A single crop shared by the lens and the JPEG. Read the graded frame
 // before WebGL discards it. The camera does not render a second scene.
-export function copyFrame(source,target,{zoom,ratio,flash}){
+export function copyFrame(source,target,{zoom,ratio,flash,ghost=false}){
  const {width,height}=source;
  if(!width||!height)throw new Error('No frame');
  const w=Math.min(width,height*ratio)/zoom,h=w/ratio;
@@ -25,14 +26,36 @@ export function copyFrame(source,target,{zoom,ratio,flash}){
  const ctx=target.getContext('2d',{alpha:false});
  if(flash)ctx.filter='brightness(1.25) contrast(1.04)';
  ctx.drawImage(source,(width-w)/2,(height-h)/2,w,h,0,0,target.width,target.height);
+ if(ghost)drawSilhouette(ctx,target.width,target.height,zoom);
+}
+
+// A camera-only exposure, recorded in the same crop as the preview.
+function drawSilhouette(ctx,w,h,zoom){
+ ctx.save();ctx.filter='none';
+ const k=Math.min(h,w)*.0038*zoom;
+ ctx.translate(w*(.5+.15*zoom),h*.48);ctx.scale(k,k);
+ ctx.fillStyle='#06070b';ctx.globalAlpha=.79;
+ ctx.shadowColor='#141225';ctx.shadowBlur=6*k;
+ ctx.beginPath();
+ ctx.moveTo(-8,-24);ctx.bezierCurveTo(-13,-52,13,-52,8,-24);
+ ctx.bezierCurveTo(22,-23,16,-4,20,22);
+ ctx.lineTo(14,15);ctx.lineTo(19,43);ctx.lineTo(-18,45);
+ ctx.lineTo(-12,9);ctx.lineTo(-19,20);
+ ctx.bezierCurveTo(-13,2,-23,-21,-8,-24);
+ ctx.fill();
+ ctx.fillStyle='#dcddd1';ctx.fillRect(-5,-35,2,1);ctx.fillRect(3,-35,2,1);
+ ctx.restore();
 }
 
 export function installGallery(state,scene,camera,renderer){
  const photos=[];
- let id=0,selected=null,preview=false,pending=false,saving=false,disposed=false;
+ let id=0,selected=null,preview=false,pending=null,saving=false,disposed=false;
  let mode='camera',message='',zoom=1,flash=false;
  const compact=globalThis.matchMedia?.('(max-height: 560px)');
- const options=()=>({zoom,flash,ratio:compact?.matches?4/3:4/5});
+ let ghost=false;
+ const setGhost=value=>{ghost=!!value;reframe();};
+ const stopGhost=state.on(anomaly.ghost,setGhost),stopReset=state.on(anomaly.reset,()=>setGhost(false));
+ const options=()=>({zoom,flash,ghost:ghost&&!state.scene.kids,ratio:compact?.matches?4/3:4/5});
  function reframe(){
   if(state.scene.phone&&mode==='camera')preview=true;
  }
@@ -51,7 +74,7 @@ export function installGallery(state,scene,camera,renderer){
   }
   return entry;
  }
- const stopWitness=state.on('witnessPhoto',({photo,time,portrait}={})=>{
+ const stopWitness=state.on('witnessPhoto',({photo=null,time=null,portrait=false}={})=>{
   if(typeof photo!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo))return;
   if(photos.some(x=>x.src===photo))return;
   add(photo,typeof time==='string'&&/^\d\d:\d\d$/.test(time)?time:campusTime(state.scene.hour),false,portrait);
@@ -72,12 +95,12 @@ export function installGallery(state,scene,camera,renderer){
  function capture(){
   if(disposed||(!pending&&!preview))return;
   if(pending){
-   const shot=pending;pending=false;
+   const shot=pending;pending=null;
    const time=campusTime(state.scene.hour);
    try{
     const canvas=document.createElement('canvas');
     copyFrame(renderer.domElement,canvas,shot);
-    const lens=document.querySelector('#sb-device:not([hidden]) canvas[data-lens]');
+    const lens=/** @type {HTMLCanvasElement} */(document.querySelector('#sb-device:not([hidden]) canvas[data-lens]'));
     if(lens&&lens.isConnected&&zoom===shot.zoom&&flash===shot.flash){
      lens.width=canvas.width;lens.height=canvas.height;
      lens.getContext('2d').drawImage(canvas,0,0);
@@ -161,7 +184,7 @@ export function installGallery(state,scene,camera,renderer){
   return true;
  }
  function dispose(){
-  disposed=true;stopSync();stopWitness();
+  disposed=true;stopGhost();stopReset();stopSync();stopWitness();
   compact?.removeEventListener('change',reframe);
   photos.forEach(release);photos.length=0;selected=null;
  }

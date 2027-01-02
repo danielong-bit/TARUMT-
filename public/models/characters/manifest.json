@@ -1,0 +1,34 @@
+{
+  "roles": {
+    "player_violator": {"url":"player_violator.glb", "height":1.72},
+    "player_compliant": {"url":"player_compliant.glb", "height":1.72},
+    "guard": {"url":"guard.glb", "height":1.84},
+    "student_m1": {"url":"student_m1.glb", "height":1.74},
+    "student_f1": {"url":"student_f1.glb", "height":1.65},
+    "cleaner": {"url":"cleaner.glb", "height":1.68},
+    "auntie": {"url":"auntie.glb", "height":1.62},
+    "night_entity": {"url":"night_entity.glb", "height":1.88}
+  },
+  "animations": {
+    "Idle":"animations/Idle.glb",
+    "Walk":"animations/Walk.glb",
+    "Run":"animations/Run.glb",
+    "Sprint":"animations/Sprint.glb",
+    "Stumble":"animations/Stumble.glb",
+    "Point":"animations/Point.glb",
+    "Laugh":"animations/Laugh.glb",
+    "Record":"animations/Record.glb",
+    "Whistle":"animations/Whistle.glb",
+    "Grab":"animations/Grab.glb",
+    "Drag":"animations/Drag.glb",
+    "Dragged":"animations/Dragged.glb",
+    "Recover":"animations/Recover.glb",
+    "Scroll":"animations/Scroll.glb",
+    "Beg":"animations/Beg.glb",
+    "Sweep":"animations/Sweep.glb",
+    "Retrieve":"animations/Retrieve.glb",
+    "Despair":"animations/Despair.glb",
+    "Toss":"animations/Toss.glb",
+    "Chat":"animations/Chat.glb"
+  }
+}

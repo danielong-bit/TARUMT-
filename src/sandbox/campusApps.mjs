@@ -24,19 +24,25 @@ const info=[
  [['Gate 1','Look for the cleaner in a yellow vest.']]
 ];
 const glyph=i=>'<span class="ta-symbol" aria-hidden="true" style="background-position:'+i*100/9+'% center"></span>';
-export function portalView(name,page,hasPhone,wearing){
+export function portalView(name,page,hasPhone,wearing,checked){
  const shell='<section class="ta-app">';
  const footer='<footer>TAR UMT · KL Campus &nbsp; / &nbsp; Game simulation</footer></section>';
+ const attendance='<button data-check-in '+(checked?'disabled':'')+'>'+glyph(0)+
+  (checked?'Checked in · '+checked:'Attendance Check-in')+'<span>'+(checked?'✓':'›')+'</span></button>';
  if(page<0){
-  return shell+'<header><i>'+name[0]+'</i><div><strong>'+name+'</strong><small>KL Campus · Student</small><small>'+
-    (wearing?'Student ID worn':'No ID displayed')+'</small></div></header><div class="ta-services">'+
-    services.map(([title,sub],i)=>'<button data-service="'+i+'">'+glyph(i)+title+
-     (sub?'<small>'+sub+'</small>':'<span>›</span>')+'</button>').join('')+'</div>'+footer;
+  return shell+`<h2>TARCApp</h2><div class="ta-id">
+   <div><i></i>Virtual Student ID</div>
+   <header><b>${name[0]}</b><div><strong>${name}</strong>
+    <small>KL Campus · Student</small><small>${wearing?'Student ID worn':'ID stored in phone'}</small></div></header>
+   <div><small>GAME PASS · 001</small><span aria-hidden="true"></span></div>
+  </div>`+attendance+'<p>Student services</p><div class="ta-services">'+
+    services.map(([title],i)=>'<button data-service="'+i+'">'+glyph(i)+title+
+     '<span>›</span></button>').join('')+'</div>'+footer;
  }
  const rows=page===9&&hasPhone?[['Found phone · Gate 1','Aim at the owner and choose Return phone.']]:info[page];
  return shell+'<h3><button aria-label="Back to Student" data-service="-1">‹</button>'+services[page][0]+'</h3>'+
   '<p>'+(['Today','Student account','Campus updates','Today’s schedule'][page]??(page===8?'Available facilities':'KL Campus'))+'</p>'+
-  rows.map(([a,b])=>'<div class="ta-row">'+glyph(page)+'<div>'+a+'<small>'+b+'</small></div></div>').join('')+footer;
+  (page===0?attendance:'')+rows.map(([a,b])=>'<div class="ta-row">'+glyph(page)+'<div>'+a+'<small>'+(b??'')+'</small></div></div>').join('')+footer;
 }
 
 import {apps,appTile} from './phoneIcons.mjs';

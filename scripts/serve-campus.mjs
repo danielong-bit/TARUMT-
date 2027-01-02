@@ -9,6 +9,7 @@ import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {attachFriendRooms,friendsMeta} from './friend-rooms.mjs';
+import {campusMedia} from './campus-media.mjs';
 import {validReport} from '../src/overview/reports.mjs';
 
 const maxBytes=7500000;
@@ -268,6 +269,7 @@ if(!network?.saveData&&!/2g|3g/.test(network?.effectiveType)&&!document.hidden){
 }
 
 export function campusServer(page,directory,student,ownerPage=null){
+ const media=campusMedia();
  // Some checked-in releases already advertise the owner's upload endpoint.
  // Strip that marker as well as disabling the route on a shared server.
  const inbox=directory===null?'':'<meta name="campus-inbox" content="enabled">';
@@ -353,6 +355,7 @@ export function campusServer(page,directory,student,ownerPage=null){
   const path=qIndex<0?req.url:req.url.slice(0,qIndex);
   const query=qIndex<0?null:new URLSearchParams(req.url.slice(qIndex+1));
   const read=req.method==='GET'||req.method==='HEAD';
+  if(read&&/^\/(?:play\/)?(?:models\/characters|audio\/voices)\//.test(path)&&await media.serve(path,req,res))return;
   if(read&&path==='/healthz'){
    res.setHeader('Content-Type','application/json');
    return res.end('{"ok":true}');

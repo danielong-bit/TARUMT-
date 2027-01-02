@@ -20,7 +20,7 @@ function geoCache(T) {
   })
  }; return gMap.set(T, c), c;
 }
-function makeGeo(T, { p, uv, c, n, idx, box = !1, sphere = !0 }) {
+function makeGeo(T, { p, uv, c = undefined, n = undefined, idx = undefined, box = !1, sphere = !0 }) {
  const g = new T.BufferGeometry();
  if (p) g.setAttribute("position", new T.Float32BufferAttribute(p, 3));
  if (uv) g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
@@ -30,7 +30,7 @@ function makeGeo(T, { p, uv, c, n, idx, box = !1, sphere = !0 }) {
  if (!n) g.computeVertexNormals();
  return box && g.computeBoundingBox(), sphere && g.computeBoundingSphere(), g;
 }
-function makeTex(T, data, w, h, { name, repeat = !0, srgb = !1, aniso, fmt = T.RGBAFormat, type, unpack } = {}) {
+function makeTex(T, data, w, h, { name = undefined, repeat = !0, srgb = !1, aniso = undefined, fmt = T.RGBAFormat, type = undefined, unpack = undefined } = {}) {
  const t = new T.DataTexture(data, w, h, fmt, type);
  if (name) t.name = name; if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
  if (srgb) t.colorSpace = T.SRGBColorSpace; if (aniso) t.anisotropy = aniso; if (unpack) t.unpackAlignment = unpack;
@@ -44,7 +44,7 @@ function pixelTex(T, w, h, fn, opts) {
  }
  return makeTex(T, d, w, h, opts);
 }
-function makeCanvasTex(T, w, h, draw, { name, aniso = 4, srgb = !0 } = {}) {
+function makeCanvasTex(T, w, h, draw, { name = undefined, aniso = 4, srgb = !0 } = {}) {
  if (typeof document > "u") return null; const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d"); if (!ctx) return null;
  draw(ctx, w, h); const t = new T.CanvasTexture(cv);
  return name && (t.name = name), srgb && (t.colorSpace = T.SRGBColorSpace), aniso && (t.anisotropy = aniso), t.needsUpdate = !0, t;
@@ -54,7 +54,7 @@ function instancer(T) {
  const col = (c) => cm.get(c) ?? (cm.set(c, new T.Color(c)), cm.get(c));
  const compose = (x, y, z, w, h, dep, yaw = 0, rx = 0, rz = 0) => (q.setFromEuler(e.set(rx, yaw, rz, "YXZ")), m.compose(v.set(x, y, z), q, s.set(w, h, dep)).clone());
  const beam = (a, b, w, flat = w) => { d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = d.length(); return l < 1e-4 ? null : (q.setFromUnitVectors(up, d.normalize()), m.compose(v.set((a[0] + b[0]) * .5, (a[1] + b[1]) * .5, (a[2] + b[2]) * .5), q, s.set(w, l, flat)).clone()); };
- const emit = (parent, geom, mat, items, { name, cast = !0, recv = !0, frozen = !1, unchanged = !1, culled = !0 } = {}) => {
+ const emit = (parent, geom, mat, items, { name = undefined, cast = !0, recv = !0, frozen = !1, unchanged = !1, culled = !0 } = {}) => {
   if (!items.length) return null; const o = new T.InstancedMesh(geom, mat, items.length);
   for (let i = 0; i < items.length; i++) o.setMatrixAt(i, items[i][0]), o.setColorAt(i, typeof items[i][1] == "object" ? items[i][1] : col(items[i][1]));
   if (name) o.name = name; o.castShadow = cast; o.receiveShadow = recv; o.frustumCulled = culled;

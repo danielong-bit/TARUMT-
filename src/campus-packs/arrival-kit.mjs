@@ -1,5 +1,7 @@
 import { PI, TAU, S2, mid, clamp255, lcg, geoCache, makeGeo, makeTex, pixelTex, makeCanvasTex, instancer } from "./pack-util.mjs";
-const up = .089, labelsDef = {
+const up = .089;
+/** @type {Record<string,[number,number,number,number,string,number,string?]>} */
+const labelsDef = {
  cafeBoard: [1714, 361, 328, 68, "FM Cafe", 0xffffff, "cafeBoard"], kkb: [0, 0, 1240, 72, "BANGUNAN TAN SRI KHAW KAI BOH", 0x175189], kkbZh: [0, 74, 720, 90, "\u4E39\u65AF\u91CC\u8A31\u555F\u8B28\u6A13", 0x185184],
  kkbRoof: [0, 166, 1550, 80, "UNIVERSITI PENGURUSAN DAN TEKNOLOGI TUNKU ABDUL RAHMAN", 0x4e8db1, "kkbRoof"], ttss: [0, 250, 1480, 85, "BANGUNAN TUN TAN SIEW SIN", 0x214d70],
  tower: [1560, 0, 150, 584, "\u62C9\u66FC\u7406\u5DE5\u5927\u5B78", 0x165286, "column"], age: [1250, 0, 292, 80, "EST. 1969", 0xbad6eb], motto: [0, 340, 700, 219, "BEYOND", 0xffffef, "motto"],
@@ -35,7 +37,7 @@ function labelAtlas(T, lite) {
   g.scale(s, s);
   for (const [x, y, w, h, txt, ink, role] of Object.values(labelsDef)) {
    g.save(); g.translate(x, y); g.beginPath(); g.rect(1, 1, w - 2, h - 2); g.clip(); g.fillStyle = "#" + ink.toString(16).padStart(6, "0"); g.textAlign = "center"; g.textBaseline = "middle";
-   const type = (str, u, v, px, max, fa = "Arial, sans-serif", wt = 700) => { g.font = `${wt} ${px}px ${fa}`; const k = Math.min(1.55, max / Math.max(1, g.measureText(str).width)); g.save(); g.translate(u, v); g.scale(k, 1); g.fillText(str, 0, 0); g.restore(); };
+   const type = (str, u, v, px, max, fa = "Arial, sans-serif", wt = /** @type {number|string} */ (700)) => { g.font = `${wt} ${px}px ${fa}`; const k = Math.min(1.55, max / Math.max(1, g.measureText(str).width)); g.save(); g.translate(u, v); g.scale(k, 1); g.fillText(str, 0, 0); g.restore(); };
    const disk = (u, v, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(u, v, r, 0, TAU); g.fill(); };
    if (role === "crest") { g.beginPath(); g.moveTo(22, 24); g.lineTo(w - 22, 24); g.lineTo(w - 25, h * .5); g.bezierCurveTo(w - 34, h * .81, w * .67, h * .9, w * .5, h - 18); g.bezierCurveTo(w * .25, h * .875, 30, h * .8, 22, h * .43); g.closePath(); g.fillStyle = "#f8f6ee"; g.fill(); g.lineWidth = 11; g.strokeStyle = "#1d4f7a"; g.stroke(); g.clip(); g.fillStyle = "#af1b2f"; g.fillRect(12, 12, w - 24, 77); g.fillStyle = "#fff5db"; type("1969", w / 2, 58, 39, 154); g.fillStyle = "#dfc586"; g.fillRect(12, 89, w - 24, 8); g.fillStyle = "#af1b2f"; type("TAR", w / 2, 154, 74, 180); g.fillStyle = "#217296"; type("UMT", w / 2, 230, 68, 150); }
    else if (role === "column") { const cs = [...txt], px = Math.min(h * .208, h * .82 / cs.length); cs.forEach((v, i) => type(v, w / 2, h * (i + .52) / cs.length, px, Math.min(w * .87, px), fam)); }

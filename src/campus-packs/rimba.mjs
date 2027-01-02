@@ -14,8 +14,8 @@ function finishPalette(T, lite) {
  const tx = (title, fn) => pixelTex(T, sz, sz, (i, j) => Math.max(15, fn((i + .5) / sz, (j + .5) / sz, rng())), { name: "The Rimba / " + title, aniso: lite ? 2 : 4 });
  return {
   wall: M("paint and structural members", { map: tx("aged powder coat", (u, v, r) => 238 + 10 * (r - .5) - 13 * Math.sin(u * PI * 12 + 3 * v) * Math.cos(v * TAU) - 19 * v ** 15) }),
-  tile: M("main floor", { map: tx("staggered limestone", (u, v, r) => { const d = Math.min(u, v, 1 - u, 1 - v); return 225 + r * 17 + 6 * Math.cos((v * .7 + u) * 27 + Math.sin(v * 18) * 2) - 57 * (d < .011) + 10 * (d > .011 && d < .02); }), roughness: .61 }),
-  timber: M("warm seat boards", { map: tx("grooved timber", (u, v, r) => 210 + 15 * r + 19 * Math.sin(PI * (v * 34 + Math.cos(u * 5 + v * 2) * .94)) + 11 * Math.cos(v * 116 + Math.sin(u * 17)) - 58 * (v < .015 || v > .985)) }),
+  tile: M("main floor", { map: tx("staggered limestone", (u, v, r) => { const d = Math.min(u, v, 1 - u, 1 - v); return 225 + r * 17 + 6 * Math.cos((v * .7 + u) * 27 + Math.sin(v * 18) * 2) - 57 * Number(d < .011) + 10 * Number(d > .011 && d < .02); }), roughness: .61 }),
+  timber: M("warm seat boards", { map: tx("grooved timber", (u, v, r) => 210 + 15 * r + 19 * Math.sin(PI * (v * 34 + Math.cos(u * 5 + v * 2) * .94)) + 11 * Math.cos(v * 116 + Math.sin(u * 17)) - 58 * Number(v < .015 || v > .985)) }),
   grass: M("tier facing", { map: tx("short artificial lawn", (u, v, r) => 166 + r * 75 + 16 * Math.sin((v + u) * PI * 88) + 8 * Math.cos(u * 37 - v * 33)), roughness: .98 }),
   skylight: M("opal roof inserts", { color: 0xf0fafd, emissive: 0xb6d6d2, emissiveIntensity: .48, roughness: .5 }),
   lamp: M("present battens", { emissive: 0xffce77, emissiveIntensity: 2.08, roughness: .53 }), leaf: M("fictional sprouting vines", { roughness: .95 })
@@ -46,7 +46,9 @@ function floorAndRing(k) {
 }
 function bankAndGallery(k) {
  const { west: w, east: e, front: a, rows, tread: d, rise: h, breaks: [l, r], stairWidth: sw } = RIMBA_BANK, n = bankRear, half = sw / 2, lift = k.a.highRelief ? RIMBA_TILE.lift : 0;
- const spans = [[w, l - half, !1], [l - half, l + half, !0], [l + half, r - half, !1], [r - half, r + half, !0], [r + half, e, !1]], cap = [0xdcccb2, 0xa89f8e, 0xc38e5f, 0x9c9282, 0xd4be96, 0xbf9768, 0xc9beaa];
+ /** @type {[number,number,boolean][]} */
+ const spans = [[w, l - half, !1], [l - half, l + half, !0], [l + half, r - half, !1], [r - half, r + half, !0], [r + half, e, !1]];
+ const cap = [0xdcccb2, 0xa89f8e, 0xc38e5f, 0x9c9282, 0xd4be96, 0xbf9768, 0xc9beaa];
  if (!k.a.support) k.block(mid(w, e), mid(a, n), e - w + .09, a - n + .11, "Rimba \xB7 solid bank (plan view)");
  else for (const [s0, s1, st] of spans) {
   const x = mid(s0, s1);
@@ -101,7 +103,7 @@ function roofAndAging(k) {
  for (const x of [x0, x1]) box(x, rise(x) + .12, mid(z0, z1), .134, .21, z1 - z0, 0x77786b);
  for (const x of [W, E]) box(x, rise(x) + .037, mid(N, S), .193, .196, S - N + .252, 0x494f4a), box(x, rise(x) + .121, mid(N, S), .208, .031, S - N + .308, 0x93958b);
  const mastZ = bankRear + .156; box(R + .21, rise(R + .21) - .17, mid(mastZ, 4.462), .174, .145, mastZ - 4.462 + .1, STEEL);
- for (const [x, zs] of [[W + .244, [4.462, 14.731, 17.314]], [R + .21, [mastZ, 16.356]], [E - .101, [4.462, 7.154, 10.615, 14.125, 17.314]]])
+ for (const [x, zs] of /** @type {[number,number[]][]} */ ([[W + .244, [4.462, 14.731, 17.314]], [R + .21, [mastZ, 16.356]], [E - .101, [4.462, 7.154, 10.615, 14.125, 17.314]]]))
   for (const z of zs) {
    const h = rise(x) - .06;
    putAll(box, [[x, h / 2 + .013, z, .15, h, .157, STEEL], [x, .221, z, .3, .274, .3, 0x7f7c70], [x, .388, z, .277, .062, .28, ANTH], [x, h - .114, z, .251, .154, .271, ANTH]]);

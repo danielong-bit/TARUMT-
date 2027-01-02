@@ -57,7 +57,8 @@ export function kitModel(brandUrl){
    }
    add(g,color,0,y,-.078,width,h,length);
   }
-  foam(0xffefc6,.016,.029,.176,.34);
+  foam(0x173b67,.004,.009,.178,.342);
+  foam(0xffefc6,.019,.023,.176,.34);
   foam(0x159caa,.034,.009,.154,.311);
   const post=-.03*s;
   tube(.5,.5,0x113366,post,.062,-.153,.013,.052,.013);
@@ -95,8 +96,9 @@ export function kitModel(brandUrl){
   tube(.5,.49,blue,0,-.064,0,.151,.17,.149);
   return finish();
  }
- const print=new MeshBasicMaterial({map:studentCard(brandUrl),toneMapped:false,alphaTest:.5,side:DoubleSide});
+ let print;
  function card(worn=false){
+  print??=new MeshBasicMaterial({map:studentCard(brandUrl),toneMapped:false,alphaTest:.5,side:DoubleSide});
   const g=new Group();
   if(worn){
    box(0x7895b6,0,.056,0,.038,.018,.008);
@@ -107,7 +109,7 @@ export function kitModel(brandUrl){
   front.position.z=.004;g.add(front);return g;
  }
  function tea(){
-  const bag=new Group();
+  const bag=/** @type {Group & {fill:(n:number)=>void,flavour:(name:string)=>void,tip:Vector3}} */(new Group());
   // The pouch keeps its shape as the meniscus and floating ice sink.
   function pouch(rings){
    const count=20,points=[],indices=[];
@@ -128,12 +130,12 @@ export function kitModel(brandUrl){
    geo.setAttribute('position',new Float32BufferAttribute(points,3));
    geo.setIndex(indices);geo.computeVertexNormals();return geo;
   }
-  const shell=pouch([[-.303,0,0],[-.295,.086,.075],[-.249,.079,.036],
+  const shell=pouch([[-.303,0,0],[-.295,.086,.075],[-.249,.096,.036],
    [-.14,.089,.055],[-.102,.08,.092],[-.056,.018,.19],[-.033,.032,.24]]);
   bag.add(new Mesh(shell,new MeshBasicMaterial({
    color:0xe2f6ff,transparent:true,opacity:.14,side:DoubleSide,depthWrite:false,forceSinglePass:true
   })));
-  const tea=pouch([[-.3,0,0],[-.29,.079,.055],[-.246,.073,.025],
+  const tea=pouch([[-.3,0,0],[-.29,.079,.055],[-.246,.09,.025],
    [-.15,.08,.03],[-.134,.077,.02],[-.133,0,0]]);
   const colors=[],shade=new Color();
   for(let i=0;i<tea.attributes.position.count;i++){
@@ -141,7 +143,7 @@ export function kitModel(brandUrl){
    colors.push(shade.r,shade.g,shade.b);
   }
   tea.setAttribute('color',new Float32BufferAttribute(colors,3));
-  const liquid=new Mesh(tea,surface);
+  const liquid=new Mesh(tea,new MeshBasicMaterial({vertexColors:true,toneMapped:false}));
   bag.flavour=name=>{
    const color=tea.attributes.color;
    const dark=name==='Kaw'?.55:name==='Kurang Manis'?1.12:1;
@@ -150,7 +152,7 @@ export function kitModel(brandUrl){
   };
   for(let i=0;i<8;i++){
    const a=i*2.4;
-   box(i%2?0xf8d6a3:0xffedce,.032+Math.sin(a)*.047,-.133,Math.cos(a)*.037,.032,.023,.032,a,.25,a*.7);
+   box(i%2?0xe3f2fa:0xffedce,.032+Math.sin(a)*.047,-.132,Math.cos(a)*.037,.033,.026,.033,a,.25,a*.7);
   }
   const ice=finish();
   bag.add(liquid,ice);
@@ -173,12 +175,14 @@ export function kitModel(brandUrl){
    new Vector3(-.017,.034,.022),new Vector3(.015,.027,-.019),new Vector3(.032,-.057,-.015)
   ]);
   add(new TubeGeometry(path,20,.004,5,false),0xe72739,0,0,0,1,1,1);
+  add(new TubeGeometry(path,20,.0025,5,false),0x138be8,.006,.004,.005,1,1,1);
   tube(.5,.5,0xcd1831,.032,-.054,0,.044,.012,.044);
   box(0xe72739,.064,-.062,.009,.047,.008,.006,0,0,-.32);
   bag.add(finish());return bag;
  }
+ function slipper(side=1){selipar(side);return finish();}
  function parcel(id){
-  const g=new Group();
+  const g=/** @type {Group & {open?:(level:number)=>void}} */(new Group());
   if(id==='umbrella'){
    tube(.019,.019,ink,0,.025,0,1,.16,1);
    tube(.007,.007,0xc8d6ea,0,.155,0,1,.22,1);
@@ -196,14 +200,39 @@ export function kitModel(brandUrl){
    const cloth=finish();
    cloth.material=surface.clone();cloth.material.side=DoubleSide;cloth.material.forceSinglePass=true;
    canopy.add(cloth);canopy.visible=false;g.add(canopy);
-   g.open=on=>{canopy.visible=on;g.children[0].visible=!on;};
+   let amount=0;
+   g.open=(on,dt=.25,reduce=false)=>{
+    amount=reduce?Number(on):Math.max(0,Math.min(1,amount+(on?1:-1)*dt*4.8));
+    canopy.visible=amount>0;g.children[0].visible=amount===0;
+    const spread=.08+.92*amount*amount*(3-2*amount);
+    canopy.scale.set(spread,.5+.5*amount,spread);
+   };
    g.position.set(.026,.054,-.05);g.rotation.z=.22;
   }else if(id==='selipar'){
    for(const side of [-1,1]){
-    selipar(-side);const sandal=finish();
+    const sandal=slipper(-side);
     sandal.position.set(side*.087,-.085,-.056);sandal.rotation.set(Math.PI/2,Math.PI,-side*.12);g.add(sandal);
    }
    g.position.set(.035,.075,-.043);g.scale.setScalar(.84);
+  }else if(id==='tissue'){
+   box(0x2a96bc,0,-.056,0,.167,.12,.046);
+   box(0xd2fbff,0,-.066,.024,.17,.065,.003);
+   box(0x0a6687,0,-.043,.027,.117,.012,.004);
+   for(const s of [-1,1])box(0xffffff,s*.02,-.012,.035,.068,.065,.01,.1,0,-s*.26);
+   for(let i=0;i<3;i++)oval(0x22acc8,.028*(i-1),-.079,.026,.019,.019,.004);
+   g.add(finish());g.position.set(.026,.042,-.032);
+  }else if(id==='extinguisher'){
+   tube(.086,.082,0xd32922,0,-.205,0,1,.326,1);
+   oval(0xf53824,0,-.04,0,.172,.086,.172);
+   tube(.085,.086,ink,0,-.355,0,1,.027,1);
+   tube(.087,.087,0xffefd8,0,-.175,0,1,.13,1);
+   tube(.021,.025,0xffbe55,0,.023,0,1,.071,1);
+   box(ink,.01,.056,0,.15,.021,.029,0,0,.11);
+   box(ink,0,.015,-.073,.034,.036,.145);
+   tube(.025,.012,0x1f2731,0,.015,-.164,1,.09,1,-Math.PI/2);
+   box(0xd32922,0,-.175,.086,.08,.021,.005);
+   box(0xd32922,0,-.175,.086,.021,.08,.005);
+   g.add(finish());g.position.set(.026,.036,-.067);
   }else{
    box(ink,0,-.112,0,.24,.245,.054);
    box(0x304e7a,0,-.018,.003,.245,.036,.06);
@@ -213,5 +242,5 @@ export function kitModel(brandUrl){
   }
   return g;
  }
- return {tee,thigh,lower,shoe,arm,hand,card,tea,parcel};
+ return {tee,thigh,lower,shoe,arm,hand,card,tea,parcel,slipper};
 }

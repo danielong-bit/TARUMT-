@@ -22,6 +22,7 @@
 .yy [data-product=tea]{--tint:#fff3e0}
 .yy [data-product=selipar]{--tint:#e3f2fd}
 .yy [data-product=umbrella]{--tint:#f3e5f5}
+.yy [data-product=tissue]{--tint:#dcfcfa}
 .yy [data-product=pants]{--tint:#e8f5e9}
 .yy-grid button.yy-tile{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
  text-align:left;min-width:0;padding:1.5cqw 3.4cqw 3.4cqw;gap:1cqw;background:var(--tint);border-radius:5.5cqw}
@@ -80,7 +81,7 @@
  .yy-grid .yy-tile svg.yy-art{max-height:23dvh}
 }
 .yy-prompt{position:absolute;bottom:31%;left:50%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;
- width:max-content;max-width:90%;color:#071d37;background:#98e4ff;text-align:center;box-shadow:0 8px 20px #00173855;
+ width:max-content;max-width:90%;color:#261404;background:#ff9f40;text-align:center;box-shadow:0 8px 20px #00173855;
  border-radius:19px;padding:10px 14px;font-size:14px;font-weight:700}
 .yy-prompt:has(.yy-stars){bottom:auto;top:26%;background:#061527f5;color:#e5f1ff;border:1px solid #86cafa75;
  font-size:12px;padding-bottom:4px}

@@ -1,0 +1,20 @@
+.sb-extra{display:flex;position:absolute;bottom:var(--kit-bottom);right:calc(var(--kit-right) + 320px);
+ gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:42vw}
+.sb-extra button,.sb-zone-skip{pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:42px;
+ display:flex;align-items:center;justify-content:center;gap:6px;font:650 13px/1.1 system-ui;
+ color:#effaff;background:var(--sb-glass);border:var(--sb-edge);border-radius:16px;padding:7px 12px}
+.sb-extra kbd{font:600 11px system-ui;color:#a5dcff}
+.sb-extra button:is(:hover,:focus-visible){background:#144372}
+.sb-zone-skip{position:absolute;right:20px;bottom:20px}
+#sandbox-hud[data-activity] :is(.sb-kit,.sb-ring,.sb-actions,.sb-extra),body:has(#sandbox-hud[data-activity]) :is(#touch,#pause,#mute,#help,#walk-clock,#walk-radar,#oa-walk-tools){visibility:hidden!important}
+#sandbox-hud:has(#sb-device:not([hidden])) .sb-extra{display:none}
+#sandbox-hud:has(.sb-caption:not([hidden])) .sb-reactions{top:calc(138px + env(safe-area-inset-top))}
+@media(max-width:940px),(pointer:coarse){
+ .sb-extra{bottom:calc(205px + env(safe-area-inset-bottom));right:var(--kit-right);max-width:55vw}
+ #sandbox-hud:has(.sb-held:not([hidden])) .sb-extra{bottom:calc(263px + env(safe-area-inset-bottom))}
+ .sb-extra button{font-size:12px;padding:6px 10px;min-height:38px}
+ .sb-extra kbd{display:none}
+}
+@media(max-height:560px){
+ .sb-extra,#sandbox-hud:has(.sb-held:not([hidden])) .sb-extra{bottom:var(--kit-bottom);right:calc(var(--kit-right) + 220px);max-width:36vw}
+}

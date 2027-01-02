@@ -51,7 +51,8 @@ export function checkpoint(state,mover,guard,events){
   age+=dt;cooldown=Math.max(0,cooldown-dt);
   const v=gateV(p),u=gateU(p);
   if(phase==='PATROL'){
-   if(cooldown===0&&crosses(prev,p))begin(p);
+   const hidden=state.player.held==='umbrella'&&state.player.showing;
+   if(cooldown===0&&crosses(prev,p)&&(!hidden||Math.abs(u)<6.6))begin(p);
    prev=v;return;
   }
   prev=v;
@@ -76,7 +77,8 @@ export function checkpoint(state,mover,guard,events){
   if(v>4.5||lost>2.4||age>10||Math.abs(u)>18||v< -34||distance(feet,p)>25){
    cooldown=2.5;retreat=true;set('RELEASE');events.escaped();return;
   }
-  if(seen&&distance(feet,p)<1.03&&age>.65){
+  const sheltered=state.player.held==='umbrella'&&state.player.showing;
+  if(seen&&distance(feet,p)<(sheltered?.86:1.03)&&age>(sheltered?1.05:.65)){
    goal=atGate(side*4.7,8.45);
    const safe={};
    if(!mover.place(safe,goal)){reset();return;}

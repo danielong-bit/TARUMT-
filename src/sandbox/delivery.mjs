@@ -1,5 +1,6 @@
 import {Vector3,Quaternion,MathUtils} from 'three';
 import {changeKit} from './kit.mjs';
+import {sandboxEvents} from './contracts.mjs';
 
 import {products,flavours,replies,title,stars,deliveryView,menuClick} from './deliveryMenu.mjs';
 export {deliveryView};
@@ -25,7 +26,7 @@ export function installDelivery(state,scene,camera){
  const toHand=new Vector3(),rotation=new Quaternion(),drop=new Vector3();
  const message=(text,from='Auntie')=>state.emit('mobileMessage',{from,text});
  const island=text=>state.emit('mobileEvent',{text,app:'delivery'});
- const notify=(text,speaker='Auntie')=>state.emit('subtitle',{speaker,text,duration:2});
+ const notify=(key,text)=>state.emit(sandboxEvents.voice,{key,speaker:'Auntie',text,duration:2});
  function submit(item){
   if(!Object.hasOwn(products,item)||order&&!order.delivered)return;
   const line=(item==='tea'?'Teh Ice':products[item].name)+' coming ah! Look up!';
@@ -39,7 +40,7 @@ export function installDelivery(state,scene,camera){
   prompt.hidden=false;
   state.emit('phoneClose');
   message('Order #'+serial+' · '+line);island('Auntie on the way · #'+serial);
-  notify(line);
+  notify(item==='tissue'?'pack':item,line);
  }
  function click(button){
   const b=button.dataset;
@@ -55,6 +56,7 @@ export function installDelivery(state,scene,camera){
    order.reply=+b.reply;
    order.response=order.reply?'Steady lah, double bag for you!':'Welcome, come again ah!';
    message(replies[order.reply],'You');message(order.response);
+   notify(order.reply?'doubleBag':'chat',order.response);
   }else if(order?.delivered&&/^[1-5]$/.test(b.rating)){
    order.rating=+b.rating;
    message(order.rating>=4?'Wah, thank you! Next time I give extra ice.':'Aiya, next one I pack better.');
@@ -68,7 +70,7 @@ export function installDelivery(state,scene,camera){
    if(after)after.scrollTop=scroll;
   }
  }
- prompt.onclick=e=>{const button=e.target.closest('[data-rating]');if(button)click(button);};
+ prompt.onclick=e=>{if(!(e.target instanceof Element))return;const button=e.target.closest('[data-rating]');if(button)click(button);};
  function arrive(){
   order.delivered=true;
   parcel?.removeFromParent();parcel=null;
@@ -76,7 +78,7 @@ export function installDelivery(state,scene,camera){
   if(order.item==='pants')pants=.55;
   const receipt='Order #'+order.id+' · '+title(order)+' delivered!';
   message(receipt);island('Caught · #'+order.id);
-  state.emit('crowdLine',{speaker:'Student',text:'Eh, how did Grab deliver from the sky?!'});
+  state.emit(sandboxEvents.voice,{key:'airdrop',channel:'crowdLine'});
   prompt.innerHTML=`<span>Order #${order.id} · Rate delivery</span>${stars(order)}`;
   timer=6;
   state.emit('phoneRefresh','delivery');

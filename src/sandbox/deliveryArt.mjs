@@ -47,7 +47,18 @@ const pants=paint('denim','234567 466991 244768 1b304c',95,10)+`
  <path d="M67 12v15m46-15v15m-67 90 33 3m24 0 33-3" stroke="#58799a" stroke-width="6"/>
  <circle cx="90" cy="19" r="3.2" fill="#ffc054"/>
  <path d="M67 44l4-6 4 6-4 3Zm43 0 2-5 3 4-2 3Z" fill="#e5b672"/></g>`;
-const art={tea,selipar:slippers,umbrella,pants};
+const tissue=paint('tissue','92ecdc 56d3c5 1cb9ab 17979b',70,20)+`
+ <g transform="rotate(-11 90 72)">
+ <path fill="#168a90" d="M28 62l20-19h102l4 53-22 23H31z"/>
+ <path fill="#bcfff1" d="M28 62l20-19h102l-20 20z"/>
+ <rect x="28" y="61" width="105" height="58" rx="6" fill="url(#@tissue)"/>
+ <path fill="#06787f" d="M55 54q0-7 44-6t24 7q-41 5-68-1"/>
+ <path fill="#fff" d="M64 54Q74 44 59 26q13-8 27-4l24-12q14 15 7 36l-6 8Z"/>
+ <path fill="#cfe7ed" d="M82 53Q96 36 86 22q20 17 8 31M110 54l7-23-1 18Z"/>
+ <path fill="#fff" opacity=".42" d="M29 91q12 25 48 14t55-6v15q0 4-5 4H32q-3 0-3-5Z"/>
+ <g fill="white" transform="translate(52 86)">${[0,72,144,216,288].map(a=>'<ellipse cy="-8" rx="4.5" ry="7" transform="rotate('+a+')"/>').join('')}<circle r="5" fill="#ffbd43"/></g>
+ <text font-family="system-ui" x="70" y="91" font-weight="800" font-size="16" fill="#075566">Soft</text></g>`;
+const art={tea,selipar:slippers,umbrella,pants,tissue};
 export function productArt(item,slot='tile'){
  return `<svg class="yy-art" aria-hidden="true" viewBox="0 0 180 140">
  <ellipse cx="90" cy="128" rx="46" ry="6" fill="#3b2720" opacity=".1"/>

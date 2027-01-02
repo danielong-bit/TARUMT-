@@ -66,7 +66,7 @@ test('Auntie and student quick replies remain in their own local conversations',
 test('Sound is the inverse of mute and the three quality levels share one choice',()=>{
  for(const muted of [true,false])for(const quality of ['auto','low','high']){
   const ui=settings({quality,muted,kids:true,reduceMotion:false});
-  assert.equal(ui.match(/role="switch"/g).length,3);
+  assert.equal(ui.match(/role="switch"/g).length,4);
   assert.match(ui,new RegExp('data-pref="muted" aria-checked="'+!muted+'"'));
   assert.match(ui,/data-pref="reduceMotion" aria-checked="false"/);
   assert.equal(ui.match(/aria-pressed="true"/g).length,1);
@@ -92,4 +92,15 @@ test('Shuttle renders every live arrival under its existing update key',()=>{
   assert.match(ui,/Block H/);
   assert.match(ui,/Campus Loop A/);
  }
+});
+
+test('Festival follows saved preferences and shuttle warnings remain text',()=>{
+ const ui=settings({festival:true});
+ assert.match(ui,/data-pref="festival" aria-checked="true"/);
+ assert.match(shuttle(arrivals(8),'After hours <check>'),/After hours &lt;check>/);
+ const s=createSandbox(),mail=inbox(s);
+ s.emit('mobileMessage',{from:'Unknown',text:'Who turned the lights off?'});
+ mail.reset();
+ assert.match(mail.view(),/turned the lights off/);
+ mail.dispose();
 });

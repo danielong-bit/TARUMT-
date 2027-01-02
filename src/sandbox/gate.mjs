@@ -63,15 +63,16 @@ export function installGateSandbox(scene,field,allowed,options){
   }
  });
  const front=new Vector3(Math.sin(gateAngle),0,Math.cos(gateAngle));
+ const gateOpen=gateFootprint(pos,station.position);
  return {
-  state,chaos,interact:hud.interact,open:gateFootprint(pos,station.position),
+  state,chaos,interact:hud.interact,open:(...args)=>gateOpen(...args)&&chaos.open(...args),
   tick(dt,p,camera,speed,hour,era,live){
    const active=live&&allowed();
    state.update(p,speed,active,hour,era);
    chaos.tick(dt,p,camera,active,(p.x-pos.x)**2+(p.z-pos.z)**2<36*36);
    const patrol=chaos.phase==='PATROL';
    const dx=p.x-pos.x,dz=p.z-pos.z,d2=dx*dx+dz*dz;
-   group.visible=active&&(!patrol||d2<36*36);
+   group.visible=active&&(!patrol||d2<36*36&&state.scene.machine!=='night');
    const near=group.visible&&patrol&&!chaos.locked&&d2<7*7&&Math.abs(p.y-pos.y)<2&&dx*front.x+dz*front.z>-.38;
    hud.tick(dt,camera,active,near,active&&patrol&&!chaos.locked?chaos.target:null);
    if(group.visible){
@@ -86,7 +87,7 @@ export function installGateSandbox(scene,field,allowed,options){
   },
   dispose(){
    chaos.dispose();off();hud.dispose();group.removeFromParent();guard.dispose();shade.dispose();disc.dispose();
-   station.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+   station.traverse(o=>{if(!(o instanceof Mesh))return;o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
   }
  };
 }

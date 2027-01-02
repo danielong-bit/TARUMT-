@@ -1,10 +1,12 @@
 import {witnessFlash} from './witnessFlash.mjs';
+import {expansion} from './expansion.mjs';
 import {BoxGeometry,Mesh,MeshStandardMaterial,Vector3} from 'three';
 import {CharacterAdapter} from './characterAdapter.mjs';
 import {checkpoint,warning} from './checkpoint.mjs';
 import {escort} from './escort.mjs';
 import {witnessCamera} from './witness.mjs';
 import {campusAudio} from './voices.mjs';
+import {sandboxEvents} from './contracts.mjs';
 import {installPhone} from './phone.mjs';
 import {installGallery} from './gallery.mjs';
 import {installDelivery} from './delivery.mjs';
@@ -13,8 +15,8 @@ import {crowd} from './crowd.mjs';
 import {crowdCapture} from './crowdCapture.mjs';
 
 
-export function installChaos(state,guard,place,field,{renderer,scene,camera:viewCamera,mirror,mover,lock,restore,volume,direct}){
- const hud=document.querySelector('#sandbox-hud'),player=state.player;
+export function installChaos(state,guard,place,field,{renderer,scene,camera:viewCamera,mirror,mover,lock,restore,volume,direct,player:feet,mobile}){
+ const hud=document.getElementById('sandbox-hud'),player=state.player;
  const skip=document.createElement('button');skip.id='sb-skip';skip.hidden=true;
  skip.textContent='Skip  ›';hud.append(skip);
  const alarm=document.createElement('div');alarm.id='sb-alarm';alarm.hidden=true;
@@ -22,9 +24,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  let previous='';
  const messages=inbox(state),gallery=installGallery(state,scene,viewCamera,renderer);
  const delivery=installDelivery(state,scene,viewCamera);
- const audio=campusAudio(volume),phone=installPhone(state,lock,audio,{gallery,delivery,messages});
- const speak=audio.speak;
- audio.speak=(key,pos)=>{if(!state.scene.kids)speak(key,pos);};
+ const audio=campusAudio(volume,undefined,state),phone=installPhone(state,lock,audio,{gallery,delivery,messages});
  const avatar=new CharacterAdapter({role:'violator'});
  const contact=place(avatar.root,0,0,.34);
  contact.visible=avatar.root.visible=false;
@@ -55,12 +55,14 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  const photo=witnessCamera(renderer,scene,mirror,{direct,mover,observers,onShot:flash.fire});
  const reporter=crowdCapture({state,students,scene,world,photo,phone,audio,mover});
  const community=crowd({students,state,place,field,mover,world,audio,incident:reporter.start});
+ const campus=expansion({state,scene,camera:viewCamera,renderer,field,mover,hud,lock,restore,avatar,
+  audio,guard,community,students,photo,phone,player:feet,mobile});
  const position=guard.root.position,home=position.clone(),returned=new Vector3();
  let camera,p,skipNow=false,record=false,pending=false,photoTask,pointed=false;
  let witness,exitAge=0,incident=0,deadline;
  function say(speaker,text,duration,key,from=position){
-  state.emit('subtitle',{speaker,text,duration,priority:true});
-  if(key)audio.speak(key,from);
+  if(key)state.emit(sandboxEvents.voice,{key,speaker,text,duration,position:from,priority:true});
+  else state.emit('subtitle',{speaker,text,duration,priority:true});
  }
  const machine=checkpoint(state,mover,position,{
   phase(next,side){
@@ -80,6 +82,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
     // Independent of the simulation delta cap, RAF delivery and JPEG readback.
     deadline=setTimeout(()=>{if(machine.phase==='DRAG_OUT')finish();},3900);
     say('Student','Eh record first, upload TAR UMT Confessions!',2.35,'record',witness.root.position);
+    state.emit(sandboxEvents.voice,{key:['drag','drag2','drag3'][Math.min(2,incident-1)],position,channel:'crowdLine'});
     audio.speak('laugh',students.find(s=>s.side===side&&s.i).actor.root.position);
    }
    if(next==='RELEASE'){
@@ -92,7 +95,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
    }
   },
   approve(){guard.play('Point');say('Security','ID ready, kasut okay. Masuk lah!',2.1,'approve');},
-  shout(){say('Security','Oi! Jangan lari lah!',1.6,'chase');},
+  shout(){say('Security',null,1.6,['chase','chase2','chase3'][Math.min(2,player.offenseCount)]);},
   escaped(){say('Security','Next time wear shoes, ah!',1.8);}
  });
  function studentsTick(dt){
@@ -127,7 +130,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   else say('Security','Outside first. Change and come back!',1.7);
   phone.receive({count,photo:notice});
  }
- function tick(dt,person,eye,active,nearby){
+ function gateTick(dt,person,eye,active,nearby){
   p=person;camera=eye;audio.tick(camera);flash.tick(dt);
   delivery.tick(dt);messages.tick(dt);
   if(!active){
@@ -135,7 +138,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
    if(machine.phase!=='DRAG_OUT'&&(state.scene.era!==2026||!nearby))machine.reset();
    return;
   }
-  if(!nearby&&machine.phase==='PATROL'){machine.reset();community.leave();reporter.reset();return;}
+  if((!nearby||state.scene.machine==='night'||state.scene.activity)&&machine.phase==='PATROL'){machine.reset();community.leave();reporter.reset();return;}
   const oldX=position.x,oldZ=position.z;
   machine.step(dt,p);
   const phase=machine.phase;
@@ -169,14 +172,19 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   community.tick(dt,eye,phase!=='PATROL',reporter.recorder);
   studentsTick(dt);
  }
+ function tick(dt,person,eye,active,nearby){
+  gateTick(dt,person,eye,active,nearby);
+  campus.tick(dt,active);
+ }
  skip.onclick=()=>{skipNow=true;};
  function input(e){
   if(state.scene.phone){
    if(e.target?.matches?.('[data-find]')&&e.code!=='Escape'&&e.code!=='Tab'){e.stopImmediatePropagation();return;}
    if(['Escape','KeyI'].includes(e.code)&&!e.repeat)phone.close();
    else if(e.code==='Tab'){
-    const buttons=Array.from(hud.querySelectorAll('#sb-device button')).filter(b=>!b.disabled&&b.getClientRects().length);
-    buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+    const buttons=Array.from(hud.querySelectorAll('#sb-device button')).filter(b=>b instanceof HTMLButtonElement&&!b.disabled&&b.getClientRects().length);
+    const next=buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length];
+    if(next instanceof HTMLButtonElement)next.focus();
    }else if(['Enter','Space','ArrowDown','ArrowUp'].includes(e.code))return;
   }else if(machine.phase==='DRAG_OUT'){
    if(['Escape','Space','Enter'].includes(e.code)&&!e.repeat)skipNow=true;
@@ -184,13 +192,13 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   e.preventDefault();e.stopImmediatePropagation();
  }
  window.addEventListener('keydown',input,true);
- return {tick,capture,audio,bindHand:community.bindHand,get target(){return community.target;},
+ return {tick,capture,audio,open:campus.open,bindHand:community.bindHand,get target(){return community.target??campus.target;},
   gallery,get escortSide(){return machine.phase==='DRAG_OUT'?machine.side:0;},
-  get locked(){return !!state.scene.phone||machine.phase==='DRAG_OUT';},
+  get locked(){return !!state.scene.phone||!!state.scene.activity||machine.phase==='DRAG_OUT';},
   get phase(){return machine.phase;},
   dispose(){
    clearTimeout(deadline);window.removeEventListener('keydown',input,true);skip.remove();alarm.remove();
-   flash.dispose();community.dispose();reporter.dispose();
+   campus.dispose();flash.dispose();community.dispose();reporter.dispose();
    gallery.dispose();delivery.dispose();messages.dispose();
    for(const {actor} of students)actor.dispose();
    avatar.dispose();phone.dispose();audio.dispose();photo.dispose();

@@ -110,7 +110,7 @@ export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251
  if(role==='student'){
   root.updateMatrixWorld(true);
   const models=[];
-  root.traverse(o=>{if(o.isMesh)models.push(o.geometry.clone().applyMatrix4(o.matrixWorld));});
+  root.traverse(o=>{if(o instanceof Mesh)models.push(o.geometry.clone().applyMatrix4(o.matrixWorld));});
   const still=new Mesh(mergeGeometries(models),mat);
   models.forEach(g=>g.dispose());
   still.name='Resting student';still.visible=false;root.add(still);

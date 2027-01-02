@@ -5,7 +5,7 @@ export function lightPreset(mode='auto',now=Date.now()){
  const sync=mode==='auto',hour=sync?klHour(now):presets[mode];
  return {sync,manual:!sync,hour,weather:hour>=17||hour<6?'wet':'clear'};
 }
-export function lightMode({sync,hour}){
+export function lightMode({sync=false,hour}){
  if(sync)return 'auto';
  if(hour<6||hour>=20)return 'night';
  if(hour<8||hour>=17)return 'dusk';

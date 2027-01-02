@@ -43,3 +43,20 @@ test('delayed witness photos attach to the correct post after another mention ar
  app.attach(entry);
  assert.ok(imageSlot.innerHTML.includes(entry.photo));
 });
+
+test('each campus incident uses its own caption, location and replies',()=>{
+ const kinds=['spray','hit','spill','roaches','alarm','zone'];
+ const feed=kinds.map((kind,i)=>({kind,place:'Campus <'+i+'>',count:1,since:0}));
+ const screen={querySelector:()=>null};
+ confessions(screen,feed,{}).open();
+ const captions=new Set();
+ for(const [i,item] of feed.entries()){
+  const {text,replies}=incident(item,false);
+  assert.ok(screen.innerHTML.includes('Campus &lt;'+i+'&gt;'));
+  assert.ok(screen.innerHTML.includes(text));
+  assert.ok(replies.length>=2);
+  assert.notEqual(text,incident({count:1}).text);
+  captions.add(text);
+ }
+ assert.equal(captions.size,kinds.length);
+});

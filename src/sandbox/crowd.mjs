@@ -41,6 +41,11 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
    route:[atGate(u,v),atGate(u,end)],leg:1,feet:{x:pos.x,y:pos.y-.089,z:pos.z,supportId:'ground'},
    pushX:0,pushZ:0,paired,stuck:0};
   n.id=people.length;
+  n.role=job==='cleaner'?'cleaner':'student';
+  n.react=kind=>{
+   if(kind==='mop')actor.play('Sweep',true);
+   else if(!n.stumble){n.stumble=.64;actor.play('Stumble');}
+  };
   if(!paired)root.rotation.y=Math.atan2(n.route[1].x-pos.x,n.route[1].z-pos.z);
   people.push(n);return n;
  }
@@ -89,6 +94,11 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
     mover.move(n.feet,n.pushX*dt*n.stumble,n.pushZ*dt*n.stumble,dt);
     n.pos.set(n.feet.x,n.feet.y+.089,n.feet.z);
    }
+  }else if(n.recording){
+   steer(n,player,0,dt,0);motion='Record';
+  }else if(n.mode==='PATROL'&&n.cleanGoal){
+   speed=steer(n,n.cleanGoal,1.72,dt,.52);
+   motion=dist(n.pos,n.cleanGoal)<.78?'Sweep':null;
   }else if(n.mode==='PATROL'){
    speed=patrol(n,dt);
    motion=({scroll:'Scroll',cleaner:'Sweep',chat:'Chat'})[n.job];
@@ -146,7 +156,7 @@ export function crowd({students,state,place,field,mover,world,audio,incident}){
   }
   devices.tick(dt,camera,enabled);
  }
- return {tick,bindHand:devices.bindHand,get target(){return devices.target;},
+ return {people,tick,bindHand:devices.bindHand,get target(){return devices.target;},
   leave(){
    if(!awake)return;
    awake=false;devices.leave();

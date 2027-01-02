@@ -28,7 +28,7 @@ test('catalog, drop, reply, rating and exact reorder have one live parcel',t=>{
  const {state,p,scene,delivery,click,advance}=setup(t);
  const messages=[];
  state.on('mobileMessage',m=>messages.push(m));
- assert.equal(delivery.view().match(/data-product=/g).length,4);
+ assert.equal(delivery.view().match(/data-product=/g).length,5);
  click({sugar:'Kaw'});p.tea.remaining=0;p.borrowed=true;
  click({order:'tea'});click({order:'pants'});advance(2);
  assert.equal(scene.children.length,2);assert.equal(p.held,null);
@@ -64,7 +64,7 @@ test('umbrella folds, reuses socket and stows without removing ID',t=>{
 test('product previews have their own checkout, tea options and no premature order',()=>{
  const html=deliveryView(null);
  assert.doesNotMatch(html,/data-order=|data-reorder/);
- assert.equal(html.match(/class="yy-art"/g).length,4);
+ assert.equal(html.match(/class="yy-art"/g).length,5);
  for(const key of Object.keys(products)){
   const view=checkout(key,'Kaw');
   assert.ok(view.includes('data-order="'+key+'"'));
@@ -76,7 +76,25 @@ test('product previews have their own checkout, tea options and no premature ord
 test('in-flight items cannot be reordered through the menu',()=>{
  const order={id:429,item:'tea',sugar:'Kurang Manis',delivered:false,line:'On the way'};
  const menu=deliveryView(order);
- assert.equal(menu.match(/disabled/g).length,4);
+ assert.equal(menu.match(/disabled/g).length,5);
  assert.doesNotMatch(menu,/data-reorder/);
  assert.match(deliveryView({...order,delivered:true}),/Ikat Tepi Teh Ice · Kurang Manis/);
+});
+
+test('a tissue order moves from the overhead parcel to the hand and supports reorder',t=>{
+ const {p,scene,rig,click,advance,state}=setup(t);
+ const messages=[];state.on('mobileMessage',m=>messages.push(m.text));
+ click({order:'tissue'});advance(2);
+ assert.equal(scene.children.length,2);
+ advance(2);
+ assert.equal(scene.children.length,1);
+ assert.equal(p.held,'tissue');
+ const pack=rig.sockets.left.children.at(-1);
+ assert.ok(pack.visible);
+ assert.ok(messages.some(text=>text.includes("Tissue Pack delivered")));
+ changeKit(p,'away');advance(.5);
+ assert.equal(pack.visible,false);
+ click({reorder:''});advance(4);
+ assert.equal(p.held,'tissue');
+ assert.equal(rig.sockets.left.children.at(-1),pack);
 });

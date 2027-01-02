@@ -32,7 +32,7 @@ export function interactionHud(bus,targets,allowed){
   </div>`;
  document.body.append(hud);
  const button=hud.querySelector('button'),label=button.querySelector('span');
- const caption=hud.querySelector('.sb-caption'),speaker=caption.querySelector('b'),line=caption.querySelector('span');
+ const caption=/** @type {HTMLElement} */(hud.querySelector('.sb-caption')),speaker=caption.querySelector('b'),line=caption.querySelector('span');
  const actions=button.parentElement,hint=actions.querySelector('small');
  const ray=new Ray(),queue=[];
  const reactions=hud.querySelector('.sb-reactions');
@@ -83,7 +83,7 @@ export function interactionHud(bus,targets,allowed){
   }
   lock=Math.max(0,lock-dt);
   if(remaining>0&&(remaining-=dt)<=0)advance();
-  if(extra){actions.hidden=false;bus.focus(extra.id);return;}
+  if(extra){actions.hidden=false;bus.focus(extra.id);if(label.textContent!==extra.label)label.textContent=extra.label;return;}
   if(actions.hidden===near)actions.hidden=!near;
   if(!near){bus.focus(null);return;}
   const now=performance.now();

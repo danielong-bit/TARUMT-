@@ -1,0 +1,27 @@
+.sb-phone:not(.sb-inspect)::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:30;
+ background:#000;opacity:var(--os-dim,0);border-radius:var(--radius)}
+.sb-phone .os-controls{position:absolute;inset:0;z-index:18;background:#18202d91;backdrop-filter:blur(23px) saturate(1.45);
+ color:#fff;overflow:auto;overscroll-behavior:contain;padding:15% 7% 36px;box-sizing:border-box}
+.os-controls[hidden]{display:none}
+.sb-phone:not(.os-still) .os-controls{animation:os-pull .19s ease-out}
+@keyframes os-pull{from{opacity:.45;transform:translateY(-8%)}}
+.os-panel{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.sb-phone .os-panel button,.os-panel label{border:1px solid #ffffff32;border-radius:26px;padding:16px 12px;
+ color:#fff;background:#ffffff24;font:600 14px var(--ios);display:flex;gap:12px;align-items:center}
+.sb-phone .os-panel button{flex-direction:column;min-height:93px}
+.sb-phone .os-panel button[aria-pressed=true]{background:#fff;color:#0877ef}
+.sb-phone .os-panel [data-control=muted][aria-pressed=true]{color:#f43b54}
+.sb-phone .os-panel button[data-control=music]{grid-column:1/-1;flex-direction:row;text-align:left;justify-content:start;
+ font-size:clamp(13px,4.5cqw,16px);background:#17171e85;color:#fff}
+.os-panel button[data-control=music] svg{box-sizing:content-box;background:linear-gradient(45deg,#ff744e,#f80d62);border-radius:10px;padding:10px}
+.os-panel small{display:block;opacity:.73;font-size:12px;margin-bottom:4px}
+.os-panel b{margin:0 6px 0 auto;font-size:19px}
+.os-panel svg{width:24px;height:24px;flex:none}
+.os-panel label{grid-column:1/-1;padding:10px 15px}
+.os-panel input{width:100%;min-width:0;height:32px;accent-color:white;touch-action:none}
+.sb-phone .os-controls .os-dismiss{position:absolute;bottom:0;left:0;width:100%;background:transparent}
+.os-dismiss:before{content:"";width:36%;height:5px;background:white;border-radius:10px}
+.sb-title .sb-speaker[data-notice=true]{line-height:1.1;white-space:normal;color:#ffedbd}
+@media(max-height:540px){.sb-phone .os-controls{padding-top:8px}.sb-phone .os-panel button{min-height:56px;padding:6px;gap:3px}
+ .os-panel label{padding:2px 12px}.os-panel{gap:6px}}
+@media(prefers-reduced-motion:reduce){.sb-phone:not(.os-still) .os-controls{animation:none}}

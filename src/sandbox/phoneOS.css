@@ -100,3 +100,6 @@
  .os-settings .os-setting,.os-settings button.os-setting{padding-block:5px}
  .os-settings section:first-child{padding-bottom:7px}
 }
+
+.os-settings [data-pref=festival] svg{background:#eb3435}
+.os-night-bus{padding:11px 15px;border-radius:12px;background:#fff1e5;color:#933810;font:600 14px var(--ios)}

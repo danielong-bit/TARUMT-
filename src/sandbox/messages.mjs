@@ -61,7 +61,7 @@ export function conversations(state,items,display,clock){
   if(!contact||!text.trim())return;
   const who=contact;
   state.emit('mobileMessage',{from:'You',to:who,text:text.trim().slice(0,240)});
-  if(choice!==undefined){
+  if(choice!==undefined&&!['Unknown','Pedometer','TARCApp'].includes(who)){
    const answer=(titles.has(who)?answers[who]:answers.Student)[choice];
    if(answer)state.emit('mobileMessage',{from:who,text:answer});
   }
@@ -98,5 +98,5 @@ export function conversations(state,items,display,clock){
   const screen=button.closest('.sb-screen');
   screen.innerHTML=view();bind(screen);
  }
- return {view,bind,update,click,reset(){contact='Auntie';}};
+ return {view,bind,update,click,reset(){contact=items.find(m=>m.unread&&['Unknown','Pedometer'].includes(m.from))?.from||'Auntie';}};
 }

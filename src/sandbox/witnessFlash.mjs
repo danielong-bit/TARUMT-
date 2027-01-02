@@ -23,7 +23,7 @@ export function witnessFlash(students,scene){
  light.renderOrder=5;
  let age=0,hold=false;
  function fire(observer){
-  const phone=students.find(s=>s.actor.root===observer)?.device;
+  const phone=students.find(s=>s.actor.root===observer)?.device??observer.getObjectByName?.('Walkway witness phone');
   if(!phone||scene.reduceMotion||scene.phone||!scene.walking)return;
   phone.add(light);
   age=0;hold=true;

@@ -1,5 +1,5 @@
 import {Box3,Group,Quaternion,Vector3} from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {rigLoader,roleSpec,rentRig,sharedMotion,release} from './rigLibrary.mjs';
 import {AnimationController,mapBones,motions} from './animationController.mjs';
 import {guardModel} from './guardModel.mjs';
 
@@ -16,19 +16,6 @@ export function handSockets(bones){
  return sockets;
 }
 
-function release(model){
- const resources=new Set();
- model.traverse(o=>{
-  if(o.geometry)resources.add(o.geometry);
-  if(o.skeleton)resources.add(o.skeleton);
-  if(o.material)for(const m of [o.material].flat()){
-   resources.add(m);
-   for(const prop of Object.values(m))if(prop?.isTexture)resources.add(prop);
-  }
- });
- resources.forEach(r=>r.dispose());
-}
-
 // root owns world motion. Replace only the rig so anchors, interaction and orientation survive a swap.
 export class CharacterAdapter{
  constructor(style){
@@ -41,16 +28,27 @@ export class CharacterAdapter{
   this.neutralHead=new Quaternion();
   this.version=0;
   this.disposed=false;
+  const spec=roleSpec(style);
+  this.ready=spec?this.load(spec.url,spec):Promise.resolve(false);
+ }
+ releaseRig(){
+  this.animation.dispose();this.model.removeFromParent();
+  if(this.rig){
+   for(const socket of Object.values(this.sockets))release(socket);
+   this.rig.dispose();
+  }
+  else release(this.model);
  }
  // animations: {Walk:'walk.glb',...}, aliases: {Idle:'Standing Idle',...}.
  // External clips should use the same bind pose as the model.
- async load(url,{animations={},aliases={},height=1.84,loader=new GLTFLoader()}={}){
+ async load(url,{animations={},aliases={},height=1.84,loader=rigLoader}={}){
   if(!url||this.disposed)return false;
   const request=++this.version;
-  let scene;
+  let file;
   try{
-   const file=await loader.loadAsync(url);scene=file.scene;
-   if(this.disposed||request!==this.version){release(scene);return false;}
+   file=await rentRig(loader,url);
+   const scene=file.scene;
+   if(this.disposed||request!==this.version){file.dispose();return false;}
    const bones=mapBones(scene);
    if(!bones.has('hips')||!bones.has('head'))throw Error('Expected a humanoid rig');
    const bounds=new Box3().setFromObject(scene,true),center=bounds.getCenter(new Vector3());
@@ -60,28 +58,31 @@ export class CharacterAdapter{
    wrap.scale.setScalar(scale);
    wrap.position.set(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale);
    wrap.add(scene);
-   const clips=await Promise.all(motions.filter(n=>animations[n]).map(async name=>{
-    try{
-     const glb=await loader.loadAsync(animations[name]);
-     const clip=glb.animations.find(c=>c.name===aliases[name])??glb.animations[0];
-     if(glb.scene)release(glb.scene);
-     if(clip)return newClip(clip,aliases[name]??name);
-    }catch{/* A missing clip uses the embedded animation or procedural pose. */}
-   }));
-   if(this.disposed||request!==this.version){release(scene);return false;}
+   const clips=await Promise.all(motions.filter(n=>animations[n]).map(name=>
+    sharedMotion(loader,animations[name],name,aliases[name]).catch(()=>null)));
+   if(this.disposed||request!==this.version){file.dispose();return false;}
    const controller=new AnimationController(wrap,[...clips.filter(Boolean),...file.animations],aliases);
+   controller.play(this.animation.name,this.animation.held);
    const sockets=handSockets(controller.bones);
+   wrap.updateMatrixWorld(true);
    for(const side of ['left','right']){
     const old=this.sockets[side];
-    if(old?.children.length&&sockets[side])sockets[side].add(...old.children.slice());
+    if(!sockets[side]){
+     sockets[side]=new Group();wrap.add(sockets[side]);
+     sockets[side].position.set((side==='left'?-1:1)*.32,.94,.06).sub(wrap.position).divideScalar(scale);
+    }
+    // Props are authored in metres. Some FBX exports carry a .01 scale.
+    const inherited=sockets[side].parent.getWorldScale(new Vector3());
+    sockets[side].scale.set(1,1,1).divide(inherited);
+    if(old?.children.length)sockets[side].add(...old.children.slice());
    }
+   this.releaseRig();this.rig=file;this.looking=null;
    this.sockets=sockets;
-   this.animation.dispose();this.root.remove(this.model);release(this.model);
    this.still=null;
    this.animation=controller;this.model=wrap;this.root.add(wrap);
    return true;
   }catch{
-   if(scene)release(scene);
+   file?.dispose();
    return false;
   }
  }
@@ -103,10 +104,6 @@ export class CharacterAdapter{
  dispose(){
   if(this.disposed)return;
   this.disposed=true;this.version++;
-  this.root.removeFromParent();this.animation.dispose();release(this.model);
+  this.root.removeFromParent();this.releaseRig();
  }
-}
-
-function newClip(clip,name){
- const copy=clip.clone();copy.name=name;return copy;
 }

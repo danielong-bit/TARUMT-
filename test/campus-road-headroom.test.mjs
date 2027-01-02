@@ -1,3 +1,4 @@
+import { createGait } from "../src/sandbox/body.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
@@ -8,6 +9,15 @@ import { BOUNDARY_MARKERS, MELATI_BOARDS } from "../src/campus-packs/campus-road
 import { makeCurve } from "../src/campus-packs/campus-road-math.mjs";
 import { frame } from "../src/campus-packs/campus-road-geometry.mjs";
 import { openAt, radius } from "../src/motion.mjs";
+function peakBob() {
+ const gait=createGait();
+ let peak=0;
+ for(let i=0;i<240;i++){
+  gait.step(1/60,5/60,1.63,true,false,false);
+  peak=Math.max(peak,Math.abs(gait.bob));
+ }
+ return peak;
+}
 function streets() {
  const scene = new T.Group(), present = new T.Group(), after = new T.Group(), g = new T.BoxGeometry(), m = new T.MeshStandardMaterial({ side: T.DoubleSide }), notes = [], walls = [];
  function box(x, y, z, w, h, d, material, yaw = 0) { const q = new T.Mesh(g, material); return q.position.set(x, y, z), q.rotation.y = yaw, q.scale.set(w, h, d), scene.add(q), q; }
@@ -19,7 +29,7 @@ function streets() {
  const { routes } = installCampusRoads(T, api, { recurveMalinja: !0, arcade: !0 }); return scene.updateMatrixWorld(!0), { scene, notes, walls, routes };
 }
 test("Melati: a standing/crouched player passes beneath both correctly suspended approach panels", (t) => {
- const { scene, notes, walls } = streets(), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), path = makeCurve({ id: "melati", kind: "walk", width: 3.11, points: MELATI_PATH, round: 0 }), source = readFileSync(new URL("../src/main.mjs", import.meta.url), "utf8"), eye = +source.match(/\beye=([\d.]+)/)?.[1], low = +source.match(/crouch\?([\d.]+):eye/)?.[1], bob = +source.match(/Math\.sin\(eyeStep\*8\)\*([\d.]+)/)?.[1];
+ const { scene, notes, walls } = streets(), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), path = makeCurve({ id: "melati", kind: "walk", width: 3.11, points: MELATI_PATH, round: 0 }), source = readFileSync(new URL("../src/main.mjs", import.meta.url), "utf8"), eye = +source.match(/\beye=([\d.]+)/)?.[1], low = +source.match(/crouch\?([\d.]+):eye/)?.[1], bob = peakBob();
  assert([eye, low, bob].every(Number.isFinite)), assert(eye > low && bob > 0);
  const boards = MELATI_BOARDS.map(({ front, x, z }) => notes.find((q) => q.name === front && Math.hypot(q.position.x - x, q.position.z - z) < 1e-3)), overhead = notes.filter((q) => /GATE 3|TAMAN MELATI/.test(q.name));
  assert.equal(overhead.length, 6, "all three approach panels have a supported, backed reverse face");

@@ -3,6 +3,7 @@ import {resolve} from 'node:path';
 import {attachFriendRooms,friendsMeta} from './scripts/friend-rooms.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
+import {campusMedia} from './scripts/campus-media.mjs';
 
 // The same assets must also work in the single-file play/index.html build.
 const path=new URL('./public/map-previews/',import.meta.url);
@@ -61,6 +62,7 @@ export default defineConfig({
  }],
  base:'./',assetsInclude:['**/*.glb'],
  define:{
+  __CAMPUS_MEDIA__:JSON.stringify(campusMedia().index),
   __OWNER__:JSON.stringify(process.env.TAR_OWNER==='1'),
   __QA__:JSON.stringify(process.env.TAR_QA==='1'),
   __CAMPUS_PREVIEWS__:JSON.stringify(previews)

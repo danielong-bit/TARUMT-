@@ -20,6 +20,8 @@ export function changeKit(player,command){
    return true;
   case 'show':
    if(player.held==='selipar'){
+    if(player.slippers===1)return false;
+    player.slippers=0;
     player.outfit='violator';player.held=null;player.showing=false;return true;
    }
    if(player.held!=='id'&&player.held!=='umbrella')return false;
@@ -41,7 +43,7 @@ const control=(id,key,text)=>`<button type="button" data-kit="${id}" aria-keysho
  `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[id]}</svg>`:''}<span>${text}</span><kbd>${key}</kbd></button>`;
 
 export function installKit(state,allowed,crouched,toggleCrouch){
- const hud=document.querySelector('#sandbox-hud'),player=state.player;
+ const hud=document.getElementById('sandbox-hud'),player=state.player;
  const bar=document.createElement('div');bar.className='sb-kit';
  bar.innerHTML=`<div class="sb-held" hidden>${control('show','R','Show ID')}${control('drink','3','Drink')}${control('away','Q','Put away')}</div>
  <div class="sb-items" role="group" aria-label="Phone and inventory">
@@ -49,11 +51,12 @@ export function installKit(state,allowed,crouched,toggleCrouch){
  hud.append(bar);
  const sprint=document.createElement('button');sprint.type='button';sprint.id='sb-sprint';sprint.textContent='Sprint';
  document.querySelector('#low').before(sprint);
- const get=name=>bar.querySelector('[data-kit='+name+']');
+ const get=name=>/** @type {HTMLButtonElement} */(bar.querySelector('[data-kit='+name+']'));
  function sync(){
   get('phone').setAttribute('aria-expanded',String(!!state.scene.phone));
   for(const item of ['tea','id'])get(item).setAttribute('aria-pressed',String(player.held===item));
-  get('show').hidden=!player.borrowed&&!['id','selipar','umbrella'].includes(player.held);
+  get('show').hidden=!player.borrowed&&(!['id','selipar','umbrella'].includes(player.held)||
+   (player.held==='selipar'&&player.slippers===1));
   get('show').querySelector('span').textContent=player.borrowed?'View phone':
    player.held==='selipar'?'Wear pair':player.held==='umbrella'?(player.showing?'Fold':'Open'):player.showing?'Lower ID':'Show ID';
   const drink=get('drink');
@@ -86,7 +89,7 @@ export function installKit(state,allowed,crouched,toggleCrouch){
  const off=state.on('wardrobe',name=>{if(outfits[name]&&name!==player.outfit)act('outfit');});
  const refresh=state.on('phoneSync',sync);
  const sip=state.on('sipEnd',sync);
- bar.onclick=e=>{const b=e.target.closest('[data-kit]');if(b)act(b.dataset.kit);};
+ bar.onclick=e=>{if(!(e.target instanceof Element))return;const b=e.target.closest('[data-kit]');if(b instanceof HTMLElement)act(b.dataset.kit);};
  sprint.onclick=()=>act('sprint');sync();
  return {
   key(e){

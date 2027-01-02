@@ -87,3 +87,20 @@ test('back from a photo returns to Recents, home resets the camera and retains t
  assert.match(gallery.view(),/Recents/);
  gallery.reset();assert.match(gallery.view(),/Confessions at 01:23/);
 });
+
+test('ghost exposure follows the anomaly signal, reset and Kids Mode',t=>{
+ const {state,gallery}=setup(t);
+ let silhouettes=0;
+ const ctx={
+  drawImage(){},save(){},restore(){},scale(){},translate(){},beginPath(){},
+  moveTo(){},lineTo(){},bezierCurveTo(){},fill(){silhouettes++;},fillRect(){}
+ };
+ globalThis.document.querySelector=()=>({getContext:()=>ctx});
+ gallery.view();
+ state.emit('anomaly:ghost',true);gallery.capture();gallery.capture();
+ assert.equal(silhouettes,1);
+ state.emit('anomaly:reset');gallery.capture();
+ assert.equal(silhouettes,1);
+ state.scene.kids=true;state.emit('anomaly:ghost',true);gallery.capture();
+ assert.equal(silhouettes,1);
+});

@@ -13,13 +13,13 @@ export function hardware(layer,overlay=handOverlayUrl){
    <div class="sb-title">
     <button class="os-time" data-app="lock" aria-label="Lock screen and time presets"><span></span></button>
     <button class="sb-speaker" aria-label="Live updates" data-app="shuttle"></button>
-    <div class="os-signal" aria-label="5G, Wi-Fi, battery"><b>5G</b>
+    <button class="os-signal" aria-expanded="false" aria-label="Control Center · 5G, Wi-Fi, battery"><b>5G</b>
      <svg viewBox="0 0 48 14" aria-hidden="true">
       <path fill="currentColor" d="M0 5Q8-2 16 5L14 7Q8 2 2 7ZM3 8Q8 4 13 8L11 10Q8 8 5 10ZM6 11Q8 9 10 11L8 13Z"/>
       <rect stroke="currentColor" opacity=".6" x="21" y="2" width="23" height="11" rx="3"/>
       <rect fill="currentColor" x="23" y="4" width="16" height="7" rx="1.5"/>
       <path fill="currentColor" d="M46 5q3 2.5 0 5Z"/>
-     </svg></div>
+     </svg></button>
    </div>
    <div class="sb-screen"></div>
    <button class="sb-home" data-home aria-label="Home screen"></button>

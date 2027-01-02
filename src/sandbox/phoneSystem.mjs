@@ -11,9 +11,10 @@ export const presets=[
 export function phoneTime(scene,now=Date.now()){
  return campusTime(scene.machine==='auto'?((now/60000+480)%1440)/60:scene.hour);
 }
+/** @type {[string,string,number,number][]} */
+const routes=[['T250','Wangsa Maju LRT',480,120],['A','West Campus',360,235],['B','East Campus',540,315]];
 export function arrivals(seconds){
- return [['T250','Wangsa Maju LRT',480,120],['A','West Campus',360,235],['B','East Campus',540,315]]
- .map(([line,to,period,start])=>{
+ return routes.map(([line,to,period,start])=>{
   const left=((start-seconds)%period+period)%period;
   return {line,to,eta:left<=15?'Due':Math.ceil(left/60)+' min'};
  });
@@ -30,10 +31,10 @@ export function preferences(reduced){
  let data={};
  try{data=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
  return {quality:['auto','high','low'].includes(data.quality)?data.quality:'auto',
-  reduceMotion:typeof data.reduceMotion==='boolean'?data.reduceMotion:reduced,kids:data.kids===true};
+  reduceMotion:typeof data.reduceMotion==='boolean'?data.reduceMotion:reduced,kids:data.kids===true,festival:data.festival===true};
 }
-export function savePrefs({quality,reduceMotion,kids}){
- try{localStorage.setItem(storageKey,JSON.stringify({quality,reduceMotion,kids}));}catch{}
+export function savePrefs({quality,reduceMotion,kids,festival}){
+ try{localStorage.setItem(storageKey,JSON.stringify({quality,reduceMotion,kids,festival}));}catch{}
 }
 export function soften(text){
  if(/empty lecture hall/i.test(text))return 'Time for a late snack?';
@@ -45,7 +46,7 @@ export function inbox(state){
  const messages=[];
  let lastTick=-1,elapsed=0;
  const rows=()=>arrivals(Math.floor(elapsed));
- function add({from,to,text}){
+ function add({from,to=undefined,text}){
   messages.unshift({from,to,text,time:phoneTime(state.scene),unread:from!=='You'});
   if(messages.length>36)messages.pop();
   state.emit('phoneRefresh','messages');
@@ -76,6 +77,7 @@ export function inbox(state){
 const glyphs={
  quality:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
  reduceMotion:'<path d="M3 6h8m-9 6h5m-4 6h8"/><circle cx="15" cy="12" r="6"/>',
+ festival:'<rect x="4" y="5" width="16" height="13" rx="6"/><path d="M9 2h6M9 21h6M4 12h16M12 5v13"/>',
  kids:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1m6-1v1m-6 4q3 3 6 0M12 3q-3 3 1 4"/>',
  muted:'<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 9q3 3 0 6m3-9q5 6 0 12"/>',
  bus:'<rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M9 6h6M7 19v2m10-2v2M8 15h.1m7.9 0h.1"/>',
@@ -83,9 +85,10 @@ const glyphs={
 };
 const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24">${glyphs[name]}</svg>`;
 
-export function shuttle(rows){
+export function shuttle(rows,alert){
  return `<h2>Shuttle</h2><div class="os-board">
   <div class="os-station">Gate 1 <span>Simulated arrivals</span></div>
+  ${alert?'<div class="os-night-bus">'+String(alert).replaceAll("&","&amp;").replaceAll("<","&lt;")+'</div>':""}
   ${rows.map(({line,to,eta})=>{
    const loop=line!=='T250';
    return `<section class="os-route ${loop?'os-loop':''}">
@@ -98,7 +101,7 @@ export function shuttle(rows){
 }
 
 export function settings(scene){
- const switches=[['reduceMotion','Reduce Motion'],['kids','Kids Mode'],['muted','Sound']];
+ const switches=[['reduceMotion','Reduce Motion'],['kids','Kids Mode'],['festival','Festival'],['muted','Sound']];
  return `<h2>Settings</h2><div class="os-settings">
   <section role="group" aria-label="Graphics Quality">
    <div class="os-setting">${icon('quality')}Graphics Quality</div>
@@ -111,7 +114,7 @@ export function settings(scene){
   <section>${switches.map(([key,label])=>`<button class="os-setting" role="switch" data-pref="${key}" aria-checked="${key==='muted'?!scene.muted:!!scene[key]}">
     ${icon(key)}${label}<i aria-hidden="true"></i></button>`).join('')}
   </section>
-  <p>Kids Mode softens student and guard dialogue.</p>
+  <p>Kids Mode softens student and guard dialogue. Festival lights up campus with lanterns.</p>
  </div>`;
 }
 

@@ -1,4 +1,4 @@
-import {Group,Vector3,MathUtils} from 'three';
+import {Mesh,Group,Vector3,MathUtils} from 'three';
 import {handSockets} from './characterAdapter.mjs';
 import {kitModel} from './kitModel.mjs';
 import {stepDrink} from './drink.mjs';
@@ -86,21 +86,31 @@ export function firstPerson(scene,state,reduced,brandUrl){
  const releaseDevice=state.on('foundDevice',item=>{phone=item?.group??null;});
  sockets.right.add(id);sockets.left.add(tea);
  const parcels=new Map();
- const supply=state.on('parcelMesh',request=>{
-  const key=request.item;
+ function equip(key){
   if(key!=='tea'&&!parcels.has(key)){
    const prop=model.parcel(key);
    prop.visible=false;parcels.set(key,prop);sockets.left.add(prop);
   }
+  return key==='tea'?tea:parcels.get(key);
+ }
+ const supply=state.on('parcelMesh',request=>{
+  const key=request.item;
   // Flight copies share the original geometry. Only this rig owns disposal.
-  const prop=key==='tea'?tea:parcels.get(key);
+  const prop=equip(key);
   const copy=prop.clone();copy.visible=true;
   if(key==='tea'){
    copy.children[1].visible=true;copy.children[1].scale.y=1;
    copy.children[1].position.y=copy.children[2].position.y=0;
   }
   if(key==='umbrella'){copy.children[0].visible=true;copy.children[1].visible=false;}
+  if(key==='selipar')copy.children.forEach(shoe=>shoe.visible=true);
   request.mesh=copy;
+ });
+ const nozzle=state.on('prop:origin',request=>{
+  const prop=request.item==='tea'?tea:parcels.get(request.item);
+  if(!prop?.visible)return;
+  const tip=request.item==='tea'?tea.tip:request.point.set(0,.015,-.21);
+  prop.localToWorld(request.point.copy(tip));
  });
  const taste=state.on('teaFlavour',tea.flavour);
  id.position.set(-.065,.118,-.012);tea.position.set(.014,.071,-.044);
@@ -116,9 +126,11 @@ export function firstPerson(scene,state,reduced,brandUrl){
   if(!active)return;
   root.position.copy(camera.position);root.position.y-=(eye+gait.bob)*viewScale;
   const {outfit,held,showing}=state.player;
+  if(held==='extinguisher'||held==='selipar')equip(held);
   for(const [name,prop] of parcels){
    prop.visible=name===held;
-   if(prop.visible&&prop.open)prop.open(showing);
+   if(prop.visible&&prop.open)prop.open(showing,dt,reduce);
+   if(prop.visible&&name==='selipar')prop.children[1].visible=state.player.slippers!==1;
   }
   const yaw=camera.rotation.y,pitch=camera.rotation.x;
   root.rotation.y=yaw;
@@ -212,9 +224,9 @@ export function firstPerson(scene,state,reduced,brandUrl){
   }
  }
  return {gait,sockets,update,dispose(){
-  supply();taste();releaseDevice();root.removeFromParent();
+  supply();taste();releaseDevice();nozzle();root.removeFromParent();
   const resources=new Set();
-  root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);if(o.material.map)resources.add(o.material.map);}});
+  root.traverse(o=>{if(o instanceof Mesh){resources.add(o.geometry);resources.add(o.material);if(o.material.map)resources.add(o.material.map);}});
   resources.forEach(r=>r.dispose());
  }};
 }

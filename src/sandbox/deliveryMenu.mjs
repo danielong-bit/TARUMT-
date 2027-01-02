@@ -1,12 +1,7 @@
 import {productArt} from './deliveryArt.mjs';
 
-export const products={
- tea:{name:'Ikat Tepi Teh Ice',note:'Ikat tepi, ais lebih!',price:'4.50',detail:'Milk tea on ice · 3 sips'},
- selipar:{name:'Selipar (Pair)',note:'Lepak mode on',price:'8.00',detail:'Blue pair · Wear with short pants'},
- umbrella:{name:'Foldable Umbrella',note:'KL hujan again?',price:'15.00',detail:'Pocket size · Open or fold by hand'},
- pants:{name:'Borrowed Long Pants',note:'Settle dress code',price:'25.00',detail:'Auto-equip · Trainers and ID included'}
-};
-export const flavours=['Biasa','Kurang Manis','Kaw'];
+import {propCatalog as products,flavours} from './contracts.mjs';
+export {products,flavours};
 export const replies=['Thanks Auntie!','Jangan tumpah'];
 export const title=o=>products[o.item].name+(o.item==='tea'?' · '+o.sugar:'');
 export const stars=o=>`<div class="yy-stars" role="group" aria-label="Rate your order">${[1,2,3,4,5].map(n=>

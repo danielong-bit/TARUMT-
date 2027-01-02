@@ -15,7 +15,19 @@ const captions=['Bro thought selipar was smart casual 😭','Same slippers, same
  'Gate 1 security knows this guy better than his lecturer.'];
 const escape=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
+const reports={
+ spray:['Someone just turned teh ais into a water pistol 😭','Kurang manis, extra pressure','My notes all sticky now lah'],
+ hit:['Flying selipar on campus! Who ordered express delivery?','One slipper looking for its pair','That throw got scholarship or not?'],
+ spill:['Free teh ais on the floor. Bring your own straw.','Auntie said jangan tumpah!','My shoes sound like bubble wrap'],
+ roaches:['The canteen queue got six legs per customer now 😭','They came for the sugar','Cleaner deserves a raise lah'],
+ alarm:['Who pressed the alarm five minutes before our quiz?','See you at the assembly point','Still need to take attendance ah?'],
+ zone:['Another dress code rescue mission caught on camera.','You can borrow long pants lah','Even the guard knows your timetable']
+};
 export function incident(item,kids){
+ if(Object.hasOwn(reports,item.kind)){
+  const [text,...replies]=reports[item.kind];
+  return {text,replies};
+ }
  const bin=item.kind==='bin',crowd=bin||item.kind==='bumps';
  const text=bin?'Bro really threw someone’s phone into the Gate 1 rubbish bin 😭':
   crowd?'Three students in one sprint. Gate 1 become bowling alley already ah?':captions[Math.min((item.count||1)-1,2)];
@@ -73,7 +85,7 @@ export function confessions(screen,feed,scene){
     <div><strong>${names[name]||'TAR UMT Confessions'}</strong>
      <div class="cf-by">@${name} · <time>${age(item)}</time></div></div>
    </div>
-   <div class="cf-meta"><span>${icon('pin')}${item.place||'Gate 1'}</span>${item.name?'':'@anonymous_student'}</div>
+   <div class="cf-meta"><span>${icon('pin')}${escape(item.place||'Gate 1')}</span>${item.name?'':'@anonymous_student'}</div>
    <p class="cf-copy">${text}</p>
    <div class="cf-image">${photo(item.photo)}</div>
    <div class="cf-actions">

@@ -31,31 +31,29 @@
 }
 .sb-grip:has(.sb-lightbox:not([hidden])){animation:none;isolation:auto}
 .sb-phone[data-tab=home] .sb-screen,.sb-phone[data-tab=campus] .sb-screen{padding:0}
-.sb-phone[data-tab=campus]{background:#073b7f}
-.sb-phone[data-tab=campus] .sb-screen{background:#f7f9fd}
-.sb-phone[data-tab=campus] .sb-home{background:#f7f9fd}
-.sb-phone[data-tab=campus] .sb-home:after{background:#11203b}
-.ta-app{font:600 14px/1.35 system-ui;color:#162436;background:#f7f9fd}
-.ta-app header{background:linear-gradient(123deg,#08468c,#061327);color:white;gap:13px;padding:18px 16px 33px;margin:0}
-.ta-app header i{width:56px;height:56px;background:#2f6bc2;border:2px solid #99c6ff}
-.ta-app header small{color:#e7efff;font-size:12px}
-.ta-app .ta-services{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px 12px 4px;background:#fff;margin-top:-17px;border-radius:20px 20px 0 0}
-.ta-app .ta-services button,.ta-app .ta-row{display:flex;gap:10px;justify-content:flex-start;align-items:center;
- grid-column:1/-1;padding:9px 11px;border-radius:13px;border:1px solid #cfdae7;background:#eff4fa;color:#0e1f35;min-height:49px;text-align:left}
-.ta-app .ta-services button:nth-child(-n+2){display:grid;grid-template-columns:auto 1fr;grid-column:auto;gap:9px 5px;padding:9px 7px}
-.ta-app .ta-services button:hover,.ta-app .ta-services button:focus-visible{background:#dceaff;color:#102c58}
-.ta-app small{color:#44566a;font-size:11px;grid-column:1/-1}
-.ta-services span{margin-left:auto;font-size:20px}
-.ta-services span.ta-symbol,.ta-row span.ta-symbol{margin:0;background:url('../assets/tarc-services.png') 0 0/1000% 100%;
+.sb-phone[data-tab=campus],.sb-phone[data-tab=campus] .sb-title,.sb-phone[data-tab=campus] button.sb-home{
+ color:#101b29;background:white}
+.ta-app{font:550 14px/1.35 var(--ios);color:#162436;padding:0 14px}
+.sb-screen .ta-app h2{color:#0b4279;font:750 27px var(--ios);margin:2px 0 15px;letter-spacing:-1px}
+.ta-id{border:1px solid #dadfe4;border-radius:17px;box-shadow:0 4px 14px #25415a12;overflow:hidden}
+.ta-id>div,.ta-app header{display:flex;align-items:center;justify-content:space-between;padding:10px 13px}
+.ta-id>div:first-child{color:#104078;border-top:4px solid #1478c8;font-weight:750}
+.ta-id i{width:34px;height:34px;background:url('../assets/tarcapp.png') center/contain no-repeat}
+.ta-app header{justify-content:start;margin:0;background:#f3f8fe;gap:12px}
+.ta-id b{background:#1969ba;color:white;padding:10px 18px;border-radius:12px;font-size:26px}
+.ta-id span{height:19px;width:79px;background:repeating-linear-gradient(90deg,#102235 0 3px,transparent 3px 5px,#102235 5px 6px,transparent 6px 9px)}
+.ta-app small{display:block;color:#456079;font-size:11px;margin-top:2px}
+.ta-app .ta-services{border-top:1px solid #e5e8ec}
+.ta-app .ta-services button,.ta-app .ta-row,.ta-app button[data-check-in]{display:flex;gap:11px;justify-content:start;align-items:center;
+ width:100%;padding:8px 3px;border:0;border-bottom:1px solid #e5e8ec;border-radius:0;color:#101f32;min-height:44px;text-align:left}
+.ta-app button[data-check-in]{color:white;background:#096ccb;border:0;border-radius:13px;padding:10px 14px;margin:13px auto}
+.ta-app button[data-check-in]:disabled{background:#e5f7ed;color:#126947}
+.ta-app .ta-services button:is(:hover,:focus-visible){background:#f3f8fe;color:#1263bd}
+.ta-app button span:last-child{margin-left:auto;font-size:20px}
+.ta-app span.ta-symbol{margin:0;background:url('../assets/tarc-services.png') 0 0/1000% 100%;
  width:24px;height:24px;border-radius:6px;flex:none}
-.ta-app footer{padding:15px 6px;text-align:center;color:#5f7183;background:#fff;font-size:11px}
-.ta-app h3{display:flex;align-items:center;margin:0 0 18px;background:#104b98;color:white;font-size:17px;padding-bottom:8px}
-.ta-app h3 button{font-size:23px;width:42px;color:white}
-.ta-app p{margin:10px 14px;font-size:17px}
-.ta-app .ta-row{margin:10px 13px}
+.ta-app footer{padding:15px 0;text-align:center;color:#5f7183;font-size:11px}
+.ta-app h3{display:flex;align-items:center;margin:0 0 18px;font-size:17px;letter-spacing:-.03em}
+.ta-app h3 button{font-size:28px;width:34px;color:#096ccb}
+.ta-app p{margin:18px 0 9px;font-size:17px;font-weight:750;letter-spacing:-.02em}
 .sb-phone[data-tab=home] .sb-screen{overflow-x:hidden}
-.sb-phone .ta-app small{color:#415971}
-.sb-phone .ta-app header small{color:#dbe9ff}
-.sb-phone .ta-app .ta-services button{color:#102c49;background:#eff4fa;border:1px solid #ccd7e7}
-.sb-phone .ta-app .ta-services button:is(:hover,:focus-visible){background:#dae9fb}
-@media(max-width:375px){.ta-app .ta-services button:nth-child(-n+2){display:flex;align-items:start;flex-direction:column}}

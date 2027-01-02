@@ -38,10 +38,17 @@ export function buildBayuWalk(T,ctx){
  });
  info.lamps=lamps.length;
  const pad=new T.PlaneGeometry(),pc=new T.Object3D(),pads=[],shade=(x,z,w,d,y=.046,yaw=0)=>{pc.position.set(x,y,z);pc.scale.set(w,d,1);pc.rotation.set(-PI/2,yaw,0,"YXZ");pc.updateMatrix();pads.push(pc.matrix.clone());};
+ // The horizontal members end inside the uprights. On touch devices
+ // reuse one open-ended box for both rails, keeping every baluster.
+ const rail=lite?new T.BoxGeometry():null;
+ if(rail){rail.clearGroups();rail.setIndex(Array.from(rail.index.array.slice(12)));}
  function parapet(a,b,y,skip=0){
   const [x,,z]=a,[X,,Z2]=b,dx=X-x,dz=Z2-z,len=hypot(dx,dz),nx=-dz/len,nz=dx/len,p=(t,r,v)=>[x+t*dx+r*nx,y+v,z+t*dz+r*nz];
   quad(nosing,p(0,0,-.22),p(1,0,-.22),p(1,0,.16),p(0,0,.16),0,len/2,0,.43);quad(rebated,p(0,-.015,-.215),p(1,-.015,-.215),p(1,-.015,.046),p(0,-.015,.046),0,len/1.15);
-  for(const [r,v,w,h,c,ph,fin] of [[-.013,.17,.098,.052,9869717],[-.018,.194,.057,.021,5461842],[0,1.238,.053,.044,15197915],[0,.247,.035,.033,10264729]])connect(p(0,r,v),p(1,r,v),w,h,c,ph,fin);
+  for(const [r,v,w,h,c] of [[-.013,.17,.098,.052,9869717],[-.018,.194,.057,.021,5461842],[0,1.238,.053,.044,15197915],[0,.247,.035,.033,10264729]]){
+   if(rail&&r===0)put(rail,x+dx*.5,y+v,z+dz*.5,len,h,w,c,Math.atan2(-dz,dx),0,0,root,trim);
+   else connect(p(0,r,v),p(1,r,v),w,h,c);
+  }
   skip||connect(p(0,-.058,-.245),p(1,-.058,-.245),.079,.039,16777215,root,strip);
   const n=Math.max(3,Math.round(len/(lite?.185:.11))),k=(lite?.014:95e-4)/len;
   for(let i=0;i<n;i++){const t=(i+.5)/n;quad(zinc,p(t-k,0,.246),p(t+k,0,.246),p(t+k,0,1.24),p(t-k,0,1.24),0,1,0,1);info.balusters++;}

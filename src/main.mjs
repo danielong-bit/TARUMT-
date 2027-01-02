@@ -771,6 +771,8 @@ function requestBusRide(){
  const saved={x:p.x,y:p.y,z:p.z,supportId:p.supportId,bodyHeight:p.bodyHeight,yaw,pitch};
  const probe={};if(!mover.place(probe,{x:saved.x,z:saved.z,y:saved.y,id:saved.supportId,bodyHeight:saved.bodyHeight}))return;
  if(studentDialogue.isOpen())studentDialogue.close('bus');
+ if(sandbox.state.scene.machine!=='night')
+  sandbox.state.emit('mobileMessage',{from:'Jun',text:'You got on the shuttle! Save me a seat next time lah.'});
  busRide={saved,exitRequested:false,seat:0,lookYaw:.24,lookPitch:-.07};campusBus.setPassenger(true,{x:p.x,y:p.y+eye,z:p.z,yaw});resetShadow();document.body.classList.add('bus-riding');lifeSwitch.disabled=true;
  autoWalk=null;route.show(false);clearWalkInput();velX=velZ=0;crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');distance=eyeStep=0;
  const q=campusBus.riderPose();yaw=vyaw=q.yaw;pitch=vpitch=0;forceFrame=true;
@@ -941,19 +943,22 @@ const sandboxAllowed=()=>!paused&&!portal.active&&!busRide&&!trailer&&!reel&&
  !corrections.active&&!document.body.classList.contains('framing')&&!$('guide-dialog').open&&target===0&&blend<.45;
 const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  camera,
- renderer,scene,mirror,mover,direct:!film,mobile:touch||compact,volume:()=>mute||paused?0:playerAudio.volume,
+ renderer,scene,mirror,mover,player:p,direct:!film,mobile:touch||compact,volume:()=>mute||paused?0:playerAudio.volume,
  lock(){
   closeWalkTools();autoWalk=null;clearWalkInput();hadLock=false;
   document.exitPointerLock?.();$('help').hidden=true;
  },
- restore(){
-  clearWalkInput();yaw=vyaw=gateAngle;pitch=vpitch=-.04;
+ restore(heading=gateAngle){
+  clearWalkInput();yaw=vyaw=heading;pitch=vpitch=-.04;
   crouch=false;p.bodyHeight=1.76;ey=eye;$('low').setAttribute('aria-pressed','false');
   lastPos.x=p.x;lastPos.z=p.z;footShown=p.y;distance=eyeStep=0;
  }
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
-Object.assign(sandbox.state.scene,phonePrefs,{muted:mute});
+Object.assign(sandbox.state.scene,phonePrefs,{muted:mute,volume:playerAudio.volume});
+sandbox.state.on('phone:volume',v=>{
+ if(Number.isFinite(v)){playerAudio.volume=T.MathUtils.clamp(v,0,1);syncPlayerAudio();sandbox.chaos.audio.sync();}
+});
 sandbox.state.on('preference',key=>{
  const prefs=sandbox.state.scene;
  if(key==='muted'){if(mute!==prefs.muted)$('mute').click();return;}
@@ -1197,8 +1202,8 @@ function tryCapturePointer(element,id){
  try{element?.setPointerCapture?.(id);return true;}catch{return false;}
 }
 function clearWalkInput(){
- kit.reset();
  manualLookTime?.reset();
+ kit.reset();
  stopFlightVelocity(flight);keys.clear();joystick.x=joystick.y=0;velX=velZ=0;
  for(const [element,id] of [[$('stick'),stickID],[renderer.domElement,drag?.id]]){
   try{if(id!=null && element.hasPointerCapture?.(id))element.releasePointerCapture(id);}catch{}
@@ -1275,6 +1280,7 @@ function syncSoundButton(){
  button.title=(mute?'Unmute audio':'Mute audio')+' · 0';button.setAttribute('aria-label',button.title);
 }
 function syncPlayerAudio(){
+ sandbox.state.scene.volume=playerAudio.volume;
  playerAudio=storeAudioPreferences(audioStorage,playerAudio);sound.preferences(playerAudio);
  $('campus-atmosphere').checked=playerAudio.atmosphere;$('campus-volume').value=String(Math.round(playerAudio.volume*100));$('campus-volume-value').textContent=$('campus-volume').value+'%';
 }
@@ -1474,6 +1480,7 @@ function cycle(t,prepare=false,preloading=false){
  gait.step(dt,walking?walked:0,stride,running,crouch,reduce);
  camera.position.set(p.x,(trailer&&trailerPose?p.y+trailerPose.height:footShown+ey)+(walking?gait.bob:0),p.z);
  camera.rotation.set(vpitch+coverParallax.pitch,vyaw+coverParallax.yaw,trailer&&trailerPose?trailerPose.roll:airborne&&flight?.mode==='tour'?flight.roll??0:walking?gait.roll:0,'YXZ');
+ sandbox.state.scene.crouched=crouch;
  sandbox.tick(dt,p,camera,walked/Math.max(.001,dt),sceneHour(),target?2126:2026,!prepare&&!preloading&&!entryRevealPending&&!entryRevealRequired);
  showFlightPin();sky.position.copy(camera.position);
  blend=trailer&&trailerBlend!==null?trailerBlend:mixAt(blend,target,isSoftwareGl?Math.max(dt,.25):dt,reduce);updateDebris(blend);updateRimba?.(dt,blend,reduce,p.x,p.z);
@@ -1554,7 +1561,7 @@ function cycle(t,prepare=false,preloading=false){
  tourGateLamp.intensity=3.4*gateLampScale;
  tourBoothLamp.intensity=3.1*gateLampScale;
  tourTriLamp.intensity=1.9*gateLampScale;
- tourRain(wx?.rain??0,time,p,!reduce&&!trailer&&(portalWeather||p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11));
+ tourRain(wx?.rain??0,time,p,!(sandbox.state.scene.walking&&sandbox.state.scene.machine==='rain')&&!reduce&&!trailer&&(portalWeather||p.supportId==='arena.sky-field'||p.z>24&&p.z<79&&p.x>-26&&p.x<-11));
  present.visible=blend<.998;after.visible=blend>.002;
  const eraVisChanged=present.visible!==lastPresentVis||after.visible!==lastAfterVis;
  if(eraVisChanged){lastPresentVis=present.visible;lastAfterVis=after.visible;}
@@ -1620,9 +1627,10 @@ function cycle(t,prepare=false,preloading=false){
   (!portalWeather||metStudent||Math.hypot(p.x+32,p.z+81)<18);if(storyHud.hidden===showStory)storyHud.hidden=!showStory;
  const campusHour=sceneHour();
  if(!portal.active)glassTime(campusHour);
- campusLife.tick(time,dt,p,camera,blend,{hour:campusHour,interactionAllowed:socialAllowed,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
+ const afterHours=sandbox.state.scene.walking&&sandbox.state.scene.machine==='night';
+ campusLife.tick(time,dt,p,camera,afterHours?1:blend,{hour:campusHour,interactionAllowed:socialAllowed&&!afterHours,walking:walked>.002,playerSpeed:walked/Math.max(.001,dt),dx:walkDx,dz:walkDz});
  if(studentDialogue.isOpen()&&campusLife.talkingId&&campusLife.talkingId()===null)studentDialogue.close('range');
- embodied.update(dt,camera,ey,walkDx,walkDz,sandbox.state.scene.walking&&sandbox.chaos.phase!=='DRAG_OUT');
+ embodied.update(dt,camera,ey,walkDx,walkDz,sandbox.state.scene.walking&&sandbox.chaos.phase!=='DRAG_OUT'&&!sandbox.state.scene.activity);
  studentDialogue.update(campusLife.socialTarget(),{allowed:socialAllowed&&!sandbox.state.player.focus});
  const reaction=campusLife.takeReaction();if(reaction&&!studentDialogue.isOpen()&&socialAllowed)studentDialogue.bump({id:reaction.id,role:reaction.role,model:reaction.model,location:reaction.location,storyId:reaction.storyId,storyAge:reaction.storyAge});
 

@@ -21,7 +21,43 @@ export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[],o
   if(direct)return i;
   const v=i/255;return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
  });
- let target;
+ let target,glass;
+ function ensure(){
+   if(!target){
+    target=new WebGLRenderTarget(w,h,{generateMipmaps:false});
+    if(direct){
+     // Three's WebGLRenderer uses its display-target flag for both
+     // tone mapping and output colour space (no XR session is started).
+     target.isXRRenderTarget=true;
+     target.texture.colorSpace=renderer.outputColorSpace;
+     target.texture.internalFormat='RGBA8';
+    }
+   }
+
+ }
+ // Borrow the offscreen surface only while the bathroom is in use. Hide
+ // both reflective meshes to prevent recursion and texture feedback.
+ function mirrorFrame(view,mesh){
+  if(!mesh||renderer.getRenderTarget()||renderer.xr?.isPresenting)return false;
+  ensure();glass=mesh;
+  const background=scene.background;
+  if(!background&&scene.fog)scene.background=scene.fog.color;
+  const old=renderer.getRenderTarget(),visible=mirror?.visible,show=mesh.visible;
+  const shadows=renderer.shadowMap,auto=shadows.autoUpdate,dirty=shadows.needsUpdate,clear=renderer.autoClear;
+  try{
+   if(mirror)mirror.visible=false;
+   mesh.visible=false;
+   shadows.autoUpdate=shadows.needsUpdate=false;renderer.autoClear=true;
+   renderer.setRenderTarget(target);renderer.render(scene,view);
+   if(mesh.material.map!==target.texture){
+    mesh.material.map=target.texture;mesh.material.needsUpdate=true;
+   }
+   return true;
+  }finally{
+   renderer.setRenderTarget(old);scene.background=background;mesh.visible=show;if(mirror)mirror.visible=visible;
+   shadows.autoUpdate=auto;shadows.needsUpdate=dirty;renderer.autoClear=clear;
+  }
+ }
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  function encode(pixels){
   const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h);
@@ -46,7 +82,7 @@ export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[],o
   if(!renderer.readRenderTargetPixelsAsync)return null;
   booms??=['Yum Yum','Arena'].map(side=>scene.getObjectByName('Gate 1 / '+side+'-side automatic boom')).filter(Boolean);
   const clearRay=sightTest(mover,booms);
-  const eyes=kind==='portrait'?[witness]:[witness,...observers.filter(o=>o!==witness)];
+  const eyes=(kind==='portrait'||!observers.includes(witness))?[witness]:[witness,...observers.filter(o=>o!==witness)];
   const actors=player.parent.children.filter(o=>o.visible&&o.isGroup&&o!==player&&o!==guard);
   const body=new Vector3(),ray=new Vector3(),relative=new Vector3();
   const sight=(eye,target,observer)=>{
@@ -65,20 +101,11 @@ export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[],o
   };
   witness=frameWitness(camera,eyes,player,guard,kind,sight);
   if(!witness)return null;
-  const recording=witness.visible,background=scene.background;
+  const recording=witness.visible,background=scene.background,wasGlass=glass?.visible;
   const pixels=new Uint8Array(w*h*4);
   let read;
   try{
-   if(!target){
-    target=new WebGLRenderTarget(w,h,{generateMipmaps:false});
-    if(direct){
-     // Three's WebGLRenderer uses its display-target flag for both
-     // tone mapping and output colour space (no XR session is started).
-     target.isXRRenderTarget=true;
-     target.texture.colorSpace=renderer.outputColorSpace;
-     target.texture.internalFormat='RGBA8';
-    }
-   }
+   ensure();if(glass)glass.visible=false;
    // Match the horizon beyond the 68 m snapshot frustum without drawing the full campus.
    if(!background&&scene.fog)scene.background=scene.fog.color;
    witness.visible=false;if(mirror)mirror.visible=false;
@@ -86,11 +113,11 @@ export function witnessCamera(renderer,scene,mirror,{direct,mover,observers=[],o
    renderer.setRenderTarget(target);renderer.render(scene,camera);
    read=renderer.readRenderTargetPixelsAsync(target,0,0,w,h,pixels);
   }finally{
-   renderer.setRenderTarget(old);scene.background=background;witness.visible=recording;if(mirror)mirror.visible=visible;
+   renderer.setRenderTarget(old);if(glass)glass.visible=wasGlass;scene.background=background;witness.visible=recording;if(mirror)mirror.visible=visible;
    shadow.autoUpdate=auto;shadow.needsUpdate=dirty;renderer.autoClear=clear;
   }
   onShot?.(witness);
   await read;return encode(pixels);
  }
- return {snap,dispose:()=>target?.dispose()};
+ return {snap,mirrorFrame,dispose:()=>target?.dispose()};
 }
