@@ -5,7 +5,8 @@ const paths={
  replies:'M21.5 11.6a9.5 9.5 0 1 0-5 8.4l5 1-1.4-4.5q1.4-2 1.4-4.9Z',
  saved:'M5 5q0-2 2-2h10q2 0 2 2v16l-7-4.5L5 21Z',
  back:'M14 4 6 12l8 8M6 12h15',send:'M12 20V4m-7 7 7-7 7 7',
- mark:'M20 8C18 1 5 0 4 11c-1 14 15 14 17 7 2-7-10-10-12-5-1 4 7 6 7-1 0-5-5-6-7-3'
+ repost:'M3 11V9q0-4 4-4h12m-3-3 3 3-3 3M21 13v2q0 4-4 4H5m3 3-3-3 3-3',
+ pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M10 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0'
 };
 const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[id]}"/></svg>`;
 const hub='tarumt_confessionhub';
@@ -43,6 +44,15 @@ function avatar(name){
  <path fill="#352d2a" d="${n%2?'M6 20Q3 2 16 4q11 0 10 16l-4-10q-5 6-13 4Z':'M7 16Q4 4 15 5q11-4 10 10l-4-5q-3 4-9 2Z'}"/>
  <path stroke="#403333" stroke-width="2" d="M13 16v1m6-1v1"/></svg></span>`;
 }
+const names={yumyum_regular:'Yum Yum Regular',library_ghost:'Library Ghost',last_bus:'Last Bus Club'};
+export function age(item){
+ if(item.name)return item.time;
+ const minutes=Math.floor((performance.now()-item.since)/60000);
+ return minutes>=60?Math.floor(minutes/60)+'h':minutes>0?minutes+'m':'now';
+}
+function comment([author,line],nested){
+ return `<div class="cf-comment${nested?' cf-child':''}">${avatar(author)}<div><b>${author}</b><p>${escape(line)}</p></div></div>`;
+}
 const tabs=[['home','For you'],['search','Search'],['heart','Liked'],['saved','Saved'],['profile','TARUMT Confession']];
 const bar=(tab)=>'<div class="cf-bar">'+tabs.map(([id,title])=>
  `<button data-cf="${id}" aria-label="${title}" aria-pressed="${id===tab||id==='home'&&tab==='mentions'}">${id==='profile'?avatar(hub):icon(id)}</button>`).join('')+'</div>';
@@ -59,20 +69,24 @@ export function confessions(screen,feed,scene){
   const name=item.name||hub,id=key(item),{text,replies}=content(item);
   const comments=[...(item.local||[]).map(r=>['You',r]),...replies.map((r,i)=>[handle[i],r])];
   return `<article data-post="${id}">
-   <div class="cf-rail">${avatar(name)}${thread?'':'<div></div>'}</div>
-   <div class="cf-content">
-    <div class="cf-name"><b>${name}</b><time>${item.time}</time></div>
-    <div class="cf-place">${item.place||'Gate 1 · @anonymous_student'}</div>
-    <p>${text}</p><div class="cf-image">${photo(item.photo)}</div>
-    <div class="cf-actions">
-     <button data-like="${id}" aria-label="Like post" aria-pressed="${!!item.liked}">${icon('heart')}<span>${likes(item)}</span></button>
-     <button data-comments aria-label="View replies">${icon('replies')}${comments.length}</button>
-     <button data-save aria-label="Save post" aria-pressed="${!!item.saved}">${icon('saved')}</button>
-    </div>
+   <div class="cf-author">${avatar(name)}
+    <div><strong>${names[name]||'TAR UMT Confessions'}</strong>
+     <div class="cf-by">@${name} · <time>${age(item)}</time></div></div>
    </div>
-   ${thread?`<section class="sb-comments"><b>Replies</b>${comments.map(([author,line])=>
-    `<div>${avatar(author)}<div><b>${author}</b><p>${escape(line)}</p></div></div>`).join('')}</section>`:
-   `<button data-comments class="cf-preview">${comments.slice(0,3).map(([a])=>avatar(a)).join('')}<span>View ${comments.length} ${comments.length===1?'reply':'replies'}</span></button>`}
+   <div class="cf-meta"><span>${icon('pin')}${item.place||'Gate 1'}</span>${item.name?'':'@anonymous_student'}</div>
+   <p class="cf-copy">${text}</p>
+   <div class="cf-image">${photo(item.photo)}</div>
+   <div class="cf-actions">
+    <button data-like="${id}" aria-label="Like post" aria-pressed="${!!item.liked}">${icon('heart')}<span>${likes(item)}</span></button>
+    <button data-comments aria-label="View replies">${icon('replies')}${comments.length}</button>
+    <button data-repost aria-label="Repost to game profile" aria-pressed="${!!item.reposted}">${icon('repost')}<span>${item.reposted?'Reposted':''}</span></button>
+    <button data-save aria-label="Save post" aria-pressed="${!!item.saved}">${icon('saved')}</button>
+   </div>
+   <section class="sb-comments">
+    ${thread?'<b>Replies</b>':''}
+    ${(thread?comments:comments.slice(0,2)).map((c,i)=>comment(c,i>0&&c[0]!== 'You'&&comments[i-1][0]!=='You'&&i%2===1)).join('')}
+    ${thread?'':`<button data-comments class="cf-preview">View ${comments.length} ${comments.length===1?'reply':'replies'}</button>`}
+   </section>
   </article>`;
  }
  function paint(){
@@ -80,11 +94,11 @@ export function confessions(screen,feed,scene){
   if(thread&&!all().includes(thread))thread=null;
   const heading=thread?'Thread':tabs.find(([id])=>tab===id)?.[1];
   const list=thread?[thread]:all().filter(item=>tab==='heart'?item.liked:tab==='saved'?item.saved:
-   tab==='profile'||tab==='mentions'?!item.name:true);
+   tab==='profile'?(!item.name||item.reposted):tab==='mentions'?!item.name:true);
   const title=thread?`<button data-cf="back" aria-label="Back to feed">${icon('back')}</button>Thread`:
-   top?icon('mark'):heading;
+   top?avatar(hub)+'Confessions':heading;
   const sub=thread?'':top?`<div class="cf-tabs">${['home','mentions'].map((t,i)=>
-   `<button data-cf="${t}" aria-pressed="${tab===t}">${i?'Mentions':'For you'}</button>`).join('')}</div>`:
+   `<button data-cf="${t}" aria-pressed="${tab===t}">${i?'Mentioned You <span class="cf-badge">'+feed.length+'</span>':'For You'}</button>`).join('')}</div>`:
    tab==='search'?`<input data-find type="search" placeholder="Search posts or places" aria-label="Search posts" value="${escape(query)}">`:'';
   const profile=tab==='profile'&&!thread?`<div class="cf-account">${avatar(hub)}<b>@${hub}</b>Anonymous stories from KL Campus</div>`:'';
   const empty={heart:'Posts you like will appear here.',saved:'Tap the bookmark on a post to save it.',search:'No matching posts.'};
@@ -134,6 +148,13 @@ export function confessions(screen,feed,scene){
    if(!thread){offset=screen.querySelector('.cf-scroll').scrollTop;thread=item;paint();}
    showComments();return;
   }
+  if(b.hasAttribute('data-repost')){
+   item.reposted=!item.reposted;
+   b.setAttribute('aria-pressed',String(item.reposted));
+   b.querySelector('span').textContent=item.reposted?'Reposted':'';
+   if(!thread&&tab==='profile'&&item.name&&!item.reposted)paint();
+   return;
+  }
   const field=b.hasAttribute('data-save')?'saved':b.hasAttribute('data-like')?'liked':null;
   if(!field)return;
   item[field]=!item[field];b.setAttribute('aria-pressed',String(item[field]));
@@ -141,7 +162,10 @@ export function confessions(screen,feed,scene){
   else tick();
  }
  function tick(){
-  feed.forEach((item,i)=>{
+  all().forEach(item=>{
+   const i=key(item);
+   const t=screen.querySelector('[data-post="'+i+'"] time');
+   if(t&&t.textContent!==age(item))t.textContent=age(item);
    const n=screen.querySelector('[data-like="'+i+'"] span'),value=String(likes(item));
    if(n&&n.textContent!==value)n.textContent=value;
   });

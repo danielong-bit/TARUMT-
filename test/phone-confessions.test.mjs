@@ -27,6 +27,16 @@ test('delayed witness photos attach to the correct post after another mention ar
  app.open();
  assert.match(screen.innerHTML,/tarumt_confessionhub/);
  assert.match(screen.innerHTML,/anonymous_student/);
+ assert.match(screen.innerHTML,/For You/);
+ assert.match(screen.innerHTML,/Mentioned You <span class="cf-badge">1/);
+ assert.match(screen.innerHTML,/cf-comment cf-child/);
+ const badge={textContent:''};
+ const repost={dataset:{},closest:()=>({dataset:{post:'0'}}),hasAttribute:k=>k==='data-repost',
+  setAttribute(){},querySelector:()=>badge};
+ app.click(repost);
+ assert.equal(entry.reposted,true);
+ assert.equal(badge.textContent,'Reposted');
+ app.click(repost);assert.equal(entry.reposted,false);
  assert.doesNotMatch(screen.innerHTML,/class="sb-photo"/);
  feed.unshift({kind:'bin',time:'09:01'});
  entry.photo='data:image/jpeg;base64,abc';

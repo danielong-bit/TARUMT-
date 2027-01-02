@@ -1,6 +1,6 @@
 import {BoxGeometry,Mesh,MeshStandardMaterial,Vector3} from 'three';
 import {CharacterAdapter} from './characterAdapter.mjs';
-import {checkpoint,gateV,warning} from './checkpoint.mjs';
+import {checkpoint,warning} from './checkpoint.mjs';
 import {escort} from './escort.mjs';
 import {witnessCamera} from './witness.mjs';
 import {campusAudio} from './voices.mjs';
@@ -12,7 +12,7 @@ import {crowd} from './crowd.mjs';
 import {crowdCapture} from './crowdCapture.mjs';
 
 
-export function installChaos(state,guard,place,field,{renderer,scene,camera:viewCamera,mirror,mover,lock,restore,volume,direct,mobile}){
+export function installChaos(state,guard,place,field,{renderer,scene,camera:viewCamera,mirror,mover,lock,restore,volume,direct}){
  const hud=document.querySelector('#sandbox-hud'),player=state.player;
  const skip=document.createElement('button');skip.id='sb-skip';skip.hidden=true;
  skip.textContent='Skip  ›';hud.append(skip);
@@ -24,7 +24,6 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
  const audio=campusAudio(volume),phone=installPhone(state,lock,audio,{gallery,delivery,messages});
  const speak=audio.speak;
  audio.speak=(key,pos)=>{if(!state.scene.kids)speak(key,pos);};
- const photo=witnessCamera(renderer,scene,mirror,{direct,mobile});
  const avatar=new CharacterAdapter({role:'violator'});
  const contact=place(avatar.root,0,0,.34);
  contact.visible=avatar.root.visible=false;
@@ -49,6 +48,8 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   return {actor,side,idle,i,shadow};
  }));
  const world=guard.root.parent;
+ const observers=students.filter(s=>s.i!==1).map(s=>s.actor.root);
+ const photo=witnessCamera(renderer,scene,mirror,{direct,mover,observers});
  const reporter=crowdCapture({state,students,scene,world,photo,phone,audio});
  const community=crowd({students,state,place,field,mover,world,audio,incident:reporter.start});
  const position=guard.root.position,home=position.clone(),returned=new Vector3();
@@ -102,7 +103,7 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
    const angle=busy?Math.atan2(aim.x-obj.position.x,aim.z-obj.position.z):idle;
    obj.rotation.y+=Math.atan2(Math.sin(angle-obj.rotation.y),Math.cos(angle-obj.rotation.y))*(1-Math.exp(-8*dt));
    if(busy){
-    if(!i)actor.play('Record',true);
+    if(!i||i===2&&machine.phase==='DRAG_OUT')actor.play('Record',true);
     else if(!pointed)actor.play('Point');
     else if(machine.phase==='DRAG_OUT')actor.play('Laugh',true);
    }else if(actor.animation.held)actor.play('Idle');
@@ -141,12 +142,12 @@ export function installChaos(state,guard,place,field,{renderer,scene,camera:view
   if(phase==='DRAG_OUT'){
    if(skipNow&&!record){
     // Even an immediate skip must render a real pose, never a placeholder.
-    cut.pose(2.94);avatar.root.visible=true;avatar.update(.2);guard.update(.2);cut.attach();seatShadow();pending=record=true;capture();
+    cut.pose(1.06);avatar.root.visible=true;avatar.update(.2);guard.update(.2);cut.attach();seatShadow();pending=record=true;capture();
    }
    guard.update(dt);
    const done=cut.step(dt,camera,skipNow);
    seatShadow();
-   if(!done&&!record&&cut.time>.8&&(gateV(position)>1.65||cut.time>2.75))pending=record=true;
+   if(!done&&!record&&cut.time>=1.04)pending=record=true;
    if(done)finish();
   }else if(phase==='RELEASE'){
    exitAge+=dt;
