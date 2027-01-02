@@ -7,6 +7,7 @@ import {shadowViews,settlePrograms,compileLighting,compileSlices} from './startu
 import {reflectionObjects} from './startup-era.mjs';
 import {framePause,afterPaint} from './build-stages.mjs';
 import {STARTUP_COMPILER_TIMEOUT_MS,STARTUP_FENCE_TIMEOUT_MS} from './startup-readiness.mjs';
+import {queueRigDraw} from './startup-rig.mjs';
 
 export {drainGpu,clearStartupWarmup} from './startup-resources.mjs';
 export {shadowProgramMaterial} from './startup-programs.mjs';
@@ -171,11 +172,14 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    if(stopped())return failed('context-lost');
    // Feed the texture queue while the driver is still compiling. A single
    // final fence protects both queues. Legacy drivers retain serial uploads.
-   const overlap=primeTurn&&renderer.extensions?.has?.('KHR_parallel_shader_compile');
+   const overlap=(primeTurn||!walking)&&renderer.extensions?.has?.('KHR_parallel_shader_compile');
    if(overlap)await uploadMaps(renderer,textures,gl,{stopped,extraTextures,serialFences:false});
    if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs,progress?.link)<0||stopped())return failed('program-fence');
    progress?.textures();
    if(!overlap)await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
+   // The first pass has no shadow textures yet. Bind the final set during
+   // the hidden landing pass once the spawn shadow map has been rendered.
+   if(defer&&!offscreen&&camera.aspect<1&&student&&!stopped())queueRigDraw(renderer,lighting.scene,student);
    if(walking&&!stopped())prepareWalkStream(T,renderer,scene,camera,offscreen,lighting,ahead,state,student);
    return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}

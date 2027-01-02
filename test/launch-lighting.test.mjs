@@ -2,13 +2,32 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {campusRadiance,radiancePreset} from '../src/campus-radiance.mjs';
+import {campusRadiance,radiancePreset,cachedProbe,decodeProbes} from '../src/campus-radiance.mjs';
+import {readFileSync} from 'node:fs';
 import {finishPixels,campusSurfaces} from '../src/surface-finish.mjs';
 import {wetRoads} from '../src/sandbox/rain.mjs';
 import {mergeGatePaint} from '../src/static-batching.mjs';
 import {guardModel} from '../src/sandbox/guardModel.mjs';
 import {frameBudget} from '../src/frame-budget.mjs';
 import {createCinematic} from '../src/cinematic.mjs';
+
+test('offline sky probes retain distinct linear HDR maps and fall back on bad data',async()=>{
+ const source=JSON.parse(readFileSync(new URL('../src/assets/sky-probes.json',import.meta.url)));
+ const pixels=await decodeProbes(source.rgba16f);
+ assert.equal(await decodeProbes('broken'),null);
+ const sums=new Set();
+ for(const key of ['rush','lunch','rain','night']){
+  const probe=cachedProbe(T,pixels,key),t=probe.texture;
+  assert.equal(t.mapping,T.CubeUVReflectionMapping);
+  assert.equal(t.colorSpace,T.LinearSRGBColorSpace);
+  assert.equal(t.type,T.HalfFloatType);
+  assert.equal(t.image.data.length,336*128*4);
+  assert.ok(t.image.data.some(v=>v>0));
+  sums.add(t.image.data.reduce((a,v)=>a+v,0));
+  probe.dispose();
+ }
+ assert.equal(sums.size,4);
+});
 
 test('diffuse fill specialization leaves the shadowed sun on the original Three shader',()=>{
  const scene=new T.Scene(),material=new T.MeshStandardMaterial();

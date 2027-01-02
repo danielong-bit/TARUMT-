@@ -5,6 +5,42 @@ import {gateDive} from '../src/overview/walk-entry.mjs';
 import {gateStartup} from '../src/overview/gate-startup.mjs';
 import {expectGate,beginGate,endGate,preparingGate} from '../src/startup-idle.mjs';
 import {prepareStartupView,warmCampusIdle} from '../src/startup-view.mjs';
+import {queueRigDraw,flushRigDraw} from '../src/startup-rig.mjs';
+
+test('hidden first rig draw preserves the live actor, viewport and pending shadows even on failure',()=>{
+ const rig=new T.Group(),skin=new T.SkinnedMesh(),scene=new T.Scene(),camera=new T.Camera();
+ rig.add(skin,new T.Mesh());
+ const original=new T.Vector4(3,4,200,300),rect=original.clone(),target={};
+ let bound=target,clipped=false;
+ const renderer={
+  isWebGLRenderer:true,shadowMap:{autoUpdate:true,needsUpdate:true},
+  getRenderTarget:()=>bound,setRenderTarget:t=>{bound=t;},
+  getScissor:v=>v.copy(rect),getScissorTest:()=>clipped,
+  getViewport:v=>v.copy(original),setViewport(){},
+  setScissor:(v,...args)=>v.isVector4?rect.copy(v):rect.set(v,...args),
+  setScissorTest:v=>{clipped=v;},
+  render(s){
+   assert.equal(s.children.length,1);
+   assert.equal(s.children[0].geometry,skin.geometry);
+   assert.equal(s.children[0].frustumCulled,false);
+   assert.equal(this.shadowMap.needsUpdate,false);
+   assert.equal(clipped,true);
+   assert.equal(rect.z,32);
+   throw Error('draw interrupted');
+  }
+ };
+ queueRigDraw(renderer,scene,rig);
+ assert.equal(bound,target);
+ assert.throws(()=>flushRigDraw(T,renderer,camera),/draw interrupted/);
+ assert.doesNotThrow(()=>flushRigDraw(T,renderer,camera));
+ assert.equal(skin.parent,rig);
+ assert.equal(scene.children.length,0);
+ assert.equal(scene.matrixWorldAutoUpdate,true);
+ assert.equal(bound,target);
+ assert.equal(clipped,false);
+ assert.deepEqual(rect,original);
+ assert.deepEqual(renderer.shadowMap,{autoUpdate:true,needsUpdate:true});
+});
 
 function race(){
  const events=[];

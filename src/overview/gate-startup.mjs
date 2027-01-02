@@ -10,7 +10,7 @@ export function gateStartup({enabled,renderer,loading,boot,request}){
  function start(){
   step=mapProgress(loading,enabled);
   return item=>{
-   if(enabled&&item===(parallel?'labels':'landscape')){
+   if(enabled&&item===(parallel?'plan':'landscape')){
     boot(true);
     request(true);
    }

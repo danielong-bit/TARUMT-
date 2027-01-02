@@ -12,7 +12,7 @@ export function radiancePreset(hour,rain,night){
  if(rain>.35)return 'rain';
  return hour<10||hour>=17?'rush':'lunch';
 }
-function bakeSky(T,renderer){
+export function bakeSky(T,renderer){
  const generator=new T.PMREMGenerator(renderer),studio=new T.Scene();
  const colors=['zenith','haze','earth'].map(()=>({value:new T.Color()}));
  const power={value:0};
@@ -46,7 +46,29 @@ function bakeSky(T,renderer){
  };
 }
 
-export function campusRadiance(T,renderer,scene,sun,hemi,software){
+// Lossless RGBA16F output of bakeSky, stored in preset order. Decode during
+// terrain generation. A missing decoder or invalid asset keeps live baking.
+export async function decodeProbes(encoded){
+ if(typeof DecompressionStream!=='function')return null;
+ try{
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const data=await new Response(stream).arrayBuffer();
+  if(data.byteLength!==336*128*8*4)return null;
+  return new Uint16Array(data);
+ }catch{return null;}
+}
+export function cachedProbe(T,data,key){
+ const index=Object.keys(skies).indexOf(key),size=336*128*4;
+ const texture=new T.DataTexture(data.subarray(size*index,size*(index+1)),336,128,T.RGBAFormat,T.HalfFloatType);
+ texture.mapping=T.CubeUVReflectionMapping;
+ texture.colorSpace=T.LinearSRGBColorSpace;
+ texture.magFilter=texture.minFilter=T.LinearFilter;
+ texture.name='KL sky / '+key;
+ texture.needsUpdate=true;
+ return {texture,dispose:()=>texture.dispose()};
+}
+export function campusRadiance(T,renderer,scene,sun,hemi,software,probes=null){
  const cache=new Map();
  let baker,enabled=false,active=null,amount=0,next=0;
  const fill=new T.DirectionalLight(0xffdebb,.31);
@@ -69,10 +91,13 @@ export function campusRadiance(T,renderer,scene,sun,hemi,software){
  function bake(key){
   if(!enabled||cache.has(key)||renderer.getContext().isContextLost())return;
   try{
-   baker??=bakeSky(T,renderer);
-   cache.set(key,baker.make(key));
+   if(probes)cache.set(key,cachedProbe(T,probes,key));
+   else{
+    baker??=bakeSky(T,renderer);
+    cache.set(key,baker.make(key));
+   }
    if(!active)select(key);
-   if(cache.size===4){baker.dispose();baker=null;}
+   if(cache.size===4){baker?.dispose();baker=null;}
   }catch{
    enabled=false;clear();
   }

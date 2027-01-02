@@ -134,7 +134,9 @@ import {canInstallCumulus,hasCumulus,installCumulus,removeCumulus} from './v7-cu
 import {campusSwatches,decodeImage,loadGateMark} from './campus-raster.mjs';
 import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
 import {renderCellStages} from './render-cells.mjs';
-import {campusRadiance} from './campus-radiance.mjs';
+import {campusRadiance,decodeProbes} from './campus-radiance.mjs';
+import skyProbes from './assets/sky-probes.json';
+import {flushRigDraw} from './startup-rig.mjs';
 import {campusSurfaces} from './surface-finish.mjs';
 import {mergeGatePaint} from './static-batching.mjs';
 import {stageStaticMeshBatches} from './static-batching.mjs';
@@ -320,6 +322,7 @@ const portal=portalUI({T,getGate,renderer,loading:portalLoading,student,previews
 // Fetch one shared rig while the landscape worker builds the terrain. A
 // missing or slow optional model must never block either entry point.
 if(!ownerHome&&!isSoftwareGl&&!qa)loadStudent().catch(()=>{});
+const probesReady=isSoftwareGl||ownerHome?null:decodeProbes(skyProbes.rgba16f);
 portal.boot.then(ok=>{overviewReadyResolve?.(ok);},()=>overviewReadyResolve?.(false));
 if(initialOverview&&portalEl){
  const markBusy=()=>{overviewInteractingUntil=performance.now()+600;};
@@ -383,7 +386,7 @@ const sun=new T.DirectionalLight('#fff0d4',2.1);sun.position.set(-74,54,23);sun.
 Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:5,far:230});sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.mapSize.set(isSoftwareGl?512:lite||fastCapture?1024:2048,isSoftwareGl?512:lite||fastCapture?1024:2048);sun.shadow.normalBias=lite?.027:.019;sun.shadow.bias=-.000065;
 sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true; scene.add(sun,sun.target);
-const radiance=campusRadiance(T,renderer,scene,sun,hemi,isSoftwareGl);
+const radiance=campusRadiance(T,renderer,scene,sun,hemi,isSoftwareGl,await probesReady);
 radiance.quality(phonePrefs.quality);
 const skyU={high:{value:new T.Color('#6988a9')},horizon:{value:new T.Color('#d5c2a8')},sun:{value:new T.Vector3(-.8,.58,.25).normalize()},roofLight:{value:0},tourCloudCover:{value:0},tourNight:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(910,26,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:skyU, vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 v; uniform vec3 high; uniform vec3 horizon; uniform vec3 sun; uniform float roofLight;
@@ -1713,6 +1716,7 @@ function cycle(t,prepare=false,preloading=false){
  const filmGrade=computeFilmGrade({filterOn:glowSwitch.checked||wx?.night>0,glow,wx,tourAfterglow});
  const filmPower=budget.heavy?0.58:budget.tier>=3?0.78:1;
  sandbox.chaos.gallery.frame(dt,()=>renderInView(scene,camera,mirror,sun,()=>{
+  if(entryRevealRequired)flushRigDraw(T,renderer,camera);
   if(film)film.render(scene,{dt,blend,light:filmGrade.shafts>.01?skyU.sun.value:null,grade:filmGrade,fast:!!qa&&query.has('fast'),power:filmPower,tier:filmTier});else renderer.render(scene,camera);
  }));
  sandbox.chaos.gallery.capture();
