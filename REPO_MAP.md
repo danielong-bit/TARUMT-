@@ -4,6 +4,9 @@ This is an index to the existing implementation, not a proposed replacement stru
 
 | Area | Entry points |
 |---|---|
+| Walk lighting | `src/campus-radiance.mjs` owns the four procedural PMREM skies, fill, haze and shadow bounds. `src/daylight.mjs` supplies linear exposure before ACES. Low mode and context loss release sky targets. |
+| Surface detail | `src/surface-finish.mjs` packs normal gradients, roughness and joint shading into four shared linear tiles. `src/sandbox/rain.mjs` temporarily changes road finishes. Test with `node --test test/launch-lighting.test.mjs`. |
+| Walking performance | `src/static-batching.mjs` combines graded paint and instances shared props. `src/sandbox/guardModel.mjs` uses rigid skinning except for the seated crowd's joint batches. `src/frame-budget.mjs` monitors sustained and acute frame pressure. Run `npm run perf:check` for rendering invariants. |
 | Walking view surfaces | `src/campus-packs/interior-mapping.mjs` and `classroom-atlas.mjs` shade opaque bays in Block B and infill buildings. `src/campus-packs/lawn-splat.mjs` blends grass and laterite before parking paint. See `test/campus-detail.test.mjs`. |
 | Browser startup and scene ownership | `index.html`, `src/main.mjs`, `src/loading/`, `src/startup-view.mjs`, `src/startup-readiness.mjs`, `src/renderer-context.mjs`, `src/graphics-recovery.mjs`, `src/build-stages.mjs` |
 | Hidden-era preparation and transition | `src/era-materials.mjs`, `src/era-transition.mjs`, selective phase warm-up in `src/startup-view.mjs`; local readiness, actual GPU completion and cancellation |

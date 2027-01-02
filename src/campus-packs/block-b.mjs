@@ -34,7 +34,13 @@ function elev(k, sd) {
  const c = Math.cos(sd.a), s = Math.sin(sd.a), pt = (u, y, v) => [c * u + s * (v + sd.d), y, c * (v + sd.d) - s * u];
  return { wide: sd.h, box: (u, y, v, w, h, d, t, kd = "wall") => k.box(...pt(u, y, v), w, h, d, t, sd.a, kd), face: (m, u, y, v, w, h, t, r, sh) => k.face(m, ...pt(u, y, v), w, h, t, sd.a, r, sh), poly: (m, p, t, sh) => k.surface(m, p.map((a) => pt(...a)), t, void 0, sh), beam: (a, b, d, t) => k.beam(pt(...a), pt(...b), d, t, "box"), fan: (u, y, v, d, t) => k.part("coin", ...pt(u, y, v), d, .031, d, t, sd.a, "wall", PI / 2) };
 }
-const fBase = (e) => { const w = e.wide * 2; e.face("brick", 0, 3.6, .014, w, 7.117, 0xd0734d, [0, 0, w / 1.45, 5.22], [.75, .89, .97, .81]); e.box(0, .123, .04, w, .16, .071, BASE); for (const x of S2) e.box(x * (w / 2 - .112), 3.634, .049, .214, 7.11, .102, IVORY); };
+const fBase = (e) => { const w = e.wide * 2;
+ // Bake a short occlusion ramp into the existing brick batch, keeping
+ // the original UVs, visible wall extents and collision shapes.
+ const y0=.0415, band=.51, v=5.22*band/7.117;
+ e.face("brick",0,y0+band/2,.014,w,band,0xd0734d,[0,0,w/1.45,v],[.54,.64,.896,.754]);
+ e.face("brick",0,3.6+band/2,.014,w,7.117-band,0xd0734d,[0,v,w/1.45,5.22-v],[.754,.896,.97,.81]);
+ e.box(0, .123, .04, w, .16, .071, BASE); for (const x of S2) e.box(x * (w / 2 - .112), 3.634, .049, .214, 7.11, .102, IVORY); };
 function bay(k, e, x, y, w, h, idx, n, vent = !1) {
  const { box, face } = e, p = w / n; box(x, y, .046, w + .048, h + .054, .045, INK);
  for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * p; face("glass", u, y, .083, p - .016, h - .035, (idx + i) % 4 ? 0x414e51 : 0x455557, roomPane(i,n,w,h,idx)); i < n - 1 && box(u + p / 2, y, .104, .028, h, .036, 0x9b9e8f, "metal"); !k.lite && i % 3 === 0 && box(u + p / 2 - .045, y - .075, .114, .019, .128, .017, SHADE); }

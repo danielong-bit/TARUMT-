@@ -1,11 +1,11 @@
 import {crowdPalm} from './handModel.mjs';
 import {
  BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh,
- MeshStandardMaterial, Object3D, SphereGeometry
+ MeshStandardMaterial, Object3D, SphereGeometry, Skeleton, SkinnedMesh, Uint8BufferAttribute, Sphere, Vector3
 } from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-// Metres, +Z forward. Each moving joint costs one draw, including its uniform details.
+// Metres, +Z forward. Rigid weights preserve the authored pivots and hand sockets.
 export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251817}={}){
  const staff=role==='guard',short=role==='violator';
  const root=new Group(),parts=new Map(),matrix=new Object3D();
@@ -101,18 +101,39 @@ export function guardModel({role='guard',shirt=0x24628f,skin=0xb9784c,hair=0x251
   box(shin,boot,0,-.46,.043,.155,.048,.268);
   }
  }
- for(const [j,geos] of parts){
-  j.add(new Mesh(mergeGeometries(geos),mat));
-  geos.forEach(g=>g.dispose());
+ // The canteen uses one instance buffer per pivot across all seats.
+ if(role==='diner'){
+  for(const [joint,geos] of parts){
+   joint.add(new Mesh(mergeGeometries(geos),mat));
+   for(const g of geos)g.dispose();
+  }
+  return root;
  }
- // Combine resting witness joints once. The live skeleton only draws
- // while reacting and still owns the prop sockets used by replacement rigs.
+ // One indexed skin for the articulated model. Keep every original joint
+ // and use a single full-weight influence so seams never stretch.
+ root.updateMatrixWorld(true);
+ const bones=[...parts.keys()],pieces=[];
+ for(let i=0;i<bones.length;i++){
+  const joint=bones[i];
+  for(const g of parts.get(joint)){
+   g.applyMatrix4(joint.matrixWorld);
+   const n=g.attributes.position.count*4,index=new Uint8Array(n),weight=new Uint8Array(n);
+   for(let k=0;k<n;k+=4){index[k]=i;weight[k]=255;}
+   g.setAttribute('skinIndex',new Uint8BufferAttribute(index,4));
+   g.setAttribute('skinWeight',new Uint8BufferAttribute(weight,4,true));
+   pieces.push(g);
+  }
+ }
+ const geometry=mergeGeometries(pieces);
+ for(const g of pieces)g.dispose();
+ const active=new SkinnedMesh(geometry,mat);
+ active.name='Campus articulated uniform';
+ active.bind(new Skeleton(bones));
+ // Conservative bound includes raised hands and the sideways drag pose.
+ active.boundingSphere=new Sphere(new Vector3(0,.87,0),2.25);
+ root.add(active);
  if(role==='student'){
-  root.updateMatrixWorld(true);
-  const models=[];
-  root.traverse(o=>{if(o instanceof Mesh)models.push(o.geometry.clone().applyMatrix4(o.matrixWorld));});
-  const still=new Mesh(mergeGeometries(models),mat);
-  models.forEach(g=>g.dispose());
+  const still=new Mesh(geometry,mat);
   still.name='Resting student';still.visible=false;root.add(still);
  }
  return root;

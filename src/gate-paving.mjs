@@ -62,6 +62,6 @@ export function finishPaving(T,ctx,apron,brick,lite){
   brick[slot].repeat.copy(brick.map.repeat);
  }
  for(const m of [apron,brick]){
-  m.normalScale.setScalar(.32);m.roughness=.94;m.metalness=0;
+  m.normalScale.setScalar(.40);m.roughness=.94;m.metalness=0;
  }
 }

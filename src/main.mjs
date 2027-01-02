@@ -134,6 +134,9 @@ import {canInstallCumulus,hasCumulus,installCumulus,removeCumulus} from './v7-cu
 import {campusSwatches,decodeImage,loadGateMark} from './campus-raster.mjs';
 import {setCampusSwatches,swatchSample} from './campus-materials.mjs';
 import {renderCellStages} from './render-cells.mjs';
+import {campusRadiance} from './campus-radiance.mjs';
+import {campusSurfaces} from './surface-finish.mjs';
+import {mergeGatePaint} from './static-batching.mjs';
 import {stageStaticMeshBatches} from './static-batching.mjs';
 import {createCinematic} from './cinematic.mjs';
 import {cameraFilm} from './film.mjs';
@@ -259,6 +262,7 @@ function toggleRoute(){
  route.toggle();autoWalk=null;
 }
 $('malinja-hint').onclick=toggleRoute;
+renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=isSoftwareGl?T.BasicShadowMap:T.PCFShadowMap;
 $('world').append(renderer.domElement);
@@ -349,6 +353,8 @@ friends=installFriends({
 async function waitForOverview(){
  if(!await portal.boot)throw Error('Campus overview preparation failed');
 }
+// Overlap the two independent terrain workers only on roomy machines.
+if(initialOverview&&!ownerHome&&!lowRam&&!qa&&!isSoftwareGl&&navigator.hardwareConcurrency>=6)warmGround();
 if(ownerHome)await waitForOverview();
 else if(initialOverview){
  // Let the map worker and its first frame finish before constructing a
@@ -375,8 +381,10 @@ const hemi=new T.HemisphereLight('#d4e4df','#7d7052',1.18);scene.add(hemi);
 const probeFill=new T.AmbientLight(0xffffff,Math.PI*.38),probeRGB=[0,0,0];if(lite)scene.add(probeFill);
 const sun=new T.DirectionalLight('#fff0d4',2.1);sun.position.set(-74,54,23);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:5,far:230});sun.shadow.camera.updateProjectionMatrix();
-sun.shadow.mapSize.set(isSoftwareGl?512:lite||fastCapture?1024:2048,isSoftwareGl?512:lite||fastCapture?1024:2048);sun.shadow.normalBias=.028;sun.shadow.bias=-.00008;
+sun.shadow.mapSize.set(isSoftwareGl?512:lite||fastCapture?1024:2048,isSoftwareGl?512:lite||fastCapture?1024:2048);sun.shadow.normalBias=lite?.027:.019;sun.shadow.bias=-.000065;
 sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true; scene.add(sun,sun.target);
+const radiance=campusRadiance(T,renderer,scene,sun,hemi,isSoftwareGl);
+radiance.quality(phonePrefs.quality);
 const skyU={high:{value:new T.Color('#6988a9')},horizon:{value:new T.Color('#d5c2a8')},sun:{value:new T.Vector3(-.8,.58,.25).normalize()},roofLight:{value:0},tourCloudCover:{value:0},tourNight:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(910,26,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:skyU, vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 v; uniform vec3 high; uniform vec3 horizon; uniform vec3 sun; uniform float roofLight;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -424,6 +432,7 @@ let idleWarmTask=null,idleWarmEpoch=0;
 const preparedEraViews=eraReadiness();
 let randomState=0x327e51;
 function rng(){randomState ^= randomState<<13;randomState ^= randomState>>>17;randomState ^= randomState<<5;return (randomState>>>0)/4294967296;}
+radiance.bake('rush');
 const materialCache=new Map(), boxGeo=new T.BoxGeometry(1,1,1), planeGeo=new T.PlaneGeometry(1,1);
 const colliders=[],walkSupports=[],terrainCuts=[];
 function mark(mesh,shadow=true){mesh.receiveShadow=shadow;mesh.castShadow=shadow;common.add(mesh);return mesh;}
@@ -637,6 +646,8 @@ const updateRimba=terrainAvailable?installRimbaDistrictDetail(T,api,campusProfil
 await yieldStartup();
 if(terrainAvailable)installOfficialParkingKit(T,{...api,parkingObstacles:colliders},campusProfile);
 await yieldStartup('Preparing campus views…',7);
+
+mergeGatePaint(T,common,mergeGeometries);
 await buildInFrames(batchStaticMeshes(common),yieldStartup);
 portal.progress(null,8/14);
 await buildInFrames(batchStaticMeshes(after),yieldStartup);
@@ -646,7 +657,8 @@ const treeAnchors=rainwood(T,common,after,campusProfile);
 await yieldStartup('Preparing paths…',10);
 const renderCells=await buildInFrames(renderCellStages(T,scene),yieldStartup);
 await yieldStartup();
-renderCells.terrain=await buildInFrames(tileTerrainStages(T,scene),yieldStartup);
+renderCells.terrain=await buildInFrames(tileTerrainStages(T,scene,160),yieldStartup);
+
 const updateTerrain=terrainRange(scene);
 await yieldStartup();
 const updateTrees=reclaim(T,scene,treeAnchors,campusProfile,lite,reduce,decodedTree);
@@ -717,7 +729,7 @@ if(mirror&&gateMirror&&streetMirror){
 }
 const cinematic=createCinematic(T,{scene,sun,lite,samples,adaptive:!qa&&!native});
 const deckRain=mirror&&fitRain(T,mirror,cinematic.grain);
-const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false,reflLifeRoot=null,reflLifeVis=true,reflTreesVis=null;
+const reflState={time:0,blend:0,light:0,force:false,defer:false,minInterval:0,moveInterval:0};let reflForceOnce=false,reflLifeRoot=null,reflLifeVis=true,reflTreesVis=[];
 if(mirror&&!native)cacheReflection(T,mirror,()=>{
  const forceNow=trailer||graphics.lost()||reflForceOnce;reflForceOnce=false;
  reflState.time=time;reflState.blend=blend;
@@ -727,11 +739,11 @@ if(mirror&&!native)cacheReflection(T,mirror,()=>{
 },{rejectInvisible:true,beforeDraw:()=>{
  cinematic.setShafts(false);
  if(reflLifeRoot){reflLifeVis=reflLifeRoot.visible;reflLifeRoot.visible=false;}
- if(updateTrees?.groups){reflTreesVis=updateTrees.groups.map(g=>g.visible);for(let i=0;i<updateTrees.groups.length;i++)updateTrees.groups[i].visible=false;}
+ if(updateTrees?.groups){for(let i=0;i<updateTrees.groups.length;i++){reflTreesVis[i]=updateTrees.groups[i].visible;updateTrees.groups[i].visible=false;}}
 },afterDraw:()=>{
  cinematic.setShafts(true);
  if(reflLifeRoot)reflLifeRoot.visible=reflLifeVis;
- if(updateTrees?.groups&&reflTreesVis){for(let i=0;i<updateTrees.groups.length;i++)updateTrees.groups[i].visible=reflTreesVis[i];reflTreesVis=null;}
+ if(updateTrees?.groups&&reflTreesVis.length){for(let i=0;i<updateTrees.groups.length;i++)updateTrees.groups[i].visible=reflTreesVis[i];reflTreesVis.length=0;}
 }});
 const lightStand=standLights(T,arena);
 let audioStorage;try{audioStorage=globalThis.localStorage;}catch{}
@@ -964,6 +976,10 @@ const sandbox=installGateSandbox(scene,field,sandboxAllowed,{
  }
 });
 const embodied=firstPerson(scene,sandbox.state,reduce,busBadgeUrl);
+const finishes=campusSurfaces(T,scene,lite);
+const detailedSurfaces=()=>!isSoftwareGl&&phonePrefs.quality!=='low';
+if(detailedSurfaces())for(let i=0;i<4;i++){finishes.prepare(i);await yieldStartup();}
+finishes.quality(detailedSurfaces());
 // Use the same yaw/pitch integrator as the exposed campus canvas.
 sandbox.state.on('phone:aim',({dx,dy})=>{
  if(!sandbox.chaos.gallery.orbit(dx,dy))look(dx,dy);
@@ -979,7 +995,10 @@ sandbox.state.on('preference',key=>{
  if(key==='muted'){if(mute!==prefs.muted)$('mute').click();return;}
  phonePrefs[key]=prefs[key];
  reduce=phonePrefs.reduceMotion;
- if(key==='quality')fitOnDraw=true;
+ if(key==='quality'){
+  fitOnDraw=true;finishes.quality(detailedSurfaces());radiance.quality(prefs.quality);
+  preparedEraViews.clear();preparedEntry=null;forceFrame=true;
+ }
 });
 sandbox.chaos.bindHand(embodied.sockets.right);
 const kit=installKit(sandbox.state,sandboxAllowed,()=>crouch,toggleCrouch);
@@ -1419,7 +1438,7 @@ function updateFlight(dt,f=Number(has('KeyW','ArrowUp'))-Number(has('KeyS','Arro
 }
 function cycle(t,prepare=false,preloading=false){
  if(fitOnDraw){fitOnDraw=false;fitBuffer();}
- const frameElapsed=Math.max(0,t-last);const ms=Math.min(55,frameElapsed);const dt=ms/1000;last=t;time+=dt;
+ const frameElapsed=Math.max(0,t-last);const ms=Math.min(50,frameElapsed);const dt=ms/1000;last=t;time+=dt;
  if(localClock&&portalWeather){
   const hour=klHour();
   if(hour!==walkHour){
@@ -1666,10 +1685,11 @@ function cycle(t,prepare=false,preloading=false){
   }
   skyU.sun.value.subVectors(sun.position,sun.target.position).normalize();sun.shadow.needsUpdate=true;
  }
+ radiance.update(walkHour,wx,dt,airborne||!!trailer,prepare);
  const filmTier=qa||native||reel||trailer?0:Math.max(smooth?1:0,budget.tier);
  updateVisibility(p.x,p.z,fog.density);updateTerrain(p.x,p.z,fog.density);updateTrees(blend,time,reduce);cinematic.update(blend,glow,wx?.night??0,filmTier);
  if(prepare)return prepareWetPatchMaterials(wetPatches,()=>prepareStartupView(T,renderer,scene,camera,!!film,{
-  walking:true,reflection:mirror,software:isSoftwareGl,student:studentReady?.model,textures:[avenues.texture,cinematic.grain],
+  walking:true,reflection:mirror,software:isSoftwareGl,student:studentReady?.model,textures:[avenues.texture,cinematic.grain,...(detailedSurfaces()?finishes.maps:[])],
   ahead:isSoftwareGl?null:updateVisibility.ahead(p.x,p.z,yaw,50)
  }));
  if(frame>45&&frameElapsed<=2500){frameSum+=frameElapsed;framePeak=Math.max(framePeak,frameElapsed);}
@@ -1993,6 +2013,13 @@ function startIdleWarm(){
 // Also ensure Overview trickle-warm yields immediately while orbiting/zooming.
 function startOverviewTrickleWarm(){
  if(qa||disposed||graphics.lost()||reel||idleWarmTask||eraGraphicsBlocked||!portal.active||isSoftwareGl)return;
+ // Never contend with a dive, a map gesture or another WebGL context.
+ for(const [index,sky] of ['lunch','rain','night'].entries()){
+  setTimeout(()=>{
+   if(!disposed&&portal.active&&portal.cameraIdle&&!overviewPending&&!entryWarmPending&&
+      !graphics.lost()&&performance.now()>=overviewInteractingUntil)radiance.bake(sky);
+  },350+index*425);
+ }
  const epoch=++idleWarmEpoch;
  const task=warmCampusIdle(T,renderer,scene,camera,!!film,{
   software:false,idleMs:600,skipShadowPrecompile:true,batchSize:1,
@@ -2213,6 +2240,7 @@ const graphics=bindGraphicsRecovery(renderer.domElement,{
  },
  restored(){
   if(disposed)return;
+  radiance.clear();
   clearStartupWarmup(renderer);preparedEraViews.clear();eraGraphicsBlocked=false;lastMarkedEra=-1;lastMarkedSnapshot=null;
   initialPrimed=false;preparedEntry=null;walkingPrepared=false;filmPrepared=false;entryRevealRequired=!qa;
   if(loading.failed){eraGraphicsBlocked=true;return;}
@@ -2251,6 +2279,7 @@ function teardownScene(){
  disconnectMachine();sandbox.dispose();
  kit.dispose();embodied.dispose();
  film?.dispose();
+ finishes.dispose();radiance.dispose();
  avenues.dispose();
  cinematic?.dispose();
  baked?.dispose?.();

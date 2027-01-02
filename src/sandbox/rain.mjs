@@ -6,7 +6,7 @@ import {sandboxEvents} from './contracts.mjs';
 
 export const rainCount=(quality,reduced)=>reduced?96:quality==='low'?260:quality==='high'?1250:680;
 export const coversRain=p=>p.held==='umbrella'&&!!p.showing;
-const roadPattern=/asphalt|walkway|footpath|paving|pavement|terracotta setts|herringbone|sidewalk|paver|concrete path|pedestrian|campus road/i;
+const roadPattern=/asphalt|walkway|footpath|paving|pavement|terracotta setts|herringbone|sidewalk|paver|concrete path|kerb|curb|pedestrian|campus road/i;
 
 // Keep the pre-existing texture and shader, and restore the original surface on exit.
 export function wetRoads(scene){
@@ -16,11 +16,12 @@ export function wetRoads(scene){
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||dry.has(m)||m.transparent)continue;
    if(!roadPattern.test(m.name+' '+o.name+' '+(m.map?.name??'')))continue;
-   dry.set(m,[m.roughness,m.metalness]);
+   dry.set(m,[m.roughness,m.metalness,m.envMapIntensity]);
+   m.envMapIntensity=Math.max(1.18,m.envMapIntensity);
    m.roughness=Math.min(.27,m.roughness);m.metalness=Math.max(.1,m.metalness);
   }
  });
- return ()=>{for(const [m,[r,k]] of dry){m.roughness=r;m.metalness=k;}dry.clear();};
+ return ()=>{for(const [m,[r,k,intensity]] of dry){m.roughness=r;m.metalness=k;m.envMapIntensity=intensity;}dry.clear();};
 }
 
 function streakPool(){
@@ -67,7 +68,7 @@ function streakPool(){
 export function installRain(ctx){
  const {state,scene,world,player,actors}=ctx;
  const group=new Group();group.visible=false;world.add(group);
- const drops=streakPool();group.add(drops);
+ const drops=streakPool();drops.userData.warmWalk=true;group.add(drops);
  const u=drops.material.uniforms;
  const cloth=batch(group,new SphereGeometry(1,10,4,0,Math.PI*2,0,Math.PI/2),24);
  const shaft=batch(group,new CylinderGeometry(.012,.012,1,5),24);

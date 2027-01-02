@@ -97,8 +97,24 @@ function adaptivePCF(source) {
   }
   ` + source.slice(point);
 }
+// The shadowed sun sorts first. A diffuse bounce doesn't need a second
+// GGX highlight or clearcoat calculation. Keep stock shading for other rigs.
+function diffuseBounce(source){
+ if(!source)return source;
+ const start=source.indexOf('for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ )');
+ if(start<0)return source;
+ const end=source.indexOf('#pragma unroll_loop_end',start);
+ if(end<0)return source;
+ const loop=source.slice(start,end).replace(/RE_Direct\( directLight,[^;]+;/,
+  matched=>`#if NUM_DIR_LIGHTS == 2 && UNROLLED_LOOP_INDEX == 1 && NUM_DIR_LIGHT_SHADOWS <= 1 && defined( STANDARD )
+   reflectedLight.directDiffuse += directLight.color * saturate(dot(geometryNormal,directLight.direction)) * BRDF_Lambert(material.diffuseContribution);
+   #else
+   ${matched}
+   #endif`);
+ return source.slice(0,start)+loop+source.slice(end);
+}
 function createCinematic(T, { scene, sun, lite = !1, samples = 16, adaptive = false }) {
- const lights=compactLamps(T.ShaderChunk?.lights_fragment_begin);
+ const lights=diffuseBounce(compactLamps(T.ShaderChunk?.lights_fragment_begin));
  const shadows=adaptive && adaptivePCF(T.ShaderChunk?.shadowmap_pars_fragment);
  const full = !lite && sun?.isDirectionalLight && sun.castShadow, taps = samples === 4 ? 4 : samples === 8 ? 8 : 16, uniforms = { uCampusEra: { value: 0 } };
  if(adaptive)uniforms.uCampusTier = { value: 0 };

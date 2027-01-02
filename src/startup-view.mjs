@@ -37,6 +37,8 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
  // live dive, other destinations and software rendering on their usual budgets.
  const primeTurn=walking&&!software&&primingTurn(renderer);
  const view = new T.Group(),near=[],upcoming=[];
+ const origin=primeTurn?new T.Vector3().setFromMatrixPosition(camera.matrixWorld):null;
+ const bound=primeTurn?new T.Sphere():null;
  scene.traverseVisible(o => {
   if (!(o.isMesh || o.isLine || o.isPoints))return;
   if(!o.layers.test(camera.layers)){
@@ -44,13 +46,22 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    return;
   }
   near.push(o);
-  if (!primeTurn && o.frustumCulled && !frustum.intersectsObject(o)) return;
+  if(o.frustumCulled&&!frustum.intersectsObject(o)){
+   if(!primeTurn)return;
+   // Compile distant layouts too, but defer their texture uploads until
+   // the existing background compiler or walking stream needs them.
+   const b=o.boundingSphere??o.geometry?.boundingSphere;
+   if(b&&bound.copy(b).applyMatrix4(o.matrixWorld).distanceToPoint(origin)>70){
+    upcoming.push(o);return;
+   }
+  }
   // Read-only references. Object3D.add would reparent live campus geometry.
   view.children.push(o);
  });
  // Environment map preparation can flush pending GPU work. Do it before
  // submitting the other shaders to the driver for parallel compilation.
  view.children.sort((a,b) => Number(!!b.material?.envMap) - Number(!!a.material?.envMap));
+ if(primeTurn)scene.traverse(o=>{if(o.userData?.warmWalk)upcoming.push(o);});
  const previous = renderer.getRenderTarget();
  // Real WebGL can warm both output types and its separate shadow pass.
  // The small renderer fixture / fallback path below still checks the exact
@@ -145,7 +156,7 @@ export async function prepareStartupView(T, renderer, scene, camera, offscreen, 
    if(stopped())return failed('context-lost');
    if(await settlePrograms(renderer,gl,stopped,afterPaint,software,null,fenceSupported,fenceTimeoutMs,progress?.link)<0||stopped())return failed('program-fence');
    progress?.textures();
-   await uploadMaps(renderer,textures,gl,{stopped,extraTextures});
+   await uploadMaps(renderer,textures,gl,{stopped,extraTextures,serialFences:!primeTurn||!renderer.extensions?.has?.("KHR_parallel_shader_compile")});
    if(walking&&!stopped())prepareWalkStream(T,renderer,scene,camera,offscreen,lighting,ahead,state,student);
    return await drainGpu(gl,{stopped,timeoutMs:fenceTimeoutMs})?success():failed('final-fence');
   }finally{renderer.setRenderTarget(previous);shadowTarget.dispose();}

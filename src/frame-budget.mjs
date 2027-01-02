@@ -3,7 +3,7 @@ import {makeTriangleClipReject,makePuddleScissor} from './clip-visibility.mjs';
 // Keep the game's light, shadow and cloud presets intact when the GPU is busy.
 // Change drawing-buffer size in infrequent steps, never the CSS size or camera.
 export function baseRatio(width,height,dpr,lite,native=false){
- const ratio=Math.min(dpr,native?2:lite?1.05:1.65);
+ const ratio=Math.min(dpr,native?2:lite?1.05:1.75);
  if(native)return ratio;
  const budget=lite?1400000:2560*1440;
  return Math.min(ratio,Math.max(.55,Math.sqrt(budget/Math.max(1,width*height))));
@@ -13,7 +13,11 @@ export function frameBudget(){
  let level=0,slow=0,fast=0,settle=36,gpuSlow=0,gpuFast=0;
  let detail=false,backoff=0,late=0;
  let pressure=0,severe=0,hold=0,heavy=0,overloaded=false,frames=0,missed=0,elapsed=0;
- function reset(){frames=missed=elapsed=slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
+ // A run of mildly slow, uneven frames may never hit the acute counters.
+ // Sample two seconds of bounded intervals so a single GC stall cannot downshift.
+ const recent=new Float64Array(90);
+ let windowMs=0,windowFrames=0,cursor=0;
+ function reset(){windowMs=windowFrames=cursor=frames=missed=elapsed=slow=fast=gpuSlow=gpuFast=pressure=severe=hold=0;settle=36;}
  function resize(next){
   level=next;reset();settle=70;hold=22;
   return true;
@@ -58,6 +62,11 @@ export function frameBudget(){
    // settling, but ignore isolated upload/GC stalls and resize feedback.
    if(hold>0)hold--;
    else if(level<levels.length-1){
+    if(windowFrames===recent.length)windowMs-=recent[cursor];
+    else windowFrames++;
+    recent[cursor]=Math.min(ms,40);windowMs+=recent[cursor];
+    cursor=(cursor+1)%recent.length;
+    if(windowFrames===recent.length&&windowMs>2000)return resize(level+1);
     pressure=ms>=28?pressure+1:Math.max(0,pressure-3);
     severe=ms>=55?severe+1:0;
     if(severe>=8)return resize(Math.min(level+2,levels.length-1));

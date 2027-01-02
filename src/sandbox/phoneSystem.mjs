@@ -20,11 +20,11 @@ export function arrivals(seconds){
  });
 }
 export function walkRatio(mode,normal,width,height,dpr,scale,software){
- if(mode==='low')return Math.max(.45,normal*.78);
+ if(mode==='low')return Math.min(1,Math.max(.45,normal*.78));
  if(mode!=='high'||software)return normal;
  // A higher ceiling still yields to the normal frame budget under load.
  const pixels=width*height;
- return Math.max(normal,Math.min(Math.max(1.15,dpr),1.75,Math.sqrt((pixels<=720000?1100000:4608000)/pixels))*scale);
+ return Math.max(normal,Math.min(Math.max(1.15,dpr),2,Math.sqrt((pixels<=720000?1100000:4608000)/pixels))*scale);
 }
 const storageKey='tarumt.phone.v1';
 export function preferences(reduced){

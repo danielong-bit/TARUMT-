@@ -1,3 +1,35 @@
+// The lane arrows were graded one plane at a time. Their geometry differs,
+// so instance batching cannot combine them. Preserve each graded vertex.
+export function mergeGatePaint(T,root,merge){
+ const sets=new Map();
+ root.traverse(o=>{
+  if(!o.isMesh||o.material?.name!=='gate road paint'||o.children.length||
+    o.isInstancedMesh||!o.visible||o.userData.dynamic||o.userData.leaveUnchanged||
+    o.name&&!o.name.startsWith('Gate 1 / lane arrow '))return;
+  const k=[o.parent.id,o.material.id,o.renderOrder,o.castShadow,o.receiveShadow,o.layers.mask].join('/');
+  if(!sets.has(k))sets.set(k,[]);
+  sets.get(k).push(o);
+ });
+ let saved=0;
+ for(const group of sets.values()){
+  if(group.length<2)continue;
+  const first=group[0],parent=first.parent;
+  const parts=group.map(o=>{
+   if(o.matrixAutoUpdate)o.updateMatrix();
+   return o.geometry.clone().applyMatrix4(o.matrix);
+  });
+  const combined=merge(parts,false);
+  for(const g of parts)g.dispose();
+  if(!combined)continue;
+  const paint=new T.Mesh(combined,first.material);
+  paint.name='Gate 1 / graded markings';
+  paint.castShadow=first.castShadow;paint.receiveShadow=first.receiveShadow;
+  paint.layers.mask=first.layers.mask;paint.renderOrder=first.renderOrder;
+  for(const mesh of group)parent.remove(mesh);
+  parent.add(paint);saved+=group.length-1;
+ }
+ return saved;
+}
 // Batch only matching unnamed sibling meshes. This generator shares the
 // startup frame budget: source scanning, matrix conversion and culling bounds
 // all yield, rather than doing another uninterruptible instance pass at the end.

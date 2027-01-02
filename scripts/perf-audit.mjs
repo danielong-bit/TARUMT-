@@ -111,7 +111,7 @@ check(
 check(
   'warmup',
   '2126 priority idle warm-up',
-  mainSrc.includes('priorityRoots:[after') && readSrc('src/startup-view.mjs').includes('priorityRoots'),
+  mainSrc.includes('priorityRoots:[after') && readSrc('src/startup-idle.mjs').includes('priorityRoots.slice().reverse()'),
   'pre-warms 2126 era shaders & textures first',
 );
 check(

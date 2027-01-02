@@ -32,7 +32,11 @@ function callBox(){
 export function installGateSandbox(scene,field,allowed,options){
  const state=createSandbox(),guard=new CharacterAdapter(),station=callBox(),group=new Group();
  group.name='Gate 1 · security desk';group.visible=false;scene.add(group);
- const shade=new MeshBasicMaterial({color:0x071120,transparent:true,opacity:.32,depthWrite:false});
+ const pad=document.createElement('canvas');pad.width=pad.height=64;
+ const ctx=pad.getContext('2d'),falloff=ctx.createRadialGradient(32,32,1,32,32,32);
+ falloff.addColorStop(0,'#fff');falloff.addColorStop(.43,'rgba(255,255,255,.82)');
+ falloff.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=falloff;ctx.fillRect(0,0,64,64);
+ const shade=new MeshBasicMaterial({map:new CanvasTexture(pad),color:0x100d0a,transparent:true,opacity:.49,depthWrite:false});
  const disc=new CircleGeometry(1,20);
  function place(obj,u,v,size){
   const [x,z]=gatePoint(gateCenter[0]+u,gateCenter[1]+v);
@@ -40,7 +44,7 @@ export function installGateSandbox(scene,field,allowed,options){
   // The stone apron in gate.mjs sits 89 mm above the terrain support.
   obj.position.set(x,(floor?.y??0)+.089,z);obj.rotation.y=gateAngle;
   const shadow=new Mesh(disc,shade);
-  shadow.rotation.x=-Math.PI/2;shadow.scale.set(size,size*.7,1);
+  shadow.rotation.x=-Math.PI/2;shadow.scale.set(size*1.34,size,1);
   shadow.position.copy(obj.position);shadow.position.y+=.012;
   group.add(obj,shadow);
   return shadow;
@@ -86,7 +90,7 @@ export function installGateSandbox(scene,field,allowed,options){
    }
   },
   dispose(){
-   chaos.dispose();off();hud.dispose();group.removeFromParent();guard.dispose();shade.dispose();disc.dispose();
+   chaos.dispose();off();hud.dispose();group.removeFromParent();guard.dispose();shade.map.dispose();shade.dispose();disc.dispose();
    station.traverse(o=>{if(!(o instanceof Mesh))return;o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
   }
  };

@@ -48,7 +48,7 @@ test('production integration confines elapsed smoothing to manual ground view',(
  assert.match(source,/manualLookTime=!native&&!qa\?createManualLookTime\(\):null/);
  assert.match(source,/allowed:!prepare&&!preloading&&!paused&&!reel&&!trailer&&!airborne&&!autoWalk&&!studentDialogue.isOpen\(\)/);
  assert.match(source,/vyaw\+=\(yaw-vyaw\)\*lookK;vpitch\+=\(pitch-vpitch\)\*lookK;ey\+=\(\(crouch\?1.12:eye\)-ey\)\*k/);
- assert.match(source,/const ms=Math.min\(55,frameElapsed\);const dt=ms\/1000/);
+ assert.match(source,/const ms=Math.min\(50,frameElapsed\);const dt=ms\/1000/);
  assert.match(source,/function clearWalkInput\(\)\{\s*manualLookTime\?\.reset\(\)/);
  assert.match(source,/pointerlockchange',\(\)=>\{manualLookTime\?\.reset\(\)/);
  assert.match(source,/function teleport[\s\S]{0,150}manualLookTime\?\.reset\(\)/);

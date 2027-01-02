@@ -89,6 +89,7 @@ export class CharacterAdapter{
  standby(rest){
   if(!this.still||this.still.visible===rest)return;
   this.still.visible=rest;
+  this.model.getObjectByName('Campus articulated uniform').visible=!rest;
   this.animation.bones.get('hips').visible=!rest;
  }
  play(name,hold=false){return this.animation.play(name,hold);}

@@ -62,13 +62,14 @@ function skyReflection(T) {
   return g.putImageData(im, 0, 0), c;
  }), tex = new T.CubeTexture(images); return tex.colorSpace = T.SRGBColorSpace, tex.needsUpdate = !0, skies.set(T, tex), tex;
 }
+const railMaps=new WeakMap();
 function galvanisedRail(T) {
- const map = rgba(T, 128, 128, (d, w, h) => {
+ const map = railMaps.get(T)??rgba(T, 128, 128, (d, w, h) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
    const u = x / w, v = y / h, flakes = Math.round(n(u * 17, v * 17, 214, 17) * 6) / 6, grain = hash(x, y, 92) - 0.5, p = 148 + 50 * flakes + grain * 13 + Math.sin(y * 2.2) * 3.2;
    write(d, (y * w + x) * 4, p, p + 2, p + 1);
   }
- }); return mesh(T, "Hot-dip galvanized steel", { color: "#c6cdc9", map, roughness: 0.65, metalness: 0.59, envMap: skyReflection(T), envMapIntensity: 0.52, side: T.DoubleSide });
+ }); railMaps.set(T,map); return mesh(T, "Hot-dip galvanized steel", { color: "#c6cdc9", map, roughness: 0.65, metalness: 0.59, envMap: skyReflection(T), envMapIntensity: 0.52, side: T.DoubleSide });
 }
 function gateGlass(T, damage = !1) {
  const map = rgba(T, 128, 256, (d, w, h) => {

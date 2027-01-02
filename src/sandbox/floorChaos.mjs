@@ -57,6 +57,7 @@ export function floorChaos(ctx,root,model,incident,sfx){
   v.setXYZ(i,v.getX(i)*f,0,v.getZ(i)*f);
  }
  const puddles=pool(root,stainShape,0xb35514,4,.76);
+ puddles.mesh.userData.warmWalk=true;
  const legs=pool(root,beetle(),0x351509,4);
  const prints=pool(root,new CircleGeometry(1,10).rotateX(-Math.PI/2),0x78411a,48,.68);
  const marks=Array.from({length:48},()=>({p:new Vector3(),time:0,yaw:0}));

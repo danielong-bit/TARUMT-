@@ -12,7 +12,7 @@ function reclaim(T, scene, wood, grade, lite, reduce, preloadedAtlas = null) {
  const stem = new T.CylinderGeometry(0.75, 1, 1, 4, 1, !0), buckets = /* @__PURE__ */ new Map(), temp = new T.Object3D(), mats = /* @__PURE__ */ new Map(), tint = new T.Color();
  function put(g, x, y, z, w, h2, d, a, b, c, color, phase = 1) {
   const id = [phase, g.id, Math.floor((x + 32) / 60), Math.floor((z + 8) / 60)].join("/"); buckets.has(id) || buckets.set(id, { g, phase, m: [], rgb: [] }); const bin = buckets.get(id);
-  temp.position.set(x, y, z), temp.rotation.set(b, a, c, "YXZ"), temp.scale.set(w, h2, d), temp.updateMatrix(), bin.m.push(...temp.matrix.elements), tint.set(color), bin.rgb.push(tint.r, tint.g, tint.b);
+  temp.position.set(x, y, z), temp.rotation.set(b, a, c, "YXZ"), temp.scale.set(w, h2, d), temp.updateMatrix(), bin.m.push(...temp.matrix.elements), tint.set(color).multiplyScalar(1+.056*Math.sin(x*37+z*13)), bin.rgb.push(tint.r, tint.g, tint.b);
  }
  function shrub(x, y, z, h2, phase = 1, N = 4) {
   for (let b = 0; b < N; b++) {
