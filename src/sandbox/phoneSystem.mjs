@@ -1,3 +1,4 @@
+import {conversations} from './messages.mjs';
 import {campusTime} from './studentScreen.mjs';
 
 export const presets=[
@@ -40,15 +41,13 @@ export function soften(text){
  if(/DSA|susah|Eh boy|Jangan lari/i.test(text))return 'Please wear long pants, shoes and your ID at Gate 1.';
  return text;
 }
-const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function inbox(state){
  const messages=[];
- let unseen=0,lastTick=-1,elapsed=0;
+ let lastTick=-1,elapsed=0;
  const rows=()=>arrivals(Math.floor(elapsed));
- function add({from,text}){
-  messages.unshift({from,text,time:phoneTime(state.scene)});
+ function add({from,to,text}){
+  messages.unshift({from,to,text,time:phoneTime(state.scene),unread:from!=='You'});
   if(messages.length>36)messages.pop();
-  unseen=Math.min(36,unseen+1);
   state.emit('phoneRefresh','messages');
  }
  const off=state.on('mobileMessage',add);
@@ -71,13 +70,8 @@ export function inbox(state){
    add({from:'Mei',text});
   }
  }
- function view(){
-  unseen=0;
-  return '<h2>Messages</h2><div class="os-mail">'+messages.map(({from,time,text})=>
-   '<article><header><strong>'+escapeText(from)+'</strong><time>'+time+'</time></header><p>'+
-   escapeText(state.scene.kids?soften(text):text)+'</p></article>').join('')+'</div>';
- }
- return {tick,view,dispose:off,rows,get unseen(){return unseen;}};
+ const chat=conversations(state,messages,text=>state.scene.kids?soften(text):text,()=>phoneTime(state.scene));
+ return {tick,...chat,dispose:off,rows,get unseen(){return messages.filter(m=>m.unread).length;}};
 }
 export function shuttle(rows){
  return '<h2>Shuttle</h2><p class="os-muted">Gate 1 · Simulated arrivals</p>'+rows.map(({line,to,eta})=>

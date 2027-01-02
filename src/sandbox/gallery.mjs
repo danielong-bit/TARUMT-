@@ -2,21 +2,41 @@ import {campusTime} from './studentScreen.mjs';
 
 const LIMIT=18;
 
-// Copy the graded framebuffer in the same task as renderInView, before WebGL
-// discards it. Neither a second scene render nor preserveDrawingBuffer is needed.
-function copyFrame(source,target){
+const icons={
+ gallery:'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8a1 1 0 1 0 .01 0',
+ flash:'M14 2 4.5 13h6L9 22l10-12h-6Z',
+ back:'M15 5 8 12l7 7',
+ camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
+ save:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6'
+};
+const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
+const image=p=>`<img src="${p.src}" decoding="async" alt="${p.label} at ${p.time}">`;
+const thumb=p=>p?image(p):icon('gallery');
+
+// A single crop shared by the lens and the JPEG. Read the graded frame
+// before WebGL discards it. The camera does not render a second scene.
+export function copyFrame(source,target,{zoom,ratio,flash}){
  const {width,height}=source;
  if(!width||!height)throw new Error('No frame');
- const scale=Math.min(1,800/Math.max(width,height));
- target.width=Math.max(1,Math.round(width*scale));
- target.height=Math.max(1,Math.round(height*scale));
- target.getContext('2d',{alpha:false}).drawImage(source,0,0,target.width,target.height);
+ const w=Math.min(width,height*ratio)/zoom,h=w/ratio;
+ const scale=Math.min(1,800/Math.max(w,h));
+ target.width=Math.max(1,Math.round(w*scale));
+ target.height=Math.max(1,Math.round(h*scale));
+ const ctx=target.getContext('2d',{alpha:false});
+ if(flash)ctx.filter='brightness(1.25) contrast(1.04)';
+ ctx.drawImage(source,(width-w)/2,(height-h)/2,w,h,0,0,target.width,target.height);
 }
 
 export function installGallery(state,scene,camera,renderer){
  const photos=[];
  let id=0,selected=null,preview=false,pending=false,saving=false,disposed=false;
- let message='';
+ let mode='camera',message='',zoom=1,flash=false;
+ const compact=globalThis.matchMedia?.('(max-height: 560px)');
+ const options=()=>({zoom,flash,ratio:compact?.matches?4/3:4/5});
+ function reframe(){
+  if(state.scene.phone&&mode==='camera')preview=true;
+ }
+ compact?.addEventListener('change',reframe);
  const refresh=()=>state.emit('phoneRefresh','gallery');
  function release(item){
   if(item.owned)URL.revokeObjectURL(item.src);
@@ -26,7 +46,7 @@ export function installGallery(state,scene,camera,renderer){
   photos.unshift(entry);
   if(photos.length>LIMIT){
    const last=photos.pop();
-   if(selected===last)selected=null;
+   if(selected===last){selected=null;mode='recents';}
    release(last);
   }
   return entry;
@@ -38,25 +58,30 @@ export function installGallery(state,scene,camera,renderer){
   if(state.scene.phone)refresh();
  });
  const stopSync=state.on('phoneSync',()=>{
-  if(!state.scene.phone){selected=null;preview=false;message='';}
+  if(!state.scene.phone)reset();
  });
  function finish(blob,time){
   if(disposed)return;
   saving=false;
   if(blob){
    add(URL.createObjectURL(blob),time,true);
-   message='Saved to Gallery';
+   message='';
   }else message='Couldn’t save. Try again.';
   if(state.scene.phone)refresh();
  }
  function capture(){
   if(disposed||(!pending&&!preview))return;
   if(pending){
-   pending=false;
+   const shot=pending;pending=false;
    const time=campusTime(state.scene.hour);
    try{
     const canvas=document.createElement('canvas');
-    copyFrame(renderer.domElement,canvas);
+    copyFrame(renderer.domElement,canvas,shot);
+    const lens=document.querySelector('#sb-device:not([hidden]) canvas[data-lens]');
+    if(lens&&lens.isConnected&&zoom===shot.zoom&&flash===shot.flash){
+     lens.width=canvas.width;lens.height=canvas.height;
+     lens.getContext('2d').drawImage(canvas,0,0);
+    }
     canvas.toBlob(blob=>finish(blob,time),'image/jpeg',.9);
    }catch{finish(null,time);}
    return;
@@ -65,48 +90,80 @@ export function installGallery(state,scene,camera,renderer){
   // the phone open. The shutter always requests a fresh frame.
   preview=false;
   const lens=document.querySelector('#sb-device:not([hidden]) canvas[data-lens]');
-  if(lens)try{copyFrame(renderer.domElement,lens);}
+  if(lens)try{copyFrame(renderer.domElement,lens,options());}
   catch{lens.replaceWith('Preview unavailable');}
+ }
+ function reset(){
+  selected=null;preview=false;mode='camera';message='';zoom=1;flash=false;
  }
  function click(button){
   if(disposed)return;
-  const {shutter,shot,roll}=button.dataset;
-  if(shutter!==undefined){
-   if(saving)return;
-   pending=saving=true;message='Saving…';button.disabled=true;
-  }else if(shot!==undefined||roll!==undefined){
-   selected=photos.find(p=>p.id===Number(shot));
-   message='';refresh();
+  const b=button.dataset;
+  if(b.shutter!==undefined){
+   if(saving||mode!=='camera')return;
+   pending=options();saving=true;message='';button.disabled=true;
+   const curtain=button.closest?.('.sg-camera')?.querySelector('.sg-curtain');
+   if(!state.scene.reduceMotion&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    curtain?.animate([{opacity:.95},{opacity:0}],{duration:220,easing:'ease-out'});
+   return;
   }
+  if(b.zoom==='1'||b.zoom==='2'||b.flash!==undefined){
+   if(b.flash!==undefined)flash=!flash;
+   else zoom=Number(b.zoom);
+   const root=button.closest?.('.sg-camera');
+   for(const el of root?.querySelectorAll('[data-zoom]')??[])
+    el.setAttribute('aria-pressed',String(Number(el.dataset.zoom)===zoom));
+   root?.querySelector('[data-flash]')?.setAttribute('aria-pressed',String(flash));
+   preview=true;return;
+  }
+  if(b.shot!==undefined){
+   selected=photos.find(p=>p.id===Number(b.shot));
+   if(!selected)return;
+   mode='photo';
+  }else if(b.roll!==undefined){selected=null;mode='recents';}
+  else if(b.camera!==undefined){selected=null;mode='camera';}
+  else return;
+  preview=false;message='';refresh();
  }
  function view(){
   if(selected){
    const {time,src,label}=selected;
-   return `<section class="sb-gallery">
-    <button data-roll>‹ Gallery</button>
-    <img class="sg-large" src="${src}" alt="${label} at ${time}">
-    <div class="sg-bar"><strong>${label} · ${time}</strong>
-     <a href="${src}" download="TAR-UMT-${label}-${time.replace(':','')}.jpg">Save JPEG</a>
-    </div></section>`;
+   return `<section class="sg-photo">
+    <div><button data-roll>${icon('back')}Back</button>
+     <a href="${src}" download="TAR-UMT-${label}-${time.replace(':','')}.jpg" aria-label="Save JPEG">${icon('save')}</a></div>
+    ${image(selected)}<span>${label} · ${time}</span></section>`;
+  }
+  if(mode==='recents'){
+   return `<section class="sg-roll">
+    <div class="sg-heading"><h2>Recents</h2><button data-camera aria-label="Camera">${icon('camera')}</button></div>
+    <div class="sg-grid">${photos.map(p=>`<button data-shot="${p.id}">${image(p)}</button>`).join('')}</div>
+    ${photos.length?'':'<p>No photos yet</p><button data-camera>Take a photo</button>'}
+   </section>`;
   }
   preview=true;
-  return `<section class="sb-gallery">
-   <h2>Camera</h2>
-   <div class="sg-lens"><canvas data-lens aria-label="Campus view"></canvas></div>
-   <div class="sg-bar">
-    <span role="status">${message||'Current view'}</span>
-    <button data-shutter aria-label="Take photo" ${saving?'disabled':''}>Snap</button>
-   </div>
-   <div class="sg-bar"><strong>Gallery</strong><small>${photos.length} / ${LIMIT} · This session</small></div>
-   <div class="sg-grid">${photos.map(p=>`<button data-shot="${p.id}">
-    <img loading="lazy" decoding="async" alt="${p.label} at ${p.time}" src="${p.src}">
-    <span>${p.label}</span><small>${p.time}</small></button>`).join('')}</div>
-   ${photos.length?'':'<p>Take a photo here or get tagged on Confessions to start your gallery.</p>'}
+  return `<section class="sg-camera">
+   <div class="sg-lens"><canvas data-lens aria-label="Campus view"></canvas><div class="sg-curtain"></div></div>
+   <div class="sg-zoom">${[1,2].map(z=>`<button data-zoom="${z}" aria-pressed="${zoom===z}">${z}×</button>`).join('')}</div>
+   <div class="sg-controls">
+    <button data-roll aria-label="Open Recents">${thumb(photos[0])}</button>
+    <button data-shutter aria-label="Take photo" ${saving?'disabled':''}></button>
+    <button data-flash aria-label="Flash" aria-pressed="${flash}">${icon('flash')}</button>
+   </div><span role="status">${message}</span>
   </section>`;
+ }
+ // Keep the lens mounted across async saves so the shutter animation can finish.
+ function update(screen){
+  const controls=screen.querySelector('.sg-controls');
+  if(mode!=='camera'||!controls)return false;
+  controls.querySelector('[data-roll]').innerHTML=thumb(photos[0]);
+  controls.querySelector('[data-shutter]').disabled=saving;
+  screen.querySelector('[role=status]').textContent=message;
+  return true;
  }
  function dispose(){
   disposed=true;stopSync();stopWitness();
+  compact?.removeEventListener('change',reframe);
   photos.forEach(release);photos.length=0;selected=null;
  }
- return {capture,view,click,dispose};
+ return {capture,view,click,dispose,update,reset};
 }

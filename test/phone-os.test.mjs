@@ -18,11 +18,16 @@ test('T250 alerts and messages are bounded and safe to display',()=>{
  const s=createSandbox(),mail=inbox(s);
  s.scene.walking=true;
  for(let i=0;i<105;i++)mail.tick(1);
- assert.match(mail.view(),/pulling in/);
+ const screen={querySelector:()=>null};
+ const open=thread=>mail.click({dataset:{thread},closest:()=>screen});
+ assert.match(mail.view(),/Yum Yum Auntie/);
+ open('Shuttle');assert.match(mail.view(),/pulling in/);
+ open('Jun');open('Mei');
  assert.equal(mail.unseen,0);
  for(let n=0;n<52;n++)s.emit('mobileMessage',{from:'Student',text:'<photo>'});
+ open('Student');
  const page=mail.view();
- assert.equal(page.match(/<article>/g).length,36);
+ assert.equal(page.match(/class="im-line"/g).length,36);
  assert.doesNotMatch(page,/<photo>/);
  mail.dispose();
 });
@@ -43,4 +48,18 @@ test('quality preferences alter walk pixels and still allow adaptive fallback',(
  assert.ok(ratio('low')<ratio('auto'));
  assert.ok(ratio('high')>ratio('auto'));
  assert.ok(ratio('high',.71)<ratio('high'));
+});
+test('Auntie and student quick replies remain in their own local conversations',()=>{
+ const s=createSandbox(),mail=inbox(s),screen={querySelector:()=>null};
+ const click=dataset=>mail.click({dataset,closest:()=>screen});
+ s.emit('mobileMessage',{from:'You',text:'Jangan tumpah'});
+ click({quick:'0'});
+ assert.match(mail.view(),/im-out/);
+ assert.match(mail.view(),/Welcome, come again/);
+ click({inbox:''});assert.match(mail.view(),/Campus Shuttle/);
+ click({thread:'Jun'});click({quick:'2'});
+ assert.match(mail.view(),/Where got!/);
+ assert.doesNotMatch(mail.view(),/Jangan tumpah<time/);
+ mail.reset();assert.doesNotMatch(mail.view(),/Got lah, check/);
+ mail.dispose();
 });

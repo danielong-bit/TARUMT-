@@ -5,6 +5,7 @@ import {portalView,launcher,searchApps} from './campusApps.mjs';
 import {phoneTime,settings,lockScreen,shuttle,savePrefs} from './phoneSystem.mjs';
 import './phoneOS.css';
 import './gallery.css';
+import './messages.css';
 import {hardware,installShell} from './phoneShell.mjs';
 import {confessions} from './confessions.mjs';
 import './confessions.css';
@@ -60,6 +61,10 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
  }
  const threads=confessions(screen,feed,state.scene);
  function render(tab,page=-1){
+  if(tab!==app){
+   if(tab==='gallery')gallery.reset();
+   if(tab==='messages')messages.reset();
+  }
   app=tab;
   device.dataset.tab=tab;state.scene.inspectPhone=tab==='found';nav.hidden=tab!=='wear';
   device.classList.toggle('sb-inspect',tab==='found');pill.hidden=tab==='found';
@@ -75,7 +80,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   }else if(tab==='search'){screen.innerHTML=searchApps();
   }else if(tab==='delivery'){screen.innerHTML=delivery.view();
   }else if(tab==='settings'){screen.innerHTML=settings(state.scene);
-  }else if(tab==='messages'){screen.innerHTML=messages.view();
+  }else if(tab==='messages'){screen.innerHTML=messages.view();messages.bind(screen);
   }else if(tab==='gallery'){screen.innerHTML=gallery.view();
   }else if(tab==='shuttle'){screen.innerHTML=shuttle(messages.rows());
   }else if(tab==='campus'){
@@ -142,6 +147,7 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.app){render(b.dataset.app);return;}
   if(app==='gallery'){gallery.click(b);return;}
+  if(app==='messages'){messages.click(b);return;}
   if(app==='delivery'){delivery.click(b);return;}
   if(b.dataset.pref||b.dataset.quality){
    const key=b.dataset.pref||'quality',scene=state.scene;
@@ -161,7 +167,10 @@ export function installPhone(state,lock,volume,{messages,delivery,gallery}){
 
  };
  const hooks=[state.on('mobileEvent',announce),state.on('phoneClose',close),state.on('phoneRefresh',tab=>{
-  if(!layer.hidden&&app===tab)render(app);
+  if(layer.hidden||app!==tab)return;
+  if(app==='gallery'&&gallery.update(screen))return;
+  if(app==='messages'&&messages.update(screen))return;
+  render(app);
  })];
  const off=state.on('phone',()=>toggle());
  const unbind=state.on('foundDevice',item=>{found=item;if(!item&&app==='found')close();});
