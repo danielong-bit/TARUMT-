@@ -1,6 +1,6 @@
 import {glassTime} from '../glass-time.mjs';
 import {campusExposure} from '../daylight.mjs';
-import {expectGate,beginGate,endGate} from '../startup-idle.mjs';
+import {expectGate} from '../startup-idle.mjs';
 import {walkEntry} from './walk-entry.mjs';
 import {ownerPanel,ownerWorkspace} from './owner.mjs';
 import {paintLoading} from '../loading/loading.mjs';
@@ -81,9 +81,9 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,motion,
   setOpen(false);root.classList.remove('oa-waiting');el('wait').hidden=true;
   for(const ch of root.children)ch.inert=false;
  }});
- let resolveWalk,step,destination,groundTask;
+ let resolveWalk,step,destination;
  const walkReady=new Promise(resolve=>{resolveWalk=resolve;});
- const startup=gateStartup({enabled:initial&&!ownerHome&&!preload&&!__QA__,background:true,renderer,loading,boot:bootStart,request:onWalkRequest});
+ const startup=gateStartup({enabled:initial&&!ownerHome&&!preload&&!__QA__,renderer,loading,boot:bootStart,request:onWalkRequest});
  let walkFraction=0;
  const transfer=handoff({
   async prepare(action,done,currentRequest){
@@ -96,7 +96,6 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,motion,
     onWalkRequest?.(true);
     await walkReady;
    }else if(key==='gate-1'&&!motion.reduceMotion)await paintLoading();
-   if(groundTask)await groundTask;
    if(!currentRequest())return;
    destination={point,spawn:game.arrivals.find(p=>p.key===approachKey)};
    const drained=camera.hold();
@@ -244,16 +243,6 @@ export function portalUI({T,getGate,renderer,loading,previews,lite,touch,motion,
    if(transfer.busy&&!game&&m&&!el('wait').firstChild.hidden)el('wait').firstChild.textContent=phase;
    startup.progress(m&&phase,fraction);
    loading.progress(transfer.busy||preload&&!game?phase:m,'world',walkFraction);
-  },
-  prepareGround(){
-   if(!initial||ownerHome||preload||__QA__||software)return;
-   const idle=()=>{
-    if(root.hidden||transfer.busy||entry.committed||loading.failed)return;
-    if(!camera?.idle||document.hidden){setTimeout(idle,220);return;}
-    beginGate(renderer,{primeTurn:true});
-    groundTask=game.prepareGround().finally(()=>{endGate(renderer);groundTask=null;});
-   };
-   setTimeout(idle,300);
   },
   ready(api){game=api;resolveWalk(api);transfer.ready();}
  };

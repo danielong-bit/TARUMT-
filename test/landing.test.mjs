@@ -7,23 +7,24 @@ import {expectGate,preparingGate} from '../src/startup-idle.mjs';
 import {wantsFrame} from '../src/frame-policy.mjs';
 import {landingKeys} from '../src/overview/landing-keys.mjs';
 
-test('interactive overview reaches 100% without a walking frame, then entry owns the renderer',async()=>{
- const renderer={},events=[],ratios=[];
- expectGate(renderer);
- const startup=gateStartup({enabled:true,background:true,renderer,
-  loading:{progress(message,scene,n){assert.equal(scene,'map');ratios.push(n);}},
-  boot:()=>events.push('boot'),request:()=>events.push('request')});
+test('cold launch cannot release the overview while Gate 1 is still building',async()=>{
+ let ready;
+ const world=new Promise(resolve=>{ready=resolve;});
+ const renderer={},events=[];
+ const startup=gateStartup({enabled:true,renderer,loading:{progress(){}},
+  boot:()=>events.push('boot'),request:()=>events.push('build')});
  const step=startup.start();
- for(const id of ['plan','gate','labels','landscape','terrain','buildings','arena','batches','entrance','camera','graphics'])step(id);
- startup.progress('walking',.3);
- await startup.prepare({then(){assert.fail('overview must not wait for walkReady');}});
- assert.equal(startup.drawing,false);
- assert.equal(preparingGate(renderer),false);
- assert.deepEqual(events,['boot','request']);
- assert.ok(ratios.at(-1)<1);
- step('frame');
- assert.equal(ratios.at(-1),1);
+ step('plan');step('landscape');
+ const opened=startup.prepare(world).then(()=>events.push('open'));
+ await Promise.resolve();
+ assert.deepEqual(events,['boot','build']);
  assert.equal(startup.reveal(),false);
+ ready({fit:()=>events.push('draw')});
+ await Promise.resolve();
+ assert.deepEqual(events,['boot','build','draw']);
+ assert.equal(startup.reveal(),true);
+ await opened;
+ assert.deepEqual(events,['boot','build','draw','open']);
 });
 
 test('a ready gate retains the original timing and a late gate reserves the descent',()=>{

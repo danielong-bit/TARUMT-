@@ -1,14 +1,14 @@
 import {beginGate,endGate} from '../startup-idle.mjs';
 import {gateProgress,mapProgress} from '../loading/map-progress.mjs';
 
-// Interactive launches only count the map. A blocking preload can still
-// request a fenced ground draw for callers that need both scenes ready.
-export function gateStartup({enabled,renderer,loading,boot,request,background=false}){
+// Keep the first modal in charge until both scenes can draw. The ground worker
+// can overlap map terrain on capable hardware. Render passes stay serialized.
+export function gateStartup({enabled,renderer,loading,boot,request}){
  let step,confirm;
  const parallel=(globalThis.navigator?.hardwareConcurrency??0)>=6&&
   (!globalThis.navigator?.deviceMemory||navigator.deviceMemory>4);
  function start(){
-  step=mapProgress(loading,enabled&&!background);
+  step=mapProgress(loading,enabled);
   return item=>{
    if(enabled&&item===(parallel?'plan':'landscape')){
     boot(true);
@@ -19,12 +19,12 @@ export function gateStartup({enabled,renderer,loading,boot,request,background=fa
   };
  }
  function progress(message,fraction){
-  if(!enabled||background||!step)return;
+  if(!enabled||!step)return;
   if(Number.isFinite(fraction))step('walk-'+Math.round(fraction*14));
   if(message)loading.progress(message,'map');
  }
  async function prepare(walkReady){
-  if(!enabled||background)return;
+  if(!enabled)return;
   loading.progress('Preparing Gate 1…','map');
   const game=await walkReady;
   if(loading.failed)return;
