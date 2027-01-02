@@ -1,3 +1,4 @@
+import {notices} from './notices.mjs';
 import { DurableObject } from 'cloudflare:workers';
 import { roomDirectory } from '../scripts/room-directory.mjs';
 
@@ -36,8 +37,9 @@ export class CampusRooms extends DurableObject {
  directory=roomDirectory();
  timer=null;
  fetch(request){
+  if(new URL(request.url).pathname==='/api/notices')return notices(request,this.ctx.storage);
   if(new URL(request.url).pathname==='/api/friends/online'){
-   return Response.json({online:this.directory.stop.publicCount()},{headers:{'Cache-Control':'no-store'}});
+   return Response.json(new URL(request.url).searchParams.has('rooms')?this.directory.lobby():{online:this.directory.stop.publicCount()},{headers:{'Cache-Control':'no-store'}});
   }
   if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response(null,{status:426});
   if(this.directory.full())return new Response('Busy',{status:503});

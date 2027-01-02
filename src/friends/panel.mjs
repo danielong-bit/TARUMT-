@@ -22,7 +22,11 @@ export function mountPanel(image){
      ${button('single','Single player','walk')}${button('multi','Multiplayer','friends')}
     </div>
     <label>Nickname<input id="fr-name" placeholder="Optional for public campus" autocapitalize="words" autocomplete="off" maxlength="32" required></label>
-    ${button('public','Join public campus','friends','fr-main')}
+    <section id="fr-lobby">
+     <div><strong>Public rooms</strong><span id="fr-total" aria-live="polite">Connecting…</span></div>
+     <div id="fr-grid"></div>
+    </section>
+    ${button('public','Quick join','friends','fr-main')}
     <div id="fr-invite-field" hidden>
      <label>Room code<input id="fr-code" placeholder="8-character code or link" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label>
     </div>

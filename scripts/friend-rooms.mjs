@@ -44,6 +44,7 @@ export function attachFriendRooms(server,{
   wss.close();
  }
  server.once("close",stop);
+ stop.lobby=directory.lobby;
  stop.publicCount=directory.stop.publicCount;
  return stop;
 }

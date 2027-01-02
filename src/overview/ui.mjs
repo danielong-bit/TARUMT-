@@ -1,3 +1,4 @@
+import {mountNews} from '../notices.mjs';
 import {controlPanel} from '../controls-panel.mjs';
 import crest from '../assets/gate-tar-umt.webp?inline';
 import {icon,control} from './icons.mjs';
@@ -7,6 +8,7 @@ export function setupUI(root){
  <header>
   <button id="oa-brand" type="button" aria-label="Return to TAR UMT Kuala Lumpur campus overview"><i class="campus-crest"><img src="${crest}" alt="" width="716" height="209" draggable="false"></i><strong>TAR UMT<span class="oa-brand-campus">Kuala Lumpur Campus</span></strong></button>
   <div class="oa-tools">
+   <button type="button" id="oa-notices" aria-label="Campus updates" title="Campus updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4zM10 20q2 3 4 0M12 2v1"/></svg></button>
    ${control('lighting','clock','Time of day')}
    <div id="oa-lights" hidden>${control('auto','clock','Auto · Malaysia time','Auto')}${control('day','sun','Day','Day')}${control('dusk','sunset','Afterglow','Afterglow')}${control('night','moon','Night','Night')}</div>
    ${control('more','more','Campus menu','Menu')}
@@ -36,6 +38,7 @@ export function setupUI(root){
  <div id="oa-dock" hidden></div><div id="oa-draft" hidden>Local draft</div>
  <div id="oa-wait" role="status" hidden><span></span>${control('cancel','close','Cancel entry')}</div>
  `;
+ mountNews(root);
  controlPanel(root.querySelector('#oa-lighting'),root.querySelector('#oa-lights'));
  for(const id of ['more','tour']){
   const trigger=root.querySelector('#oa-'+id);

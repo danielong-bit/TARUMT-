@@ -613,3 +613,30 @@ test('public rooms require server voice and retain personal mute after reconnect
  b.send({type:'chat',text:'unmuted'});
  assert.equal((await back.next('chat')).text,'unmuted');
 });
+
+test('numbered lobby shows empty and occupied slots, rejects full rooms and hides private names',async t=>{
+ const {root,connect,player}=await setup(t);
+ const lobby=async()=> (await fetch(root+'/api/friends/online?rooms=1')).json();
+ const empty=await lobby();
+ assert.equal(empty.rooms.length,8);
+ assert.ok(empty.rooms.every(r=>!r.full&&r.count===0));
+ await player('Hidden');
+ const enter=async campus=>{
+  const p=await connect();p.send({type:'public',campus});return p;
+ };
+ const guests=[];
+ for(let i=0;i<6;i++){
+  const guest=await enter(7);guests.push(guest);
+  assert.equal((await guest.next('welcome')).campus,7);
+  const data=await lobby();
+  assert.deepEqual(data.rooms[6],{id:7,count:i+1,full:i===5});
+  assert.equal(data.online,i+1);
+  assert.ok(!JSON.stringify(data).includes('Hidden'));
+ }
+ for(const bad of [7,0,-1,1.5,101,'1']){
+  const guest=await enter(bad);
+  assert.match((await guest.next('error')).message,/unavailable/);
+ }
+ await guests[0].close();
+ assert.deepEqual((await lobby()).rooms[6],{id:7,count:5,full:false});
+});

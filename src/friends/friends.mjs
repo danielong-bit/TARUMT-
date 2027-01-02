@@ -1,3 +1,4 @@
+import {roomGrid} from './lobby.mjs';
 import {icon} from '../overview/icons.mjs';
 import {colors,connectRoom,inviteCode,stops} from './room.mjs';
 import {friendAvatars} from './avatars.mjs';
@@ -18,6 +19,7 @@ export function installFriends({T,scene,camera,getModel,image,release,travel,onS
  let user=null,room=null,voice=null,avatars=null,me=null,state=empty(),lastStage=0;
  let joining=false,chat=false,unread=0,toastTimer,sharing=false,lastVoice='',lastList='',reconnecting=false;
  let spawn=false,muted=new Set();
+ const grid=roomGrid(dialog,(e,id)=>join(e,true,id));
  const mapButton=()=>document.getElementById('oa-friends');
  function notice(message=''){
   if(dialog.open){
@@ -31,7 +33,7 @@ export function installFriends({T,scene,camera,getModel,image,release,travel,onS
  function mode(join,code=''){
   joining=join;show('invite-field',join);input('code').required=join;
   if(code)input('code').value=code;
-  show('public',!join);
+  show('public',!join);show('lobby',!join);
   input('name').placeholder=join?'Your nickname':'Optional for public campus';
   el('connect').classList.toggle('fr-main',join);
   caption('connect',join?'Join room':'Create private room');
@@ -44,14 +46,16 @@ export function installFriends({T,scene,camera,getModel,image,release,travel,onS
   if(stopped||loading||!enabled()||user||document.hidden)return;
   loading=true;
   try{
-   const response=await fetch('/api/friends/online',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+   const response=await fetch('/api/friends/online?rooms=1',{cache:'no-store',signal:AbortSignal.timeout(5000)});
    const data=response.ok?await response.json():null;
+   grid.update(data);
    online=Number.isSafeInteger(data?.online)&&data.online>=0?data.online:null;
-  }catch{online=null;}
+  }catch{online=null;grid.update(null);}
   finally{loading=false;}
   if(!stopped&&!user)mapLabel();
  }
- const poll=enabled()?setInterval(countPublic,15000):null;
+ let ticks=0;
+ const poll=enabled()?setInterval(()=>{if(dialog.open||++ticks%5===0)countPublic();},3000):null;
  document.addEventListener('visibilitychange',countPublic);
  if(enabled()){setTimeout(countPublic,0);mode(false);}
  function mapLabel(){
@@ -65,7 +69,7 @@ export function installFriends({T,scene,camera,getModel,image,release,travel,onS
   b.setAttribute('aria-label',info+unreadLabel());b.title=info;
   const walk=document.querySelector('#oa-join-room span');
   if(walk)text(walk,info);
-  if(!room)caption('public',online===null?'Join public campus':'Join public campus · '+online+' online');
+  if(!room)caption('public','Quick join');
  }
  function updateUnread(){
   caption('chat',unread?'Chat ('+unread+')':'Chat');
@@ -270,7 +274,7 @@ export function installFriends({T,scene,camera,getModel,image,release,travel,onS
   voiceState({on:false,listening:false});
   avatars?.clear();avatars=null;hud.hidden=true;mute.hidden=true;show('near',false);show('toast',false);
   el('log').replaceChildren();input('text').value='';el('number').textContent='';
-  control('connect').disabled=false;control('public').disabled=false;control('switch').disabled=false;show('share-tip',false);
+  grid.busy(false);control('connect').disabled=false;control('public').disabled=false;control('switch').disabled=false;show('share-tip',false);
   caption('public','Join public campus');countPublic();
   unread=0;tab(false);requestFrame();
   if(reason){open();notice(reason);}
@@ -282,14 +286,14 @@ export function installFriends({T,scene,camera,getModel,image,release,travel,onS
   const fromLink=hashIdx>=0?inviteCode(trimmed.slice(hashIdx)):'';
   return fromLink||trimmed.replace(/[\s-]+/g,'').toUpperCase();
  }
- function join(event,publicRoom=false){
+ function join(event,publicRoom=false,campus=undefined){
   event.preventDefault();if(room)return;
   const name=input('name').value.trim(),code=extractCode(input('code').value);
   if(!name&&!publicRoom)return notice('Enter a nickname to play.');
   if(joining&&!inviteCode('#room='+encodeURIComponent(code)))return notice('Enter the 8-character room code.');
-  notice();control('connect').disabled=true;control('public').disabled=true;control('switch').disabled=true;caption(publicRoom?'public':'connect','Connecting…');
+  notice();grid.busy(true);control('connect').disabled=true;control('public').disabled=true;control('switch').disabled=true;caption(publicRoom?'public':'connect','Connecting…');
   try{
-   room=connectRoom({type:publicRoom?'public':joining?'join':'create',name,code},{
+   room=connectRoom({type:publicRoom?'public':joining?'join':'create',name,code,campus},{
     reconnecting:()=>network(true),
     welcome(hello,audio,resumed){
      network(false);

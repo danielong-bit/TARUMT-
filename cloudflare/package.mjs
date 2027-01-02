@@ -5,6 +5,6 @@ const page=await readFile(new URL('../play/index.html',import.meta.url),'utf8');
 if(!page.includes('<head>'))throw Error('Missing campus entry');
 await mkdir(new URL('map-previews/',root),{recursive:true});
 await copyFile(new URL('../play/map-previews/gate-1.webp',import.meta.url),new URL('map-previews/gate-1.webp',root));
-await writeFile(new URL('index.html',root),page.replace('<meta name="campus-inbox" content="enabled">','').replace('<head>','<head>'+friendsMeta));
+await writeFile(new URL('index.html',root),page.replace('<meta name="campus-inbox" content="enabled">','').replace('<head>','<head>'+friendsMeta+'<meta name="campus-board" content="enabled">'));
 await copyFile(new URL('pages/router.js',import.meta.url),new URL('_worker.js',root));
-await writeFile(new URL('_routes.json',root),JSON.stringify({version:1,include:['/api/friends','/api/friends/online'],exclude:[]}));
+await writeFile(new URL('_routes.json',root),JSON.stringify({version:1,include:['/api/notices','/api/friends','/api/friends/online'],exclude:[]}));

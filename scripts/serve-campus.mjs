@@ -366,7 +366,7 @@ export function campusServer(page,directory,student,ownerPage=null){
   if(read&&/^\/(?:play\/)?(?:models\/characters|audio\/voices)\//.test(path)&&await media.serve(path,req,res))return;
   if(read&&path==='/api/friends/online'){
    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
-   return res.end(JSON.stringify({online:stopRooms.publicCount()}));
+   return res.end(JSON.stringify(req.url.endsWith('?rooms=1')?stopRooms.lobby():{online:stopRooms.publicCount()}));
   }
   if(read&&path==='/healthz'){
    res.setHeader('Content-Type','application/json');

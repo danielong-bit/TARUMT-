@@ -35,3 +35,23 @@ Then run from the root.
 
     node cloudflare/smoke.mjs
     node --test test/friend-rooms.test.mjs test/friends-voice.test.mjs
+
+## Public lobby and campus updates
+
+The first eight public rooms are listed even when empty. The directory expands
+when every listed room is full, up to 100 simultaneous rooms shared with private
+parties. GET /api/friends/online?rooms=1 lists public occupancy only. Occupancy
+excludes slots reserved for disconnected guests. Old clients retain Quick join.
+
+On the production site, open /?editNotices and click the bell. Write the title,
+update and optional contributor credit, select the private author file on the
+owner computer and press Publish. Removing a post also requires the author key.
+The newest 20 announcements are stored in a separate Durable Object per host.
+Preview posts never appear on production. The starter update is built in.
+Read notices in Overview or TARCApp > Announcements.
+
+The browser signs updates locally. Never upload the private file to the
+repository or include it in a deployment. Store a secure backup. Only
+cloudflare/notice-public.json belongs in version control. If the author file
+is lost or compromised, rotate the signing pair and redeploy the Worker with
+the new public key. Republish Pages only after testing the preview branch.

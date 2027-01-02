@@ -186,7 +186,31 @@ export function roomDirectory({ice,turnSecret,resumeMs=30_000}={}){
   return room;
  }
 
- function publicCampus(time){
+ function lobby(){
+  // Stable room numbers, including gaps. Reserve another row before the
+  // last room fills. A disconnected slot never counts as an online player.
+  let end=8;
+  for(const r of rooms.values())if(r.campus)end=Math.max(end,r.campus);
+  const list=[];
+  let online=0,open=0;
+  for(let id=1;id<=end;id++){
+   const room=rooms.get('public-'+id);
+   const count=room?[...room.members].filter(m=>m.ws?.readyState===1).length:0;
+   const full=room?room.members.size>=maxPlayers||room.expires<=Date.now():rooms.size>=maxRooms;
+   list.push({id,count,full});
+   online+=count;
+   if(!full)open++;
+   if(id===end&&!open&&rooms.size<maxRooms)end=Math.min(maxRooms,end+8);
+  }
+  return {online,capacity:maxPlayers,rooms:list};
+ }
+ function publicCampus(time,id){
+  if(id!==undefined){
+   if(!Number.isInteger(id)||id<1||id>maxRooms)return;
+   const r=rooms.get('public-'+id);
+   if(!r)return makeRoom(time,id);
+   return r.expires>time&&r.members.size<maxPlayers?r:undefined;
+  }
   // Prioritise places where someone is online. Reserved mobile slots still
   // count toward the six-player limit. Private rooms never enter the pool.
   let best,online=-1;
@@ -266,7 +290,8 @@ export function roomDirectory({ice,turnSecret,resumeMs=30_000}={}){
     return reject(ws,'Use 1–16 letters or numbers. Spaces, underscores and hyphens are OK.');
    }
    if(msg.type==='public'||msg.type==='create'){
-    room=msg.type==='public'?publicCampus(time):makeRoom(time);
+    room=msg.type==='public'?publicCampus(time,msg.campus):makeRoom(time);
+    if(!room&&msg.campus!==undefined)return reject(ws,'Room unavailable. Choose another room.');
     if(!room)return reject(ws,'All rooms are busy. Please try later.');
     if(room.campus){
      const names=new Set(Array.from(room.members,m=>m.player.name.toLowerCase()));
@@ -417,5 +442,5 @@ export function roomDirectory({ice,turnSecret,resumeMs=30_000}={}){
   }
   return count;
  };
- return {connect,sweep,stop,full:()=>clients.size>=maxRooms*maxPlayers+12,empty:()=>!clients.size&&!rooms.size};
+ return {connect,sweep,stop,lobby,full:()=>clients.size>=maxRooms*maxPlayers+12,empty:()=>!clients.size&&!rooms.size};
 }

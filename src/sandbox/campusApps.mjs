@@ -40,6 +40,7 @@ export function portalView(name,page,hasPhone,wearing,checked){
     services.map(([title],i)=>'<button data-service="'+i+'">'+glyph(i)+title+
      '<span>›</span></button>').join('')+'</div>'+footer;
  }
+ if(page===2&&document.querySelector('meta[name="campus-board"]'))return shell+'<h3><button aria-label="Back to Student" data-service="-1">‹</button>Announcements</h3><campus-news></campus-news>'+footer;
  const rows=page===9&&hasPhone?[['Found phone · Gate 1','Aim at the owner and choose Return phone.']]:info[page];
  return shell+'<h3><button aria-label="Back to Student" data-service="-1">‹</button>'+services[page][0]+'</h3>'+
   '<p>'+(['Today','Student account','Campus updates','Today’s schedule'][page]??(page===8?'Available facilities':'KL Campus'))+'</p>'+
